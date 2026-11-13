@@ -9,6 +9,11 @@ import kotlinx.coroutines.flow.asStateFlow
 
 enum class RouteProposalKind { STORED, RETAINED, PARTIAL, CURRENT }
 
+/** Controller-owned RAM proof. Old controls cannot act on a replacement operation, even with identical inputs. */
+class RouteOperation internal constructor(val kind:Kind) {
+    enum class Kind { IDLE, PLACES, CALCULATION, IMPORT }
+}
+
 data class PlannerState(
     val loading: Boolean = false,
     val progress: String? = null,
@@ -25,6 +30,7 @@ data class PlannerState(
     val alternativesRemoved: Int = 0,
     val requestActive: Boolean = false,
     val currentRouteIds: Set<String> = emptySet(),
+    val operation:RouteOperation?=null,
 ) {
     fun kind(route: RunningRoute): RouteProposalKind = when {
         route.id in currentRouteIds -> RouteProposalKind.CURRENT
@@ -77,20 +83,32 @@ class RouteController(private val scope: CoroutineScope, private val service: Ro
         job = null
     }
 
-    fun invalidate(): Unit = synchronized(publicationBoundary) {
+    fun invalidate():Unit=synchronized(publicationBoundary) {invalidate(mutableState.value.operation)}
+    fun isCurrent(expected:RouteOperation?):Boolean=synchronized(publicationBoundary) {mutableState.value.operation===expected}
+    fun invalidate(expected:RouteOperation?): Unit = synchronized(publicationBoundary) {
+        if(mutableState.value.operation!==expected)return@synchronized
         stop()
+        pendingAtlas=null
+        mutableAtlas.value?.id?.let {atlasDesk.abandon(it)}
+        mutableAtlas.value=null
         retryAction = null
         lastRequest = null
         clearAlternatives()
         explicitSelection = false
-        mutate { PlannerState() }
+        mutate { PlannerState(operation=RouteOperation(RouteOperation.Kind.IDLE)) }
     }
 
     fun plannedRequest(): RouteRequest? = synchronized(publicationBoundary) {
         lastRequest?.takeIf { request ->
-            mutableState.value.selected?.let { selected -> selected.id in currentRequestRoutes && RouteFreshness.publishable(selected,
+            mutableState.value.selected?.let { selected -> selected.mode==request.mode && selected.id in currentRequestRoutes && RouteFreshness.publishable(selected,
                 RouteFreshness.Request(request.origin, request.waypoints, request.shape, request.travel)) != null } == true
-        }
+        }?.let {it.copy(waypoints=it.waypoints.toList())}
+    }
+
+    /** Intent proof before selecting a candidate; a retained previous selection is not a request proof. */
+    fun requestFor(expected:RouteOperation?):RouteRequest?=synchronized(publicationBoundary) {
+        lastRequest?.takeIf {mutableState.value.operation===expected && expected?.kind==RouteOperation.Kind.CALCULATION}
+            ?.let {it.copy(waypoints=it.waypoints.toList())}
     }
 
     /** G49 reads the selected immutable route off main; a stale read cannot replace current selection. */
@@ -100,26 +118,27 @@ class RouteController(private val scope: CoroutineScope, private val service: Ro
         return synchronized(publicationBoundary) { (route to reading).takeIf { mutableState.value.selected == route } }
     }
 
-    fun select(route: RunningRoute) {
+    fun select(route:RunningRoute)=select(route,state.value.operation)
+    fun select(route:RunningRoute,expected:RouteOperation?) {
         mutate { s ->
-            s.routes.firstOrNull { it.id == route.id }?.let {
-                explicitSelection = true
-                s.copy(selected = it)
-            } ?: s
+            if(s.operation!==expected)return@mutate s
+            s.routes.firstOrNull {it==route}?.let {explicitSelection=true;s.copy(selected=it)} ?: s
         }
     }
-
-    fun selectSegment(index:Int) {
-        mutate { s -> s.segments.firstOrNull { it.index==index }?.route?.let {
-            explicitSelection = true
-            s.copy(selected=it)
-        } ?: s }
+    fun selectSegment(index:Int)=selectSegment(index,state.value.operation,state.value.segments.firstOrNull {it.index==index}?.route)
+    fun selectSegment(index:Int,expected:RouteOperation?,expectedRoute:RunningRoute?) {
+        mutate {s ->
+            if(s.operation!==expected || expectedRoute==null)return@mutate s
+            s.segments.firstOrNull {it.index==index && it.route==expectedRoute}?.route?.let {
+                explicitSelection=true;s.copy(selected=it)
+            } ?: s
+        }
     }
 
     fun showImported(routes: List<RunningRoute>): Unit = synchronized(publicationBoundary) {
         invalidate()
         explicitSelection = true
-        mutate { PlannerState(routes = routes, selected = routes.firstOrNull()) }
+        mutate { PlannerState(routes = routes, selected = routes.firstOrNull(),operation=RouteOperation(RouteOperation.Kind.IMPORT)) }
     }
 
     fun showSaved(route: RunningRoute) = showImported(listOf(route))
@@ -135,11 +154,11 @@ class RouteController(private val scope: CoroutineScope, private val service: Ro
     fun loadImported(read: suspend () -> List<RunningRoute>, loaded: (List<RunningRoute>) -> Unit = {}): Unit = synchronized(publicationBoundary) {
         invalidate()
         explicitSelection = true
-        execute { token ->
+        execute(RouteOperation.Kind.IMPORT) { token ->
             val routes = withContext(Dispatchers.IO) { read() }
             update(token) {
                 loaded(routes)
-                PlannerState(loading = true, routes = routes, selected = routes.firstOrNull())
+                PlannerState(loading = true, routes = routes, selected = routes.firstOrNull(),operation=it.operation)
             }
         }
     }
@@ -168,7 +187,7 @@ class RouteController(private val scope: CoroutineScope, private val service: Ro
         update(token) { s ->
             val current = RouteFreshness.Request(request.origin, request.waypoints, request.shape, request.travel)
             require(routes.all { route ->
-                RouteFreshness.publishable(route, current) != null ||
+                route.mode==request.mode && (RouteFreshness.publishable(route, current) != null ||
                     s.segments.any { segment ->
                         // A failed itinerary may publish its successful legs, each against its
                         // own current endpoints. Never relabel a leg as the complete itinerary.
@@ -180,7 +199,7 @@ class RouteController(private val scope: CoroutineScope, private val service: Ro
                                 listOf(RouteWaypoint("arrival", segment.to, points[segment.index + 1])),
                                 RouteShape.POINT_TO_POINT, request.travel,
                             )) != null
-                    }
+                    })
             }) {
                 "Le résultat ne correspond plus au départ, aux étapes ou au mode demandés. Aucun ancien tracé n’est publié."
             }
@@ -218,12 +237,13 @@ class RouteController(private val scope: CoroutineScope, private val service: Ro
             )
         }
 
-    private fun execute(action: suspend (Long) -> Unit): Unit = synchronized(publicationBoundary) {
+    private fun execute(kind:RouteOperation.Kind,action: suspend (Long) -> Unit): Unit = synchronized(publicationBoundary) {
         stop()
         val token = generation
         mutate {
             it.copy(
                 loading = true,
+                operation=RouteOperation(kind),
                 error = null,
                 failureCode = null,
                 notice = null,
@@ -300,6 +320,7 @@ class RouteController(private val scope: CoroutineScope, private val service: Ro
                     loading = false,
                     places = emptyList(),
                     error = "Recherche vide : aucun lieu n'est proposé.",
+                    operation=RouteOperation(RouteOperation.Kind.PLACES),
                     progress = null,
                     notice = null,
                     canRetry = false,
@@ -312,7 +333,7 @@ class RouteController(private val scope: CoroutineScope, private val service: Ro
             // Retire displayed hits synchronously: scope.launch may not start until a later frame.
             // During that interval no previous query may masquerade as the newly requested places.
             mutate { it.copy(places = emptyList(), progress = "Recherche du lieu…") }
-            execute { token ->
+            execute(RouteOperation.Kind.PLACES) { token ->
                 val decision = try {
                     val found = service.search(query, venue, around, autocomplete)
                     PlaceGate.admit(query, offlineIndexPresent = false, onlineResponseReceived = true, found) {
@@ -336,7 +357,7 @@ class RouteController(private val scope: CoroutineScope, private val service: Ro
     fun nearbyVenues(origin: GeoPoint): Unit = synchronized(publicationBoundary) {
         retryAction = { nearbyVenues(origin) }
         mutate { it.copy(places = emptyList(), progress = "Recherche de stades et salles dans un rayon de 5 km…") }
-        execute { token ->
+        execute(RouteOperation.Kind.PLACES) { token ->
             val found = service.nearbyVenues(origin) { places ->
                 update(token) { it.copy(places = places, notice = "Lieux recensés par l’IGN : accès et surface à vérifier sur place.") }
             }
@@ -345,7 +366,8 @@ class RouteController(private val scope: CoroutineScope, private val service: Ro
         }
     }
 
-    fun calculate(request: RouteRequest): Unit = synchronized(publicationBoundary) {
+    fun calculate(request:RouteRequest)=calculateFrozen(request.copy(waypoints=request.waypoints.toList()))
+    private fun calculateFrozen(request: RouteRequest): Unit = synchronized(publicationBoundary) {
         val atlasId = pendingAtlas
         pendingAtlas = null
         if (atlasId == null) atlasDesk.current()?.id?.let { atlasDesk.abandon(it)?.let { publication -> mutableAtlas.value = publication } }
@@ -357,11 +379,7 @@ class RouteController(private val scope: CoroutineScope, private val service: Ro
         }
         lastRequest = request
         retryAction = { calculate(request) }
-        execute { token ->
-            val previous = if (keepPrevious) state.value.routes else emptyList()
-            val published = hashSetOf<String>()
-            var latest: List<RunningRoute> = emptyList()
-            update(token) {
+        mutate {
                 it.copy(
                     requestActive = true,
                     currentRouteIds = if (keepPrevious) it.currentRouteIds else emptySet(),
@@ -376,6 +394,10 @@ class RouteController(private val scope: CoroutineScope, private val service: Ro
                         },
                 )
             }
+        execute(RouteOperation.Kind.CALCULATION) { token ->
+            val previous = if (keepPrevious) state.value.routes else emptyList()
+            val published = hashSetOf<String>()
+            var latest: List<RunningRoute> = emptyList()
             val routes =
                 try {
                     service.compute(
@@ -453,16 +475,22 @@ class RouteController(private val scope: CoroutineScope, private val service: Ro
         geometryOrigin: AtlasChoice.GeometryOrigin = AtlasChoice.GeometryOrigin.RECEIVED_GEOMETRY,
         elevationSource: String? = null,
     ): Long = synchronized(publicationBoundary) {
-        val opened = atlasDesk.open(intention, geometryOrigin, elevationSource)
+        val frozen=intention.copy(waypoints=intention.waypoints.toList(),history=intention.history.toList())
+        val opened = atlasDesk.open(frozen, geometryOrigin, elevationSource)
         mutableAtlas.value = opened
         val request = opened.projection.request
         if (!opened.projection.searchable || request == null) {
             pendingAtlas = null
+            stop();retryAction=null;lastRequest=null;clearAlternatives()
+            mutate {it.copy(loading=false,progress=null,canRetry=false,requestActive=true,currentRouteIds=emptySet(),
+                segments=emptyList(),attempts=emptyList(),operation=RouteOperation(RouteOperation.Kind.IDLE),
+                notice=opened.projection.limits.filter{it.blocksSearch}.joinToString(" "){it.textFr}.ifBlank {
+                    "Cette demande ne permet pas un calcul complet ; les tracés conservés restent distincts."})}
             opened.id
         } else {
             pendingAtlas = opened.id
             calculate(request)
-            retryAction = { inquire(intention, geometryOrigin, elevationSource) }
+            retryAction = { inquire(frozen, geometryOrigin, elevationSource) }
             opened.id
         }
     }
@@ -471,14 +499,17 @@ class RouteController(private val scope: CoroutineScope, private val service: Ro
         if (token == generation) mutableAtlas.value = publication
     }
 
-    fun retry() {
-        if (!state.value.loading && state.value.canRetry) retryAction?.invoke()
+    fun retry()=retry(state.value.operation)
+    fun retry(expected:RouteOperation?):Unit=synchronized(publicationBoundary) {
+        if(mutableState.value.operation===expected && !state.value.loading && state.value.canRetry)retryAction?.invoke()
     }
 
     /** Leaving a place lookup retires its destination, results and retry together,
      * while keeping the route already selected by the user. */
-    fun dismissPlaces(): Unit = synchronized(publicationBoundary) {
-        if (mutableState.value.loading) cancel() else stop()
+    fun dismissPlaces()=dismissPlaces(state.value.operation)
+    fun dismissPlaces(expected:RouteOperation?): Unit = synchronized(publicationBoundary) {
+        if(mutableState.value.operation!==expected || expected?.kind!=RouteOperation.Kind.PLACES)return@synchronized
+        if (mutableState.value.loading) cancel(expected) else stop()
         retryAction = null
         mutate {
             it.copy(places = emptyList(), error = null, failureCode = null,
@@ -486,8 +517,9 @@ class RouteController(private val scope: CoroutineScope, private val service: Ro
         }
     }
 
-    fun cancel(): Unit = synchronized(publicationBoundary) {
-        if (!state.value.loading) return
+    fun cancel()=cancel(state.value.operation)
+    fun cancel(expected:RouteOperation?): Unit = synchronized(publicationBoundary) {
+        if(mutableState.value.operation!==expected || !state.value.loading)return@synchronized
         val atlasId = mutableAtlas.value?.id
         stop()
         if (atlasId != null) atlasDesk.cancel(atlasId)?.let { mutableAtlas.value = it }

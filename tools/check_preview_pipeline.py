@@ -103,6 +103,19 @@ def inspect(text):
             require(all(flag in body for flag in dependency_flags), name + ':dependency-verification')
     require('./gradlew :app-ui:lintPreview ' in j['lint'] and ':app-ui:lintPreview' not in j['build-preview'], 'preview-lint-isolated')
     delta = j['tests']
+    recovery = re.search(r'(?ms)^      - name: Valider les six régressions SDK causales avant la cohorte complète\n(.*?)(?=^      - |\Z)', delta)
+    require(recovery is not None, 'sdk-recovery-required')
+    if recovery:
+        require('        id: sdk-recovery\n' in recovery[1] and 'set -euo pipefail' in recovery[1]
+                and 'python3 tools/ci_sdk_recovery.py --output build/reports/ci/sdk-recovery\n' in recovery[1],
+                'sdk-recovery-command')
+        require(not re.search(r'^        (?:if|continue-on-error):', recovery[1], re.M)
+                and not re.search(r'\|\||;|\btrue\b', recovery[1]), 'sdk-recovery-fail-closed')
+        require(delta.find(recovery[0]) < delta.find('        id: receipt\n')
+                < delta.find('python3 tools/ci_v11_regressions.py'), 'sdk-recovery-before-cohort-and-v11')
+    cohort = re.search(r'(?ms)^      - name: Attester les tests Samsung ajoutés après le Full local D-56\n(.*?)(?=^      - |\Z)', delta)
+    require(cohort is not None and not re.search(r'^        (?:if|continue-on-error):', cohort[1], re.M),
+            'sdk-cohort-stops-after-recovery-failure')
     require('- run: ./gradlew' not in delta, 'no-unobserved-secondary-test-command')
     require(':app-ui:testDebugUnitTest' in delta and "'-PrequireSamsungSdk=true'" in delta, 'samsung-delta-task')
     require(all(task not in delta for task in MODULE_TASKS if task != ':app-ui:testDebugUnitTest'), 'no-second-full-campaign')

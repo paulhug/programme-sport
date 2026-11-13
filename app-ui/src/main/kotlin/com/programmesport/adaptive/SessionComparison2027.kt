@@ -20,6 +20,11 @@ internal fun SessionComparison2027(
     ask: ((SessionComparisonRow) -> Unit)? = null,
 ) {
     if (blocks.isEmpty()) return
+    val gestureCurrent = trainingGestureCurrent()
+    val source = LocalTrainingSource.current
+    val sourceCurrent = LocalTrainingSourceCurrent.current
+    val latestBlocks by rememberUpdatedState(blocks)
+    fun current() = gestureCurrent() && latestBlocks == blocks && (source == null || sourceCurrent(source))
     Column(Modifier.fillMaxWidth().testTag("session-comparison"), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         SectionHeader("Prévu et réalisé")
         blocks.forEach { block ->
@@ -39,7 +44,7 @@ internal fun SessionComparison2027(
                         Text(if (expanded) "Replier ce bloc" else "Comparer ce bloc")
                     }
                     if (expanded) block.rows.forEach { row ->
-                        ComparisonExercise(sessionId, row, busy, { openSource(row.stepId) }, ask?.let { action -> { action(row) } })
+                        ComparisonExercise(sessionId, row, busy, { if (current()) openSource(row.stepId) }, ask?.let { action -> { if (current()) action(row) } })
                     }
                 }
             }

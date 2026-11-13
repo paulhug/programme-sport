@@ -30,20 +30,38 @@ object AssistantModelPrivacy {
         return programs.filterNot {it.id in linked || it.goalOrder.any(ids::contains) || bodyPhrase(it.title)}
     }
 
-    /** Model-only collections. Domain planning keeps the original goals and input. */
-    fun modelWorld(world:AssistantWorld):AssistantWorld = if(world.settings.assistantHealthAccess)world else world.copy(
-        goals=modelGoals(world.goals,false),programs=modelPrograms(world.programs,world.goals,false))
+    fun modelActivities(activities:List<Activity>,allowed:Boolean,context:CanonicalActivityProvenance.Context?):List<Activity> =
+        context?.modelActivities(activities,allowed) ?: if(allowed) activities else activities.filter(::outsideHealth)
+
+    fun activityShareable(activity:Activity,context:CanonicalActivityProvenance.Context?):Boolean =
+        modelActivities(listOf(activity),false,context).isNotEmpty()
+
+    /** Model-visible collections. The original Input remains available to safe domain engines. */
+    fun modelWorld(world:AssistantWorld):AssistantWorld = this.world(world).let { visible ->
+        if(visible.settings.assistantHealthAccess)visible else visible.copy(
+            goals=modelGoals(visible.goals,false),programs=modelPrograms(visible.programs,visible.goals,false))
+    }
+
+    /** Only trusted read adapters receive this input copy. Never pass it to dose/fatigue engines. */
+    fun readerWorld(world:AssistantWorld):AssistantWorld = modelWorld(world).let { visible -> visible.copy(
+        input=visible.input.copy(activities=modelActivities(visible.input.activities,visible.settings.assistantHealthAccess,
+            visible.activityProvenance),goals=modelGoals(visible.input.goals,visible.settings.assistantHealthAccess),
+            pain=if(visible.settings.assistantHealthAccess)visible.input.pain else emptyList(),
+            settings=visible.input.settings.copy(assistantHealthAccess=visible.settings.assistantHealthAccess))) }
 
     fun sources(sources: AthleteSources): AthleteSources =
-        if (sources.settings.assistantHealthAccess) sources
+        if (sources.settings.assistantHealthAccess && sources.activityProvenance==null) sources
         // V1.1 lot 0 : les douleurs déclarées sont une donnée de santé ; accès coupé, elles ne partent pas au modèle.
-        else sources.copy(observations = emptyList(), pain = emptyList(), activities = sources.activities.filter(::outsideHealth),
-            goals=modelGoals(sources.goals,false),programs=modelPrograms(sources.programs,sources.goals,false))
+        else sources.copy(observations = if(sources.settings.assistantHealthAccess)sources.observations else emptyList(),
+            pain = if(sources.settings.assistantHealthAccess)sources.pain else emptyList(),
+            activities = modelActivities(sources.activities,sources.settings.assistantHealthAccess,sources.activityProvenance),
+            goals=modelGoals(sources.goals,sources.settings.assistantHealthAccess),
+            programs=modelPrograms(sources.programs,sources.goals,sources.settings.assistantHealthAccess))
 
     fun world(world: AssistantWorld): AssistantWorld =
-        if (world.settings.assistantHealthAccess) world else world.copy(observations = emptyList(), activities = world.activities.filter(::outsideHealth),
-            input = world.input.copy(activities = world.input.activities.filter(::outsideHealth),
-                settings = world.input.settings.copy(assistantHealthAccess = false)))
+        if (world.settings.assistantHealthAccess && world.activityProvenance==null) world else world.copy(
+            observations = if(world.settings.assistantHealthAccess)world.observations else emptyList(),
+            activities = modelActivities(world.activities,world.settings.assistantHealthAccess,world.activityProvenance))
 
     fun containsHealth(activity: Activity): Boolean {
         val provenance = activity.sources + activity.fieldSources.values
@@ -79,7 +97,8 @@ object AssistantModelPrivacy {
         val privateGoals=(world.goals+world.input.goals).any(::goalContainsHealth)
         if(privateGoals && name in setOf("composer_chemin","pourquoi_chemin_change"))return false
         val pain=world.input.pain.any {it.status!="resolved" && (it.until?.let {until->until>world.now}!=false)}
-        return !(privateGoals || pain) || name !in setOf("preparer_seance","preparer_semaine","lire_semaine")
+        val privateActivities=world.input.activities.any { !activityShareable(it,world.activityProvenance) }
+        return !(privateGoals || pain || privateActivities) || name !in setOf("preparer_seance","preparer_semaine","lire_semaine")
     }
 
     /** Relevance hints can cite an excluded goal; typed capability results can contain

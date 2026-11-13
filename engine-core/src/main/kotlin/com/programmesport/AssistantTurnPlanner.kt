@@ -25,8 +25,10 @@ data class AssistantWorld(
     val objectReader: AssistantObjectReader? = null,
     val journalRevisions: List<String> = emptyList(),
     val admittedGuideIds: Set<String>? = null,
+    /** RAM-only proof for this exact canonical snapshot; domain input remains original. */
+    val activityProvenance: CanonicalActivityProvenance.Context? = null,
 ) {
-    val sources: AthleteSources get() = AthleteSources(goals, programs, activities, observations, pain, tests, settings, pack.tests, pack.exercises)
+    val sources: AthleteSources get() = AthleteSources(goals, programs, activities, observations, pain, tests, settings, pack.tests, pack.exercises, activityProvenance)
 }
 
 /** Ce que la demande réclame du moteur. Le libellé est celui des Diagnostics bêta. */
@@ -103,7 +105,10 @@ object AssistantActions {
     fun ask(label: String, message: String) = AssistantAction(ASK, label, message)
     fun openCoach(label: String = "Voir la séance") = AssistantAction(OPEN_COACH, label)
     fun openGoal(goal: Goal) = AssistantAction(OPEN_GOAL, "Voir l'objectif", goal.id)
-    fun openAmbition(phrase: String) = AssistantAction(OPEN_AMBITION, "Préparer ce programme", phrase.trim().take(300))
+    fun openAmbition(phrase: String): AssistantAction {
+        require(phrase.isNotBlank() && phrase.length <= 4000)
+        return AssistantAction(OPEN_AMBITION, "Préparer ce programme", phrase)
+    }
 }
 
 /** Une séance du moteur dite en une ligne : blocs, exercices, allures, charges. */
@@ -169,7 +174,8 @@ object AssistantTurnPlanner {
 
     fun plan(text: String, world: AssistantWorld, previous: List<AssistantTurn> = emptyList()): AssistantTurnPlan {
         require(text.isNotBlank() && text.length <= 4000)
-        val planned = AssistantOnDemand.plan(text, world, previous)
+        val planned = AssistantAmbitionCreation.read(text,world)?.let(AssistantAmbitionCreation::plan)
+            ?: AssistantOnDemand.plan(text, world, previous)
             ?: relevance(decide(text, world, previous), text, world, previous)
         // Un recalibrage en cours survit à un message qui parle d'autre chose : la série suivante
         // reprendra là où elle en était. Un message court qu'on n'a pas su lire est redemandé.
@@ -507,7 +513,7 @@ object AssistantTurnPlanner {
         // réellement en jeu. Une conversation, une explication ou une question de capacité ne
         // doit pas se transformer spontanément en bilan santé ou en proposition de programme.
         if (plan.topic in DECISION_TOPICS) {
-            val notices = runCatching { AssistantNotices.detect(world.pack, world.sources, world.now, world.zone) }.getOrDefault(emptyList())
+            val notices = runCatching { AssistantNotices.detect(world.pack, AssistantModelPrivacy.sources(world.sources), world.now, world.zone) }.getOrDefault(emptyList())
             AssistantNotices.select(notices, topics, previous, decision = true)
                 .filterNot { n -> facts.any { it.contains(n.text) } }
                 // Une reprise dit déjà l'interruption, avec ses chiffres.
@@ -777,6 +783,7 @@ object AssistantTurnPlanner {
             facts += "Allure moyenne visée : ${RunningGoals.paceLabel(it)}."
         }
         runCatching {
+            AssistantCalculationPrivacy.fact(world)?.let { facts += it }
             val trajectory = Coach.build(pack, input, world.tests, world.now)
             val roadmap = AdaptiveRoadmapEngine.buildForGoal(pack, goal, input, world.tests, world.observations, trajectory, world.now)
             if (roadmap.chapters.isNotEmpty()) facts += "Feuille de route en ${roadmap.chapters.size} étapes : " +
@@ -816,6 +823,7 @@ object AssistantTurnPlanner {
             // V1.1 lot 3 : jour civil, pas « maintenant + 24 h » (faux au changement d'heure). Même heure locale le jour demandé.
             val at = if (offset == 0) world.now else java.time.Instant.ofEpochMilli(world.now).atZone(world.zone)
                 .plusDays(offset.toLong()).toInstant().toEpochMilli()
+            AssistantCalculationPrivacy.fact(world, at)?.let { facts += it }
             val trajectory = Coach.build(world.pack, world.input, world.tests, at)
             val first = trajectory.sessions.firstOrNull()
             if (first != null) {
@@ -866,6 +874,7 @@ object AssistantTurnPlanner {
         var fallback = "Je n'ai pas trouvé de séance compatible avec ces contraintes : repose-toi aujourd'hui, rien ne sera à rattraper."
         var hasSession = false
         runCatching {
+            AssistantCalculationPrivacy.fact(world)?.let { facts += it }
             val trajectory = Coach.build(world.pack, input, world.tests, world.now)
             val ranked = trajectory.sessions
             val chosen = if (fatigue) ranked.firstOrNull { it.intensity != "Difficile" } else ranked.firstOrNull()

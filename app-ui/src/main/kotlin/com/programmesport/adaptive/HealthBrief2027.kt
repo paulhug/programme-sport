@@ -43,7 +43,7 @@ internal fun HealthBrief2027(scene: HealthBriefScene, showBoundary: Boolean = tr
             }
             // IA-6 : une lecture rédigée par l'IA à partir des lignes, avec le consentement Santé en ligne (vérifié par l'hôte).
             val facts = remember(scene) { scene.lines.map { it.textFr } + scene.basisFr }
-            val narrated = rememberNarration(com.programmesport.FactNarrator.Scene.HEALTH, facts, scene.titleFr, enabled = scene.lines.isNotEmpty())
+            val narrated = rememberScopedNarration(com.programmesport.FactNarrator.Scene.HEALTH, facts, scene.titleFr, enabled = scene.lines.isNotEmpty())
             narrated?.let { text ->
                 Text(text, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.testTag("health-brief-narrated"))
             }

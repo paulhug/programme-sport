@@ -34,7 +34,8 @@ internal fun ProgramsHost(
         val goals=(goalsResult.value as? CapabilityValue.Goals)?.rows ?: error(goalsResult.message)
         val programs=(programsResult.value as? CapabilityValue.Programs)?.rows ?: error(programsResult.message)
         val live = goals.filter(Coach::active)
-        val analyses = live.mapNotNull { g ->
+        val analyses = live.mapNotNull { raw ->
+            val g=runCatching {CurrentGoalMetadata.read(raw,input)}.getOrNull() ?: return@mapNotNull null
             GoalProgress.series(vm.pack, g, input, state.tests, state.observations, now).firstOrNull()?.review?.let { g.id to it }
         }.toMap()
         val roadmaps = live.mapNotNull { g ->
@@ -68,15 +69,19 @@ internal fun ProgramsHost(
         })
     aiming?.let { id ->
         val protocol = vm.pack.tests.firstOrNull { it.id == id }
-        val save: (Goal) -> Unit = { g -> vm.save("goal", g.id, Codec.json.encodeToString(g)) { aiming = null } }
-        if (protocol?.guided?.mode?.isRun == true) RunningGoalForm(null, protocol, { aiming = null }, save)
-        else {
-            // Même exercice, même mesure, même fenêtre que le test : ses résultats alimenteront l'objectif (GoalProgress).
-            val seed = protocol?.guided?.let { g ->
-                ExerciseGoalSpec(g.exercise, if (g.mode == BenchmarkMode.HOLD) GoalMeasure.SECONDS else GoalMeasure.REPS,
-                    windowSeconds = g.capSeconds.takeIf { g.mode == BenchmarkMode.FIXED_REPS })
+        GoalEditorWithReceipt(null, null, "programs-aim:$id", { aiming = null }, state.goalPrograms,
+            save = { expected, parent, value, failed, accepted ->
+                vm.saveGoal(expected, value, expectedProgram = parent, onError = failed, onSaved = accepted)
+            }) { source, close, submit ->
+            if (protocol?.guided?.mode?.isRun == true) RunningGoalForm(source, protocol, close, submit)
+            else {
+                // Même exercice, même mesure, même fenêtre que le test : ses résultats alimenteront l'objectif (GoalProgress).
+                val seed = protocol?.guided?.let { g ->
+                    ExerciseGoalSpec(g.exercise, if (g.mode == BenchmarkMode.HOLD) GoalMeasure.SECONDS else GoalMeasure.REPS,
+                        windowSeconds = g.capSeconds.takeIf { g.mode == BenchmarkMode.FIXED_REPS })
+                }
+                ExerciseGoalForm(source, seed, vm.pack, state.equipment, close, submit)
             }
-            ExerciseGoalForm(null, seed, vm.pack, state.equipment, { aiming = null }, save)
         }
     }
 }
@@ -107,7 +112,8 @@ internal fun Progress2027Host(
         val input = state.input(pack)
         val now = System.currentTimeMillis()
         val readableGoals = state.goals.filter(Coach::active)
-        val analyses = readableGoals.mapNotNull { g ->
+        val analyses = readableGoals.mapNotNull { raw ->
+            val g=runCatching {CurrentGoalMetadata.read(raw,input)}.getOrNull() ?: return@mapNotNull null
             GoalProgress.series(pack, g, input, state.tests, state.observations, now).firstOrNull()?.review?.let { g.id to it }
         }.toMap()
         val inputs = com.programmesport.experience.progress.ProgressInputs(state.activities, state.tests, pack.tests, readableGoals,
@@ -143,8 +149,10 @@ private fun ProgressPlace(key: String, input: com.programmesport.experience.prog
         val goalId = key.takeIf { it.startsWith("goal:") }?.removePrefix("goal:")
         val goal = state.goals.firstOrNull { it.id == goalId }
         val detailInput = if (goal != null && input.goals.none { it.id == goal.id }) {
-            val review = GoalProgress.series(pack, goal, state.input(pack), state.tests, state.observations,
-                input.now.toEpochMilli()).firstOrNull()?.review
+            val currentInput=state.input(pack)
+            val effective=runCatching {CurrentGoalMetadata.read(goal,currentInput)}.getOrNull()
+            val review = effective?.let {GoalProgress.series(pack, it, currentInput, state.tests, state.observations,
+                input.now.toEpochMilli()).firstOrNull()?.review}
             input.copy(goals = input.goals + goal,
                 analyses = input.analyses + listOfNotNull(review?.let { goal.id to it }).toMap())
         } else input

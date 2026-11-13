@@ -5,9 +5,11 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import kotlinx.serialization.encodeToString
 
 /** Shared by chat, contextual entries and proactive cards. The model never supplies a mutator. */
 internal sealed interface AssistantExecutableIntent {
+    data class Sequence(val steps: List<AssistantActionSequences.Step>) : AssistantExecutableIntent
     data class Capability(val request: CapabilityRequest, val readScope: String? = null) : AssistantExecutableIntent
     data class Destination(val navigation: AssistantNavigation) : AssistantExecutableIntent
     data class Itinerary(val request: AssistantItineraryRequest) : AssistantExecutableIntent
@@ -23,6 +25,9 @@ internal sealed interface AssistantExecutableIntent {
     data class ShortSession(val planId: String, val planBinding: String, val minutes: Int,
         val sourceSessionId: String? = null) : AssistantExecutableIntent
     data class GoalTarget(val expected: Goal, val target: Double) : AssistantExecutableIntent
+    data class CompositeTarget(val expected: Goal,
+        val selection: com.programmesport.programme.CompositeTargetRevision.Selection,
+        val target: Double) : AssistantExecutableIntent
     data class ActivityMove(val expected: Activity, val at: Long, val zone: String) : AssistantExecutableIntent
     data class NextSession(val sourceSessionId: String, val sourceBinding: String,
         val requestedMinutes: Int? = null, val focus: SessionFocus? = null,
@@ -37,7 +42,11 @@ internal data class AssistantIntentResolution(
     val label: String? = null,
     val followUps: List<AssistantAction> = emptyList(),
 ) {
-    fun actionBinding(): String? = intent?.let { "v11-intent:" + AssistantGateway.digest(it.toString().toByteArray()) }
+    fun actionBinding(): String? = intent?.let {
+        val source = if (it is AssistantExecutableIntent.CompositeTarget)
+            Codec.json.encodeToString(it.expected) + "\n${it.selection}\n${it.target}" else it.toString()
+        "v11-intent:" + AssistantGateway.digest(source.toByteArray())
+    }
     fun plan(original: String): AssistantTurnPlan = AssistantTurnPlan(
         AssistantTopic.ANALYSIS, AssistantProposal(original, emptyList(), emptyList()), facts,
         (if (intent == null || label == null) emptyList() else listOf(AssistantAction(AssistantActions.REVIEW, label, actionBinding()))) + followUps, explanation)
@@ -49,9 +58,26 @@ internal object AssistantIntentOrchestrator {
     private fun word(value: String, alternatives: String) = Regex("\\b(?:$alternatives)\\b").containsMatchIn(value)
     private val datePattern = Regex("\\b(\\d{4}-\\d{2}-\\d{2}|\\d{1,2}/\\d{1,2}/\\d{4})\\b")
 
-    fun resolve(text: String, world: AssistantWorld, selected: AssistantContextSelection? = null): AssistantIntentResolution? {
+    fun creation(text: String, world: AssistantWorld, selected: AssistantContextSelection?): AssistantIntentResolution? {
+        val request = AssistantAmbitionCreation.read(text, world, selected) ?: return null
+        val plan = AssistantAmbitionCreation.plan(request)
+        val intent = when {
+            !request.allowed || request.existing.size > 1 -> null
+            request.existing.size == 1 -> AssistantExecutableIntent.Destination(AssistantNavigation("goal", request.existing.single().id))
+            else -> AssistantExecutableIntent.Destination(AssistantNavigation("ambition", request.rawPhrase))
+        }
+        return AssistantIntentResolution(intent, plan.fallback, plan.facts,
+            if (intent == null) null else if (request.existing.isEmpty()) "Préparer cette ambition" else "Ouvrir ce programme",
+            if (intent == null) plan.actions else emptyList())
+    }
+
+    fun resolve(text: String, world: AssistantWorld, selected: AssistantContextSelection? = null,
+        includeSequence: Boolean = true): AssistantIntentResolution? {
         val clean = flat(text)
+        AssistantManualHandoffs.resolve(text, selected)?.let { return it }
         if (AssistantHealthRequests.safetyQuestion(text)) return null
+        creation(text, world, selected)?.let { return it }
+        if (includeSequence) AssistantActionSequences.resolve(text, world, selected)?.let { return it }
         AssistantOutdoorRequests.resolve(text)?.let { return it }
         AssistantLiveBudget.resolve(text, world, selected)?.let { return it }
         // Safety and negated commands keep their normal conversational/triage pipeline.
@@ -101,13 +127,6 @@ internal object AssistantIntentOrchestrator {
             word(clean, "mets|mettre|prevois|prevoir|veux|prends|prendre|prepare"))
             return AssistantDurableRequests.rest(world)
 
-        if (word(clean, "sauvegarde|sauvegarder|export|exporter|exporte") &&
-            (opening || preparing || word(clean, "lance|lancer|fais|faire|aide|exporte|exporter|sauvegarder") ||
-                clean.startsWith("sauvegarde ")) &&
-            !word(clean, "restaure|restaurer|supprime|supprimer|efface|effacer"))
-            return AssistantIntentResolution(AssistantExecutableIntent.Destination(AssistantNavigation("backup")),
-                "Ouvre l’export chiffré, choisis ton mot de passe puis le fichier de destination. La sauvegarde sera confirmée après l’écriture du fichier.",
-                listOf("Aucun fichier de sauvegarde n’a encore été écrit."), "Ouvrir l’export chiffré")
         if (opening && word(clean, "sante|mesures"))
             return AssistantIntentResolution(AssistantExecutableIntent.Destination(AssistantNavigation("health")),
                 "Tu peux retrouver les mesures et leurs sources dans Santé.", label = "Ouvrir Santé")

@@ -50,8 +50,11 @@ internal fun OutdoorRecordingPanel(runtime:OutdoorRecordingRuntime,route:Running
     onDiscardRequestConsumed: () -> Unit = {},
     onClose: (() -> Unit)? = null,
     deleteScope: CoroutineScope? = null,
+    canStart: () -> Boolean = { true },
 ) {
     val context=LocalContext.current
+    val currentRoute by rememberUpdatedState(route)
+    val currentStartAdmission by rememberUpdatedState(canStart)
     val scope=rememberCoroutineScope()
     val documents:AppModel=androidx.lifecycle.viewmodel.compose.viewModel()
     val repository=(context.applicationContext as SportApplication).repo
@@ -160,6 +163,11 @@ internal fun OutdoorRecordingPanel(runtime:OutdoorRecordingRuntime,route:Running
         try {
             val start=if(action==OutdoorRecordingService.START)confirmedStart else null
             if(action==OutdoorRecordingService.START && start==null)return
+            if(action==OutdoorRecordingService.START && (!currentStartAdmission() || currentRoute!=start?.second)) {
+                confirmedStart=null;pending=false;awaitingStart=false
+                hint="La préparation a changé. Vérifie le départ et le parcours avant de confirmer à nouveau."
+                return
+            }
             if(action!=OutdoorRecordingService.START && (target==null || !runtime.matchesCommandTarget(target))) {
                 pending=false;hint="La sortie ouverte a changé ; aucune commande n’a été envoyée.";return
             }
@@ -193,6 +201,11 @@ internal fun OutdoorRecordingPanel(runtime:OutdoorRecordingRuntime,route:Running
     }
     fun authorize(action:String,target:OutdoorRecordingCommandTarget?=presentedTarget) {
         if(!commandOwner.get())return
+        if(action==OutdoorRecordingService.START && (confirmedStart==null || !currentStartAdmission() || currentRoute!=confirmedStart?.second)) {
+            confirmedStart=null;pending=false;awaitingStart=false
+            hint="La préparation a changé. Vérifie le départ et le parcours avant de confirmer à nouveau."
+            return
+        }
         if(action!=OutdoorRecordingService.START && (target==null || !runtime.matchesCommandTarget(target))) {
             hint="La sortie ouverte a changé ; aucune reprise n’a été envoyée.";return
         }
@@ -609,7 +622,11 @@ internal fun OutdoorRecordingPanel(runtime:OutdoorRecordingRuntime,route:Running
                     dialog=null;onFollowOnly()
                 }
                 is StartIntent2027.Record -> if(!pending && OutdoorStart.record(startScene)==intent) {
-                    confirmedStart=OutdoorKind.valueOf(intent.kind.name) to route
+                    confirmedStart=OutdoorKind.valueOf(intent.kind.name) to route?.let { chosen ->
+                        chosen.copy(points=chosen.points.toList(),segments=chosen.segments.map {it.toList()},
+                            waypoints=chosen.waypoints.toList(),notes=chosen.notes.toList(),terrain=chosen.terrain.toList(),
+                            elevationProfile=chosen.elevationProfile.toList(),elevationSegments=chosen.elevationSegments.map {it.toList()})
+                    }
                     confirmedOpponent=opponentPreparation.takeIf { intent.kind==OutdoorKind2027.RUN }
                     dialog=null;authorize(OutdoorRecordingService.START)
                 }

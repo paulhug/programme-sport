@@ -16,7 +16,7 @@ import androidx.compose.ui.unit.dp
 
 /** Two short screens, then the free phrase. No permission or model download blocks creation. */
 @Composable
-internal fun CreationWelcome2027(onCreate: () -> Unit, modifier: Modifier = Modifier) {
+internal fun CreationWelcome2027(onCreate: () -> Unit, modifier: Modifier = Modifier, onLater: (() -> Unit)? = null) {
     var page by rememberSaveable { mutableStateOf(0) }
     var finishing by remember { mutableStateOf(false) }
     BackHandler(enabled = page > 0 && !finishing) { page = 0 }
@@ -56,5 +56,11 @@ internal fun CreationWelcome2027(onCreate: () -> Unit, modifier: Modifier = Modi
             .testTag("creation-welcome-next"), enabled = !finishing) { Text(if (page == 0) "Continuer" else "Écrire mon ambition") }
         if (page == 0) TextButton(::finish, Modifier.fillMaxWidth().heightIn(min = 48.dp), enabled = !finishing) { Text("Écrire mon ambition maintenant") }
         else TextButton({ page = 0 }, Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Retour") }
+        onLater?.let { later ->
+            TextButton({ if (!finishing) { finishing = true; later() } },
+                Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("creation-welcome-later"), enabled = !finishing) {
+                Text("Plus tard")
+            }
+        }
     }
 }

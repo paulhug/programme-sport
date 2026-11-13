@@ -36,12 +36,15 @@ data class OutdoorGuidanceView(
     val maneuvers: List<LiveGuidance.Maneuver> = emptyList(),
     /** In-memory presentation lifetime; never written to a route, activity or resume file. */
     val sessionGeneration: Long = 0L,
+    val voiceEnabled:Boolean=true,
 )
 
 /** Sortie des annonces : synthèse vocale et retour haptique. L'implémentation Android est [AndroidGuidanceOutput]. */
 interface GuidanceOutput {
     fun speak(cue: CourseCues.Cue)
     fun haptic(pattern: CourseCues.Haptic)
+    fun hapticCue(cue:CourseCues.Cue) {cue.haptic?.let(::haptic)}
+    fun voicePreference(enabled:Boolean) {}
     fun silence()
     /** Pause de l'enregistrement : interrompt une vibration en cours, sans couper les annonces. */
     fun pause() {}
@@ -75,23 +78,45 @@ class OutdoorGuidanceRuntime(
     internal val programPace = OutdoorProgramPaceController()
     private var programAnnouncements = true
     private var programRecordingId: String? = null
+    private var programSourceOwner:Any?=null
+    private var programSourcePlan:((String)->com.programmesport.Plan?)?=null
+    private val programSources=linkedMapOf<Any,(String)->com.programmesport.Plan?>()
+    private var voicePreferenceKnown=false
     @Volatile var output: GuidanceOutput? = null
+        set(value) {synchronized(this) {
+            if(field===value)return
+            val previous=field;field=value
+            var failed=false
+            try {previous?.silence()} catch(_:Exception) {failed=true}
+            try {if(voicePreferenceKnown)value?.voicePreference(voiceAllowed)} catch(_:Exception) {failed=true}
+            if(failed)mutable.value=mutable.value.copy(message=ANNOUNCE_FAILED)
+        }}
     @Volatile private var voiceAllowed = true
     @Volatile private var turnsAllowed = true
     @Volatile private var waypointsAllowed = true
 
     @Synchronized fun preferences(voice: Boolean, turns: Boolean, waypoints: Boolean) {
+        val retireRoute=turnsAllowed && !turns || waypointsAllowed && !waypoints
+        voicePreferenceKnown=true
         voiceAllowed = voice; turnsAllowed = turns; waypointsAllowed = waypoints
-        if (!voice) try { output?.pause() } catch (_: Exception) {
-            mutable.value = mutable.value.copy(message = ANNOUNCE_FAILED)
-        }
+        mutable.value=mutable.value.copy(voiceEnabled=voice)
+        // Voice admission is specific to Outdoor owners; haptics and explicitly enabled training stay independent.
+        var failed=false
+        try {output?.voicePreference(voice)} catch(_:Exception) {failed=true}
+        if(retireRoute)try {output?.pauseRoute()} catch(_:Exception) {failed=true}
+        if(failed)mutable.value=mutable.value.copy(message=ANNOUNCE_FAILED)
     }
     @Synchronized fun pauseGuidance() {
         if (follow == null && programPace.state.value.planId == null) return
+        if(!mutable.value.pausedByUser && programPace.state.value.planId!=null)programPace.controlRevision()
         mutable.value = mutable.value.copy(pausedByUser = true)
         holdOutcome()?.let { mutable.value = mutable.value.copy(message = it) }
     }
-    @Synchronized fun resumeGuidance() { programPace.hold(); mutable.value = mutable.value.copy(pausedByUser = false) }
+    @Synchronized fun resumeGuidance() {
+        if(mutable.value.pausedByUser && programPace.state.value.planId!=null)programPace.controlRevision()
+        refreshProgramSource()
+        programPace.hold();mutable.value=mutable.value.copy(pausedByUser=false)
+    }
 
     private val mutable = MutableStateFlow(OutdoorGuidanceView())
     val state: StateFlow<OutdoorGuidanceView> = mutable.asStateFlow()
@@ -128,7 +153,9 @@ class OutdoorGuidanceRuntime(
         mutable.value = OutdoorGuidanceView(true, route.name, resumed?.cues?.snapshot()?.let { it.started && !it.stopped } ?: announce,
             resumed != null, null, null, null, sheet, null, message = if (audioHeld) null else ANNOUNCE_FAILED,
             lengthM = f.guidance.lengthM, maneuvers = f.guidance.maneuvers,
-            sessionGeneration = ++sessionGeneration)
+            // Opening/replacing a route does not consent to resume the linked programme.
+            pausedByUser = mutable.value.pausedByUser && programPace.state.value.planId != null,
+            sessionGeneration = ++sessionGeneration,voiceEnabled=voiceAllowed)
         save(force = true)
         return true
     }
@@ -151,9 +178,19 @@ class OutdoorGuidanceRuntime(
             programPace.onFix(timeMs, recordedDistanceM, sampleUse, recordingId)
             return
         }
+        // The canonical snapshot may change before its asynchronous observer is dispatched.
+        // Read it at the measurement boundary as well, before any dose or cue is credited.
+        refreshProgramSource()
         programRecordingId = recordingId
         if (mutable.value.pausedByUser) { programPace.hold(); return }
         programPace.onFix(timeMs, recordedDistanceM, sampleUse, recordingId)?.let(::sayProgramPace)
+        if (sampleUse == null && programPace.state.value.recordingId != null) pauseProgramOutput()
+        if(sampleUse!=null && sampleUse !in setOf(com.programmesport.outing.SampleUse.ACCEPTED,com.programmesport.outing.SampleUse.STILL)) {
+            val problem=holdOutcome()
+            mutable.value=mutable.value.copy(message=listOfNotNull(
+                "Position écartée par l’enregistrement : le guidage attend une nouvelle mesure admissible.",problem).joinToString(" "))
+            return
+        }
         val f = follow ?: return
         val tick = f.onFix(lat, lon, timeMs, accuracyM)
         val cue = tick.hearing.cues.firstOrNull()
@@ -324,26 +361,45 @@ class OutdoorGuidanceRuntime(
         // Une sortie vocale ou haptique défaillante n'arrête ni le guidage ni l'enregistrement : le texte reste affiché.
         var failed = false
         try { if (voiceAllowed && CourseCues.Channel.SPEECH in cue.channels) out.speak(cue) } catch (_: Exception) { failed = true }
-        try { if (CourseCues.Channel.HAPTIC in cue.channels) cue.haptic?.let(out::haptic) } catch (_: Exception) { failed = true }
+        try { if (CourseCues.Channel.HAPTIC in cue.channels) out.hapticCue(cue) } catch (_: Exception) { failed = true }
         if (failed) mutable.value = mutable.value.copy(message = ANNOUNCE_FAILED)
     }
 
     /** Explicit start from a programme already visible in Outdoor; no journal action is implied. */
-    @Synchronized internal fun startProgramPace(plan: com.programmesport.Plan, recordingId: String?) {
+    internal fun startProgramPace(plan:com.programmesport.Plan,recordingId:String?)=startProgramPace(plan,recordingId,null,null)
+    @Synchronized internal fun startProgramPace(plan:com.programmesport.Plan,recordingId:String?,sourceSessionId:String?,expectedRevision:Long?) {
+        if(expectedRevision!=null && programPace.state.value.revision!=expectedRevision)return
         if (recordingId == null || mutable.value.pausedByUser || programRecordingId?.let { it != recordingId } == true) return
         if (programPace.segments(plan).isEmpty()) return
+        val latest=if(sourceSessionId==null)plan else programSourcePlan?.invoke(sourceSessionId)
+        if(latest==null || programPace.prescription(latest)!=programPace.prescription(plan)) {
+            mutable.value=mutable.value.copy(message="La prescription source a changé ou doit être relue. Vérifie-la avant de lancer les blocs.")
+            return
+        }
         pauseProgramOutput()
         programRecordingId = recordingId
-        val cue = programPace.start(plan, recordingId)
+        val cue = programPace.start(latest,recordingId,sourceSessionId)
         programPace.muteAnnouncements(!programAnnouncements)
         cue?.let(::sayProgramPace)
     }
-    @Synchronized internal fun stopProgramPace() { programPace.stop(); pauseProgramOutput() }
-    @Synchronized internal fun continueProgramPace(recordingId: String?) {
-        if (recordingId == null || mutable.value.pausedByUser || programPace.state.value.recordingId != recordingId) return
+    internal fun stopProgramPace()=stopProgramPace(null)
+    @Synchronized internal fun stopProgramPace(expectedRevision:Long?) {
+        if(expectedRevision!=null && programPace.state.value.revision!=expectedRevision)return
+        programPace.stop();pauseProgramOutput()
+    }
+    internal fun continueProgramPace(recordingId:String?)=continueProgramPace(recordingId,null,null)
+    @Synchronized internal fun continueProgramPace(recordingId:String?,expectedRevision:Long?,expectedSegmentId:String?) {
+        // An old control from another outing cannot even disturb the current source review.
+        if (recordingId == null || programPace.state.value.recordingId != recordingId) return
+        refreshProgramSource()
+        if(expectedRevision!=null && programPace.state.value.revision!=expectedRevision ||
+            expectedSegmentId!=null && programPace.state.value.current?.id!=expectedSegmentId)return
+        if (mutable.value.pausedByUser) return
         programPace.continueAfterManual()?.let(::sayProgramPace)
     }
-    @Synchronized internal fun muteProgramAnnouncements(muted: Boolean) {
+    internal fun muteProgramAnnouncements(muted:Boolean)=muteProgramAnnouncements(muted,null)
+    @Synchronized internal fun muteProgramAnnouncements(muted:Boolean,expectedRevision:Long?) {
+        if(expectedRevision!=null && programPace.state.value.revision!=expectedRevision)return
         if (programPace.state.value.planId == null || !muted && mutable.value.pausedByUser) return
         programAnnouncements = !muted
         programPace.muteAnnouncements(muted)
@@ -353,9 +409,46 @@ class OutdoorGuidanceRuntime(
         try { output?.pauseProgram() } catch (_: Exception) { mutable.value = mutable.value.copy(message = ANNOUNCE_FAILED) }
     }
 
+    @Synchronized internal fun installProgramSource(owner:Any,read:(String)->com.programmesport.Plan?) {
+        programSources.remove(owner);programSources[owner]=read
+        programSourceOwner=owner;programSourcePlan=read
+    }
+    @Synchronized internal fun removeProgramSource(owner:Any) {
+        if(programSources.remove(owner)==null || programSourceOwner!==owner)return
+        val previous=programSources.entries.lastOrNull()
+        programSourceOwner=previous?.key;programSourcePlan=previous?.value
+        programPace.state.value.sourceSessionId?.let {observeProgramRevision(null,it)}
+    }
+    /** RAM source proof, not a date/plan-ID inference. Failure withdraws targets before counting. */
+    private fun refreshProgramSource() {
+        val bound=programPace.state.value.sourceSessionId ?: return
+        val latest=try {programSourcePlan?.invoke(bound)} catch (_:Exception) {null}
+        if(programPace.observe(latest,bound))pauseProgramOutput()
+    }
+    @Synchronized internal fun observeProgramRevision(plan:com.programmesport.Plan?,sourceSessionId:String?) {
+        val bound=programPace.state.value.sourceSessionId
+        val current=if(bound!=null && sourceSessionId==bound)programSourcePlan?.invoke(bound) else plan
+        if(programPace.observe(current,sourceSessionId))pauseProgramOutput()
+    }
+    @Synchronized internal fun applyProgramRevision(offer:OutdoorProgramRevision,expectedRevision:Long) {
+        val current=programPace.state.value
+        if(current.revision!=expectedRevision || current.pendingRevision!==offer || mutable.value.pausedByUser)return
+        val source=current.sourceSessionId
+        if(source!=null) {
+            val latest=programSourcePlan?.invoke(source)
+            if(latest!=offer.plan) {observeProgramRevision(latest,source);return}
+        }
+        programPace.acceptRevision(offer)?.let(::sayProgramPace)
+    }
+    @Synchronized internal fun setProgramGuidancePaused(expectedRevision:Long,paused:Boolean) {
+        if(programPace.state.value.revision!=expectedRevision || programPace.state.value.planId==null)return
+        if(paused)pauseGuidance() else resumeGuidance()
+    }
+
     private fun sayProgramPace(text: String) {
         if (!programAnnouncements || mutable.value.pausedByUser) return
-        val cue = CourseCues.Cue("program:${programPace.state.value.recordingId}:${programPace.state.value.planId}:${programPace.state.value.index}",
+        pauseProgramOutput()
+        val cue = CourseCues.Cue("program:${programPace.state.value.recordingId}:${programPace.state.value.planId}:${programPace.state.value.revision}:${programPace.state.value.index}",
             CourseCues.Kind.WAYPOINT_REACHED, CourseCues.Priority.NORMAL, text, null, null, null,
             setOf(CourseCues.Channel.VISUAL, CourseCues.Channel.SPEECH, CourseCues.Channel.HAPTIC), CourseCues.Haptic.CONFIRM)
         // Uses the existing output and its system/silence/haptic preferences, independently of route turns.

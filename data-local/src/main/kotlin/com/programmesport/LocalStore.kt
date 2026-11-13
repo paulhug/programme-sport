@@ -975,13 +975,14 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
             val read = readAmbitionPathInside(goalId, pack, clock.millis())
             // The live protection check may advance the clock; adoption must follow its actual facts.
             val now = clock.millis()
-            val selections = AmbitionProtocols.selections(read.goal, read.facts)
+            AmbitionProtocols.selections(read.goal, read.facts)
             val current = read.current
-            val understanding = listOf(com.programmesport.chemin.AmbitionUnderstanding.understand(read.goal.name))
-            val proposal = current?.let { com.programmesport.chemin.c7.PathRevisionEngine.evaluate(it,
-                requireNotNull(read.before), read.facts, selections, read.refusedProposalIds, afterAmbitions = understanding) }
+            val zone = ZoneId.of(read.facts.journal.input.settings.timeZoneId ?: ZoneId.systemDefault().id)
+            val canonical = com.programmesport.programme.CanonicalProgramContext.read(goalId, read.facts, zone)
+            val proposal = current?.let { com.programmesport.programme.CanonicalProgramContext.assess(canonical,
+                it, requireNotNull(read.before), read.facts, read.refusedProposalIds).proposal }
             val reconfirming = decision == PathDecision.RECONFIRM_CURRENT
-            val chosen = if (current == null || reconfirming) CheminProjector.project(understanding, read.facts, selections)
+            val chosen = if (current == null || reconfirming) com.programmesport.programme.CanonicalProgramContext.project(canonical, read.facts)
                 else requireNotNull(proposal?.recomposed) { "Aucun nouveau fait admissible ne demande cette révision." }
             val reconfirmation = if (reconfirming) {
                 require(current != null) { "Aucun chemin n’est adopté à relire." }
@@ -1077,7 +1078,7 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
     }
 
     private suspend fun actionGuards(): Map<String,String> =
-        dao.currentKinds(listOf("settings","pain","session","benchmark","goal","availability","sport_engagement"))
+        dao.currentKinds(listOf("settings","pain","session","benchmark","goal","goal_program","availability","sport_engagement"))
             .associate { "${it.kind}:${it.entity}" to it.id }
 
     /** Local application P4 only. This operation has no CapabilityCatalog/cloud entry. */
@@ -1089,18 +1090,59 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
             val goal = Codec.json.decodeFromString<Goal>(row.payload)
             require(goal == expected && Coach.active(goal) && AmbitionAdoption.isAmbition(goal) &&
                 goal.metric == "free" && goal.quality == null) { "Ton ambition a changé : relis-la." }
-            require(deadline != goal.deadline) { "Cette échéance est déjà enregistrée." }
+            val after = com.programmesport.programme.CanonicalProgramContext.ownDeadline(goal, deadline)
+            require(after != goal) { "Cette échéance propre est déjà enregistrée." }
+            val programs = dao.currentKinds(listOf("goal_program")).map { Codec.json.decodeFromString<GoalProgram>(it.payload) }
+            val zone = ZoneId.of(currentSettings().timeZoneId ?: ZoneId.systemDefault().id)
+            val metadata = com.programmesport.programme.CanonicalProgramContext.resolve(goal, programs, clock.millis(), zone)
             require(deadline == null || deadline > clock.millis()) { "Choisis une échéance à venir." }
             ActionDraft("set_ambition_deadline", goal.id,
                 "Échéance actuelle", if (deadline == null) "Échéance retirée" else "Nouvelle échéance choisie",
                 "Ton ambition relue avant validation", row.id, actionGuards(),
-                goal = goal, goalAfter = goal.copy(deadline = deadline))
+                goal = goal, goalAfter = after,
+                reviewFactsFr = metadata.factsFr + "Choix propre confirmé : l’héritage de l’échéance sera désactivé ; les autres champs restent conservés.")
+        }
+    }
+
+    private suspend fun requireDisplayedGoalProgram(goal: Goal, expectedProgram: GoalProgram?) {
+        require(expectedProgram == null || expectedProgram.id == goal.programId)
+        val parent = goal.programId?.let { id -> dao.head("goal_program:$id")?.takeUnless { it.deleted } }
+            ?.let { Codec.json.decodeFromString<GoalProgram>(it.payload) }
+        require(parent == expectedProgram) { "Le programme et ses valeurs héritées ont changé. Relis-les avant de confirmer." }
+    }
+
+    private suspend fun extendedGoalDeadline(goal: Goal, deadline: Long): Pair<Goal, List<String>> {
+        val programs = dao.currentKinds(listOf("goal_program")).map { Codec.json.decodeFromString<GoalProgram>(it.payload) }
+        val zone = ZoneId.of(currentSettings().timeZoneId ?: ZoneId.systemDefault().id)
+        val metadata = com.programmesport.programme.CanonicalProgramContext.resolve(goal, programs, clock.millis(), zone)
+        val current = requireNotNull(metadata.resolved.deadline) { "Aucune échéance effective à prolonger. Choisis une échéance dans le formulaire." }
+        require(deadline > current && deadline > clock.millis()) { "Choisis une échéance après l’échéance effective actuelle et à venir." }
+        return com.programmesport.programme.CanonicalProgramContext.ownDeadline(goal, deadline) to
+            (metadata.factsFr + "L’échéance choisie devient propre à l’objectif ; les autres champs sont conservés.")
+    }
+
+    suspend fun prepareGoalDeadlineExtension(id: String, deadline: Long, expectedGoal: Goal? = null,
+        expectedProgram: GoalProgram? = null, guardExpectedProgram: Boolean = false,
+        turnId: String? = null): ActionDraft = mutex.withLock {
+        db.withTransaction {
+            val row = requireNotNull(dao.head("goal:$id")?.takeUnless { it.deleted }) { "Cet objectif n’est plus disponible." }
+            val goal = Codec.json.decodeFromString<Goal>(row.payload)
+            require(Coach.active(goal) && (expectedGoal == null || expectedGoal == goal)) { "Cet objectif a changé depuis le formulaire." }
+            if (guardExpectedProgram) requireDisplayedGoalProgram(goal, expectedProgram)
+            val (after, facts) = extendedGoalDeadline(goal, deadline)
+            require(Journal.validate(listOf(row.entry().copy(payload = Codec.json.encodeToString(after), supersedes = null))).isEmpty()) {
+                "L’objectif doit être corrigé avant de prolonger cette échéance. Vérifie sa priorité et ses valeurs."
+            }
+            ActionDraft("extend_goal_deadline", goal.id, "Échéance effective relue", "Nouvelle échéance propre",
+                "Objectif et programme relus avant validation", row.id, actionGuards(), goal = goal,
+                goalAfter = after, turn = assistantActionTurn(turnId), reviewFactsFr = facts)
         }
     }
 
     private suspend fun assistantActionTurn(id: String?): EventRow? = id?.let {
         requireNotNull(dao.head("assistant_turn:$it")).also { row ->
-            require(!row.deleted && !Codec.json.decodeFromString<AssistantTurn>(row.payload).confirmed) {
+            val turn = Codec.json.decodeFromString<AssistantTurn>(row.payload)
+            require(!row.deleted && !turn.confirmed && turn.actions.any { it.kind == AssistantActions.REVIEW }) {
                 "Cette proposition a déjà été confirmée ou retirée."
             }
         }
@@ -1125,6 +1167,51 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
             ActionDraft("adjust_goal_target", current.id, "${current.target ?: "non renseignée"} ${current.unit}",
                 "$target ${current.unit}", "Cible explicitement choisie · révision ${row.id}", row.id,
                 actionGuards(), goal = current, goalAfter = current.copy(target = target), turn = turn, pack = pack, reviewFactsFr = targetFacts)
+        }
+    }
+
+    private fun compositeTargetGoal(review: com.programmesport.programme.CompositeTargetRevision.Review,
+        pack: Pack, heads: List<Entry>, at: Long, decisionId: String): Goal {
+        require(review.canonicalCalendar) { "Relis cette cible avec le calendrier et la priorité effectifs avant adoption." }
+        val facts = AmbitionAdoption.facts(pack, heads, review.preparedAt)
+        val decision = HeldPathDecision(decisionId, "target:${review.sourceGoal.id}:${review.sourceHead.id}",
+            PathDecision.ADOPT, at, com.programmesport.chemin.c7.JournalFingerprint.of(facts.journal),
+            AmbitionProtocols.packFingerprint(pack), "Cible modifiée volontairement après relecture du programme complet.",
+            review.project.capacities.states.flatMap { it.sources }.distinct().map {
+                HeldPathSourceRef(it.kind, it.id, it.revision, it.at) })
+        val held = HeldPathCodec.capture(review.project, facts.journal, pack, at, decision)
+        return review.sourceGoal.copy(name = review.revisedPhrase, ambitionConfiguration = review.configuration,
+            heldPath = held, modified = at)
+    }
+
+    /** The UI never substitutes a filtered dashboard for the canonical history used by replay. */
+    suspend fun assistantCompositeTargetReview(expected: Goal,
+        selection: com.programmesport.programme.CompositeTargetRevision.Selection, target: Double,
+        pack: Pack): com.programmesport.programme.CompositeTargetRevision.Review = mutex.withLock {
+        db.withTransaction {
+            val heads = dao.currentIncludingDeleted().map { it.entry() }
+            val source = requireNotNull(heads.singleOrNull { it.kind == "goal" && it.entity == expected.id && !it.deleted })
+            require(Codec.json.decodeFromString<Goal>(source.payload) == expected) { "Cette ambition a changé : relis sa cible." }
+            val zone = ZoneId.of(currentSettings().timeZoneId ?: ZoneId.systemDefault().id)
+            com.programmesport.programme.CompositeTargetRevision.prepareCanonical(pack, heads, expected.id, selection, target, clock.millis(), zone)
+        }
+    }
+
+    /** One selected composite target, reviewed against all canonical facts and the existing format. */
+    suspend fun prepareAssistantCompositeTarget(review: com.programmesport.programme.CompositeTargetRevision.Review,
+        pack: Pack, turnId: String? = null): ActionDraft = mutex.withLock {
+        db.withTransaction {
+            val heads = dao.currentIncludingDeleted().map { it.entry() }
+            val now = clock.millis()
+            val zone = ZoneId.of(currentSettings().timeZoneId ?: ZoneId.systemDefault().id)
+            val checked = com.programmesport.programme.CompositeTargetRevision.replay(review, pack, heads, now, zone)
+            val row = requireNotNull(dao.head("goal:${checked.sourceGoal.id}")?.takeUnless { it.deleted })
+            val after = compositeTargetGoal(checked, pack, heads, now, UUID.randomUUID().toString())
+            val turn = assistantActionTurn(turnId)
+            ActionDraft("adjust_composite_target", checked.sourceGoal.id, checked.sourceGoal.name, after.name,
+                "Programme complet relu · révision ${row.id}", row.id, actionGuards(),
+                goal = checked.sourceGoal, goalAfter = after, turn = turn, pack = pack,
+                reviewFactsFr = checked.factsFr, compositeTargetReview = checked)
         }
     }
 
@@ -1163,14 +1250,16 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
 
     /** Read-only binding to canonical revisions, shared by the UI and Copilot. */
     suspend fun prepareAction(value: CapabilityValue, turnId:String?=null, pack:Pack?=null,
-        practiceReview: PathPlacement.Review? = null): ActionDraft = mutex.withLock {
+        practiceReview: PathPlacement.Review? = null, expectedGoal: Goal? = null,
+        expectedProgram: GoalProgram? = null, guardExpectedProgram: Boolean = false): ActionDraft = mutex.withLock {
         db.withTransaction {
+            if (guardExpectedProgram) requireDisplayedGoalProgram(requireNotNull(expectedGoal), expectedProgram)
             val week=(value as? CapabilityValue.WeekPlan)?.proposal
             val budget=value as? CapabilityValue.WeeklyBudget
             if(week!=null || budget!=null) {
                 val current=dao.current()
                 val guards=dao.currentIncludingDeleted().associate { "${it.kind}:${it.entity}" to it.id }
-                val turn=turnId?.let { requireNotNull(dao.head("assistant_turn:$it")) }
+                val turn=assistantActionTurn(turnId)
                 require(turn==null || !turn.deleted && !Codec.json.decodeFromString<AssistantTurn>(turn.payload).confirmed) { "Cette proposition a déjà été confirmée." }
                 if(week!=null) {
                     require(current.map {it.id}.sorted()==week.journalRevisions) { "Le journal a changé : relisez la semaine." }
@@ -1192,13 +1281,21 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
             val change = value as? CapabilityValue.GoalChange
             val goal = change?.before ?: (value as? CapabilityValue.Draft)?.proposal?.intents?.singleOrNull()
                 ?.let { it as? AssistantIntent.GoalIdUpdate }?.takeIf { it.status==GoalStatus.PAUSED }?.expected
-            val goalAfter = change?.after ?: goal?.copy(status=GoalStatus.PAUSED)
+            var goalAfter = change?.after ?: goal?.copy(status=GoalStatus.PAUSED)
+            var goalReviewFacts = emptyList<String>()
+            require(expectedGoal == null || goal == expectedGoal) { "Cet objectif a changé depuis le formulaire. Relis sa version actuelle." }
             if(change!=null) require(when(change.operation) {
                 "complete_goal" -> change.after == change.before.copy(status=GoalStatus.COMPLETE)
-                "extend_goal_deadline" -> change.before.deadline!=null && change.after.deadline!=null &&
-                    change.after.deadline!! > change.before.deadline!! && change.after.deadline!! > clock.millis() && change.after == change.before.copy(deadline=change.after.deadline)
+                "extend_goal_deadline" -> change.after.deadline!=null && change.after.deadline!! > clock.millis() &&
+                    (change.after == change.before.copy(deadline=change.after.deadline) ||
+                        change.after == com.programmesport.programme.CanonicalProgramContext.ownDeadline(change.before,change.after.deadline))
                 else -> false
             }) { "Modification non déclarée." }
+            if(change?.operation=="extend_goal_deadline") {
+                val extended = extendedGoalDeadline(change.before, requireNotNull(change.after.deadline))
+                goalAfter = extended.first
+                goalReviewFacts = extended.second
+            }
             val activity = (value as? CapabilityValue.PlannedCancellation)?.activity
             require(activity==null || !AssistantModelPrivacy.containsHealth(activity) || currentSettings().assistantHealthAccess) { "L’accès Santé a été révoqué." }
             require((goal!=null) xor (activity!=null)) { "Cette capacité ne prépare pas une action P4." }
@@ -1211,12 +1308,13 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
             } else {
                 require(Codec.json.decodeFromString<Activity>(row.payload)==activity && activity?.state==ActivityState.PLANNED) { "L’activité a changé." }
             }
-            val turn=turnId?.let { requireNotNull(dao.head("assistant_turn:$it")) }
+            val turn=assistantActionTurn(turnId)
             require(turn==null || !turn.deleted && !Codec.json.decodeFromString<AssistantTurn>(turn.payload).confirmed) { "Cette proposition a déjà été confirmée." }
             ActionDraft(change?.operation ?: if(goal!=null) "pause_goal" else "cancel_planned_activity",id,
                 goal?.let { "${it.name} : ${if(it.status==GoalStatus.MAINTAIN) "maintien" else "actif"}" + if(change?.operation=="extend_goal_deadline") " · échéance ${it.deadline?.let(java.time.Instant::ofEpochMilli) ?: "absente"}" else "" } ?: "${activity!!.sport} · ${java.time.Instant.ofEpochMilli(activity.at).atZone(ZoneId.of(activity.zone)).format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm"))} (${activity.zone}) : prévue",
                 if(goal!=null) when(change?.operation) { "complete_goal" -> "État : terminé ; autres champs conservés."; "extend_goal_deadline" -> "Échéance : ${java.time.Instant.ofEpochMilli(goalAfter!!.deadline!!)} ; autres champs conservés."; else -> "État : en pause ; autres champs conservés." } else "État : annulée ; date, unités, sources et contenu conservés.",
-                "Journal $kind · révision ${row.id}",row.id,actionGuards(),goal,activity,turn,goalAfter)
+                "Journal $kind · révision ${row.id}",row.id,actionGuards(),goal,activity,turn,goalAfter,
+                reviewFactsFr=goalReviewFacts)
         }
     }
 
@@ -1236,7 +1334,24 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
                 val goal=Codec.json.decodeFromString<Goal>(row.payload)
                 require(goal==draft.goal && goal.status in setOf(GoalStatus.ACTIVE,GoalStatus.MAINTAIN))
                 if(draft.capability=="extend_goal_deadline") require(requireNotNull(draft.goalAfter?.deadline)>now) { "La nouvelle échéance est déjà passée." }
-                if(draft.capability == "adjust_goal_target") {
+                if(draft.capability=="extend_goal_deadline") {
+                    val expected = extendedGoalDeadline(goal, requireNotNull(draft.goalAfter?.deadline)).first
+                    require(draft.goalAfter == expected) { "L’échéance ou son héritage ne correspond plus à l’aperçu." }
+                }
+                if(draft.capability == "adjust_composite_target") {
+                    val review = requireNotNull(draft.compositeTargetReview)
+                    val pack = requireNotNull(draft.pack)
+                    val heads = dao.currentIncludingDeleted().map { it.entry() }
+                    val zone = ZoneId.of(currentSettings().timeZoneId ?: ZoneId.systemDefault().id)
+                    val checked = com.programmesport.programme.CompositeTargetRevision.replay(review, pack, heads, now, zone)
+                    val after = requireNotNull(draft.goalAfter)
+                    val decision = requireNotNull(after.heldPath).lastDecision
+                    require(after == compositeTargetGoal(checked, pack, heads, decision.at, decision.id)) {
+                        "La cible ou le programme ne correspond plus à l’aperçu."
+                    }
+                    append(kind, goal.id, Codec.json.encodeToString(after.copy(modified = now)), row.at,
+                        source = row.source, sourceId = row.sourceId)
+                } else if(draft.capability == "adjust_goal_target") {
                     val after = requireNotNull(draft.goalAfter)
                     val target = requireNotNull(after.target)
                     require(after == goal.copy(target = target)) { "Seule la cible choisie peut être modifiée." }
@@ -1246,11 +1361,11 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
                     val after = requireNotNull(draft.goalAfter)
                     val chosenDeadline = after.deadline
                     require(Coach.active(goal) && AmbitionAdoption.isAmbition(goal) && goal.metric == "free" && goal.quality == null &&
-                        after == goal.copy(deadline = chosenDeadline) && chosenDeadline != goal.deadline) {
+                        after == com.programmesport.programme.CanonicalProgramContext.ownDeadline(goal, chosenDeadline) && after != goal) {
                         "Ton ambition a changé : relis-la."
                     }
                     require(chosenDeadline == null || chosenDeadline > now) { "Cette échéance est déjà passée : choisis-en une autre." }
-                    append(kind, goal.id, Codec.json.encodeToString(after), row.at, source = row.source, sourceId = row.sourceId)
+                    append(kind, goal.id, Codec.json.encodeToString(after.copy(modified = now)), row.at, source = row.source, sourceId = row.sourceId)
                 } else append(kind,goal.id,Codec.json.encodeToString(requireNotNull(draft.goalAfter).copy(modified=now)),goal.created)
             } else {
                 val activity=Codec.json.decodeFromString<Activity>(row.payload)
@@ -1268,6 +1383,7 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
             }
             val message=when(draft.capability) { "complete_goal" -> "Objectif terminé"; "extend_goal_deadline" -> "Échéance prolongée";
                 "adjust_goal_target" -> "Cible de l’objectif modifiée";
+                "adjust_composite_target" -> "Cible du programme modifiée, autres cibles conservées";
                 "move_planned_activity" -> "Séance prévue déplacée, prescription conservée";
                 "set_ambition_deadline" -> if (draft.goalAfter?.deadline == null) "Échéance retirée" else "Échéance enregistrée";
                 "pause_goal" -> "Objectif mis en pause"; else -> "Activité planifiée annulée" }
@@ -1426,6 +1542,43 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
         }
     }
 
+    /** A form edits exactly its displayed source; a concurrent change never becomes its new base. */
+    suspend fun saveGoal(expected: Goal?, value: Goal): JournalUndo =
+        saveGoalCompared(expected, value, null, false)
+
+    suspend fun saveGoal(expected: Goal?, value: Goal, expectedProgram: GoalProgram?): JournalUndo =
+        saveGoalCompared(expected, value, expectedProgram, true)
+
+    private suspend fun saveGoalCompared(expected: Goal?, value: Goal,
+        expectedProgram: GoalProgram?, checkProgram: Boolean): JournalUndo = mutex.withLock {
+        require(expected == null || (expected.id == value.id && expected.created == value.created)) {
+            "L’identité de cet objectif ne peut pas être modifiée."
+        }
+        db.withTransaction {
+            if (checkProgram) {
+                require(expected == null || value.programId == expected.programId) {
+                    "Le rattachement se modifie depuis le programme."
+                }
+                val parentId = expected?.programId ?: value.programId
+                require(expectedProgram == null || expectedProgram.id == parentId)
+                val parent = parentId?.let { id -> dao.head("goal_program:$id")?.takeUnless { it.deleted } }
+                    ?.let { Codec.json.decodeFromString<GoalProgram>(it.payload) }
+                require(parent == expectedProgram) {
+                    "Le programme et ses valeurs héritées ont changé. Relis-les avant d’enregistrer."
+                }
+            }
+            val previous = dao.head("goal:${value.id}")
+            require(if (expected == null) previous == null else previous != null && !previous.deleted &&
+                Codec.json.decodeFromString<Goal>(previous.payload) == expected) {
+                "Cet objectif a changé depuis l’ouverture du formulaire. Relis sa version actuelle avant d’enregistrer."
+            }
+            val written = append("goal", value.id, Codec.json.encodeToString(value), value.modified,
+                source = previous?.source ?: "manual", sourceId = previous?.sourceId)
+            JournalUndo(listOfNotNull(previous), mapOf("goal:${value.id}" to written.id), clock.millis() + 8_000,
+                if (previous == null) listOf(EventRow.from(written)) else emptyList())
+        }
+    }
+
     /** A reviewed draft batch is all-or-nothing and can never replace an existing goal. */
     suspend fun createGoals(goals: List<Goal>) = mutex.withLock {
         require(goals.size in 1..10 && goals.map {it.id}.distinct().size==goals.size)
@@ -1448,6 +1601,68 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
         }
     }
 
+    /** An existing program and its complete displayed membership are one compare-and-save. */
+    suspend fun editGoalProgram(expectedProgram: GoalProgram, value: GoalProgram,
+        expectedGoals: List<Goal>, changedGoals: List<Goal>): JournalUndo = mutex.withLock {
+        require(GoalPrograms.valid(value) && value.id == expectedProgram.id && value.created == expectedProgram.created)
+        require(expectedGoals.map { it.id }.distinct().size == expectedGoals.size &&
+            changedGoals.map { it.id }.distinct().size == changedGoals.size)
+        val originals = expectedGoals.associateBy { it.id }
+        require(expectedGoals.all { it.programId == null || it.programId == value.id })
+        require(changedGoals.all { changed -> originals[changed.id]?.let { before ->
+            before.created == changed.created && (changed.programId == null || changed.programId == value.id)
+        } == true })
+        db.withTransaction {
+            val previous = requireNotNull(dao.head("goal_program:${value.id}")?.takeUnless { it.deleted }) {
+                "Ce programme n’est plus disponible. Ton brouillon n’a pas été enregistré."
+            }
+            require(Codec.json.decodeFromString<GoalProgram>(previous.payload) == expectedProgram) {
+                "Ce programme a changé depuis l’ouverture du brouillon. Relis sa version actuelle."
+            }
+            val children = dao.currentKinds(listOf("goal")).map { Codec.json.decodeFromString<Goal>(it.payload) }
+                .filter { it.programId == value.id }
+            require(children.associateBy { it.id } == expectedGoals.filter { it.programId == value.id }.associateBy { it.id }) {
+                "Les objectifs de ce programme ont changé. Relis leur version actuelle."
+            }
+            val rows = expectedGoals.associate { expected ->
+                val row = requireNotNull(dao.head("goal:${expected.id}")?.takeUnless { it.deleted }) {
+                    "Un objectif n’est plus disponible. Aucune partie du brouillon n’a été enregistrée."
+                }
+                require(Codec.json.decodeFromString<Goal>(row.payload) == expected) {
+                    "Un objectif a changé depuis le brouillon. Aucune partie n’a été enregistrée."
+                }
+                expected.id to row
+            }
+            val actualChanges = changedGoals.filter { it != originals[it.id] }
+            require(value != expectedProgram || actualChanges.isNotEmpty()) { "Aucune modification à enregistrer." }
+            if (value != expectedProgram) append("goal_program", value.id, Codec.json.encodeToString(value), value.modified,
+                source = previous.source, sourceId = previous.sourceId)
+            actualChanges.forEach { changed ->
+                val row = requireNotNull(rows[changed.id])
+                append("goal", changed.id, Codec.json.encodeToString(changed), changed.modified,
+                    source = row.source, sourceId = row.sourceId)
+            }
+            undoReceipt(listOf(previous) + rows.values)
+        }
+    }
+
+    /** Status changes also belong to the program actually displayed, without rewriting children. */
+    suspend fun setGoalProgramStatus(expectedProgram: GoalProgram, status: GoalProgramStatus): JournalUndo = mutex.withLock {
+        db.withTransaction {
+            val previous = requireNotNull(dao.head("goal_program:${expectedProgram.id}")?.takeUnless { it.deleted }) {
+                "Ce programme n’est plus disponible."
+            }
+            require(Codec.json.decodeFromString<GoalProgram>(previous.payload) == expectedProgram) {
+                "Ce programme a changé. Relis sa version actuelle."
+            }
+            require(expectedProgram.status != status) { "Ce statut est déjà enregistré." }
+            val now = clock.millis()
+            append("goal_program", expectedProgram.id, Codec.json.encodeToString(expectedProgram.copy(status = status, modified = now)),
+                now, source = previous.source, sourceId = previous.sourceId)
+            undoReceipt(listOf(previous))
+        }
+    }
+
     /** Program and child edits are one journal transaction; partial bulk edits are impossible. */
     suspend fun saveGoalProgram(program: GoalProgram, goals: List<Goal>, expectedGoals: Map<String, Goal?>? = null) = mutex.withLock {
         require(GoalPrograms.valid(program))
@@ -1467,8 +1682,14 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
                     }
                 }
             }
-            append("goal_program", program.id, Codec.json.encodeToString(program), program.modified)
-            goals.forEach { append("goal", it.id, Codec.json.encodeToString(it), it.modified) }
+            val previousProgram = dao.head("goal_program:${program.id}")
+            append("goal_program", program.id, Codec.json.encodeToString(program), program.modified,
+                source = previousProgram?.source ?: "manual", sourceId = previousProgram?.sourceId)
+            goals.forEach { goal ->
+                val previousGoal = dao.head("goal:${goal.id}")
+                append("goal", goal.id, Codec.json.encodeToString(goal), goal.modified,
+                    source = previousGoal?.source ?: "manual", sourceId = previousGoal?.sourceId)
+            }
         }
     }
 
@@ -1896,6 +2117,62 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
         }
     }
 
+    /** Explicit form choice: keep this identity, without the legacy automatic rapprochement. */
+    suspend fun saveActivity(expected: Activity?, value: Activity, pack: Pack? = null,
+        verifySource: () -> Unit = {}): JournalUndo {
+        require(expected == null || expected.id == value.id) { "L’identité de l’activité est conservée." }
+        val before = expected?.let { Codec.json.decodeFromString<Activity>(Codec.json.encodeToString(it)) }
+        val after = Codec.json.decodeFromString<Activity>(Codec.json.encodeToString(value))
+        return mutex.withLock {
+            db.withTransaction {
+                verifySource()
+                val previous = dao.head("activity:${after.id}")
+                require(if (before == null) previous == null else previous != null && !previous.deleted &&
+                    Codec.json.decodeFromString<Activity>(previous.payload) == before) {
+                    "Cette activité a changé ou a déjà été enregistrée. Relis sa source avant de confirmer."
+                }
+                if (before != null) require(after.rawObservationIds == before.rawObservationIds) {
+                    "Les sources enregistrées de cette activité sont conservées."
+                }
+                val oldCourse = before?.course
+                if (after.course != oldCourse) require(after.fieldSources["course"]?.origin == Origin.MANUAL) {
+                    "Confirme toi-même le changement d’association au cours."
+                }
+                if (after.course != null && (after.course != oldCourse ||
+                    before?.let(ActivityFacts::isCompleted) != true && ActivityFacts.isCompleted(after))) {
+                    require(ActivityFacts.isCompleted(after)) { "Seule une activité réalisée peut confirmer un cours." }
+                    val content = requireNotNull(pack) { "Le calendrier doit être relu avant de confirmer ce cours." }
+                    val snapshot = SportJournalSnapshot.fromCurrent(content, dao.currentIncludingDeleted().map { it.entry() },
+                        dao.batteryHistory().map { it.entry() })
+                    require(ActivityCourses.choices(content, snapshot.input, snapshot.engagements, after.sport, after.at).any { it.ref == after.course }) {
+                        "Ce cours n’est plus proposé à cette date. Relis ton choix."
+                    }
+                    require(snapshot.input.activities.none { it.id != after.id && ActivityFacts.isCompleted(it) && it.course == after.course }) {
+                        "Ce cours a déjà une réalisation. Ouvre-la dans le journal pour la corriger."
+                    }
+                }
+                val created = mutableListOf<EventRow>()
+                val written = if (previous == null) {
+                    val raw = RawActivityObservation("manual:${after.id}", after, application = "Programme Sport", receivedAt = clock.millis())
+                    require(dao.head("raw_activity:${raw.id}") == null) { "Cette saisie a déjà été utilisée. Ouvre un nouveau brouillon." }
+                    val rawEntry = append("raw_activity", raw.id, Codec.json.encodeToString(raw), raw.receivedAt,
+                        source = "manual", sourceId = raw.id)
+                    val canonical = after.copy(rawObservationIds = after.rawObservationIds + raw.id)
+                    val entry = append("activity", canonical.id, Codec.json.encodeToString(canonical), canonical.at,
+                        source = "manual", sourceId = raw.id)
+                    created += EventRow.from(entry)
+                    created += EventRow.from(rawEntry)
+                    entry
+                } else append("activity", after.id, Codec.json.encodeToString(after), after.at,
+                    source = previous.source, sourceId = previous.sourceId)
+                verifySource()
+                val expectedHeads = if (created.isEmpty()) mapOf("activity:${after.id}" to written.id)
+                    else created.associate { "${it.kind}:${it.entity}" to it.id }
+                JournalUndo(listOfNotNull(previous), expectedHeads, clock.millis() + 8_000, created)
+            }
+        }
+    }
+
     private suspend fun currentSettings(): Settings =
         dao.head("settings:preferences")?.takeUnless { it.deleted }?.let { Codec.json.decodeFromString<Settings>(it.payload) } ?: Settings()
 
@@ -1980,6 +2257,24 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
         }
     }
 
+    /** A rendered grant owns its exact head. Only a field-exact local AI revocation
+     * may cross a newer head; every unrelated setting remains byte-for-value equal.
+     * verifySource must not re-enter this repository. It fences both sides of append. */
+    suspend fun updateSettingsIfCurrent(expectedHeadId: String?, verifySource: () -> Boolean = {true},
+        transform: (Settings) -> Settings): Boolean = mutex.withLock {
+        db.withTransaction {
+            if(!verifySource())return@withTransaction false
+            val head=dao.head("settings:preferences")
+            val old=head?.takeUnless {it.deleted}?.let {Codec.json.decodeFromString<Settings>(it.payload)} ?: Settings()
+            val next=transform(old)
+            if(head?.id!=expectedHeadId &&
+                !(old.localAssistantEnabled && next==old.copy(localAssistantEnabled=false)))return@withTransaction false
+            append("settings","preferences",Codec.json.encodeToString(next),clock.millis())
+            check(verifySource()) {"CONSENT_SETTINGS_SOURCE_REPLACED"}
+            true
+        }
+    }
+
     /** Existing Coach callers share the same canonical preference transaction. */
     suspend fun updateCoach(transform: (Settings) -> Settings) = updateSettings(transform)
 
@@ -2048,6 +2343,49 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
             }
             append(WorkoutStudio.TEMPLATE, template.id, Codec.json.encodeToString(template), clock.millis())
         }
+    }
+
+    /** Form submissions compare the displayed source inside the writing transaction. */
+    private suspend fun saveComparedForm(kind: String, id: String, payload: String, at: Long,
+        expectedPresent: Boolean, matchesExpected: (String) -> Boolean,
+        verifySource: () -> Unit): JournalUndo = mutex.withLock {
+        db.withTransaction {
+            verifySource()
+            val previous = dao.head("$kind:$id")
+            require(if (expectedPresent) previous != null && !previous.deleted && matchesExpected(previous.payload)
+                else previous == null) {
+                "Cet élément a changé ou a déjà été enregistré. Relis sa source avant de confirmer."
+            }
+            val written = append(kind, id, payload, at,
+                source = previous?.source ?: "manual", sourceId = previous?.sourceId)
+            // Undoing a pain entry never resumes a workout or a benchmark automatically.
+            if (kind == "pain" && Codec.json.decodeFromString<Pain>(payload).status != "resolved") pauseForPain()
+            verifySource()
+            JournalUndo(listOfNotNull(previous), mapOf("$kind:$id" to written.id), clock.millis() + 8_000,
+                if (previous == null) listOf(EventRow.from(written)) else emptyList())
+        }
+    }
+
+    suspend fun saveObservation(expected: Observation?, value: Observation,
+        verifySource: () -> Unit = {}): JournalUndo {
+        require(expected == null || expected.id == value.id) { "L’identité de la mesure est conservée." }
+        val before = expected?.let { Codec.json.decodeFromString<Observation>(Codec.json.encodeToString(it)) }
+        return saveComparedForm("observation", value.id, Codec.json.encodeToString(value), value.at,
+            before != null, { Codec.json.decodeFromString<Observation>(it) == before }, verifySource)
+    }
+
+    suspend fun savePain(expected: Pain?, value: Pain, verifySource: () -> Unit = {}): JournalUndo {
+        require(expected == null || expected.id == value.id) { "L’identité du signalement est conservée." }
+        val before = expected?.let { Codec.json.decodeFromString<Pain>(Codec.json.encodeToString(it)) }
+        return saveComparedForm("pain", value.id, Codec.json.encodeToString(value), value.at,
+            before != null, { Codec.json.decodeFromString<Pain>(it) == before }, verifySource)
+    }
+
+    suspend fun saveEquipment(expected: Equipment?, value: Equipment, verifySource: () -> Unit = {}): JournalUndo {
+        require(value.valid() && (expected == null || expected.id == value.id)) { "Relis les valeurs et l’identité de ce matériel." }
+        val before = expected?.let { Codec.json.decodeFromString<Equipment>(Codec.json.encodeToString(it)) }
+        return saveComparedForm("equipment", value.id, Codec.json.encodeToString(value), clock.millis(),
+            before != null, { Codec.json.decodeFromString<Equipment>(it) == before }, verifySource)
     }
 
     suspend fun put(
@@ -2168,14 +2506,18 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
      * Retire un entraînement précis : la séance guidée terminée et son activité.
      * Une séance encore ouverte est refusée. Les objectifs, programmes et autres séances restent.
      */
-    suspend fun deleteWorkout(id: String) = mutex.withLock {
+    suspend fun deleteWorkout(id: String, expectedHeads: Set<String>? = null, verifySource: () -> Boolean = { true }) = mutex.withLock {
         require(id.isNotBlank() && id.length <= 200)
         db.withTransaction {
+            require(verifySource()) { "Les données ont été remplacées. Relisez le bilan avant de supprimer." }
             val before=listOf("activity","session","benchmark","test").mapNotNull { dao.head("$it:$id")?.takeUnless { row -> row.deleted } }.toMutableList()
             before.firstOrNull { it.kind=="activity" }?.let { row ->
                 Codec.json.decodeFromString<Activity>(row.payload).rawObservationIds.forEach { rawId ->
                     dao.head("raw_activity:$rawId")?.takeUnless { it.deleted }?.let { before.add(it) }
                 }
+            }
+            require(expectedHeads == null || expectedHeads == before.map { it.id }.toSet()) {
+                "Cet entraînement a changé. Relisez son bilan avant de supprimer."
             }
             val now = clock.millis()
             val benchmark = dao.head("benchmark:$id")?.takeIf { !it.deleted }
@@ -2209,7 +2551,9 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
                     "Cet entraînement n’est plus dans l’historique."
                 }
             }
-            undoReceipt(before)
+            val receipt = undoReceipt(before)
+            require(verifySource()) { "Les données ont été remplacées. Relisez le bilan avant de supprimer." }
+            receipt
         }
     }
 
@@ -2393,11 +2737,30 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
     fun beginAssistantCommit(conversation: String): AssistantCommitLease = assistantCommitGate.open(conversation)
     fun closeAssistantCommit(lease: AssistantCommitLease) = assistantCommitGate.close(lease)
     fun assistantCommitCurrent(lease: AssistantCommitLease) = assistantCommitGate.accepts(lease)
-    suspend fun commitAssistantTurn(lease: AssistantCommitLease, turn: AssistantTurn) = mutex.withLock {
+    suspend fun commitAssistantTurn(lease: AssistantCommitLease, turn: AssistantTurn,
+        replaces: AssistantTurn? = null) = mutex.withLock {
         assistantCommitGate.mutex.withLock {
             if (!assistantCommitGate.accepts(lease)) throw kotlinx.coroutines.CancellationException("ASSISTANT_COMMIT_INVALIDATED")
             require(lease.ticket.conversation == turn.conversation) { "Assistant conversation changed" }
-            db.withTransaction { append("assistant_turn",turn.id,Codec.json.encodeToString(turn),turn.at) }
+            db.withTransaction {
+                replaces?.let { expected ->
+                    require(expected.id != turn.id && expected.conversation == turn.conversation && !expected.confirmed) {
+                        "La proposition précédente ne peut plus être révisée."
+                    }
+                    val previous = requireNotNull(dao.head("assistant_turn:${expected.id}")?.takeUnless { it.deleted }) {
+                        "La proposition précédente n’est plus disponible."
+                    }
+                    require(Codec.json.decodeFromString<AssistantTurn>(previous.payload) == expected) {
+                        "La proposition précédente a changé. Relis la conversation avant de la corriger."
+                    }
+                    val retired = expected.copy(actions = expected.actions.filterNot {
+                        it.kind == AssistantActions.REVIEW || it.kind == AssistantActions.ASK
+                    })
+                    append("assistant_turn", retired.id, Codec.json.encodeToString(retired), retired.at,
+                        source = previous.source, sourceId = previous.sourceId)
+                }
+                append("assistant_turn",turn.id,Codec.json.encodeToString(turn),turn.at)
+            }
             assistantCommitGate.close(lease) // One successful callback consumes this send.
         }
     }
@@ -2832,9 +3195,11 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
         decision: Decision,
         expectedRevisions: Set<String>? = null,
         expectedPlannedActivity: Activity? = null,
+        verifyPreview: (List<Entry>) -> Unit = {},
     ) = mutex.withLock {
         db.withTransaction {
             val current = dao.current().map { it.entry() }
+            verifyPreview(current)
             require(
                 current
                     .filter { it.kind == "benchmark" }
@@ -2867,6 +3232,35 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
                 append("activity", planned.id, Codec.json.encodeToString(planned.copy(state = ActivityState.STARTED)),
                     planned.at, source = canonical.source, sourceId = canonical.sourceId)
             }
+        }
+    }
+
+    override suspend fun commitLiveBudget(review: LiveBudgetReview, expectedHeads: Set<String>, pack: Pack,
+        readClock: () -> BenchmarkClock, actionIds: List<String>): SessionCommit = mutex.withLock {
+        db.withTransaction {
+            val old = requireNotNull(dao.head("session:${review.source.id}"))
+            require(!old.deleted) { "SESSION_DELETED" }
+            val source = Codec.json.decodeFromString<Session>(old.payload)
+            require(actionIds.size == review.edits.size && actionIds.isNotEmpty() && actionIds.distinct().size == actionIds.size)
+            if (actionIds.all { it in source.actions }) return@withTransaction SessionCommit.REPLAY
+            if (source.finished != null) return@withTransaction SessionCommit.CLOSED
+            if (source != review.source || SessionRevision.of(source) != SessionRevision.of(review.source))
+                return@withTransaction SessionCommit.STALE
+            val heads = dao.currentIncludingDeleted().map { it.entry() }
+            if (heads.map { it.id }.toSet() != expectedHeads) return@withTransaction SessionCommit.STALE
+            val input = SportJournalSnapshot.fromCurrent(pack, heads, dao.batteryHistory().map { it.entry() }).input
+            val now = readClock()
+            require(SessionTime.validClock(now))
+            val final = LiveBudgetAdaptation.replay(pack, input, review, now, actionIds, current = source)
+            var intermediate = source
+            review.edits.forEachIndexed { index, edit ->
+                val action = Action(actionIds[index], source.id, ActionKind.EDIT_PLAN, now.wall, now.mono, now.boot, edit = edit)
+                SessionActionSafety.check(intermediate, action, input.pain, pack)
+                intermediate = SessionReducer.apply(intermediate, action)
+            }
+            append("session", final.id, Codec.json.encodeToString(final), final.started,
+                source = old.source, sourceId = old.sourceId)
+            SessionCommit.APPLIED
         }
     }
 
@@ -3089,6 +3483,24 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
                 }
             }
         }
+
+    /** Real predecessor source, compared under the same current programme context. No archive/report is written. */
+    suspend fun sessionAmbitionContributions(activityId: String, pack: Pack,
+        healthAllowed: (() -> Boolean)? = null): com.programmesport.programme.SessionAmbitionContributions.Reading = mutex.withLock {
+        val permission = healthAllowed?.invoke()
+        db.withTransaction {
+            val current = requireNotNull(dao.head("activity:$activityId")) { "La réalisation de cette séance n’a plus de source canonique." }
+            val previous = current.supersedes?.let { requireNotNull(dao.byId(it)) { "La révision précédente de la séance est manquante." } }
+            val heads = dao.currentIncludingDeleted().map { it.entry() }
+            val settings = currentSettings()
+            val zone = ZoneId.of(settings.timeZoneId ?: ZoneId.systemDefault().id)
+            val authorization = permission?.let { it && settings.assistantHealthAccess }
+            val reading = com.programmesport.programme.SessionAmbitionContributions.fromRevision(pack, heads,
+                previous?.entry(), activityId, clock.millis(), zone, authorization)
+            if (healthAllowed != null) check(healthAllowed() == permission) { "L’autorisation Santé a changé pendant la lecture." }
+            reading
+        }
+    }
 
     suspend fun backup() = mutex.withLock {
         Backup(Versions.DB, clock.millis(), dao.all().map { it.entry() })

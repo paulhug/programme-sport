@@ -183,11 +183,18 @@ private fun geographic(x: Double, y: Double): GeoPoint =
 
 internal class OutdoorMapControls {
     private var owner: Any? = null
-    fun attachOwner(token: Any) { owner = token }
+    var centerOwner by mutableStateOf<Any?>(null)
+        private set
+    fun attachOwner(token: Any) { if(owner!==token)centerOwner=null;owner = token }
+    fun markCenterReady(token:Any) {if(owns(token))centerOwner=token}
+    fun centerWhenReady(token:Any,point:GeoPoint,zoom:Double):Boolean {
+        if(!owns(token) || centerOwner!==token || !point.valid() || !zoom.isFinite() || zoom !in 3.0..18.0)return false
+        nextCenterZoom=zoom;centerOn(point);return true
+    }
     fun owns(token: Any) = owner === token
     fun detachOwner(token: Any) {
         if (!owns(token)) return
-        owner = null
+        owner = null;centerOwner=null
         zoomIn={};zoomOut={};locate={};resetNorth={};centerOn={};prepareDownload={}
         downloadAvailable=false;nextCenterZoom=null
     }
@@ -254,6 +261,7 @@ internal fun NativeRouteMap(
     searchPlaceLabelFr: String = "",
     onSearchPlaceTap: () -> Unit = {},
     onMapInteraction: () -> Unit = {},
+    onPerspectiveChanged: (Double) -> Unit = {},
 ) {
     val context = LocalContext.current
     // The Canvas/raster fallback still uses light paper: match D48's light trace variants.
@@ -308,7 +316,11 @@ internal fun NativeRouteMap(
         if(!native && pixels.width>1 && pixels.height>1) {
             delay(180)
             val pose=com.programmesport.experience.outdoor.OutdoorCameraPose(GeoPoint(lat,lon),zoom,0.0,0.0)
-            if(pose.valid())settledCamera.value(pose)
+            if(pose.valid()) {
+                // The fallback is actually flat; a pending native angle must not block its valid camera acknowledgement.
+                onPerspectiveChanged(0.0)
+                settledCamera.value(pose)
+            }
         }
     }
     var columnInRoot by remember { mutableStateOf(Offset.Zero) }
@@ -875,6 +887,7 @@ internal fun NativeRouteMap(
                 cameraTarget.recenter(point,requestedZoom)
                 zoom=requestedZoom
             } }
+            c.markCenterReady(controlsOwner)
         }
     }
     if (bare && controls?.options == true) {
@@ -915,6 +928,7 @@ internal fun NativeRouteMap(
                 regionalTypedLabels=regionalLabels, retryRequest=retryRequest, onLoading={tilesLoading=it},
                 initialCamera=restoredCamera, creationProbe=creationProbe, onOpeningUnavailable={openingUnavailable=it},
                 perspectiveControl=perspectiveControl, onPerspectiveRequest={restoreAwaitingAck=false},
+                onPerspectiveChanged=onPerspectiveChanged,
                 onCameraSnapshot=snapshot@{pose ->
                     val initial=restoredCamera
                     if(cameraTarget.request>0L)restoreAwaitingAck=false // a newer explicit recenter owns the view

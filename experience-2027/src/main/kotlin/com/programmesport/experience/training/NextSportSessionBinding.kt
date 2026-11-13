@@ -1,6 +1,5 @@
 package com.programmesport.experience.training
 
-import com.programmesport.Block
 import com.programmesport.Exercise
 import com.programmesport.Input
 import com.programmesport.LoadKind
@@ -41,12 +40,15 @@ object NextSportSessionBinding {
         val reasonFr: String?,
     )
 
-    /** Ce que la suite change par rapport à ce qui a été fait, dit en clair. */
+    /** Séries réellement faites et prescription proposée, avec leurs sources et limites de comparaison. */
     data class ChangeView(
         val exerciseFr: String,
         val beforeFr: String,
         val afterFr: String,
         val whyFr: String?,
+        val sourceStepId: String? = null,
+        val sourceResultIds: List<String> = emptyList(),
+        val noticeFr: String? = null,
     )
 
     /**
@@ -68,7 +70,7 @@ object NextSportSessionBinding {
         val proposal: NextSportSession.Proposal?,
         /** L'aperçu COMPLET de la séance proposée (contenu réel, bloc par bloc). */
         val preview: PlanPreviewScene?,
-        /** Ce que la suite change par rapport au réalisé ; vide = rien ne change. */
+        /** Comparaisons descriptives ; une liste vide ne prouve aucune absence de lien avec la séance. */
         val changes: List<ChangeView>,
         val reasons: List<String>,
         val notices: List<String>,
@@ -153,16 +155,7 @@ object NextSportSessionBinding {
             }
             val plan = p.plan?.takeIf { requirementRefusal == null }
             val preview = plan?.let { PlanPreviews.of(it, exercises, zone) }
-            val changes = plan?.let { pl ->
-                session?.let { last -> NextSportSession.changes(last, pl) }
-            }.orEmpty().map { c ->
-                ChangeView(
-                    exerciseFr = exercises[c.exerciseId]?.fr ?: c.exerciseId,
-                    beforeFr = doseFr(c.before),
-                    afterFr = doseFr(c.after),
-                    whyFr = c.engineReasonFr,
-                )
-            }
+            val changes = plan?.let { pl -> session?.let { NextSessionComparison.of(it, pl, exercises) } }.orEmpty()
             Variant(
                 minutes = m,
                 available = p.accepted && requirementRefusal == null,
@@ -185,31 +178,12 @@ object NextSportSessionBinding {
         )
     }
 
-    /** La dose d'un côté, en clair : séries, quantité, charge, réserve et effort s'ils sont connus. */
-    private fun doseFr(dose: NextSportSession.Dose): String {
-        val quantity = listOfNotNull(
-            dose.reps?.let { "$it répétitions" },
-            dose.seconds?.let { com.programmesport.HumanDuration.seconds(it.toLong(), com.programmesport.HumanDuration.Precision.SECONDS) },
-            dose.distanceM?.let { "${com.programmesport.number(it)} m" },
-        ).joinToString(" · ").ifEmpty { "quantité non précisée" }
-        val load = Prescriptions.loadFr(dose.load)
-        val margin = listOfNotNull(
-            dose.rir?.let { "RIR $it" },
-            dose.rpe?.let { "RPE ${com.programmesport.number(it)}" },
-        ).joinToString(" · ")
-        return listOfNotNull(
-            "${dose.sets} × $quantity",
-            load,
-            margin.takeIf { it.isNotEmpty() },
-        ).joinToString(" · ")
-    }
-
     /**
      * Le réalisé de la dernière séance, en une ligne : ce qui a été fait, et ce qui ne l'a
      * pas été. Les statuts restent distincts (validée, partielle, reportée, sautée, interrompue).
      */
     private fun doneSummary(session: Session): String {
-        val planned = session.plan.steps.filter { it.id !in session.retired }.sumOf { it.sets }
+        val planned = TrainingReports.retainedSets(session)
         val done = session.actual.size
         val parts = mutableListOf("$done série${if (done > 1) "s" else ""} faite${if (done > 1) "s" else ""} sur $planned")
         val loaded = session.actual.count { it.load.kg != null }
@@ -217,8 +191,10 @@ object NextSportSessionBinding {
         if (loaded > 0) parts += "$loaded série${if (loaded > 1) "s" else ""} avec une charge saisie"
         if (body > 0) parts += "$body au poids du corps"
         val missingEffort = session.actual.count { it.rpe == null }
-        if (done > 0 && missingEffort == done) parts += "effort ressenti non noté"
-        else if (missingEffort > 0) parts += "effort ressenti non noté pour $missingEffort série${if (missingEffort > 1) "s" else ""}"
+        if (done > 0 && missingEffort == done) parts += "effort ressenti non noté (RPE)"
+        else if (missingEffort > 0) parts += "effort ressenti non noté pour $missingEffort série${if (missingEffort > 1) "s" else ""} (RPE)"
+        val knownReserve = session.actual.count { it.rir != null }
+        if (knownReserve > 0) parts += "réserve déclarée (RIR) sur $knownReserve série${if (knownReserve > 1) "s" else ""}"
         return parts.joinToString(" · ")
     }
 }

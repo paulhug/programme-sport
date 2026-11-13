@@ -33,15 +33,26 @@ object AssistantSelectedContext {
             "activity" -> {
                 val activity=world.activities.firstOrNull { it.id==selection.id }
                 if(activity==null) Evidence("Activité indisponible",listOf("L’activité choisie ne figure plus dans le journal courant."),emptyList())
+                else if(world.activityProvenance?.modelActivities(listOf(activity),true)?.isEmpty()==true)
+                    Evidence("Activité indisponible",listOf("La source de cette activité a changé ; relis son contexte canonique courant."),emptyList())
+                else if(!world.settings.assistantHealthAccess && !AssistantModelPrivacy.activityShareable(activity,world.activityProvenance))
+                    Evidence("Activité Santé",listOf("Santé — l’accès est désactivé ; les faits de cette activité restent sur le téléphone."),
+                        listOf(AssistantAction(AssistantActions.OPEN_ACTIVITY,"Voir l’activité choisie",activity.id)))
                 else Evidence("${ContextLabels.sport(activity.sport)} · ${date(activity.at)}",buildList {
                     add("Contexte explicitement choisi : ${ContextLabels.sport(activity.sport)}, date source ${date(activity.at)}, état ${activity.state}.")
                     activity.duration?.let { add("Durée renseignée : ${ContextLabels.amount(it.toDouble(),"s")}.") }
                     activity.distanceM?.let { add("Distance renseignée : ${number(it)} m.") }
                     add("${activity.sets.size} séries enregistrées ; les valeurs absentes ne sont pas des zéros.")
+                    val trusted = world.objectReader?.read(selection, AssistantModelPrivacy.readerWorld(world))
+                    if(trusted!=null) {
+                        addAll(trusted.facts)
+                        addAll(trusted.sources.map { "Source : $it" })
+                        addAll(trusted.limits)
+                    }
                 },listOf(AssistantAction(AssistantActions.OPEN_ACTIVITY,"Voir l’activité choisie",activity.id)))
             }
             "exercise", "muscle", "set", "session", "test", "route" -> {
-                val reading = world.objectReader?.read(selection, AssistantModelPrivacy.world(world))
+                val reading = world.objectReader?.read(selection, AssistantModelPrivacy.readerWorld(world))
                 if (reading == null) Evidence("Objet indisponible", listOf("L’objet choisi est absent du journal ou du catalogue courant."), emptyList())
                 else Evidence(reading.title, listOf(reading.text), emptyList())
             }

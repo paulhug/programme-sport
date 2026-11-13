@@ -56,11 +56,11 @@ internal fun OutdoorGuidanceControls2027(runtime: OutdoorGuidanceRuntime, route:
     fun prefs(value: AnnouncementPrefs2027) { vm.run {
         vm.repo.updateGuidanceSettings(value.voice, value.vibration, value.turns, value.waypoints)
     } }
-    DisposableEffect(host, view.active) {
+    val hostOwner=remember(runtime,host) {Any()}
+    DisposableEffect(hostOwner, view.active) {
         val output = runtime.output as? AndroidGuidanceOutput
-        output?.attach(host)
-        if (view.active && settings.guidanceVoice) output?.warmUp()
-        onDispose { output?.attach(null) }
+        output?.attach(hostOwner,host)
+        onDispose {output?.attach(hostOwner,null)}
     }
     val scene = guidanceScene(runtime, settings, paused)
     if (!view.active) {

@@ -66,4 +66,51 @@ class LocalInferenceWorkOwnerTest {
             owner.retire {}
         } finally { scope.cancel() }
     }
+    @Test fun aWokenOldIdleTimerCannotReleaseTheModelUsedByANewerFinishedRequest() {
+        val queued=java.util.concurrent.LinkedBlockingQueue<Runnable>()
+        val dispatcher=object:CoroutineDispatcher() {
+            override fun dispatch(context:kotlin.coroutines.CoroutineContext,block:Runnable) {queued.add(block)}
+        }
+        val scope=CoroutineScope(SupervisorJob()+dispatcher)
+        val releases=AtomicInteger()
+        val owner=LocalInferenceWorkOwner(scope,0) {releases.incrementAndGet()}
+        val field=LocalInferenceWorkOwner::class.java.getDeclaredField("gate").apply {isAccessible=true}
+        val gate=field.get(owner)
+        var oldTimer:Thread?=null
+        try {
+            synchronized(gate) {
+                owner.finish(owner.begin())
+                val work=requireNotNull(queued.poll(2,java.util.concurrent.TimeUnit.SECONDS))
+                oldTimer=Thread(work,"SYNTHETIC-old-idle").apply {isDaemon=true;start()}
+                val until=System.nanoTime()+java.util.concurrent.TimeUnit.SECONDS.toNanos(2)
+                while(oldTimer!!.state!=Thread.State.BLOCKED && System.nanoTime()<until)Thread.yield()
+                assertEquals("The old delay already ended and is waiting for publication ownership",Thread.State.BLOCKED,oldTimer!!.state)
+                owner.finish(owner.begin())
+            }
+            oldTimer!!.join(2000)
+            assertFalse(oldTimer!!.isAlive)
+            assertEquals("Finishing new work must start its own idle interval",0,releases.get())
+            requireNotNull(queued.poll(2,java.util.concurrent.TimeUnit.SECONDS)).run()
+            assertEquals(1,releases.get())
+        } finally {scope.cancel();oldTimer?.join(2000)}
+    }
+
+    @Test fun aBackendCapturedBeforeGpsReleaseCannotRegisterAfterASuspendedContextRead() {
+        val scope=CoroutineScope(SupervisorJob()+Dispatchers.Default)
+        val owner=LocalInferenceWorkOwner(scope,release={})
+        try {
+            val beforeContextRead=owner.generation()
+            owner.retire {}
+            val fresh=owner.begin()
+            assertThrows(CancellationException::class.java) {owner.begin(beforeContextRead)}
+            assertTrue(owner.isCurrent(fresh));assertTrue(owner.isLatest(fresh))
+            var forgotten=0
+            owner.ifGeneration(beforeContextRead) {forgotten++}
+            assertEquals(0,forgotten)
+            owner.ifGeneration(owner.generation()) {forgotten++}
+            assertEquals(1,forgotten)
+            owner.retire {}
+        } finally {scope.cancel()}
+    }
+
 }

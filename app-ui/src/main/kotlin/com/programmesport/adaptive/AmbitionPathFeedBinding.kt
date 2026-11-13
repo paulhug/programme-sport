@@ -48,18 +48,21 @@ internal object AmbitionPathFeedBinding {
         val goal = read.goal
         val held = read.current ?: return AmbitionPathFeedScene(events)
         val before = requireNotNull(read.before)
-        val ambitions = listOf(AmbitionUnderstanding.understand(goal.name))
+        val zone = java.time.ZoneId.of(read.facts.journal.input.settings.timeZoneId ?: "UTC")
+        val canonicalContext = com.programmesport.programme.CanonicalProgramContext.read(goal.id, read.facts, zone)
+        if (!canonicalContext.view.trainingEnabled) return AmbitionPathFeedScene(events)
+        val ambitions = listOf(com.programmesport.programme.CanonicalProgramContext.understand(canonicalContext.view.effectiveGoal, zone))
         val selections = AmbitionProtocols.selections(goal, read.facts)
-        val assessment = PathRevisionEngine.assess(held, before, read.facts, selections,
-            read.refusedProposalIds, ambitions)
+        val assessment = com.programmesport.programme.CanonicalProgramContext.assess(canonicalContext,
+            held, before, read.facts, read.refusedProposalIds)
         if (assessment.kind == PathRevisionKind.UNAVAILABLE || assessment.criticFindings.isNotEmpty())
             return AmbitionPathFeedScene(events, unavailable = listOf(AmbitionPathFeedError(goal.id,
                 "Je ne peux pas relire ce chemin pour l'instant.")))
         val safety = assessment.kind == PathRevisionKind.SAFETY_HOLD
         // KEEP suppresses the proposal, never the current safety restriction. This second read supplies
         // authenticated safety causes only; no adoption action or rejected proposal is reintroduced.
-        val proposal = assessment.proposal ?: if (safety) PathRevisionEngine.assess(held, before, read.facts,
-            selections, emptySet(), ambitions).takeIf { it.kind == PathRevisionKind.SAFETY_HOLD && it.criticFindings.isEmpty() }?.proposal else null
+        val proposal = assessment.proposal ?: if (safety) com.programmesport.programme.CanonicalProgramContext.assess(canonicalContext,
+            held, before, read.facts, emptySet()).takeIf { it.kind == PathRevisionKind.SAFETY_HOLD && it.criticFindings.isEmpty() }?.proposal else null
         if (proposal == null || assessment.kind == PathRevisionKind.STABLE) return AmbitionPathFeedScene(events)
         require(proposal.proposedCanonicalRevision == read.facts.canonicalRevision && proposal.current == held)
         // Withdrawn evidence may legitimately refer to the old immutable head. Protocol versions never stand in for event IDs.

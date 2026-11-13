@@ -16,7 +16,14 @@ internal class LocalInferenceWorkOwner(private val scope: CoroutineScope,
     private val active = mutableSetOf<Ticket>()
     private var idle: Job? = null
 
-    fun begin(): Ticket = synchronized(gate) {
+    fun generation():Long = synchronized(gate) {epoch}
+
+    fun ifGeneration(expected:Long,block:()->Unit) = synchronized(gate) {
+        if(expected==epoch)block()
+    }
+
+    fun begin(expectedGeneration:Long?=null): Ticket = synchronized(gate) {
+        if(expectedGeneration!=null && expectedGeneration!=epoch)throw CancellationException("Local inference retired")
         idle?.cancel(); idle = null
         Ticket(epoch, ++sequence).also { active += it }
     }
@@ -35,11 +42,12 @@ internal class LocalInferenceWorkOwner(private val scope: CoroutineScope,
     fun finish(ticket: Ticket) = synchronized(gate) {
         if (!active.remove(ticket) || ticket.epoch != epoch || active.isNotEmpty()) return@synchronized
         val expected = epoch
+        val expectedSequence = sequence
         idle?.cancel()
         idle = scope.launch {
             delay(idleMillis)
             synchronized(gate) {
-                if (expected == epoch && active.isEmpty()) release()
+                if (expected == epoch && expectedSequence == sequence && active.isEmpty()) release()
             }
         }
     }

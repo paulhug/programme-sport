@@ -141,13 +141,35 @@ class HealthConnectHistoryRevocationTest {
     @Test fun anOlderChangesWindowRequiresHistoryAccessAtConfirmation()=runBlocking {
         val db=SyntheticHealthDatabase()
         try {
-            val source=Source(recent,history=false)
+            val source=Source(recent)
             val importer=HealthConnectDataImport(db.data,AndroidHealthConnectArchiveTransport(source.client) { now })
             val run=importer.begin(choice(recent).copy(changesFrom=old.toString().take(10)))
             assertFalse(importer.collect(run.id).partial)
+            source.permissions.remove(HealthPermission.PERMISSION_READ_HEALTH_DATA_HISTORY)
             val failure=assertThrows(IllegalStateException::class.java) { runBlocking { importer.confirm(run.id) } }
             assertEquals("HEALTH_HISTORY_PERMISSION_REQUIRED",failure.message)
             assertEquals(HealthImportStatus.REVIEW,db.data.run(run.id)?.status)
+            assertNull(db.data.healthConnectCheckpoint("DistanceRecord"))
+            assertTrue(db.data.current(recent,recent.plusSeconds(3600)).records.isEmpty())
+        } finally { db.helper.close() }
+    }
+
+    @Test fun anOlderChangesWindowWithoutHistoryAccessCannotStageAnApparentlyCompletePreview()=runBlocking {
+        val db=SyntheticHealthDatabase()
+        try {
+            val source=Source(recent,history=false)
+            val importer=HealthConnectDataImport(db.data,AndroidHealthConnectArchiveTransport(source.client) { now })
+            val run=importer.begin(choice(recent).copy(changesFrom=old.toString().take(10)))
+            val preview=importer.collect(run.id)
+            assertTrue(preview.partial)
+            assertEquals(HealthImportStatus.REVIEW,preview.status)
+            assertTrue(preview.tasks.any { it.result==HealthTaskResult.MISSING_PERMISSION })
+            assertNull(db.data.healthConnectCheckpoint("DistanceRecord"))
+            assertTrue(db.data.current(recent,recent.plusSeconds(3600)).records.isEmpty())
+            assertThrows(IllegalStateException::class.java) { runBlocking { importer.confirm(run.id) } }
+            assertNotEquals(HealthImportStatus.CONFIRMED,db.data.run(run.id)?.status)
+            db.reopen()
+            assertTrue(requireNotNull(db.data.run(run.id)).partial)
             assertNull(db.data.healthConnectCheckpoint("DistanceRecord"))
             assertTrue(db.data.current(recent,recent.plusSeconds(3600)).records.isEmpty())
         } finally { db.helper.close() }

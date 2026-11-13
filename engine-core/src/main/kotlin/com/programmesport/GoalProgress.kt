@@ -23,6 +23,7 @@ data class GoalAnalysis(
     val observedProgress: Double? = null,
     /** Unité de cette série lorsque celle-ci ne mesure pas la cible globale. */
     val valueUnit: String? = null,
+    val achievement: GoalAchievement? = null,
 )
 object GoalProgress {
     private const val DAY = 86400000L
@@ -31,8 +32,8 @@ object GoalProgress {
         if(goal.exerciseTarget != null) result += GoalSeries("work", "Séries de travail enregistrées", analyze(pack,goal,input,emptyList(),emptyList(),now,GoalChannel.WORK))
         val protocol=RunningGoals.protocol(pack,goal)
         val relevant=pack.tests.filter {p -> goal.exerciseTarget?.let {p.guided?.exercise==it.exercise} ?: (p.id==protocol?.id)}.map {it.id}.toSet()
-        tests.filter { it.at <= now && it.protocol in relevant }.groupBy { "${it.protocol}:${it.version}" }.toSortedMap().forEach { (key,records) ->
-            val review = analyze(pack,goal,input,records,emptyList(),now,GoalChannel.TESTS,key)
+        tests.filter { it.at <= now && it.protocol in relevant }.groupBy { "${it.protocol}:${it.version}" }.toSortedMap().forEach { (key,_) ->
+            val review = analyze(pack,goal,input,tests,emptyList(),now,GoalChannel.TESTS,key)
             if(review.facts.isNotEmpty()) result += GoalSeries("test:$key", review.facts.last().source + " · ${key.substringAfter(':')}", review)
         }
         // BOUCLE RÉELLE (objectifs de course libres) : les courses RÉELLEMENT
@@ -105,7 +106,13 @@ object GoalProgress {
         val protocol=RunningGoals.protocol(pack,goal)
         var explanation="Mesures déclarées de même métrique, unité et provenance ; aucune causalité déduite."
         var effortKnown=true
-        val scopedTests = tests.filter { sourceKey == null || "${it.protocol}:${it.version}" == sourceKey }
+        val contradictoryTestIds=tests.groupBy {it.id}.filterValues {it.distinct().size>1}.keys
+        val relevantConflict=channel in setOf(GoalChannel.AUTO,GoalChannel.TESTS) && tests.any {r ->
+            r.id in contradictoryTestIds && (r.protocol==protocol?.id || spec?.let {sp ->
+                pack.tests.any {it.id==r.protocol && it.guided?.exercise==sp.exercise} }==true)
+        }
+        val scopedTests = tests.filter { it.id !in contradictoryTestIds && (sourceKey == null || "${it.protocol}:${it.version}" == sourceKey) }
+        var factKind="observation"
         val exerciseTests = if(channel !in setOf(GoalChannel.AUTO,GoalChannel.TESTS) || spec==null || spec.load.kind!=LoadKind.BODYWEIGHT || spec.perSide) emptyList() else scopedTests.filter { r ->
             val p=pack.tests.find { it.id==r.protocol && it.version==r.version }?.guided
             val modeMatches=p?.exercise==spec.exercise && when(spec.measure) {
@@ -121,6 +128,7 @@ object GoalProgress {
         }.distinctBy { it.id }.sortedWith(compareBy<TestResult> { it.at }.thenBy { it.id })
         val raw: List<GoalFact> = when {
             exerciseTests.isNotEmpty() -> {
+                factKind="test"
                 val last=exerciseTests.last()
                 explanation="Tests standardisés du même exercice, protocole, conditions et contexte de poids corporel connu. Les tests chronométrés, non chronométrés, séries de travail et lest sont séparés."
                 BenchmarkReview.comparable(exerciseTests,last).map { r ->
@@ -129,6 +137,7 @@ object GoalProgress {
                 }
             }
             spec!=null && channel in setOf(GoalChannel.AUTO,GoalChannel.WORK) -> {
+                factKind="set"
                 explanation="Meilleure série par séance terminée, exercice, charge ou convention de charge, côté, fenêtre et effort comparables. Les séries d’échauffement et séances partielles ne valident pas un repère ni une cible ; leur réalisé reste dans le journal. Ce sont des résultats enregistrés, pas des maxima estimés."
                 val rows=input.activities.filter { it.at<=now && ActivityFacts.isCompleted(it) && ActivityFacts.isTrainingInput(it) && it.context=="normal" }.distinctBy { it.id }.flatMap { a ->
                     a.sets.filter { r -> r.at in a.at..now && ResultValidation.valid(r) && r.block in setOf(Block.MAIN,Block.CORE,Block.MOBILITY) && r.exercise==spec.exercise && r.context=="normal" && r.techniqueOk==true && r.perSide==spec.perSide &&
@@ -161,6 +170,7 @@ object GoalProgress {
                     }
             }
             channel in setOf(GoalChannel.AUTO,GoalChannel.TESTS) && protocol!=null && scopedTests.any { RunningGoals.eligible(protocol,it,now) } -> {
+                factKind="test"
                 val eligible=scopedTests.filter { RunningGoals.eligible(protocol,it,now) }.distinctBy { it.id }.sortedWith(compareBy<TestResult> { it.at }.thenBy { it.id })
                 val last=eligible.last()
                 explanation="Tests standardisés de la même épreuve, même version et mêmes conditions comparables. Les autres distances et résultats libres restent séparés."
@@ -176,6 +186,7 @@ object GoalProgress {
                     .map { GoalFact(Point(it.at,it.value),it.source.name,it.id) }
             }
         }
+        if(relevantConflict) effortKnown=false
         val facts=raw.sortedWith(compareBy<GoalFact> { it.point.at }.thenBy { it.evidence }).distinctBy { it.point.at }
         val points=facts.map { it.point }
         val latest=points.lastOrNull()
@@ -194,8 +205,15 @@ object GoalProgress {
         }
         val achieved=goal.target?.let { t -> latest?.let { if(lower) it.value<=t else it.value>=t } }==true
         val forecast=if(fresh && effortKnown && !achieved) goal.target?.let { Analytics.forecast(points,it,pack.policy) } else null
+        val achievement=GoalAchievementReview.read(goal,facts,lower,fresh && effortKnown)
+        val defaultZone=runCatching {java.time.ZoneId.of(input.settings.timeZoneId ?: java.time.ZoneId.systemDefault().id)}.getOrElse {java.time.ZoneId.systemDefault()}
+        fun factZone(fact:GoalFact):java.time.ZoneId = when(factKind) {
+            "set" -> input.activities.singleOrNull {a ->a.sets.any {it.id==fact.evidence && it.at==fact.point.at}}?.let {ActivityCivilTime.zone(it,defaultZone)} ?: defaultZone
+            "observation" -> observations.singleOrNull {it.id==fact.evidence && it.at==fact.point.at}?.let {runCatching {java.time.ZoneId.of(it.zone)}.getOrDefault(defaultZone)} ?: defaultZone
+            else -> defaultZone
+        }
         val projection=when {
-            achieved -> "Cible atteinte dans le dernier relevé comparable ; le statut reste à ton choix."
+            achievement!=null -> GoalAchievementReview.lineFr(achievement,factZone(achievement.fact))
             forecast==null -> "Données insuffisantes pour une projection fiable."
             goal.deadline==null -> "Projection conditionnelle disponible ; aucune date de réussite promise."
             else -> {
@@ -209,6 +227,7 @@ object GoalProgress {
             }
         }
         val issues = buildList {
+            if(relevantConflict) add("Résultats contradictoires du même identifiant : résoudre les sources avant de confirmer le niveau actuel ou une prévision.")
             if(points.isEmpty()) add("Aucun relevé comparable dans cette série de données.")
             else if(!fresh) add("Le dernier relevé comparable date de plus de 28 jours.")
             if(!effortKnown && spec!=null) add("Marge d’effort, technique ou contexte récent non confirmés.")
@@ -226,6 +245,6 @@ object GoalProgress {
         } }
         return GoalAnalysis(goal,facts,points.firstOrNull(),latest,best(points),best(recent),change,recentChange,trend,
             if(!fresh || !effortKnown || points.size<3) "Faible" else "Moyenne",forecast,projection,
-            explanation + (if(!effortKnown && spec!=null) " Effort réel, technique ou contexte récent insuffisants : aucune tendance ni projection n’est déduite." else ""),issues,remaining,progress)
+            explanation + (if(!effortKnown && spec!=null) " Effort réel, technique ou contexte récent insuffisants : aucune tendance ni projection n’est déduite." else ""),issues,remaining,progress,achievement=achievement)
     }
 }

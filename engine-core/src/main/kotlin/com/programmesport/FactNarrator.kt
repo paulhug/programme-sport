@@ -29,6 +29,10 @@ object FactNarrator {
         CHAPTER("le récit d'un chapitre (un mois ou une année) d'un journal d'entraînement, en deux ou trois phrases, affiché sous son titre", maxChars = 400, dailyCalls = 5),
     }
 
+    /** Content classification also applies outside the dedicated HEALTH scene. */
+    fun request(scene:Scene,facts:List<String>,lead:String,goals:List<Goal> = emptyList()) =
+        NarrationRequestPrivacy.request(scene,facts,lead,goals)
+
     fun system(scene: Scene): String =
         "Tu écris ${scene.brief} d'une application d'entraînement. ${if (scene.maxChars > MAX_CHARS) "Deux ou trois phrases" else "Une ou deux phrases"}, ${scene.maxChars} caractères au plus, " +
             "en français, au tutoiement, chaleureuses et sobres. Tu ne dis que ce que disent les faits fournis : aucun autre chiffre, " +

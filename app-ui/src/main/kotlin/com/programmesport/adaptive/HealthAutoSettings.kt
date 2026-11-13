@@ -37,6 +37,7 @@ fun HealthAutoSettings(controller: HealthAutoController, dismiss: () -> Unit) {
     val state by controller.preferences.state.collectAsStateWithLifecycle()
     val access by controller.access.collectAsStateWithLifecycle()
     val error by controller.error.collectAsStateWithLifecycle()
+    val renderedGeneration=state.generation
     val scope = rememberCoroutineScope()
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val launcher =
@@ -61,7 +62,7 @@ fun HealthAutoSettings(controller: HealthAutoController, dismiss: () -> Unit) {
         save = { config ->
             scope.launch {
                 try {
-                    controller.configure(config)
+                    controller.configure(config,renderedGeneration)
                 } catch (e: kotlinx.coroutines.CancellationException) {
                     throw e
                 } catch (e: Throwable) {
@@ -81,6 +82,8 @@ fun HealthAutoSettings(controller: HealthAutoController, dismiss: () -> Unit) {
             }
         },
         synchronize = { controller.readNow() },
+        currentGeneration={controller.preferences.load().generation},
+        sourceOwner=controller,
     )
 }
 
@@ -93,25 +96,34 @@ fun HealthAutoContent(
     save: (HealthAutoConfig) -> Unit,
     authorizeBackground: () -> Unit,
     synchronize: () -> Unit,
+    currentGeneration:(()->String)?=null,
+    sourceOwner:Any?=null,
 ) {
-    var enabled by rememberSaveable(state.generation) { mutableStateOf(state.config.enabled) }
-    var background by rememberSaveable(state.generation) { mutableStateOf(state.config.background) }
+    val latestState by rememberUpdatedState(state)
+    val gestures=rememberConsentSettingsGestures(sourceOwner to state.generation) {
+        sourceOwner to (currentGeneration?.invoke() ?: latestState.generation)
+    }
+    val guardedSave=gestures.bind<HealthAutoConfig>(save)
+    val guardedAuthorize=gestures.bind(authorizeBackground)
+    val guardedSynchronize=gestures.bind(synchronize)
+    var enabled by rememberSaveable(sourceOwner,state.generation) { mutableStateOf(state.config.enabled) }
+    var background by rememberSaveable(sourceOwner,state.generation) { mutableStateOf(state.config.background) }
     var selected by
-        rememberSaveable(state.generation) {
+        rememberSaveable(sourceOwner,state.generation) {
             mutableStateOf(state.config.categories.map { it.name })
         }
-    var days by rememberSaveable(state.generation) { mutableStateOf(state.config.days.toString()) }
+    var days by rememberSaveable(sourceOwner,state.generation) { mutableStateOf(state.config.days.toString()) }
     var first by
-        rememberSaveable(state.generation) {
+        rememberSaveable(sourceOwner,state.generation) {
             mutableStateOf(state.config.windows.getOrNull(0).orEmpty())
         }
     var second by
-        rememberSaveable(state.generation) {
+        rememberSaveable(sourceOwner,state.generation) {
             mutableStateOf(state.config.windows.getOrNull(1).orEmpty())
         }
-    var invalid by rememberSaveable { mutableStateOf<String?>(null) }
+    var invalid by rememberSaveable(sourceOwner,state.generation) { mutableStateOf<String?>(null) }
     FormDialog("Synchronisation automatique", dismiss) {
-        HealthSyncAutomaticSwitch(enabled, { checked ->
+        HealthSyncAutomaticSwitch(enabled, gestures.bind<Boolean> { checked ->
                 enabled = checked
                 save(state.config.copy(enabled = checked, categories = selected.map(HealthCategory::valueOf).toSet()))
             }, "auto-enabled")
@@ -121,7 +133,7 @@ fun HealthAutoContent(
         HealthCategory.entries.forEach { category ->
             HealthSourceChoice(category.title,
                 if (category in access?.granted.orEmpty()) "Autorisé" else "À autoriser depuis Health Connect",
-                category.name in selected, { checked -> selected = if (checked) selected + category.name else selected - category.name },
+                category.name in selected, gestures.bind<Boolean> { checked -> selected = if (checked) selected + category.name else selected - category.name },
                 tag = "auto-category-${category.name}")
         }
         SectionHeader("Ton rythme")
@@ -129,10 +141,9 @@ fun HealthAutoContent(
             "Période relue",
             days,
             linkedMapOf("7" to "7 jours", "14" to "14 jours", "28" to "28 jours"),
-        ) {
-            days = it
-        }
-        HealthSourceChoice("Permettre aussi les lectures en arrière-plan", "Accord distinct de la lecture à l’ouverture.", background, { background = it }, tag = "auto-background")
+            onChange=gestures.bind<String> {days=it},
+        )
+        HealthSourceChoice("Permettre aussi les lectures en arrière-plan", "Accord distinct de la lecture à l’ouverture.", background, gestures.bind<Boolean> { background = it }, tag = "auto-background")
         Empty(
             when {
                 access?.backgroundAvailable != true ->
@@ -148,21 +159,21 @@ fun HealthAutoContent(
                 access?.backgroundAvailable == true &&
                 !access!!.backgroundGranted
         )
-            OutlinedButton(onClick = authorizeBackground) {
+            OutlinedButton(onClick = guardedAuthorize) {
                 Text("Autoriser la lecture en arrière-plan")
             }
         SectionHeader("Les moments de lecture")
         Text("Horaires quotidiens · heure locale", style = MaterialTheme.typography.bodyMedium)
         OutlinedTextField(
             first,
-            { first = it },
+            gestures.repeated<String> { first = it },
             label = { Text("Premier horaire · HH:mm") },
             singleLine = true,
             modifier = Modifier.fillMaxWidth().testTag("auto-first"),
         )
         OutlinedTextField(
             second,
-            { second = it },
+            gestures.repeated<String> { second = it },
             label = { Text("Second horaire · HH:mm") },
             singleLine = true,
             modifier = Modifier.fillMaxWidth().testTag("auto-second"),
@@ -193,7 +204,7 @@ fun HealthAutoContent(
                 try {
                     config.validate()
                     invalid = null
-                    save(config)
+                    guardedSave(config)
                 } catch (_: IllegalArgumentException) {
                     invalid =
                         "Choisis au moins une catégorie si tu actives les lectures, puis deux horaires distincts au format HH:mm, ou laisse-les vides."
@@ -205,13 +216,13 @@ fun HealthAutoContent(
         }
         if (state.config.enabled) {
             OutlinedButton(
-                onClick = synchronize,
+                onClick = guardedSynchronize,
                 enabled = state.status != HealthAutoStatus.READING,
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Text("Synchroniser maintenant")
             }
-            TextButton(onClick = { save(state.config.copy(enabled = false, background = false)) }) {
+            TextButton(onClick = { guardedSave(state.config.copy(enabled = false, background = false)) }) {
                 Text("Désactiver les lectures automatiques")
             }
         }

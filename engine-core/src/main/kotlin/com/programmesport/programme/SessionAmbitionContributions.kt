@@ -25,7 +25,8 @@ object SessionAmbitionContributions {
     }
     data class Reading(val activityId: String, val beforeActivity: Activity?, val afterActivity: Activity?,
         val activitySources: List<SourceRef>, val ambitions: List<Ambition>, val beforeRevision: String,
-        val afterRevision: String, val healthAuthorized: Boolean, val activityHealthSensitive: Boolean) {
+        val afterRevision: String, val healthAuthorized: Boolean, val activityHealthSensitive: Boolean,
+        val provenanceSources:List<SourceRef> = emptyList()) {
         val writes: Boolean get()=false
         override fun toString()="SessionAmbitionContributions.Reading(REDACTED)"
         /** The existing privacy policy withholds a whole body-containing ambition, not just its last line. */
@@ -52,10 +53,18 @@ object SessionAmbitionContributions {
         val old=heads.filterNot {it.kind=="activity" && it.entity==activityId}+listOfNotNull(previous)
         fun facts(entries:List<Entry>)=if(healthAllowed==null) AmbitionAdoption.facts(pack,entries,now)
             else PathFacts.authorized(pack,entries,now,healthAllowed)
-        return read(facts(old),facts(heads),activityId,zone)
+        return readInternal(facts(old),facts(heads),activityId,zone,
+            CanonicalActivityProvenance.fromCurrent(old),CanonicalActivityProvenance.fromCurrent(heads))
     }
 
-    fun read(before: PathFacts, after: PathFacts, activityId: String, zone: ZoneId): Reading {
+    fun read(before: PathFacts, after: PathFacts, activityId: String, zone: ZoneId): Reading =
+        readInternal(before,after,activityId,zone,CanonicalActivityProvenance.fromCurrent(before.journal.entries),
+            CanonicalActivityProvenance.fromCurrent(after.journal.entries))
+
+    /** Original transport proof is captured before the authorization projection; it never
+     * republishes withheld raw payloads or changes the journal delivered to a model. */
+    private fun readInternal(before: PathFacts, after: PathFacts, activityId: String, zone: ZoneId,
+        beforeProof:CanonicalActivityProvenance.Context,afterProof:CanonicalActivityProvenance.Context): Reading {
         require(before.at<=after.at)
         require(AmbitionProtocols.packFingerprint(before.pack)==AmbitionProtocols.packFingerprint(after.pack)) {
             "Le catalogue a changé : relis les deux états avant de comparer les repères."
@@ -176,8 +185,11 @@ object SessionAmbitionContributions {
             val privateGoal=listOfNotNull(bc?.view?.sourceGoal,ac?.view?.sourceGoal).any(AssistantModelPrivacy::goalContainsHealth)
             Ambition(id,bc?.view,ac?.view,refs,rows,privateGoal)
         }
+        val beforeProvenance=beforeProof.readCanonical(activityId)
+        val afterProvenance=afterProof.readCanonical(activityId)
+        val provenance=listOfNotNull(beforeProvenance,afterProvenance)
         return Reading(activityId,old,current,sourceHeads.map {SourceRef("activity",activityId,it.id,it.at)},ambitions,
             left.canonicalRevision,after.canonicalRevision,left.assistantHealthAuthorized==true && after.assistantHealthAuthorized==true,
-            listOfNotNull(old,current).any(AssistantModelPrivacy::containsHealth))
+            provenance.any {!it.shareableWithoutHealth},provenance.flatMap {it.proofs}.distinct())
     }
 }

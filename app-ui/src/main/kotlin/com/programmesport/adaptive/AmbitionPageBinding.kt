@@ -28,7 +28,7 @@ internal object AmbitionPageBinding {
         val goal = read.goal
         require(AmbitionAdoption.isAmbition(goal)) { "Cet objectif n'est pas une ambition du Chemin." }
         val zone = runCatching { ZoneId.of(facts.journal.input.settings.timeZoneId ?: "UTC") }.getOrDefault(ZoneId.of("UTC"))
-        val selections = try { AmbitionProtocols.selections(goal, facts) }
+        try { AmbitionProtocols.selections(goal, facts) }
         catch (e: IllegalArgumentException) {
             if (goal.ambitionConfiguration == null) throw e
             return unavailable(goal, facts.canonicalRevision, facts.at,
@@ -36,13 +36,19 @@ internal object AmbitionPageBinding {
                 (e.message ?: "Les choix de protocole doivent être relus.") + " Précise à nouveau les conditions de l'ambition.",
                 pack.tests.associate { it.id to it.name })
         }
-        val fresh = CheminProjector.project(AmbitionUnderstanding.understand(goal.name), facts, selections)
+        val canonical = com.programmesport.programme.CanonicalProgramContext.read(goal.id, facts, zone)
+        if (!canonical.view.trainingEnabled) return unavailable(goal, facts.canonicalRevision, facts.at, zone.id,
+            "Ce programme ou cette ambition est en pause ; aucune nouvelle séance n’est proposée.",
+            pack.tests.associate { it.id to it.name }).copy(destinationFr = canonical.view.factsFr.take(2).joinToString(" "))
+        val fresh = com.programmesport.programme.CanonicalProgramContext.project(canonical, facts)
         require(PathStructureCritic.check(fresh, facts).isEmpty()) {
             "La lecture du chemin doit être actualisée avant d'afficher des séances."
         }
         val page = AmbitionPageScenes.read(goal, facts.canonicalRevision, facts.at,
             AmbitionPageProjection(goal, fresh), zone, protocolNames = pack.tests.associate { it.id to it.name })
-        return AmbitionRevisionBinding.page(read, fresh, page)
+        return AmbitionRevisionBinding.page(read, fresh, page.copy(
+            destinationFr = canonical.view.factsFr.take(2).joinToString(" "),
+            limitsFr = (page.limitsFr + canonical.view.factsFr.drop(2)).distinct()))
     }
 
     private fun unavailable(goal: Goal, revision: String, at: Long, zoneId: String?, reason: String,

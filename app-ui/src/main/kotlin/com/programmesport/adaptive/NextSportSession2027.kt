@@ -42,7 +42,13 @@ internal fun NextSportSession2027(
     modifier: Modifier = Modifier,
     onPreview: ((com.programmesport.Plan, Int) -> Unit)? = null,
     busy: Boolean = false,
+    onSource: ((String) -> Unit)? = null,
 ) {
+    val gestureCurrent = trainingGestureCurrent()
+    val source = LocalTrainingSource.current
+    val sourceCurrent = LocalTrainingSourceCurrent.current
+    val latestScene by rememberUpdatedState(scene)
+    fun current() = gestureCurrent() && latestScene == scene && (source == null || sourceCurrent(source))
     var selected by rememberSaveable(scene.requestedMinutes) { mutableStateOf(scene.requestedMinutes) }
     val variant = scene.variants.firstOrNull { it.minutes == selected } ?: scene.variants.firstOrNull()
     Surface(
@@ -87,22 +93,26 @@ internal fun NextSportSession2027(
             // written or started by this panel. Refused/stale requests expose no action.
             val selectedPlan = proposal?.takeIf { it.accepted && variant?.available == true }?.plan
             if (selectedPlan != null && onPreview != null) {
-                Button(onClick = { onPreview(selectedPlan, requireNotNull(variant).minutes) }, enabled = !busy,
+                Button(onClick = { if (current() && selected == variant?.minutes) onPreview(selectedPlan, requireNotNull(variant).minutes) }, enabled = !busy,
                     modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("next-sport-session-preview")) {
                     Text("Voir cette séance")
                 }
             }
             val changes = variant?.changes.orEmpty()
             if (changes.isNotEmpty()) {
-                Overline("CE QUI CHANGE")
+                Overline("RÉALISÉ ET PROPOSÉ")
                 Column(Modifier.testTag("next-sport-session-changes"), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     changes.forEach { c ->
                         Text("${c.exerciseFr} : ${c.beforeFr} → ${c.afterFr}", style = MaterialTheme.typography.bodyMedium)
+                        c.noticeFr?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                         c.whyFr?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                        val sourceStepId = c.sourceStepId
+                        if (onSource != null && sourceStepId != null) TextButton({ if (current()) onSource(sourceStepId) },
+                            modifier = Modifier.testTag("next-sport-session-source-$sourceStepId")) { Text("Voir les séries sources") }
                     }
                 }
             } else {
-                Text("Cette séance ne dépend pas de la précédente.",
+                Text("Aucun écart de dose comparable à présenter ici.",
                     style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.testTag("next-sport-session-unchanged"))
             }

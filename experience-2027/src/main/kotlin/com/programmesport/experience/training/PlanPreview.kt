@@ -78,7 +78,8 @@ object PlanPreviews {
             val line = decided[s.id]?.takeIf { s.adjustment != null && !it.unknownCause }
             PreviewStep(i + 1, s.id, s.exercise, OnDemandWords.savedStepTitleFr(s, e?.fr), Prescriptions.of(s, e), s.instruction, s.purpose,
                 s.adjustment?.reason, s.prepares?.let { id -> plan.steps.find { it.id == id }?.let { exercises[it.exercise]?.fr } },
-                line?.whyFr, line?.changeFr)
+                line?.whyFr?.takeIf { TrainingReports.comparableReference(s) },
+                line?.let { if (TrainingReports.comparableReference(s)) it.changeFr else TrainingReports.REFERENCE_CONVENTION_UNKNOWN_FR })
         }
         val total = steps.sumOf { it.prescription.estimatedSeconds }.coerceAtLeast(1)
         var cursor = 0

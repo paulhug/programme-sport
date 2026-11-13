@@ -10,11 +10,11 @@ import com.programmesport.SessionInterruptionKind
 import com.programmesport.SetResult
 import com.programmesport.Stage
 import com.programmesport.Step
-import com.programmesport.number
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import java.math.BigDecimal
 
 /**
  * Durée d'une séance telle qu'on peut la prouver. L'hôte la fournit : avec le temps mesuré du
@@ -62,7 +62,7 @@ data class ReportLine(
 data class ReportTotals(
     val setsDone: Int,
     val setsPlanned: Int,
-    /** Calculé (somme charge × répétitions des séries chargées connues) ; `null` sans série chargée. */
+    /** Charge × répétitions connues ; `null` sans travail chargé ou si ses conventions diffèrent. */
     val loadVolumeKg: Double?,
     val volumeNoteFr: String?,
 )
@@ -88,6 +88,14 @@ data class TimelineEvent(val at: Instant, val timeFr: String, val textFr: String
 object TrainingReports {
     private val DATE = DateTimeFormatter.ofPattern("EEEE d MMMM", Locale.FRANCE)
     private val TIME = DateTimeFormatter.ofPattern("HH:mm", Locale.FRANCE)
+    fun retainedSets(s: Session): Int = s.plan.steps.filter { it.id !in s.retired }.sumOf { it.sets } + s.actual.count { it.step in s.retired }
+    const val REFERENCE_CONVENTION_UNKNOWN_FR = "La convention de charge ou le compte par côté de la référence ne permet pas un écart chiffré fiable."
+    /** Legacy DoseReference has no side-count metadata: it cannot prove a per-side comparison. */
+    fun comparableReference(step: Step): Boolean {
+        val before = step.adjustment?.baseline ?: return false
+        return !step.perSide && before.load.kind == step.load.kind && before.load.equipment == step.load.equipment &&
+            before.load.tare == step.load.tare && before.load.band == step.load.band
+    }
 
     fun of(s: Session, exercises: Map<String, Exercise>, duration: DurationView, zone: ZoneId): SessionReport {
         val initial = (s.initialPlan ?: s.plan).steps.map { it.id }.toSet()
@@ -137,14 +145,18 @@ object TrainingReports {
                 step.id !in initial,
                 step.prepares?.let { id -> s.plan.steps.find { it.id == id }?.let(::name) })
         }
-        val planned = s.plan.steps.filter { it.id !in s.retired }.sumOf { it.sets } + s.actual.count { it.step in s.retired }
+        val planned = retainedSets(s)
         // Le volume ne compte que le travail : échauffement, échauffement spécifique et retour au calme en sont exclus.
         val preparations = s.plan.steps.filter { it.prepares != null }.map { it.id }.toSet()
-        val loaded = s.actual.filter { it.block in setOf(Block.MAIN, Block.CORE, Block.MOBILITY) && it.step !in preparations }
-            .mapNotNull(::loadVolume)
+        val loadedRecords = s.actual.filter { it.block in setOf(Block.MAIN, Block.CORE, Block.MOBILITY) && it.step !in preparations }
+            .filter { loadVolume(it) != null }
+        val loaded = loadedRecords.mapNotNull(::loadVolume)
+        val conventions = loadedRecords.map { it.load.copy(kg = null) to it.perSide }.distinct()
+        val comparable = conventions.size <= 1
         val excludedBodyweight = s.actual.any { it.load.kind == LoadKind.BODYWEIGHT_PLUS && it.reps != null }
-        val totals = ReportTotals(s.actual.size, planned, loaded.takeIf { it.isNotEmpty() }?.sum(),
-            if (loaded.isEmpty()) null else "Calculé : charge × répétitions des séries de travail chargées" +
+        val totals = ReportTotals(s.actual.size, planned, loaded.takeIf { it.isNotEmpty() && comparable }?.sum(),
+            if (!comparable) "Pas de volume global : matériel ou conventions différents. Les séries sources restent séparées dans le détail."
+            else if (loaded.isEmpty()) null else "Calculé : charge × répétitions des seules séries de travail dont la charge est connue, dans la même convention" +
                 (if (excludedBodyweight) " (le poids du corps, inconnu ici, n'est pas compté)" else "") + ".")
         val initialPlan = s.initialPlan
         val changes = buildList {
@@ -168,7 +180,7 @@ object TrainingReports {
         }
         val interruptions = s.interruptions.map { "${TIME.format(Instant.ofEpochMilli(it.at).atZone(zone))} · ${interruptionFr(it.kind)}" }
         val complete = s.stage == Stage.COMPLETE
-        val outcome = if (!closed) "En cours" else when (TrainingHome.outcome(s)) {
+        val outcome = if (!closed) "En cours" else when (com.programmesport.experience.journal.ActivityOutcome.ofGuidedSession(s.stage == Stage.COMPLETE, s.actual.size)) {
             com.programmesport.experience.journal.ActivityOutcome.COMPLETED -> "Séance réalisée"
             com.programmesport.experience.journal.ActivityOutcome.PARTIAL -> s.actual.size.let { n ->
                 "Séance partiellement réalisée : ${if (n > 1) "tes $n séries faites comptent" else "ta série faite compte"}, la séance ne compte pas comme réalisée" }
@@ -182,6 +194,7 @@ object TrainingReports {
 
     /** Écart à la cible, seulement quand il existe et se dit en une unité claire. */
     fun delta(step: Step, r: SetResult): String? {
+        if (!com.programmesport.ResultValidation.valid(r)) return "Saisie non exploitable pour un écart chiffré ; consulte la série source."
         if (step.perSide != r.perSide)
             return "Dose et charge non comparables : le réalisé et le prévu n’utilisent pas la même convention par côté."
         val loadComparable = step.load.kind == r.load.kind && step.load.equipment == r.load.equipment &&
@@ -189,11 +202,11 @@ object TrainingReports {
         val parts = buildList {
             if (step.reps != null && r.reps != null && r.reps != step.reps) add(signed(r.reps!! - step.reps!!) + " rép.")
             if (step.seconds != null && r.seconds != null && r.seconds != step.seconds) add(signed(r.seconds!! - step.seconds!!) + " s")
-            if (step.distanceM != null && r.distanceM != null && r.distanceM != step.distanceM) add(signed(r.distanceM!! - step.distanceM!!) + " m")
+            if (step.distanceM != null && r.distanceM != null && r.distanceM != step.distanceM) add(signedDifference(r.distanceM!!, step.distanceM!!) + " m")
             val planned = step.load.kg
             val done = r.load.kg
-            if (loadComparable && planned != null && done != null && kotlin.math.abs(done - planned) > 1e-9)
-                add(signed(done - planned) + " kg")
+            if (loadComparable && planned != null && done != null && done != planned)
+                add(signedDifference(done, planned) + " kg")
         }
         val numeric = parts.takeIf { it.isNotEmpty() }?.joinToString(" · ")?.let { "$it par rapport à la cible" }
         val loadNote = if (!loadComparable && (step.load.kg != null || r.load.kg != null))
@@ -202,10 +215,14 @@ object TrainingReports {
     }
 
     private fun signed(v: Int) = if (v > 0) "+$v" else "−${-v}"
-    private fun signed(v: Double) = if (v > 0) "+${number(v)}" else "−${number(-v)}"
+    private fun signedDifference(actual: Double, target: Double): String {
+        val delta = BigDecimal.valueOf(actual).subtract(BigDecimal.valueOf(target))
+        return (if (delta.signum() > 0) "+" else "−") + delta.abs().stripTrailingZeros().toPlainString().replace('.', ',')
+    }
 
     /** Charge × répétitions pour une série chargée connue ; la paire compte ses deux charges. */
     fun loadVolume(r: SetResult): Double? {
+        if (!com.programmesport.ResultValidation.valid(r)) return null
         val reps = r.reps ?: return null
         val kg = r.load.kg ?: return null
         val sides = if (r.perSide) 2 else 1
@@ -213,7 +230,7 @@ object TrainingReports {
             LoadKind.BAR_TOTAL, LoadKind.OBJECT, LoadKind.MACHINE -> kg * reps * sides
             LoadKind.PAIR -> 2 * kg * reps * sides
             else -> null
-        }
+        }?.takeIf { it.isFinite() && it >= 0.0 }
     }
 
     fun interruptionFr(kind: SessionInterruptionKind) = when (kind) {

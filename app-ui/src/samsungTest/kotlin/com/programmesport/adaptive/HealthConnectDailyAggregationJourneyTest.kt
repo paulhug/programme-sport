@@ -9,6 +9,7 @@ import androidx.health.connect.client.aggregate.AggregationResult
 import androidx.health.connect.client.aggregate.AggregationResultGroupedByPeriod
 import androidx.health.connect.client.permission.HealthPermission
 import androidx.health.connect.client.records.*
+import androidx.health.connect.client.records.metadata.DataOrigin
 import androidx.health.connect.client.request.AggregateGroupByPeriodRequest
 import androidx.health.connect.client.request.ReadRecordsRequest
 import androidx.health.connect.client.response.ChangesResponse
@@ -39,6 +40,7 @@ class HealthConnectDailyAggregationJourneyTest {
         val zone=ZoneId.of("Europe/Paris")
         val choice=HealthConnectImportChoice(from,until,zone.id,selected)
         val aggregateCalls=mutableListOf<Pair<String,Pair<LocalDateTime,LocalDateTime>>>()
+        val originFilters=mutableListOf<Set<String>>()
         val rawCalls=mutableMapOf<String,Int>()
         var aggregateError:String?=null
         var aggregateErrorBefore:LocalDateTime?=null
@@ -54,7 +56,7 @@ class HealthConnectDailyAggregationJourneyTest {
         private val metrics=mapOf<String,AggregateMetric<*>>("StepsRecord" to StepsRecord.COUNT_TOTAL,
             "DistanceRecord" to DistanceRecord.DISTANCE_TOTAL,"ActiveCaloriesBurnedRecord" to ActiveCaloriesBurnedRecord.ACTIVE_CALORIES_TOTAL,
             "TotalCaloriesBurnedRecord" to TotalCaloriesBurnedRecord.ENERGY_TOTAL)
-        private fun member(value:Any,prefix:String):Any=value.javaClass.methods.single {it.name.startsWith(prefix)}.invoke(value)
+        private fun member(value:Any,prefix:String):Any=requireNotNull(value.javaClass.methods.single {it.name.startsWith(prefix)}.invoke(value))
         val permission=object:PermissionController {
             override suspend fun getGrantedPermissions():Set<String> = if(revoked)emptySet() else
                 selected.map {AndroidHealthConnectArchiveTransport.permission(it)}.toSet()+
@@ -82,21 +84,31 @@ class HealthConnectDailyAggregationJourneyTest {
                     assertNull(range.startTime);assertNull(range.endTime)
                     val start=requireNotNull(range.localStartTime);val end=requireNotNull(range.localEndTime)
                     assertEquals(Period.ofDays(1),member(request,"getTimeRangeSlicer"))
-                    assertEquals(emptySet<Any>(),member(request,"getDataOriginFilter"))
+                    @Suppress("UNCHECKED_CAST")
+                    val filter=member(request,"getDataOriginFilter") as Set<DataOrigin>
+                    val requestedOrigins=filter.map {it.packageName}.toSet()
+                    // A grouped source-priority reader legitimately issues exact producer
+                    // filters. This port models ONE explicit Samsung producer; other filters
+                    // must answer empty, never replay the unfiltered amount under another name.
+                    assertTrue(requestedOrigins.size<=1)
+                    assertTrue(requestedOrigins.all {it in setOf(HealthConnectDailyAggregateReader.SAMSUNG,
+                        "com.samsung.android.wear.shealth","com.garmin.android.apps.connectmobile")})
                     assertEquals(start.toLocalDate().atStartOfDay(),start)
                     assertEquals(end.toLocalDate().atStartOfDay(),end)
                     assertTrue(start<end && Duration.between(start,end)<=Duration.ofDays(28))
                     aggregateCalls+=type to (start to end)
+                    originFilters+=requestedOrigins
                     if(interruptAtAggregateCall==aggregateCalls.size)throw CancellationException("SYNTHETIC interruption")
                     if(aggregateError==type && (aggregateErrorBefore?.let {start<it} ?: true))throw IllegalArgumentException(marker)
                     if(revokeAfterAggregate)revoked=true
                     if(cancelAfterAggregate)runBlocking {HealthConnectDurableImport.cancelManual(db.data,now)}
+                    if(requestedOrigins.isNotEmpty() && requestedOrigins!=setOf(HealthConnectDailyAggregateReader.SAMSUNG))emptyList() else
                     generateSequence(start) {it.plusDays(1)}.takeWhile {it<end}.mapNotNull {day->
                         // An absent source day must remain absent, never become zero.
                         if(day.toLocalDate()==LocalDate.parse("2026-03-29"))null else {
                             val value=values.getValue(type);val key=metrics.getValue(type).metricKey
-                            val result=if(type=="StepsRecord")AggregationResult(mapOf(key to value.toLong()),emptyMap(),emptySet())
-                                else AggregationResult(emptyMap(),mapOf(key to value),emptySet())
+                            val result=if(type=="StepsRecord")AggregationResult(mapOf(key to value.toLong()),emptyMap(),setOf(DataOrigin(HealthConnectDailyAggregateReader.SAMSUNG)))
+                                else AggregationResult(emptyMap(),mapOf(key to value),setOf(DataOrigin(HealthConnectDailyAggregateReader.SAMSUNG)))
                             AggregationResultGroupedByPeriod(result,day,day.plusDays(1))
                         }
                     }.toList()
@@ -105,7 +117,7 @@ class HealthConnectDailyAggregationJourneyTest {
             }
         } as HealthConnectClient
         val queue=mutableListOf<Triple<String,Int,Long>>()
-        val machine get()=HealthConnectDurableImport(db.data,AndroidHealthConnectArchiveTransport(client) {now},
+        val machine get()=HealthConnectDurableImport(db.data,AndroidHealthConnectArchiveTransport(client,{now},{zone}),
             {HealthManualAccess.AVAILABLE},{token,step,delay->queue+=Triple(token,step,delay)},{now})
         suspend fun start() {machine.startManual(choice)}
         suspend fun drain() {
@@ -244,4 +256,20 @@ class HealthConnectDailyAggregationJourneyTest {
                 HealthConnectDurableImport.latestManual(f.db.data)!!.phase)
         }
     }
+    @Test fun theSyntheticProducerHonorsExactOriginFiltersAndTracksEveryGroupedIpcWithoutAddingTheirAnswers()=runBlocking {
+        Fixture(listOf("StepsRecord")).use {f->
+            f.start();f.drain()
+            assertTrue(f.originFilters.any {it.isEmpty()})
+            assertTrue(f.originFilters.any {it==setOf(HealthConnectDailyAggregateReader.SAMSUNG)})
+            assertTrue(f.originFilters.any {it==setOf("com.samsung.android.wear.shealth")})
+            assertTrue(f.originFilters.any {it==setOf("com.garmin.android.apps.connectmobile")})
+            assertEquals(f.aggregateCalls.size,f.originFilters.size)
+            val rows=f.db.data.healthConnectDailyTotals(LocalDate.parse(f.choice.from),LocalDate.parse(f.choice.until),f.zone)
+            assertEquals(3,rows.size)
+            assertEquals(1234.0,rows.single {it.day=="2026-03-30"}.value!!,0.0)
+            assertNull(rows.single {it.day=="2026-03-29"}.value)
+            assertEquals(HealthManualImportPhase.SUCCEEDED,HealthConnectDurableImport.latestManual(f.db.data)!!.phase)
+        }
+    }
+
 }

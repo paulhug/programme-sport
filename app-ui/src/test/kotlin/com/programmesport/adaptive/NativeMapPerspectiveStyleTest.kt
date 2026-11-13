@@ -46,7 +46,7 @@ class NativeMapPerspectiveStyleTest {
         assertEquals(true, evaluate(filter, mapOf("render_height" to 18.5, "render_min_height" to 0.0)))
         for (properties in listOf(emptyMap(), mapOf("render_height" to 18.5), mapOf("building:levels" to 5),
             mapOf("render_height" to "18", "render_min_height" to 0), mapOf("render_height" to 8, "render_min_height" to -1),
-            mapOf("render_height" to 8, "render_min_height" to 9), mapOf("render_height" to Double.POSITIVE_INFINITY, "render_min_height" to 0)))
+            mapOf("render_height" to 8, "render_min_height" to 9), mapOf("render_height" to 8, "render_min_height" to 8), mapOf("render_height" to Double.POSITIVE_INFINITY, "render_min_height" to 0)))
             assertEquals("Unqualified building must stay flat: $properties", false, evaluate(filter, properties))
     }
 
@@ -93,6 +93,23 @@ class NativeMapPerspectiveStyleTest {
         assertFalse(document.toString().contains("https://"))
         assertTrue(document.getValue("sources").jsonObject.getValue("regional").toString().contains("pmtiles://file://"))
         assertTrue(document.toString().contains(card.attribution))
+    }
+
+    @Test fun regionalBuildingSelectionAndProviderZoomLimitsArePreserved() {
+        val restriction = JsonArray(listOf(JsonPrimitive("=="),
+            JsonArray(listOf(JsonPrimitive("get"), JsonPrimitive("class"))), JsonPrimitive("building")))
+        val provider = buildJsonObject {
+            put("source", "regional"); put("source-layer", "building"); put("type", "fill")
+            put("minzoom", 16); put("maxzoom", 19); put("filter", restriction)
+        }
+        val volume = NativeMapBuildings.layers(listOf(provider), false).single()
+        assertEquals(JsonPrimitive(16), volume["minzoom"])
+        assertEquals(JsonPrimitive(19), volume["maxzoom"])
+        val filter = volume.getValue("filter")
+        val heights = mapOf<String, Any>("render_height" to 20, "render_min_height" to 0)
+        assertEquals(false, evaluate(filter, heights + ("class" to "underground")))
+        assertEquals(true, evaluate(filter, heights + ("class" to "building")))
+        assertEquals(restriction, filter.jsonArray[1])
     }
 
     @Test fun cameraModeKeepsAdmittedTiltAndRetiredViewsCannotDetachTheCurrentControl() {

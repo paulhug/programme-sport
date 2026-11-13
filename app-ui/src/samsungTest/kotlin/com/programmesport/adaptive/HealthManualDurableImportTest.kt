@@ -3,6 +3,7 @@ package com.programmesport.adaptive
 import com.programmesport.healtharchive.*
 import java.time.Instant
 import kotlinx.coroutines.*
+import kotlinx.coroutines.flow.first
 import kotlinx.serialization.json.*
 import org.junit.Assert.*
 import org.junit.Test
@@ -596,6 +597,202 @@ class HealthManualDurableImportTest {
                 f.db.data.current(from,until).records.map {it.raw.key}.toSet())
             choice.types.forEach {assertEquals("SYNTHETIC-next-$it",f.db.data.healthConnectCheckpoint(it))}
             assertNull(f.db.data.setting("hc_auto_choice"));assertNull(f.db.data.setting("hc_auto_last"))
+        }
+    }
+
+    @Test fun cancelledYearImportRejectsAnIncompatibleNewSelectionBeforePublishingAnotherRunningTicket()=runBlocking {
+        Fixture().use {f->
+            val year=f.choice.copy(from="2025-10-02",types=listOf("RestingHeartRateRecord"))
+            f.pages=3
+            f.inspect={_,cursor->if(cursor.page==1L)f.machine().cancelManual()}
+            f.machine().startManual(year);f.next()
+            assertEquals(HealthManualImportPhase.CANCELLED,f.phase())
+            val ticket=f.db.data.setting(HealthConnectDurableImport.SETTING)
+            val oldRun=f.db.data.pendingRuns().single()
+            val page=f.db.data.pendingPage(oldRun.id,0)
+            f.db.reopen()
+            for(other in listOf(year.copy(from="2026-10-01"),year.copy(types=listOf("WeightRecord")))) {
+                try {f.machine().startManual(other);fail("An incompatible pending source must be resolved first")}
+                catch(error:IllegalStateException) {assertEquals("HEALTH_IMPORT_ALREADY_PENDING",error.message)}
+                assertEquals(ticket,f.db.data.setting(HealthConnectDurableImport.SETTING))
+                assertEquals(oldRun,f.db.data.run(oldRun.id))
+                assertEquals(page,f.db.data.pendingPage(oldRun.id,0))
+                assertTrue(f.queue.isEmpty())
+            }
+            // Explicitly resuming the original civil period keeps the exact saved cursor.
+            f.inspect={_,_->}
+            f.machine().startManual(year);f.drain()
+            assertEquals(HealthManualImportPhase.SUCCEEDED,f.phase())
+            assertEquals(1,f.seenPages.count {it==(page.before.stream to 0L)})
+            assertEquals(page,f.db.data.pendingPage(oldRun.id,0))
+            assertEquals(oldRun.tasks.count {it.spec["mode"]?.jsonPrimitive?.content=="snapshot"}*3,
+                f.db.data.current(year.bounds().first,year.bounds().second).records.size)
+            assertNull(f.db.data.setting("hc_auto_choice"))
+        }
+    }
+
+    @Test fun confirmationAfterAFailedFamilyResumesDoesNotRequireTheAlreadyCommittedFamilyGrantAgain()=runBlocking {
+        Fixture().use {f->
+            f.failures=3
+            f.machine().startManual(f.choice);f.drain()
+            assertEquals(HealthManualImportPhase.FAILED,f.phase())
+            val partial=f.db.data.pendingRuns().single()
+            assertEquals(setOf("WeightRecord"),(partial.request.getValue("hcCommittedFamilies") as JsonObject).keys)
+            val weightCheckpoint=f.db.data.healthConnectCheckpoint("WeightRecord")
+            val weightReads=f.reads["WeightRecord"]
+            val checks=mutableListOf<Set<String>>()
+            val transport=object:HealthConnectArchiveTransport by f.transport {
+                override suspend fun requirePublicationAccess(types:Set<String>,from:Instant) {
+                    checks+=types
+                    check(types.all {it in f.permitted}) {"HEALTH_PERMISSION_REVOKED"}
+                }
+            }
+            f.db.reopen()
+            f.permitted=setOf("DistanceRecord") // Weight is already published, and is now revoked.
+            val importer=HealthConnectDataImport(f.db.data,transport)
+            val complete=importer.collect(partial.id,retryTypes=setOf("DistanceRecord"))
+            assertEquals(HealthImportStatus.REVIEW,complete.status)
+            val receipt=importer.confirm(partial.id)
+            assertEquals(HealthImportStatus.CONFIRMED,f.db.data.run(partial.id)!!.status)
+            assertEquals(2,receipt.newRecords)
+            assertEquals(weightCheckpoint,f.db.data.healthConnectCheckpoint("WeightRecord"))
+            assertEquals(weightReads,f.reads["WeightRecord"])
+            assertTrue(checks.isNotEmpty());assertTrue(checks.all {it==setOf("DistanceRecord")})
+            assertEquals(2,f.records().size)
+            assertEquals(1,f.db.data.history(f.records().single {it.raw.key.type=="WeightRecord"}.raw.key).size)
+            val checked=checks.size
+            val revision=f.db.data.changes.value
+            f.permitted=emptySet()
+            assertEquals(receipt,importer.confirm(partial.id))
+            assertEquals(receipt,importer.confirm(partial.id))
+            assertEquals(checked,checks.size)
+            assertEquals(revision,f.db.data.changes.value)
+            assertEquals(2,f.records().size)
+        }
+    }
+
+    @Test fun alreadyCommittedPartialReceiptRemainsReadableLocallyWithoutRepublishingOrCheckingRevokedGrants()=runBlocking {
+        Fixture().use {f->
+            f.failures=3
+            f.machine().startManual(f.choice);f.drain()
+            val partial=f.db.data.pendingRuns().single()
+            val known=requireNotNull(partial.report)
+            val before=f.db.data.run(partial.id)
+            val checkpoint=f.db.data.healthConnectCheckpoint("WeightRecord")
+            var queries=0
+            val transport=object:HealthConnectArchiveTransport by f.transport {
+                override suspend fun requirePublicationAccess(types:Set<String>,from:Instant) {
+                    queries++;error("No new family is being published")
+                }
+            }
+            f.permitted=emptySet()
+            assertEquals(known,HealthConnectDataImport(f.db.data,transport).confirm(partial.id))
+            assertEquals(0,queries)
+            assertEquals(before,f.db.data.run(partial.id))
+            assertEquals(checkpoint,f.db.data.healthConnectCheckpoint("WeightRecord"))
+            assertEquals(listOf("WeightRecord"),f.records().map {it.raw.key.type})
+        }
+    }
+
+    @Test fun cancellationAfterSavingTheRunOrAfterBindingItsTicketRollsBackBothWrites()=runBlocking {
+        for(stage in listOf("saved","bound"))Fixture().use {f->
+            f.machine().startManual(f.choice)
+            val before=requireNotNull(f.db.data.setting(HealthConnectDurableImport.SETTING))
+            var reached=false
+            val error=runCatching {
+                HealthConnectDataImport(f.db.data,f.transport).begin(f.choice,deferReservation=true,
+                    expectedManualTicket=before,checkActive={
+                        val pending=f.db.data.pendingRuns()
+                        val owner=Json.parseToJsonElement(requireNotNull(f.db.data.setting(HealthConnectDurableImport.SETTING))).jsonObject
+                        val bound=owner["runId"]?.let {it !is JsonNull}==true
+                        if(pending.isNotEmpty() && (if(stage=="saved")!bound else bound)) {
+                            reached=true
+                            throw CancellationException("SYNTHETIC interruption after $stage")
+                        }
+                    })
+            }.exceptionOrNull()
+            assertTrue("The interruption must happen inside the transaction after $stage",reached)
+            assertTrue(error.toString(),error is CancellationException)
+            assertEquals(before,f.db.data.setting(HealthConnectDurableImport.SETTING))
+            assertTrue(f.db.data.pendingRuns().isEmpty());assertTrue(f.db.data.runs().isEmpty())
+            assertTrue(f.reads.isEmpty());assertTrue(f.reserves.isEmpty());assertTrue(f.records().isEmpty())
+            f.db.reopen()
+            assertEquals(before,f.db.data.setting(HealthConnectDurableImport.SETTING))
+            assertTrue(f.db.data.pendingRuns().isEmpty())
+        }
+    }
+
+    @Test fun cancellationImmediatelyAfterCreationCommitKeepsTheRunBoundAndOldWorkerCannotResumeIt()=runBlocking {
+        Fixture().use {f->
+            val token=f.machine().startManual(f.choice)
+            val expected=requireNotNull(f.db.data.setting(HealthConnectDurableImport.SETTING))
+            val created=HealthConnectDataImport(f.db.data,f.transport).begin(f.choice,deferReservation=true,expectedManualTicket=expected)
+            assertEquals(created.id,HealthConnectDurableImport.latestManual(f.db.data)!!.runId)
+            f.machine().cancelManual()
+            assertEquals(HealthManualImportPhase.CANCELLED,f.phase())
+            assertEquals(created.id,HealthConnectDurableImport.latestManual(f.db.data)!!.runId)
+            val cancelled=f.db.data.setting(HealthConnectDurableImport.SETTING)
+            f.db.reopen()
+            // This is the stale worker's continuation after begin returned, before its old
+            // second CAS used to run. It must not reserve a token or start any source read.
+            f.machine().execute(token,0)
+            assertEquals(cancelled,f.db.data.setting(HealthConnectDurableImport.SETTING))
+            assertEquals(listOf(created.id),f.db.data.pendingRuns().map {it.id})
+            assertTrue(f.reads.isEmpty());assertTrue(f.reserves.isEmpty());assertTrue(f.records().isEmpty())
+            val restarted=f.machine().startManual(f.choice)
+            assertNotEquals(token,restarted)
+            assertEquals(created.id,HealthConnectDurableImport.latestManual(f.db.data)!!.runId)
+            f.drain()
+            assertEquals(HealthManualImportPhase.SUCCEEDED,f.phase())
+            assertEquals(created.id,HealthConnectDurableImport.latestManual(f.db.data)!!.runId)
+            assertEquals(1,f.reads["WeightRecord"]);assertEquals(1,f.reads["DistanceRecord"])
+            assertEquals(1,f.reserves["WeightRecord"]);assertEquals(1,f.reserves["DistanceRecord"])
+            assertEquals(2,f.records().size)
+            assertEquals(1,f.db.data.runs().size)
+        }
+    }
+
+    @Test fun anInitialTicketCancelledOrReplacedBeforeCreationCannotCreateAnyPendingRun()=runBlocking {
+        Fixture().use {f->
+            f.machine().startManual(f.choice)
+            val old=requireNotNull(f.db.data.setting(HealthConnectDurableImport.SETTING))
+            f.machine().cancelManual()
+            for(replace in listOf(false,true)) {
+                if(replace)f.machine().startManual(f.choice)
+                val current=f.db.data.setting(HealthConnectDurableImport.SETTING)
+                val error=runCatching {
+                    HealthConnectDataImport(f.db.data,f.transport).begin(f.choice,deferReservation=true,expectedManualTicket=old)
+                }.exceptionOrNull()
+                assertTrue(error.toString(),error is IllegalStateException)
+                assertEquals("HEALTH_MANUAL_IMPORT_RETIRED",error?.message)
+                assertEquals(current,f.db.data.setting(HealthConnectDurableImport.SETTING))
+                assertTrue(f.db.data.pendingRuns().isEmpty());assertTrue(f.reads.isEmpty());assertTrue(f.reserves.isEmpty())
+            }
+        }
+    }
+
+    @Test fun cancellationObservedAtTheCreationCommitStopsTheActualWorkerBeforeAnyProviderCall()=runBlocking {
+        Fixture().use {f->
+            val token=f.machine().startManual(f.choice)
+            // The archive publishes its revision only after commit. An unconfined observer
+            // retires that exact durable owner before the creating worker resumes on its dispatcher.
+            val stop=launch(Dispatchers.Unconfined,start=CoroutineStart.UNDISPATCHED) {
+                f.db.data.changes.first {HealthConnectDurableImport.latestManual(f.db.data)?.runId!=null}
+                f.machine().cancelManual()
+            }
+            try {
+                f.next()
+                withTimeout(5000) {stop.join()}
+                val state=requireNotNull(HealthConnectDurableImport.latestManual(f.db.data))
+                assertEquals(HealthManualImportPhase.CANCELLED,state.phase)
+                val id=requireNotNull(state.runId)
+                assertEquals(listOf(id),f.db.data.pendingRuns().map {it.id})
+                assertTrue(f.reads.isEmpty());assertTrue(f.reserves.isEmpty());assertTrue(f.records().isEmpty())
+                val cancelled=f.db.data.setting(HealthConnectDurableImport.SETTING)
+                f.machine().execute(token,0)
+                assertEquals(cancelled,f.db.data.setting(HealthConnectDurableImport.SETTING))
+                assertTrue(f.reads.isEmpty());assertTrue(f.reserves.isEmpty())
+            } finally {stop.cancelAndJoin()}
         }
     }
 

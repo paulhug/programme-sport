@@ -84,7 +84,7 @@ internal fun AmbitionProgress2027(readings: List<AmbitionProgressReading>,
                     }
                 }
                 val facts = remember(reading) { listOf(reading.titleFr, reading.trendFr, reading.forecastFr) + reading.explanationFr }
-                rememberNarration(reading.narrationScene, facts, "Comprendre ta progression")?.let {
+                rememberScopedNarration(reading.narrationScene, facts, "Comprendre ta progression")?.let {
                     Text(it, Modifier.testTag("ambition-progress-ai"), style = MaterialTheme.typography.bodyMedium)
                 }
                 reading.explanationFr.forEach { Text(it, style = MaterialTheme.typography.bodySmall) }

@@ -39,7 +39,9 @@ internal fun rememberOutingCommand(runtime:OutdoorRecordingRuntime,onPrivate:()-
             runtime.state.value.phase in setOf(OutdoorRecordingPhase.PAUSED,OutdoorRecordingPhase.INTERRUPTED)) send(OutdoorRecordingService.RESUME,expected)
         else failed("Reprise non effectuée. Vérifie la sortie ouverte et son autorisation de localisation.")
     }
-    return command@{command ->
+    // Stable for this exact runtime/reset ticket/outing. GPS repainting must not expire a
+    // question; replacing the owner or its authority must not retarget an already open one.
+    return remember(runtime,target) { command@{command ->
         if(!owner.get())return@command
         val expected=target ?: run {failed("La sortie ouverte a changé ; rouvre ses commandes.");return@command}
         if(!runtime.matchesCommandTarget(expected)) {failed("La sortie ouverte a changé ; aucune commande n’a été envoyée.");return@command}
@@ -61,5 +63,5 @@ internal fun rememberOutingCommand(runtime:OutdoorRecordingRuntime,onPrivate:()-
                 }
             }
         }
-    }
+    } }
 }

@@ -44,25 +44,26 @@ object AssistantConversationPrompt {
 
     /** Refresh only relevant personal context, without putting it in the persistent prefix. */
     fun contextualize(text: String, plan: AssistantTurnPlan, world: AssistantWorld): AssistantTurnPlan {
+        val model = AssistantModelPrivacy.readerWorld(world)
         val safePlan=AssistantModelPrivacy.markGoalFacts(plan,world)
         // V1.1 : « où j'en suis ? », « mon programme », « mes repères » reçoivent aussi le contexte des programmes.
         val aboutProgress = Regex("(?i)programme|objectif|progr[eè]s|rep[eè]re|o[uù] j.en suis|ambition|record|palier").containsMatchIn(text)
         if (!aboutProgress && !AssistantSignals.aboutSport(text) && plan.topic !in setOf(AssistantTopic.TODAY_ADVICE,
                 AssistantTopic.ADAPT_SESSION, AssistantTopic.PAIN, AssistantTopic.PLAN_REQUEST,
                 AssistantTopic.GOAL_FOLLOW_UP, AssistantTopic.RUNNING_GOAL, AssistantTopic.COMEBACK)) return safePlan
-        val profile = AthleteContext.compose(text, AssistantModelPrivacy.sources(world.sources), PROFILE_CHARACTERS, world.now, world.zone)
-        val date = java.time.Instant.ofEpochMilli(world.now).atZone(world.zone).toLocalDate()
+        val profile = AthleteContext.compose(text, AssistantModelPrivacy.sources(model.sources), PROFILE_CHARACTERS, model.now, model.zone)
+        val date = java.time.Instant.ofEpochMilli(model.now).atZone(model.zone).toLocalDate()
         // V1.1 : l'IA connaît les programmes en cours et les repères à jour (déclarés, puis battus en séance).
-        val programs = AssistantModelPrivacy.modelGoals(world.goals,world.settings.assistantHealthAccess).filter { com.programmesport.chemin.c6.AmbitionAdoption.isAmbition(it) && Coach.active(it) }.take(2).mapNotNull { g ->
-            val sheet = com.programmesport.programme.ProgramSheet.parse(g.name, date, world.pack.exercises)
+        val programs = AssistantModelPrivacy.modelGoals(model.goals,model.settings.assistantHealthAccess).filter { com.programmesport.chemin.c6.AmbitionAdoption.isAmbition(it) && Coach.active(it) }.take(2).mapNotNull { g ->
+            val sheet = com.programmesport.programme.ProgramSheet.parse(g.name, date, model.pack.exercises)
             if (sheet.goals.isEmpty()) return@mapNotNull null
-            val refs = com.programmesport.programme.ProgramReferences.read(sheet, world.input, world.tests, world.now, world.observations)
+            val refs = com.programmesport.programme.ProgramReferences.read(sheet, model.input, model.tests, model.now, model.observations)
             "Programme en cours" + (sheet.deadline?.let { " (échéance $it)" } ?: "") + " :\n" +
                 sheet.goals.joinToString("\n") { "- " + com.programmesport.programme.ProgramSheet.lineFr(it) } +
                 (if (refs.isEmpty()) "" else "\nRepères actuels :\n" + refs.joinToString("\n") { "- " + com.programmesport.programme.ProgramReferences.lineFr(it) })
         }
         val withPrograms = if (programs.isEmpty()) safePlan else safePlan.copy(facts = safePlan.facts + programs)
-        return if (profile.isBlank()) withPrograms else withPrograms.copy(facts = withPrograms.facts + "Contexte personnel au $date (${world.zone}) :\n$profile")
+        return if (profile.isBlank()) withPrograms else withPrograms.copy(facts = withPrograms.facts + "Contexte personnel au $date (${model.zone}) :\n$profile")
     }
 
     /** Le message d'un tour : la phrase de la personne, puis les notes du moteur s'il y en a. */

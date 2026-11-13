@@ -144,11 +144,12 @@ fun FormDialog(
     onDismiss: () -> Unit,
     actions: (@Composable ColumnScope.() -> Unit)? = null,
     maxHeightFraction: Float = .9f,
+    dismissEnabled: Boolean = true,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Dialog(onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+    Dialog({ if (dismissEnabled) onDismiss() }, properties = DialogProperties(dismissOnBackPress = dismissEnabled, dismissOnClickOutside = dismissEnabled, usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         val clearInput = rememberClearInputFocus()
-        val dismiss = { clearInput(); onDismiss() }
+        val dismiss = { if (dismissEnabled) { clearInput(); onDismiss() } }
         // A single scroll owns title, inputs and actions. A large footer cannot starve the form
         // of its viewport when the keyboard or accessibility text consumes most of the window.
         BoxWithConstraints(Modifier.fillMaxSize()
@@ -162,14 +163,14 @@ fun FormDialog(
                 val compact = maxHeight < 240.dp
                 Column(Modifier.padding(if (compact) 12.dp else 22.dp)) {
                     if (!compact) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                        TextButton(dismiss, Modifier.heightIn(min = 48.dp)) { Text("Fermer") }
+                        TextButton(dismiss, Modifier.heightIn(min = 48.dp), enabled = dismissEnabled) { Text("Fermer") }
                     }
                     // The body keeps the same composition owner when IME height changes.
                     // Raw field state inside a caller's content must not be recreated by a layout branch.
                     Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
                         verticalArrangement = Arrangement.spacedBy(16.dp)) {
                         Text(title, Modifier.fillMaxWidth().semantics { heading() }, style = MaterialTheme.typography.headlineSmall)
-                        if (compact) TextButton(dismiss, Modifier.heightIn(min = 48.dp)) { Text("Fermer") }
+                        if (compact) TextButton(dismiss, Modifier.heightIn(min = 48.dp), enabled = dismissEnabled) { Text("Fermer") }
                         content()
                         actions?.invoke(this)
                     }
@@ -235,7 +236,26 @@ fun Confirm(title: String, text: String, action: String, dismiss: () -> Unit, bu
 }
 
 @Composable
-fun ActivityForm(
+fun ActivityForm(old: Activity?, history: List<Activity>, dismiss: () -> Unit,
+    openTrace: ((String) -> Unit)? = null, traceAvailable: Boolean? = null, remove: (() -> Unit)? = null,
+    initialSport: String = "strength", courseOptions: (String, Long, ActivityCourseRef?) -> List<ActivityCourses.Choice> = { _, _, _ -> emptyList() },
+    save: (Activity) -> Unit,
+) = JournalFormHost("activity", "Cette activité", old, old, old, { it.id }, dismiss, save) { source, close, submit ->
+    ActivityFormEditor(source, history, close, openTrace, traceAvailable, remove, initialSport, courseOptions, submit)
+}
+
+@Composable
+internal fun ActivityFormWithReceipt(initial: Activity?, current: Activity?, history: List<Activity>, dismiss: () -> Unit,
+    canonicalSource: Activity? = initial, openTrace: ((String) -> Unit)? = null, traceAvailable: Boolean? = null,
+    remove: (() -> Unit)? = null, initialSport: String = "strength",
+    courseOptions: (String, Long, ActivityCourseRef?) -> List<ActivityCourses.Choice> = { _, _, _ -> emptyList() },
+    save: JournalFormSave<Activity>,
+) = JournalFormHost("activity", "Cette activité", initial, canonicalSource, current, { it.id }, dismiss, {}, save) { source, close, submit ->
+    ActivityFormEditor(source, history, close, openTrace, traceAvailable, remove, initialSport, courseOptions, submit)
+}
+
+@Composable
+private fun ActivityFormEditor(
     old: Activity?,
     history: List<Activity>,
     dismiss: () -> Unit,
@@ -246,8 +266,13 @@ fun ActivityForm(
     courseOptions: (String, Long, ActivityCourseRef?) -> List<ActivityCourses.Choice> = { _, _, _ -> emptyList() },
     save: (Activity) -> Unit,
 ) {
+    val entryId = rememberSaveable { old?.id ?: UUID.randomUUID().toString() }
+    val openingZone = LocalGoalFormZone.current
+    val civilTime = rememberSaveable { GoalFormCivilTime(openingZone) }
+
     var sport by rememberSaveable { mutableStateOf(old?.sport ?: initialSport) }
-    var at by rememberSaveable { mutableStateOf(inputDate(old?.at ?: System.currentTimeMillis())) }
+    val originalDate = rememberSaveable { civilTime.measuredAt(old?.at ?: System.currentTimeMillis()) }
+    var at by rememberSaveable { mutableStateOf(originalDate) }
     var minutes by rememberSaveable {
         mutableStateOf(old?.duration?.let { number(it / 60.0) } ?: "")
     }
@@ -257,17 +282,20 @@ fun ActivityForm(
     var note by rememberSaveable { mutableStateOf(old?.notes ?: "") }
     var context by rememberSaveable { mutableStateOf(old?.context ?: "normal") }
     var error by remember { mutableStateOf<String?>(null) }
-    var candidate by remember { mutableStateOf<Activity?>(null) }
+    var candidate by rememberSaveable { mutableStateOf<Activity?>(null) }
     var removing by remember {mutableStateOf(false)}
     var courseKey by rememberSaveable { mutableStateOf(old?.course?.let(ActivityCourses::key).orEmpty()) }
-    val existingCourse = old?.course?.takeIf { sport == old.sport && at == inputDate(old.at) }
-    val courses = runCatching { courseOptions(sport, parseDate(at), existingCourse) }.getOrDefault(emptyList())
+    fun currentCourses(): List<ActivityCourses.Choice> {
+        val existingCourse = old?.course?.takeIf { sport == old.sport && at == originalDate }
+        return runCatching { courseOptions(sport, ObservationFormValues.measuredAt(old?.at, originalDate, at, civilTime::parseMeasuredAt), existingCourse) }.getOrDefault(emptyList())
         .ifEmpty { existingCourse?.let { listOf(ActivityCourses.Choice(it, "Cours déjà associé · voir le planning")) } ?: emptyList() }
+    }
+    val courses = currentCourses()
     val selectedCourse = courses.firstOrNull { it.key == courseKey }?.ref
-    val edited = buildSet {
-        if (selectedCourse != old?.course) add("course")
+    fun editedFields(course: ActivityCourseRef?) = buildSet {
+        if (course != old?.course) add("course")
         if (sport != old?.sport) add("sport")
-        if (at != inputDate(old?.at ?: 0L)) add("at")
+        if (old == null || at != originalDate) add("at")
         if (minutes != (old?.duration?.let { number(it / 60.0) } ?: "")) add("duration")
         if (km != (old?.distanceM?.let { number(it / 1000) } ?: "")) add("distanceM")
         if (rpe != (old?.rpe?.let(::number) ?: "")) add("rpe")
@@ -275,6 +303,8 @@ fun ActivityForm(
         if (note != (old?.notes ?: "")) add("notes")
         if (context != (old?.context ?: "normal")) add("context")
     }
+
+    val edited = editedFields(selectedCourse)
 
     FormDialog(if (old == null) "Ajouter une activité" else "Corriger cette activité", dismiss) {
         old?.sources?.firstOrNull {it.recordId?.startsWith("outdoor:")==true}?.let {source ->
@@ -315,7 +345,7 @@ fun ActivityForm(
         }
         Choose("Discipline", sport, sports) { sport = it }
         Field("Date et heure locales", at, { at = it }, "AAAA-MM-JJ HH:MM")
-        Empty("Saisie dans le fuseau de l’appareil · ${ActivityCivilTime.zoneWords(ZoneId.systemDefault())}")
+        Empty("Dates saisies dans le fuseau ${civilTime.zone.id}. Une date inchangée conserve son instant et son fuseau d’origine.")
         Choose("Cours réalisé", selectedCourse?.let(ActivityCourses::key).orEmpty(),
             linkedMapOf("" to "Aucun cours confirmé").apply { courses.forEach { put(it.key, it.labelFr) } }) { courseKey = it }
         Text("Seul ton choix confirme un cours précis. Une activité importée n'est jamais associée automatiquement.",
@@ -357,6 +387,9 @@ fun ActivityForm(
         }
         ExplainedAction("Enregistrer", if (old != null && edited.isEmpty()) listOf("Aucune modification") else emptyList()) {
             try {
+                // Re-read the complete draft at invocation: an older rendered click may follow a field event before the next frame.
+                val selectedCourse = currentCourses().firstOrNull { it.key == courseKey }?.ref
+                val currentEdited = editedFields(selectedCourse)
                 val duration = minutes.takeIf { it.isNotBlank() }?.let(::decimal)
                 val distance = km.takeIf { it.isNotBlank() }?.let(::decimal)
                 val effort = rpe.takeIf { it.isNotBlank() }?.let(::decimal)
@@ -365,16 +398,16 @@ fun ActivityForm(
                 require(km.isBlank() || distance != null && distance > 0)
                 require(rpe.isBlank() || effort != null && effort in 0.0..10.0)
                 require(carried.isBlank() || load != null && load >= 0)
-                val time = parseDate(at)
+                val time = ObservationFormValues.measuredAt(old?.at, originalDate, at, civilTime::parseMeasuredAt)
                 require(time <= System.currentTimeMillis() + 60000) {
                     "Une activité réalisée ne peut pas être datée dans le futur"
                 }
                 val a =
                     Activity(
-                        old?.id ?: UUID.randomUUID().toString(),
+                        entryId,
                         sport,
                         time,
-                        ZoneId.systemDefault().id,
+                        civilTime.zone.id,
                         duration?.let { (it * 60).toLong() },
                         distance?.times(1000),
                         effort,
@@ -406,7 +439,7 @@ fun ActivityForm(
                         reviewState = old?.reviewState ?: ReviewState.VERIFIED,
                         conflicts = old?.conflicts ?: emptyMap(),
                     )
-                val corrected = ActivityFormCorrection.apply(old, a, edited)
+                val corrected = ActivityFormCorrection.apply(old, a, currentEdited)
                 if (Deduplication.candidates(corrected, history).isNotEmpty()) candidate = corrected else save(corrected)
             } catch (e: Exception) {
                 error =
@@ -469,7 +502,20 @@ val biaMetrics = setOf("fat", "muscle", "water", "fat_pct", "muscle_pct", "water
  * en silence est exactement ce que la règle de provenance interdit.
  */
 @Composable
-fun ObservationForm(
+fun ObservationForm(old: Observation? = null, known: List<Observation> = emptyList(), dismiss: () -> Unit, save: (Observation) -> Unit) =
+    JournalFormHost("observation", "Cette mesure", old, old, old, { it.id }, dismiss, save) { source, close, submit ->
+        ObservationFormEditor(source, known, close, submit)
+    }
+
+@Composable
+internal fun ObservationFormWithReceipt(initial: Observation?, current: Observation?, known: List<Observation>,
+    dismiss: () -> Unit, save: JournalFormSave<Observation>,
+) = JournalFormHost("observation", "Cette mesure", initial, initial, current, { it.id }, dismiss, {}, save) { source, close, submit ->
+    ObservationFormEditor(source, known, close, submit)
+}
+
+@Composable
+private fun ObservationFormEditor(
     old: Observation? = null,
     /**
      * Les mesures déjà enregistrées, pour comparer à la dernière valeur connue.
@@ -482,21 +528,29 @@ fun ObservationForm(
     dismiss: () -> Unit,
     save: (Observation) -> Unit,
 ) {
+    val entryId = rememberSaveable { old?.id ?: UUID.randomUUID().toString() }
+    val openingZone = LocalGoalFormZone.current
+    val civilTime = rememberSaveable { GoalFormCivilTime(openingZone) }
+
     var metric by rememberSaveable { mutableStateOf(old?.metric ?: "weight") }
     var value by rememberSaveable { mutableStateOf(old?.let { ObservationFormValues.editableValue(it.value) } ?: "") }
-    val originalDate = rememberSaveable { old?.let { inputDate(it.at) } ?: inputDate() }
+    val originalDate = rememberSaveable { civilTime.measuredAt(old?.at ?: System.currentTimeMillis()) }
     var at by rememberSaveable { mutableStateOf(originalDate) }
     var context by rememberSaveable { mutableStateOf(old?.context.orEmpty()) }
     var error by remember { mutableStateOf(false) }
+    val valuesByMetric = rememberSaveable { mutableMapOf(metric to value) }
     FormDialog(if (old == null) "Ajouter une mesure" else "Corriger la mesure", dismiss) {
         if (old != null) Empty(
-            "Mesure enregistrée le ${date(old.at)} · origine ${old.source.name}. " +
+            "Mesure enregistrée le ${GoalDates.display(old.at, runCatching { ZoneId.of(old.zone) }.getOrDefault(civilTime.zone))} (${old.zone}) · origine ${old.source.name}. " +
                 "La corriger conserve son identifiant : le journal garde la version précédente."
         )
-        Choose("Mesure", metric, metrics.mapValues { it.value.first }) { metric = it }
+        Choose("Mesure", metric, metrics.mapValues { it.value.first }) { next ->
+            if (next != metric) { valuesByMetric[metric] = value; metric = next; value = valuesByMetric[next].orEmpty(); error = false }
+        }
         Field("Valeur en ${metrics.getValue(metric).second}", value, { value = it },
             keyboardType = KeyboardType.Decimal)
         Field("Date et heure locales", at, { at = it }, "AAAA-MM-JJ HH:MM")
+        Text("Dates saisies dans le fuseau ${civilTime.zone.id}. Une date inchangée conserve son instant et son fuseau d’origine.", style = MaterialTheme.typography.bodySmall)
         Field("Appareil ou contexte · facultatif", context, { context = it })
         if (metric in biaMetrics)
             Empty(
@@ -514,7 +568,7 @@ fun ObservationForm(
             val doubts = MeasurementIntake.examine(
                 MeasurementCandidate(
                     metric, typed, metrics.getValue(metric).second,
-                    runCatching { parseDate(at) }.getOrDefault(System.currentTimeMillis()),
+                    runCatching { civilTime.parseMeasuredAt(at) }.getOrDefault(System.currentTimeMillis()),
                     sourceLabel = context.ifBlank { "saisie manuelle" },
                 ),
                 known,
@@ -530,7 +584,7 @@ fun ObservationForm(
                 if (metric == "weight") require(v > 0)
                 if (metrics.getValue(metric).second == "%") require(v in 0.0..100.0)
                 if (metric == "sleep") require(v <= 24)
-                val time = ObservationFormValues.measuredAt(old?.at, originalDate, at, ::parseDate)
+                val time = ObservationFormValues.measuredAt(old?.at, originalDate, at, civilTime::parseMeasuredAt)
                 require(time <= System.currentTimeMillis() + 60000)
                 val unit = metrics.getValue(metric).second
                 val origin = when {
@@ -543,13 +597,15 @@ fun ObservationForm(
                     (old.value != v || old.at != time || old.metric != metric || old.unit != unit)
                 save(
                     Observation(
-                        old?.id ?: UUID.randomUUID().toString(),
+                        entryId,
                         metric,
                         v,
                         unit,
                         time,
-                        ZoneId.systemDefault().id,
-                        Source(
+                        if (old != null && time == old.at) old.zone else civilTime.zone.id,
+                        if (old != null && !corrected) {
+                            if (context == old.context.orEmpty()) old.source else old.source.copy(name = context.ifBlank { old.source.name })
+                        } else Source(
                             origin,
                             when {
                                 context.isNotBlank() -> context
@@ -559,7 +615,7 @@ fun ObservationForm(
                             },
                             at = time,
                         ),
-                        context.takeIf { it.isNotBlank() } ?: old?.context,
+                        context.takeIf { it.isNotBlank() },
                     )
                 )
             } catch (_: Exception) {
@@ -570,16 +626,41 @@ fun ObservationForm(
 }
 
 @Composable
-fun GoalForm(old: Goal?, pack: Pack, dismiss: () -> Unit, save: (Goal) -> Unit) {
-    val memory: CentralNavigationMemory = androidx.lifecycle.viewmodel.compose.viewModel()
-    val owner = rememberVolatileEditorOwner(memory, "goal-form")
-    VolatileUiStateHost(memory.editorUiState(owner)) {
-        GoalFormEditor(old, pack, { memory.releaseEditor(owner); dismiss() }, save)
-    }
+fun GoalForm(old: Goal?, pack: Pack, dismiss: () -> Unit, save: (Goal) -> Unit) =
+    GoalFormWithSource(old, old, pack, dismiss) { _, value -> save(value) }
+
+/** The host supplies a live canonical source; the callback carries the exact displayed source for CAS. */
+@Composable
+internal fun GoalFormWithSource(
+    initial: Goal?, latest: Goal?, pack: Pack, dismiss: () -> Unit,
+    ownerIdentity: String? = initial?.id, save: (Goal?, Goal) -> Unit,
+) = GoalEditorContinuityHost(initial, latest, "goal-form", dismiss, save, ownerIdentity) { source, close, submit ->
+    GoalFormEditor(source, pack, close, submit)
+}
+
+/** Exact parent is retained with the raw source and compared again by the caller's transaction. */
+@Composable
+internal fun GoalFormWithInheritedContext(
+    initial: Goal?, latest: Goal?, programs: List<GoalProgram>, pack: Pack, dismiss: () -> Unit,
+    ownerIdentity: String? = initial?.id,
+    save: (Goal?, GoalProgram?, Goal, (String) -> Unit) -> Unit,
+) = GoalEditorContinuityHost(initial, latest, "goal-form", dismiss, { _, _ -> }, ownerIdentity,
+    programs = programs, saveWithParent = save) { source, close, submit -> GoalFormEditor(source, pack, close, submit) }
+
+/** The current composition closes only after this exact source-bound submission is acknowledged. */
+@Composable
+internal fun GoalFormWithReceipt(initial: Goal?, latest: Goal?, programs: List<GoalProgram>, pack: Pack,
+    dismiss: () -> Unit, ownerIdentity: String? = initial?.id, save: GoalEditorReceiptSave,
+) = GoalEditorWithReceipt(initial, latest, "goal-form-receipt", dismiss, programs, ownerIdentity, save) { source, close, submit ->
+    GoalFormEditor(source, pack, close, submit)
 }
 
 @Composable
 private fun GoalFormEditor(old: Goal?, pack: Pack, dismiss: () -> Unit, save: (Goal) -> Unit) {
+    if (old != null && com.programmesport.chemin.c6.AmbitionAdoption.isAmbition(old)) {
+        AmbitionProgramMetadataForm(old, dismiss, draftOnly = false, save = save)
+        return
+    }
     if (old?.exerciseTarget != null) { ExerciseGoalForm(old,pack,pack.equipment,dismiss,save); return }
     if (old?.metric?.startsWith("general_") == true) { GeneralGoalForm(old,pack,dismiss,save); return }
     val running = old?.let { RunningGoals.protocol(pack, it) }
@@ -587,15 +668,15 @@ private fun GoalFormEditor(old: Goal?, pack: Pack, dismiss: () -> Unit, save: (G
         RunningGoalForm(old, running, dismiss, save)
         return
     }
-    val enteredZone = LocalGoalFormZone.current
-    val civilTime = rememberSaveable { GoalFormCivilTime(enteredZone) }
+    val metadata = rememberGoalInheritedMetadata(old)
+    val civilTime = metadata.civilTime
+    val priority = metadata.priority
+    val deadline = metadata.deadline
     var name by rememberSaveable { mutableStateOf(old?.name ?: "") }
     var quality by rememberSaveable { mutableStateOf(old?.quality ?: "") }
     var metric by rememberSaveable { mutableStateOf(old?.metric ?: "weight") }
     var target by rememberSaveable { mutableStateOf(old?.target?.let(ObservationFormValues::editableValue) ?: "") }
     var unit by rememberSaveable { mutableStateOf(old?.unit ?: "kg") }
-    var priority by rememberSaveable { mutableStateOf(ProgrammingPriority.from(old?.priority ?: 1.0).weight.toString()) }
-    var deadline by rememberSaveable { mutableStateOf(old?.deadline?.let(civilTime::deadline) ?: "") }
     var baseline by rememberSaveable { mutableStateOf(old?.baseline?.let(ObservationFormValues::editableValue) ?: "") }
     var baselineAt by rememberSaveable { mutableStateOf(old?.baselineAt?.let(civilTime::measuredAt) ?: "") }
     var status by rememberSaveable { mutableStateOf(old?.status?.name ?: "ACTIVE") }
@@ -616,8 +697,7 @@ private fun GoalFormEditor(old: Goal?, pack: Pack, dismiss: () -> Unit, save: (G
     }
     val dirty = name != (old?.name ?: "") || quality != (old?.quality ?: "") ||
         metric != (old?.metric ?: "weight") || target != (old?.target?.let(ObservationFormValues::editableValue) ?: "") ||
-        unit != (old?.unit ?: "kg") || priority != ProgrammingPriority.from(old?.priority ?: 1.0).weight.toString() ||
-        deadline != (old?.deadline?.let(civilTime::deadline) ?: "") || baseline != (old?.baseline?.let(ObservationFormValues::editableValue) ?: "") ||
+        unit != (old?.unit ?: "kg") || metadata.changed || baseline != (old?.baseline?.let(ObservationFormValues::editableValue) ?: "") ||
         baselineAt != (old?.baselineAt?.let(civilTime::measuredAt) ?: "") || status != (old?.status?.name ?: "ACTIVE") ||
         lower != old?.lowerIsBetter?.toString().orEmpty()
     val close = { if (dirty) discard = true else dismiss() }
@@ -636,8 +716,8 @@ private fun GoalFormEditor(old: Goal?, pack: Pack, dismiss: () -> Unit, save: (G
                 val base = baseline.takeIf { it.isNotBlank() }?.let(::decimal)
                 require(baseline.isBlank() || base != null && baselineAt.isNotBlank())
                 val now = System.currentTimeMillis()
-                val savedPriority = if (old != null && priority == ProgrammingPriority.from(old.priority).weight.toString()) old.priority else priority.toDouble()
-                val savedDeadline = if (old != null && deadline == old.deadline?.let(civilTime::deadline).orEmpty()) old.deadline else civilTime.parseDeadline(deadline)
+                val savedPriority = old?.priority ?: priority.toDouble()
+                val savedDeadline = old?.deadline // Field intent is applied once by the shared metadata draft.
                 val savedBaselineAt = baselineAt.takeIf { base != null && it.isNotBlank() }?.let {
                     ObservationFormValues.measuredAt(old?.takeIf { it.metric == metric && it.unit == unit }?.baselineAt,
                         old?.baselineAt?.let(civilTime::measuredAt).orEmpty(), baselineAt, civilTime::parseMeasuredAt)
@@ -685,8 +765,9 @@ private fun GoalFormEditor(old: Goal?, pack: Pack, dismiss: () -> Unit, save: (G
         Text("Dates dans le fuseau ${civilTime.zone.id}", style = MaterialTheme.typography.labelMedium)
         Field("Date de la référence", baselineAt, { baselineAt = it }, "AAAA-MM-JJ HH:MM")
         SectionHeader("Place dans ton entraînement")
-        Choose("Priorité", priority, linkedMapOf("0.5" to "FAIBLE", "1.0" to "MOYENNE", "1.5" to "HAUTE")) { priority = it }
-        Field("Échéance facultative", deadline, { deadline = it }, "JJ/MM/AAAA")
+        GoalInheritedMetadataNotice(metadata)
+        Choose("Priorité", priority, linkedMapOf("0.5" to "FAIBLE", "1.0" to "MOYENNE", "1.5" to "HAUTE")) { metadata.choosePriority(it) }
+        Field("Échéance facultative", deadline, metadata::editDeadline, "JJ/MM/AAAA")
         Choose("Statut", status, linkedMapOf("ACTIVE" to "Actif", "MAINTAIN" to "Entretien", "PAUSED" to "En pause",
             "COMPLETE" to "Atteint", "ABANDONED" to "Abandonné", "ARCHIVED" to "Archivé")) { status = it }
     }
@@ -698,14 +779,32 @@ private fun GoalFormEditor(old: Goal?, pack: Pack, dismiss: () -> Unit, save: (G
 fun PainForm(old: Pain?, dismiss: () -> Unit, save: (Pain) -> Unit) = PainForm(old, dismiss, null, null, save)
 
 @Composable
-fun PainForm(old: Pain?, dismiss: () -> Unit, initialSpot: BodyLocation.Spot?, initialZone: String? = null, save: (Pain) -> Unit) {
+fun PainForm(old: Pain?, dismiss: () -> Unit, initialSpot: BodyLocation.Spot?, initialZone: String? = null, save: (Pain) -> Unit) =
+    JournalFormHost("pain", "Ce signalement", old, old, old, { it.id }, dismiss, save) { source, close, submit ->
+        PainFormEditor(source, close, initialSpot, initialZone, submit)
+    }
+
+@Composable
+internal fun PainFormWithReceipt(initial: Pain?, current: Pain?, dismiss: () -> Unit,
+    initialSpot: BodyLocation.Spot? = null, initialZone: String? = null, save: JournalFormSave<Pain>,
+) = JournalFormHost("pain", "Ce signalement", initial, initial, current, { it.id }, dismiss, {}, save) { source, close, submit ->
+    PainFormEditor(source, close, initialSpot, initialZone, submit)
+}
+
+@Composable
+private fun PainFormEditor(old: Pain?, dismiss: () -> Unit, initialSpot: BodyLocation.Spot?, initialZone: String? = null, save: (Pain) -> Unit) {
+    val entryId = rememberSaveable { old?.id ?: UUID.randomUUID().toString() }
+    val openingZone = LocalGoalFormZone.current
+    val civilTime = rememberSaveable { GoalFormCivilTime(openingZone) }
+
     var zone by rememberSaveable { mutableStateOf(old?.zone ?: initialSpot?.zone ?: initialZone ?: "") }
     var side by rememberSaveable { mutableStateOf(old?.side ?: initialSpot?.side ?: "") }
     var bodyView by rememberSaveable { mutableStateOf(old?.bodyView ?: initialSpot?.view) }
     var kind by rememberSaveable { mutableStateOf(old?.perceivedKind ?: "") }
     var trigger by rememberSaveable { mutableStateOf(old?.trigger ?: "") }
     var advice by rememberSaveable { mutableStateOf(old?.medicalAdvice ?: "") }
-    var review by rememberSaveable { mutableStateOf(old?.reviewAt?.let(::inputDate) ?: "") }
+    val originalReview = rememberSaveable { old?.reviewAt?.let(civilTime::measuredAt).orEmpty() }
+    var review by rememberSaveable { mutableStateOf(originalReview) }
     var details by rememberSaveable {
         mutableStateOf(
             old?.let {
@@ -720,11 +819,13 @@ fun PainForm(old: Pain?, dismiss: () -> Unit, initialSpot: BodyLocation.Spot?, i
     var context by rememberSaveable { mutableStateOf(old?.context ?: "") }
     var note by rememberSaveable { mutableStateOf(old?.note ?: "") }
     var status by rememberSaveable { mutableStateOf(old?.status ?: "active") }
-    var at by rememberSaveable { mutableStateOf(inputDate(old?.at ?: System.currentTimeMillis())) }
+    val originalDate = rememberSaveable { civilTime.measuredAt(old?.at ?: System.currentTimeMillis()) }
+    var at by rememberSaveable { mutableStateOf(originalDate) }
     var red by rememberSaveable { mutableStateOf(old?.redFlag ?: false) }
     var rules by rememberJsonDraft(old?.rules ?: setOf("zone"))
     var error by remember { mutableStateOf(false) }
     FormDialog("Douleur ou restriction", dismiss) {
+        Text("Dates saisies dans le fuseau ${civilTime.zone.id}.", style = MaterialTheme.typography.bodySmall)
         Empty("Cette saisie adapte les propositions ; elle ne pose pas de diagnostic.")
         BodyMap(zone, side, bodyView) {
             zone = it.zone
@@ -844,11 +945,11 @@ fun PainForm(old: Pain?, dismiss: () -> Unit, initialSpot: BodyLocation.Spot?, i
                 )
                 val edited =
                     Pain(
-                        old?.id ?: UUID.randomUUID().toString(),
+                        entryId,
                         zone,
                         side,
                         level,
-                        parseDate(at),
+                        ObservationFormValues.measuredAt(old?.at, originalDate, at, civilTime::parseMeasuredAt),
                         context,
                         rules,
                         status,
@@ -859,7 +960,7 @@ fun PainForm(old: Pain?, dismiss: () -> Unit, initialSpot: BodyLocation.Spot?, i
                         perceivedKind = kind.takeIf { it.isNotBlank() },
                         trigger = trigger.takeIf { it.isNotBlank() },
                         medicalAdvice = advice.takeIf { it.isNotBlank() },
-                        reviewAt = review.takeIf { it.isNotBlank() }?.let(::parseDate),
+                        reviewAt = review.takeIf { it.isNotBlank() }?.let { ObservationFormValues.measuredAt(old?.reviewAt, originalReview, it, civilTime::parseMeasuredAt) },
                     )
                 require(BodyLocation.valid(edited))
                 save(edited)
@@ -871,29 +972,46 @@ fun PainForm(old: Pain?, dismiss: () -> Unit, initialSpot: BodyLocation.Spot?, i
 }
 
 @Composable
-fun EquipmentForm(old: Equipment, dismiss: () -> Unit, save: (Equipment) -> Unit) {
+fun EquipmentForm(old: Equipment, dismiss: () -> Unit, save: (Equipment) -> Unit) =
+    JournalFormHost("equipment", "Ce matériel", old, old, old, { it.id }, dismiss, save) { source, close, submit ->
+        source?.let { EquipmentFormEditor(it, close, submit) }
+    }
+
+@Composable
+internal fun EquipmentFormWithReceipt(initial: Equipment, canonicalSource: Equipment?, current: Equipment?,
+    dismiss: () -> Unit, save: JournalFormSave<Equipment>,
+) = JournalFormHost("equipment", "Ce matériel", initial, canonicalSource, current, { it.id }, dismiss, {}, save) { source, close, submit ->
+    source?.let { EquipmentFormEditor(it, close, submit) }
+}
+
+@Composable
+private fun EquipmentFormEditor(old: Equipment, dismiss: () -> Unit, save: (Equipment) -> Unit) {
     var chargeMode by rememberSaveable {
-        mutableStateOf(if (old.hasRange || old.values.isEmpty() || old.kind in setOf(LoadKind.MACHINE, LoadKind.ADDED_UNKNOWN_TARE)) "range" else "list")
+        mutableStateOf(if (old.hasRange || old.values.isEmpty()) "range" else "list")
     }
     val useRange = old.canUseRange && chargeMode == "range"
     var values by rememberSaveable {
-        mutableStateOf(old.values.joinToString(" ; ", transform = ::number))
+        mutableStateOf(old.values.joinToString(" ; ", transform = ObservationFormValues::editableValue))
     }
     var minimum by rememberSaveable {
-        mutableStateOf((old.minKg ?: old.values.minOrNull())?.let(::number) ?: "")
+        mutableStateOf((old.minKg ?: old.values.minOrNull())?.let(ObservationFormValues::editableValue) ?: "")
     }
     var maximum by rememberSaveable {
-        mutableStateOf((old.maxKg ?: old.values.maxOrNull())?.let(::number) ?: "")
+        mutableStateOf((old.maxKg ?: old.values.maxOrNull())?.let(ObservationFormValues::editableValue) ?: "")
     }
     var bands by rememberSaveable { mutableStateOf(old.bands.joinToString(" ; ")) }
     var confirmed by rememberSaveable { mutableStateOf(old.confirmed) }
     var error by rememberSaveable { mutableStateOf(false) }
     var discard by rememberSaveable { mutableStateOf(false) }
-    val initialMode = if (old.hasRange || old.values.isEmpty() || old.kind in setOf(LoadKind.MACHINE, LoadKind.ADDED_UNKNOWN_TARE)) "range" else "list"
-    val dirty = chargeMode != initialMode || values != old.values.joinToString(" ; ", transform = ::number) ||
-        minimum != ((old.minKg ?: old.values.minOrNull())?.let(::number) ?: "") ||
-        maximum != ((old.maxKg ?: old.values.maxOrNull())?.let(::number) ?: "") ||
+    val initialMode = if (old.hasRange || old.values.isEmpty()) "range" else "list"
+    val dirty = chargeMode != initialMode || values != old.values.joinToString(" ; ", transform = ObservationFormValues::editableValue) ||
+        minimum != ((old.minKg ?: old.values.minOrNull())?.let(ObservationFormValues::editableValue) ?: "") ||
+        maximum != ((old.maxKg ?: old.values.maxOrNull())?.let(ObservationFormValues::editableValue) ?: "") ||
         bands != old.bands.joinToString(" ; ") || confirmed != old.confirmed
+    fun chargesChangedNow() = chargeMode != initialMode || values != old.values.joinToString(" ; ", transform = ObservationFormValues::editableValue) ||
+        minimum != ((old.minKg ?: old.values.minOrNull())?.let(ObservationFormValues::editableValue) ?: "") ||
+        maximum != ((old.maxKg ?: old.values.maxOrNull())?.let(ObservationFormValues::editableValue) ?: "")
+    fun bandsChangedNow() = bands != old.bands.joinToString(" ; ")
     val close = { if (dirty) discard = true else dismiss() }
     FormDialog(old.name, close, actions = {
         if (error) Text("Vérifie les charges : minimum positif ou nul, maximum au moins égal au minimum ; les autres charges respectent la tare connue.",
@@ -902,6 +1020,9 @@ fun EquipmentForm(old: Equipment, dismiss: () -> Unit, save: (Equipment) -> Unit
             color = MaterialTheme.colorScheme.onSurfaceVariant)
         WideButton("Enregistrer") {
             try {
+                val useRange = old.canUseRange && chargeMode == "range"
+                val chargesChanged = chargesChangedNow()
+                val bandsChanged = bandsChangedNow()
                 val v =
                     values
                         .takeIf { !useRange && it.isNotBlank() }
@@ -920,17 +1041,17 @@ fun EquipmentForm(old: Equipment, dismiss: () -> Unit, save: (Equipment) -> Unit
                 )
                 save(
                     old.copy(
-                            values = v.distinct().sorted(),
-                            bands = bands.split(';').map { it.trim() }.filter { it.isNotBlank() },
+                            values = if (chargesChanged) v.distinct().sorted() else old.values,
+                            bands = if (bandsChanged) bands.split(';').map { it.trim() }.filter { it.isNotBlank() } else old.bands,
                             confirmed = confirmed,
                             minKg =
-                                if (useRange)
+                                if (!chargesChanged) old.minKg else if (useRange)
                                     minimum
                                         .takeIf { it.isNotBlank() }
                                         ?.let { requireNotNull(decimal(it)) }
                                 else null,
                             maxKg =
-                                if (useRange)
+                                if (!chargesChanged) old.maxKg else if (useRange)
                                     maximum
                                         .takeIf { it.isNotBlank() }
                                         ?.let { requireNotNull(decimal(it)) }
@@ -964,7 +1085,7 @@ fun EquipmentForm(old: Equipment, dismiss: () -> Unit, save: (Equipment) -> Unit
             }
             Empty(when (old.kind) {
                 LoadKind.PAIR -> "Haltères : indique les kilos d’un seul haltère, par main."
-                LoadKind.BAR_TOTAL -> "Charge totale, barre comprise (${old.tare?.let(::number) ?: "?"} kg de barre)."
+                LoadKind.BAR_TOTAL -> "Charge totale, barre comprise (${old.tare?.let(ObservationFormValues::editableValue) ?: "?"} kg de barre)."
                 LoadKind.BODYWEIGHT_PLUS -> "Indique seulement le lest ajouté au poids du corps."
                 LoadKind.ADDED_UNKNOWN_TARE -> "Disques ajoutés uniquement ; la tare reste inconnue."
                 else -> "Choisis une plage ou une liste selon ton matériel."

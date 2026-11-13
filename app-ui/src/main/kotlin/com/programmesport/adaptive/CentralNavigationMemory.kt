@@ -20,7 +20,9 @@ import java.util.UUID
 internal class CentralNavigationMemory : ViewModel() {
     private var epoch: Long? = null
     val previewPlan = mutableStateOf<Plan?>(null)
+    val previewReview = mutableStateOf<com.programmesport.experience.training.SessionPreviewReview?>(null)
     val routePlan = mutableStateOf<Plan?>(null)
+    val routeSessionId = mutableStateOf<String?>(null)
     val assistantPrompt = mutableStateOf("")
     val pendingCreationAnswer = mutableStateOf("")
     val pendingCreationQuestionId = mutableStateOf<String?>(null)
@@ -66,7 +68,7 @@ internal class CentralNavigationMemory : ViewModel() {
         epoch = current
     }
     private fun clear() {
-        previewPlan.value = null; routePlan.value = null; assistantPrompt.value = ""
+        previewPlan.value = null; previewReview.value = null; routePlan.value = null; routeSessionId.value = null; assistantPrompt.value = ""
         pendingCreationAnswer.value = ""; pendingCreationQuestionId.value = null
         activityDraft.value = null; goalDraft.value = null; painDraft.value = null
         observationDraft.value = null; equipmentDraft.value = null; painZonePrefill.value = null

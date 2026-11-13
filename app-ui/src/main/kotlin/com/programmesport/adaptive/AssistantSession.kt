@@ -26,15 +26,16 @@ internal fun assistantWorld(state: Snapshot, pack: Pack, now: Long, zone: ZoneId
     pack = pack,
     journalRevisions = state.entries.map { it.id }.sorted(),
     admittedGuideIds = com.programmesport.visual.guide.Guides.IDS.toSet(),
-    input = state.input(pack).copy(activities = assistantActivities(state),
-        declined = DayRestDecision.declined(state.decisions, assistantActivities(state), now, zone)),
+    input = state.input(pack).copy(activities = state.activities,
+        declined = DayRestDecision.declined(state.decisions, state.activities, now, zone)),
+    activityProvenance = CanonicalActivityProvenance.fromCurrent(state.entries),
     goals = state.goals,
     programs = state.goalPrograms,
     routes = state.routes,
     objectReader = AssistantSessionEvidence(com.programmesport.experience.copilot.CopilotReadings(TodayAnatomy.shared.catalog)),
     // Same current journal heads as SportJournalSnapshot; no stale UI planning cache.
     engagements = state.values<SportEngagement>("sport_engagement"),
-    activities = assistantActivities(state),
+    activities = state.activities,
     observations = state.observations,
     pain = state.pain,
     tests = state.tests,
@@ -42,31 +43,6 @@ internal fun assistantWorld(state: Snapshot, pack: Pack, now: Long, zone: ZoneId
     now = now,
     zone = zone,
 )
-
-/** Legacy voluntary file records are classified by journal transport metadata, never display names. */
-private fun assistantActivities(state: Snapshot): List<Activity> {
-    val files = state.entries.filter { it.kind == "raw_activity" && it.source == "tcx" }.map { it.entity }.toSet()
-    fun onlyManual(a: Activity) = a.sources.isNotEmpty() &&
-        (a.sources + a.fieldSources.values).all { it.origin == Origin.MANUAL && it.dataDomain == null }
-    val manual = state.entries.filter { it.kind == "raw_activity" && it.source == "manual" }.mapNotNull { entry ->
-        runCatching { Codec.json.decodeFromString<RawActivityObservation>(entry.payload) }.getOrNull()?.takeIf {
-            it.id == entry.entity && it.id == entry.sourceId && it.activity.rawObservationIds.isEmpty() && onlyManual(it.activity)
-        }
-    }.associateBy { it.id }
-    fun typed(source: Source) = if (source.dataDomain == null && source.recordId in files)
-        source.copy(dataDomain = SourceDataDomain.USER_FILE) else source
-    return state.activities.map { activity ->
-        // A repository-created manual observation is transport provenance, not a Health grant.
-        // Remove only that proven marker from the ephemeral model copy; canonical entries,
-        // source fields and the drill-down to the original activity remain unchanged.
-        // Identity survives explicit corrections of date, discipline and dose.
-        val provenManual = if (onlyManual(activity)) activity.rawObservationIds.filter { id ->
-            manual[id]?.activity?.let { raw -> raw.id == activity.id } == true
-        }.toSet() else emptySet()
-        activity.copy(sources = activity.sources.map(::typed), fieldSources = activity.fieldSources.mapValues { (_, v) -> typed(v) },
-            rawObservationIds = activity.rawObservationIds - provenManual)
-    }
-}
 
 /**
  * La description de la conversation que le moteur d'inférence doit tenir pour ce fil — celle que
@@ -122,18 +98,24 @@ internal suspend fun interpretAssistant(
     onChunk: (String) -> Unit = {},
 ): AssistantReply {
     require(text.isNotBlank() && text.length <= 4000)
-    val healthAccess = state.settings.assistantHealthAccess && !forbidHealth
+    val manualHandoff = AssistantManualHandoffs.resolve(text, selectedContext)
+    val requestText = manualHandoff?.let { AssistantManualHandoffs.canonicalText(text, it) } ?: text
+    val requestContext = if (manualHandoff == null) selectedContext else selectedContext
+        ?.takeIf { (manualHandoff.intent as? AssistantExecutableIntent.Destination)?.navigation?.kind == "route" && it.kind == "route" }
+        ?.let { AssistantContextSelection("route", it.id) }
+    var healthAccess = state.settings.assistantHealthAccess && !forbidHealth
     val commitLease = lease ?: repo.beginAssistantCommit(conversation)
     try {
     val now = System.currentTimeMillis()
     val zone = ZoneId.of(state.settings.timeZoneId ?: ZoneId.systemDefault().id)
     val previous = repo.conversation(conversation, PREVIOUS_TURNS)
+    val contributionsRequested = manualHandoff == null && AssistantSessionContributions.requested(text, selectedContext)
     // Health follows the current device civil zone; sporting plans keep their declared zone.
     val healthZone = ZoneId.systemDefault()
     val selectedMetric=selectedContext?.healthMetric
     // An explicit selector carries identity only. Consent precedes opening the archive, and the
     // current archive/corrections are read at Send. Safety questions retain the triage pipeline.
-    val healthAnswer=if(AssistantHealthRequests.safetyQuestion(text))null else if(selectedMetric!=null) {
+    val healthAnswer=if(manualHandoff != null || contributionsRequested || AssistantHealthRequests.safetyQuestion(text))null else if(selectedMetric!=null) {
         val from=java.time.Instant.ofEpochMilli(selectedMetric.from)
         val until=java.time.Instant.ofEpochMilli(selectedMetric.until)
         when {
@@ -148,15 +130,21 @@ internal suspend fun interpretAssistant(
         if(healthScope==null || health==null)null else if(!healthAccess)
             AssistantHealthAnalysis.unavailable("L’accès aux archives est désactivé dans Paramètres → Assistant / IA.") else health.read(healthScope)
     }
-    val world = assistantWorld(state, pack, now, zone).let { w ->
+    var world = assistantWorld(state, pack, now, zone).let { w ->
         if (forbidHealth) w.copy(settings = w.settings.copy(assistantHealthAccess = false)) else w
     }
-    val permittedWorld = AssistantModelPrivacy.world(world)
-    var executable = if (healthAnswer == null) AssistantIntentOrchestrator.resolve(text,
+    var permittedWorld = AssistantModelPrivacy.world(world)
+    val correction = if (manualHandoff == null && healthAnswer == null) AssistantProposalCorrections.resolve(text,
+        permittedWorld, selectedContext, previous, state.entries) else null
+    var executable = manualHandoff?.let { resolved ->
+        if (!AssistantManualHandoffs.sensitive(text)) resolved else resolved.copy(
+            explanation = resolved.explanation + " Saisis les informations sensibles uniquement dans le formulaire propriétaire ; elles ne sont pas reprises dans ce fil ni envoyées à un modèle.",
+            facts = resolved.facts + "Texte sensible remplacé par la demande de navigation canonique, sans secret, chemin ou valeur personnelle.")
+    } ?: correction?.resolution ?: if (healthAnswer == null) AssistantIntentOrchestrator.resolve(text,
         permittedWorld, selectedContext) else null
     var structured: JsonObject? = null
     var translation: ChatReply? = null
-    if (executable == null && healthAnswer == null && backend != null && !cloudEnabled &&
+    if (executable == null && !contributionsRequested && healthAnswer == null && backend != null && !cloudEnabled &&
         !backend.supportsTools && state.settings.localAssistantEnabled &&
         AssistantStructuredActions.localCandidate(text, selectedContext) && repo.assistantCommitCurrent(commitLease)) {
         translation = try {
@@ -176,11 +164,36 @@ internal suspend fun interpretAssistant(
     }
     if (translation?.stopped == true) executable = AssistantIntentResolution(null,
         "Demande interrompue. Aucune action n’a été préparée.")
+    if (executable == null && contributionsRequested) {
+        try {
+            val source = requireNotNull(AssistantSessionContributions.source(text, selectedContext)) { "Choisis une séance ou activité exacte avant de relire ses contributions." }
+            val prepared = AssistantSessionContributions.read(repo, pack, source.first, source.second, commitLease, forbidHealth)
+            val freshWorld = assistantWorld(prepared.snapshot, pack, now).let { fresh ->
+                if (forbidHealth) fresh.copy(settings = fresh.settings.copy(assistantHealthAccess = false)) else fresh
+            }
+            world = freshWorld.copy(objectReader = AssistantSessionContributions.reader(freshWorld.objectReader, prepared))
+            permittedWorld = AssistantModelPrivacy.world(world)
+            healthAccess = prepared.healthAllowed
+        } catch (cancelled: kotlinx.coroutines.CancellationException) { throw cancelled }
+        catch (_: IllegalArgumentException) { executable = AssistantIntentResolution(null,
+            "Les sources du bilan ou l’autorisation ont changé ou sont indisponibles. Relis le bilan courant ; aucune contribution ni historique n’est inventé.") }
+        catch (_: Exception) { executable = AssistantIntentResolution(null,
+            "Les sources du bilan ne sont pas disponibles. Aucun avant/après ni contribution n’est inventé.") }
+    }
+    if (executable == null) {
+        try {
+            world = world.copy(routes = AssistantOutdoorModelScope.read(repo, state, text, selectedContext, commitLease))
+            permittedWorld = AssistantModelPrivacy.world(world)
+        } catch (cancelled: kotlinx.coroutines.CancellationException) { throw cancelled }
+        catch (_: IllegalArgumentException) { executable = AssistantIntentResolution(null,
+            "Le parcours choisi n’est plus disponible dans cet état. Rouvre son contexte courant ; aucun ancien trajet ni position n’est transmis.") }
+    }
     val outcome = if (executable != null) {
         val resolved = requireNotNull(executable)
         val structuredArgs = structured
-        val plan = resolved.plan(text).let { plan ->
-            if (structuredArgs == null) plan else plan.copy(actions = listOfNotNull(AssistantStructuredActions.action(structuredArgs, resolved)) + resolved.followUps)
+        val plan = resolved.plan(requestText).let { plan ->
+            if (correction != null) plan.copy(actions = listOfNotNull(AssistantProposalCorrections.action(correction)) + resolved.followUps)
+            else if (structuredArgs == null) plan else plan.copy(actions = listOfNotNull(AssistantStructuredActions.action(structuredArgs, resolved)) + resolved.followUps)
         }
         AssistantTurnRunner.Outcome(plan.fallback, plan, AssistantEngineReport(
             engine = if (translation == null) AssistantEngine.DETERMINISTIC else AssistantEngine.LOCAL_MODEL,
@@ -204,7 +217,8 @@ internal suspend fun interpretAssistant(
         resumeNote = resumeNote,
         arbiter = arbiter,
         externalTools = externalTools.filter { healthAccess || it.spec.name !in setOf("lire_sante", "lire_sante_mesures") } +
-            AssistantIntentTool(text, permittedWorld, selectedContext),
+            listOf(AssistantIntentTool(text, permittedWorld, selectedContext),
+                AssistantSessionContributionsTool(repo, pack, text, selectedContext, commitLease, forbidHealth)),
     )
     val model = if (outcome.report.engine == AssistantEngine.LOCAL_MODEL) outcome.report.modelId else "moteur"
     // The stable preface contains no measurements. An unrelated conversation must not be
@@ -213,26 +227,26 @@ internal suspend fun interpretAssistant(
     val generalWithoutPersonalContext = healthAnswer == null && selectedContext == null &&
         outcome.plan.topic in setOf(AssistantTopic.KNOWLEDGE, AssistantTopic.OTHER, AssistantTopic.SMALL_TALK, AssistantTopic.THANKS) &&
         outcome.plan.facts.isEmpty() && outcome.plan.actions.isEmpty() && !JournalLookup.OFFERED_TO_MODEL
-    val healthContextUsed = healthAccess &&
+    val healthContextUsed = manualHandoff == null && healthAccess &&
         (previous.any(AssistantModelPrivacy::automaticallyContainsHealth) || healthAnswer != null ||
             !generalWithoutPersonalContext && (state.observations.isNotEmpty() || state.pain.isNotEmpty() ||
-                AssistantModelPrivacy.planContainsHealth(outcome.plan) || assistantActivities(state).any(AssistantModelPrivacy::containsHealth)))
+                AssistantModelPrivacy.planContainsHealth(outcome.plan) || state.activities.any { !AssistantModelPrivacy.activityShareable(it, world.activityProvenance) }))
     val turn = AssistantTurn(
         id = UUID.randomUUID().toString(),
         conversation = conversation,
         at = now,
-        userText = text,
+        userText = requestText,
         answer = outcome.answer,
         model = model,
         engineReport = outcome.report,
         engineFacts = outcome.plan.facts,
         actions = outcome.plan.actions,
         recalibration = outcome.plan.recalibration,
-        selectedContext = selectedContext,
+        selectedContext = requestContext,
         healthContextUsed = healthContextUsed,
     )
     val written = withContext(NonCancellable) {
-        try { repo.commitAssistantTurn(commitLease, turn); true }
+        try { repo.commitAssistantTurn(commitLease, turn, replaces = correction?.source); true }
         catch (c: kotlinx.coroutines.CancellationException) {
             if (repo.assistantCommitCurrent(commitLease)) throw c
             false

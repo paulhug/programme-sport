@@ -1,12 +1,17 @@
 package com.programmesport
 
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.withTimeout
+
+/** A worker can retry on the current DEVICE day without confusing it with user cancellation. */
+class HealthAutoCalendarChanged:CancellationException("Device calendar changed")
 
 enum class HealthAutoResult {
     DONE,
@@ -26,6 +31,8 @@ class HealthAutoReader(
     private val pending: HealthSyncStore,
     private val snapshot: suspend () -> HealthJournalSnapshot,
     private val gate: Mutex,
+    /** Production supplies the device clock; deterministic callers may keep their explicit window. */
+    private val civilClock:(()->Pair<Long,String>)?=null,
 ) {
     private val mutableCompleted = MutableStateFlow(0L)
     val completed = mutableCompleted.asStateFlow()
@@ -68,7 +75,14 @@ class HealthAutoReader(
                         ),
                     )
             }
-            fun ensureGeneration() {
+            suspend fun ensureGeneration() {
+                currentCoroutineContext().ensureActive()
+                civilClock?.invoke()?.let { (actualNow,actualZone)->
+                    val expectedDay=java.time.Instant.ofEpochMilli(now).atZone(java.time.ZoneId.of(zone)).toLocalDate()
+                    val actualDay=java.time.Instant.ofEpochMilli(actualNow).atZone(java.time.ZoneId.of(actualZone)).toLocalDate()
+                    if(actualZone!=zone || actualDay!=expectedDay || actualNow<now)
+                        throw HealthAutoCalendarChanged()
+                }
                 val current = store.load()
                 if (current.generation != generation || (!current.config.enabled && !explicitForeground))
                     throw CancellationException("Consent changed")
@@ -92,7 +106,17 @@ class HealthAutoReader(
                 return withTimeout(180_000) {
                     val access = check()
                     // Check permissions even when throttled or awaiting confirmation.
-                    val sync = HealthSynchronizer(gateway, pending)
+                    val ownedPending=object:HealthSyncStore by pending {
+                        override suspend fun load():HealthSyncCheckpoint {
+                            ensureGeneration()
+                            return pending.load().also {ensureGeneration()}
+                        }
+                        override suspend fun save(expectedRevision:String,state:HealthSyncState):HealthSyncCheckpoint {
+                            ensureGeneration()
+                            return pending.save(expectedRevision,state).also {ensureGeneration()}
+                        }
+                    }
+                    val sync = HealthSynchronizer(gateway, ownedPending)
                     val checkpoint = sync.pending(access.granted)
                     val state = checkpoint.state
                     if (
@@ -189,7 +213,14 @@ class HealthAutoReader(
                         update(HealthAutoStatus.UNAVAILABLE)
                         return HealthAutoResult.RETRY
                     }
-                    HealthSynchronizer(gateway, pending).pending(access.granted)
+                    val owned=object:HealthSyncStore by pending {
+                        override suspend fun load():HealthSyncCheckpoint = pending.load().also {ensureGeneration()}
+                        override suspend fun save(expectedRevision:String,state:HealthSyncState):HealthSyncCheckpoint {
+                            ensureGeneration()
+                            return pending.save(expectedRevision,state).also {ensureGeneration()}
+                        }
+                    }
+                    HealthSynchronizer(gateway, owned).pending(access.granted)
                 } catch (e: Exception) {
                     if (e is CancellationException && e !is TimeoutCancellationException) throw e
                     // A failed permission recheck or checkpoint cleanup is not a

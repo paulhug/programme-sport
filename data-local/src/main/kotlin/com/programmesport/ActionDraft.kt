@@ -25,13 +25,21 @@ class ActionDraft internal constructor(
     internal val decisionAfter: Decision? = null,
     internal val decisionZone: String? = null,
     internal val reviewFactsFr: List<String> = emptyList(),
+    internal val compositeTargetReview: com.programmesport.programme.CompositeTargetRevision.Review? = null,
 ) {
     val objectFr: String = if(decisionAfter!=null) "Repos du jour" else if(week!=null) "Semaine proposée" else if(settingsBefore!=null) "Temps disponibles" else goal?.name ?: activity?.let {
         "${it.sport} · ${java.time.Instant.ofEpochMilli(it.at).atZone(java.time.ZoneId.of(it.zone)).format(java.time.format.DateTimeFormatter.ofPattern("d MMMM yyyy, HH:mm",java.util.Locale.FRENCH))}"
     }.orEmpty()
     val keptFr: String = if(decisionAfter!=null) "Aucune activité créée ni annulée. Le réalisé, les objectifs et la possibilité d’une séance libre sont conservés." else if(plannedMove!=null) "Seuls la date et le fuseau changent. Prescription, sources, contenu et état prévu sont conservés." else if(week!=null) "Les activités réalisées, leurs corrections, les objectifs et les engagements sont conservés. Ces séances seront prévues, jamais réalisées." else if(settingsBefore!=null) "Tous les autres réglages et consentements sont conservés." else if(goal!=null) (reviewFactsFr + "Les autres champs de l’objectif sont conservés.").joinToString("\n") else "Date, unités, sources et contenu conservés."
     fun changes(zone:java.time.ZoneId):List<ActionFieldChange> {
+        compositeTargetReview?.let { review -> return review.before.goals.zip(review.after.goals).map { (before, after) ->
+            ActionFieldChange("Cible du programme", com.programmesport.programme.ProgramSheet.lineFr(before),
+                com.programmesport.programme.ProgramSheet.lineFr(after))
+        } }
         fun date(at:Long?)=at?.let {java.time.Instant.ofEpochMilli(it).atZone(zone).format(java.time.format.DateTimeFormatter.ofPattern("d MMMM yyyy, HH:mm",java.util.Locale.FRENCH))} ?: "absente"
+        if(capability in setOf("set_ambition_deadline","extend_goal_deadline") && goal?.inheritProgramDeadline==true) return listOf(
+            ActionFieldChange("Échéance propre",date(goal.deadline),date(goalAfter?.deadline)),
+            ActionFieldChange("Héritage de l’échéance","Échéance du programme","Désactivé : échéance propre"))
         if(decisionAfter!=null) return listOf(ActionFieldChange("Aujourd’hui", "Propositions habituelles", "Repos choisi, séance libre toujours possible"))
         plannedMove?.let { move ->
             fun localDate(activity: Activity) = java.time.Instant.ofEpochMilli(activity.at)
@@ -65,6 +73,9 @@ class ActionDraft internal constructor(
             .let { if (practiceReview == null) it else it + practiceReview }
             .let { if (plannedMove == null) it else it + listOf(plannedMove.after, plannedMove.journalRevisions) }
             .let { if (decisionAfter == null) it else it + listOf(decisionAfter, decisionZone) }
+            .let { if (compositeTargetReview == null) it else it + listOf(compositeTargetReview.sourceFingerprint,
+                compositeTargetReview.packFingerprint, compositeTargetReview.selection, compositeTargetReview.target,
+                compositeTargetReview.preparedAt, compositeTargetReview.zoneId) }
             .toString().toByteArray()),DataSensitivity.PERSONAL)
 }
 data class ActionReceipt(val capability:String,val entity:String,val revision:String,val message:String,val undo:JournalUndo)

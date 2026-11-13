@@ -29,6 +29,7 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -41,9 +42,9 @@ import androidx.compose.ui.unit.dp
 import com.programmesport.*
 import com.programmesport.experience.assistant.AssistantResume
 import kotlinx.coroutines.launch
-import kotlinx.serialization.encodeToString
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.encodeToString
 
 /**
  * Relais Work C01 : un contexte Assistant sauvegardé (état temporaire) peut être illisible ou devenu
@@ -103,8 +104,6 @@ private fun AssistantScreenWithSwitch(
     origin: AssistantOrigin? = null,
     receipt: @Composable () -> Unit = {},
 ) {
-    // P1 : ouvert depuis un objet, le Copilote garde l'objet visible et le retour vers lui ; Retour Android y ramène aussi.
-    origin?.let { androidx.activity.compose.BackHandler(onBack = it.back) }
     // Ordinary conversations remain shareable. A deliberately attached metric or a health
     // question acquires the same window privacy owner as the source detail, including retries.
     val scope = rememberCoroutineScope()
@@ -222,11 +221,13 @@ private fun AssistantScreenWithSwitch(
     var liveReplacementReview by remember(conversation) { mutableStateOf<AssistantReviewedIntent<AssistantExecutableIntent.LiveReplacement>?>(null) }
     var shortSessionReview by remember(conversation) { mutableStateOf<AssistantReviewedIntent<AssistantExecutableIntent.ShortSession>?>(null) }
     var nextSessionReview by remember(conversation) { mutableStateOf<AssistantReviewedIntent<AssistantExecutableIntent.NextSession>?>(null) }
+    var actionQueue by remember(conversation) { mutableStateOf<AssistantActionQueue?>(null) }
     val intentLeases = remember(conversation) { mutableSetOf<AssistantCommitLease>() }
     DisposableEffect(conversation) {
         onDispose { intentLeases.forEach(vm.repo::closeAssistantCommit); intentLeases.clear() }
     }
     var completing by remember { mutableStateOf<Activity?>(null) }
+    var readinessOpen by remember { mutableStateOf(false) }
     var weeklyBudgetReview by remember { mutableStateOf<com.programmesport.experience.planning.WeeklyBudget2027?>(null) }
     val privateDialog = listOfNotNull(whyTurn, diagnosticTurn, review?.first).any(AssistantPrivacyPolicy::privateTurn)
     DisposableEffect(window, privateDialog) {
@@ -263,7 +264,10 @@ private fun AssistantScreenWithSwitch(
         navigate(AssistantNavigation("goal", goalId))
     }
 
-    fun openReview(turn: AssistantTurn, action: AssistantAction) {
+    fun openReview(turn: AssistantTurn, action: AssistantAction, reviewLifecycleEpoch: Long,
+        outdoorCurrent: () -> Boolean, isCurrent: () -> Boolean) {
+        if (!isCurrent() || vm.assistantPending.value != null) return
+        val reviewRequestToken = vm.assistantStopAction
         scope.launch {
             val lease = vm.repo.beginAssistantCommit(turn.conversation)
             intentLeases += lease
@@ -274,38 +278,75 @@ private fun AssistantScreenWithSwitch(
             val saved = rows.firstOrNull { it.kind == "assistant_turn" && it.entity == turn.id }?.let {
                 runCatching { Codec.json.decodeFromString<AssistantTurn>(it.payload) }.getOrNull()
             }
-            if (saved == null || saved.conversation != turn.conversation || saved.userText != turn.userText || saved.confirmed || action !in saved.actions ||
-                !vm.repo.assistantCommitCurrent(lease) || turn.conversation != vm.assistantConversation.value) return@launch
+            if (saved == null || saved != turn || saved.conversation != turn.conversation || saved.confirmed || action !in saved.actions ||
+                !vm.repo.assistantCommitCurrent(lease) || turn.conversation != vm.assistantConversation.value ||
+                vm.assistantPending.value != null || reviewRequestToken !== vm.assistantStopAction || !isCurrent()) return@launch
             val fresh = Snapshot(rows, true)
+            val outdoorSource = rows.single { it.kind == "assistant_turn" && it.entity == turn.id }
+            val outdoorSettings = rows.singleOrNull { it.kind == "settings" && it.entity == "preferences" }
+            val validateOutdoor: suspend () -> Boolean = {
+                assistantOutdoorSourceCurrent(vm.repo, outdoorSource, outdoorSettings, lease, outdoorCurrent)
+            }
             val world = assistantWorld(fresh, vm.pack, System.currentTimeMillis())
             val structuredAction = action.takeIf { it.target?.startsWith(AssistantStructuredActions.PREFIX) == true }
             val payload = AssistantStructuredActions.decode(structuredAction?.target)
-            val resolution = if (payload == null) AssistantIntentOrchestrator.resolve(turn.userText,
+            val correctedAction = action.takeIf { it.target?.startsWith(AssistantProposalCorrections.PREFIX) == true }
+            val correctionPayload = AssistantProposalCorrections.decode(correctedAction?.target)
+            val resolution = if (correctedAction != null) correctionPayload?.let {
+                AssistantProposalCorrections.replay(it, turn, AssistantModelPrivacy.world(world), rows)
+            } else if (payload == null) AssistantIntentOrchestrator.resolve(turn.userText,
                 AssistantModelPrivacy.world(world), turn.selectedContext) else AssistantStructuredActions.resolve(payload.arguments,
                 turn.userText, AssistantModelPrivacy.world(world), turn.selectedContext)
             val bound = action.takeIf { it.target?.startsWith("v11-intent:") == true }
             if (bound != null && bound.target != resolution?.actionBinding() ||
-                structuredAction != null && (payload == null || payload.binding != resolution?.actionBinding())) {
+                structuredAction != null && (payload == null || payload.binding != resolution?.actionBinding()) ||
+                correctedAction != null && (correctionPayload == null || correctionPayload.binding != resolution?.actionBinding())) {
                 vm.message.value = "Le contexte a changé. Demande une nouvelle proposition avant de la vérifier."
                 return@launch
             }
-            val executable = resolution?.intent?.takeIf { bound != null || payload != null }
+            val executable = resolution?.intent?.takeIf { bound != null || payload != null || correctionPayload != null }
             when (executable) {
+                is AssistantExecutableIntent.Sequence -> {
+                    actionQueue = AssistantActionQueue(turn.conversation, turn.id, AssistantActionSequences.fingerprint(saved), turn.selectedContext,
+                        contextRequestId, vm.assistantPresentationEpoch, vm.dataEpoch.value, reviewLifecycleEpoch, contextJson, vm.assistantStopAction,
+                        executable.steps, AssistantActionSequences.heads(rows))
+                    return@launch
+                }
                 is AssistantExecutableIntent.Capability -> {
                     val result = CapabilityUi.invoke(executable.request, fresh, vm.pack)
                     presentAssistantCapability(executable.request, result, navigate, openWeekReview,
                         { vm.prepareCapabilityAction(it, turn.id) }, { vm.message.value = it })
                     return@launch
                 }
-                is AssistantExecutableIntent.Destination -> { navigate(executable.navigation); return@launch }
-                is AssistantExecutableIntent.Itinerary -> { itineraryReview = AssistantReviewedIntent(executable, lease); retained = true; return@launch }
-                is AssistantExecutableIntent.Outdoor -> { outdoorReview = AssistantReviewedIntent(executable, lease); retained = true; return@launch }
-                is AssistantExecutableIntent.LiveBudget -> { liveBudgetReview = AssistantReviewedIntent(executable, lease); retained = true; return@launch }
-                is AssistantExecutableIntent.LiveAdaptation -> { liveAdaptationReview = AssistantReviewedIntent(executable, lease); retained = true; return@launch }
-                is AssistantExecutableIntent.LiveReplacement -> { liveReplacementReview = AssistantReviewedIntent(executable, lease); retained = true; return@launch }
-                is AssistantExecutableIntent.ShortSession -> { shortSessionReview = AssistantReviewedIntent(executable, lease); retained = true; return@launch }
-                is AssistantExecutableIntent.NextSession -> { nextSessionReview = AssistantReviewedIntent(executable, lease); retained = true; return@launch }
+                is AssistantExecutableIntent.Destination -> {
+                    val destination = executable.navigation
+                    navigate(if (destination.kind == "ambition" && destination.id != null)
+                        destination.copy(id = AssistantCreationHandoff.encode(saved, requireNotNull(destination.id))) else destination)
+                    return@launch
+                }
+                is AssistantExecutableIntent.Itinerary -> { itineraryReview = AssistantReviewedIntent(executable, lease, reviewRequestToken, outdoorCurrent, validateOutdoor); retained = true; return@launch }
+                is AssistantExecutableIntent.Outdoor -> { outdoorReview = AssistantReviewedIntent(executable, lease, reviewRequestToken, outdoorCurrent, validateOutdoor); retained = true; return@launch }
+                is AssistantExecutableIntent.LiveBudget -> { liveBudgetReview = AssistantReviewedIntent(executable, lease, reviewRequestToken); retained = true; return@launch }
+                is AssistantExecutableIntent.LiveAdaptation -> { liveAdaptationReview = AssistantReviewedIntent(executable, lease, reviewRequestToken); retained = true; return@launch }
+                is AssistantExecutableIntent.LiveReplacement -> { liveReplacementReview = AssistantReviewedIntent(executable, lease, reviewRequestToken); retained = true; return@launch }
+                is AssistantExecutableIntent.ShortSession -> { shortSessionReview = AssistantReviewedIntent(executable, lease, reviewRequestToken); retained = true; return@launch }
+                is AssistantExecutableIntent.NextSession -> { nextSessionReview = AssistantReviewedIntent(executable, lease, reviewRequestToken); retained = true; return@launch }
                 is AssistantExecutableIntent.GoalTarget -> { vm.prepareAssistantGoalTarget(executable.expected, executable.target, turn.id); return@launch }
+                is AssistantExecutableIntent.CompositeTarget -> {
+                    val review = try {
+                        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                            vm.repo.assistantCompositeTargetReview(executable.expected, executable.selection,
+                                executable.target, vm.pack)
+                        }
+                    } catch (rejected: IllegalArgumentException) {
+                        vm.message.value = rejected.message ?: "Relis cette cible dans le programme."
+                        return@launch
+                    }
+                    if (!vm.repo.assistantCommitCurrent(lease) || turn.conversation != vm.assistantConversation.value ||
+                        vm.assistantPending.value != null || reviewRequestToken !== vm.assistantStopAction || !isCurrent()) return@launch
+                    vm.prepareAssistantCompositeTarget(review, turn.id)
+                    return@launch
+                }
                 is AssistantExecutableIntent.ActivityMove -> { vm.prepareAssistantActivityMove(executable.expected, executable.at, executable.zone, turn.id); return@launch }
                 is AssistantExecutableIntent.RestToday -> { vm.prepareAssistantRestToday(turn.id); return@launch }
                 null -> Unit
@@ -332,16 +373,63 @@ private fun AssistantScreenWithSwitch(
         }
     }
 
+    // A system keyboard may finish dictation after this editor has moved to another owner.
+    // Tickets remain in RAM; old InputConnections and queued buttons can neither fill nor send.
+    val inputLifecycle = LocalLifecycleOwner.current.lifecycle
+    val focusManager = LocalFocusManager.current
+    val inputOwnership = remember(vm, inputLifecycle, focusManager) { AssistantInputOwnership() }
+    val inputDataEpoch by vm.dataEpoch.collectAsState()
+    val inputPolicyEpoch by vm.cloudPreferences.changes.collectAsState()
+    var inputLifecycleEpoch by remember(vm, inputLifecycle) { mutableLongStateOf(0L) }
+    val rootInputEnabled = LocalAssistantInputEnabled.current
+    val rootSurfaceActive = LocalAssistantSurfaceActive.current
+    val rootContextRequest = LocalAssistantContextRequest.current
+    val lockControls by rememberUpdatedState(LocalAppLock.current)
+    fun inputSurfaceActive(): Boolean = rootInputEnabled() && lockControls?.state?.locked != true && rootSurfaceActive() && !choosingContext && !showConversations && !showAlerts &&
+        whyTurn == null && diagnosticTurn == null && review == null && itineraryReview == null && outdoorReview == null &&
+        liveBudgetReview == null && liveAdaptationReview == null && liveReplacementReview == null &&
+        shortSessionReview == null && nextSessionReview == null && completing == null && weeklyBudgetReview == null &&
+        !readinessOpen && !(vm.assistantOnDemand.value != null &&
+            AssistantOnDemand.sheetOwnedBy(vm.assistantOnDemandOwner.value, vm.assistantConversation.value))
+    fun currentInputOwner() = AssistantInputOwnership.Owner(vm.assistantConversation.value, vm.assistantPresentationEpoch,
+        vm.dataEpoch.value, rootContextRequest?.invoke() ?: contextRequestId, handledContextRequest, contextJson,
+        inputLifecycleEpoch, vm.assistantStopAction, inputSurfaceActive(), vm.cloudPreferences.changes.value)
+    val renderedInputOwner = AssistantInputOwnership.Owner(conversation, vm.assistantPresentationEpoch, inputDataEpoch,
+        contextRequestId, handledContextRequest, contextJson, inputLifecycleEpoch,
+        vm.assistantStopAction, inputSurfaceActive(), inputPolicyEpoch)
+    val inputTicket = inputOwnership.acquire(renderedInputOwner)
+    val requestStopAction = vm.assistantStopAction
+    val renderedFailedText = failedText
+    val renderedFailedContext = failedContext
+    fun currentInput(): Boolean = inputOwnership.current(inputTicket, currentInputOwner(),
+        rootInputEnabled() && lockControls?.state?.locked != true && inputLifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) &&
+            ((initialContext == null && contextRequestId == 0L) || handledContextRequest == contextRequestId))
+    DisposableEffect(inputOwnership, inputLifecycle, focusManager) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (inputOwnership.isOpen() && event in setOf(Lifecycle.Event.ON_PAUSE, Lifecycle.Event.ON_STOP, Lifecycle.Event.ON_DESTROY, Lifecycle.Event.ON_RESUME)) {
+                inputOwnership.invalidate()
+                inputLifecycleEpoch++
+                if (event != Lifecycle.Event.ON_RESUME) focusManager.clearFocus(force = true)
+            }
+        }
+        inputLifecycle.addObserver(observer)
+        onDispose { inputLifecycle.removeObserver(observer); inputOwnership.close() }
+    }
+
+    val guardedOrigin = origin?.copy(back = { if (currentInput()) origin.back() })
+    guardedOrigin?.let { androidx.activity.compose.BackHandler(onBack = it.back) }
+
     // Bind queued actions to the conversation rendered by this composition.
     val requestConversation = conversation
     val requestContextOwner = handledContextRequest
     val requestContextJson = contextJson
     fun send(prompt: String, selection: AssistantContextSelection? = selectedContext): Boolean {
-        if (prompt.isBlank() || generating) return false
+        if (prompt.isBlank() || generating || !currentInput()) return false
         // The effect or picker can replace the live input before this queued action is delivered.
         if (handledContextRequest != requestContextOwner || contextJson != requestContextJson ||
             (initialContext != null || contextRequestId > 0) && handledContextRequest != contextRequestId) return false
         if (!vm.sendToAssistant(prompt, state, requestConversation, selection)) return false
+        inputOwnership.invalidate()
         if(selection?.kind=="health_metric" || privateQuestion(prompt))privateMessageSent=true
         contextJson=null
         return true
@@ -356,7 +444,13 @@ private fun AssistantScreenWithSwitch(
         // A queued receipt action still belongs to its rendered thread after the VM switches.
         if (conversation != vm.assistantConversation.value || turn.conversation != conversation) return
         when (action.kind) {
-            AssistantActions.REVIEW -> openReview(turn, action)
+            AssistantActions.REVIEW -> {
+                val owner = currentInputOwner().copy(surfaceActive = false)
+                openReview(turn, action, inputLifecycleEpoch, outdoorCurrent = {
+                    currentInputOwner().copy(surfaceActive = false) == owner && rootInputEnabled() && rootSurfaceActive() &&
+                        lockControls?.state?.locked != true && inputLifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
+                }, isCurrent = { currentInput() })
+            }
             AssistantActions.ASK -> {
                 if (action.target?.startsWith(AssistantLiveBudget.CHOICE_PREFIX) != true) send(action.target ?: action.label)
                 else scope.launch {
@@ -402,7 +496,9 @@ private fun AssistantScreenWithSwitch(
             AssistantActions.OPEN_PAIN -> navigate(AssistantNavigation("pain",action.target))
             AssistantActions.CONFIGURE -> navigate(AssistantNavigation("assistant-settings"))
             AssistantActions.OPEN_ROUTES -> navigate(AssistantNavigation("routes"))
-            AssistantActions.OPEN_AMBITION -> navigate(AssistantNavigation("ambition", action.target))
+            AssistantActions.OPEN_AMBITION -> action.target?.let { phrase ->
+                if (currentInput()) navigate(AssistantNavigation("ambition", AssistantCreationHandoff.encode(turn, phrase)))
+            }
             AssistantActions.REST_TODAY -> {
                 val zone = java.time.ZoneId.of(state.settings.timeZoneId ?: java.time.ZoneId.systemDefault().id)
                 if (java.time.Instant.ofEpochMilli(turn.at).atZone(zone).toLocalDate() != java.time.LocalDate.now(zone))
@@ -429,23 +525,22 @@ private fun AssistantScreenWithSwitch(
 
     // Disponibilité du modèle (WC-G46-AI-01) : phases distinctes, preuves de cette session seulement.
     val readiness = assistantReadiness(vm, settings, generating, if (usable) selectedModel.title else null)
-    var readinessOpen by remember { mutableStateOf(false) }
 
     val conflicts = state.activities.count { it.reviewState == ReviewState.TO_REVIEW } +
         state.activities.count { it.state == ActivityState.PLANNED }
 
     val navigation: @Composable (Boolean) -> Unit = { compact ->
         AssistantTopBar(
-            onSubtitle = { readinessOpen = true },
+            onSubtitle = { if (currentInput()) readinessOpen = true },
             responderPicker = { AssistantResponderPicker(vm, enabled = !generating) },
-            dismiss = dismiss,
+            dismiss = { if (currentInput()) dismiss() },
             onNewConversation = {
-                if (!generating) { vm.newAssistantConversation(); text = ""; vm.assistantFailed.value = null }
+                if (!generating && currentInput()) { vm.newAssistantConversation(); text = ""; vm.assistantFailed.value = null }
             },
-            onOpenConversations = { if (!generating) showConversations = true },
-            onOpenSettings = { navigate(AssistantNavigation("assistant-settings")) },
+            onOpenConversations = { if (!generating && currentInput()) showConversations = true },
+            onOpenSettings = { if (currentInput()) navigate(AssistantNavigation("assistant-settings")) },
             alertCount = conflicts,
-            onOpenAlerts = { showAlerts = true },
+            onOpenAlerts = { if (currentInput()) showAlerts = true },
         )
         // Returning to the source is navigation, not conversation content. Keep the
         // existing action available when a long answer disposes the lazy header.
@@ -464,10 +559,14 @@ private fun AssistantScreenWithSwitch(
             moreOlderAvailable = moreOlderAvailable,
             diagnostics = settings.developerDiagnosticsEnabled,
             onLoadOlder = { loadedCount += 20 },
-            onRetry = { failedText?.let {
-                if (vm.sendToAssistant(it,state,requestConversation,failedContext) &&
-                    (failedContext?.kind=="health_metric" || privateQuestion(it))) privateMessageSent=true
-            } },
+            onRetry = {
+                if (currentInput() && renderedFailedText != null && vm.assistantFailed.value == renderedFailedText &&
+                    vm.assistantFailedContext.value == renderedFailedContext &&
+                    vm.sendToAssistant(renderedFailedText, state, requestConversation, renderedFailedContext)) {
+                    inputOwnership.invalidate()
+                    if (renderedFailedContext?.kind == "health_metric" || privateQuestion(renderedFailedText)) privateMessageSent = true
+                }
+            },
             onAction = ::perform,
             onWhy = { whyTurn = it },
             onDiagnostic = { diagnosticTurn = it },
@@ -483,11 +582,11 @@ private fun AssistantScreenWithSwitch(
                         style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 Row(Modifier.fillMaxWidth().padding(horizontal=12.dp),verticalAlignment=Alignment.CenterVertically) {
-                    TextButton({choosingContext=true},enabled=!generating,modifier=Modifier.testTag("assistant-add-context")) { Text(if(selectedContext==null) "+ Contexte" else "Changer") }
+                    TextButton({if(currentInput())choosingContext=true},enabled=!generating,modifier=Modifier.testTag("assistant-add-context")) { Text(if(selectedContext==null) "+ Contexte" else "Changer") }
                     selectedContext?.let { selection->
                         val label=AssistantSelectedContext.resolve(selection,assistantWorld(state,vm.pack,System.currentTimeMillis())).label
                         Text(label,Modifier.weight(1f).testTag("assistant-selected-context"),style=MaterialTheme.typography.labelMedium,maxLines=2)
-                        TextButton({contextJson=null},enabled=!generating) { Text("Retirer") }
+                        TextButton({if(currentInput())contextJson=null},enabled=!generating) { Text("Retirer") }
                     }
                 }
             },
@@ -499,7 +598,7 @@ private fun AssistantScreenWithSwitch(
             onResumePlan = { plan -> activeResumePlan = plan; vm.assistantResumeNote = plan.contextNoteFr },
             onViewport = { vm.assistantViewports.save(conversation, it) },
             onVisibleTurns = { visibleTurns = it },
-            onStop = vm.assistantStopAction,
+            onStop = { if (currentInput()) requestStopAction() },
         ) }
     }, composer = { maxInputHeight, compact ->
         BoxWithConstraints(Modifier.fillMaxWidth()) {
@@ -507,23 +606,37 @@ private fun AssistantScreenWithSwitch(
             // Very low viewports retain the compact navigation target and room for a draft.
             val separateReturn = compact && origin != null && maxHeight >= 200.dp
             Column {
-                if (separateReturn) AssistantOriginReturnChip(requireNotNull(origin))
+                if (separateReturn) AssistantOriginReturnChip(requireNotNull(guardedOrigin))
                 // The receipt reserves space above input, inside the existing IME boundary.
                 receipt()
+                actionQueue?.let { shown -> AssistantActionQueueHost(vm, state, shown, { actionQueue },
+                    { expected, replacement -> if (actionQueue === expected) actionQueue = replacement },
+                    { (rootContextRequest?.invoke() ?: contextRequestId) == shown.contextRequest &&
+                        inputLifecycleEpoch == shown.lifecycleEpoch &&
+                        contextJson == shown.screenContext && inputSurfaceActive() &&
+                        inputLifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) }) }
+                val renderedDraft = text
+                key(inputTicket) {
                 Composer(
                     maxInputHeight = maxInputHeight,
                     compact = compact,
                     leadingAction = if (compact && origin != null && !separateReturn) ({
-                        IconButton(origin.back, Modifier.testTag("assistant-origin-back")) {
+                        IconButton(requireNotNull(guardedOrigin).back, Modifier.testTag("assistant-origin-back")) {
                             Icon(SportIcons.Back, contentDescription = "Revenir à ${origin.titleFr}")
                         }
                     }) else null,
                     text = text,
-                    onTextChange = { text = it.take(4000) },
+                    onTextChange = { if (currentInput()) text = it.take(4000) },
                     generating = generating,
-                    onSend = { val toSend = text.trim(); if (toSend.isNotBlank() && send(toSend)) text = "" },
-                    onStop = vm.assistantStopAction,
+                    onSend = {
+                        if (currentInput() && text == renderedDraft) {
+                            val toSend = renderedDraft.trim()
+                            if (toSend.isNotBlank() && send(toSend)) text = ""
+                        }
+                    },
+                    onStop = { if (currentInput()) requestStopAction() },
                 )
+                }
             }
         }
     })
@@ -536,19 +649,20 @@ private fun AssistantScreenWithSwitch(
     outdoorReview?.let { reviewed ->
         val request = reviewed.intent
         key(requestConversation, reviewed) {
-            AssistantIntentReviewLease(vm, requestConversation, reviewed.lease, { outdoorReview = null }) { isCurrent ->
-                AssistantOutdoorPreparation(request, vm.routeController, { outdoorReview = null },
-                    { navigate(AssistantNavigation("routes")) }, isCurrent,
-                    onSelectedRequest = vm.routePlannerPrivateDraft::offerAssistantRequest)
+            AssistantIntentReviewLease(vm, requestConversation, reviewed.lease, { if (outdoorReview === reviewed) outdoorReview = null }, requestToken = reviewed.requestToken) { isCurrent ->
+                AssistantOutdoorPreparation(request, vm.routeController, { if (outdoorReview === reviewed) outdoorReview = null },
+                    { navigate(AssistantNavigation("routes")) }, { isCurrent() && reviewed.outdoorCurrent?.invoke() != false },
+                    onSelectedRequest = vm.routePlannerPrivateDraft::offerAssistantRequest,
+                    validate = reviewed.validateOutdoor ?: { false })
             }
         }
     }
     itineraryReview?.let { reviewed ->
         key(requestConversation, reviewed) {
-            AssistantIntentReviewLease(vm, requestConversation, reviewed.lease, { itineraryReview = null }) { isCurrent ->
-                AssistantItineraryPreparation(reviewed.intent.request, vm.routeController, { itineraryReview = null },
-                    { navigate(AssistantNavigation("routes")) }, isCurrent,
-                    vm.routePlannerPrivateDraft::offerAssistantRequest)
+            AssistantIntentReviewLease(vm, requestConversation, reviewed.lease, { if (itineraryReview === reviewed) itineraryReview = null }, requestToken = reviewed.requestToken) { isCurrent ->
+                AssistantItineraryPreparation(reviewed.intent.request, vm.routeController, { if (itineraryReview === reviewed) itineraryReview = null },
+                    { navigate(AssistantNavigation("routes")) }, { isCurrent() && reviewed.outdoorCurrent?.invoke() != false },
+                    vm.routePlannerPrivateDraft::offerAssistantRequest, validate = reviewed.validateOutdoor ?: { false })
             }
         }
     }
@@ -560,7 +674,7 @@ private fun AssistantScreenWithSwitch(
             state.live?.takeIf { it.id == request.sessionId && AssistantLiveBudget.binding(it) == request.sessionBinding }
         }
         if (session != null) key(requestConversation, reviewed) {
-            AssistantIntentReviewLease(vm, requestConversation, reviewed.lease, { liveBudgetReview = null }, privateData = true) { isCurrent ->
+            AssistantIntentReviewLease(vm, requestConversation, reviewed.lease, { liveBudgetReview = null }, privateData = true, requestToken = reviewed.requestToken) { isCurrent ->
                 LiveBudgetAdaptationSheet(vm, session, request.minutes, request.basis,
                     dismiss = { liveBudgetReview = null }, isCurrent = isCurrent)
             }
@@ -575,7 +689,7 @@ private fun AssistantScreenWithSwitch(
         val session = state.live?.takeIf { it.id == request.sessionId }
         if (session != null) key(requestConversation, reviewed) {
             AssistantIntentReviewLease(vm, requestConversation, reviewed.lease, { liveAdaptationReview = null },
-                privateData = privateDomainFacts || session.actual.any { it.context in setOf("pain", "illness") }) { isCurrent ->
+                privateData = privateDomainFacts || session.actual.any { it.context in setOf("pain", "illness") }, requestToken = reviewed.requestToken) { isCurrent ->
                 LiveAdaptationSheet(vm, session, request.signal, { liveAdaptationReview = null }, isCurrent = isCurrent)
             }
         }
@@ -590,7 +704,7 @@ private fun AssistantScreenWithSwitch(
         val session = state.live?.takeIf { it.id == request.sessionId }
         if (session != null) key(requestConversation, reviewed) {
             AssistantIntentReviewLease(vm, requestConversation, reviewed.lease, { liveReplacementReview = null },
-                privateData = privateDomainFacts || session.actual.any { it.context in setOf("pain", "illness") }) { isCurrent ->
+                privateData = privateDomainFacts || session.actual.any { it.context in setOf("pain", "illness") }, requestToken = reviewed.requestToken) { isCurrent ->
                 AssistantLiveReplacementSheet(vm, session, request, { liveReplacementReview = null }, isCurrent)
             }
         }
@@ -605,7 +719,7 @@ private fun AssistantScreenWithSwitch(
         key(requestConversation, reviewed) {
             AssistantIntentReviewLease(vm, requestConversation, reviewed.lease, { shortSessionReview = null },
                 privateData = privateDomainFacts || state.sessions.any { session -> session.id == request.sourceSessionId &&
-                    session.actual.any { it.context in setOf("pain", "illness") } }) { isCurrent ->
+                    session.actual.any { it.context in setOf("pain", "illness") } }, requestToken = reviewed.requestToken) { isCurrent ->
                 AssistantShortSessionSheet(vm, request, { shortSessionReview = null }, started = {
                     onSessionSwitchAction(com.programmesport.experience.training.OnDemandAction2027.RESUME_SESSION)
                 }, isCurrent = isCurrent)
@@ -616,7 +730,7 @@ private fun AssistantScreenWithSwitch(
         key(requestConversation, reviewed) {
             AssistantIntentReviewLease(vm, requestConversation, reviewed.lease, { nextSessionReview = null },
                 privateData = privateDomainFacts || state.sessions.any { session -> session.id == reviewed.intent.sourceSessionId &&
-                    session.actual.any { it.context in setOf("pain", "illness") } }) { isCurrent ->
+                    session.actual.any { it.context in setOf("pain", "illness") } }, requestToken = reviewed.requestToken) { isCurrent ->
                 AssistantNextSessionSheet(vm, reviewed.intent, { nextSessionReview = null }, started = {
                     onSessionSwitchAction(com.programmesport.experience.training.OnDemandAction2027.RESUME_SESSION)
                 }, isCurrent = isCurrent)

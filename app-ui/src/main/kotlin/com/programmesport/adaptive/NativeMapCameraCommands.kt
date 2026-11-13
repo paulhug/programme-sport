@@ -9,6 +9,9 @@ internal class NativeMapCameraCommands {
         private set
     private var owner: Any? = null
     fun begin(point: GeoPoint, zoom: Double): Any = Any().also { owner = it; pending = Target(point, zoom) }
-    fun finish(command: Any) { if (owner === command) retire() }
+    fun finish(command: Any): Boolean {
+        if (owner !== command) return false
+        retire(); return true
+    }
     fun retire() { owner = null; pending = null }
 }

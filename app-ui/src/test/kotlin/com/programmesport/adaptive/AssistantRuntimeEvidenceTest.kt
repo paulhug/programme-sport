@@ -33,4 +33,17 @@ class AssistantRuntimeEvidenceTest {
             assertFalse(assistantReceiptCurrent(context, model))
         } finally { file.delete(); receipt.delete() }
     }
+    @Test fun requestedReleaseDoesNotClaimPhysicalMemoryWasAlreadyFreedAndNewLoadingMustBeProven() {
+        val proof=AssistantRuntimeEvidence("SYNTHETIC",filePresent=true,installationVerified=true).answered()
+        val released=proof.unloaded().copy(releaseRequested=true)
+        assertFalse(released.engineAvailable);assertFalse(released.modelLoaded);assertFalse(released.inferenceOperational)
+        assertTrue(released.statusFr().contains("libération demandée"))
+        assertFalse(released.statusFr().contains("Modèle : non chargé"))
+        assertFalse(released.statusFr().contains("mémoire libérée"))
+        assertTrue(released.filePresent);assertTrue(released.installationVerified)
+        val loaded=released.loaded()
+        assertTrue(loaded.modelLoaded);assertFalse(loaded.releaseRequested)
+        assertFalse(loaded.inferenceOperational)
+    }
+
 }

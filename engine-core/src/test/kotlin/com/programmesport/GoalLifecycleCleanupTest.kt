@@ -57,7 +57,7 @@ class GoalLifecycleCleanupTest {
     @Test fun `a detached goal becomes visible again in the training view`() {
         val goals = listOf(goal("g1", "p1"))
         // Avant nettoyage : le programme a disparu, l'objectif est introuvable.
-        assertEquals(1, GoalPrograms.trainingGoals(emptyList(), goals).size)
+        assertEquals(0, GoalPrograms.trainingGoals(emptyList(), goals).size)
         val cleanup = GoalLifecycle.deletingProgram("p1", goals, 99L)
         assertEquals(1, GoalPrograms.trainingGoals(emptyList(), cleanup.goals).size)
     }

@@ -68,6 +68,17 @@ class PlannedSessionLifecycleJourneyTest {
         // Même date, même discipline et mêmes cibles : cette autre identité doit rester prévue.
         val sibling = source.copy(id = "SYNTHETIC-planned-sibling")
         compose.repositoryFixture { model.repo.put("activity", sibling.id, Codec.json.encodeToString(sibling), sibling.at) }
+        compose.awaitOrDump("la nouvelle identité impose une relecture de l’aperçu", 30_000) { has("training-preview-stale") }
+        compose.onNodeWithTag("training-start").assertIsNotEnabled()
+        assertNull(model.state.value.live)
+        assertEquals(source, model.state.value.activities.single { it.id == source.id })
+        tap("training-preview-return")
+        // La source prévue est relue explicitement, sans bénir l’ancien aperçu après cette écriture.
+        compose.openProductDestination("training")
+        tap("training-home-history")
+        tap("activity-history-detail-${source.id}")
+        tap("activity-start-planned")
+        compose.awaitOrDump("aperçu relu avec les deux identités", 30_000) { has("training-preview") && !has("training-preview-stale") }
         tap("training-start")
         compose.awaitOrDump("séance prévue commencée", 30_000) { model.state.value.live?.id == source.id && has("training-live") && !model.busy.value }
         val started = requireNotNull(model.state.value.live)

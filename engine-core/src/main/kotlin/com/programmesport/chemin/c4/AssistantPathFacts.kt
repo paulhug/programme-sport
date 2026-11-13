@@ -25,11 +25,13 @@ object AssistantPathFacts {
      * No measurement is inferred from a label, an ID, or a free-text reason.
      */
     fun entries(heads: List<Entry>, healthAllowed: Boolean): List<Entry> {
+        // Resolve against the original heads, before withholding raw or Health context.
+        val provenance=CanonicalActivityProvenance.fromCurrent(heads)
         val allowed = heads.filterNot { it.kind in setOf("assistant_turn", "conversation_meta") }
             .filter { entry -> healthAllowed || when (entry.kind) {
                 "observation" -> false // Do not decode a withheld observation payload.
                 "activity" -> runCatching {
-                    !AssistantModelPrivacy.containsHealth(Codec.json.decodeFromString<Activity>(entry.payload))
+                    provenance.read(Codec.json.decodeFromString<Activity>(entry.payload)).shareableWithoutHealth
                 }.getOrDefault(false)
                 "raw_activity" -> runCatching {
                     !AssistantModelPrivacy.containsHealth(Codec.json.decodeFromString<RawActivityObservation>(entry.payload).activity)
@@ -52,13 +54,14 @@ object AssistantPathFacts {
      * replaces a missing reference or changes a persisted event.
      */
     fun journal(journal: SelfJournal, healthAllowed: Boolean): SelfJournal {
+        val provenance=CanonicalActivityProvenance.fromCurrent(journal.entries)
         val allowedEntries = entries(journal.entries, healthAllowed)
         val allowedTests = allowedEntries.filter { it.kind == "test" && !it.deleted }.map { it.entity }.toSet()
         return journal.copy(
             input = journal.input.copy(
                 goals = journal.input.goals.map { it.copy(heldPath = null) },
                 activities = if (healthAllowed) journal.input.activities else
-                    journal.input.activities.filterNot(AssistantModelPrivacy::containsHealth),
+                    journal.input.activities.filter {provenance.read(it).shareableWithoutHealth},
                 settings = journal.input.settings.copy(assistantHealthAccess = healthAllowed)),
             observations = if (healthAllowed) journal.observations else emptyList(),
             tests = journal.tests.filter { it.id in allowedTests }, entries = allowedEntries,

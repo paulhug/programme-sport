@@ -9,47 +9,80 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.programmesport.*
 import java.util.UUID
 
 @Composable
-fun GoalProgramsScreen(vm: AppModel, state: Snapshot, dismiss: () -> Unit, initialId: String? = null) {
+fun GoalProgramsScreen(vm: AppModel, state: Snapshot, dismiss: () -> Unit, initialId: String? = null,
+    onOpenAmbition: ((GoalProgram, Goal) -> Unit)? = null) {
+    // Navigation identity may survive process recreation; titles, forms and source facts stay in RAM.
+    val selection: MutableState<String?> = rememberSaveable(initialId) { mutableStateOf(initialId) }
+    val memory: CentralNavigationMemory = androidx.lifecycle.viewmodel.compose.viewModel()
+    val owner = rememberVolatileEditorOwner(memory, "goal-programs")
+    VolatileUiStateHost(memory.editorUiState(owner)) {
+        GoalProgramsScreenContent(vm, state, { memory.releaseEditor(owner); dismiss() }, initialId, selection, onOpenAmbition)
+    }
+}
+
+@Composable
+private fun GoalProgramsScreenContent(vm: AppModel, state: Snapshot, dismiss: () -> Unit, initialId: String?, selection: MutableState<String?>, onOpenAmbition: ((GoalProgram, Goal) -> Unit)?) {
     val busy by vm.busy.collectAsState()
-    var selectedId by rememberSaveable(initialId) { mutableStateOf(initialId) }
-    var editing by rememberJsonDraft<GoalProgram?>(null)
+    var selectedId by selection
+    var editing by rememberSaveable { mutableStateOf<GoalProgramEditDraft?>(null) }
     var creating by rememberSaveable { mutableStateOf(false) }
     var creationError by rememberSaveable(creating) { mutableStateOf<String?>(null) }
-    if (creating) GoalProgramComposer(state, vm.pack, { creating = false }, busy = busy, failure = creationError) { program, goals, expected ->
-        creationError = null
-        vm.saveGoalProgram(program, goals, expected, onError = { creationError = it }) { creating = false; selectedId = program.id }
+    if (creating) GoalProgramComposer(state, vm.pack, { creating = false }, busy = busy, failure = creationError,
+        submit = { ticket, failed, committed ->
+            creationError = null
+            vm.saveGoalProgram(ticket.program, ticket.goals, ticket.expected, onError = failed, done = committed)
+        },
+        onCreated = { programId -> creating = false; selectedId = programId },
+        onOpenExisting = { programId -> creating = false; selectedId = programId },
+    ) { _, _, _ -> error("La création utilise son accusé d’enregistrement.") }
+
+    val childNavigation = rememberSaveable(selectedId) { ProgramGoalNavigation(selectedId.orEmpty()) }
+    val opened = childNavigation.source
+    if (opened?.destination == ProgramGoalNavigation.Destination.EDIT)
+        ProgramGoalEditor2027(vm, state, opened) { childNavigation.close(opened) }
+    if (opened?.destination == ProgramGoalNavigation.Destination.ROADMAP) {
+        ProgramGoalRoadmap2027(vm, state, childNavigation, opened) { childNavigation.close(opened) }
+        return
     }
     val selected = state.goalPrograms.find { it.id == selectedId }
-    if (editing != null) {
-        GoalProgramForm(editing, { editing = null }) { program, applyPriority, applyDeadline ->
-            val existing=state.goalPrograms.find {it.id==program.id}
-            val changed=if(existing==null) emptyList() else GoalPrograms.changeDefaults(
-                existing,state.goals,System.currentTimeMillis(),program.defaultPriority,program.defaultDeadline,applyPriority,applyDeadline).second
-                .filter {it.programId==program.id}
-            vm.saveGoalProgram(program, changed) { editing = null; selectedId = program.id }
-        }
+    editing?.let { draft ->
+        GoalProgramEdit2027(vm, state, draft, { editing = null }, { editing = it })
     }
     // Même feuille de cycle de vie que pour un objectif : modifier, pause, archiver,
     // supprimer, au même endroit et avec les mêmes mots (EntityLifecycle). La suppression
     // passe par `deleteGoalProgram`, qui détache ses objectifs dans la même transaction —
     // sans quoi ils gardaient un `programId` orphelin et disparaissaient de la vue
     // d'entraînement tout en existant encore.
-    var managing by rememberSaveable { mutableStateOf(false) }
+    var managing by rememberSaveable(selectedId) { mutableStateOf(false) }
     var managingFromList by rememberSaveable { mutableStateOf<String?>(null) }
     state.goalPrograms.find { it.id==managingFromList }?.let { program ->
-        GoalProgramActionsSheet(vm,program,state.goals,{managingFromList=null}) { editing=program }
+        GoalProgramActionsSheet(vm,program,state.goals,{managingFromList=null}) { editing=GoalProgramEditDraft(program, state.goals) }
     }
     if (selected != null) {
         val closeDetail = { selectedId = null; if (initialId != null) dismiss() }
         BackHandler(onBack = closeDetail)
-        GoalProgramDetail(vm,state,selected,closeDetail) { managing = true }
-        if (managing) GoalProgramActionsSheet(vm, selected, state.goals, { managing = false }) { editing = selected }
+        key(selected.id) {
+            GoalProgramDetail(vm, state, selected, closeDetail, { managing = true }, { editing = it },
+                openChild = { goal, destination -> childNavigation.open(selected, goal, destination) },
+                onOpenAmbition = onOpenAmbition)
+        }
+        if (managing) GoalProgramActionsSheet(vm, selected, state.goals, { managing = false }) { editing = GoalProgramEditDraft(selected, state.goals) }
+        return
+    }
+    if (selectedId != null) {
+        Page(if (state.loaded) "Programme indisponible" else "Lecture du programme") {
+            Text(if (state.loaded) "Ce programme n’est plus disponible. Les objectifs et les saisies ouverts restent conservés ; aucun autre programme ne le remplace."
+                else "Lecture du programme sélectionné…", Modifier.testTag("program-parent-unavailable"))
+            Secondary("Retour aux programmes") { selectedId = null; if (initialId != null) dismiss() }
+        }
         return
     }
     Page("Programmes d’objectifs", "Plusieurs objectifs. Une destination commune.") {
@@ -94,12 +127,13 @@ fun GoalProgramsScreen(vm: AppModel, state: Snapshot, dismiss: () -> Unit, initi
 }
 
 @Composable
-private fun GoalProgramDetail(vm:AppModel,state:Snapshot,program:GoalProgram,back:()->Unit,manage:()->Unit) {
+private fun GoalProgramDetail(vm: AppModel, state: Snapshot, program: GoalProgram, back: () -> Unit,
+    manage: () -> Unit, review: (GoalProgramEditDraft) -> Unit,
+    openChild: (Goal, ProgramGoalNavigation.Destination) -> Unit,
+    onOpenAmbition: ((GoalProgram, Goal) -> Unit)?) {
     var selected by rememberSaveable(program.id) { mutableStateOf(setOf<String>()) }
-    var batch by rememberSaveable { mutableStateOf(false) }
     var history by remember {mutableStateOf<List<GoalProgramRevision>?>(null)}
     var showingProgramRoadmap by rememberSaveable { mutableStateOf(false) }
-    var goalRoadmapId by rememberSaveable { mutableStateOf<String?>(null) }
     val children=GoalPrograms.children(program,state.goals)
 
     if (showingProgramRoadmap) {
@@ -126,29 +160,6 @@ private fun GoalProgramDetail(vm:AppModel,state:Snapshot,program:GoalProgram,bac
         return
     }
 
-    val activeGoalRoadmap = state.goals.find { it.id == goalRoadmapId }
-    if (activeGoalRoadmap != null) {
-        val roadmap = computed(activeGoalRoadmap, state.entries) {
-            AdaptiveRoadmapEngine.buildForGoal(
-                pack = vm.pack,
-                goal = activeGoalRoadmap,
-                input = state.input(vm.pack),
-                tests = state.tests,
-                observations = state.observations,
-                trajectory = null,
-                now = System.currentTimeMillis()
-            )
-        }
-        val closeRoadmap = { goalRoadmapId = null }
-        BackHandler(onBack = closeRoadmap)
-        val readyRoadmap = roadmap.value
-        if (readyRoadmap != null) AdaptiveRoadmapScreen(readyRoadmap, closeRoadmap)
-        else Page("Feuille de Route Adaptative") {
-            Secondary("Retour", closeRoadmap)
-            if (roadmap.error != null) Text(roadmap.error!!) else LinearProgressIndicator(Modifier.fillMaxWidth())
-        }
-        return
-    }
 
     Page(program.title, program.description ?: "Ta trajectoire, objectif par objectif.") {
         Secondary("Retour aux programmes", back)
@@ -157,7 +168,7 @@ private fun GoalProgramDetail(vm:AppModel,state:Snapshot,program:GoalProgram,bac
             Overline(programStatus(program.status))
             Text(if (progress.total > 0) "${progress.complete} / ${progress.total}" else "Ton prochain cap",
                 style = MaterialTheme.typography.displayMedium, fontWeight = FontWeight.Bold)
-            Text(if (progress.total > 0) "objectifs atteints" else "Ajoute ou rattache tes objectifs pour suivre cet ensemble.",
+            Text(if (progress.total > 0) "objectifs marqués atteints" else "Ajoute ou rattache tes objectifs pour suivre cet ensemble.",
                 style = MaterialTheme.typography.bodyMedium)
             if (progress.total > 0) LinearProgressIndicator(progress = { progress.complete.toFloat() / progress.total }, modifier = Modifier.fillMaxWidth())
             if (program.status != GoalProgramStatus.ACTIVE) Text("Les objectifs sont conservés. Réactive le programme pour reprendre ses propositions d’entraînement.",
@@ -174,10 +185,12 @@ private fun GoalProgramDetail(vm:AppModel,state:Snapshot,program:GoalProgram,bac
             if(children.isEmpty()) Empty("Aucun objectif rattaché.")
             children.forEach { goal ->
                 val resolved=GoalPrograms.resolve(program,goal)
+                val composite = com.programmesport.chemin.c6.AmbitionAdoption.isAmbition(goal)
                 Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                    Checkbox(goal.id in selected,{checked -> selected=if(checked) selected+goal.id else selected-goal.id})
+                    Checkbox(goal.id in selected,{checked -> selected=if(checked) selected+goal.id else selected-goal.id},
+                        Modifier.testTag("program-select-${goal.id}").semantics { contentDescription = "Sélectionner ${goal.name}" })
                     Column(Modifier.weight(1f)) {
-                        Text(goal.name,style=MaterialTheme.typography.titleSmall)
+                        Text(if (composite) "Ambition confirmée" else goal.name, style = MaterialTheme.typography.titleSmall)
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalArrangement = Arrangement.spacedBy(0.dp)) {
                             Text(
                                 goalLabel(goal.status),
@@ -191,26 +204,41 @@ private fun GoalProgramDetail(vm:AppModel,state:Snapshot,program:GoalProgram,bac
                             )
                             Text(
                                 (resolved.deadline?.let {"· ${GoalDates.display(it)}"} ?: "")+
-                                    (if(resolved.priorityInherited || resolved.deadlineInherited) " · héritage actif" else " · exception"),
+                                    (if(resolved.priorityInherited || resolved.deadlineInherited) " · valeurs communes" else " · valeurs propres"),
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 style = MaterialTheme.typography.bodyMedium,
                             )
                         }
                     }
-                    TextButton({ goalRoadmapId = goal.id }) { Text("Feuille de route") }
+                }
+                if (composite) CompositeProgramAxes2027(goal, state, vm.pack,
+                    openTag = "program-goal-ambition-${goal.id}",
+                    onOpenAmbition = onOpenAmbition?.let { open -> { open(program, goal) } })
+                FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        TextButton({ openChild(goal, ProgramGoalNavigation.Destination.EDIT) }, Modifier.testTag("program-goal-edit-${goal.id}")) { Text("Réglages de l’objectif") }
+                        if (!composite) TextButton({ openChild(goal, ProgramGoalNavigation.Destination.ROADMAP) }, Modifier.testTag("program-goal-roadmap-${goal.id}")) { Text("Feuille de route") }
+                        TextButton({ review(GoalProgramEditDraft(program, children, ProgramEditKind.DETACH, setOf(goal.id)).also {
+                            it.detachment(System.currentTimeMillis())
+                        }) }, Modifier.testTag("program-detach-${goal.id}")) { Text("Retirer du programme") }
                 }
             }
-            if(selected.isNotEmpty()) Secondary("Modifier ${selected.size} objectif(s)") {batch=true}
+            if(selected.isNotEmpty()) {
+                if (selected.any { id -> children.none { it.id == id } }) Text("La sélection contient un objectif qui n’est plus rattaché. Efface-la avant de refaire un choix.")
+                Secondary("Modifier ${selected.size} objectif(s)") {
+                    review(GoalProgramEditDraft(program, children, ProgramEditKind.BATCH, selected))
+                }
+                TextButton({ selected = emptySet() }) { Text("Effacer la sélection") }
+            }
         }
         val available=state.goals.filter {it.programId==null}
         if(available.isNotEmpty()) Panel("Objectifs non classés") {
             available.forEach {goal -> Secondary("Ajouter · ${goal.name}") {
-                vm.saveGoalProgram(program,listOf(GoalPrograms.attach(program,goal,System.currentTimeMillis())))
+                review(GoalProgramEditDraft(program, children, ProgramEditKind.ATTACH, external = goal).also {
+                    it.attachment(System.currentTimeMillis())
+                })
             }}
         }
-    }
-    if(batch) GoalBatchDialog(program,children,selected,{batch=false}) {changed ->
-        vm.saveGoalProgram(program,changed) {batch=false;selected=emptySet()}
     }
     history?.let {rows -> FormDialog("Historique du programme",{history=null}) {
         if(rows.isEmpty()) Empty("Aucune révision disponible.")
@@ -224,30 +252,36 @@ private fun GoalProgramDetail(vm:AppModel,state:Snapshot,program:GoalProgram,bac
 }
 
 @Composable
-internal fun GoalBatchDialog(program:GoalProgram,goals:List<Goal>,selected:Set<String>,dismiss:()->Unit,save:(List<Goal>)->Unit) {
+internal fun GoalBatchDialog(program:GoalProgram,goals:List<Goal>,selected:Set<String>,dismiss:()->Unit,failure:String?=null,reviewOnly:Boolean=false,save:(List<Goal>)->Unit) {
     var priority by rememberSaveable {mutableStateOf("")}
     var deadline by rememberSaveable {mutableStateOf("")}
     var editPriority by rememberSaveable {mutableStateOf(false)}
     var editDeadline by rememberSaveable {mutableStateOf(false)}
     var error by remember {mutableStateOf(false)}
-    FormDialog("Modification groupée",dismiss) {
+    var discard by rememberSaveable { mutableStateOf(false) }
+    val dirty = priority.isNotBlank() || deadline.isNotBlank() || editPriority || editDeadline
+    val close = { if (dirty) discard = true else dismiss() }
+    FormDialog("Modification groupée",close) {
         Row(verticalAlignment=androidx.compose.ui.Alignment.CenterVertically) {Checkbox(editPriority,{editPriority=it});Text("Modifier la priorité")}
         Choose("Priorité",priority,linkedMapOf("0.5" to "FAIBLE","1.0" to "MOYENNE","1.5" to "HAUTE")){priority=it;editPriority=true}
         Row(verticalAlignment=androidx.compose.ui.Alignment.CenterVertically) {Checkbox(editDeadline,{editDeadline=it});Text("Modifier l’échéance")}
         ProgramDateField("Échéance",deadline,{deadline=it;editDeadline=true})
         Empty("Les objectifs sélectionnés deviennent des exceptions individuelles ; les autres conservent leur héritage.")
         if(error) Text("Choisis au moins une modification valide.",color=MaterialTheme.colorScheme.error)
-        WideButton("Appliquer à ${selected.size} objectif(s)") {
+        failure?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+        WideButton(if (reviewOnly) "Relire les changements de ${selected.size} objectif(s)" else "Appliquer à ${selected.size} objectif(s)") {
             try {
                 require(editPriority || editDeadline)
                 save(GoalPrograms.bulkEdit(goals,selected,System.currentTimeMillis(),priority.toDoubleOrNull(),GoalDates.parse(deadline),editPriority,editDeadline))
             } catch(_:Exception) {error=true}
         }
     }
+    if (discard) Confirm("Abandonner la modification groupée ?", "Les choix de priorité et d’échéance non confirmés seront abandonnés. Les objectifs enregistrés restent inchangés.",
+        "Abandonner", { discard = false }, dismiss)
 }
 
 @Composable
-internal fun GoalProgramForm(old:GoalProgram?,dismiss:()->Unit,save:(GoalProgram,Boolean,Boolean)->Unit) {
+internal fun GoalProgramForm(old:GoalProgram?,dismiss:()->Unit,reviewOnly:Boolean=false,save:(GoalProgram,Boolean,Boolean)->Unit) {
     var title by rememberSaveable {mutableStateOf(old?.title ?: "")}
     var description by rememberSaveable {mutableStateOf(old?.description ?: "")}
     var status by rememberSaveable {mutableStateOf(old?.status?.name ?: GoalProgramStatus.ACTIVE.name)}
@@ -264,15 +298,16 @@ internal fun GoalProgramForm(old:GoalProgram?,dismiss:()->Unit,save:(GoalProgram
     val close = { if (dirty) discard = true else dismiss() }
     FormDialog(if (old?.title.isNullOrBlank()) "Nouveau programme" else "Modifier le programme", close, actions = {
         if (error) Text("Vérifie le titre, la priorité et l’échéance.", color = MaterialTheme.colorScheme.error)
-        Text(if (applyPriority || applyDeadline) "Enregistrer confirme le programme et les valeurs communes cochées."
+        Text(if (reviewOnly) "La relecture présentera le programme et les objectifs concernés avant de confirmer l’ensemble."
+            else if (applyPriority || applyDeadline) "Enregistrer confirme le programme et les valeurs communes cochées."
             else "Enregistrer confirme les paramètres de ce programme.", style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant)
-        WideButton("Enregistrer") {
+        WideButton(if (reviewOnly) "Relire les changements" else "Enregistrer") {
             try {
                 val now=System.currentTimeMillis()
                 val p=(old ?: GoalProgram(UUID.randomUUID().toString(),title,created=now,modified=now)).copy(
                     title=title.trim(),description=description.trim().ifBlank {null},status=GoalProgramStatus.valueOf(status),
-                    defaultPriority=priority.toDoubleOrNull(),defaultDeadline=GoalDates.parse(deadline),modified=now)
+                    defaultPriority=priority.toDoubleOrNull(),defaultDeadline=if (old != null && deadline == old.defaultDeadline?.let(GoalDates::display).orEmpty()) old.defaultDeadline else GoalDates.parse(deadline),modified=now)
                 require(GoalPrograms.valid(p));save(p,applyPriority,applyDeadline)
             } catch(_:Exception) {error=true}
         }

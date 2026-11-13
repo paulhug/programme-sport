@@ -43,7 +43,7 @@ internal fun OutdoorRecordingAccess2027(runtime:OutdoorRecordingRuntime,badge:Ou
             key(id) {OutingCommandBar2027(phase,{action ->
                 if(action==OutingCommand2027.FINISH)finishingId=id
                 command(action)
-            })}
+            },commandAuthority=command)}
         } else {
             Surface(tonalElevation=4.dp,modifier=Modifier.fillMaxWidth().testTag("recording-access-recap")) {
                 Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(4.dp)) {

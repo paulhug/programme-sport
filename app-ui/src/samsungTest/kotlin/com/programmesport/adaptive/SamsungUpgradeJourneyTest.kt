@@ -122,6 +122,7 @@ class SamsungUpgradeJourneyTest {
         compose.onNodeWithTag("samsung-record-0").performScrollTo().performClick()
     }
     private fun navigate() {
+        compose.awaitTodayAfterOptionalWelcome()
         compose.awaitOrDump("Today 2027 ready",20000) { compose.todaySurfaceNodes().fetchSemanticsNodes().isNotEmpty() };compose.openProductDestination("sync")
         // The hub's local projection can move this row while its IO completes.
         compose.onNodeWithText("Réglages avancés").performScrollTo().performSemanticsAction(SemanticsActions.OnClick)

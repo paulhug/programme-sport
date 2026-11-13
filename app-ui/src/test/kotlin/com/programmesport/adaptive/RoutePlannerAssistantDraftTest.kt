@@ -64,4 +64,54 @@ class RoutePlannerAssistantDraftTest {
         holder.current.seed(Settings(departure=origin))
         assertEquals("",holder.current.lat.value)
     }
+    @Test fun rejectedAssistantTransferKeepsTheDraftAndCannotReleaseAutomaticGpsSubstitution() {
+        val holder=RoutePlannerPrivateDraft()
+        val fields=holder.current
+        fields.seed(Settings())
+        assertTrue(fields.permitsAutomaticDeparture(false))
+        holder.offerAssistantRequest(request,"Synthetic explicit departure")
+        assertFalse(fields.permitsAutomaticDeparture(true))
+        assertNull(holder.consumeAssistantRequest(null,null,emptySet()))
+        assertNull(holder.pendingAssistantRequest)
+        assertNotNull(fields.assistantTransferIssue.value)
+        assertEquals("",fields.lat.value);assertEquals("",fields.lon.value)
+        assertFalse(fields.permitsAutomaticDeparture(false))
+        assertFalse(fields.originFromGps.value)
+        holder.offerAssistantRequest(request,"Synthetic explicit departure")
+        assertNotNull(holder.consumeAssistantRequest(request,route(),setOf("SYNTHETIC-route")))
+        assertNull(fields.assistantTransferIssue.value)
+        assertEquals(origin.lat.toString(),fields.lat.value)
+        assertEquals("Synthetic explicit departure",fields.startLabel.value)
+        assertFalse(fields.originFromGps.value)
+    }
+
+    @Test fun rejectingAnOfferDoesNotPromoteAnOlderManualPlaceOrGpsProvenanceIntoTheNewProposal() {
+        val holder=RoutePlannerPrivateDraft()
+        holder.current.seed(Settings(departure=GeoPoint(45.0,7.0),departureLabel="Previously chosen place"))
+        val before=holder.current.lat.value to holder.current.lon.value
+        holder.offerAssistantRequest(request,"New explicit place")
+        assertNull(holder.consumeAssistantRequest(request.copy(seed=1),route(),setOf("SYNTHETIC-route")))
+        assertEquals(before,holder.current.lat.value to holder.current.lon.value)
+        assertEquals("Previously chosen place",holder.current.startLabel.value)
+        assertNotNull(holder.current.assistantTransferIssue.value)
+        assertFalse(holder.current.permitsAutomaticDeparture(false))
+        holder.clear()
+        assertNull(holder.current.assistantTransferIssue.value)
+        assertEquals("",holder.current.lat.value)
+    }
+
+    @Test fun anExplicitManualDepartureSupersedesThePendingOfferButAnOldDraftCannotDismissANewOne() {
+        val holder=RoutePlannerPrivateDraft();val original=holder.current
+        holder.offerAssistantRequest(request,"Synthetic offer")
+        assertTrue(holder.confirmManualDeparture(original))
+        assertNull(holder.pendingAssistantRequest)
+        assertNull(holder.consumeAssistantRequest(request,route(),setOf("SYNTHETIC-route")))
+        holder.clear()
+        holder.offerAssistantRequest(request,"New synthetic offer")
+        assertFalse(holder.confirmManualDeparture(original))
+        assertNotNull(holder.pendingAssistantRequest)
+        assertNotNull(holder.consumeAssistantRequest(request,route(),setOf("SYNTHETIC-route")))
+        assertEquals("New synthetic offer",holder.current.startLabel.value)
+    }
+
 }

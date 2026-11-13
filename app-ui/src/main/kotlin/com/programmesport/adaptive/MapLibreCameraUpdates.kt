@@ -12,21 +12,32 @@ import kotlin.math.abs
 @Composable
 internal fun MapLibreCameraUpdates(map:MapLibreMap?,center:GeoPoint,zoom:Double,motion:Boolean,
     cameraRequest:Long,cameraPadding:MapContentInset,cameraPresentation:NativeMapCameraPresentation,
-    requestedTilt:Double?=null, commands:NativeMapCameraCommands?=null, gesturing:Boolean=false, active:Boolean=true) {
+    requestedTilt:Double?=null, commands:NativeMapCameraCommands?=null, gesturing:Boolean=false, active:Boolean=true,
+    foregroundGeneration:Long=0L,admitted:()->Boolean={true},
+    perspectiveRevision:Long=0L,styleGeneration:Int=0,
+    onTargetReached:(Double)->Unit={},onInterrupted:(Double)->Unit={}) {
     val localCommands = remember(map) { NativeMapCameraCommands() }
     val cameraCommands = commands ?: localCommands
-    LaunchedEffect(map, center, zoom, motion, cameraRequest, requestedTilt, gesturing, active) {
+    val currentAdmission = rememberUpdatedState(admitted)
+    val currentActive = rememberUpdatedState(active && !gesturing)
+    val reached = rememberUpdatedState(onTargetReached)
+    val interrupted = rememberUpdatedState(onInterrupted)
+    DisposableEffect(map, cameraCommands) { onDispose { cameraCommands.retire() } }
+    LaunchedEffect(map, center, zoom, motion, cameraRequest, requestedTilt, gesturing, active,foregroundGeneration,perspectiveRevision,styleGeneration) {
         val current = map ?: return@LaunchedEffect
-        if (gesturing || !active) return@LaunchedEffect
-        // A repeated recenter is a command even if Compose already holds the same
-        // target. Stop native inertia/animation before deciding that it is at rest.
-        if (cameraRequest > 0L) current.cancelTransitions()
+        if (gesturing || !active || !admitted()) return@LaunchedEffect
+        // Every admitted target supersedes native inertia, including a flat request made
+        // before an inclined animation paints its first frame. Lifecycle/style cancellation
+        // may already have retired our ticket while the SDK still holds that animation.
+        cameraCommands.retire()
+        current.cancelTransitions()
         val at = current.cameraPosition
         val tilt = requestedTilt?.let(NativeMapPerspective::admittedTilt) ?: at.tilt
         val target = at.target
         if (target != null && abs(target.latitude-center.lat)<1e-7 &&
             abs(target.longitude-center.lon)<1e-7 && abs(at.zoom-zoom)<1e-4 && abs(at.tilt-tilt)<1e-4) {
             cameraCommands.retire()
+            reached.value(at.tilt)
             return@LaunchedEffect
         }
         val update = CameraUpdateFactory.newCameraPosition(CameraPosition.Builder(at)
@@ -36,12 +47,14 @@ internal fun MapLibreCameraUpdates(map:MapLibreMap?,center:GeoPoint,zoom:Double,
             // this ease runs cancels it natively and must re-land on the same target.
             val command=cameraCommands.begin(center, zoom)
             current.easeCamera(update, 280, object : MapLibreMap.CancelableCallback {
-                private fun release() {
-                    // SDK cancellation of the previous ease may arrive after a newer one starts.
-                    cameraCommands.finish(command)
+                override fun onFinish() {
+                    if (cameraCommands.finish(command) && currentActive.value && currentAdmission.value())
+                        reached.value(current.cameraPosition.tilt)
                 }
-                override fun onFinish() {release()}
-                override fun onCancel() {release()}
+                override fun onCancel() {
+                    if (cameraCommands.finish(command) && currentActive.value && currentAdmission.value())
+                        interrupted.value(current.cameraPosition.tilt)
+                }
             })
         } else {
             cameraCommands.retire()
@@ -51,9 +64,9 @@ internal fun MapLibreCameraUpdates(map:MapLibreMap?,center:GeoPoint,zoom:Double,
     // Zero padding must not call the SDK: a padding array of zeros is not the same as an
     // omitted one. Non-zero padding only shifts the focal point of the same target and zoom.
     var paddingApplied by remember(map) { mutableStateOf(false) }
-    LaunchedEffect(map, cameraPadding, gesturing, active) {
+    LaunchedEffect(map, cameraPadding, gesturing, active,foregroundGeneration) {
         val current = map ?: return@LaunchedEffect
-        if (gesturing || !active) return@LaunchedEffect
+        if (gesturing || !active || !admitted()) return@LaunchedEffect
         if (cameraPadding.isZero && !paddingApplied) return@LaunchedEffect
         val pending = cameraCommands.pending
         if (pending != null) {

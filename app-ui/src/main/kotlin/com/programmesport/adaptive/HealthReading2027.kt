@@ -11,6 +11,7 @@ import com.programmesport.experience.health.HealthSync
 import com.programmesport.experience.health.SourceRead
 import com.programmesport.experience.health.SourceReadKind
 import com.programmesport.healtharchive.*
+import com.programmesport.HealthDailyCivilScope
 import java.math.BigDecimal
 import java.time.Instant
 import java.time.LocalDate
@@ -69,11 +70,19 @@ internal object HealthReading2027 {
     }
 
     /** Independent of raw projection readiness: no archive decode or SDK access on entry. */
-    suspend fun dailyTotals(data:HealthDataStore,from:LocalDate,through:LocalDate,zone:ZoneId):HealthConnectDailyRead = withContext(Dispatchers.IO) {
+    suspend fun dailyTotals(data:HealthDataStore,from:LocalDate,through:LocalDate,zone:ZoneId,
+        currentDeviceZone:()->ZoneId=ZoneId::systemDefault):HealthConnectDailyRead = withContext(Dispatchers.IO) {
         require(java.time.temporal.ChronoUnit.DAYS.between(from,through) in 0 until HOME_DAYS)
-        val totals=data.healthConnectDailyTotals(from,through.plusDays(1),zone)
-        HealthConnectDailyRead(totals,totals.isNotEmpty() || data.sourceBounds(HealthImportSource.HEALTH_CONNECT)!=null ||
-            data.pendingImports(HealthImportSource.HEALTH_CONNECT).isNotEmpty())
+        val owner=currentCoroutineContext();owner.ensureActive()
+        val lease=HealthDailyCivilScope.ReadLease(currentDeviceZone(),data.changes.value,data.presentationEpoch.value)
+        val window=HealthDailyCivilScope.Window(from,through.plusDays(1),zone)
+        val totals=data.healthConnectDailyTotals(from,through.plusDays(1),zone).filter {HealthDailyCivilScope.contains(it,window)}
+        val known=totals.isNotEmpty() || data.sourceBounds(HealthImportSource.HEALTH_CONNECT)!=null ||
+            data.pendingImports(HealthImportSource.HEALTH_CONNECT).isNotEmpty() ||
+            HealthConnectDurableImport.latestManual(data)?.let(HealthManualDailyProgress::hasProgress)==true
+        owner.ensureActive()
+        check(lease.current(currentDeviceZone(),data.changes.value,data.presentationEpoch.value)) {"HEALTH_DAILY_READ_RETIRED"}
+        HealthConnectDailyRead(totals,known)
     }
 
     /** The first home image may contain complete published days while another day is

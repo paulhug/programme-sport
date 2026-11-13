@@ -61,34 +61,62 @@ internal fun AmbitionDetail2027(
     onAskProgressSource: ((ProgressSource) -> Unit)? = null,
     onAsk: (() -> Unit)? = null,
     firstReferences: FirstProgramReferenceRead? = null,
+    onChooseReferenceConditions: ((String) -> Unit)? = null,
+    onOpenReferenceTest: ((String) -> Unit)? = null,
+    onRecordReferenceWeight: (() -> Unit)? = null,
+    onOpenProgram: ((com.programmesport.GoalProgram) -> Unit)? = null,
+    backLabel: String = "Retour aux ambitions",
 ) {
     BackHandler(onBack = onBack)
+    val programCurrent = scene.isCurrent && firstReferences?.sourceCurrent != false && firstReferences?.actionable != false
     var tab by rememberSaveable(scene.goalId) { mutableStateOf("chemin") }
     var notesOpen by rememberSaveable(scene.goalId) { mutableStateOf(false) }
     var receiptSourceOpen by rememberSaveable(scene.goalId) { mutableStateOf(false) }
     var detailsOpen by rememberSaveable(scene.goalId) { mutableStateOf(false) }
     var deadlineGoal by remember(scene.goalId) { mutableStateOf<com.programmesport.Goal?>(null) }
     val palette = universe(Universe.TRAINING)
+    val canonicalContext = firstReferences?.takeIf { it.sourceCurrent }?.programContext?.takeIf { it.sourceGoal == scene.goal }
+    val requiresParentContext = scene.goal.programId != null &&
+        (scene.goal.inheritProgramDeadline || scene.goal.inheritProgramPriority)
+    val effectiveDeadline = if (canonicalContext != null) canonicalContext.resolved.deadline else scene.goal.deadline
+    val destinationFr = if (canonicalContext == null && (requiresParentContext || firstReferences?.sourceCurrent == false))
+        if (requiresParentContext) "Lecture des valeurs héritées du programme…" else "Lecture des valeurs actuelles du programme…"
+        else effectiveDeadline?.let { "Échéance enregistrée : ${com.programmesport.GoalDates.display(it, ZoneId.of(zoneId))}" +
+            if (canonicalContext?.resolved?.deadlineInherited == true) " · héritée du programme" else "" }
+            ?: "Sans date d’échéance enregistrée"
     Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)
         .testTag("ambition-detail"), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        TextButton(onBack, Modifier.heightIn(min = 48.dp).testTag("ambition-detail-back")) { Text("Retour aux ambitions") }
+        TextButton(onBack, Modifier.heightIn(min = 48.dp).testTag("ambition-detail-back")) { Text(backLabel) }
+        canonicalContext?.program?.let { parent -> onOpenProgram?.let { open ->
+            TextButton({ open(parent) }, Modifier.heightIn(min = 48.dp).testTag("ambition-parent-program")) {
+                Text("Programme : ${parent.title}")
+            }
+        } }
         Surface(shape = RoundedCornerShape(32.dp), color = Color.Transparent) {
             HeroBackground(palette) {
                 Column(Modifier.fillMaxWidth().padding(22.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text("TON AMBITION · ${scene.statusFr.uppercase(Locale.FRENCH)}", style = SportType.overline, color = palette.onHeroMuted)
                     FitText(scene.titleFr, MaterialTheme.typography.headlineMedium, color = palette.onHero,
                         modifier = Modifier.testTag("ambition-detail-title"))
-                    Text(scene.destinationFr, style = MaterialTheme.typography.bodyLarge, color = palette.onHero,
+                    Text(destinationFr, style = MaterialTheme.typography.bodyLarge, color = palette.onHero,
                         modifier = Modifier.testTag("ambition-detail-destination"))
+                    val priority = if (canonicalContext != null) canonicalContext.resolved.priority else
+                        scene.goal.priority.takeUnless { requiresParentContext || firstReferences?.sourceCurrent == false }
+                    priority?.let { value -> Text("Priorité : ${number(value)}" +
+                        if (canonicalContext?.resolved?.priorityInherited == true) " · héritée du programme" else " · propre à l’ambition",
+                        style = MaterialTheme.typography.bodyMedium, color = palette.onHero,
+                        modifier = Modifier.testTag("ambition-detail-priority")) }
                     scene.targetFr?.let { Text(it, style = MaterialTheme.typography.bodyLarge, color = palette.onHero) }
                 }
             }
         }
         Text("Ton programme relie cette ambition à tes prochaines séances.", style = MaterialTheme.typography.bodyLarge)
         firstReferences?.let { reading ->
-            FirstProgramReferences2027(reading, scene.isCurrent, onSession, onPlaceSession, onRefresh, onClarifyConditions)
+            FirstProgramReferences2027(reading, programCurrent, onSession, onPlaceSession, onRefresh, onClarifyConditions,
+                onChooseConditions = onChooseReferenceConditions, onOpenTest = onOpenReferenceTest,
+                onRecordWeight = onRecordReferenceWeight)
         }
-        if (scene.isCurrent && firstReferences?.unknownLabels.orEmpty().isEmpty()) scene.cap.nextSession?.let { session ->
+        if (programCurrent && firstReferences?.unknownLabels.orEmpty().isEmpty()) scene.cap.nextSession?.let { session ->
             Button({ onSession(session.candidate) }, Modifier.fillMaxWidth().heightIn(min = 48.dp)
                 .testTag("ambition-detail-primary-session")) {
                 Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -99,7 +127,8 @@ internal fun AmbitionDetail2027(
             }
         }
         onAsk?.let { ask -> TextButton(ask, Modifier.heightIn(min = 48.dp).testTag("ambition-detail-ask")) { Text("Demander à l'IA") } }
-        if (!scene.isCurrent && firstReferences?.unknownLabels.orEmpty().isEmpty()) {
+        if (firstReferences?.actionable == false && firstReferences.unknownLabels.isEmpty()) firstReferences.noticeFr?.let { Text(it) }
+        if (!programCurrent && firstReferences?.actionable != false && firstReferences?.unknownLabels.orEmpty().isEmpty()) {
             Text(if (refreshing) "Actualisation du programme à partir de ton journal…"
                 else "Ton journal a changé. Actualise le programme pour voir les séances proposées.",
                 Modifier.semantics { liveRegion = LiveRegionMode.Polite })
@@ -109,8 +138,12 @@ internal fun AmbitionDetail2027(
         }
         // V1.1 : d'abord ce que la personne a demandé, en clair, puis sa prochaine séance. Le détail technique vient après.
         val today = java.time.LocalDate.now(ZoneId.of(zoneId))
-        val sheet = remember(scene.titleFr, today) { com.programmesport.programme.ProgramSheet.parse(scene.titleFr, today, detailCatalog) }
-        if (sheet.goals.isNotEmpty()) {
+        val sheet = remember(scene.goal, canonicalContext, today, zoneId) {
+            canonicalContext?.sheet ?: if (requiresParentContext || firstReferences?.sourceCurrent == false) null else
+                com.programmesport.programme.ProgramSheet.read(scene.goal, today, detailCatalog, ZoneId.of(zoneId))
+        }
+        if (sheet == null) Text("Lecture des valeurs actuelles héritées du programme…", Modifier.testTag("ambition-program-context-reading"))
+        if (sheet != null && sheet.goals.isNotEmpty()) {
             SectionHeader("Ton programme")
             Column(Modifier.fillMaxWidth().testTag("ambition-detail-sheet"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 // V1.1 : l'IA résume le programme (sur le téléphone), à partir de la fiche et des séances proposées.
@@ -118,7 +151,7 @@ internal fun AmbitionDetail2027(
                     sheet.goals.map { com.programmesport.programme.ProgramSheet.lineFr(it) } +
                         scene.path.sessions.take(5).map { "Séance proposée : ${it.titleFr}" }
                 }
-                rememberNarration(com.programmesport.FactNarrator.Scene.PROGRAM, programFacts, "Ton programme")?.let {
+                rememberScopedNarration(com.programmesport.FactNarrator.Scene.PROGRAM, programFacts, "Ton programme",goals=listOf(scene.goal))?.let {
                     Text(it, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.testTag("ambition-detail-ai-summary"))
                 }
                 sheet.goals.forEach { goal -> Text("• " + com.programmesport.programme.ProgramSheet.lineFr(goal), style = MaterialTheme.typography.bodyLarge) }
@@ -129,7 +162,7 @@ internal fun AmbitionDetail2027(
                 AmbitionProgress2027(progressReadings, progressSelectionMemory, onOpenProgressSource, onAskProgressSource)
                 val measurementIds = firstReferences?.measurementSessions.orEmpty().map { it.candidate.id }.toSet()
                 val otherSessions = scene.path.sessions.filterNot { it.candidate.id in measurementIds }
-                if (scene.isCurrent && otherSessions.isNotEmpty()) {
+                if (programCurrent && otherSessions.isNotEmpty()) {
                     // Only actual candidate envelopes describe days. Choosing a slot is a separate reviewed action.
                     Text("Tes séances proposées", style = MaterialTheme.typography.titleMedium)
                     otherSessions.forEachIndexed { index, session ->
@@ -140,7 +173,7 @@ internal fun AmbitionDetail2027(
                         }
                     }
                     Text("Ce sont des propositions calculées pour leurs enveloppes affichées. Aucune séance n'est ajoutée au planning avant le choix d'un créneau et sa confirmation.", style = MaterialTheme.typography.bodySmall)
-                } else if (!scene.isCurrent || scene.path.sessions.isEmpty()) Text("Les séances apparaissent dès que ton programme est calculé. Tu peux actualiser la proposition ci-dessous.",
+                } else if (!programCurrent || scene.path.sessions.isEmpty()) Text(firstReferences?.noticeFr ?: "Les séances apparaissent dès que ton programme est calculé. Tu peux actualiser la proposition ci-dessous.",
                     style = MaterialTheme.typography.bodyMedium)
             }
         }
@@ -150,18 +183,18 @@ internal fun AmbitionDetail2027(
         if (detailsOpen) {
         SectionHeader("Ton avancée")
         Column(Modifier.fillMaxWidth().testTag("ambition-detail-cap"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            scene.cap.chapterTitleFr?.takeIf { scene.isCurrent }?.let {
+            scene.cap.chapterTitleFr?.takeIf { programCurrent }?.let {
                 Text("Chapitre proposé · $it", style = MaterialTheme.typography.titleMedium)
                 Text(scene.cap.chapterPositionFr, style = MaterialTheme.typography.bodyMedium)
             }
-            scene.cap.nextMilestoneFr?.takeIf { scene.isCurrent }?.let {
+            scene.cap.nextMilestoneFr?.takeIf { programCurrent }?.let {
                 Text("Prochain jalon proposé", style = MaterialTheme.typography.labelLarge)
                 Text(it)
             }
             Text(scene.cap.trajectoryFr, style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.testTag("ambition-detail-trajectory"))
             Text(scene.cap.gapFr, style = MaterialTheme.typography.bodyMedium)
-            if (scene.isCurrent) scene.cap.nextSession?.let { session ->
+            if (programCurrent) scene.cap.nextSession?.let { session ->
                 OutlinedButton({ onSession(session.candidate) }, Modifier.fillMaxWidth().heightIn(min = 48.dp)
                     .testTag("ambition-detail-next-session")) {
                     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -178,9 +211,9 @@ internal fun AmbitionDetail2027(
             }
             OutlinedButton(onRefresh, Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("ambition-detail-refresh"),
                 enabled = !refreshing) { Text(if (refreshing) "Lecture de ton journal…" else "Relire") }
-            if (!scene.isCurrent || scene.cap.nextSession == null)
+            if (!programCurrent || scene.cap.nextSession == null)
                 Text("Ces séances sont des propositions, pas des rendez-vous.", Modifier.testTag("ambition-detail-guarantee"))
-            if (!scene.isCurrent && !refreshing) Text("Ton journal a changé : je relis.",
+            if (!programCurrent && !refreshing) Text(firstReferences?.noticeFr ?: "Ton journal a changé : je relis.",
                 modifier = Modifier.testTag("ambition-detail-stale"))
         }
         scene.revision?.let { revision ->
@@ -201,15 +234,15 @@ internal fun AmbitionDetail2027(
         when (tab) {
             "chemin" -> {
                 Column(Modifier.testTag("ambition-detail-path"), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                    if (scene.isCurrent) CoverageSeal2027(scene.seal, revisionPresentationText(scene.sealExplanationFr))
-                    scene.sealProvenanceFr?.takeIf { scene.isCurrent }?.let { Text(revisionPresentationText(it), style = MaterialTheme.typography.bodySmall) }
-                    scene.sharedProjectSeal?.takeIf { scene.isCurrent }?.let { shared ->
+                    if (programCurrent) CoverageSeal2027(scene.seal, revisionPresentationText(scene.sealExplanationFr))
+                    scene.sealProvenanceFr?.takeIf { programCurrent }?.let { Text(revisionPresentationText(it), style = MaterialTheme.typography.bodySmall) }
+                    scene.sharedProjectSeal?.takeIf { programCurrent }?.let { shared ->
                         Text("Chemin commun · ${shared.labelFr}", style = MaterialTheme.typography.titleSmall,
                             modifier = Modifier.testTag("ambition-detail-shared-seal"))
                         if (scene.sealExplanationFr != "Ce verdict vaut pour toutes tes ambitions ensemble.")
                             Text("Ce verdict vaut pour toutes tes ambitions ensemble.")
                     }
-                    if (scene.isCurrent) {
+                    if (programCurrent) {
                         scene.path.waitingFr?.takeUnless { it == scene.sealExplanationFr }?.let { Text(it) }
                         scene.path.chapters.forEach { chapter ->
                             DetailPanel("ambition-detail-chapter-${chapter.id}") {
@@ -257,7 +290,7 @@ internal fun AmbitionDetail2027(
             "preuves" -> {
                 Column(Modifier.testTag("ambition-detail-proofs"), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                     Text("Les exigences et leurs preuves", style = MaterialTheme.typography.titleLarge)
-                    if (scene.isCurrent) {
+                    if (programCurrent) {
                         scene.state.emptyFr?.let { Text(it) }
                         if (scene.proofs.isEmpty()) Text("Aucune preuve actuelle n'est fournie pour cette ambition.")
                         scene.proofs.forEach { proof -> DetailProof(proof, onInspectProof, onInspectSource) }
@@ -290,7 +323,7 @@ internal fun AmbitionDetail2027(
                 }
             }
         }
-        if (scene.isCurrent && scene.path.unknownsFr.isNotEmpty()) {
+        if (programCurrent && scene.path.unknownsFr.isNotEmpty()) {
             SectionHeader("Ce que je ne sais pas")
             scene.path.unknownsFr.forEach { Text(it) }
         }
@@ -314,7 +347,7 @@ internal fun AmbitionDetail2027(
                 }
             }
         }
-        revisionPresentationLimits(scene.limitsFr.filterNot { !scene.isCurrent && it == "Ton journal a changé : je relis." })
+        revisionPresentationLimits(scene.limitsFr.filterNot { !programCurrent && it == "Ton journal a changé : je relis." })
             .forEach { Text(it, style = MaterialTheme.typography.bodySmall) }
         SectionHeader("Agir sur cette ambition")
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {

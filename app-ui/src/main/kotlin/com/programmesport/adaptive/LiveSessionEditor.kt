@@ -12,6 +12,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.programmesport.*
+import com.programmesport.experience.training.LiveEditChoices
 import java.util.UUID
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString
@@ -29,21 +30,25 @@ fun LiveSessionEditor(
 ) {
     val attached = remember { booleanArrayOf(true) }
     DisposableEffect(Unit) { onDispose { attached[0] = false } }
-    fun current() = attached[0] && isCurrent()
+    val gestureCurrent = trainingGestureCurrent()
+    fun current() = attached[0] && gestureCurrent() && isCurrent()
     fun closeNow() { if (current()) { attached[0] = false; dismiss() } }
     val original = remember(session.id) { session }
-    val baseActions = rememberSaveable(session.id) { session.actions.sorted().joinToString("|") }
+    val originalStamp = remember(original) { AssistantGateway.digest(Codec.json.encodeToString(original).toByteArray(Charsets.UTF_8)) }
+    val sourceStamp = rememberSaveable(session.id) { originalStamp }
     val snapshot by vm.state.collectAsState()
     val busy by vm.busy.collectAsState()
-    var mode by rememberSaveable { mutableStateOf(initialKind.name) }
-    val targets =
-        original.plan.steps.filter {
-            it.block in setOf(Block.MAIN, Block.CORE, Block.MOBILITY) &&
-                it.id !in original.done + original.skipped
-        }
+    val choiceClock = remember(original, snapshot.entries) { vm.activeSession.runtime.clock.now() }
+    val options = remember(original, choiceClock) { LiveEditChoices.options(original, choiceClock) }
+    val sourceChanged = originalStamp != sourceStamp || snapshot.sessions.singleOrNull { it.id == original.id } != original
+    fun sourceCurrent() = current() && originalStamp == sourceStamp && vm.state.value.sessions.singleOrNull { it.id == original.id } == original
+    var mode by rememberSaveable { mutableStateOf((initialKind.takeIf { it in options.kinds } ?: options.kinds.firstOrNull() ?: initialKind).name) }
+    val kind = PlanEditKind.valueOf(mode)
+    val targets = options.targets(kind)
     var targetId by rememberSaveable {
         mutableStateOf(
-            targets.find { it.id == (initialTarget ?: original.current) }?.id ?: targets.firstOrNull()?.id.orEmpty()
+            if (initialTarget != null) targets.find { it.id == initialTarget }?.id.orEmpty()
+            else targets.find { it.id == original.current }?.id ?: targets.firstOrNull()?.id.orEmpty()
         )
     }
     var selected by rememberSaveable {
@@ -60,6 +65,10 @@ fun LiveSessionEditor(
     var pace by rememberSaveable { mutableStateOf("") }
     var paceHigh by rememberSaveable { mutableStateOf("") }
     var loadId by rememberSaveable { mutableStateOf("") }
+    var equipmentBinding by rememberSaveable { mutableStateOf("") }
+    fun equipmentStamp(id: String, input: Input): String? = if (id == "body") "body" else input.equipment.firstOrNull { it.id == id }?.let {
+        AssistantGateway.digest(Codec.json.encodeToString(it).toByteArray(Charsets.UTF_8))
+    }
     var kg by rememberSaveable { mutableStateOf("") }
     var band by rememberSaveable { mutableStateOf("") }
     var includeWarmup by rememberSaveable(selected, targetId) { mutableStateOf(false) }
@@ -72,7 +81,8 @@ fun LiveSessionEditor(
     var detailsId by rememberSaveable { mutableStateOf<String?>(null) }
     var showSources by rememberSaveable { mutableStateOf(false) }
     var operation by remember { mutableStateOf<String?>(null) }
-    var review by remember { mutableStateOf<LiveEditReview?>(null) }
+    var review by remember(snapshot.entries) { mutableStateOf<LiveEditReview?>(null) }
+    var finalSession by remember(snapshot.entries) { mutableStateOf<Session?>(null) }
     var suggestionJson by rememberSaveable { mutableStateOf("") }
     var explanation by rememberSaveable { mutableStateOf(emptyList<String>()) }
     var missing by rememberSaveable { mutableStateOf(emptyList<String>()) }
@@ -86,17 +96,20 @@ fun LiveSessionEditor(
                 .takeIf { it.isNotBlank() }
                 ?.let { Codec.json.decodeFromString<SuggestionTrace>(it) }
         }
-    val kind = PlanEditKind.valueOf(mode)
     val target = targets.find { it.id == targetId }
     fun name(id: String) = vm.pack.exercises.find { it.id == id }?.fr ?: id
     fun manualChange() {
         draftChanged = true
+        review = null
+        finalSession = null
         error = null
         generation++
         pendingProposal = false
     }
     fun clearProposal() {
         draftChanged = true
+        review = null
+        finalSession = null
         showSources = false
         generation++
         pendingProposal = true
@@ -113,12 +126,13 @@ fun LiveSessionEditor(
         pace = ""
         paceHigh = ""
         loadId = ""
+        equipmentBinding = ""
         kg = ""
         band = ""
         error = null
     }
     fun requestProposal() {
-        if (!current() || busy || selected.isBlank()) return
+        if (!sourceCurrent() || busy || selected.isBlank() || kind !in options.kinds) return
         pendingProposal = false
         operation = "Préparation des valeurs proposées…"
         val request = ++generation
@@ -150,6 +164,10 @@ fun LiveSessionEditor(
                         v.load
                             ?.let { if (it.kind == LoadKind.BODYWEIGHT) "body" else it.equipment }
                             .orEmpty()
+                    val inventory = vm.state.value.input(vm.pack)
+                    equipmentBinding = if (v.load?.kind == LoadKind.BODYWEIGHT) "body" else
+                        v.load?.let { load -> inventory.equipment.firstOrNull { it.id == load.equipment && it.allows(load) } }
+                            ?.let { equipmentStamp(it.id, inventory) }.orEmpty()
                     kg = v.load?.kg?.toString().orEmpty()
                     band = v.load?.band.orEmpty()
                 }
@@ -167,10 +185,11 @@ fun LiveSessionEditor(
     }
 
     fun verify() {
-        if (!current()) return
+        if (!sourceCurrent() || busy) return
         try {
-            require(original.actions.sorted().joinToString("|") == baseActions) {
-                "La séance a changé ; ferme puis rouvre l’adaptation."
+            require(kind in options.kinds) { "Cette opération n’est plus disponible. Choisis une autre adaptation de la suite." }
+            require(kind !in setOf(PlanEditKind.REPLACE, PlanEditKind.REMOVE) || target != null) {
+                "Choisis une étape encore modifiable ; les prescriptions retirées restent accessibles dans l’historique."
             }
             var step =
                 if (kind in setOf(PlanEditKind.ADD, PlanEditKind.REPLACE)) {
@@ -214,6 +233,9 @@ fun LiveSessionEditor(
                         snapshot.input(vm.pack).equipment.find {
                             it.id == loadId && it.confirmed && it.id in e.equipment
                         }
+                    require(equipmentBinding.isNotBlank() && equipmentBinding == equipmentStamp(loadId, snapshot.input(vm.pack))) {
+                        "Le matériel ou sa convention a changé. Ton brouillon est gardé : rechoisis le matériel, puis renseigne sa charge avant de vérifier."
+                    }
                     val load =
                         if (loadId == "body") Load(LoadKind.BODYWEIGHT)
                         else {
@@ -320,8 +342,12 @@ fun LiveSessionEditor(
                 if (current() && request == generation) { error = it; operation = null }
             }) {
                 if (current() && request == generation) {
-                    review = it
-                    error = null
+                    runCatching { LiveEditChoices.project(vm.pack, vm.state.value.input(vm.pack), original, it.edit,
+                        vm.activeSession.runtime.clock.now()) }.onSuccess { projected ->
+                        finalSession = projected
+                        review = it
+                        error = null
+                    }.onFailure { failure -> error = failure.message ?: "La proposition a changé : vérifie à nouveau ses valeurs." }
                     operation = null
                 }
             }
@@ -343,19 +369,23 @@ fun LiveSessionEditor(
         }
         val checked = review
         if (checked != null) {
-            WideButton("Appliquer à la suite de la séance", !busy) {
-                if (current()) {
+            WideButton("Appliquer à la suite de la séance", !busy && !sourceChanged && finalSession != null, Modifier.testTag("live-edit-apply")) {
+                if (sourceCurrent() && review === checked && finalSession != null) {
                     operation = "Enregistrement de l’adaptation…"
                     vm.applyLiveEdit(checked, { if (current()) { error = it; operation = null } }, ::closeNow)
                 }
             }
-            TextButton({ if (!busy) { review = null; error = null } }, enabled = !busy,
+            TextButton({ if (!busy && current()) { review = null; finalSession = null; error = null } }, enabled = !busy,
                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Revenir aux choix") }
         } else {
             Text("Vérifie le travail à venir avant de l’appliquer.", style = MaterialTheme.typography.bodySmall)
-            WideButton("Vérifier l’adaptation", !busy) { verify() }
+            WideButton("Vérifier l’adaptation", !busy && !sourceChanged && kind in options.kinds &&
+                (kind !in setOf(PlanEditKind.REPLACE, PlanEditKind.REMOVE) || target != null) &&
+                (kind != PlanEditKind.REORDER || order != original.plan.steps.map { it.id }), Modifier.testTag("live-edit-check")) { verify() }
         }
     }) {
+        if (sourceChanged) Text("La séance conservée a changé. Ferme puis rouvre cette adaptation pour choisir sa suite actuelle ; ton brouillon n’a rien remplacé.",
+            color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("live-edit-source-changed"))
         val checked = review
         if (checked != null) {
             SignatureSurface(SignatureTone.WARM, Modifier.testTag("live-edit-review-v2")) {
@@ -394,6 +424,21 @@ fun LiveSessionEditor(
                         original.actual.count { it.step == step.id }) { detailsId = step.exercise }
                 }
             }
+            finalSession?.let { projected ->
+                SectionHeader("Plan final complet")
+                Column(Modifier.testTag("live-edit-final-plan"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    projected.plan.steps.forEach { step ->
+                        val status = when (step.id) {
+                            in projected.retired -> "Prescription retirée · historique conservé"
+                            in projected.done -> "Étape terminée"
+                            in projected.skipped -> "Étape passée"
+                            projected.current -> "Étape en cours après confirmation"
+                            else -> "Suite prescrite"
+                        }
+                        Text("${name(step.exercise)} · ${blockLabel(step.block)} · ${step.label()} · $status")
+                    }
+                }
+            }
             SignatureSurface(SignatureTone.CALM) {
                 Overline("Vérifications et effets")
                 checked.summary.forEach { Text(it) }
@@ -414,18 +459,28 @@ fun LiveSessionEditor(
                 PlanEditKind.ADD.name to "Ajouter un exercice",
                 PlanEditKind.REMOVE.name to "Retirer la suite d’un exercice",
                 PlanEditKind.REORDER.name to "Changer l’ordre",
-            )) {
-                mode = it
-                clearProposal()
-                selected = if (it == PlanEditKind.REPLACE.name)
-                    targets.find { t -> t.id == targetId }?.exercise.orEmpty() else ""
-            }
-            if (kind in setOf(PlanEditKind.REPLACE, PlanEditKind.REMOVE)) {
-                Choose("Étape à adapter", targetId,
-                    targets.associate { it.id to "${name(it.exercise)} · ${blockLabel(it.block)}" }) {
-                    targetId = it
+            ).filterKeys { PlanEditKind.valueOf(it) in options.kinds }) {
+                if (sourceCurrent() && !busy) {
+                    mode = it
+                    val nextTargets = options.targets(PlanEditKind.valueOf(it))
+                    targetId = nextTargets.firstOrNull { t -> t.id == targetId }?.id ?: nextTargets.firstOrNull()?.id.orEmpty()
                     clearProposal()
-                    if (mode == PlanEditKind.REPLACE.name) selected = targets.find { t -> t.id == it }?.exercise.orEmpty()
+                    selected = if (it == PlanEditKind.REPLACE.name) nextTargets.find { t -> t.id == targetId }?.exercise.orEmpty() else ""
+                }
+            }
+            if (options.kinds.isEmpty()) EmptyState(SportIcons.Today, "Aucune adaptation disponible",
+                "Le moteur conserve les étapes déjà réalisées, retirées et leurs prérequis. Reviens à la séance pour corriger une mesure ou préparer la suite.")
+            if (kind in setOf(PlanEditKind.REPLACE, PlanEditKind.REMOVE)) {
+                if (initialTarget != null && targetId.isBlank()) Text(
+                    "L’étape demandée n’est plus modifiable. Elle reste dans l’historique pour corriger ses mesures. Choisis explicitement une étape encore à effectuer.",
+                    modifier = Modifier.testTag("live-edit-target-unavailable"), style = MaterialTheme.typography.bodySmall)
+                Choose("Étape à adapter", targetId,
+                    (if (targetId.isBlank()) mapOf("" to "Choisir une étape encore à effectuer") else emptyMap()) + targets.associate { step -> step.id to "${original.plan.steps.indexOf(step) + 1}. ${name(step.exercise)} · ${blockLabel(step.block)} · ${step.sets - original.actual.count { r -> r.step == step.id }} série(s) restante(s)" }) {
+                    if (sourceCurrent() && !busy && mode == kind.name && targets.any { t -> t.id == it }) {
+                        targetId = it
+                        clearProposal()
+                        if (mode == PlanEditKind.REPLACE.name) selected = targets.find { t -> t.id == it }?.exercise.orEmpty()
+                    }
                 }
                 target?.let { step ->
                     LiveEditStepCard("Actuellement prévu", step, vm.pack, original.plan.steps,
@@ -434,12 +489,18 @@ fun LiveSessionEditor(
                     "Le travail déjà réalisé ou retiré reste conservé. Tu peux choisir une autre intention.")
             }
             if (kind == PlanEditKind.REORDER) {
-                val fixed = original.done + original.skipped + original.actual.map { it.step }
+                val fixed = original.done + original.skipped + original.retired + original.actual.map { it.step }
+                val validOrder = order.size == original.plan.steps.size && order.toSet() == original.plan.steps.map { it.id }.toSet()
+                val shownOrder = if (validOrder) order else original.plan.steps.map { it.id }
+                val canAdjustOrder = !busy || review == null && operation?.startsWith("Vérification") == true
                 SignatureSurface(SignatureTone.CALM) {
                     Text("Un ordre qui te convient", style = MaterialTheme.typography.titleLarge)
                     Text("Déplace les étapes à venir. Les étapes déjà réalisées ou retirées restent à leur place. La vérification contrôle aussi les prérequis et les préparations.")
                 }
-                order.forEachIndexed { index, id ->
+                if (order != original.plan.steps.map { it.id }) TextButton({
+                    if (sourceCurrent() && !busy) { manualChange(); order = original.plan.steps.map { it.id } }
+                }, modifier = Modifier.testTag("live-edit-reset-order")) { Text("Rétablir l’ordre conservé") }
+                shownOrder.forEachIndexed { index, id ->
                     val step = original.plan.steps.first { it.id == id }
                     Panel("${index + 1}. ${name(step.exercise)}") {
                         Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -452,14 +513,12 @@ fun LiveSessionEditor(
                         if (id in fixed) Text("Réalisé ou retiré · position conservée", style = MaterialTheme.typography.labelLarge)
                         else FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             OutlinedButton({
-                                manualChange()
-                                order = order.toMutableList().apply { set(index, order[index - 1]); set(index - 1, id) }
-                            }, enabled = index > 0 && order[index - 1] !in fixed,
+                                if (sourceCurrent() && canAdjustOrder && order == shownOrder) LiveEditChoices.draftOrder(original, shownOrder, id, -1, choiceClock)?.let { manualChange(); order = it }
+                            }, enabled = canAdjustOrder && !sourceChanged && LiveEditChoices.draftOrder(original, shownOrder, id, -1, choiceClock) != null,
                                 modifier = Modifier.heightIn(min = 48.dp).testTag("move-up-$id")) { Text("Monter") }
                             OutlinedButton({
-                                manualChange()
-                                order = order.toMutableList().apply { set(index, order[index + 1]); set(index + 1, id) }
-                            }, enabled = index < order.lastIndex && order[index + 1] !in fixed,
+                                if (sourceCurrent() && canAdjustOrder && order == shownOrder) LiveEditChoices.draftOrder(original, shownOrder, id, 1, choiceClock)?.let { manualChange(); order = it }
+                            }, enabled = canAdjustOrder && !sourceChanged && LiveEditChoices.draftOrder(original, shownOrder, id, 1, choiceClock) != null,
                                 modifier = Modifier.heightIn(min = 48.dp).testTag("move-down-$id")) { Text("Descendre") }
                         }
                     }
@@ -549,8 +608,14 @@ fun LiveSessionEditor(
                     }
                     Choose("Matériel et convention de charge", loadId,
                         (if (!loaded) mapOf("body" to "Poids du corps") else emptyMap()) + equipment.associate { it.id to it.name }) {
-                        manualChange(); loadId = it; kg = ""; band = ""
+                        if (sourceCurrent() && !busy) {
+                            manualChange(); loadId = it; equipmentBinding = equipmentStamp(it, snapshot.input(vm.pack)).orEmpty()
+                            kg = ""; band = ""; warmKg = ""
+                        }
                     }
+                    if (loadId.isNotBlank() && equipmentBinding != equipmentStamp(loadId, snapshot.input(vm.pack))) Text(
+                        "Le matériel ou sa convention a changé. Tes valeurs restent dans le brouillon ; rechoisis le matériel puis renseigne sa charge.",
+                        modifier = Modifier.testTag("live-edit-equipment-changed"), color = MaterialTheme.colorScheme.error)
                     val inventory = equipment.find { it.id == loadId }
                     if (inventory?.kind == LoadKind.BAND) Choose("Élastique confirmé", band, inventory.bands.associateWith { it }) {
                         manualChange(); band = it

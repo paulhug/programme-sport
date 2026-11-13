@@ -17,7 +17,9 @@ internal data class AssistantItineraryRequest(val departure: String, val arrival
 
     fun route(origin: PlaceResult, destination: PlaceResult, intermediate: List<PlaceResult> = emptyList()): RouteRequest {
         require(intermediate.size == stops.size) { "Choisis toutes les étapes demandées dans leur ordre." }
-        require((listOf(origin, destination) + intermediate).all { it.point.valid() }) { "Choisis des lieux valides." }
+        require((listOf(origin, destination) + intermediate).all(AssistantPlaceAdmission::precise)) {
+            AssistantPlaceAdmission.PRECISE_REQUIRED
+        }
         val chosen = intermediate + destination
         return preferences.apply(RouteRequest(origin = origin.point, travel = travel, shape = shape,
             waypoints = chosen.mapIndexed { index, place -> RouteWaypoint("assistant-stop-$index", place.label, place.point) }))

@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
@@ -26,12 +25,12 @@ import java.util.UUID
 internal fun OutdoorGuidancePanel(guidance: OutdoorGuidanceRuntime, route: RunningRoute, kind: OutdoorKind, here: com.programmesport.OutdoorLocationFix?,
     vibration: Boolean = true, onVibration: ((Boolean) -> Unit)? = null) {
     val view by guidance.state.collectAsStateWithLifecycle()
-    val app = LocalContext.current.applicationContext as? SportApplication
     val hostView = LocalView.current
-    DisposableEffect(hostView, view.active) {
+    val hostOwner=remember(guidance,hostView) {Any()}
+    DisposableEffect(hostOwner, view.active) {
         val out = guidance.output as? AndroidGuidanceOutput
-        if (view.active) { out?.attach(hostView); if (view.announcing) out?.warmUp() }
-        onDispose { out?.attach(null) }
+        if (view.active)out?.attach(hostOwner,hostView)
+        onDispose {out?.attach(hostOwner,null)}
     }
     Column(Modifier.fillMaxWidth().testTag("guidance-panel"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text("Guidage", style = MaterialTheme.typography.titleMedium)
@@ -58,8 +57,10 @@ internal fun OutdoorGuidancePanel(guidance: OutdoorGuidanceRuntime, route: Runni
         val voice = (guidance.output as? AndroidGuidanceOutput)?.voice?.collectAsStateWithLifecycle()?.value
         Text(when {
             !view.announcing -> "Annonces coupées · guidage visuel seul"
+            !view.voiceEnabled -> "Voix désactivée · les vibrations gardent leur propre réglage"
             voice == AndroidGuidanceOutput.Voice.UNAVAILABLE -> "Voix française indisponible sur cet appareil : annonces affichées seulement"
             voice == AndroidGuidanceOutput.Voice.STARTING -> "Préparation de la voix…"
+            voice == AndroidGuidanceOutput.Voice.NOT_STARTED -> "Voix autorisée · préparation à la prochaine consigne"
             else -> "Annonces vocales actives"
         }, style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("guidance-voice"))
         // Préférence du guidage, persistée dans les réglages chiffrés existants ; indépendante de la voix.

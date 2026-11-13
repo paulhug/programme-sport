@@ -35,6 +35,14 @@ internal fun AssistantSettingsScreen(
     openRawModelSmokeTest: () -> Unit,
 ) {
     val settings = state.settings
+    val consentEpoch by vm.dataEpoch.collectAsState()
+    val consentHead=state.consentSettingsHead()
+    val consentGestures=rememberConsentSettingsGestures(Triple(vm,consentHead,consentEpoch)) {
+        Triple(vm,vm.state.value.consentSettingsHead(),vm.dataEpoch.value)
+    }
+    // A current OFF gesture may revoke only this field on a newer head. The
+    // repository enforces that exact exception; grants still require the head.
+    val localAiGestures=rememberConsentSettingsGestures(vm to consentEpoch) {vm to vm.dataEpoch.value}
     fun update(change: Settings.() -> Settings) {
         vm.updateSettings(change)
     }
@@ -68,7 +76,7 @@ internal fun AssistantSettingsScreen(
                 }
                 Switch(
                     checked = settings.localAssistantEnabled,
-                    onCheckedChange = { checked -> update { copy(localAssistantEnabled = checked) } },
+                    onCheckedChange = localAiGestures.bind<Boolean> { checked -> vm.updateConsentSettings(consentHead,consentEpoch) { copy(localAssistantEnabled = checked) } },
                     modifier = Modifier.testTag("assistant-settings-local-ai"),
                 )
             }
@@ -79,7 +87,7 @@ internal fun AssistantSettingsScreen(
                     Text("Données santé locales", style=MaterialTheme.typography.titleMedium)
                     Text("Répondre à mes questions avec les archives santé", style=MaterialTheme.typography.bodyMedium)
                 }
-                Switch(settings.assistantHealthAccess,{ checked->update { copy(assistantHealthAccess=checked) } },
+                Switch(settings.assistantHealthAccess,consentGestures.bind<Boolean> { checked->vm.updateConsentSettings(consentHead,consentEpoch) { copy(assistantHealthAccess=checked) } },
                     modifier=Modifier.testTag("assistant-settings-health-access"))
             }
             Empty("Uniquement à ta demande : période et familles utiles, calculées sur ce téléphone. Le modèle reçoit un résumé et ses références, jamais la base brute, les coordonnées GPS ou les commentaires source. Aucun envoi distant.")
@@ -481,9 +489,17 @@ fun ModelManagerCard(
  */
 @Composable
 private fun CloudAssistantPanel(vm: AppModel) {
-    var anyKey by remember { mutableStateOf(vm.cloudKeys.present() || vm.claudeKeys.present()) }
-    var enabled by remember { mutableStateOf(vm.cloudPreferences.enabled) }
-    var health by remember { mutableStateOf(vm.cloudPreferences.healthConsent) }
+    val mistralRevision=vm.cloudKeys.accessRevision()
+    val claudeRevision=vm.claudeKeys.accessRevision()
+    var anyKey by remember(mistralRevision,claudeRevision) { mutableStateOf(vm.cloudKeys.present() || vm.claudeKeys.present()) }
+    val changes by vm.cloudPreferences.changes.collectAsState()
+    val epoch by vm.dataEpoch.collectAsState()
+    val policyRevision=remember(changes) {vm.cloudPreferences.accessRevision()}
+    val enabled=vm.cloudPreferences.enabled
+    val health=vm.cloudPreferences.healthConsent
+    val gestures=rememberConsentSettingsGestures(listOf(vm,epoch,policyRevision,mistralRevision,claudeRevision)) {
+        listOf(vm,vm.dataEpoch.value,vm.cloudPreferences.accessRevision(),vm.cloudKeys.accessRevision(),vm.claudeKeys.accessRevision())
+    }
     Panel("Assistant en ligne") {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -494,20 +510,20 @@ private fun CloudAssistantPanel(vm: AppModel) {
                     else -> "Désactivé · l'Assistant reste sur le téléphone"
                 }, style = MaterialTheme.typography.bodyMedium)
             }
-            Switch(enabled && anyKey, { checked -> vm.cloudPreferences.enabled = checked; enabled = checked }, enabled = anyKey,
+            Switch(enabled && anyKey, gestures.bind<Boolean> { checked -> vm.cloudPreferences.enabled = checked }, enabled = anyKey,
                 modifier = Modifier.testTag("assistant-cloud-enabled"))
         }
         Empty("La conversation courante passe par Mistral Large 4 (entreprise française, hébergement en Europe). Les questions qui demandent le plus de justesse (santé, plan, analyse de tes données, objectifs) passent par Claude Sonnet, puis Claude Haiku près du plafond. Les échanges partent en direct et chiffrés ; tes clés restent chiffrées sur ce téléphone.")
-        ProviderBlock("Mistral", "mistral", vm.cloudKeys, vm.cloudPreferences, vm.cloudBudget, listOf(2, 5, 10, 25, 50), 2, { vm.pauseCloudProvider("mistral", it) }) { anyKey = vm.cloudKeys.present() || vm.claudeKeys.present() }
+        ProviderBlock(gestures,"Mistral", "mistral", vm.cloudKeys, vm.cloudPreferences, vm.cloudBudget, listOf(2, 5, 10, 25, 50), 2, { vm.pauseCloudProvider("mistral", it) }) { anyKey = vm.cloudKeys.present() || vm.claudeKeys.present() }
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-        ProviderBlock("Claude", "anthropic", vm.claudeKeys, vm.cloudPreferences, vm.claudeBudget, listOf(2, 5, 10, 20), 2, { vm.pauseCloudProvider("anthropic", it) }) { anyKey = vm.cloudKeys.present() || vm.claudeKeys.present() }
+        ProviderBlock(gestures,"Claude", "anthropic", vm.claudeKeys, vm.cloudPreferences, vm.claudeBudget, listOf(2, 5, 10, 20), 2, { vm.pauseCloudProvider("anthropic", it) }) { anyKey = vm.cloudKeys.present() || vm.claudeKeys.present() }
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text("Santé avec l'Assistant en ligne", style = MaterialTheme.typography.titleMedium)
                 Text("Désactivé : aucune donnée de santé ne part en ligne", style = MaterialTheme.typography.bodyMedium)
             }
-            Switch(health, { checked -> vm.cloudPreferences.healthConsent = checked; health = checked }, modifier = Modifier.testTag("assistant-cloud-health"))
+            Switch(health, gestures.bind<Boolean> { checked -> vm.cloudPreferences.healthConsent = checked }, modifier = Modifier.testTag("assistant-cloud-health"))
         }
         Empty("Au plafond de l'application pour un fournisseur, l'autre prend le relais, puis le modèle du téléphone jusqu'au mois suivant.")
         Empty("Pour une garantie côté fournisseur, règle aussi une limite de dépense dans ton compte Mistral et ton compte Anthropic.")
@@ -524,12 +540,12 @@ private fun CloudAssistantPanel(vm: AppModel) {
 }
 
 @Composable
-private fun ProviderBlock(name: String, tag: String, keys: EncryptedCloudKeyStore, prefs: CloudAssistantPreferences, ledger: CloudBudgetLedger, caps: List<Int>, defaultCap: Int, pause: (Boolean) -> Unit, changed: () -> Unit) {
+private fun ProviderBlock(gestures:ConsentSettingsGestures.Lease,name: String, tag: String, keys: EncryptedCloudKeyStore, prefs: CloudAssistantPreferences, ledger: CloudBudgetLedger, caps: List<Int>, defaultCap: Int, pause: (Boolean) -> Unit, changed: () -> Unit) {
     var hasKey by remember { mutableStateOf(keys.present()) }
     var draft by remember { mutableStateOf("") }
     var error by remember { mutableStateOf<String?>(null) }
     var budget by remember { mutableStateOf(runCatching { ledger.snapshot() }.getOrNull()) }
-    var running by remember { mutableStateOf(!prefs.paused(tag)) }
+    val running=!prefs.paused(tag)
     fun euros(micros: Long) = "%.2f €".format(java.util.Locale.FRANCE, micros / 1_000_000.0)
     Text(name, style = MaterialTheme.typography.titleSmall)
     if (!hasKey) {
@@ -549,7 +565,7 @@ private fun ProviderBlock(name: String, tag: String, keys: EncryptedCloudKeyStor
         // L'arrêt d'un seul fournisseur : sa clé reste, l'autre puis le téléphone répondent à sa place.
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(if (running) "$name répond" else "$name à l'arrêt", Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
-            Switch(running, { on -> pause(!on); running = on; changed() }, modifier = Modifier.testTag("assistant-cloud-run-$tag"))
+            Switch(running, gestures.bind<Boolean> { on -> pause(!on); changed() }, modifier = Modifier.testTag("assistant-cloud-run-$tag"))
         }
         // D10 : vérification gratuite (liste des modèles), résultat précis à l'écran.
         val scope = rememberCoroutineScope()
@@ -570,7 +586,6 @@ private fun ProviderBlock(name: String, tag: String, keys: EncryptedCloudKeyStor
         Secondary("Retirer la clé $name") {
             // A running tool round can still hold the key in memory: stop that provider first.
             pause(true)
-            running = false
             keys.clear()
             hasKey = false
             changed()

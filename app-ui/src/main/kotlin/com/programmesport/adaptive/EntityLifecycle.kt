@@ -13,6 +13,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -199,28 +200,43 @@ fun GoalProgramActionsSheet(
     dismiss: () -> Unit,
     onEdit: () -> Unit,
 ) {
+    key(program.id) {
+        val memory: CentralNavigationMemory = androidx.lifecycle.viewmodel.compose.viewModel()
+        val owner = rememberVolatileEditorOwner(memory, "program-actions:${program.id}")
+        VolatileUiStateHost(memory.editorUiState(owner)) {
+            val source = rememberSaveable { program }
+            GoalProgramActionsForSource(vm, source, goals, { memory.releaseEditor(owner); dismiss() }, onEdit)
+        }
+    }
+}
+
+@Composable
+private fun GoalProgramActionsForSource(
+    vm: AppModel, program: GoalProgram, goals: List<Goal>, dismiss: () -> Unit, onEdit: () -> Unit,
+) {
+    var failure by rememberSaveable { mutableStateOf<String?>(null) }
     var confirmingDeletion by rememberSaveable { mutableStateOf(false) }
     var confirmingArchive by rememberSaveable { mutableStateOf(false) }
     val paused = program.status == GoalProgramStatus.PAUSED
     val archived = program.status == GoalProgramStatus.ARCHIVED
     EntityActionsSheet(
         program.title,
-        "Programme · ${statusLabel(program.status)} · ${goals.count { it.programId == program.id }} objectif(s)",
+        "Programme · ${statusLabel(program.status)} · ${goals.count { it.programId == program.id }} objectif(s)" + failure?.let { "\n$it" }.orEmpty(),
         listOf(
             LifecycleAction("Modifier", "Titre, description, priorité et échéance par défaut", SportIcons.Edit, "program-action-edit") {
                 dismiss(); onEdit()
             },
             if (paused)
                 LifecycleAction("Réactiver", "Ses objectifs reviennent dans les propositions", SportIcons.Resume, "program-action-resume") {
-                    vm.setProgramStatus(program, GoalProgramStatus.ACTIVE); dismiss()
+                    vm.setProgramStatus(program, GoalProgramStatus.ACTIVE, onError = { failure = it }, onSaved = dismiss)
                 }
             else
                 LifecycleAction("Mettre en pause", "Ses objectifs sortent des propositions, sans être modifiés", SportIcons.Pause, "program-action-pause") {
-                    vm.setProgramStatus(program, GoalProgramStatus.PAUSED); dismiss()
+                    vm.setProgramStatus(program, GoalProgramStatus.PAUSED, onError = { failure = it }, onSaved = dismiss)
                 },
             if (archived)
                 LifecycleAction("Désarchiver", "Redevient un programme actif", SportIcons.Unarchive, "program-action-unarchive") {
-                    vm.setProgramStatus(program, GoalProgramStatus.ACTIVE); dismiss()
+                    vm.setProgramStatus(program, GoalProgramStatus.ACTIVE, onError = { failure = it }, onSaved = dismiss)
                 }
             else
                 LifecycleAction("Archiver", "Sort des listes courantes, reste consultable", SportIcons.Archive, "program-action-archive") {
@@ -233,8 +249,8 @@ fun GoalProgramActionsSheet(
         dismiss,
     )
     if(confirmingArchive)Confirm("Archiver « ${program.title} » ?",
-        "Le programme quitte les propositions actives. Ses objectifs et tes séances restent disponibles. Tu pourras le désarchiver.",
-        "Archiver", {confirmingArchive=false}) { vm.setProgramStatus(program,GoalProgramStatus.ARCHIVED);confirmingArchive=false;dismiss() }
+        "Le programme quitte les propositions actives. Ses objectifs et tes séances restent disponibles. Tu pourras le désarchiver." + failure?.let { "\n$it" }.orEmpty(),
+        "Archiver", {confirmingArchive=false}) { vm.setProgramStatus(program, GoalProgramStatus.ARCHIVED, onError = { failure = it }, onSaved = { confirmingArchive = false; dismiss() }) }
     if (confirmingDeletion) Confirm(
         "Supprimer « ${program.title} » ?",
         GoalLifecycle.deletionConsequences(program, goals),

@@ -81,7 +81,11 @@ class HealthConnectDataImport(private val data: HealthDataStore,private val tran
             }
         }
     }
-    suspend fun begin(choice: HealthConnectImportChoice, resetExpired: Boolean=false, recentRefresh: Boolean=false, backfillSlice: Boolean=false,deferReservation:Boolean=false): HealthImportRun {
+    suspend fun begin(choice: HealthConnectImportChoice, resetExpired: Boolean=false, recentRefresh: Boolean=false, backfillSlice: Boolean=false,deferReservation:Boolean=false,
+        expectedManualTicket:String?=null,checkActive:()->Unit={}): HealthImportRun {
+        require(expectedManualTicket==null || deferReservation)
+        currentCoroutineContext().ensureActive()
+        checkActive()
         val pendingRuns=withContext(Dispatchers.IO) { data.pendingImports(HealthImportSource.HEALTH_CONNECT) }
         val pending=pendingRuns.isNotEmpty()
         check(!pending || recentRefresh) { "HEALTH_IMPORT_ALREADY_PENDING" }
@@ -96,6 +100,7 @@ class HealthConnectDataImport(private val data: HealthDataStore,private val tran
         // must not materialise tens of thousands of task specs before its first response.
         val shortWindowTypes=setOf("StepsRecord","DistanceRecord","ActiveCaloriesBurnedRecord")
         for(type in choice.types) {
+            checkActive()
             val windows=if(type !in shortWindowTypes &&
                 ChronoUnit.DAYS.between(LocalDate.parse(choice.from),LocalDate.parse(choice.until))>366)
                 sequenceOf(from to until) else HistoryWindows.split(from,until,null,28)
@@ -122,7 +127,9 @@ class HealthConnectDataImport(private val data: HealthDataStore,private val tran
             if (snapshotsOnly) put("recentSnapshotOnly",true)
         }
         currentCoroutineContext().ensureActive()
-        var run = withContext(Dispatchers.IO) { data.begin(request,tasks,source=HealthImportSource.HEALTH_CONNECT, recentRefresh=recentRefresh) }
+        val owner=currentCoroutineContext()
+        var run = withContext(Dispatchers.IO) { data.begin(request,tasks,source=HealthImportSource.HEALTH_CONNECT,
+            recentRefresh=recentRefresh,healthConnectTicket=expectedManualTicket,checkActive={owner.ensureActive();checkActive()}) }
         failures.forEach { (type, fault) -> run = failFamily(run.id, type, fault) }
         return run
     }
@@ -271,9 +278,16 @@ class HealthConnectDataImport(private val data: HealthDataStore,private val tran
     suspend fun confirm(id: String): HealthImportReport {
         val run=withContext(Dispatchers.IO) { requireNotNull(data.run(id)) }
         validate(run)
+        // An already published receipt is local history, not a new provider read.
+        if(run.status==HealthImportStatus.CONFIRMED)return requireNotNull(run.report)
+        val committed=(run.request["hcCommittedFamilies"] as? JsonObject)?.keys.orEmpty()
         val eligible = run.tasks.groupBy { it.spec.getValue("type").jsonPrimitive.content }
-            .filterValues { tasks -> tasks.all { it.cursor?.complete == true && !it.failed } }.keys
-        check(eligible.isNotEmpty()) { "HEALTH_IMPORT_NO_COMPLETE_FAMILY" }
+            .filterValues { tasks -> tasks.all { it.cursor?.complete == true && !it.failed } }.keys-committed
+        check(eligible.isNotEmpty() || committed.isNotEmpty()) { "HEALTH_IMPORT_NO_COMPLETE_FAMILY" }
+        if(eligible.isEmpty()) {
+            currentCoroutineContext().ensureActive()
+            return withContext(Dispatchers.IO) {data.confirm(id,true)}
+        }
         val choice = HealthConnectImportChoice.decode(run.request)
         val from = choice.bounds().first
         val changesFrom = choice.changesFrom?.let { LocalDate.parse(it).atStartOfDay(ZoneId.of(choice.zone)).toInstant() }

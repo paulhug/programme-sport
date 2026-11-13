@@ -2,6 +2,7 @@ package com.programmesport.adaptive
 
 import com.programmesport.*
 import com.programmesport.experience.training.*
+import java.math.BigDecimal
 
 internal enum class ComparisonRole(val titleFr: String) {
     WARMUP("Échauffement"), WORK("Travail"), CORE("Gainage"), MOBILITY("Mobilité"), COOLDOWN("Retour au calme")
@@ -87,18 +88,18 @@ private fun comparisonActualFacts(records: List<SetResult>): List<String> {
     return records.groupBy { ComparisonConvention(it.load.kind, it.load.equipment, it.load.tare, it.load.band, it.perSide) }
         .flatMap { (convention, sets) -> buildList {
             val side = if (convention.perSide) " par côté" else ""
-            add("${sets.size} série${if (sets.size > 1) "s" else ""}$side · ${sets.map { Prescriptions.loadFr(it.load) }.distinct().joinToString(" ; ")}")
+            add("${sets.size} série${if (sets.size > 1) "s" else ""}$side · ${sets.map { recordedLoadFr(it.load) }.distinct().joinToString(" ; ")}")
             val reps = sets.mapNotNull { it.reps }
-            if (reps.isNotEmpty()) add("Répétitions cumulées$side : ${reps.sum()}${knownCoverage(reps.size, sets.size)}.")
+            if (reps.isNotEmpty()) add("Répétitions cumulées$side : ${reps.sumOf { it.toLong() }}${knownCoverage(reps.size, sets.size)}.")
             val durations = sets.mapNotNull { it.seconds }
-            if (durations.isNotEmpty()) add("Durée cumulée déclarée$side : ${HumanDuration.seconds(durations.sum().toLong(), HumanDuration.Precision.SECONDS)}${knownCoverage(durations.size, sets.size)}.")
+            if (durations.isNotEmpty()) add("Durée cumulée déclarée$side : ${HumanDuration.seconds(durations.sumOf { it.toLong() }, HumanDuration.Precision.SECONDS)}${knownCoverage(durations.size, sets.size)}.")
             val distances = sets.mapNotNull { it.distanceM }
-            if (distances.isNotEmpty()) add("Distance cumulée déclarée$side : ${Prescriptions.distanceFr(distances.sum())}${knownCoverage(distances.size, sets.size)}.")
+            if (distances.isNotEmpty()) add("Distance cumulée déclarée$side : ${distances.fold(BigDecimal.ZERO) { sum, value -> sum.add(BigDecimal.valueOf(value)) }.stripTrailingZeros().toPlainString().replace('.', ',')} m${knownCoverage(distances.size, sets.size)}.")
             val rpeValues = sets.mapNotNull { it.rpe }
             val rirValues = sets.mapNotNull { it.rir }
             val rpe = rpeValues.distinct().sorted()
             val rir = rirValues.distinct().sorted()
-            if (rpe.isNotEmpty()) add("RPE déclarés : ${rpe.joinToString(" ; ") { number(it) }}/10${knownCoverage(rpeValues.size, sets.size)}.")
+            if (rpe.isNotEmpty()) add("RPE déclarés : ${rpe.joinToString(" ; ", transform = ::recordedNumberFr)}/10${knownCoverage(rpeValues.size, sets.size)}.")
             if (rir.isNotEmpty()) add("Répétitions en réserve déclarées : ${rir.joinToString(" ; ")}${knownCoverage(rirValues.size, sets.size)}.")
             if (rpe.isEmpty() && rir.isEmpty()) add("Effort non renseigné pour ce groupe de séries.")
             if (convention.kind in setOf(LoadKind.BODYWEIGHT, LoadKind.BODYWEIGHT_PLUS))

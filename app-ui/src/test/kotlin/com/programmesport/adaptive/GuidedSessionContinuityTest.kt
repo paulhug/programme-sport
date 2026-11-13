@@ -26,13 +26,14 @@ class GuidedSessionContinuityTest {
     private val plan = Plan("same-plan", "Séance synthétique", "strength", listOf(step))
     private val exercise = Exercise("pushup", "Pompes", "Pompes", emptyList(), "strength", emptySet(),
         emptyMap(), emptyMap(), emptySet(), Technique("", "", "", "", "", "", ""))
-    private val exercises = mapOf(exercise.id to exercise)
+    private val exercises = listOf(exercise, ContentPack.load().exercises.single { it.id == "swim_freestyle" }).associateBy { it.id }
 
     private inner class Memory(private val sessionPlan: Plan = plan) {
         var wall by mutableLongStateOf(T0)
         var mono by mutableLongStateOf(1_000)
         var session by mutableStateOf(start("first"))
         var refuseCorrection = false
+        var busy by mutableStateOf(false)
         private var action = 0
         fun clock() = BenchmarkClock(wall, mono, "synthetic-boot")
         fun start(id: String) = SessionReducer.start(id, sessionPlan, wall, clock())
@@ -58,7 +59,7 @@ class GuidedSessionContinuityTest {
                 val guidance = remember(session, pack) { pack?.let { LiveStepGuidance.of(it, session) }.orEmpty() }
                 CompositionLocalProvider(LocalLiveStepGuidance provides { id -> guidance[id] }) {
                 TrainingLive2027(LiveSessions.scene(LiveInputs(session, exercises, ProbeClock(memory.wall, memory.mono, "synthetic-boot"))),
-                    TimerReader { SessionTime.remaining(it, memory.clock()).millis }, false, memory::send, {},
+                    TimerReader { SessionTime.remaining(it, memory.clock()).millis }, memory.busy, memory::send, {},
                     correction = { id -> memory.session.actual.singleOrNull { it.id == id }?.let { result ->
                         memory.session.plan.steps.singleOrNull { it.id == result.step }?.let { SetDraft.correcting(it, result) }
                     } },
@@ -194,6 +195,43 @@ class GuidedSessionContinuityTest {
         compose.onNodeWithTag("training-load-input").performTextReplacement("55,5")
         compose.onNodeWithTag("training-validate").performClick()
         assertEquals(55.5, memory.session.actual.single().load.kg!!, 0.0)
+    }
+
+    @Test fun anOptionalMeasuredDistanceKeepsItsRawDraftAndNeverComesFromTheTimerOrBusyDetails() {
+        val timed = plan.copy(steps = listOf(step.copy(exercise = "swim_freestyle", reps = null, seconds = 120)))
+        val memory = Memory(timed)
+        val restoration = show(memory)
+        tap("training-more")
+        tap("training-distance-add")
+        compose.onNodeWithTag("training-validate").assertIsNotEnabled()
+        compose.onNodeWithTag("training-measured-distance").performScrollTo().performTextReplacement("25,")
+        tap("training-pause")
+        restoration.emulateSavedInstanceStateRestore()
+        tap("training-resume")
+        tap("training-more")
+        compose.onNodeWithTag("training-measured-distance").performScrollTo().assert(SemanticsMatcher.expectValue(
+            androidx.compose.ui.semantics.SemanticsProperties.EditableText, androidx.compose.ui.text.AnnotatedString("25,")))
+        compose.runOnIdle { memory.busy = true }
+        compose.onNodeWithTag("training-measured-distance").assertIsNotEnabled()
+        compose.onNodeWithTag("training-technique-false").assertIsNotEnabled()
+        compose.onNodeWithTag("training-context-illness").assertIsNotEnabled()
+        compose.onNodeWithTag("training-real-rest-plus").assertIsNotEnabled()
+        assertTrue(memory.session.actual.isEmpty())
+        compose.runOnIdle { memory.busy = false }
+        compose.onNodeWithTag("training-measured-distance").performScrollTo().performTextReplacement("")
+        compose.onNodeWithTag("training-validate").assertIsNotEnabled()
+        tap("training-distance-remove")
+        tap("training-timer-start")
+        compose.runOnIdle { memory.advance(120) }
+        assertTrue(memory.session.actual.isEmpty())
+        tap("training-validate")
+        val recorded = memory.session.actual.single()
+        assertEquals(120, recorded.seconds)
+        assertNull(recorded.distanceM)
+        assertNull(recorded.rir)
+        assertNull(recorded.rpe)
+        assertNull(recorded.techniqueOk)
+        assertNull(recorded.realRest)
     }
 
     @Test fun restKeepsItsMeasuredOriginAcrossRecreationAndPauseNeverCompletesASet() {

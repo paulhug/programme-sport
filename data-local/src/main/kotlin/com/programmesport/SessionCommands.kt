@@ -26,4 +26,7 @@ data class SessionCommand(
 interface ActiveSessionStore {
     fun observeActiveSession(): kotlinx.coroutines.flow.Flow<Session?>
     suspend fun commitSession(command: SessionCommand): SessionCommit
+    suspend fun commitLiveBudget(review: LiveBudgetReview, expectedHeads: Set<String>, pack: Pack,
+        readClock: () -> BenchmarkClock, actionIds: List<String>): SessionCommit =
+        throw UnsupportedOperationException("Live budget unavailable")
 }

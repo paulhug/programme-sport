@@ -26,7 +26,7 @@ class AndroidSessionClock(context: Context) : SessionClock {
 /** No Activity, ViewModel or UI callback is retained here. */
 enum class SessionBackgroundState { STOPPED, STARTING, RUNNING, PAUSED_NOTIFICATION, BLOCKED }
 class AndroidSessionRuntime(private val app: SportApplication) {
-    internal val voiceCoach = SessionVoiceCoach(app)
+    internal val voiceCoach = SessionVoiceCoach(app, currentSession = { runtime.state.value.session }, currentClock = { runtime.clock.now() })
     /** Nom d'exercice du catalogue seulement : un identifiant inconnu n'est jamais montré hors de l'application. */
     internal fun catalogExerciseFr(id: String): String? = app.sessionPack.exercises.firstOrNull { it.id == id }?.fr
     internal fun updateVoice(session: Session, now: BenchmarkClock) =
@@ -37,6 +37,9 @@ class AndroidSessionRuntime(private val app: SportApplication) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     val runtime = ActiveSessionRuntime(object : ActiveSessionStore {
         override fun observeActiveSession() = app.repo.observeActiveSession()
+        override suspend fun commitLiveBudget(review: LiveBudgetReview, expectedHeads: Set<String>, pack: Pack,
+            readClock: () -> BenchmarkClock, actionIds: List<String>) =
+            app.repo.commitLiveBudget(review, expectedHeads, app.sessionPack, readClock, actionIds)
         override suspend fun commitSession(command: SessionCommand) = app.repo.commitSession(command) { s, a, pain ->
             SessionActionSafety.check(s, a, pain, app.sessionPack)
         }

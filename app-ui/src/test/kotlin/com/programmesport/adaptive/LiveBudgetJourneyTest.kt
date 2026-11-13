@@ -26,14 +26,15 @@ class LiveBudgetJourneyTest {
         runCatching { node.performScrollTo() }
         node.assertIsDisplayed().performClick()
     }
-    private fun start(): Session {
+    private fun start(multi: Boolean = false): Session {
         val model = vm()
         val foundation = model.pack.templates.single { it.id == "foundation" }
         val warm = foundation.steps.first { it.block == Block.WARMUP }
-        val current = foundation.steps.single { it.exercise == "wall_pushup" }
-        val future = foundation.steps.single { it.exercise == "squat" }.copy(sets = 4)
+        val current = foundation.steps.single { it.exercise == "wall_pushup" }.let { if (multi) it.copy(rest = 90) else it }
+        val future = foundation.steps.single { it.exercise == "squat" }.copy(sets = 4).let { if (multi) it.copy(reps = 20, rest = 120) else it }
         val cool = foundation.steps.last { it.block == Block.COOLDOWN }
-        val plan = foundation.copy(id = "SYNTHETIC-live-budget-plan", steps = listOf(warm, current, future, cool))
+        val extra = foundation.steps.single { it.exercise == "bridge" }.copy(sets = 4, reps = 20, rest = 120)
+        val plan = foundation.copy(id = "SYNTHETIC-live-budget-plan", steps = if (multi) listOf(warm, current, future, extra, cool) else listOf(warm, current, future, cool))
         val clock = model.activeSession.runtime.clock.now()
         val session = SessionReducer.start("SYNTHETIC-live-budget", plan, clock.wall, clock).copy(
             current = current.id, stage = Stage.WORK, done = setOf(warm.id))
@@ -48,9 +49,9 @@ class LiveBudgetJourneyTest {
         compose.awaitOrDump("séance ouverte", 30_000) { has("training-live") }
         return session
     }
-    private fun calculate() {
+    private fun calculate(minutes: String = "6") {
         tap("training-budget-open")
-        compose.onNodeWithTag("live-budget-minutes").performScrollTo().performTextReplacement("6")
+        compose.onNodeWithTag("live-budget-minutes").performScrollTo().performTextReplacement(minutes)
         // Aucun sens n'est choisi implicitement pour les six minutes.
         compose.onNodeWithTag("live-budget-calculate").assertIsNotEnabled()
         tap("live-budget-remaining")
@@ -109,4 +110,37 @@ class LiveBudgetJourneyTest {
         assertTrue(model.state.value.live!!.actual.isEmpty())
         assertNull(model.state.value.live!!.finished)
     }
+
+    @Test fun aMultiStepBudgetShowsTheWholePlanAndChangesItOnlyAfterOneConfirmation() {
+        val original = start(multi = true)
+        val model = vm()
+        tap("training-reps-plus")
+        tap("training-effort-mode-rpe")
+        tap("training-rpe-9")
+        val before = compose.repositoryFixture { model.repo.backup().entries }
+        calculate("12")
+        tap("live-budget-review")
+        compose.awaitOrDump("revue complète multi-étapes", 30_000) { has("live-budget-final-plan") && has("live-budget-apply") && !model.busy.value }
+        compose.onNodeWithTag("live-budget-final-plan").performScrollTo().assertIsDisplayed()
+        assertEquals(before, compose.repositoryFixture { model.repo.backup().entries })
+        assertEquals(original, model.state.value.live)
+        tap("live-budget-apply")
+        compose.awaitOrDump("adaptation atomique des deux étapes", 30_000) {
+            model.state.value.live?.timelineActions?.count { it.kind == ActionKind.EDIT_PLAN } == 2 && !model.busy.value
+        }
+        val final = requireNotNull(model.state.value.live)
+        assertEquals(before.size + 1, compose.repositoryFixture { model.repo.backup().entries }.size)
+        assertEquals(2, final.retired.size)
+        assertEquals(original.current, final.current)
+        assertEquals(original.actual, final.actual)
+        assertEquals(original.timer, final.timer)
+        assertEquals(original.plan.steps.filter { it.block in setOf(Block.WARMUP, Block.COOLDOWN) },
+            final.plan.steps.filter { it.block in setOf(Block.WARMUP, Block.COOLDOWN) })
+        assertNull(final.finished)
+        assertTrue(model.state.value.activities.isEmpty())
+        compose.onNodeWithTag("training-reps-value", useUnmergedTree = true).assertTextEquals("7")
+        compose.onNodeWithTag("training-validate").assertTextContains("RPE 9", substring = true)
+        assertTrue(LiveSessionEditing.canUndo(final))
+    }
+
 }

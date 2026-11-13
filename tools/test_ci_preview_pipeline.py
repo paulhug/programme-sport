@@ -37,6 +37,27 @@ class PreviewPipelineTests(unittest.TestCase):
     def test_current_pipeline(self):
         self.assertEqual([], inspect(self.text))
 
+    def test_six_causal_sdk_classes_gate_the_unchanged_cohort_before_v11(self):
+        command = 'python3 tools/ci_sdk_recovery.py --output build/reports/ci/sdk-recovery'
+        body = jobs(self.text)['tests']
+        self.assertLess(body.index(command), body.index('        id: receipt\n'))
+        self.assertLess(body.index('        id: receipt\n'), body.index('python3 tools/ci_v11_regressions.py'))
+        for old, new in ((command, 'echo omitted'),
+                         ('        id: sdk-recovery\n', '        id: sdk-recovery\n        continue-on-error: true\n'),
+                         ('        id: sdk-recovery\n', '        id: sdk-recovery\n        if: false\n'),
+                         (command, command+' || true'),
+                         ('        id: receipt\n', '        id: receipt\n        if: always()\n'),
+                         ('        id: receipt\n', '        id: receipt\n        continue-on-error: true\n')):
+            with self.subTest(old=old, new=new):
+                self.reject(old, new)
+        # Move the same intact phase after the cohort: a present but late gate is invalid.
+        start = self.text.index('      - name: Valider les six régressions SDK causales')
+        end = self.text.index('      - name: Attester les tests Samsung', start)
+        phase = self.text[start:end]
+        moved = self.text[:start]+self.text[end:]
+        point = moved.index('      - name: Régressions V1.1')
+        self.assertTrue(inspect(moved[:point]+phase+moved[point:]))
+
     def test_push_is_bound_to_one_branch_one_receipt_and_an_explicit_marker(self):
         for old, new in (
             ("branches: ['codex/convergence-experience-20261102']", "branches: ['main']"),

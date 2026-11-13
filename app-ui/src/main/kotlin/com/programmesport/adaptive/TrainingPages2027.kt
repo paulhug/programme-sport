@@ -31,6 +31,7 @@ import androidx.compose.ui.graphics.Color
 import com.programmesport.Plan
 import kotlinx.coroutines.launch
 import com.programmesport.Equipment
+import com.programmesport.number
 import com.programmesport.experience.training.*
 
 /**
@@ -50,7 +51,22 @@ internal fun TrainingPreview2027(
     /** Comprendre la séance (famille 12) : fermé par défaut, ouvert sur place. */
     guide: com.programmesport.experience.pedagogy.SessionGuideScene? = null,
     startLabel: String = "Commencer cette séance",
+    startAllowed: Boolean = true,
 ) {
+    val gestureCurrent = trainingGestureCurrent()
+    val attached = remember(scene.planId) { booleanArrayOf(true) }
+    DisposableEffect(attached) { onDispose { attached[0] = false } }
+    val latestScene by rememberUpdatedState(scene)
+    val latestBusy by rememberUpdatedState(busy)
+    val latestAllowed by rememberUpdatedState(startAllowed)
+    var requested by remember(scene) { mutableStateOf(false) }
+    LaunchedEffect(error, busy) { if (error != null && !busy) requested = false }
+    fun start() {
+        if (attached[0] && gestureCurrent() && latestScene == scene && !latestBusy && latestAllowed && scene.staleFr == null && !requested) {
+            requested = true
+            onStart()
+        }
+    }
     var why by rememberSaveable(scene.planId) { mutableStateOf(false) }
     var understand by rememberSaveable(scene.planId) { mutableStateOf(false) }
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).testTag("training-preview")) {
@@ -126,7 +142,9 @@ internal fun TrainingPreview2027(
             Column(Modifier.navigationBarsPadding().padding(horizontal = Spacing.pageMargin, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 error?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("plan-start-error")) }
                 if (scene.run && route != null) OutlinedButton(route, Modifier.fillMaxWidth()) { Text("Préparer le parcours") }
-                LiveButton(onStart, busy, modifier = Modifier.fillMaxWidth().testTag("training-start")) {
+                if (scene.staleFr != null) TextButton(onDismiss, Modifier.fillMaxWidth().testTag("training-preview-return")) { Text("Revenir aux propositions") }
+                LiveButton(::start, busy, enabled = startAllowed && scene.staleFr == null && !requested,
+                    modifier = Modifier.fillMaxWidth().testTag("training-start")) {
                     Text(startLabel, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
                 }
             }
@@ -161,7 +179,8 @@ private fun PreviewStepCard(step: PreviewStep, openExercise: (String) -> Unit) {
             if (why != null) Column(Modifier.semantics(mergeDescendants = true) { }.testTag("training-preview-why-${step.id}"), verticalArrangement = Arrangement.spacedBy(1.dp)) {
                 Text(why, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Medium)
                 step.changeFr?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
-            } else step.adjustmentFr?.let { Text("Adapté : $it", style = MaterialTheme.typography.bodySmall) }
+            } else if (step.changeFr != null) Text(requireNotNull(step.changeFr), style = MaterialTheme.typography.bodySmall)
+            else step.adjustmentFr?.let { Text("Adapté : $it", style = MaterialTheme.typography.bodySmall) }
             if (step.instructionFr.isNotBlank()) Text(step.instructionFr, style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
             p.issues.forEach { Text(it.messageFr, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
@@ -230,6 +249,7 @@ internal fun TrainingRecap2027(
     saveCorrection: ((com.programmesport.SetResult, () -> Unit) -> Unit)? = null,
     comparison: List<SessionComparisonBlock> = emptyList(),
     askComparison: ((SessionComparisonRow) -> Unit)? = null,
+    deleteError: String? = null,
     proactive: (@Composable () -> Unit)? = null,
 ) {
     var timeline by rememberSaveable(report.sessionId) { mutableStateOf(false) }
@@ -238,7 +258,24 @@ internal fun TrainingRecap2027(
     }
     val scope = rememberCoroutineScope()
     var editing by rememberSaveable(report.sessionId) { mutableStateOf<String?>(null) }
-    var confirmingDelete by rememberSaveable(report.sessionId) { mutableStateOf(false) }
+    var deletion by remember(report.sessionId) { mutableStateOf<TrainingRecapDeleteReview?>(null) }
+    var deletionAdmission by remember(report.sessionId) { mutableStateOf<(() -> Boolean)?>(null) }
+    var deletionNotice by remember(report.sessionId) { mutableStateOf<String?>(null) }
+    val deletionAttached = remember(report.sessionId) { booleanArrayOf(true) }
+    DisposableEffect(deletionAttached) { onDispose { deletionAttached[0] = false } }
+    val gestureCurrent = trainingGestureCurrent()
+    val source = LocalTrainingSource.current
+    val sourceCurrent = LocalTrainingSourceCurrent.current
+    val latestReport by rememberUpdatedState(report)
+    val latestBusy by rememberUpdatedState(busy)
+    val currentDeletion = deletionAttached[0] && deletion?.let { TrainingRecapActions.accepts(it, source, report) } == true &&
+        deletionAdmission?.invoke() == true && gestureCurrent() && (source == null || sourceCurrent(source))
+    LaunchedEffect(deletion, currentDeletion) {
+        if (deletion != null && !currentDeletion) {
+            deletion = null; deletionAdmission = null
+            deletionNotice = "La séance ou son affichage a changé. Relis le bilan avant de redemander sa suppression."
+        }
+    }
     Page("") {
         RecapHero(report, Modifier.askable(com.programmesport.experience.copilot.SelfNode.Session(report.sessionId), "cette séance").testTag("training-recap"))
         SessionReview2027(report)
@@ -250,7 +287,10 @@ internal fun TrainingRecap2027(
         // D-14 garde sa phrase mot pour mot ; ce bloc, lui, porte la proposition (durée réelle,
         // écart expliqué, contenu). Rien n'est inscrit : c'est une proposition, pas un planning.
         next?.sport?.let { sport ->
-            Box(Modifier.padding(top = 12.dp)) { NextSportSession2027(sport, onPreview = openSportProposal, busy = busy) }
+            Box(Modifier.padding(top = 12.dp)) { NextSportSession2027(sport, onPreview = openSportProposal, busy = busy,
+                onSource = { id -> sourceRequests[id]?.let { source -> scope.launch {
+                    source.bringIntoView(androidx.compose.ui.geometry.Rect(0f, 0f, 1f, 1f))
+                } } }) }
         }
         SessionComparison2027(report.sessionId, comparison, busy,
             openSource = { id -> sourceRequests[id]?.let { source -> scope.launch {
@@ -318,24 +358,35 @@ internal fun TrainingRecap2027(
         TextButton({ timeline = !timeline }, Modifier.testTag("training-recap-timeline-toggle")) { Text(if (timeline) "Masquer la chronologie" else "Chronologie") }
         if (timeline) report.timeline.forEach { Text("${it.timeFr} · ${it.textFr}", style = MaterialTheme.typography.bodySmall) }
         editActivity?.let { TextButton(it, Modifier.testTag("training-recap-activity")) { Text("Ressenti, notes et sources de l’activité") } }
-        if (onDelete != null) TextButton({ confirmingDelete = true }, Modifier.testTag("training-recap-delete")) {
+        deletionNotice?.let { Text(it, modifier = Modifier.testTag("training-recap-delete-stale")) }
+        deleteError?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("training-recap-delete-error")) }
+        if (onDelete != null) TextButton({ if (deletionAttached[0] && !latestBusy && gestureCurrent() && latestReport == report && (source == null || sourceCurrent(source))) {
+            deletion = TrainingRecapActions.review(source, report); deletionAdmission = gestureCurrent; deletionNotice = null
+        } }, Modifier.testTag("training-recap-delete"), enabled = !busy) {
             Text("Supprimer cet entraînement")
         }
         WideButton("Fermer", onClick = onClose)
     }
-    if (confirmingDelete && onDelete != null) Confirm(
+    val shownDeletion = deletion
+    if (shownDeletion != null && currentDeletion && onDelete != null) Confirm(
         "Supprimer cet entraînement ?",
         "Il quitte les calculs et l'historique affiché. Le journal garde la trace de la suppression. Tes objectifs et tes autres séances restent.",
         "Supprimer",
-        { confirmingDelete = false },
-    ) { confirmingDelete = false; onDelete() }
+        { if (deletion === shownDeletion && gestureCurrent()) { deletion = null; deletionAdmission = null } },
+        busy = busy,
+    ) {
+        if (deletionAttached[0] && deletion === shownDeletion && !latestBusy && deletionAdmission?.invoke() == true && gestureCurrent() &&
+            TrainingRecapActions.accepts(shownDeletion, source, latestReport) && (source == null || sourceCurrent(source))) {
+            deletion = null; deletionAdmission = null; onDelete()
+        }
+    }
 }
 
 /** Le bilan parle immédiatement du réalisé ; le calcul de la prochaine séance reste indépendant. */
 @Composable
 private fun SessionReview2027(report: SessionReport) {
     val reading = remember(report) { sessionReviewFacts(report) }
-    val summary = rememberNarration(com.programmesport.FactNarrator.Scene.SESSION_REVIEW, reading.factsFr, reading.leadFr)
+    val summary = rememberScopedNarration(com.programmesport.FactNarrator.Scene.SESSION_REVIEW, reading.factsFr, reading.leadFr)
     Surface(shape = RoundedCornerShape(Spacing.panelCorner), color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = .45f),
         modifier = Modifier.fillMaxWidth().testTag("training-recap-reading")) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -373,7 +424,7 @@ private fun RecapNext(next: com.programmesport.experience.training.NextAfterSess
                     next.learned.map { "${it.natureFr} : ${it.textFr}" }
             }
             val reviewFacts = remember(facts, next) { facts + next.changeFr }
-            val summary = rememberNarration(com.programmesport.FactNarrator.Scene.SESSION_REVIEW, reviewFacts, next.changeFr)
+            val summary = rememberScopedNarration(com.programmesport.FactNarrator.Scene.SESSION_REVIEW, reviewFacts, next.changeFr)
             summary?.let {
                 Text(it, style = MaterialTheme.typography.titleSmall, modifier = Modifier.testTag("training-recap-summary"))
                 Text("Synthèse rédigée par l'IA à partir des lignes ci-dessous.", style = MaterialTheme.typography.labelSmall,
@@ -466,50 +517,138 @@ private fun RecapFigure(value: String, label: String, ink: Color, muted: Color) 
 @Composable
 internal fun CorrectionEditor(seed: SetDraft?, busy: Boolean, inventory: List<Equipment>, cancel: () -> Unit,
     committed: () -> Unit = {}, save: (com.programmesport.SetResult) -> Unit) {
+    val gestureCurrent = trainingGestureCurrent()
+    val session = LocalTrainingSource.current
+    val sessionCurrent = LocalTrainingSourceCurrent.current
     val owner = "correction:${seed?.originId}"
-    // Une publication concurrente ne remplace jamais les valeurs en cours de saisie.
+    val attached = remember(owner) { booleanArrayOf(true) }
+    DisposableEffect(attached) { onDispose { attached[0] = false } }
+    fun closeEditor(action: () -> Unit) { if (attached[0]) { attached[0] = false; action() } }
     var d by rememberSaveable(owner, saver = draftSaver(seed, owner)) { mutableStateOf(seed) }
     var originalSource by rememberSaveable(owner, saver = ownedSetInputSaver(owner, seed.toString())) { mutableStateOf(seed.toString()) }
     var submitted by rememberSaveable(owner, saver = ownedSetInputSaver(owner, "")) { mutableStateOf("") }
+    val initialDistance = seed?.distanceM?.let(::recordedNumberFr).orEmpty()
+    var distanceText by rememberSaveable(owner, saver = ownedSetInputSaver(owner, initialDistance)) { mutableStateOf(initialDistance) }
+    val initialLoad = seed?.load?.kg?.let(::recordedNumberFr).orEmpty()
+    var loadText by rememberSaveable(owner, saver = ownedSetInputSaver(owner, initialLoad)) { mutableStateOf(initialLoad) }
+    val initialSeconds = seed?.seconds?.toString().orEmpty()
+    var secondsText by rememberSaveable(owner, saver = ownedSetInputSaver(owner, initialSeconds)) { mutableStateOf(initialSeconds) }
+    var durationOpen by rememberSaveable(owner, saver = ownedSetInputSaver(owner, seed?.seconds != null)) { mutableStateOf(seed?.seconds != null) }
+    val initialRest = seed?.realRest?.toString().orEmpty()
+    var restText by rememberSaveable(owner, saver = ownedSetInputSaver(owner, initialRest)) { mutableStateOf(initialRest) }
+    var restOpen by rememberSaveable(owner, saver = ownedSetInputSaver(owner, seed?.realRest != null)) { mutableStateOf(seed?.realRest != null) }
+    val initialRpe = seed?.rpe?.let(::recordedNumberFr).orEmpty()
+    var rpeText by rememberSaveable(owner, saver = ownedSetInputSaver(owner, initialRpe)) { mutableStateOf(initialRpe) }
     val draft = d ?: return
+    val latestSeed by rememberUpdatedState(seed)
+    val latestBusy by rememberUpdatedState(busy)
+    fun editable() = attached[0] && gestureCurrent() && !latestBusy && d == draft && latestSeed == seed &&
+        (session == null || sessionCurrent(session))
+    fun change(value: SetDraft, sync: Boolean = true) {
+        if (!editable()) return
+        if (sync) {
+            if (draft.load != value.load) loadText = value.load.kg?.let(::recordedNumberFr).orEmpty()
+            if (draft.seconds != value.seconds) secondsText = value.seconds?.toString().orEmpty()
+            if (draft.distanceM != value.distanceM) distanceText = value.distanceM?.let(::recordedNumberFr).orEmpty()
+            if (draft.realRest != value.realRest) restText = value.realRest?.toString().orEmpty()
+            if (draft.rpe != value.rpe) rpeText = value.rpe?.let(::recordedNumberFr).orEmpty()
+        }
+        d = value
+    }
     val currentResult = seed?.build("", 0L)?.toString()
     val exactEffect = submitted.isNotEmpty() && submitted == currentResult && submitted == draft.build("", 0L)?.toString()
     val conflict = seed.toString() != originalSource && !exactEffect
-    LaunchedEffect(exactEffect) { if (exactEffect) committed() }
+    val latestConflict by rememberUpdatedState(conflict)
+    LaunchedEffect(exactEffect) { if (exactEffect) closeEditor(committed) }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.testTag("training-correction")) {
-        Text("La série garde son instant et sa convention ; seules les valeurs changent.", style = MaterialTheme.typography.bodySmall)
+        Text("La série garde son identité, son instant et sa convention de charge. Les valeurs non renseignées restent inconnues.", style = MaterialTheme.typography.bodySmall)
         if (conflict) {
             Text("La série conservée a changé. Ton brouillon est gardé ; relis la source avant de remplacer tes saisies.",
                 color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("training-correction-conflict"))
             seed?.let { current ->
                 Text("Série conservée : ${current.summaryFr}", modifier = Modifier.testTag("training-correction-current"))
-                OutlinedButton({ d = current; originalSource = current.toString(); submitted = "" }, enabled = !busy,
-                    modifier = Modifier.fillMaxWidth().testTag("training-correction-reload")) {
+                OutlinedButton({ if (editable()) {
+                    d = current; originalSource = current.toString(); submitted = ""
+                    distanceText = current.distanceM?.let(::recordedNumberFr).orEmpty()
+                    loadText = current.load.kg?.let(::recordedNumberFr).orEmpty()
+                    secondsText = current.seconds?.toString().orEmpty(); durationOpen = current.seconds != null
+                    restText = current.realRest?.toString().orEmpty(); restOpen = current.realRest != null
+                    rpeText = current.rpe?.let(::recordedNumberFr).orEmpty()
+                } }, enabled = !busy, modifier = Modifier.fillMaxWidth().testTag("training-correction-reload")) {
                     Text("Remplacer mon brouillon par la série conservée")
                 }
             }
         }
-        draft.reps?.let { r -> CorrectionRow("Répétitions", "$r", { d = draft.stepReps(-1) }.takeIf { r > 1 }, { d = draft.stepReps(1) }, "training-correct-reps", enabled = !busy) }
-        draft.seconds?.let { s -> CorrectionRow("Durée", com.programmesport.HumanDuration.seconds(s.toLong(), com.programmesport.HumanDuration.Precision.SECONDS),
-            { d = draft.stepSeconds(-5) }.takeIf { s > 5 }, { d = draft.stepSeconds(5) }, "training-correct-seconds", enabled = !busy) }
+        draft.reps?.let { r -> CorrectionRow("Répétitions", "$r", { change(draft.stepReps(-1)) }.takeIf { r > 1 }, { change(draft.stepReps(1)) }, "training-correct-reps", enabled = !busy) }
+        draft.seconds?.let { value -> CorrectionRow("Durée", com.programmesport.HumanDuration.seconds(value.toLong(), com.programmesport.HumanDuration.Precision.SECONDS),
+            { change(draft.stepSeconds(-5)) }.takeIf { value > 5 }, { change(draft.stepSeconds(5)) }, "training-correct-seconds", enabled = !busy) }
+        if (durationOpen || draft.seconds != null) {
+            OutlinedTextField(secondsText, { raw -> if (editable()) { secondsText = raw; change(SetCorrection.seconds(draft, raw), false) } },
+                enabled = !busy, label = { Text("Durée réellement effectuée (secondes)") }, singleLine = true,
+                keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number),
+                modifier = Modifier.fillMaxWidth().testTag("training-correct-seconds-input"))
+            if (draft.reps?.let { it > 0 } == true || draft.distanceM?.let { it > 0 } == true) TextButton({ if (editable()) {
+                change(draft.copy(seconds = null)); secondsText = ""; durationOpen = false
+            } }, enabled = !busy, modifier = Modifier.testTag("training-correct-seconds-remove")) { Text("Durée inconnue : retirer cette mesure") }
+        } else TextButton({ if (editable()) { durationOpen = true; secondsText = "" } }, enabled = !busy,
+            modifier = Modifier.testTag("training-correct-seconds-open")) { Text("Renseigner une durée réellement connue") }
+        if (seed?.distanceM != null || draft.targetDistanceM != null || draft.distanceM != null || draft.exercise == "swim_freestyle") {
+            OutlinedTextField(distanceText, { raw -> if (editable()) {
+                distanceText = raw
+                change(draft.copy(distanceM = raw.trim().replace(',', '.').toDoubleOrNull()?.takeIf { it.isFinite() && it > 0 } ?: 0.0), false)
+            } }, enabled = !busy, label = { Text("Distance réellement effectuée (mètres)") },
+                supportingText = { Text("Uniquement une mesure connue. Une durée ne permet pas de déduire cette distance.") },
+                keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Decimal),
+                modifier = Modifier.fillMaxWidth().testTag("training-correct-distance-input"))
+            if (draft.distanceM != null && (draft.reps?.let { it > 0 } == true || draft.seconds?.let { it > 0 } == true)) TextButton({ if (editable()) {
+                change(draft.copy(distanceM = null)); distanceText = ""
+            } }, enabled = !busy, modifier = Modifier.testTag("training-correct-distance-remove")) { Text("Distance inconnue : retirer cette mesure") }
+        }
         if (draft.loadAdjustable) {
             val down = LoadSteps.next(draft.load, inventory, false); val up = LoadSteps.next(draft.load, inventory, true)
-            CorrectionRow("Charge", Prescriptions.loadFr(draft.load), down?.let { { d = draft.withLoad(it) } }, up?.let { { d = draft.withLoad(it) } }, "training-correct-load", enabled = !busy)
+            CorrectionRow("Charge", recordedLoadFr(draft.load), down?.let { { change(draft.withLoad(it)) } }, up?.let { { change(draft.withLoad(it)) } }, "training-correct-load", enabled = !busy)
+            OutlinedTextField(loadText, { raw -> if (editable()) { loadText = raw; change(SetCorrection.load(draft, raw), false) } },
+                enabled = !busy, label = { Text("Charge réellement utilisée (kg)") }, singleLine = true,
+                supportingText = { Text("Convention historique conservée : ${recordedLoadFr(draft.load)}. Le matériel actuel ne remplace pas celui de cette série.") },
+                keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Decimal),
+                modifier = Modifier.fillMaxWidth().testTag("training-correct-load-input"))
         }
-        SetEffortInput(draft, { d = it }, prefix = "training-correct", enabled = !busy)
+        SetEffortInput(draft, { change(it) }, prefix = "training-correct", enabled = !busy)
+        if (draft.effortApplies) {
+            OutlinedTextField(rpeText, { raw -> if (editable()) { rpeText = raw; change(SetCorrection.rpe(draft, raw), false) } },
+                enabled = !busy, label = { Text("RPE réellement ressenti (0 à 10)") }, singleLine = true,
+                supportingText = { Text("Un RPE explicite remplace le RIR ; aucune conversion n’est faite. Ne complète pas si tu ne sais pas.") },
+                keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Decimal),
+                modifier = Modifier.fillMaxWidth().testTag("training-correct-rpe-input"))
+            if (draft.rpe != null) TextButton({ if (editable()) { change(draft.copy(rpe = null)); rpeText = "" } }, enabled = !busy,
+                modifier = Modifier.testTag("training-correct-rpe-remove")) { Text("RPE inconnu : retirer ce ressenti") }
+        }
+        if (restOpen || draft.realRest != null) {
+            OutlinedTextField(restText, { raw -> if (editable()) { restText = raw; change(SetCorrection.rest(draft, raw), false) } },
+                enabled = !busy, label = { Text("Repos réellement effectué avant cette série (secondes)") }, singleLine = true,
+                supportingText = { Text("Le repos prescrit n’est pas repris comme une mesure. Zéro n’est enregistré que si tu saisis 0.") },
+                keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number),
+                modifier = Modifier.fillMaxWidth().testTag("training-correct-rest-input"))
+            TextButton({ if (editable()) { change(draft.copy(realRest = null)); restText = ""; restOpen = false } }, enabled = !busy,
+                modifier = Modifier.testTag("training-correct-rest-remove")) { Text("Repos réel inconnu : retirer cette mesure") }
+        } else TextButton({ if (editable()) { restOpen = true; restText = "" } }, enabled = !busy,
+            modifier = Modifier.testTag("training-correct-rest-open")) { Text("Renseigner le repos réellement effectué") }
+        draft.blockerFr?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("training-correct-blocker")) }
+        val prepared = SetCorrection.prepare(seed, draft)
+        if (prepared != null) Text(SetResultPhrase.reviewFr(draft).joinToString("\n"),
+            style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("training-correct-preview"))
         val cancelAction: @Composable (Modifier) -> Unit = { modifier ->
-            OutlinedButton(cancel, modifier, enabled = !busy) { Text("Annuler") }
+            OutlinedButton({ if (gestureCurrent() && !latestBusy) closeEditor(cancel) }, modifier.testTag("training-correct-cancel"), enabled = !busy) { Text("Annuler") }
         }
         val saveAction: @Composable (Modifier) -> Unit = { modifier ->
-            Button({ draft.build("", 0L)?.let { result -> submitted = result.toString(); save(result) } }, modifier.testTag("training-correct-save"),
-                enabled = !busy && !conflict && draft.isCorrection && draft.blockerFr == null && seed?.let { draft.sameValues(it) } != true) { Text("Enregistrer") }
+            Button({ if (editable() && !latestConflict && SetCorrection.isCurrent(seed, draft, latestSeed, d, latestBusy)) {
+                prepared?.let { result -> submitted = result.toString(); save(result) }
+            } }, modifier.testTag("training-correct-save"), enabled = !busy && !conflict && prepared != null && seed?.let { draft.sameValues(it) } != true) { Text("Enregistrer") }
         }
         if (largeText()) Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            cancelAction(Modifier.fillMaxWidth())
-            saveAction(Modifier.fillMaxWidth())
+            cancelAction(Modifier.fillMaxWidth()); saveAction(Modifier.fillMaxWidth())
         } else Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            cancelAction(Modifier.weight(1f))
-            saveAction(Modifier.weight(1f))
+            cancelAction(Modifier.weight(1f)); saveAction(Modifier.weight(1f))
         }
     }
 }

@@ -123,7 +123,7 @@ class HealthConnectDensePaginationTest {
         assertTrue(source.requests.all {it.pageSize==250 && it.timeRangeFilter.startTime==from && it.timeRangeFilter.endTime==until})
     }
 
-    @Test fun denseRetryReusesExactOpaqueCursorAndPublishesOnlyOneAcceptedPage()=runBlocking {
+    @Test fun denseRetryReusesExactOpaqueCursorAndPublishesOnlyOneAcceptedPage()=runBlocking<Unit> {
         val source=Source((0 until 500).map {heart(it)})
         var clocks=0
         val reader=HealthConnectArchiveReader(source.client,HeartRateRecord::class,from,until) {clocks++;until}

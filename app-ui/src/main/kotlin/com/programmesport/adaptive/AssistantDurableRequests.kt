@@ -137,12 +137,15 @@ internal object AssistantDurableRequests {
                 "Choisis la séance prévue avec « + Contexte » pour que je déplace la bonne séance.")
             return move(expected, original, world)
         }
+        val attachedComposite = world.goals.any { it.id == selected?.takeIf { it.kind == "goal" }?.id &&
+            (it.metric == "free" || it.heldPath != null) }
         if (!Regex("\\b(?:ajuste|ajuster|modifie|modifier|change|changer|mets|mettre|passe|passer)\\b").containsMatchIn(clean) ||
-            !Regex("\\b(?:cible|objectif|ambition)\\b").containsMatchIn(clean)) return null
+            !attachedComposite && !Regex("\\b(?:cible|objectif|ambition)\\b").containsMatchIn(clean)) return null
         val value = Regex("(?:\\b(?:a|à|vers|pour)\\s+|=\\s*)(\\d+(?:[.,]\\d+)?)\\s*([^.,;!?]*)$", RegexOption.IGNORE_CASE)
             .find(original)?.groupValues?.get(1)?.replace(',', '.')?.toDoubleOrNull() ?: return null
         val expected = goal(original, world, selected) ?: return AssistantIntentResolution(null,
             "Choisis l’objectif avec « + Contexte » ou donne son nom exact pour vérifier sa nouvelle cible.")
+        AssistantCompositeTarget.resolve(original, expected, value, world)?.let { return it }
         val canonical = targetFromEvidence(expected, value, original) ?: return AssistantIntentResolution(null,
             "La valeur et l’unité doivent correspondre à la mesure de cet objectif. Rien n’est modifié.")
         return target(expected, canonical, world)

@@ -48,10 +48,11 @@ internal fun healthManualStatusFr(state:HealthManualImportState):String {
         HealthManualImportPhase.RUNNING -> "Synchronisation en cours."
         HealthManualImportPhase.RETRYING -> "$failed : nouvel essai automatique."
         HealthManualImportPhase.WAITING_FOREGROUND -> "Lecture en pause : rouvre cet écran ou autorise la lecture en arrière-plan."
-        HealthManualImportPhase.SUCCEEDED -> "À jour" + (state.finishedAt?.let { raw ->
+        HealthManualImportPhase.SUCCEEDED -> if(state.rawIncomplete)HealthManualDailyProgress.partialStatusFr(state)
+            ?: "Lecture partielle : certaines sources brutes restent non lues." else "À jour" + (state.finishedAt?.let { raw ->
             runCatching { Instant.parse(raw).atZone(ZoneId.systemDefault()).format(DateTimeFormatter.ofPattern("d MMM · HH 'h' mm",Locale.FRENCH)) }.getOrNull()
         }?.let { " · $it" } ?: "")
-        HealthManualImportPhase.FAILED -> "$failed : lecture non terminée. Réessaie."+(state.faultCode?.let { " (code : $it)" } ?: "")
+        HealthManualImportPhase.FAILED -> (HealthManualDailyProgress.partialStatusFr(state) ?: "$failed : lecture non terminée. Réessaie.")+(state.faultCode?.let { " (code : $it)" } ?: "")
         HealthManualImportPhase.CANCELLED -> "Synchronisation arrêtée."
     }
 }
@@ -271,6 +272,7 @@ internal fun healthConnectPageProvenance(run: HealthImportRun?, batch: ArchiveBa
                     "HEALTH_PERMISSION_REQUIRED","HEALTH_PERMISSION_REVOKED"->"Autorisation manquante ou catégorie indisponible. Vérifie ta sélection."
                     "HEALTH_HISTORY_PERMISSION_REQUIRED","HEALTH_CONNECT_HISTORY_PERMISSION_REQUIRED"->"Pour cette période ancienne, active l’autorisation d’historique étendu. La date du premier accord n’étant pas exposée, l’application n’annonce pas une lecture ancienne complète sans cette permission."
                     "HEALTH_IMPORT_NO_COMPLETE_FAMILY"->"Aucune famille n’a pu être vérifiée. Reprends la lecture avant de confirmer."
+                    "HEALTH_IMPORT_ALREADY_PENDING"->"Une lecture est déjà en attente. Reprends-la ici ou vérifie Sources et imports avant de choisir une autre période ou sélection."
                     "HEALTH_CHANGE_TOKEN_EXPIRED"->"Le suivi des changements a expiré. Annule l’import en attente puis choisis Relire après expiration. Aucune absence ne sera interprétée comme une suppression."
                     "HEALTH_VIEW_LIMIT","HEALTH_VIEW_BYTE_LIMIT","HEALTH_CONTEXT_POINT_LIMIT","HEALTH_IDENTITY_COMPARISON_LIMIT"->"Trop de données sur cette période. Choisis une période plus courte."
                     "HEALTH_CHANGE_CHECKPOINT_CONFLICT"->"Le suivi a changé. Annule cet import, puis relis la période."
@@ -432,19 +434,22 @@ internal fun healthConnectPageProvenance(run: HealthImportRun?, batch: ArchiveBa
         val store=data ?: return@LaunchedEffect
         if(browseOnly)return@LaunchedEffect
         lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
-          manualControl {
-            resumeManual();actionFailure=false
-            var previous:HealthManualImportPhase?=null
-            store.changes.collect {
-                val latest=withContext(Dispatchers.IO) {HealthConnectDurableImport.latestManual(store)}
-                manualState=latest
-                if(latest?.phase!=previous && latest?.phase in setOf(HealthManualImportPhase.SUCCEEDED,HealthManualImportPhase.FAILED,HealthManualImportPhase.CANCELLED)) {
-                    if(latest?.phase==HealthManualImportPhase.SUCCEEDED)form=false
-                    refresh()
+          observeHealthManualImport(store.changes,
+            resume={resumeManual();actionFailure=false},
+            read={withContext(Dispatchers.IO) {HealthConnectDurableImport.latestManual(store)}},
+            publish={manualState=it},
+            refreshTerminal={latest->
+                refresh()
+                if(latest.phase==HealthManualImportPhase.SUCCEEDED)form=false
+            },
+            failure={error->
+                // Archive writes can supersede a view while an import completes. Its
+                // known data remain visible; observation continues for the next revision.
+                if(error.message!="HEALTH_VIEW_RETIRED") {
+                    actionFailure=true
+                    status="La lecture est indisponible. Réessaie ou vérifie les autorisations."
                 }
-                previous=latest?.phase
-            }
-          }
+            })
         }
     }
 
@@ -564,18 +569,22 @@ internal fun healthConnectPageProvenance(run: HealthImportRun?, batch: ArchiveBa
             }}) else null,modifier=Modifier.testTag("hc-data-status"))
         if(!browseOnly) {
         if(advanced)HealthDataCoverageEntry({coverageOpen=true},dataOverride=data)
+        // Local receipts only: opening diagnostics never requests a provider or an import.
+        HealthClosedImportDiagnostics(imports,manualState?.runId,manualState?.dailyFaults.orEmpty(),diagnostic) {type->
+            com.programmesport.healtharchive.presentation.SamsungPresentation.healthConnectFamilies[type] ?: "Famille Health Connect"
+        }
         if(job!=null) { LinearProgressIndicator(Modifier.fillMaxWidth());TextButton(onClick={job?.cancel()}) { Text("Mettre en pause") } }
         pendingIssue?.let { HealthSourceState("Import en attente à vérifier",it,failure=true)
             TextButton(enabled=!busy,onClick={action { refreshPending() }}) { Text("Réessayer les imports en attente") }
         }
-        if(manualState?.phase==HealthManualImportPhase.FAILED)manualDiagnosticRun?.let {failedRun->
+        if(manualState?.phase==HealthManualImportPhase.FAILED || manualState?.rawIncomplete==true)manualDiagnosticRun?.takeIf {it.id==manualState?.runId}?.let {failedRun->
             HealthImportDiagnosticPanel(failedRun,familyLabel={type->com.programmesport.healtharchive.presentation.SamsungPresentation.healthConnectFamilies[type] ?: "Famille Health Connect"},
                 dailyFaults=manualState?.takeIf {it.runId==failedRun.id}?.dailyFaults.orEmpty())
         }
         if(manualActive) TextButton(enabled=job==null,onClick={scope.launch {manualControl {cancelManual()};tick++}}) {Text("Arrêter la synchronisation")}
         if(manualState?.phase==HealthManualImportPhase.WAITING_FOREGROUND)
             TextButton(enabled=job==null,onClick={scope.launch {manualControl {resumeManual()};tick++}}) {Text("Reprendre ici")}
-        if(actionFailure && manualState!=null)
+        if(actionFailure && manualActive)
             TextButton(enabled=job==null,onClick={scope.launch {manualControl {resumeManual()};tick++}}) {Text("Réessayer")}
         if(!manualActive)pendingState?.item?.run?.let { pending ->
             TextButton(enabled=job==null,onClick={action {startManual(HealthConnectImportChoice.decode(pending.request).copy(automatic=false))}}) {Text("Reprendre la synchronisation")}

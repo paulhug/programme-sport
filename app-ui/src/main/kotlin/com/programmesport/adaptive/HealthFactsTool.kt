@@ -22,11 +22,14 @@ internal class HealthFactsTool(
     private val today: (() -> LocalDate)? = null,
     private val currentZone: () -> ZoneId = { zone },
     private val accessRevision: (() -> Any)? = null,
+    private val sportPort: (HealthDataStore) -> HealthSportFacts.Port = HealthSportFacts::archive,
 ) : com.programmesport.ExternalTool {
     override fun requiresHealthAccess(arguments: kotlinx.serialization.json.JsonObject) = true
     override val spec = com.programmesport.ToolSpec("lire_sante_mesures",
         "Mesures de santé enregistrées sur le téléphone : sommeil (nuits, durée fournie par la source, fenêtre coucher-réveil, score), " +
-            "poids (mesures, dernière valeur, évolution d'une même série) ou pas (par source, jamais additionnées). Période : aujourd'hui, 7, 30 ou 90 jours, ou des dates.",
+            "poids, pas, distance, calories actives, fréquence cardiaque et autres familles sport déjà importées. " +
+            "catalogue décrit les 31 familles Health Connect autorisées et leur présence dans la fenêtre ; aucune permission ni import déclenché. " +
+            "Totaux journaliers reçus seulement, séries de fréquence cardiaque séparées par source, aucun diagnostic. Période : aujourd'hui, 7, 30 ou 90 jours, ou des dates.",
         kotlinx.serialization.json.buildJsonObject {
             fun prop(d: String, enum: List<String>? = null) = kotlinx.serialization.json.buildJsonObject {
                 put("type", kotlinx.serialization.json.JsonPrimitive("string")); put("description", kotlinx.serialization.json.JsonPrimitive(d))
@@ -34,7 +37,7 @@ internal class HealthFactsTool(
             }
             put("type", kotlinx.serialization.json.JsonPrimitive("object"))
             put("properties", kotlinx.serialization.json.buildJsonObject {
-                put("mesure", prop("La mesure", listOf("sommeil", "poids", "pas")))
+                put("mesure", prop("La mesure ou la famille exacte", listOf("sommeil", "poids", "pas", "distance", "calories_actives", "frequence_cardiaque", "catalogue") + HealthSportFacts.catalog.map { it.type }))
                 put("periode", prop("La période", listOf("aujourd_hui", "7_jours", "30_jours", "90_jours", "dates")))
                 put("du", prop("Début AAAA-MM-JJ, si période = dates"))
                 put("au", prop("Fin AAAA-MM-JJ, si période = dates"))
@@ -62,7 +65,15 @@ internal class HealthFactsTool(
             "7_jours" -> HealthFacts.Window.lastDays(7, now)
             else -> return com.programmesport.ToolOutput("Période attendue : aujourd'hui, 7, 30 ou 90 jours, ou des dates explicites.")
         }
-        if(s("mesure") !in setOf("sommeil","poids","pas")) return com.programmesport.ToolOutput("Mesure attendue : sommeil, poids ou pas.")
+        val selected = s("mesure")
+        val type = when (selected) {
+            "distance" -> "DistanceRecord"
+            "calories_actives" -> "ActiveCaloriesBurnedRecord"
+            "frequence_cardiaque" -> "HeartRateRecord"
+            else -> selected?.takeIf { code -> HealthSportFacts.catalog.any { it.type == code } }
+        }
+        if (selected !in setOf("sommeil", "poids", "pas", "catalogue") && type == null)
+            return com.programmesport.ToolOutput("Cette mesure ne fait pas partie du périmètre sport autorisé. Aucune archive ouverte ; utilise catalogue pour les familles disponibles à la lecture.")
         var sourcesCurrent:()->Boolean={true}
         val text = runCatching {
             val data = open()
@@ -74,7 +85,8 @@ internal class HealthFactsTool(
                 "sommeil" -> HealthFactsText.sleep(HealthFacts.sleepNights(data, window, activeZone), activeZone)
                 "poids" -> HealthFactsText.weight(HealthFacts.weight(data, window, activeZone), activeZone)
                 "pas" -> HealthFactsText.steps(HealthFacts.steps(data, window, activeZone))
-                else -> "Mesure attendue : sommeil, poids ou pas."
+                "catalogue" -> HealthSportFactsText.catalog(HealthFacts.sportCatalog(data, window, activeZone, sportPort(data)))
+                else -> HealthSportFactsText.facts(HealthFacts.sport(data, requireNotNull(type), window, activeZone, sportPort(data)))
             }
         }.getOrElse { if (it is kotlin.coroutines.cancellation.CancellationException || ScreenFailures.fatal(it)) throw it; "Archive Santé illisible pour le moment : aucune mesure n'est inventée." }
         if(!permitted() || accessRevision?.invoke() !== authorization)return denied()

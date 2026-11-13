@@ -17,7 +17,8 @@ internal class LocalSpeechOutput private constructor(private val app: Context) {
     enum class State { OFF, STARTING, READY, UNAVAILABLE }
     private val main = Handler(Looper.getMainLooper())
     private val audio = app.getSystemService(AudioManager::class.java)
-    private val clients = linkedMapOf<String, (State) -> Unit>()
+    private class Client(val admitted:()->Boolean,val changed:(State)->Unit)
+    private val clients = linkedMapOf<String, Client>()
     private val turns = LocalSpeechArbiter()
     private var state = State.OFF
     private var engine: TextToSpeech? = null
@@ -32,16 +33,19 @@ internal class LocalSpeechOutput private constructor(private val app: Context) {
     }
     private fun status(value: State) {
         state = value
-        clients.values.toList().forEach { it(value) }
+        clients.values.toList().forEach {if(it.admitted())it.changed(value)}
     }
-    fun connect(owner: String, changed: (State) -> Unit) = onMain {
-        clients[owner] = changed
+    fun connect(owner:String,changed:(State)->Unit)=connect(owner,{true},changed)
+    /** The caller may retire consent/ownership before queued Main cleanup or engine callbacks run. */
+    fun connect(owner: String, admitted:()->Boolean,changed: (State) -> Unit) = onMain {
+        if(!admitted())return@onMain
+        clients[owner] = Client(admitted,changed)
         changed(state)
         if (engine == null || state == State.UNAVAILABLE) start()
     }
     fun disconnect(owner: String) = onMain {
         stopOnMain(owner)
-        clients.remove(owner)?.invoke(State.OFF)
+        clients.remove(owner)?.changed?.invoke(State.OFF)
         if (clients.isEmpty()) {
             generation++
             runCatching { engine?.shutdown() }
@@ -56,7 +60,7 @@ internal class LocalSpeechOutput private constructor(private val app: Context) {
         runCatching { engine?.shutdown() }
         status(State.STARTING)
         engine = runCatching { TextToSpeech(app) { result -> main.post {
-            if (token != generation) return@post
+            if (token != generation || state!=State.STARTING) return@post
             val tts = engine ?: return@post
             val voice = if (result == TextToSpeech.SUCCESS) runCatching {
                 tts.voices?.filter { it.locale.language == "fr" && !it.isNetworkConnectionRequired &&
@@ -66,11 +70,12 @@ internal class LocalSpeechOutput private constructor(private val app: Context) {
                 tts.setAudioAttributes(attributes)
                 tts.setVoice(voice) == TextToSpeech.SUCCESS
             }.getOrDefault(false)
-            status(if (ready) State.READY else State.UNAVAILABLE)
             val next = pending
             pending = null
-            if (ready && next != null && turns.fresh(next, SystemClock.elapsedRealtime())) deliver(next)
-            else { turns.interrupt(); releaseFocus() }
+            status(if (ready) State.READY else State.UNAVAILABLE)
+            // A READY observer can synchronously submit a newer turn. Init owns only its old pending turn.
+            if (ready && next != null) deliver(next)
+            else if(next!=null && turns.finish(next))releaseFocus()
         } } }.getOrNull()
         if (engine == null) status(State.UNAVAILABLE)
         engine?.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
@@ -83,13 +88,16 @@ internal class LocalSpeechOutput private constructor(private val app: Context) {
             override fun onError(id: String?) = main.post {
                 val turn = turns.current
                 if (token == generation && turn != null && id == "$token:${turn.sequence}") {
-                    halt(); status(State.UNAVAILABLE)
+                    val admitted=clients[turn.owner]?.admitted?.invoke()==true
+                    halt();if(admitted)status(State.UNAVAILABLE)
                 }
             }.let { Unit }
         })
     }
     fun speak(owner: String, text: String, priority: Int) = onMain {
-        if (owner !in clients || state !in setOf(State.READY, State.STARTING) || text.isBlank()) return@onMain
+        if (clients[owner]?.admitted?.invoke()!=true || state !in setOf(State.READY, State.STARTING) || text.isBlank()) return@onMain
+        val previous=turns.current
+        if(previous!=null && clients[previous.owner]?.admitted?.invoke()!=true)halt()
         val turn = turns.offer(owner, priority, text.take(1400), SystemClock.elapsedRealtime()) ?: return@onMain
         // Retire the previous engine queue before the newly accepted turn can speak.
         runCatching { engine?.stop() }
@@ -98,6 +106,7 @@ internal class LocalSpeechOutput private constructor(private val app: Context) {
     }
     private fun deliver(turn: LocalSpeechArbiter.Turn) {
         if (!turns.fresh(turn, SystemClock.elapsedRealtime())) { turns.finish(turn); return }
+        if(clients[turn.owner]?.admitted?.invoke()!=true) {turns.finish(turn);releaseFocus();return}
         val request = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
             .setAudioAttributes(attributes).setAcceptsDelayedFocusGain(false)
             .setOnAudioFocusChangeListener({ change ->
@@ -105,9 +114,11 @@ internal class LocalSpeechOutput private constructor(private val app: Context) {
             }, main).build()
         focus = request
         if (runCatching { audio?.requestAudioFocus(request) }.getOrNull() != AudioManager.AUDIOFOCUS_REQUEST_GRANTED) {
-            turns.finish(turn); releaseFocus(); return
+            turns.finish(turn); releaseFocus(request); return
         }
-        if (turns.current != turn) { releaseFocus(); return }
+        if (turns.current != turn || clients[turn.owner]?.admitted?.invoke()!=true) {
+            turns.finish(turn);releaseFocus(request);return
+        }
         val result = runCatching { engine?.speak(turn.text, TextToSpeech.QUEUE_FLUSH, null, "$generation:${turn.sequence}") }.getOrNull()
         if (result != TextToSpeech.SUCCESS) { halt(); status(State.UNAVAILABLE) }
     }
@@ -121,8 +132,9 @@ internal class LocalSpeechOutput private constructor(private val app: Context) {
         runCatching { engine?.stop() }
         releaseFocus()
     }
-    private fun releaseFocus() {
+    private fun releaseFocus(expected:AudioFocusRequest?=null) {
         val old = focus
+        if(expected!=null && old!==expected)return
         focus = null
         if (old != null) runCatching { audio?.abandonAudioFocusRequest(old) }
     }

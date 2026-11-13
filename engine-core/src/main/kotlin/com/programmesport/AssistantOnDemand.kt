@@ -63,6 +63,6 @@ object AssistantOnDemand {
             }
         }
         return AssistantTurnPlan(AssistantTopic.ADAPT_SESSION, AssistantProposal(text, emptyList(), emptyList()),
-            facts, listOf(action), answer)
+            facts + listOfNotNull(AssistantCalculationPrivacy.fact(world)), listOf(action), answer)
     }
 }

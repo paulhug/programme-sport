@@ -39,6 +39,7 @@ class SamsungNavigationJourneyTest {
 
 
     private fun ready() {
+        compose.awaitTodayAfterOptionalWelcome()
         // Observe the Activity's rendered state. A separately requested ViewModel can be
         // unsubscribed under Robolectric while Compose's actual model is already loaded.
         // TestSportApplication provides a fresh in-memory database; no test writes to it.

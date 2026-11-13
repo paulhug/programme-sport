@@ -28,7 +28,8 @@ class HealthAutoController(
     private val gateway = gateway
     val preferences = HealthAutoPreferences(context)
     val work = HealthAutoWork(context, preferences)
-    val reader = HealthAutoReader(gateway, preferences, syncStore, repo::healthSnapshot, gate)
+    val reader = HealthAutoReader(gateway, preferences, syncStore, repo::healthSnapshot, gate,
+        civilClock={System.currentTimeMillis() to ZoneId.systemDefault().id})
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val edits = Mutex()
     private val recentRefresh = HealthRecentRefreshTrigger()
@@ -44,18 +45,29 @@ class HealthAutoController(
     suspend fun inspectAccess(): HealthAccess = gateway.access()
 
     internal suspend fun archiveBackfill(generation: String): HealthArchiveBackfill = withContext(Dispatchers.IO) {
-        val data=com.programmesport.healtharchive.HealthDataFiles.open(context)
+        fun admitted():Boolean=preferences.load().let {it.generation==generation && it.config.enabled && it.config.background}
+        if(!admitted())throw CancellationException("Synchronisation automatique retirée.")
+        val data=com.programmesport.healtharchive.HealthDataFiles.openExisting(context)
+            ?: throw CancellationException("Archive automatique absente.")
         val expectedChoice=data.setting("hc_auto_choice")
+            ?: throw CancellationException("Sélection automatique absente.")
+        if(!admitted())throw CancellationException("Synchronisation automatique retirée.")
         val client=androidx.health.connect.client.HealthConnectClient.getOrCreate(context)
         val actual=AndroidHealthConnectArchiveTransport(client)
+        val deviceZone=ZoneId.systemDefault()
+        val deviceDay=java.time.LocalDate.now(deviceZone)
+        fun civilCurrent()=ZoneId.systemDefault()==deviceZone && java.time.LocalDate.now(deviceZone)==deviceDay
         suspend fun allowed(): Boolean {
             val state=preferences.load()
-            return state.generation==generation && data.setting("hc_auto_choice")==expectedChoice &&
-                HealthAutoWork.allowed(state,gateway.access())
+            if(!civilCurrent() || state.generation!=generation || !state.config.enabled || !state.config.background ||
+                data.setting("hc_auto_choice")!=expectedChoice)return false
+            val access=gateway.access()
+            // Permission inspection may finish after disable or revoke/reallow of a selection.
+            val latest=preferences.load()
+            return civilCurrent() && latest.generation==generation && latest.config==state.config &&
+                data.setting("hc_auto_choice")==expectedChoice && HealthAutoWork.allowed(latest,access)
         }
-        val transport=object: HealthConnectArchiveTransport by actual {
-            override suspend fun allowed(type: String)=allowed() && actual.allowed(type)
-        }
+        val transport=healthAutoArchiveTransport(actual,::allowed)
         HealthArchiveBackfill(data,HealthConnectDataImport(data,transport),::allowed,{
             try { androidx.health.connect.client.permission.HealthPermission.PERMISSION_READ_HEALTH_DATA_HISTORY in client.permissionController.getGrantedPermissions() }
             catch(c: CancellationException) {throw c}
@@ -227,10 +239,11 @@ class HealthAutoController(
         }
     }
 
-    suspend fun configure(config: HealthAutoConfig) = edits.withLock {
+    suspend fun configure(config: HealthAutoConfig,expectedGeneration:String?=null) = edits.withLock {
         config.validate()
-        foregroundRead?.cancelAndJoin()
         val previous = preferences.load()
+        // A rendered setting must not re-enable a source retired while waiting for edits.
+        if(expectedGeneration!=null && previous.generation!=expectedGeneration)return@withLock
         check(
             preferences.save(
                 previous.generation,
@@ -242,6 +255,9 @@ class HealthAutoController(
                 ),
             )
         )
+        // Retire the old generation before waiting for a non-cooperative provider's cleanup.
+        // During that wait workers and publication guards already see the withdrawn agreement.
+        foregroundRead?.cancelAndJoin()
         error.value = null
         if (!config.enabled) stopCalendarRead()
         // Scheduler errors must not block a local restore after consent was disabled.

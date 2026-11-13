@@ -13,7 +13,8 @@ import kotlinx.serialization.json.*
 internal class HealthManualSchedulingFailure:Exception()
 internal enum class HealthManualAccess { AVAILABLE, FOREGROUND_ONLY, DENIED }
 internal data class HealthManualImportState(val phase:HealthManualImportPhase,val failedTypes:Set<String>,val finishedAt:String?,
-    val runId:String?=null,val dailyFaults:Map<String,HealthImportFault> = emptyMap(),val faultCode:String?=null) {
+    val runId:String?=null,val dailyFaults:Map<String,HealthImportFault> = emptyMap(),val faultCode:String?=null,
+    val choice:HealthConnectImportChoice?=null,val dailyUntil:Map<String,String> = emptyMap(),val rawIncomplete:Boolean=false) {
     override fun toString()="HealthManualImportState(REDACTED)"
 }
 
@@ -53,7 +54,8 @@ internal class HealthConnectDurableImport(private val data:HealthDataStore,
             raw?.let {Json.decodeFromString(ManualHealthTicket.serializer(),it)}
         } catch(_:Exception) {null}
         fun latestManual(data:HealthDataStore):HealthManualImportState?=decode(data.setting(SETTING))?.let {
-            HealthManualImportState(it.phase,it.failedTypes,it.finishedAt,it.runId,it.dailyFaults,it.faultCode)
+            HealthManualImportState(it.phase,it.failedTypes,it.finishedAt,it.runId,it.dailyFaults,it.faultCode,it.choice,it.dailyUntil,
+                rawIncomplete=it.phase==HealthManualImportPhase.SUCCEEDED && it.runId?.let(data::run)?.tasks?.any {task->task.failed || task.cursor?.complete!=true}==true)
         }
         fun acceptsWork(data:HealthDataStore,token:String):Boolean=decode(data.setting(SETTING))?.let {it.token==token && it.active}==true
         fun ownsRun(data:HealthDataStore,id:String):Boolean=decode(data.setting(SETTING))?.runId==id
@@ -115,11 +117,28 @@ internal class HealthConnectDurableImport(private val data:HealthDataStore,
                 check(canonical(old.second.choice)==selected) {"HEALTH_IMPORT_ALREADY_PENDING"}
                 old.second
             } else {
-                val pending=data.pendingImports(HealthImportSource.HEALTH_CONNECT).mapNotNull {it.run}.filter {
+                val pendingItems=data.pendingImports(HealthImportSource.HEALTH_CONNECT)
+                val pending=pendingItems.mapNotNull {it.run}
+                // Refuse an incompatible selection before publishing RUNNING. Otherwise
+                // begin() refuses it later and the new ticket hides the resumable old one.
+                check(pending.size==pendingItems.size && pending.size<=1 && pending.all {
                     runCatching {canonical(HealthConnectImportChoice.decode(it.request))==selected}.getOrDefault(false)
-                }
-                check(pending.size<=1) {"HEALTH_IMPORT_ALREADY_PENDING"}
-                val adopted=pending.singleOrNull()
+                }) {"HEALTH_IMPORT_ALREADY_PENDING"}
+                // Raw families can already be confirmed while the daily aggregate failed.
+                // Its owning failed/cancelled ticket still identifies the exact daily cursor;
+                // creating another raw run would validate the same sources a second time.
+                val completedOwner=old?.second?.takeIf {it.phase in setOf(HealthManualImportPhase.FAILED,HealthManualImportPhase.CANCELLED) && canonical(it.choice)==selected}
+                    ?.runId?.let(data::run)?.takeIf {run->
+                        run.status==HealthImportStatus.CONFIRMED && HealthImportIdentity.source(run)==HealthImportSource.HEALTH_CONNECT &&
+                            runCatching {canonical(HealthConnectImportChoice.decode(run.request))==selected}.getOrDefault(false)
+                    }
+                val adopted=pending.singleOrNull() ?: completedOwner
+                // Cancellation retires the worker, not already committed daily windows.
+                // A new explicit owner of this SAME run/selection resumes its exclusive
+                // daily cursor, including when its raw-family receipt already exists.
+                val resumed=old?.second?.takeIf {adopted!=null && it.runId==adopted.id &&
+                    it.phase in setOf(HealthManualImportPhase.FAILED,HealthManualImportPhase.CANCELLED) &&
+                    canonical(it.choice)==selected}
                 // An explicit retry of this failed ticket keeps the same run/pages and
                 // admits only its failed families. Ordinary onVisible/resume stays inert.
                 val failed=old?.second?.takeIf {it.phase==HealthManualImportPhase.FAILED &&
@@ -127,7 +146,7 @@ internal class HealthConnectDurableImport(private val data:HealthDataStore,
                 val retry=failed?.failedTypes ?: selected.types.toSet()
                 val ticket=ManualHealthTicket(UUID.randomUUID().toString().replace("-",""),selected,
                     HealthManualImportPhase.RUNNING,runId=adopted?.id,selected=retry,
-                    dailyUntil=failed?.dailyUntil.orEmpty())
+                    dailyUntil=resumed?.dailyUntil.orEmpty())
                 val before=data.setting(SETTING)
                 check(data.compareManualImportTicket(before,encoded(ticket))) {"HEALTH_MANUAL_IMPORT_RETIRED"}
                 ticket
@@ -204,8 +223,18 @@ internal class HealthConnectDurableImport(private val data:HealthDataStore,
                     canonical(HealthConnectImportChoice.decode(it.request))==owned.second.choice
                 }
                 check(matches.size<=1) {"HEALTH_IMPORT_ALREADY_PENDING"}
-                run=matches.singleOrNull() ?: importer.begin(owned.second.choice,deferReservation=true)
-                owned=change(owned,owned.second.copy(runId=run.id))
+                val adopted=matches.singleOrNull()
+                if(adopted!=null) {
+                    run=adopted
+                    owned=change(owned,owned.second.copy(runId=run.id))
+                } else {
+                    run=importer.begin(owned.second.choice,deferReservation=true,
+                        expectedManualTicket=owned.first,checkActive=::active)
+                    // begin() created and bound the run in one archive transaction. An old
+                    // worker must not perform a second CAS or resume after cancellation here.
+                    owned=current(token,step)
+                    check(owned.second.runId==run.id) {"HEALTH_MANUAL_IMPORT_RETIRED"}
+                }
             }
             check(canonical(HealthConnectImportChoice.decode(run.request))==owned.second.choice) {"HEALTH_IMPORT_SOURCE_MISMATCH"}
             val firstAttempt=!owned.second.reserved

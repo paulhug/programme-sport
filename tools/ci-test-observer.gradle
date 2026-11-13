@@ -8,7 +8,8 @@ if (!(mode in ['full', 'diagnostic', 'samsung-delta', 'targeted'])) {
     throw new GradleException('SPORT_CI_TEST_MODE must be full, diagnostic, samsung-delta or targeted')
 }
 gradle.projectsEvaluated {
-    def eventDir = new File(gradle.rootProject.rootDir, 'build/reports/ci/events')
+    def eventPath = System.getenv('SPORT_CI_TEST_EVENT_DIR') ?: 'build/reports/ci/events'
+    def eventDir = gradle.rootProject.file(eventPath)
     gradle.rootProject.allprojects { project ->
         project.tasks.withType(Test).configureEach { task ->
             // Full qualification collects all deterministic failures; diagnostic stays short.

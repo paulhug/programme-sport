@@ -23,7 +23,8 @@ internal data class OutdoorPaceSegment(val id: String, val titleFr: String, val 
 internal data class OutdoorProgramPaceView(val planId: String? = null, val planName: String = "",
     val segments: List<OutdoorPaceSegment> = emptyList(), val index: Int = 0, val elapsedMs: Long = 0, val measuredM: Double = 0.0,
     val active: Boolean = false, val finished: Boolean = false, val message: String? = null, val recordingId: String? = null,
-    val announcementsMuted: Boolean = false) {
+    val announcementsMuted: Boolean = false, val revision:Long=0L,val sourceSessionId:String?=null,
+    val pendingRevision:OutdoorProgramRevision?=null) {
     val current: OutdoorPaceSegment? get() = segments.getOrNull(index)
 }
 
@@ -35,9 +36,11 @@ internal class OutdoorProgramPaceController {
     val lastReading = retained.asStateFlow()
     private var anchor: Long? = null
     private var distanceAnchor: Double? = null
+    private var generation=0L
+    private var accepted:OutdoorProgramPrescription?=null
 
     fun segments(plan: Plan): List<OutdoorPaceSegment> {
-        if (plan.sport != "run" || plan.steps.size > 200) return emptyList()
+        if (plan.sport != "run" || plan.steps.size > 200 || plan.steps.map {it.id}.distinct().size!=plan.steps.size) return emptyList()
         val firstRun = plan.steps.indexOfFirst { it.exercise == "run" }
         val lastRun = plan.steps.indexOfLast { it.exercise == "run" }
         if (firstRun < 0) return emptyList()
@@ -47,6 +50,7 @@ internal class OutdoorProgramPaceController {
                 instructionFr = "${step.label()}. ${step.instruction}"))
             val seconds = step.seconds; val distance = step.distanceM
             val low = step.paceLow; val high = step.paceHigh
+            if(low==null && high!=null)return emptyList()
             // Exactly one prescription unit. Never choose between simultaneous time and distance doses.
             if ((seconds == null) == (distance == null)) return emptyList()
             if (step.sets !in 1..100 || (seconds != null && seconds !in 1..7200) || step.rest !in 0..3600 ||
@@ -64,16 +68,20 @@ internal class OutdoorProgramPaceController {
                     seconds, low, high, distance, instructionFr = step.instruction)) +
                     if (set < step.sets && step.rest > 0) listOf(OutdoorPaceSegment("${step.id}:rest:$set", "Récupération", step.rest, null, null)) else emptyList()
             }
-        }.takeIf { it.size <= 200 }.orEmpty()
+        }.takeIf {it.size<=200 && it.map {segment->segment.id}.distinct().size==it.size}.orEmpty()
     }
-    fun start(plan: Plan, recordingId: String? = null): String? {
+    fun prescription(plan:Plan)=OutdoorProgramPrescription(plan.id,plan.sport,segments(plan),
+        plan.steps.map {it.copy(adjustment=null,suggestion=null,presentation=null)})
+    fun start(plan: Plan, recordingId: String? = null,sourceSessionId:String?=null): String? {
         val segments = segments(plan)
         if (segments.isEmpty()) return null
         anchor = null
         // The last recording fix may predate the tap. Only the first post-start fix can anchor this dose.
         distanceAnchor = null
         retained.value = null
-        mutable.value = OutdoorProgramPaceView(plan.id, plan.name, segments, active = true, recordingId = recordingId)
+        accepted=prescription(plan)
+        mutable.value = OutdoorProgramPaceView(plan.id, plan.name, segments, active = true, recordingId = recordingId,
+            revision=++generation,sourceSessionId=sourceSessionId)
         return announcement(mutable.value)
     }
     fun hold(message: String? = null) {
@@ -82,13 +90,16 @@ internal class OutdoorProgramPaceController {
     }
     fun stop() {
         if (mutable.value.planId != null) retained.value = mutable.value.copy(active = false)
-        hold(); mutable.value = OutdoorProgramPaceView()
+        hold();accepted=null;mutable.value = OutdoorProgramPaceView(revision=++generation)
     }
     fun clear() { stop(); retained.value = null }
-    fun muteAnnouncements(muted: Boolean) { mutable.value = mutable.value.copy(announcementsMuted = muted) }
+    fun controlRevision() {mutable.value=mutable.value.copy(revision=++generation)}
+    fun muteAnnouncements(muted: Boolean) {
+        mutable.value=mutable.value.copy(announcementsMuted=muted,revision=++generation)
+    }
     fun continueAfterManual(): String? {
         val current = mutable.value
-        if (!current.active || current.current?.manual != true) return null
+        if (!current.active || current.pendingRevision!=null || current.current?.manual != true) return null
         hold()
         val index = current.index + 1
         val done = index >= current.segments.size
@@ -97,15 +108,18 @@ internal class OutdoorProgramPaceController {
     }
     fun onFix(at: Long, measuredDistanceM: Double? = null, sampleUse: SampleUse? = null, recordingId: String? = null): String? {
         val current = mutable.value
-        if (!current.active) return null
+        if (!current.active || current.pendingRevision!=null) return null
         if (current.recordingId != null && current.recordingId != recordingId) {
             hold()
             mutable.value = current.copy(message = "Ces blocs appartiennent à une autre sortie ; aucune mesure ne leur a été ajoutée.")
             return null
         }
-        if (sampleUse != null && sampleUse != SampleUse.ACCEPTED && sampleUse != SampleUse.STILL) {
+        if ((current.recordingId != null || sampleUse != null) &&
+            sampleUse != SampleUse.ACCEPTED && sampleUse != SampleUse.STILL) {
             hold()
-            mutable.value = current.copy(message = "Position écartée : les blocs attendent une nouvelle mesure fiable.")
+            mutable.value = current.copy(message = if (sampleUse == null)
+                "Mesure non confirmée par l'enregistrement : les blocs attendent un nouveau point admissible."
+                else "Position écartée : les blocs attendent une nouvelle mesure fiable.")
             return null
         }
         val previous = anchor
@@ -154,18 +168,85 @@ internal class OutdoorProgramPaceController {
         if (it.manual) "${it.titleFr}. Fais l'exercice prévu, puis passe à l'étape suivante depuis l'écran."
         else "${it.titleFr}. ${it.doseFr}. ${it.targetFr}."
     } ?: "Blocs de course terminés. L'enregistrement continue ; tu choisis quand l'arrêter."
+
+    /** Any real prescription change holds anchors and queued cues. Already measured counters remain untouched. */
+    fun observe(plan:Plan?,sourceSessionId:String?):Boolean {
+        val current=mutable.value
+        if(current.planId==null)return false
+        val proposedPrescription=plan?.let {prescription(it)}
+        val next=proposedPrescription?.segments.orEmpty()
+        val sameSource=current.sourceSessionId==sourceSessionId && (sourceSessionId!=null || plan?.id==current.planId)
+        if(sameSource && proposedPrescription==accepted && current.pendingRevision==null) {
+            if(plan!=null && current.planName!=plan.name)mutable.value=current.copy(planName=plan.name)
+            return false
+        }
+        val previous=current.pendingRevision
+        if(previous!=null && previous.plan==plan && previous.sourceSessionId==sourceSessionId)return false
+        val old=current.current
+        val sourceIndex=next.indexOfFirst {it.id==old?.id}
+        val proposed=next.getOrNull(sourceIndex)
+        val historicalIds=current.segments.take(current.index).map {it.id}
+        var previousIndex=-1
+        val compatiblePrefix=next.take(sourceIndex.coerceAtLeast(0)).all {segment ->
+            val found=historicalIds.indexOf(segment.id)
+            (found>previousIndex).also {previousIndex=found}
+        }
+        val repeatsHistory=next.drop(sourceIndex.coerceAtLeast(0)).any {it.id in historicalIds}
+        val sameUnit=old!=null && proposed!=null && old.manual==proposed.manual &&
+            (old.distanceM!=null)==(proposed.distanceM!=null)
+        val alreadyCovered=proposed?.let {p -> p.distanceM?.let {it<=current.measuredM}
+            ?: p.seconds?.let {it*1000L<=current.elapsedMs} ?: false} ?: false
+        val why=when {
+            !current.active->"Le suivi d'origine était terminé. Une révision ne sera pas assimilée à de nouveaux blocs déjà suivis."
+            !sameSource->"La source de ces blocs a changé. Arrête ces consignes avant d'en choisir d'autres."
+            plan==null->"La prescription source n'est plus disponible. Les consignes restent en pause."
+            next.isEmpty()->"La nouvelle prescription ne permet pas un guidage fiable par temps ou distance."
+            !compatiblePrefix || repeatsHistory || old?.id!=proposed?.id->"L'ordre ou le bloc actuel a changé. Aucun nouveau bloc ne sera considéré comme déjà suivi."
+            !sameUnit->"L'unité du bloc actuel a changé. Aucun temps n'est converti en distance ni l'inverse."
+            alreadyCovered->"La nouvelle limite est déjà couverte par les mesures antérieures. Aucun bloc ne sera franchi automatiquement."
+            else->null
+        }
+        hold()
+        mutable.value=current.copy(pendingRevision=OutdoorProgramRevision(plan,sourceSessionId,next,why==null,why,sourceIndex),
+            revision=++generation,message="Prescription modifiée : consignes en pause. Les mesures déjà observées sont conservées.")
+        return true
+    }
+    fun acceptRevision(expected:OutdoorProgramRevision):String? {
+        val current=mutable.value
+        if(current.pendingRevision!==expected || !expected.canApply || expected.plan==null)return null
+        // Historical completed blocks retain their original targets; only the current/future prescription changes.
+        val revised=current.segments.take(current.index)+expected.segments.drop(expected.sourceIndex)
+        hold()
+        accepted=prescription(expected.plan)
+        mutable.value=current.copy(planId=expected.plan.id,planName=expected.plan.name,segments=revised,
+            pendingRevision=null,revision=++generation,message="Consignes révisées. Les blocs déjà suivis gardent leur prescription d'origine ; aucun résultat de séance n'a été ajouté.")
+        return announcement(mutable.value)
+    }
 }
 
 @Composable
-internal fun OutdoorProgramPace2027(plan: Plan?, runtime: OutdoorRecordingRuntime, goals: List<com.programmesport.Goal> = emptyList()) {
-    val guidance = runtime.guidance ?: return
+internal fun OutdoorProgramPace2027(plan: Plan?, runtime: OutdoorRecordingRuntime, goals: List<com.programmesport.Goal> = emptyList(),sourceSessionId:String?=null) {
+    val attachedGuidance by runtime.guidanceChanges.collectAsStateWithLifecycle()
+    val guidance=attachedGuidance ?: return
+    fun currentOwner()=runtime.guidance===guidance
     val pace by guidance.programPace.state.collectAsStateWithLifecycle()
+    val presentedRevision=pace.revision
+    val presentedRecordingId=pace.recordingId
+    val requestedMute=!pace.announcementsMuted
     val recording by runtime.state.collectAsStateWithLifecycle()
     val guidanceState by guidance.state.collectAsStateWithLifecycle()
+    val requestedPause=!guidanceState.pausedByUser
     val retained by guidance.programPace.lastReading.collectAsStateWithLifecycle()
     val outcome = retained?.takeIf { recording.phase == OutdoorRecordingPhase.FINISHED && it.recordingId == recording.metadata?.id }
     val voice = (guidance.output as? AndroidGuidanceOutput)?.voice?.collectAsStateWithLifecycle()?.value
     val supported = remember(plan) { plan?.let(guidance.programPace::segments).orEmpty() }
+    LaunchedEffect(plan,sourceSessionId,pace.planId,pace.sourceSessionId) {
+        val bound=guidance.programPace.state.value
+        if(currentOwner() && bound.planId!=null && ((bound.sourceSessionId!=null && bound.sourceSessionId==sourceSessionId) ||
+                (bound.sourceSessionId==null && sourceSessionId==null && plan?.id==bound.planId))) {
+            guidance.observeProgramRevision(plan,sourceSessionId)
+        }
+    }
     if (supported.isEmpty() && pace.planId == null && outcome == null) return
     Column(Modifier.fillMaxWidth().testTag("outdoor-program-pace"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(if (outcome != null) "Bilan des blocs de course" else "Ta séance de course", style = MaterialTheme.typography.titleMedium)
@@ -176,12 +257,13 @@ internal fun OutdoorProgramPace2027(plan: Plan?, runtime: OutdoorRecordingRuntim
             val tracked = outcome.segments.count { !it.manual }
             Text("$reached blocs sur $tracked suivis jusqu'à leur seuil prévu.", Modifier.testTag("outdoor-program-pace-outcome"))
             Text("Les allures tenues ne sont pas déduites du passage des blocs. Aucune séance n'est validée par ce bilan.")
+            if(outcome.pendingRevision!=null)Text("Consignes suspendues après une révision. Les seuils affichés appartiennent au suivi antérieur, pas à la nouvelle prescription.")
             outingRecordingInput(recording, null, null).measuredM?.let { distance ->
                 Text("Distance totale de la sortie : ${com.programmesport.number(distance)} m enregistrés.")
             }
         } else if (pace.planId != null && pace.recordingId != recording.metadata?.id) {
             Text("Ces consignes appartiennent à une autre sortie. Arrête-les avant de les relancer sur la sortie actuelle.")
-            OutlinedButton({ guidance.stopProgramPace() }, Modifier.heightIn(min = 48.dp)) { Text("Retirer ces consignes") }
+            OutlinedButton({ if(currentOwner())guidance.stopProgramPace(presentedRevision) }, Modifier.heightIn(min = 48.dp)) { Text("Retirer ces consignes") }
         } else if (pace.planId == null) {
             Text("${supported.size} étapes issues de ta séance. Termine les exercices d'échauffement avant de lancer les blocs de course.")
             var previewOpen by remember(plan) { mutableStateOf(false) }
@@ -194,8 +276,8 @@ internal fun OutdoorProgramPace2027(plan: Plan?, runtime: OutdoorRecordingRuntim
             }
             Button({
                 val fresh = runtime.state.value
-                if (fresh.metadata?.id == recording.metadata?.id && fresh.phase == OutdoorRecordingPhase.RECORDING &&
-                    fresh.metadata?.kind == com.programmesport.outing.OutdoorKind.RUN) plan?.let { guidance.startProgramPace(it, fresh.metadata?.id) }
+                if (currentOwner() && fresh.metadata?.id == recording.metadata?.id && fresh.phase == OutdoorRecordingPhase.RECORDING &&
+                    fresh.metadata?.kind == com.programmesport.outing.OutdoorKind.RUN) plan?.let { guidance.startProgramPace(it,fresh.metadata?.id,sourceSessionId,presentedRevision) }
             }, enabled = recording.phase == OutdoorRecordingPhase.RECORDING && recording.metadata?.kind == com.programmesport.outing.OutdoorKind.RUN && !guidanceState.pausedByUser,
                 modifier = Modifier.heightIn(min = 48.dp).testTag("outdoor-program-pace-start")) { Text("Lancer les blocs de course") }
             if (recording.phase != OutdoorRecordingPhase.RECORDING)
@@ -204,15 +286,42 @@ internal fun OutdoorProgramPace2027(plan: Plan?, runtime: OutdoorRecordingRuntim
                 Text("Cette séance est prévue pour la course : les allures se suivent avec un enregistrement « Course ».")
             else if (guidanceState.pausedByUser) Text("Reprends le guidage pour lancer les blocs de course.")
         } else {
-            pace.current?.let { current ->
+            val offer=pace.pendingRevision
+            if(offer!=null) {
+                Text("Consignes suspendues après modification de la séance",style=MaterialTheme.typography.titleMedium,
+                    modifier=Modifier.testTag("outdoor-program-revision"))
+                Text("L'enregistrement continue. Les mètres parcourus pendant cette relecture ne sont pas attribués au bloc.")
+                pace.current?.let {old ->
+                    Text(if(old.distanceM!=null) "${com.programmesport.number(pace.measuredM)} m déjà observés dans ce bloc."
+                        else "${HumanDuration.seconds(pace.elapsedMs/1000)} déjà comptées dans ce bloc.")
+                }
+                offer.whyNotFr?.let {Text(it)}
+                if(offer.canApply)offer.segments.getOrNull(offer.sourceIndex)?.let {next ->
+                    Text("Nouvelle consigne : ${next.titleFr} · ${next.doseFr}"+if(next.manual) ". ${next.instructionFr.orEmpty()}" else " · ${next.targetFr}")
+                }
+                var details by remember(offer) {mutableStateOf(false)}
+                if(offer.segments.isNotEmpty())TextButton({details=!details},Modifier.heightIn(min=48.dp)) {
+                    Text(if(details) "Replier les blocs révisés" else "Voir les blocs révisés")
+                }
+                if(details)(if(offer.canApply)offer.segments.drop(offer.sourceIndex) else offer.segments).forEach {next ->
+                    Text("${next.titleFr} · ${next.doseFr}"+if(next.manual) ". ${next.instructionFr.orEmpty()}" else " · ${next.targetFr}")
+                }
+                if(offer.canApply)Button({
+                    val fresh=runtime.state.value
+                    if(currentOwner() && fresh.metadata?.id==presentedRecordingId && fresh.phase==OutdoorRecordingPhase.RECORDING)
+                        guidance.applyProgramRevision(offer,presentedRevision)
+                },enabled=recording.phase==OutdoorRecordingPhase.RECORDING && !guidanceState.pausedByUser,
+                    modifier=Modifier.heightIn(min=48.dp).testTag("outdoor-program-revision-confirm")) {Text("Confirmer et reprendre ces consignes")}
+                Text("Les mesures déjà observées restent conservées. Aucun résultat de séance n'est ajouté.")
+            } else pace.current?.let { current ->
                 Text("Étape ${pace.index + 1}/${pace.segments.size} · ${current.titleFr}", style = MaterialTheme.typography.titleLarge)
                 current.instructionFr?.let { Text(it) }
                 if (current.manual) {
                     Text("Cette étape ne progresse pas avec le GPS ; son passage n'enregistre aucun résultat.")
                     Button({
                         val fresh = runtime.state.value
-                        if (fresh.metadata?.id == pace.recordingId && fresh.phase == OutdoorRecordingPhase.RECORDING)
-                            guidance.continueProgramPace(pace.recordingId)
+                        if (currentOwner() && fresh.metadata?.id == pace.recordingId && fresh.phase == OutdoorRecordingPhase.RECORDING)
+                            guidance.continueProgramPace(presentedRecordingId,presentedRevision,current.id)
                     }, enabled = recording.phase == OutdoorRecordingPhase.RECORDING && !guidanceState.pausedByUser, modifier = Modifier.heightIn(min = 48.dp)) {
                         Text("Passer à l'étape suivante")
                     }
@@ -222,7 +331,7 @@ internal fun OutdoorProgramPace2027(plan: Plan?, runtime: OutdoorRecordingRuntim
                         ?: "Reste ${HumanDuration.seconds(((requireNotNull(current.seconds) * 1000L - pace.elapsedMs).coerceAtLeast(0) + 999) / 1000)}")
                 }
             }
-            if (pace.finished) Text("Blocs terminés. Termine ta sortie quand tu le souhaites.")
+            if (pace.finished && offer==null) Text("Blocs terminés. Termine ta sortie quand tu le souhaites.")
             pace.message?.let { Text(it) }
             if (voice == AndroidGuidanceOutput.Voice.UNAVAILABLE)
                 Text("Voix française indisponible sur cet appareil : les consignes restent affichées.")
@@ -230,8 +339,8 @@ internal fun OutdoorProgramPace2027(plan: Plan?, runtime: OutdoorRecordingRuntim
             else if (guidanceState.pausedByUser) Text("Guidage en pause : les blocs attendent ta reprise.")
             OutlinedButton({
                 val fresh = runtime.state.value
-                if (fresh.metadata?.id == pace.recordingId && fresh.phase == OutdoorRecordingPhase.RECORDING) {
-                    if (guidance.state.value.pausedByUser) guidance.resumeGuidance() else guidance.pauseGuidance()
+                if (currentOwner() && fresh.metadata?.id == pace.recordingId && fresh.phase == OutdoorRecordingPhase.RECORDING) {
+                    guidance.setProgramGuidancePaused(presentedRevision,requestedPause)
                 }
             }, Modifier.heightIn(min = 48.dp).testTag("outdoor-program-guidance-pause"),
                 enabled = recording.phase == OutdoorRecordingPhase.RECORDING && pace.active) {
@@ -240,13 +349,13 @@ internal fun OutdoorProgramPace2027(plan: Plan?, runtime: OutdoorRecordingRuntim
             if (pace.announcementsMuted) Text("Consignes de séance affichées uniquement.")
             OutlinedButton({
                 val fresh = runtime.state.value
-                if (fresh.metadata?.id == pace.recordingId && (!pace.announcementsMuted || fresh.phase == OutdoorRecordingPhase.RECORDING))
-                    guidance.muteProgramAnnouncements(!pace.announcementsMuted)
+                if (currentOwner() && fresh.metadata?.id == pace.recordingId && (requestedMute || fresh.phase == OutdoorRecordingPhase.RECORDING))
+                    guidance.muteProgramAnnouncements(requestedMute,presentedRevision)
             }, Modifier.heightIn(min = 48.dp), enabled = !pace.announcementsMuted ||
                 recording.phase == OutdoorRecordingPhase.RECORDING && !guidanceState.pausedByUser) {
                 Text(if (pace.announcementsMuted) "Réactiver les annonces de séance" else "Couper les annonces de séance")
             }
-            OutlinedButton({ guidance.stopProgramPace() }, Modifier.heightIn(min = 48.dp)) { Text("Arrêter les consignes de séance") }
+            OutlinedButton({ if(currentOwner())guidance.stopProgramPace(presentedRevision) }, Modifier.heightIn(min = 48.dp)) { Text("Arrêter les consignes de séance") }
         }
         Text("Consignes prévues par ton programme, pas une mesure de ton allure. Voix et vibrations suivent tes réglages de guidage. Ce suivi ne valide aucune séance automatiquement.", style = MaterialTheme.typography.bodySmall)
         Text("Après un redémarrage de l'application, les blocs doivent être relancés volontairement depuis le début.", style = MaterialTheme.typography.bodySmall)

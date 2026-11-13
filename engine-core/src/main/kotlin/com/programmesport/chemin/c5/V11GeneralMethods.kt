@@ -301,18 +301,23 @@ object V11GeneralMethods {
                     purpose="Mesurer la densité de répétitions dans la condition demandée.")
             }
             val work = ExerciseProgress.exposures(input.activities.filter { ActivityFacts.isCompleted(it) },g.exercise,f.at)
-                .lastOrNull()?.takeIf { it.at in (f.at-56*DAY)..f.at && it.key.load.kind==LoadKind.BODYWEIGHT && it.target?.let { t ->
+                .lastOrNull { it.at in (f.at-56*DAY)..f.at && it.key.load.kind==LoadKind.BODYWEIGHT && it.target?.let { t ->
                     t.block==Block.MAIN && t.sets>0 && (if(g.seconds) t.seconds!=null else t.reps!=null) &&
                     it.sets.size==t.sets && it.sets.map { r -> r.ordinal }.toSet()==(1..t.sets).toSet() }==true &&
                     it.sets.all { r -> r.techniqueOk!=false && (if(g.seconds) (r.seconds?:0)>0 else (r.reps?:0)>0) } }
-            val workDose = work?.let { exposure -> minOf(if(g.seconds) exposure.target!!.seconds!! else exposure.target!!.reps!!,
+            val knownWorkDose = work?.let { exposure -> minOf(if(g.seconds) exposure.target!!.seconds!! else exposure.target!!.reps!!,
                 exposure.sets.minOf { if(g.seconds) it.seconds!! else it.reps!! }) }
             val recorded = input.activities.filter { it.at in (f.at - 56 * DAY)..f.at && ActivityFacts.isCompleted(it) }
                 .flatMap { a -> a.sets.filter { st -> st.exercise == g.exercise && st.at in maxOf(a.at, f.at - 56 * DAY)..f.at &&
                     st.block == Block.MAIN && st.load.kind == LoadKind.BODYWEIGHT && st.techniqueOk != false &&
                     (if (g.seconds) (st.seconds ?: 0) > 0 else (st.reps ?: 0) > 0) } }
                 .maxByOrNull { it.at }
-            val level = workDose ?: recorded?.let { if (g.seconds) it.seconds else it.reps } ?: g.current
+            // An isolated high set does not replace a completed working prescription. A newer
+            // weaker observation still takes the existing conservative measurement path.
+            val recordedLevel=recorded?.let { if(g.seconds) it.seconds else it.reps }
+            val workDose=knownWorkDose?.takeIf { recordedLevel==null || recordedLevel>=it }
+            val maintained=if(workDose!=null) work?.target else null
+            val level = workDose ?: recordedLevel ?: g.current
             if (workDose == null && level != null && level <= 1) {
                 notes += "Pour « $name », ton repère ne permet pas encore une dose sous-maximale entière : commence par une variante accessible et mesure-la avant de prescrire cet exercice."
                 return@mapNotNull null
@@ -321,13 +326,18 @@ object V11GeneralMethods {
             names += name.lowercase()
             if (g.seconds) {
                 val seconds = workDose ?: level?.let { (it * 0.6).toInt().coerceIn(1, 600) }
-                Step("v11-${e.id}", e.id, Block.MAIN, 3, seconds = seconds ?: 20, rest = 90, rir = 2,
+                Step("v11-${e.id}", e.id, Block.MAIN, maintained?.sets ?: 3, seconds = seconds ?: 20,
+                    rest = maxOf(90,maintained?.rest ?: 90), rir = maxOf(2,maintained?.rir ?: 2),
+                    tempo=maintained?.tempo,perSide=maintained?.perSide ?: false,
                     instruction = (if (seconds == null) "Tiens proprement et arrête avant de perdre la position ; note la durée tenue."
                         else if(workDose != null) "Dose de travail réellement tenue conservée, position propre." else "Environ 60 % de ton repère de durée $origin, position propre.") + (g.target?.let { " Cible : $it s." } ?: ""),
                     purpose = "Endurance de maintien, sans aller à l’échec.")
             } else {
                 val reps = workDose ?: level?.let { (it * 0.6).toInt().coerceIn(1, 40) }
-                Step("v11-${e.id}", e.id, Block.MAIN, 4, reps ?: (if (e.id == "pullup" || "traction" in e.fr.lowercase()) 2 else 8), rest = 120, rir = if (reps == null) 3 else 2,
+                Step("v11-${e.id}", e.id, Block.MAIN, maintained?.sets ?: 4,
+                    reps ?: (if (e.id == "pullup" || "traction" in e.fr.lowercase()) 2 else 8),
+                    rest = maxOf(120,maintained?.rest ?: 120), rir = if(reps==null) 3 else maxOf(2,maintained?.rir ?: 2),
+                    tempo=maintained?.tempo,perSide=maintained?.perSide ?: false,
                     instruction = (if (reps == null) "Séries que tu tiens proprement, 2 à 3 répétitions en réserve ; note ce que tu as fait."
                         else if(workDose != null) "Dose de travail réellement tenue conservée, jamais à l’échec." else "Environ 60 % de ton niveau $origin ($level), jamais à l’échec.") + (g.target?.let { " Cible : $it." } ?: ""),
                     purpose = "Volume sous-maximal, la base la plus sûre pour progresser.")

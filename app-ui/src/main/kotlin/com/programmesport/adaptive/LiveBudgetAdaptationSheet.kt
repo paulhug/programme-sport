@@ -24,7 +24,8 @@ internal fun LiveBudgetAdaptationSheet(vm: AppModel, session: Session, minutes: 
     val original = remember(session.id) { session }
     val attached = remember { booleanArrayOf(true) }
     DisposableEffect(Unit) { onDispose { attached[0] = false } }
-    fun current() = attached[0] && isCurrent()
+    val gestureCurrent = trainingGestureCurrent()
+    fun current() = attached[0] && gestureCurrent() && isCurrent()
     fun close() { if (current()) { attached[0] = false; dismiss() } }
     val state by vm.state.collectAsStateWithLifecycle()
     val busy by vm.busy.collectAsStateWithLifecycle()
@@ -34,7 +35,7 @@ internal fun LiveBudgetAdaptationSheet(vm: AppModel, session: Session, minutes: 
     var request by remember { mutableStateOf<LiveBudgetCalculation?>(null) }
     var checking by remember { mutableStateOf(false) }
     var error by remember(request) { mutableStateOf<String?>(null) }
-    var review by remember(request, state.entries) { mutableStateOf<LiveEditReview?>(null) }
+    var review by remember(request, state.entries) { mutableStateOf<LiveBudgetCommitReview?>(null) }
     val sourceChanged = state.sessions.singleOrNull { it.id == original.id } != original
     val r = request
     val input = remember(state.entries) { state.input(vm.pack) }
@@ -47,7 +48,7 @@ internal fun LiveBudgetAdaptationSheet(vm: AppModel, session: Session, minutes: 
     fun reset() { request = null; review = null; error = null }
     fun confirm(apply: Boolean) {
         val captured = request ?: return
-        val edit = proposal?.edit ?: return
+        val shown = proposal?.takeIf { it.edits.isNotEmpty() } ?: return
         val checked = review
         if (!current() || !enabled || apply && checked == null) return
         checking = true
@@ -63,13 +64,13 @@ internal fun LiveBudgetAdaptationSheet(vm: AppModel, session: Session, minutes: 
                 if (vm.state.value.sessions.singleOrNull { it.id == original.id } != original) {
                     error = "La séance a changé. Ferme cette proposition puis relis la suite conservée."
                     review = null
-                } else if (fresh.edit != edit || fresh.unavailableFr != null) {
+                } else if (fresh.edits != shown.edits || fresh.finalPlan != shown.finalPlan || fresh.unavailableFr != null) {
                     error = fresh.unavailableFr ?: "Le temps de revue a changé la proposition. Relance le calcul avant de confirmer."
                     review = null
                 } else if (apply && checked != null) {
-                    vm.applyLiveEdit(checked, { if (current()) { error = it; review = null } }, ::close)
+                    vm.applyLiveBudget(checked, { if (current()) { error = it; review = null } }, ::close)
                 } else {
-                    vm.reviewLiveEdit(original, edit, { if (current()) error = it }) {
+                    vm.reviewLiveBudget(original, shown, captured.minutes, captured.basis, captured.clock, { if (current()) error = it }) {
                         if (current() && request === captured) { review = it; error = null }
                     }
                 }
@@ -84,7 +85,7 @@ internal fun LiveBudgetAdaptationSheet(vm: AppModel, session: Session, minutes: 
         if (checking || busy) LinearProgressIndicator(Modifier.fillMaxWidth())
         if (review != null) WideButton("Appliquer cette réduction", enabled,
             Modifier.testTag("live-budget-apply")) { confirm(true) }
-        else if (proposal?.edit != null && request != null) WideButton("Revoir les changements", enabled,
+        else if (proposal?.edits?.isNotEmpty() == true && request != null) WideButton("Revoir les changements", enabled,
             Modifier.testTag("live-budget-review")) { confirm(false) }
         TextButton({ if (!busy && !checking) close() }, enabled = !busy && !checking,
             modifier = Modifier.fillMaxWidth().testTag("live-budget-cancel")) { Text("Garder la séance conservée") }
@@ -92,13 +93,13 @@ internal fun LiveBudgetAdaptationSheet(vm: AppModel, session: Session, minutes: 
         Column(Modifier.testTag("live-budget-sheet"), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text("Un budget explicite pour la suite", style = MaterialTheme.typography.titleLarge)
             Text("Le budget total part du début mesuré, pauses comprises. Un budget restant commence à ton clic sur Calculer ; le temps de revue en fait partie.")
-            OutlinedTextField(text, { if (enabled) { text = it; reset() } }, enabled = enabled,
+            OutlinedTextField(text, { if (enabled && current()) { text = it; reset() } }, enabled = enabled,
                 label = { Text("Minutes disponibles") }, singleLine = true,
                 keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = KeyboardType.Number),
                 modifier = Modifier.fillMaxWidth().testTag("live-budget-minutes"))
-            FilterChip(basisName == LiveBudgetBasis.TOTAL.name, { if (enabled) { basisName = LiveBudgetBasis.TOTAL.name; reset() } },
+            FilterChip(basisName == LiveBudgetBasis.TOTAL.name, { if (enabled && current()) { basisName = LiveBudgetBasis.TOTAL.name; reset() } },
                 enabled = enabled, label = { Text("Au total depuis le début") }, modifier = Modifier.testTag("live-budget-total"))
-            FilterChip(basisName == LiveBudgetBasis.REMAINING.name, { if (enabled) { basisName = LiveBudgetBasis.REMAINING.name; reset() } },
+            FilterChip(basisName == LiveBudgetBasis.REMAINING.name, { if (enabled && current()) { basisName = LiveBudgetBasis.REMAINING.name; reset() } },
                 enabled = enabled, label = { Text("À partir du calcul") }, modifier = Modifier.testTag("live-budget-remaining"))
             val count = text.trim().toIntOrNull()
             val selected = LiveBudgetBasis.entries.firstOrNull { it.name == basisName }
@@ -122,6 +123,19 @@ internal fun LiveBudgetAdaptationSheet(vm: AppModel, session: Session, minutes: 
                 HorizontalDivider()
                 Text("Avant de confirmer", style = MaterialTheme.typography.titleMedium)
                 checked.summary.forEach { Text(it) }
+                Text("Plan final complet", style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.testTag("live-budget-final-plan"))
+                checked.budget.finalPlan.steps.forEach { step ->
+                    val exercise = vm.pack.exercises.firstOrNull { it.id == step.exercise }?.fr ?: "Mouvement non reconnu"
+                    val status = when (step.id) {
+                        in original.retired + checked.budget.edits.map { it.target } -> "Prescription remplacée, conservée dans l’historique"
+                        in original.done -> "Étape terminée"
+                        in original.skipped -> "Étape passée"
+                        original.current -> "Étape en cours conservée"
+                        else -> "Suite prescrite"
+                    }
+                    Text("$exercise · ${step.label()} · $status")
+                }
             }
             Text("Rien n'est validé ni terminé par ce calcul. Les séries enregistrées et l'étape en cours restent conservées.",
                 style = MaterialTheme.typography.bodySmall)

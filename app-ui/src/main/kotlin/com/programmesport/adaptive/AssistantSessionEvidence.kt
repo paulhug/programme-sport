@@ -8,6 +8,8 @@ import java.time.Instant
 /** Exact canonical session facts. Display labels never become measurements or new prescriptions. */
 internal class AssistantSessionEvidence(private val delegate: AssistantObjectReader) : AssistantObjectReader {
     override fun read(selection: AssistantContextSelection, world: AssistantWorld): ObjectReading? {
+        // Activity contributions are supplied only by the async canonical modelFacts adapter.
+        if (selection.kind == "activity") return null
         if (selection.kind == "exercise" && selection.reading == "technique") {
             val exercise = world.pack.exercises.singleOrNull { it.id == selection.id } ?: return null
             return ObjectReading(exercise.fr, "technique", emptyList(), technique(exercise),

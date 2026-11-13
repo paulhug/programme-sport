@@ -557,4 +557,68 @@ class HealthAutoReaderTest {
         assertEquals(0, g.reads)
         assertEquals(HealthAutoResult.DONE, r.run("enabled-1", false, now, "UTC", true))
     }
+    @Test fun aRetiredInitialPendingCleanupCannotDeleteAnotherSelectionsUnconfirmedCategory()=runBlocking {
+        val g=Gateway();val a=AutoStore(config());val p=Pending()
+        val sleep=HealthImport.observation(HealthCategory.SLEEP,"aggregate/SLEEP/UTC/2026-09-15",
+            "sleep",7.0,"h",now-86400000,"UTC","watch",now-1000)
+        p.value=HealthSyncCheckpoint("synthetic-preview",HealthSyncState(records=listOf(sleep),selected=setOf(HealthCategory.SLEEP)))
+        val before=p.value
+        p.onLoad={a.value=config().copy(generation="new-selection",config=config().config.copy(categories=setOf(HealthCategory.SLEEP)))}
+        val failure=runCatching {reader(g,a,p).run("enabled-1",false,now,"UTC")}.exceptionOrNull()
+        assertTrue(failure.toString(),failure is CancellationException)
+        assertEquals(before,p.value);assertEquals(0,p.writes);assertEquals(0,g.reads)
+        assertEquals("new-selection",a.value.generation)
+    }
+
+    @Test fun aRetiredPermissionRecoveryCannotCleanPendingAfterItsStoreLoadSuspends()=runBlocking {
+        val g=Gateway();val a=AutoStore(config());val p=Pending()
+        p.value=HealthSyncCheckpoint("synthetic-preview",HealthSyncState(records=listOf(record),selected=setOf(category)))
+        val before=p.value
+        g.access=HealthAccess(HealthAvailability.AVAILABLE,emptySet(),true,true)
+        p.onLoad={a.value=HealthAutoState(generation="disabled-after-load")}
+        val failure=runCatching {reader(g,a,p).run("enabled-1",true,now,"UTC")}.exceptionOrNull()
+        assertTrue(failure.toString(),failure is CancellationException)
+        assertEquals(before,p.value);assertEquals(0,p.writes);assertEquals(0,g.reads)
+        assertEquals("disabled-after-load",a.value.generation)
+    }
+
+    @Test fun midnightZoneChangeAndClockRollbackDuringTheProviderReadNeverPublishTheOldWindow()=runBlocking {
+        val scenarios=listOf((now+86400000) to "UTC",now to "America/New_York",(now-1000) to "UTC")
+        for(after in scenarios) {
+            val g=Gateway();val a=AutoStore(config());val p=Pending()
+            var clock=now to "UTC"
+            g.onRead={clock=after}
+            val r=HealthAutoReader(g,a,p,{HealthJournalSnapshot(emptyList())},Mutex(),civilClock={clock})
+            val error=runCatching {r.run("enabled-1",true,now,"UTC")}.exceptionOrNull()
+            assertTrue(error.toString(),error is HealthAutoCalendarChanged)
+            assertTrue(p.value.state.records.isEmpty());assertTrue(p.value.state.cursors.isEmpty())
+            assertNull(a.value.lastSuccess);assertEquals(1,g.reads)
+        }
+    }
+
+    @Test fun dstRepeatedHourKeepsItsActualCivilDayAndMayCompleteWithoutDuplicatingAWindow()=runBlocking {
+        val before=Instant.parse("2026-11-01T05:30:00Z").toEpochMilli()
+        var clock=before
+        val a=AutoStore(config());val p=Pending()
+        var reads=0
+        val gateway=object:HealthGateway {
+            override suspend fun access()=HealthAccess(HealthAvailability.AVAILABLE,setOf(category),true,true)
+            override suspend fun changesToken(category:HealthCategory)="SYNTHETIC-reserved"
+            override suspend fun read(categories:Set<HealthCategory>,window:HealthWindow):HealthReadResult {
+                reads++
+                assertEquals(before,window.until)
+                assertEquals("America/New_York",window.zone)
+                clock=Instant.parse("2026-11-01T06:30:00Z").toEpochMilli()
+                return HealthReadResult(emptyList())
+            }
+            override suspend fun changes(category:HealthCategory,token:String,window:HealthWindow,knownSources:Set<String>)=
+                HealthChangesPage(emptyList(),"SYNTHETIC-next",false)
+            override suspend fun disconnect()=Unit
+        }
+        val r=HealthAutoReader(gateway,a,p,{HealthJournalSnapshot(emptyList())},Mutex(),civilClock={clock to "America/New_York"})
+        assertEquals(HealthAutoResult.DONE,r.run("enabled-1",true,before,"America/New_York"))
+        assertEquals(1,reads);assertEquals(before,a.value.lastSuccess)
+        assertEquals(before,p.value.state.window?.until)
+    }
+
 }

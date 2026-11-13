@@ -201,25 +201,7 @@ internal fun SessionChangeView.matchesDemand(demand: SessionDemand): Boolean =
 
 /** Empreinte des faits qui invalident une proposition déjà affichée. */
 internal fun sessionContextFingerprint(facts: OnDemandLocalFacts, bodyweightOnly: Boolean): String =
-    buildString {
-        append(if (bodyweightOnly) "bw" else "eq")
-        append("|d").append(facts.declinedToday)
-        append("|b").append(facts.liveBenchmark)
-        append("|s")
-        facts.sessions.filter { it.finished == null }.sortedBy { it.id }.forEach { append(it.id).append(',') }
-        append("|t").append(facts.tests.sortedBy { it.id })
-        append("|p")
-        facts.pain.filter { it.status != "resolved" }.sortedBy { it.id }.forEach {
-            append(it.id).append(':').append(it.zone).append(':').append(it.intensity)
-                .append(':').append(it.rules.sorted().joinToString("+"))
-                .append(':').append(it.redFlag).append(';')
-        }
-        append("|e")
-        facts.storedEquipment.sortedBy { it.id }.forEach {
-            append(it.id).append(if (it.confirmed) "=1" else "=0")
-            append(':').append(it.values.joinToString(",")).append(';')
-        }
-    }
+    SessionPreviewAuthority.onDemandDigest(facts, bodyweightOnly)
 
 /**
  * Génération de consultation. Une réponse n'est affichée que si son jeton est encore
@@ -442,12 +424,8 @@ internal fun SessionChange.startRefusal(
 }
 
 private fun samePrescription(fresh: com.programmesport.Plan, accepted: com.programmesport.Plan): Boolean =
-    fresh.steps.map(::doseSignature) == accepted.steps.map(::doseSignature)
+    SessionPreviewAuthority.sameOnDemandPrescription(fresh, accepted)
 
-private fun doseSignature(step: Step): List<Any?> = listOf(
-    step.exercise, step.block, step.sets, step.reps, step.seconds, step.distanceM,
-    step.load, step.rest, step.paceLow, step.paceHigh, step.perSide, step.instruction, step.purpose, step.presentation?.pace,
-)
 
 /**
  * Réclame le départ, revérifie le contexte, puis seulement appelle [write].

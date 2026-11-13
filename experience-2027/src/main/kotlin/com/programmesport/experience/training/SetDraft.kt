@@ -8,6 +8,7 @@ import com.programmesport.LoadKind
 import com.programmesport.ResultValidation
 import com.programmesport.SetResult
 import com.programmesport.Step
+import java.math.BigDecimal
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
@@ -55,16 +56,26 @@ data class SetDraft(
     val loadAdjustable: Boolean get() = load.kind !in setOf(LoadKind.BODYWEIGHT, LoadKind.BAND)
     val matchesTarget: Boolean get() = reps == targetReps && seconds == targetSeconds &&
         distanceM == targetDistanceM && load.kg == targetLoad.kg
+    /** Explains preparation, never a claim that a timer measured the draft's dose. */
+    val preparationFr: String get() = when {
+        isCorrection -> "Valeurs de la série source. Les mesures absentes restent inconnues jusqu’à une saisie explicite."
+        loadFromPrevious -> "Charge reprise de la série précédente de cette étape. Les quantités sont préparées depuis la cible ; confirme uniquement ce qui a été réellement fait."
+        else -> "Quantités et charge préparées depuis la cible, puis modifiables. Valider déclare les valeurs affichées comme réellement effectuées ; les minuteurs ne valident aucune mesure."
+    }
 
     /** Resolve only the unit convention; never infer a measured kilogram value. */
     fun resolveEquipment(inventory: List<Equipment>): SetDraft {
-        if (load.kind != LoadKind.EQUIPMENT_UNKNOWN) return this
-        val gear = inventory.firstOrNull { it.id == load.equipment } ?: return this
-        if (gear.kind in setOf(LoadKind.EQUIPMENT_UNKNOWN, LoadKind.BODYWEIGHT, LoadKind.BAND)) return this
-        val physicalKind = if (gear.kind == LoadKind.BAR_TOTAL && gear.tare == null)
+        if (load.kind != LoadKind.EQUIPMENT_UNKNOWN && !(targetLoad.kind == LoadKind.EQUIPMENT_UNKNOWN && loadFromPrevious)) return this
+        val gear = inventory.firstOrNull { it.id == targetLoad.equipment && it.valid() }
+            ?: return if (loadFromPrevious) copy(load = targetLoad, loadFromPrevious = false) else this
+        if (gear.kind in setOf(LoadKind.EQUIPMENT_UNKNOWN, LoadKind.BODYWEIGHT, LoadKind.BAND))
+            return if (loadFromPrevious) copy(load = targetLoad, loadFromPrevious = false) else this
+        val physicalKind = if (gear.kind == LoadKind.BAR_TOTAL && (!gear.confirmed || gear.tare == null || gear.tare!! <= 0))
             LoadKind.ADDED_UNKNOWN_TARE else gear.kind
-        return copy(load = Load(physicalKind, equipment = gear.id,
-            tare = gear.tare.takeIf { physicalKind == LoadKind.BAR_TOTAL }))
+        val convention = Load(physicalKind, equipment = gear.id,
+            tare = gear.tare.takeIf { physicalKind == LoadKind.BAR_TOTAL })
+        val comparablePrevious = loadFromPrevious && load.copy(kg = null) == convention
+        return if (comparablePrevious) this else copy(load = convention, loadFromPrevious = false)
     }
 
     fun withReps(n: Int) = copy(reps = n.coerceIn(1, 999))
@@ -85,21 +96,34 @@ data class SetDraft(
         append(listOfNotNull(
             reps?.let { "$it rép." },
             seconds?.let { HumanDuration.seconds(it.toLong(), HumanDuration.Precision.SECONDS) },
-            distanceM?.let { Prescriptions.distanceFr(it) },
+            distanceM?.let { "${recordedNumberFr(it)} m" },
         ).joinToString(" · "))
         if (perSide) append(" par côté")
-        append(" · ").append(Prescriptions.loadFr(load).replaceFirstChar { it.lowercase() })
+        append(" · ").append(recordedLoadFr(load).replaceFirstChar { it.lowercase() })
         rir?.let { append(" · RIR ").append(it) }
-        rpe?.let { append(" · RPE ").append(com.programmesport.number(it)) }
+        rpe?.let { append(" · RPE ").append(recordedNumberFr(it)) }
+        realRest?.let { append(" · repos réel avant série ").append(HumanDuration.seconds(it.toLong(), HumanDuration.Precision.SECONDS)) }
+        technique?.let { append(if (it) " · technique maîtrisée déclarée" else " · technique dégradée déclarée") }
+        if (context != "normal") append(" · ").append(when (context) {
+            "light" -> "allégé volontairement"; "pain" -> "douleur déclarée"; "return" -> "reprise"
+            "calibration" -> "prise de repères"; "illness" -> "maladie / récupération"; "fatigue" -> "fatigue déclarée"
+            else -> "contexte déclaré : $context"
+        })
     }
 
     /** Ce qui manque pour pouvoir valider, dit simplement ; `null` si tout est prêt. */
     val blockerFr: String? get() = when {
-        targetReps != null && (reps == null || reps <= 0) -> "Indique les répétitions faites."
+        // Corriger une mesure ne crée jamais une autre dimension simplement parce qu'elle était prescrite.
+        !isCorrection && targetReps != null && (reps == null || reps <= 0) -> "Indique les répétitions faites."
         reps != null && reps <= 0 -> "Indique un nombre de répétitions positif, ou laisse vide si tu ne les as pas comptées."
-        targetSeconds != null && (seconds == null || seconds <= 0) -> "Indique la durée faite."
-        targetDistanceM != null && distanceM == null -> "Indique la distance faite."
+        !isCorrection && targetSeconds != null && (seconds == null || seconds <= 0) -> "Indique la durée faite."
+        seconds != null && seconds <= 0 -> "Indique une durée réellement connue positive."
+        !isCorrection && targetDistanceM != null && distanceM == null -> "Indique la distance faite."
         distanceM != null && (!distanceM.isFinite() || distanceM <= 0) -> "Indique une distance réellement mesurée positive, ou retire cette mesure facultative."
+        reps == null && seconds == null && distanceM == null -> "Conserve au moins une quantité réellement connue pour cette série."
+        realRest != null && realRest < 0 -> "Indique le repos réellement effectué avant cette série en secondes, ou retire explicitement cette mesure si elle est inconnue."
+        rpe != null && (!rpe.isFinite() || rpe !in 0.0..10.0) -> "Indique un RPE de 0 à 10, ou retire explicitement ce ressenti s’il est inconnu."
+        rir != null && rir !in 0..10 -> "Indique un RIR entier de 0 à 10, ou retire explicitement ce ressenti s’il est inconnu."
         loadAdjustable && load.kg == null -> "Indique la charge réellement utilisée."
         !load.valid() -> if (load.kind == LoadKind.BAR_TOTAL) "La charge totale ne peut pas être inférieure à la barre." else "Charge invalide."
         else -> null
@@ -124,14 +148,16 @@ data class SetDraft(
             originId = r.id, originAt = r.at)
 
         fun seed(step: Step, ordinal: Int, previous: SetResult?): SetDraft {
-            val prevLoad = previous?.load?.takeIf {
+            val source = previous?.takeIf { ResultValidation.valid(it) && it.step == step.id && it.exercise == step.exercise &&
+                it.block == step.block && it.perSide == step.perSide && it.ordinal == ordinal - 1 }
+            val prevLoad = source?.load?.takeIf {
                 it.valid() && it.kg != null && it.equipment == step.load.equipment &&
-                    (it.kind == step.load.kind || step.load.kind == LoadKind.EQUIPMENT_UNKNOWN)
+                    (it.copy(kg = step.load.kg) == step.load || step.load.kind == LoadKind.EQUIPMENT_UNKNOWN)
             }
             return SetDraft(step.id, step.exercise, step.block, ordinal, step.sets, step.perSide,
                 step.reps, step.seconds, step.distanceM, step.load,
                 step.reps, step.seconds, step.distanceM,
-                prevLoad ?: step.load, loadFromPrevious = prevLoad != null && prevLoad.kg != step.load.kg)
+                prevLoad ?: step.load, loadFromPrevious = prevLoad != null)
         }
     }
 }
@@ -185,4 +211,11 @@ object LoadSteps {
         val ceiling = gear?.maxKg ?: 1000.0
         return start.takeIf { it > 0.0 && it <= ceiling + 1e-9 }
     }
+}
+
+/** An actual decimal is displayed without rounding it into another declared value. */
+fun recordedNumberFr(value: Double): String = if (value.isFinite())
+    BigDecimal.valueOf(value).stripTrailingZeros().toPlainString().replace('.', ',') else "valeur invalide"
+fun recordedLoadFr(load: Load): String = Prescriptions.loadFr(load).let { text ->
+    load.kg?.let { text.replace("${com.programmesport.number(it)} kg", "${recordedNumberFr(it)} kg") } ?: text
 }

@@ -25,6 +25,13 @@ import java.time.*
  *  - une fenêtre refusée (trop longue ou trop dense) produit un refus entier, jamais un extrait.
  */
 internal object HealthFacts {
+    /** Sport scope uses the existing canonical projections and daily-provider aggregates, never a raw sum. */
+    suspend fun sport(data: HealthDataStore, type: String, window: Window, zone: ZoneId,
+        port: HealthSportFacts.Port = HealthSportFacts.archive(data)): Read<HealthSportFacts.Facts> =
+        HealthSportFacts.read(port, type, window, zone)
+    suspend fun sportCatalog(data: HealthDataStore, window: Window, zone: ZoneId,
+        port: HealthSportFacts.Port = HealthSportFacts.archive(data)): Read<List<HealthSportFacts.FamilyState>> =
+        HealthSportFacts.catalog(port, window, zone)
 
     /** Fenêtre bornée d'une question : aujourd'hui, 7, 30, 90 jours ou période datée. */
     data class Window(val from: LocalDate, val through: LocalDate) {

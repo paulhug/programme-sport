@@ -66,11 +66,13 @@ class OutdoorRecordingServiceTest {
             val retired=Location("gps").apply {latitude=46.0;longitude=7.0;accuracy=3f;time=app.recordingNow().toEpochMilli();elapsedRealtimeNanos=SystemClock.elapsedRealtimeNanos()}
             precise.onLocationChanged(retired)
             assertEquals(2,app.outdoorRecording.state.value.samples)
+            pump {gps.getLocationUpdateListeners(LocationManager.GPS_PROVIDER).let {it.size==1 && it.single()!==precise}}
             val approximate=gps.getLocationUpdateListeners(LocationManager.GPS_PROVIDER).single()
             assertNotSame(precise,approximate)
             shadowOf(app).grantPermissions(Manifest.permission.ACCESS_FINE_LOCATION)
             approximate.onLocationChanged(retired)
             assertEquals(2,app.outdoorRecording.state.value.samples)
+            pump {gps.getLocationUpdateListeners(LocationManager.GPS_PROVIDER).let {it.size==1 && it.single()!==approximate}}
             assertEquals(1,gps.getLocationUpdateListeners(LocationManager.GPS_PROVIDER).size)
             precise.onProviderDisabled(LocationManager.GPS_PROVIDER) // retired callbacks cannot replace current notice
             service.onStartCommand(Intent(app,OutdoorRecordingService::class.java).setAction(OutdoorRecordingService.PAUSE).putExtra(OutdoorRecordingService.COMMAND_TICKET,app.outdoorRecording.commandTicket()).putExtra(OutdoorRecordingService.COMMAND_RECORDING_ID,app.outdoorRecording.state.value.metadata?.id),0,2)
@@ -93,7 +95,8 @@ class OutdoorRecordingServiceTest {
             gps.simulateLocation(LocationManager.GPS_PROVIDER,Location("gps").apply {
                 latitude=45.0;longitude=6.0;accuracy=4f;time=app.recordingNow().toEpochMilli();elapsedRealtimeNanos=SystemClock.elapsedRealtimeNanos()
             })
-            pump {app.outdoorRecording.state.value.phase==OutdoorRecordingPhase.INTERRUPTED}
+            pump {app.outdoorRecording.state.value.phase==OutdoorRecordingPhase.INTERRUPTED &&
+                gps.getLocationUpdateListeners(LocationManager.GPS_PROVIDER).isEmpty()}
             assertTrue(gps.getLocationUpdateListeners(LocationManager.GPS_PROVIDER).isEmpty())
             assertEquals(0,app.outdoorRecording.state.value.samples)
             app.rejectWrites=false
@@ -132,7 +135,8 @@ class OutdoorRecordingServiceTest {
             ctrl.get().onStartCommand(startIntent(),0,2);pump {gps.getLocationUpdateListeners(LocationManager.GPS_PROVIDER).isNotEmpty()}
             shadowOf(app).denyPermissions(Manifest.permission.ACCESS_FINE_LOCATION,Manifest.permission.ACCESS_COARSE_LOCATION)
             shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(2))
-            pump {app.outdoorRecording.state.value.phase==OutdoorRecordingPhase.INTERRUPTED}
+            pump {app.outdoorRecording.state.value.phase==OutdoorRecordingPhase.INTERRUPTED &&
+                gps.getLocationUpdateListeners(LocationManager.GPS_PROVIDER).isEmpty()}
             assertTrue(gps.getLocationUpdateListeners(LocationManager.GPS_PROVIDER).isEmpty())
         } finally {ctrl.destroy()}
     }

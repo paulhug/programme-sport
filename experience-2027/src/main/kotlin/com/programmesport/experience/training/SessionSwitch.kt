@@ -25,7 +25,7 @@ import com.programmesport.experience.today.DayActions
  *   `minutes`, `poolConfirmed`/`indoorBikeConfirmed` ([SwitchChoice.confirmed], pour cette séance seulement),
  *   `sessionEquipment` ([SwitchChoice.equipment] et [SwitchChoice.onSite]). Rien n'est persisté par ces choix.
  * - [SwitchProposal.Ready] depuis la proposition : titre `OnDemandWords.sessionTitleFr`, durée `PlanDurations`, écart
- *   `OnDemandWords.gapFr`, exercices marquants par `stepTitleFr` + `Prescriptions.lineFr` (charge inconnue :
+ *   `OnDemandWords.displayGapFr`, exercices marquants par `stepTitleFr` + `Prescriptions.lineFr` (charge inconnue :
  *   `Prescriptions.loadFr(load, nomDuMatériel)`), « À savoir » `OnDemandWords.lines`. [SwitchProposal.Refused] depuis
  *   `OnDemandWords.refusal(blockers…)` quand le refus dépend de la durée.
  * - Gestes : [SwitchIntent] ; « Commencer » garde `SessionChangeController`, la revalidation et le jeton de Work.
@@ -115,7 +115,7 @@ sealed interface SwitchProposal {
         val highlightsFr: List<String>,
         /** Pourquoi cette séance (une phrase), facultatif. */
         val whyFr: String? = null,
-        /** L'écart avec la durée choisie (`OnDemandWords.gapFr`), seulement s'il existe ; pas redit s'il est déjà dans [know]. */
+        /** L'écart avec la durée choisie (`OnDemandWords.displayGapFr`), seulement s'il existe ; pas redit s'il est déjà dans [know]. */
         val gapFr: String? = null,
         /** « À savoir » (`OnDemandWords.lines`) ; null ou vide : pas de bloc. */
         val know: OnDemandLines2027? = null,
@@ -207,7 +207,7 @@ object SessionSwitch {
             blocksFr = PlanPreviews.blocksFr(preview),
             highlightsFr = PlanPreviews.highlightsFr(preview),
             whyFr = whyFr,
-            gapFr = OnDemandWords.gapFr(requestedMinutes, preview.minutes)?.takeIf { g -> preview.know?.linesFr?.contains(g) != true },
+            gapFr = OnDemandWords.displayGapFr(requestedMinutes, preview.minutes)?.takeIf { g -> preview.know?.linesFr?.contains(g) != true },
             know = preview.know,
         )
 

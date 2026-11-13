@@ -103,4 +103,40 @@ class NativeTaskWorkerTest {
         } finally {stream.complete();executor.shutdownNow()}
     }
 
+    @Test fun cancellationOfAnAlreadyCompletedOldAwaitCannotCloseOrAbandonTheNextNativeOwner()=runBlocking {
+        val queued=java.util.concurrent.LinkedBlockingQueue<Runnable>()
+        val paused=object:CoroutineDispatcher() {
+            override fun dispatch(context:kotlin.coroutines.CoroutineContext,block:Runnable) {queued.add(block)}
+        }
+        val executor=Executors.newSingleThreadExecutor()
+        val closes=AtomicInteger()
+        val worker=NativeTaskWorker({closes.incrementAndGet()},executor)
+        val freshStarted=CountDownLatch(1);val freshFinish=CountDownLatch(1)
+        val oldScope=CoroutineScope(SupervisorJob()+paused)
+        val old=oldScope.async(start=CoroutineStart.UNDISPATCHED) {worker.run(5000) {"old completed"}}
+        try {
+            executor.submit {}.get(2,TimeUnit.SECONDS)
+            assertFalse("The old result is complete natively, but its caller continuation is paused",old.isCompleted)
+            assertFalse(queued.isEmpty())
+            val fresh=async(Dispatchers.Default) {
+                worker.run(5000) {freshStarted.countDown();freshFinish.await();"fresh answer"}
+            }
+            assertTrue(freshStarted.await(2,TimeUnit.SECONDS))
+            old.cancel()
+            var resumes=0
+            while(!old.isCompleted) {
+                check(resumes++<8)
+                requireNotNull(queued.poll(2,TimeUnit.SECONDS)).run()
+            }
+            assertEquals("Old cancellation does not close an engine owned by new work",0,closes.get())
+            freshFinish.countDown()
+            assertEquals("fresh answer",withTimeout(2000) {fresh.await()})
+            assertEquals(0,closes.get())
+        } finally {
+            freshFinish.countDown();oldScope.cancel()
+            repeat(8) {queued.poll()?.run()}
+            executor.shutdownNow()
+        }
+    }
+
 }

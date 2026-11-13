@@ -81,11 +81,12 @@ internal object AmbitionRevisionBinding {
 
     /** Current evidence and the held document are different things. Only fresh authenticated candidates may be placed. */
     fun page(read: HeldPathRead, fresh: PathProject, currentPage: AmbitionPageScene): AmbitionPageScene {
-        val selections = com.programmesport.chemin.c6.AmbitionProtocols.selections(read.goal, read.facts)
+        com.programmesport.chemin.c6.AmbitionProtocols.selections(read.goal, read.facts)
         val held = read.current
-        val assessment = held?.let { PathRevisionEngine.assess(it, requireNotNull(read.before), read.facts,
-            selections, read.refusedProposalIds,
-            afterAmbitions = listOf(com.programmesport.chemin.AmbitionUnderstanding.understand(read.goal.name))) }
+        val zone = java.time.ZoneId.of(read.facts.journal.input.settings.timeZoneId ?: "UTC")
+        val canonical = com.programmesport.programme.CanonicalProgramContext.read(read.goal.id, read.facts, zone)
+        val assessment = held?.let { com.programmesport.programme.CanonicalProgramContext.assess(canonical,
+            it, requireNotNull(read.before), read.facts, read.refusedProposalIds) }
         val comparison = scene(read, fresh, assessment)
         val history = comparison.history.map { RevisionEntry(it.at, it.causeFr, it.decisionFr) }
         val historyNotice = if (history.isEmpty()) "Aucune décision de chemin n'est enregistrée. Les anciennes notes ne constituent pas un historique de révision."
@@ -148,6 +149,7 @@ internal object AmbitionRevisionBinding {
             "equipment" -> "Matériel déclaré"
             "sport_engagement", "engagement" -> "Engagement de planning déclaré"
             "goal" -> "Ambition canonique"
+            "goal_program" -> "Programme parent · échéance ou priorité héritée"
             "pack", "method" -> "Catalogue et méthode versionnés"
             "activity", "session" -> "Séance du journal"
             else -> "Fait du journal"

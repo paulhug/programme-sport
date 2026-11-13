@@ -12,7 +12,6 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.programmesport.*
 
 @Composable
@@ -22,13 +21,12 @@ fun ExerciseGoalForm(old: Goal?, pack: Pack, inventory: List<Equipment>, dismiss
 /** The seed is an explicit protocol choice; an unseeded creation never selects an exercise for the user. */
 @Composable
 fun ExerciseGoalForm(old: Goal?, seed: ExerciseGoalSpec?, pack: Pack, inventory: List<Equipment>, dismiss: () -> Unit, save: (Goal) -> Unit) {
-    val memory: CentralNavigationMemory = viewModel()
-    val owner = rememberVolatileEditorOwner(memory, "exercise-goal")
-    val ui = memory.editorUiState(owner)
-    VolatileUiStateHost(ui) {
-        val zone = LocalGoalFormZone.current
-        val draft = rememberSaveable { ExerciseGoalDraft(old, seed, pack, zone) }
-        ExerciseGoalEditor(draft, inventory, dismiss = { memory.releaseEditor(owner); dismiss() }, save = save)
+    key(seed) {
+        GoalEditorContinuityHost(old, old, "exercise-goal", dismiss, { _, value -> save(value) }) { source, close, submit ->
+            val zone = LocalGoalFormZone.current
+            val draft = rememberSaveable { ExerciseGoalDraft(source, seed, pack, zone) }
+            ExerciseGoalEditor(draft, inventory, dismiss = close, save = submit)
+        }
     }
 }
 
@@ -49,7 +47,8 @@ private fun ExerciseGoalEditor(draft: ExerciseGoalDraft, inventory: List<Equipme
     val exercise = draft.exercise
     val measure = draft.selectedMeasure
     val kind = draft.kind
-    val close: () -> Unit = { if (draft.changed) draft.discard = true else dismiss() }
+    val metadata = rememberGoalInheritedMetadata(draft.old)
+    val close: () -> Unit = { if (draft.changed || metadata.changed) draft.discard = true else dismiss() }
     FormDialog(if (draft.old == null) "Objectif par exercice" else "Modifier l’objectif par exercice", close, actions = {
         val clearInput = rememberClearInputFocus()
         draft.error?.let { Text(it, color = MaterialTheme.colorScheme.error,
@@ -147,8 +146,9 @@ private fun ExerciseGoalEditor(draft: ExerciseGoalDraft, inventory: List<Equipme
             }
             SectionHeader("Nom et place dans ton programme")
             Field("Nom de l’objectif", draft.name, { draft.name = it }, exercise.fr)
-            Choose("Priorité", draft.priority, priorityChoices) { draft.priority = it }
-            Field("Échéance facultative", draft.due, { draft.due = it }, "JJ/MM/AAAA")
+            GoalInheritedMetadataNotice(metadata)
+            Choose("Priorité", metadata.priority, priorityChoices, metadata::choosePriority)
+            Field("Échéance facultative", metadata.deadline, metadata::editDeadline, "JJ/MM/AAAA")
             Choose("Statut", draft.status, GoalStatus.entries.associate { it.name to goalLabel(it) }) { draft.status = it }
         }
     }

@@ -114,6 +114,9 @@ data class OnDemandReport2027(
     val blockers: List<String> = emptyList(),
     /** D-44 : un Cooper donne une approximation, jamais une mesure de palier. */
     val paceTestEstimated: Boolean = false,
+    /** Estimation d'affichage du même plan (préparation et repos prescrits compris), jamais un temps mesuré.
+     * RAM seulement. Null pour les rapports historiques sans plan ; [estimatedMinutes] garde le calcul de composition. */
+    val displayMinutes: Int? = null,
 )
 
 /** Le bloc « À savoir » : trois lignes au plus, puis, en petit, les phrases non reconnues. */
@@ -433,6 +436,14 @@ object OnDemandWords {
         }
     }
 
+    /** Même référence que l'en-tête de l'aperçu ; l'écart ne prouve aucune cause sportive. */
+    fun displayGapFr(requestedMinutes: Int?, displayMinutes: Int?): String? {
+        val asked = requestedMinutes ?: return null
+        val estimated = displayMinutes ?: return null
+        if (asked == estimated) return null
+        return "Tu avais ${minutesFr(asked)} : contenu estimé à environ ${minutesFr(estimated)}, préparation et repos prescrits compris. Les pauses volontaires peuvent prolonger le temps total."
+    }
+
     /** Ligne 3 : la portée d'une confirmation, qui ne vaut que pour cette séance. */
     fun scopeFr(confirmations: Set<OnDemandConfirmation2027>, equipmentFr: List<String>): String? {
         val keep = "ton matériel enregistré ne change pas."
@@ -477,7 +488,9 @@ object OnDemandWords {
         val candidates = listOfNotNull(
             report.volume?.let { KnowLine(volumeFr(it, report.budgetMinutes, zone, now), 0, 0, setOf(OnDemandNotice2027.VOLUME_PRUDENT, OnDemandNotice2027.VOLUME_FROM_LAST)) }
                 ?: report.paceTestAt?.let { KnowLine(if (report.paceTestEstimated) cooperPaceTestFr(it, zone) else paceTestFr(it, zone, now), 0, 0, setOf(OnDemandNotice2027.PACE_ZONES)) },
-            gapFr(report.request.minutes, report.estimatedMinutes)?.let { KnowLine(it, 1, 2, setOf(OnDemandNotice2027.DURATION_SHORTER)) },
+            (if (report.displayMinutes != null) displayGapFr(report.request.minutes, report.displayMinutes)
+                else gapFr(report.request.minutes, report.estimatedMinutes))
+                ?.let { KnowLine(it, 1, 2, setOf(OnDemandNotice2027.DURATION_SHORTER)) },
             scopeFr(report.confirmations, report.sessionEquipmentFr)?.let {
                 KnowLine(it, 2, 1, setOf(OnDemandNotice2027.SESSION_EQUIPMENT) + if (OnDemandConfirmation2027.SUPERVISED_POOL in report.confirmations) setOf(OnDemandNotice2027.POOL_RULE) else emptySet<OnDemandNotice2027>())
             },

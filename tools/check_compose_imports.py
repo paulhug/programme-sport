@@ -14,28 +14,27 @@ chaque fois :
   * 0.36 : RawModelSmokeTestScreen.kt -> `Unresolved reference 'rememberSaveable'`
 
 Dans les deux cas l'erreur etait reelle et triviale, mais coutait un cycle de
-build signe complet pour etre vue. Ce controle la rend visible en moins d'une
-seconde, sans SDK Android.
+build signe complet pour etre vue. Ce controle la rend visible sans SDK Android.
 
-Methode
--------
-Aucun resolveur de types n'est disponible ici, donc le controle ne devine
-rien : il apprend du code qui compile deja. Les imports presents dans
-l'ensemble des fichiers de :app-ui forment un corpus verifie de
-correspondances `nom simple -> import complet`. Un fichier qui *utilise* un de
-ces noms comme appel (`nom(`, `nom {`, `.nom(`) sans disposer de l'import
-correspondant est signale.
+Methode et limites
+------------------
+Le corpus des imports et des declarations est lu depuis les sources, avec leurs
+paquets et leurs source sets. Le controle couvre les appels deja connus, les
+API top-level de kotlinx.coroutines, les racines qualifiees de singleton du
+projet et les acces SDK verifies LocalContext.current / Dispatchers.IO. Un
+membre SetDraft.withContext ne rend pas la coroutine disponible dans un autre
+fichier. Alias, imports etoiles et noms pleinement qualifies sont distingues.
 
-Ce choix a deux consequences assumees :
+Les commentaires et le texte des chaines sont masques ; le code Kotlin des
+interpolations ${...} est conserve avec ses positions source. Un HumanDuration
+manquant dans un texte formate doit etre signale autant que dans un appel nu.
 
-  * Aucun faux positif sur un nom inconnu du corpus : le controle se tait sur
-    ce qu'il n'a jamais vu importer. Il ne remplace pas le compilateur.
-  * Les symboles declares par le projet lui-meme (meme package, ou declaration
-    locale au fichier) ne sont jamais signales.
-
-Le controle est volontairement restreint aux paquets `androidx.` / `kotlinx.` /
-`kotlin.` / `com.google.` : les symboles du projet se resolvent par package et
-n'ont jamais produit ce defaut.
+Il s'agit d'un controle lexical borne des imports, sans SDK ni resolveur de
+types Kotlin. Les membres DSL, types imbriques/herites, collisions de variables,
+delegues Compose et incoherences de types restent a qualifier par le compilateur.
+Aucune liste d'exclusions de fichiers ou de paquets ne transforme ces cas en
+preuve de compilation. Les regles historiques et leurs regressions restent en
+place ; ce controle ne remplace pas le build Android.
 """
 
 from __future__ import annotations
@@ -44,6 +43,7 @@ import os
 import re
 import sys
 from collections import defaultdict
+from functools import lru_cache
 
 # Paquets dont un import manquant provoque exactement le defaut vise.
 #
@@ -72,6 +72,11 @@ PLATFORM_MEMBERS = {
 # c'est la forme normale de tous les parcours de ce depot. Deux occurrences dans un fichier de
 # test neuf ont traverse ce controle au cycle 0.39 pour cette raison exacte.
 EXTENSION_ONLY_PREFIXES = ("androidx.compose.ui.test.",)
+# Positive, verified API shapes, not a general Kotlin type/member resolver.
+# Coroutine functions in this exact package are top-level APIs/extensions. A
+# same-named method on an unrelated project type cannot globally import them.
+TOP_LEVEL_API_PACKAGES = {"kotlinx.coroutines"}
+QUALIFIER_ROOT_IMPORTS = {"androidx.compose.ui.platform.LocalContext", "kotlinx.coroutines.Dispatchers"}
 
 IMPORT_RE = re.compile(r"^\s*import\s+([A-Za-z0-9_.]+(?:\.\*)?)(?:\s+as\s+([A-Za-z0-9_]+))?\s*$")
 # Declarations de haut niveau ou locales qui rendent un nom disponible sans import.
@@ -96,65 +101,109 @@ AMBIGUOUS = {
 
 
 def strip_comments_and_strings(source: str) -> str:
-    """Retire commentaires et litteraux pour ne pas juger du texte libre.
+    """Mask prose/comments while preserving Kotlin ${expressions} and source offsets.
 
-    Un nom cite dans un commentaire ou un message utilisateur n'est pas une
-    utilisation ; le signaler produirait un faux positif a chaque explication
-    redigee au-dessus du code concerne — ce que ce fichier fait lui-meme.
+    This is lexical scanning only: it does not infer the type of an interpolation
+    result or resolve an inherited member. Quoted tokens stay tokens, not empty
+    arguments (SequenceScope.yield("text") is not coroutine yield()).
     """
-    out = []
-    i, n = 0, len(source)
-    while i < n:
-        c = source[i]
-        nxt = source[i + 1] if i + 1 < n else ""
-        if c == "/" and nxt == "/":
-            while i < n and source[i] != "\n":
+    out = list(source)
+    n = len(source)
+
+    def blank(start, end, token=""):
+        for offset in range(start, min(end, n)):
+            if out[offset] != "\n":
+                out[offset] = " "
+        for offset, char in enumerate(token):
+            if start + offset < n:
+                out[start + offset] = char
+
+    def string(start):
+        delimiter = '"""' if source.startswith('"""', start) else '"'
+        i = segment = start + len(delimiter)
+        blank(start, segment)
+        while i < n:
+            if source.startswith(delimiter, i):
+                end = i + len(delimiter)
+                blank(segment, end)
+                out[start:start + 2] = ['"', '"']
+                return end
+            if len(delimiter) == 1 and source[i] == "\\":
+                i += 2
+            elif source.startswith("${", i):
+                blank(segment, i + 1)  # Preserve the balanced expression braces.
+                end = code(i + 2, interpolation=True)
+                i = segment = min(n, end + 1)
+            else:
                 i += 1
-        elif c == "/" and nxt == "*":
-            i += 2
-            depth = 1
-            while i < n and depth:
-                if source.startswith("/*", i):
-                    depth += 1
-                    i += 2
-                elif source.startswith("*/", i):
-                    depth -= 1
-                    i += 2
-                else:
-                    i += 1
-            out.append(" ")
-        elif source.startswith('"""', i):
-            i += 3
-            while i < n and not source.startswith('"""', i):
+        blank(segment, n)
+        if start + 1 < n:
+            out[start:start + 2] = ['"', '"']
+        return n
+
+    def code(i, interpolation=False):
+        braces = 0
+        while i < n:
+            start = i
+            if interpolation and source[i] == "}" and braces == 0:
+                return i
+            if source.startswith("//", i):
+                end = source.find("\n", i)
+                i = n if end < 0 else end
+                blank(start, i)
+            elif source.startswith("/*", i):
+                i += 2
+                depth = 1
+                while i < n and depth:
+                    if source.startswith("/*", i):
+                        depth += 1
+                        i += 2
+                    elif source.startswith("*/", i):
+                        depth -= 1
+                        i += 2
+                    else:
+                        i += 1
+                blank(start, i)
+            elif source[i] == '"':
+                i = string(i)
+            elif source[i] == "'":
                 i += 1
-            i += 3
-            out.append(' "" ')
-        elif c == '"':
-            i += 1
-            while i < n and source[i] != '"':
-                if source[i] == "\\":
-                    i += 1
+                while i < n and source[i] != "'":
+                    i += 2 if source[i] == "\\" else 1
+                i = min(n, i + 1)
+                blank(start, i, "''")
+            else:
+                if source[i] == "{":
+                    braces += 1
+                elif source[i] == "}":
+                    braces -= 1
                 i += 1
-            i += 1
-            out.append(' "" ')
-        elif c == "'":
-            i += 1
-            while i < n and source[i] != "'":
-                if source[i] == "\\":
-                    i += 1
-                i += 1
-            i += 1
-            out.append(" '' ")
-        else:
-            out.append(c)
-            i += 1
+        return i
+
+    code(0)
     return "".join(out)
+
+
+def top_level_declarations(source: str):
+    """Yield (name, is_singleton_object) outside braces/parameters, whatever indentation.
+
+    This is source indexing, not Kotlin type inference or inherited-member resolution.
+    """
+    braces = parentheses = 0
+    for line in strip_comments_and_strings(source).splitlines():
+        declaration = DECL_RE.match(line)
+        if braces == 0 and parentheses == 0 and declaration:
+            nominal = bool(re.search(r"\bobject\s+" +
+                                     re.escape(declaration.group(1)) + r"\b", line))
+            yield declaration.group(1), nominal
+        braces += line.count("{") - line.count("}")
+        parentheses += line.count("(") - line.count(")")
 
 
 def member_import_context(raw):
     """Resolve only the exact platform classes/serializer factory used below."""
     imports, stars = {}, set()
-    for line in raw.splitlines():
+    for line in strip_comments_and_strings(raw).splitlines():
         match = IMPORT_RE.match(line)
         if match:
             target, alias = match.groups()
@@ -175,7 +224,19 @@ def member_import_context(raw):
     return members, receivers, factories
 
 
-def find_import_requiring_use(code: str, name: str, extension_only: bool = False, known_members=frozenset(), serializer_receivers=frozenset(), serializer_factories=frozenset()) -> int | None:
+@lru_cache(maxsize=None)
+def _qualifier_pattern(name: str):
+    return re.compile(r"(?<![A-Za-z0-9_.])" + re.escape(name) +
+                      r"\s*\.\s*[A-Za-z_][A-Za-z0-9_]*")
+
+
+@lru_cache(maxsize=None)
+def _call_pattern(name: str):
+    return re.compile(r"(?<![A-Za-z0-9_.])((?:[A-Za-z_][A-Za-z0-9_]*\s*\.\s*)*)" + re.escape(name) +
+                      r"\s*(?:<[^{};()]*>)?\s*[({]")
+
+
+def find_import_requiring_use(code: str, name: str, extension_only: bool = False, known_members=frozenset(), serializer_receivers=frozenset(), serializer_factories=frozenset(), qualifier_root: bool = False) -> int | None:
     """Position de la premiere utilisation de `name` qui exigerait un import.
 
     Trois formes seulement comptent, et le prefixe qualifie decide :
@@ -190,9 +251,14 @@ def find_import_requiring_use(code: str, name: str, extension_only: bool = False
     d'un paquet qui ne contient que des extensions (`extension_only`), auquel cas
     `compose.onNodeWithTag(...)` exige bien son import.
     """
-    pattern = re.compile(
-        r"(?<![A-Za-z0-9_.])((?:[A-Za-z_][A-Za-z0-9_]*\s*\.\s*)*)" + re.escape(name) + r"\s*[({]"
-    )
+    if qualifier_root:
+        # A type/object/property at the ROOT of an access needs its own import:
+        # LocalContext.current, Dispatchers.IO, ScreenFailures.fatal(...).
+        # The negative prefix excludes genuine fully-qualified or receiver member uses.
+        root = _qualifier_pattern(name).search(code)
+        if root:
+            return root.start()
+    pattern = _call_pattern(name)
     for match in pattern.finditer(code):
         segments = [part.strip() for part in match.group(1).split(".") if part.strip()]
         # Coroutine yield has no arguments. SequenceScope.yield(value), including
@@ -258,7 +324,7 @@ def parse_file(path: str):
         raw = handle.read()
     imports, aliases, star_packages = {}, set(), set(DEFAULT_STAR_PACKAGES)
     package = ""
-    for line in raw.splitlines():
+    for line in strip_comments_and_strings(raw).splitlines():
         pkg = PACKAGE_RE.match(line)
         if pkg:
             package = pkg.group(1)
@@ -271,14 +337,14 @@ def parse_file(path: str):
             star_packages.add(target[:-2])
             continue
         simple = target.rsplit(".", 1)[-1]
-        imports[simple] = target
+        imports[alias or simple] = target
         if alias:
             aliases.add(alias)
     return raw, package, imports, aliases, star_packages
 
 
-def main() -> int:
-    root = os.path.join(os.path.dirname(os.path.abspath(__file__)), os.pardir)
+def main(root: str | None = None) -> int:
+    root = root or os.path.join(os.path.dirname(os.path.abspath(__file__)), os.pardir)
     ui_root = os.path.normpath(os.path.join(root, "app-ui", "src"))
     if not os.path.isdir(ui_root):
         print(f"repertoire introuvable : {ui_root}", file=sys.stderr)
@@ -319,16 +385,13 @@ def main() -> int:
     for _raw, _package, imports, _aliases, _stars in parsed.values():
         for simple, target in imports.items():
             if target.startswith(WATCHED_PREFIXES):
-                corpus[simple].add(target)
+                corpus[target.rsplit(".", 1)[-1]].add(target)
 
-    # Noms declares par le projet : jamais signales, ou qu'ils soient. Les declarations de
-    # premier niveau sont relevees a part, car ce sont les seules qu'un import du projet peut
-    # viser (voir la verification des imports internes plus bas).
-    project_declarations: set[str] = set()
-    # Nom de premier niveau -> paquets ou il est declare. Le paquet compte : un import interne
-    # qui vise le bon nom dans le mauvais paquet ne se resout pas, et c'est exactement la forme
-    # qu'a prise le defaut du cycle 0.37.
+    # Index packages separately from the legacy callable/member ambiguity guard.
+    # The positive coroutine/object rules below never inherit its global exemption.
     top_level_packages: dict[str, set[str]] = defaultdict(set)
+    object_packages: dict[str, set[str]] = defaultdict(set)
+    project_declarations: set[str] = set()
     with open(os.path.join(root, "settings.gradle.kts"), encoding="utf-8") as handle:
         modules = set(re.findall(r'":([A-Za-z0-9_-]+)"', handle.read()))
     for module in sorted(modules):
@@ -336,30 +399,32 @@ def main() -> int:
         if module == "app-ui":
             module_sources.update(path for path, scopes in file_scopes.items() if "main" in scopes)
         for path in sorted(module_sources):
-            package = ""
-            with open(path, encoding="utf-8") as handle:
-                for line in handle:
-                    pkg = PACKAGE_RE.match(line)
-                    if pkg:
-                        package = pkg.group(1)
-                        continue
-                    decl = DECL_RE.match(line)
-                    if decl:
-                        project_declarations.add(decl.group(1))
-                        if not line[0].isspace():
-                            top_level_packages[decl.group(1)].add(package)
+            raw, package, *_ = parse_file(path)
+            project_declarations.update(match.group(1) for match in
+                (DECL_RE.match(line) for line in strip_comments_and_strings(raw).splitlines()) if match)
+            for name, nominal in top_level_declarations(raw):
+                top_level_packages[name].add(package)
+                if nominal:
+                    object_packages[name].add(package)
+    # Known project singleton objects have an unambiguous qualified root. Classes
+    # can instead be inherited nested types or implicit DSL receivers; resolving
+    # all of those requires Kotlin, not an expanded textual exclusion list.
+    for name, packages in object_packages.items():
+        for package in top_level_packages[name]:
+            corpus[name].add(f"{package}.{name}")
 
     # Test helpers are available to imports in their own source set only. They
     # must not make a production import of an androidTest-only class look valid.
     test_packages = {"test": defaultdict(set), "androidTest": defaultdict(set)}
     for path, (raw, package, _imports, _aliases, _stars) in parsed.items():
         for scope in file_scopes[path] - {"main"}:
-            for line in raw.splitlines():
-                decl = DECL_RE.match(line)
-                if decl and line and not line[0].isspace():
-                    test_packages[scope][decl.group(1)].add(package)
+            for name, _nominal in top_level_declarations(raw):
+                test_packages[scope][name].add(package)
 
-    watched = {name for name in corpus if name not in AMBIGUOUS and name not in project_declarations}
+    watched = {name for name in corpus if name not in AMBIGUOUS and (
+        name not in project_declarations or name in object_packages or
+        name[:1].islower() and any(target.rsplit(".", 1)[0] in TOP_LEVEL_API_PACKAGES
+                                  for target in corpus[name]))}
 
     findings = []
     unresolved_imports = []
@@ -383,21 +448,28 @@ def main() -> int:
             if not resolved:
                 unresolved_imports.append((os.path.relpath(path, root), target, known))
 
-    for path, (raw, _package, imports, aliases, stars) in sorted(parsed.items()):
+    for path, (raw, package, imports, aliases, stars) in sorted(parsed.items()):
         code = strip_comments_and_strings(raw)
+        code = "\n".join(" " * len(line) if IMPORT_RE.match(line) or PACKAGE_RE.match(line) else line
+                         for line in code.split("\n"))
         known_members, serializer_receivers, serializer_factories = member_import_context(raw)
         local_declarations = {
             decl.group(1) for decl in (DECL_RE.match(line) for line in code.splitlines()) if decl
         }
-        for name in sorted(watched):
-            if name in imports or name in aliases or name in local_declarations:
+        scopes = file_scopes[path] - {"main"}
+        used_names = set(re.findall(r"\b[A-Za-z_][A-Za-z0-9_]*\b", code))
+        for name in sorted(watched & used_names):
+            same_package = package in top_level_packages.get(name, set()) or any(
+                package in test_packages[scope].get(name, set()) for scope in scopes)
+            if same_package or name in imports or name in aliases or name in local_declarations:
                 continue
             if any(target.rsplit(".", 1)[0] in stars for target in corpus[name]):
                 continue
             extension_only = bool(corpus[name]) and all(
                 target.startswith(EXTENSION_ONLY_PREFIXES) for target in corpus[name]
             )
-            hit = find_import_requiring_use(code, name, extension_only, known_members, serializer_receivers, serializer_factories)
+            hit = find_import_requiring_use(code, name, extension_only, known_members, serializer_receivers, serializer_factories,
+                                           qualifier_root=name in object_packages or bool(corpus[name] & QUALIFIER_ROOT_IMPORTS))
             if hit is None:
                 continue
             line_no = code[:hit].count("\n") + 1
@@ -407,7 +479,7 @@ def main() -> int:
 
     if not findings and not unresolved_imports:
         total = len(parsed)
-        print(f"check_compose_imports : OK — {total} fichiers, {len(watched)} symboles surveilles.")
+        print(f"check_compose_imports : OK — {total} fichiers, {len(watched)} symboles surveilles ; imports lexicaux, hors typage Kotlin.")
         return 0
 
     if unresolved_imports:

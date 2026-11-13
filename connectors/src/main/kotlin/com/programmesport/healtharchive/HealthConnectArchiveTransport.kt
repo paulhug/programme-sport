@@ -48,12 +48,14 @@ interface HealthConnectArchiveTransport {
 
 /** READ only. No route requested, no writes, no LLM, no hidden network client. */
 class AndroidHealthConnectArchiveTransport(private val client: HealthConnectClient,
-    private val now: ()->Instant = Instant::now): HealthConnectArchiveTransport {
+    private val now: ()->Instant,private val deviceZone:()->java.time.ZoneId): HealthConnectArchiveTransport {
+    /** Preserve the existing (client, now) / trailing-lambda API; DEVICE is production default. */
+    constructor(client:HealthConnectClient,now:()->Instant=Instant::now):this(client,now,java.time.ZoneId::systemDefault)
     // Eight series families at most; process memory only. Sparse pages restore 250.
     private val snapshotPageSizes=mutableMapOf<String,Int>()
     override val supportsDailyTotals:Boolean get()=true
     override suspend fun dailyTotals(type:String,from:java.time.LocalDate,until:java.time.LocalDate,
-        zone:java.time.ZoneId):List<HealthConnectDailyTotal> = HealthConnectDailyAggregateReader(client,now).read(type,from,until,zone)
+        zone:java.time.ZoneId):List<HealthConnectDailyTotal> = HealthConnectDailyAggregateReader(client,now,deviceZone=deviceZone).read(type,from,until,zone)
     companion object {
         val types: Map<String,KClass<out Record>> = HealthConnectArchiveMapping.requested.associateBy { requireNotNull(it.simpleName) }
         fun permission(type: String)=HealthPermission.getReadPermission(requireNotNull(types[type]))

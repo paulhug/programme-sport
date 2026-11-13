@@ -2,6 +2,7 @@ package com.programmesport.adaptive
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.*
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
 import com.programmesport.*
@@ -68,5 +69,40 @@ class SessionSwitchTypedJourneyTest {
         assertTrue(started!!.actual.isEmpty())
         assertTrue(started!!.done.isEmpty())
         assertNull(started!!.finished)
+    }
+
+    @Test fun sameFactsAfterDataReplacementRequireFreshProposalAndRejectPreviousPreviewCallback() {
+        var commits = 0
+        var epoch by mutableStateOf(1L)
+        val retention = SessionSwitchRetention()
+        compose.setContent { MaterialTheme {
+            SessionSwitchSheetContent(pack, facts, false, {}, { s, view, done ->
+                assertNull(SessionChange.startRefusal(pack, facts, view, s, false))
+                assertTrue(s.actual.isEmpty())
+                commits++
+                done(true, null)
+            }, retention = retention, sourceEpoch = epoch)
+        } }
+        awaitTag("switch-tile-walk")
+        compose.onNodeWithTag("switch-tile-walk").performScrollTo().performClick()
+        compose.onNodeWithTag("switch-tile-WALK:ENDURANCE").performScrollTo().performClick()
+        compose.onNodeWithTag("switch-tile-45").performScrollTo().performClick()
+        awaitTag("switch-proposal")
+        val first = requireNotNull(retention.controller.displayed)
+        compose.onNodeWithTag("switch-detail").performScrollTo().performClick()
+        awaitTag("training-preview")
+        val oldClick = requireNotNull(compose.onNodeWithTag("training-start").fetchSemanticsNode()
+            .config[SemanticsActions.OnClick].action)
+        compose.runOnIdle { epoch = 2 }
+        compose.awaitOrDump("proposition recalculée après remplacement des données", 45_000) {
+            retention.controller.displayed != null && retention.controller.displayed !== first && retention.capturedEpoch == 2L
+        }
+        compose.runOnIdle { oldClick() }
+        assertEquals(0, commits)
+        compose.onNodeWithTag("switch-detail").performScrollTo().performClick()
+        awaitTag("training-preview")
+        compose.onNodeWithTag("training-start").performClick()
+        compose.waitForIdle()
+        assertEquals(1, commits)
     }
 }

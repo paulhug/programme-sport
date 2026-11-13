@@ -9,6 +9,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.programmesport.healtharchive.*
+import com.programmesport.HealthDiagnosticMetadata
 import kotlinx.serialization.json.*
 import java.time.*
 import kotlinx.coroutines.ensureActive
@@ -82,6 +83,7 @@ internal fun samsungTaskContext(task: HealthImportTask,label: (String)->String):
         return
     }
     if(HealthImportIdentity.source(run)!=HealthImportSource.SAMSUNG_DIRECT)return
+    HealthClosedTechnicalFaultRows(run,emptyMap(),familyLabel)
     var page by rememberSaveable(run.id) { mutableIntStateOf(0) }
     Text("Bilan de l’import",style=MaterialTheme.typography.titleMedium)
     run.firstTaskId?.let { id -> run.tasks.indexOfFirst { it.id==id }.takeIf { it>=0 }?.let { index ->
@@ -124,22 +126,23 @@ internal fun samsungTaskContext(task: HealthImportTask,label: (String)->String):
 /** No request context or raw exception is rendered, even for closed imports with no pages. */
 @Composable private fun HealthConnectTechnicalFaults(run:HealthImportRun,familyLabel:(String)->String,dailyFaults:Map<String,HealthImportFault>) {
     Text("Diagnostic technique Health Connect",style=MaterialTheme.typography.titleMedium)
-    val faults=run.tasks.mapNotNull { task -> task.diagnostic?.fault?.let { fault ->
-        val type=(task.spec["type"] as? JsonPrimitive)?.contentOrNull
-            ?.takeIf {it in AndroidHealthConnectArchiveTransport.types}
-        listOf(type,fault.stage.name,fault.code.name,fault.reason.name,fault.exceptionClass?.className,"Enregistrements")
-    } }.plus(dailyFaults.filterKeys {it in HealthConnectDailyAggregateReader.types}.toSortedMap().map { (type,fault)->
-        listOf(type,fault.stage.name,fault.code.name,fault.reason.name,fault.exceptionClass?.className,"Totaux journaliers")
-    }).distinct()
+    HealthClosedTechnicalFaultRows(run,dailyFaults,familyLabel)
+}
+
+/** Closed metadata only; shared by Samsung and Health Connect without rendering task JSON. */
+@Composable private fun HealthClosedTechnicalFaultRows(run:HealthImportRun,dailyFaults:Map<String,HealthImportFault>,familyLabel:(String)->String) {
+    val faults=HealthDiagnosticMetadata.rows(run,AndroidHealthConnectArchiveTransport.types.keys,run.id,dailyFaults)
     if(faults.isEmpty())Text("Aucune cause technique conservée pour cet import.")
-    faults.forEach { row ->
+    faults.forEach {row->
         Column(Modifier.padding(vertical=8.dp),verticalArrangement=Arrangement.spacedBy(4.dp)) {
-            Text(row[0]?.let(familyLabel) ?: "Famille Health Connect",style=MaterialTheme.typography.titleSmall)
-            Text("Lecture : ${row[5]}",style=MaterialTheme.typography.bodySmall)
-            Text("Étape : ${row[1]}",style=MaterialTheme.typography.bodySmall)
-            Text("Code : ${row[2]}",style=MaterialTheme.typography.bodySmall)
-            Text("Raison : ${row[3]}",style=MaterialTheme.typography.bodySmall)
-            Text("Exception : ${row[4] ?: "non conservée pour cet ancien import"}",style=MaterialTheme.typography.bodySmall)
+            Text(row.family?.let(familyLabel) ?: "Famille de données",style=MaterialTheme.typography.titleSmall)
+            if(row.attempt==HealthDiagnosticMetadata.Attempt.PREVIOUS)
+                Text("Cause conservée d’un essai précédent",style=MaterialTheme.typography.bodySmall)
+            Text("Lecture : ${if(row.reading==HealthDiagnosticMetadata.Reading.DAILY_TOTALS)"Totaux journaliers" else "Enregistrements"}",style=MaterialTheme.typography.bodySmall)
+            Text("Étape : ${row.stage.name}",style=MaterialTheme.typography.bodySmall)
+            Text("Code : ${row.code.name}",style=MaterialTheme.typography.bodySmall)
+            Text("Raison : ${row.reason.name}",style=MaterialTheme.typography.bodySmall)
+            Text("Exception : ${row.exception?.className ?: "non conservée pour cet ancien import"}",style=MaterialTheme.typography.bodySmall)
         }
     }
 }

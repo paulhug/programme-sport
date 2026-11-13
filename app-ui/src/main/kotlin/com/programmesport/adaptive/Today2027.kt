@@ -410,9 +410,11 @@ internal fun Today2027(
             onRestToday = { vm.declineToday(it) },
             onClose = { vm.sessionSwitchRetention.clear(); sessionChangeOpen = false },
             retention = vm.sessionSwitchRetention,
+            sourceEpoch = editorialEpoch,
             onStart = { session, view, done ->
                 vm.startOnDemand(
                     session, vm.pack, onDemandFacts(state, declinedToday = false), view, view.consultation.proposal.request.bodyweightOnly,
+                    expectedDataEpoch = editorialEpoch,
                     onError = { done(false, it) },
                     onSaved = { done(true, null); sessionChangeOpen = false; onSessionSwitchAction(com.programmesport.experience.training.OnDemandAction2027.RESUME_SESSION) },
                 )

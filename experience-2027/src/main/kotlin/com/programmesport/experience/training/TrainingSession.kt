@@ -325,13 +325,16 @@ object LiveSessions {
         val dose = listOfNotNull(
             r.reps?.let { "$it rép." },
             r.seconds?.let { com.programmesport.HumanDuration.seconds(it.toLong(), com.programmesport.HumanDuration.Precision.SECONDS) },
-            r.distanceM?.let { Prescriptions.distanceFr(it) },
+            r.distanceM?.let { "${recordedNumberFr(it)} m" },
         ).joinToString(" · ") + side
-        val effort = when {
-            r.rir != null -> " · RIR ${r.rir}"
-            r.rpe != null -> " · RPE ${number(r.rpe!!)}"
-            else -> ""
+        val effort = listOfNotNull(r.rir?.let { " · RIR $it" }, r.rpe?.let { " · RPE ${recordedNumberFr(it)}" }).joinToString("")
+        val rest = r.realRest?.let { " · repos réel avant série : ${com.programmesport.HumanDuration.seconds(it.toLong(), com.programmesport.HumanDuration.Precision.SECONDS)}" }.orEmpty()
+        val technique = when (r.techniqueOk) { true -> " · technique maîtrisée déclarée"; false -> " · technique dégradée déclarée"; null -> "" }
+        val context = when (r.context) {
+            "normal" -> ""; "light" -> " · allégé volontairement"; "pain" -> " · douleur déclarée"
+            "calibration" -> " · prise de repères"; "return" -> " · reprise"; "illness" -> " · maladie / récupération"
+            else -> " · contexte déclaré : ${r.context}"
         }
-        return "$dose · ${Prescriptions.loadFr(r.load).replaceFirstChar { it.lowercase() }}$effort"
+        return "$dose · ${recordedLoadFr(r.load).replaceFirstChar { it.lowercase() }}$effort$rest$technique$context"
     }
 }

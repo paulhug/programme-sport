@@ -102,6 +102,18 @@ internal class AmbitionAtelierController(
     val busy = MutableStateFlow(false)
     val notice = MutableStateFlow<String?>(null)
     val adoptedGoalId = MutableStateFlow<String?>(null)
+    private val mutableCreationInputReady = MutableStateFlow(false)
+    val creationInputReady = mutableCreationInputReady.asStateFlow()
+    private fun canAcceptCreationInput() = ownerScope.isActive && !restorationPending && !openingGoal && editingGoalId.value == null &&
+        interactive && adoptedGoalId.value == null && action.value?.phase !in setOf(ActionPhase.WRITING, ActionPhase.DONE)
+    private fun publishCreationInputReady() { mutableCreationInputReady.value = canAcceptCreationInput() }
+
+    /** Explicit handoff only: the host first reviews replacement of a different non-empty draft. */
+    fun acceptAssistantPhrase(expectedPhrase: String, incoming: String): Boolean {
+        if (!mutableCreationInputReady.value || !canAcceptCreationInput() || phrase != expectedPhrase || incoming.isBlank() || incoming.length > 4000) return false
+        edit(incoming)
+        return phrase == incoming && canAcceptCreationInput()
+    }
 
     init {
         require(modelDebounceMillis >= 0 && modelTimeoutMillis > 0)
@@ -120,7 +132,7 @@ internal class AmbitionAtelierController(
                 restorationPending = false
                 val openAsPhrase = openCreationAfterRestore
                 openCreationAfterRestore = false
-                if (saved == null) return@launch
+                if (saved == null) { publishCreationInputReady(); return@launch }
                 phrase = saved.phrase
                 configuration.value = saved.configuration
                 confirmed = !openAsPhrase && saved.understandingConfirmed && AmbitionUnderstanding.understand(phrase).qualification.proceeds
@@ -154,6 +166,7 @@ internal class AmbitionAtelierController(
                 else -> readLater(phrase)
             }
         }
+        publishCreationInputReady()
     }
 
     fun edit(text: String) {
@@ -395,6 +408,7 @@ internal class AmbitionAtelierController(
         if (!interactive || checked == null && checkedConfiguration == null || action.value?.phase != ActionPhase.PREPARED || adoptedGoalId.value != null) return
         review = null; configurationReview = null
         action.value = action.value?.let(ActionPresentation::writing)
+        publishCreationInputReady()
         ownerScope.launch {
             try {
                 val permit = gateway.approveReviewed(checked?.request ?: requireNotNull(checkedConfiguration).request, false)
@@ -493,6 +507,7 @@ internal class AmbitionAtelierController(
     private fun scene() = AmbitionScenes.atelier(AmbitionUnderstanding.understand(phrase), project, step, confirmed,
         protocolNames = pack.tests.associate { it.id to it.name })
     private fun publish() {
+        publishCreationInputReady()
         val current = scene()
         mutableScene.value = current
         mutableClarifications.value = AmbitionProtocolScenes.read(pack, current, questions, requestedEdit = editingGoalId.value != null)

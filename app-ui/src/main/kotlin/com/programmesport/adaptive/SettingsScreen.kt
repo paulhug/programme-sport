@@ -37,6 +37,9 @@ fun SettingsScreen(
     restoreTrace: (() -> Unit)? = null,
 ) {
     val settings = state.settings
+    val consentEpoch by vm.dataEpoch.collectAsState()
+    val consentHead=state.consentSettingsHead()
+    val consentGestures=rememberConsentSettingsGestures(vm to consentEpoch) {vm to vm.dataEpoch.value}
     fun update(change: Settings.() -> Settings) {
         vm.updateSettings(change)
     }
@@ -89,7 +92,8 @@ fun SettingsScreen(
                 detail = "Le modèle répond sur cet appareil. Tu choisis quand il est utilisé.",
                 checked = settings.localAssistantEnabled,
                 modifier = Modifier.testTag("settings-local-ai"),
-            ) { checked -> update { copy(localAssistantEnabled = checked) } }
+                changed=consentGestures.bind<Boolean> { checked -> vm.updateConsentSettings(consentHead,consentEpoch) { copy(localAssistantEnabled = checked) } },
+            )
             HorizontalDivider()
             ListRow("", "Ouvrir les réglages de l'Assistant", "Modèle, processeur, mémoire et accès Santé", icon = SportIcons.Assistant,
                 onClick = openAssistantSettings)

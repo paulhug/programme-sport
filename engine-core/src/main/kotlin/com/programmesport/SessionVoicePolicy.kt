@@ -24,7 +24,7 @@ class SessionVoicePolicy {
         if (explicit) {
             // Explicit replay may read today's state, but must not replay an expired deadline later.
             if (timer != null && SessionTime.remaining(timer, now).millis == 0L) announcedTimer = timer
-            return Update(true, words(s, name, detailed))
+            return Update(true, words(s, now, name, detailed))
         }
         // A service/recreated observer first establishes its baseline, without replaying old instructions.
         if (old == null || old.id != s.id) { announcedTimer = timer; return Update(true) }
@@ -36,7 +36,7 @@ class SessionVoicePolicy {
             )
             if (correction) { announcedTimer = timer; return Update(true) }
             if (old.current != s.current || old.stage != s.stage)
-                return Update(true, words(s, name, false))
+                return Update(true, words(s, now, name, false))
             return Update(true)
         }
         if (timer != null && timer != announcedTimer && timer.frozen == null &&
@@ -50,8 +50,15 @@ class SessionVoicePolicy {
         return Update(false)
     }
 
-    private fun words(s: Session, name: (String) -> String, detailed: Boolean): String {
-        if (s.stage == Stage.REST) return "Repos. ${s.timer?.seconds?.let(SpokenPrescription::duration).orEmpty()}"
+    private fun words(s: Session, now: BenchmarkClock, name: (String) -> String, detailed: Boolean): String {
+        if (s.stage == Stage.REST) {
+            val remaining = s.timer?.let { SessionTime.remaining(it, now).millis }
+            return when {
+                remaining == null -> "Repos. Le temps restant est inconnu. Reprends quand tu veux."
+                remaining == 0L -> "Temps de repos prévu écoulé. Reprends quand tu veux."
+                else -> "Repos. Temps restant : ${SpokenPrescription.duration(((remaining + 999) / 1000).coerceAtMost(Int.MAX_VALUE.toLong()).toInt())}."
+            }
+        }
         val current = s.plan.steps.firstOrNull { it.id == s.current }
         val step = if (s.stage == Stage.TRANSITION) {
             fun available(step: Step) = step.id !in s.done + s.pending + s.skipped && s.done.containsAll(step.dependsOn)

@@ -95,12 +95,15 @@ object NextAfterSession {
         val related = nextPlan.steps.filter { s -> s.adjustment?.let { it.episode == sessionId || sessionId in it.evidence } == true }.map { it.id }.toSet()
         val (change, changeFr) = when {
             related.isNotEmpty() -> {
-                val lines = DecisionExplainer.of(LegacyDecisions.of(nextPlan, now, dates), name, zone).lines.filter { it.stepId in related }
+                val lines = DecisionExplainer.of(LegacyDecisions.of(nextPlan, now, dates), name, zone).lines.filter { it.stepId in related }.map { line ->
+                    val step = nextPlan.steps.single { it.id == line.stepId }
+                    if (TrainingReports.comparableReference(step)) line else line.copy(changeFr = TrainingReports.REFERENCE_CONVENTION_UNKNOWN_FR)
+                }
                 val first = lines.first()
                 val more = (lines.size - 1).takeIf { it > 0 }?.let { " Et $it autre${if (it > 1) "s" else ""} exercice${if (it > 1) "s" else ""}." }.orEmpty()
                 NextChange.CHANGED to "Découle de cette séance — ${first.exerciseFr} : ${first.changeFr.trimEnd('.')}.$more"
             }
-            firstSession -> NextChange.UNCHANGED to "C'est ta première séance : la suite part de ce que tu viens de faire."
+            firstSession -> NextChange.UNCHANGED to "C'est ta première séance : aucun ajustement de dose de la suite ne cite cette séance."
             else -> NextChange.UNCHANGED to "Aucune dose de ta prochaine séance ne découle de celle-ci."
         }
         return NextAfterSessionScene(next.titleFr, whenFr, nextPlan.id, change, changeFr, learned, learnedEmpty, sport)

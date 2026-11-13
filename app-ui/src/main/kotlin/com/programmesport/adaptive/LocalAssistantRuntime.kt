@@ -389,7 +389,7 @@ internal class LocalAssistantRuntime(private val context: Context) : LocalChatBa
             val pending = prepareJob
             prepareJob = null
             preparing.value = false
-            runtimeEvidence.update { it.unloaded() }
+            runtimeEvidence.update { it.unloaded().copy(releaseRequested=true) }
             activeBackend.value = ""
             pending
         }
@@ -897,8 +897,21 @@ internal class LocalAssistantRuntime(private val context: Context) : LocalChatBa
      * Un tour de conversation, diffusé. Le délai appartient au profil mémoire ; le processus
      * d'inférence l'applique lui-même et interrompt la génération au-delà.
      */
-    override suspend fun chat(conversation: ChatConversation, message: String, onChunk: (String) -> Unit): ChatReply {
-        val ticket = workOwner.begin()
+    /** Capture before a suspended context read or narration lock, not only at native entry. */
+    fun requestGeneration():Long=workOwner.generation()
+    fun backendForGeneration(expectedGeneration:Long=requestGeneration()):LocalChatBackend = object:LocalChatBackend {
+        override val modelId:String get()=this@LocalAssistantRuntime.modelId
+        override suspend fun chat(conversation:ChatConversation,message:String,onChunk:(String)->Unit):ChatReply =
+            chatOwned(conversation,message,onChunk,expectedGeneration)
+        override fun forget() = workOwner.ifGeneration(expectedGeneration) {this@LocalAssistantRuntime.forget()}
+    }
+
+    override suspend fun chat(conversation: ChatConversation, message: String, onChunk: (String) -> Unit): ChatReply =
+        chatOwned(conversation,message,onChunk,null)
+
+    private suspend fun chatOwned(conversation:ChatConversation,message:String,onChunk:(String)->Unit,
+        expectedGeneration:Long?):ChatReply {
+        val ticket = workOwner.begin(expectedGeneration)
         try { return withContext(Dispatchers.Default) {
             workOwner.requireCurrent(ticket)
             val (generation, identity) = synchronized(evidenceGate) {
@@ -948,7 +961,7 @@ internal class LocalAssistantRuntime(private val context: Context) : LocalChatBa
             preparing.value = false
             // MSG_FORGET closes the native engine as well as its conversation.
             // Closing a thread cannot clear an observed failure such as a refused file digest.
-            runtimeEvidence.update { it.unloaded(it.failure) }
+            runtimeEvidence.update { it.unloaded(it.failure).copy(releaseRequested=true) }
             activeBackend.value = ""
             pending
         }
@@ -968,8 +981,8 @@ internal class LocalAssistantRuntime(private val context: Context) : LocalChatBa
      * modèle n'est pas installé ou si une préparation tourne déjà ; un échec n'est pas montré
      * ici — le tour suivant le rencontrera avec sa cause exacte.
      */
-    fun prepare(conversation: ChatConversation) {
-        val ticket = workOwner.begin()
+    fun prepare(conversation: ChatConversation,expectedGeneration:Long?=null) {
+        val ticket = workOwner.begin(expectedGeneration)
         val request = synchronized(evidenceGate) {
             if (!installed() || prepareJob != null) return@synchronized null
             refreshEvidence()

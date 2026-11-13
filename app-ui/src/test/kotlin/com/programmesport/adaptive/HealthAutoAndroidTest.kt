@@ -345,4 +345,105 @@ class HealthAutoAndroidTest {
         assertTrue(request.workSpec.constraints.requiresBatteryNotLow())
         resetPreferences()
     }
+    @Test @Config(sdk=[34])
+    fun disableRetiresConsentBeforeWaitingForNonCooperativeProviderCleanup()=runBlocking {
+        resetPreferences()
+        WorkManagerTestInitHelper.initializeTestWorkManager(context,Configuration.Builder().setExecutor(SynchronousExecutor()).build())
+        val db=androidx.room.Room.inMemoryDatabaseBuilder(context,LocalDatabase::class.java).build()
+        val entered=CompletableDeferred<Unit>();val cleanup=CompletableDeferred<Unit>();val release=CompletableDeferred<Unit>()
+        var checkpoint=HealthSyncCheckpoint("empty",HealthSyncState())
+        var sequence=0
+        val pending=object:HealthSyncStore {
+            override suspend fun load()=checkpoint
+            override suspend fun save(expectedRevision:String,state:HealthSyncState):HealthSyncCheckpoint {
+                check(expectedRevision==checkpoint.revision)
+                assertTrue("No retired provider payload may publish",state.records.isEmpty())
+                return HealthSyncCheckpoint("synthetic-${++sequence}",state).also {checkpoint=it}
+            }
+            override suspend fun clear()=Unit
+        }
+        val gateway=object:HealthGateway {
+            override suspend fun access()=this@HealthAutoAndroidTest.access()
+            override suspend fun changesToken(category:HealthCategory)="SYNTHETIC-token"
+            override suspend fun read(categories:Set<HealthCategory>,window:HealthWindow):HealthReadResult {
+                entered.complete(Unit)
+                try {awaitCancellation()} finally {withContext(NonCancellable) {cleanup.complete(Unit);release.await()}}
+            }
+            override suspend fun disconnect()=Unit
+        }
+        val controller=HealthAutoController(context,gateway,Repository(db),pending,kotlinx.coroutines.sync.Mutex())
+        controller.preferences.save("initial",enabled().copy(config=enabled().config.copy(background=false)))
+        var disabling:Job?=null
+        try {
+            controller.onVisible();withTimeout(10000) {entered.await()}
+            val disableJob=launch {controller.disable()}
+            disabling=disableJob
+            withTimeout(10000) {cleanup.await()}
+            assertFalse("Consent must already be withdrawn while the old provider has not returned",controller.preferences.load().config.enabled)
+            assertNotEquals("test-generation",controller.preferences.load().generation)
+            assertEquals(HealthAutoStatus.DISABLED,controller.preferences.load().status)
+            assertTrue(disableJob.isActive)
+            release.complete(Unit);withTimeout(10000) {disableJob.join()}
+            assertEquals(HealthAutoStatus.DISABLED,controller.preferences.load().status)
+        } finally {release.complete(Unit);disabling?.cancelAndJoin();controller.onHidden();db.close();resetPreferences()}
+    }
+
+    @Test @Config(sdk=[34])
+    fun retiredArchiveWorkerReturnsBeforeCreatingArchiveOrSdkClient()=runBlocking {
+        resetPreferences()
+        val prefs=HealthAutoPreferences(context)
+        val file=java.io.File(context.noBackupFilesDir,"health-data-v1.db")
+        assertFalse(file.exists())
+        val worker=androidx.work.testing.TestListenableWorkerBuilder<HealthAutoWorker>(context)
+            .setInputData(androidx.work.workDataOf("generation" to "retired-generation","archive" to "a".repeat(64))).build()
+        assertEquals(androidx.work.ListenableWorker.Result.success(),worker.doWork())
+        assertFalse(file.exists())
+        assertEquals("initial",prefs.load().generation)
+        resetPreferences()
+    }
+
+    @Test @Config(sdk=[34])
+    fun clockRollbackAcrossTheDstDayReplacesFutureQueuedOpportunitiesWithoutDuplicatingSlots()=runBlocking {
+        resetPreferences()
+        WorkManagerTestInitHelper.initializeTestWorkManager(context,Configuration.Builder().setExecutor(SynchronousExecutor()).build())
+        val prefs=HealthAutoPreferences(context)
+        val state=enabled().copy(config=enabled().config.copy(windows=listOf("01:30","23:00")))
+        assertTrue(prefs.save("initial",state))
+        val jobs=HealthAutoWork(context,prefs)
+        val zone="America/New_York"
+        val later=Instant.parse("2026-11-02T14:00:00Z").toEpochMilli()
+        val earlier=Instant.parse("2026-11-01T04:00:00Z").toEpochMilli()
+        val wm=WorkManager.getInstance(context)
+        try {
+            jobs.reconcile(access(),later,zone)
+            val stale=wm.getWorkInfosByTag(HealthAutoWork.TAG).get().filter {!it.state.isFinished}
+            assertEquals(2,stale.size)
+            jobs.reconcile(access(),earlier,zone)
+            val all=wm.getWorkInfosByTag(HealthAutoWork.TAG).get()
+            assertTrue(all.filter {old->stale.any {it.id==old.id}}.all {it.state.isFinished})
+            val fresh=all.filter {!it.state.isFinished}
+            assertEquals(2,fresh.size)
+            assertTrue(fresh.any {"opportunity:${Instant.parse("2026-11-01T05:30:00Z").toEpochMilli()}" in it.tags})
+            assertTrue(fresh.any {"opportunity:${Instant.parse("2026-11-02T04:00:00Z").toEpochMilli()}" in it.tags})
+            jobs.reconcile(access(),earlier+1000,zone)
+            assertEquals(fresh.map {it.id}.toSet(),wm.getWorkInfosByTag(HealthAutoWork.TAG).get().filter {!it.state.isFinished}.map {it.id}.toSet())
+        } finally {jobs.cancel();resetPreferences()}
+    }
+
+    @Test @Config(sdk=[34])
+    fun anOldZoneSlotReturnsBeforeInspectingTheDeviceProvider()=runBlocking {
+        resetPreferences()
+        val oldZone=java.util.TimeZone.getDefault()
+        java.util.TimeZone.setDefault(java.util.TimeZone.getTimeZone("UTC"))
+        try {
+            assertTrue(HealthAutoPreferences(context).save("initial",enabled()))
+            val calls=TestHealthGateway.calls.get()
+            val worker=androidx.work.testing.TestListenableWorkerBuilder<HealthAutoWorker>(context)
+                .setInputData(androidx.work.workDataOf("generation" to "test-generation","slot" to 0,"at" to now))
+                .setTags(listOf("generation:test-generation:America/New_York")).build()
+            assertEquals(androidx.work.ListenableWorker.Result.success(),worker.doWork())
+            assertEquals(calls,TestHealthGateway.calls.get())
+        } finally {java.util.TimeZone.setDefault(oldZone);resetPreferences()}
+    }
+
 }

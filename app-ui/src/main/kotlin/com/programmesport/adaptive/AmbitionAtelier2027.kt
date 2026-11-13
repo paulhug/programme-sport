@@ -97,6 +97,7 @@ internal fun AmbitionAtelier2027(
     onAdvancedExerciseGoal: (() -> Unit)? = null,
     localReadState: AmbitionLocalReadState = AmbitionLocalReadState.IDLE,
     onRetryLocalRead: (() -> Unit)? = null,
+    focusedRequirementId: String? = null,
 ) {
     var detailedCreation by rememberSaveable { mutableStateOf(compactCreation && scene.currentStep == AtelierStep.KNOWN) }
     var answeredCreationQuestions by rememberSaveable { mutableStateOf(emptyList<String>()) }
@@ -139,8 +140,12 @@ internal fun AmbitionAtelier2027(
     var creationDetails by rememberSaveable(scene.phrase) { mutableStateOf(false) }
     val showDetails = !compactCreation || detailedCreation || creationDetails
     var editingConfiguration by rememberSaveable(scene.phrase) { mutableStateOf<String?>(null) }
+    LaunchedEffect(focusedRequirementId, scene.phrase) {
+        if (focusedRequirementId != null) editingConfiguration = focusedRequirementId
+    }
     val editingQuestion = (clarification?.editableQuestions.orEmpty() + clarification?.selections.orEmpty())
         .distinctBy { it.requirementId }.singleOrNull { it.requirementId == editingConfiguration }
+    val targetedQuestion = editingQuestion?.takeIf { it.requirementId == focusedRequirementId }
     val clarificationRows = if (onConfigurationChange != null)
         (listOfNotNull(editingQuestion) + clarification?.questions.orEmpty()
             .filterNot { it.requirementId == editingQuestion?.requirementId }).take(3) else emptyList()
@@ -285,6 +290,15 @@ internal fun AmbitionAtelier2027(
                     }
                     AtelierStep.KNOWN -> {
                         Text("Où tu en es.", style = MaterialTheme.typography.bodyLarge)
+                        if (targetedQuestion != null && onConfigurationChange != null) {
+                            conditionDrafts.SaveableStateProvider(conditionDraftKey(targetedQuestion)) {
+                                AmbitionProtocolQuestion2027(targetedQuestion, onConfigurationChange, onOpenTest,
+                                    Modifier.testTag("first-reference-targeted-editor"))
+                            }
+                        } else if (focusedRequirementId != null && scene.understanding.confirmed && !creationBusy && clarification != null &&
+                            clarification.editableQuestions.none { it.requirementId == focusedRequirementId }) {
+                            Text("Ce repère n’a plus de choix de protocole disponible dans cette lecture. Aucun choix n’a été appliqué.")
+                        }
                         scene.state.emptyFr?.let { Text(it, Modifier.testTag("ambition-state-empty")) }
                         scene.state.rows.forEach { proof ->
                             AmbitionBlock("ambition-proof-${proof.id}", "${proof.labelFr}, ${proof.natureFr}. ${proof.valueFr.orEmpty()} ${proof.messageFr} ${proof.gapFr}. ${proof.sources.joinToString { it.labelFr }}") {
@@ -335,14 +349,14 @@ internal fun AmbitionAtelier2027(
                                     .testTag("ambition-protocol-edit-close-${proof.id}")) { Text("Terminer le choix") }
                             }
                             if (onConfigurationChange != null) clarificationRows
-                                .filter { it.requirementId == proof.id }.forEach { question ->
+                                .filter { it.requirementId == proof.id && it.requirementId != targetedQuestion?.requirementId }.forEach { question ->
                                     conditionDrafts.SaveableStateProvider(conditionDraftKey(question)) {
                                         AmbitionProtocolQuestion2027(question, onConfigurationChange, onOpenTest)
                                     }
                                 }
                         }
                         if (onConfigurationChange != null) clarificationRows
-                            .filter { question -> scene.state.rows.none { it.id == question.requirementId } }.forEach { question ->
+                            .filter { question -> question.requirementId != targetedQuestion?.requirementId && scene.state.rows.none { it.id == question.requirementId } }.forEach { question ->
                                 conditionDrafts.SaveableStateProvider(conditionDraftKey(question)) {
                                     AmbitionProtocolQuestion2027(question, onConfigurationChange, onOpenTest)
                                 }

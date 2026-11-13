@@ -25,12 +25,44 @@ internal object NativeMapPerspective {
 internal class NativeMapPerspectiveCamera(initialTilt: Double?) {
     var tilt by mutableDoubleStateOf(NativeMapPerspective.admittedTilt(initialTilt))
         private set
-    private var pending = false
-    fun request(threeD: Boolean) { tilt = NativeMapPerspective.targetTilt(threeD); pending = true }
-    fun gesture() { pending = false }
-    fun idle(actualTilt: Double) {
-        val actual = NativeMapPerspective.admittedTilt(actualTilt)
-        if (!pending || kotlin.math.abs(actual - tilt) < 1e-4) { tilt = actual; pending = false }
+    var actualTilt by mutableDoubleStateOf(tilt)
+        private set
+    var pending by mutableStateOf(false)
+        private set
+    var revision by mutableLongStateOf(0L)
+        private set
+    private var held = false
+    private var style: Any? = null
+    private var retries = 1
+    fun satisfied(threeD: Boolean, actual: Double) = !pending &&
+        (if (threeD) NativeMapPerspective.inclined(tilt) else kotlin.math.abs(tilt) < 1e-4) &&
+        kotlin.math.abs(actual - tilt) < 1e-4
+    fun request(threeD: Boolean) {
+        tilt = NativeMapPerspective.targetTilt(threeD); pending = true; retries = 1; revision++
+    }
+    fun gesture(actual: Double? = null) {
+        held = false; pending = false; retries = 0
+        actual?.let { actualTilt = NativeMapPerspective.admittedTilt(it); tilt = actualTilt }
+    }
+    // A style/lifecycle boundary may emit an intermediate idle before the replacement is ready.
+    fun hold() { held = true; pending = true; retries = 1 }
+    fun styleReady(owner: Any) {
+        if (held || style !== owner) {
+            style = owner; held = false; pending = true; retries = 1; revision++
+        }
+    }
+    fun interrupted(actual: Double) { idle(actual) }
+    /** Only an acknowledged target or a genuine gesture may replace the private camera snapshot. */
+    fun idle(actual: Double): Boolean {
+        actualTilt = NativeMapPerspective.admittedTilt(actual)
+        if ((pending || held) && kotlin.math.abs(actualTilt - tilt) >= 1e-4) {
+            pending = true
+            // A rejecting SDK must not create an animation/recomposition loop.
+            if (retries > 0) { retries--; revision++ }
+            return false
+        }
+        tilt = actualTilt; pending = false
+        return true
     }
 }
 
@@ -39,12 +71,19 @@ internal class NativeMapPerspectiveControl {
     var ready by mutableStateOf(false)
     var threeD by mutableStateOf(false)
     var volumesConfigured by mutableStateOf(false)
+    var pending by mutableStateOf(false)
+    var styleReady by mutableStateOf(false)
     var message by mutableStateOf<String?>(null)
         private set
     var select: (Boolean) -> Unit = {}
-    fun bind(owner: Any, ready: Boolean, threeD: Boolean, volumes: Boolean, select: (Boolean) -> Unit) {
+    fun bind(owner: Any, ready: Boolean, threeD: Boolean, volumes: Boolean, select: (Boolean) -> Unit) =
+        bind(owner, ready, threeD, volumes, false, true, select)
+    fun bind(owner: Any, ready: Boolean, threeD: Boolean, volumes: Boolean, pending: Boolean,
+        styleReady: Boolean, select: (Boolean) -> Unit) {
         if (this.owner !== owner) message = null
-        this.owner = owner; this.ready = ready; this.threeD = threeD; volumesConfigured = volumes; this.select = select
+        this.owner = owner; this.ready = ready; this.threeD = threeD; volumesConfigured = volumes
+        this.pending = pending; this.styleReady = styleReady
+        this.select = { value -> if (this.owner === owner && this.ready) select(value) }
     }
     fun detach(owner: Any) { if (this.owner === owner) { this.owner = null; ready = false; select = {}; message = null } }
     fun report(owner: Any, message: String?) { if (this.owner === owner) this.message = message }
@@ -62,9 +101,13 @@ internal fun NativeMapPerspectiveOptions(control: NativeMapPerspectiveControl) {
                     })
             }
         }
-        if (control.threeD) Text(if (control.volumesConfigured)
-            "Vue inclinée. Bâtiments en volume dès le zoom 15, uniquement quand le fond fournit leurs hauteurs."
-            else "Vue inclinée. Ce fond ne fournit pas de volumes de bâtiments.", style = MaterialTheme.typography.bodySmall)
+        if (control.pending) Text("Vue ${if (control.threeD) "3D" else "2D"} demandée · changement en cours.",
+            style = MaterialTheme.typography.bodySmall)
+        else if (control.threeD) Text(when {
+            !control.styleReady -> "Vue inclinée. Fond de carte en cours de chargement."
+            control.volumesConfigured -> "Vue inclinée. Les bâtiments dotés de hauteurs peuvent apparaître en volume en zoomant."
+            else -> "Vue inclinée. Volumes de bâtiments indisponibles pour ce fond."
+        }, style = MaterialTheme.typography.bodySmall)
         control.message?.let { Text(it, Modifier.semantics { liveRegion = LiveRegionMode.Polite }) }
     }
 }
@@ -91,12 +134,16 @@ internal object NativeMapBuildings {
                 expression(text(">"), height, JsonPrimitive(0)), expression(text(">="), base, JsonPrimitive(0)),
                 // Discard malformed depths instead of clamping or substituting a building height.
                 expression(text("<="), height, JsonPrimitive(10_000)),
-                expression(text(">="), height, base))
+                expression(text(">"), height, base))
             val palette = VectorBasemapStyle.palette(dark)
             buildJsonObject {
                 put("id", "$PREFIX$source"); put("type", "fill-extrusion")
-                put("source", source); put("source-layer", "building"); put("minzoom", 15)
-                put("filter", filter)
+                put("source", source); put("source-layer", "building")
+                put("minzoom", original["minzoom"]?.takeIf {
+                    it.jsonPrimitive.doubleOrNull?.let { zoom -> zoom.isFinite() && zoom > 15.0 } == true
+                } ?: JsonPrimitive(15))
+                original["maxzoom"]?.let { put("maxzoom", it) }
+                put("filter", original["filter"]?.let { expression(text("all"), it, filter) } ?: filter)
                 put("layout", buildJsonObject { put("visibility", "none") })
                 put("paint", buildJsonObject {
                     put("fill-extrusion-height", height); put("fill-extrusion-base", base)

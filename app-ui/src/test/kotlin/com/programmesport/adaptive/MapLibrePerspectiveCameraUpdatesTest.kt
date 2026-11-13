@@ -34,6 +34,9 @@ class MapLibrePerspectiveCameraUpdatesTest {
     private val commands = NativeMapCameraCommands()
     private var gesturing by mutableStateOf(false)
     private var active by mutableStateOf(true)
+    private var generation by mutableLongStateOf(0L)
+    private var permitted=true
+    private var styleGeneration by mutableIntStateOf(0)
 
     private fun open() {
         compose.runOnIdle {
@@ -43,7 +46,10 @@ class MapLibrePerspectiveCameraUpdatesTest {
         val presentation = NativeMapCameraPresentation().apply { frame(true, true) }
         compose.setContent { MaterialTheme { Column {
             MapLibreCameraUpdates(sdk.map, center, 13.0, motion, request, padding, presentation,
-                requestedTilt = perspective.tilt, commands = commands, gesturing = gesturing, active = active)
+                requestedTilt = perspective.tilt, commands = commands, gesturing = gesturing, active = active,
+                foregroundGeneration=generation,admitted={permitted},
+                perspectiveRevision=perspective.revision,styleGeneration=styleGeneration,
+                onTargetReached={perspective.idle(it)},onInterrupted={perspective.interrupted(it)})
             OutdoorSearchPlaceNotice2027(label, {}, {}, {})
         } } }
         compose.waitForIdle()
@@ -169,4 +175,128 @@ class MapLibrePerspectiveCameraUpdatesTest {
             assertEquals(220.0,sdk.actual.padding!![3],0.0)
         }
     }
+    @Test fun aPauseResumeCoalescedBeforeAFrameStillReissuesItsCancelledSearchAndAngleWithoutNewTargetKeys() {
+        open()
+        compose.runOnIdle {center=paris;label="Paris";request++;perspective.request(true)}
+        compose.waitForIdle()
+        compose.runOnIdle {
+            assertNotNull(sdk.pending)
+            // Real lifecycle may pause/resume between two Compose frames: active is true in both compositions.
+            active=false;commands.retire();sdk.map.cancelTransitions();active=true;generation++
+        }
+        compose.waitForIdle()
+        compose.runOnIdle {
+            sdk.finishAnimation()
+            assertEquals(paris.lat,sdk.actual.target!!.latitude,1e-7)
+            assertEquals(paris.lon,sdk.actual.target!!.longitude,1e-7)
+            assertEquals(50.0,sdk.actual.tilt,0.0)
+            assertEquals(37.0,sdk.actual.bearing,0.0)
+            assertEquals(140.0,sdk.actual.padding!![3],0.0)
+        }
+    }
+
+    @Test fun theActualOwnerGateRejectsQueuedCameraWorkEvenBeforeItsInactiveStateIsRecomposed() {
+        open()
+        compose.runOnIdle {permitted=false;center=reims;request++;padding=MapContentInset(bottom=230);perspective.request(true)}
+        compose.waitForIdle()
+        compose.runOnIdle {
+            assertNull(sdk.pending)
+            assertEquals(origin.lat,sdk.actual.target!!.latitude,1e-7)
+            assertEquals(140.0,sdk.actual.padding!![3],0.0)
+            permitted=true;generation++
+        }
+        compose.waitForIdle()
+        compose.runOnIdle {
+            sdk.finishAnimation()
+            assertEquals(reims.lat,sdk.actual.target!!.latitude,1e-7)
+            assertEquals(50.0,sdk.actual.tilt,0.0)
+            assertEquals(230.0,sdk.actual.padding!![3],0.0)
+        }
+    }
+
+    @Test fun flatRequestBeforeAnyInclinedFrameCancelsTheOldSdkAnimationAndAcknowledgesZero() {
+        open()
+        compose.runOnIdle { perspective.request(true) }
+        compose.waitForIdle()
+        compose.runOnIdle {
+            assertEquals(50.0, sdk.pending!!.tilt, 0.0)
+            assertEquals(0.0, sdk.actual.tilt, 0.0)
+            assertFalse(perspective.satisfied(false, sdk.actual.tilt))
+            perspective.request(false)
+        }
+        compose.waitForIdle()
+        compose.runOnIdle {
+            assertNull(sdk.pending)
+            assertTrue(sdk.cancelledAnimations > 0)
+            assertTrue(perspective.satisfied(false, sdk.actual.tilt))
+            sdk.finishAnimation()
+            assertEquals(0.0, sdk.actual.tilt, 0.0)
+            assertEquals(origin.lat, sdk.actual.target!!.latitude, 1e-7)
+            assertEquals(37.0, sdk.actual.bearing, 0.0)
+        }
+    }
+
+    @Test fun nativeCancellationReconcilesAngleAtTheExactSearchDestination() {
+        open()
+        compose.runOnIdle { center=paris; request++; perspective.request(true) }
+        compose.waitForIdle()
+        compose.runOnIdle {
+            assertNotNull(sdk.pending)
+            sdk.map.cancelTransitions()
+        }
+        compose.waitForIdle()
+        compose.runOnIdle {
+            assertNotNull("Current cancellation must reissue the requested pose", sdk.pending)
+            assertEquals(paris.lat, sdk.pending!!.target!!.latitude, 1e-7)
+            assertEquals(50.0, sdk.pending!!.tilt, 0.0)
+            sdk.finishAnimation()
+        }
+        compose.waitForIdle()
+        compose.runOnIdle {
+            assertEquals(paris.lon, sdk.actual.target!!.longitude, 1e-7)
+            assertEquals(50.0, sdk.actual.tilt, 0.0)
+            assertEquals(37.0, sdk.actual.bearing, 0.0)
+            assertEquals(140.0, sdk.actual.padding!![3], 0.0)
+        }
+    }
+
+    @Test fun admittedReplacementStyleReconcilesSameCameraKeysAndReducedMotionKeepsTheExactPlace() {
+        open()
+        compose.runOnIdle { center=reims; request++; perspective.request(true) }
+        compose.waitForIdle()
+        compose.runOnIdle {
+            sdk.finishAnimation(); perspective.idle(50.0)
+            perspective.hold(); commands.retire()
+            sdk.manualViewport(CameraPosition.Builder(sdk.actual).tilt(0.0).build())
+            assertFalse(perspective.idle(0.0))
+            motion=false
+            // Style admission is modelled here; SDK camera/transform remain the actual library.
+            perspective.styleReady(Any()); styleGeneration++
+        }
+        compose.waitForIdle()
+        compose.runOnIdle {
+            assertNull(sdk.pending)
+            assertEquals(reims.lat, sdk.actual.target!!.latitude, 1e-7)
+            assertEquals(reims.lon, sdk.actual.target!!.longitude, 1e-7)
+            assertEquals(50.0, sdk.actual.tilt, 0.0)
+            assertEquals(37.0, sdk.actual.bearing, 0.0)
+            assertEquals(140.0, sdk.actual.padding!![3], 0.0)
+        }
+    }
+
+    @Test fun perspectiveNoticeDistinguishesRequestedAngleFromConfiguredAndUnavailableVolumes() {
+        val control = NativeMapPerspectiveControl()
+        val owner = Any()
+        control.bind(owner, true, true, true, false, true) {}
+        compose.setContent { MaterialTheme { NativeMapPerspectiveOptions(control) } }
+        compose.onNodeWithText("Vue inclinée. Les bâtiments dotés de hauteurs peuvent apparaître en volume en zoomant.").assertExists()
+        compose.runOnIdle { control.bind(owner, true, true, false, false, false) {} }
+        compose.onNodeWithText("Vue inclinée. Fond de carte en cours de chargement.").assertExists()
+        compose.onNodeWithText("Vue inclinée. Les bâtiments dotés de hauteurs peuvent apparaître en volume en zoomant.").assertDoesNotExist()
+        compose.runOnIdle { control.bind(owner, true, false, false, true, false) {} }
+        compose.onNodeWithText("Vue 2D demandée · changement en cours.").assertExists()
+        compose.runOnIdle { control.bind(owner, true, true, false, false, true) {} }
+        compose.onNodeWithText("Vue inclinée. Volumes de bâtiments indisponibles pour ce fond.").assertExists()
+    }
+
 }

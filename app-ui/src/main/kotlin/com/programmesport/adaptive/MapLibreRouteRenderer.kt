@@ -593,6 +593,7 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
     onSearchPlaceTap: () -> Unit = {},
     perspectiveControl: NativeMapPerspectiveControl? = null,
     onPerspectiveRequest: () -> Unit = {},
+    onPerspectiveChanged: (Double) -> Unit = {},
 ) {
     // SDK ambient clearing owns the renderer admission until its real callback.
     val cachePurging by GuardedMapResources.cachePurge.collectAsState()
@@ -609,6 +610,7 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
     val motion = rememberSportMotion()
     val searchPlaceTap = rememberUpdatedState(onSearchPlaceTap)
     val perspectiveRequest = rememberUpdatedState(onPerspectiveRequest)
+    val perspectiveChanged = rememberUpdatedState(onPerspectiveChanged)
     val longPress = rememberUpdatedState(onLongPress)
     val pick = rememberUpdatedState(onPick)
     val target = rememberUpdatedState(pickTarget)
@@ -644,13 +646,15 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
     val perspective3D = NativeMapPerspective.inclined(perspectiveCamera.tilt)
     var appliedNorthReset by remember(lifetime) { mutableIntStateOf(northReset) }
     var volumesConfigured by remember(lifetime) { mutableStateOf(false) }
+    var volumesStyle by remember(lifetime) { mutableStateOf<Style?>(null) }
     fun requestPerspective(threeD: Boolean): Boolean {
         val current = map ?: return false
-        if (!lifetime.alive || !loaded || cameraMoving || !owner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) return false
-        if (NativeMapPerspective.inclined(current.cameraPosition.tilt) == threeD) return true
+        if (!lifetime.alive || cameraGesturing || !owner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) return false
+        if (perspectiveCamera.satisfied(threeD, current.cameraPosition.tilt)) return true
         perspectiveRequest.value()
         // A single camera effect owns center, padding and the requested angle, including newer GPS/search updates.
         perspectiveCamera.request(threeD)
+        perspectiveChanged.value(perspectiveCamera.tilt)
         perspectiveControl?.report(lifetime, null)
         return true
     }
@@ -729,7 +733,7 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
                     if (reason == MapLibreMap.OnCameraMoveStartedListener.REASON_API_GESTURE) {
                         cameraCommands.retire()
                         cameraGesturing = true
-                        perspectiveCamera.gesture()
+                        perspectiveCamera.gesture(ready.cameraPosition.tilt)
                         gesture.value()
                     }
                 }
@@ -744,9 +748,9 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
                     cameraGesturing = false
                     navigationReadiness=navigationReadiness.idle()
                     val at = ready.cameraPosition
-                    perspectiveCamera.idle(at.tilt)
+                    val acceptedPose = perspectiveCamera.idle(at.tilt)
                     bearingCallback.value(at.bearing.toFloat())
-                    at.target?.let {
+                    at.target?.takeIf { acceptedPose }?.let {
                         val point=GeoPoint(it.latitude,it.longitude)
                         val listener=snapshotCamera.value
                         if(listener==null)camera.value(point,at.zoom)
@@ -847,8 +851,6 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
         resources.setOnline(rasterOnline && lifetime.alive && owner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED))
         if (!online) MapLoadCenter.consentAbsent() else MapLoadCenter.clearConsentBlock()
         map?.uiSettings?.setAllVelocityAnimationsEnabled(motion)
-        perspectiveControl?.bind(lifetime, loaded && !cameraMoving && lifetime.alive,
-            perspective3D, volumesConfigured) { requestPerspective(it) }
     }
     DisposableEffect(perspectiveControl, lifetime) { onDispose { perspectiveControl?.detach(lifetime) } }
     DisposableEffect(view, owner) {
@@ -857,6 +859,7 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
             foreground.event(event,owner.lifecycle.currentState)
             if (event == Lifecycle.Event.ON_PAUSE || event == Lifecycle.Event.ON_STOP) {
                 loaded=false
+                perspectiveCamera.hold()
                 cameraCommands.retire();cameraGesturing=false;cameraMoving=false
                 gestureHost.cancelSelection(); pointDraft = null; draftOwner = null; confirmPoint = false
             }
@@ -969,6 +972,8 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
         // Never install an obsolete URL identity just before the new calculation arrives.
         if(resources.sdkEpoch.value!=styleSdkEpoch)return@LaunchedEffect
         val request=styleSession.begin(styleRequestKey ?: return@LaunchedEffect) ?: return@LaunchedEffect
+        perspectiveCamera.hold()
+        volumesConfigured=false
         loadingCallback.value(rasterOnline)
         GuardedMapResources.failures.value=0
         loaded=false
@@ -993,6 +998,16 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
         if(resources.sdkEpoch.value!=styleSdkEpoch)return@LaunchedEffect
         val actual=map?.style ?: return@LaunchedEffect
         loaded=styleSession.admits(actual,expected)
+        if (loaded) perspectiveCamera.styleReady(actual)
+    }
+    SideEffect {
+        val admittedStyle = loaded && styleRequestKey != null && resources.sdkEpoch.value == styleSdkEpoch &&
+            map?.style?.let { styleSession.admits(it, styleRequestKey) } == true
+        perspectiveControl?.bind(lifetime,
+            map != null && lifetime.acceptsCallbacks(owner.lifecycle.currentState) && !cameraGesturing,
+            perspective3D, admittedStyle && volumesStyle === map?.style && volumesConfigured, perspectiveCamera.pending, admittedStyle) {
+            requestPerspective(it)
+        }
     }
     // Transparent pixels still carry an icon collision box; opacity zero could skip placement.
     // This image belongs to the admitted style and is never painted over the position marker.
@@ -1074,21 +1089,25 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
     }
     LaunchedEffect(map, externalChrome) { map?.uiSettings?.isCompassEnabled = !externalChrome }
     // Change layout in place. Only newly visible tiles use the existing resource/consent gate; no style/source is reinstalled.
-    LaunchedEffect(map,loaded,perspective3D,cameraActive,foregroundGeneration) {
+    LaunchedEffect(map,loaded,perspective3D,cameraActive,foregroundGeneration,styleRevision) {
         val style = map?.style.takeIf {loaded && cameraActive && lifetime.acceptsCallbacks(owner.lifecycle.currentState)}
         val volumeLayers = style?.let { s -> NativeMapBuildings.layerIds.mapNotNull { s.getLayer(it) } }.orEmpty()
         volumesConfigured = volumeLayers.isNotEmpty()
         try {
             volumeLayers.forEach { it.setProperties(org.maplibre.android.style.layers.PropertyFactory.visibility(
                 if (perspective3D) org.maplibre.android.style.layers.Property.VISIBLE else org.maplibre.android.style.layers.Property.NONE)) }
+            volumesStyle = style
             perspectiveControl?.report(lifetime, null)
         } catch (_: Exception) {
+            volumesStyle = null
+            volumesConfigured = false
             perspectiveControl?.report(lifetime, "Les volumes ne sont pas disponibles dans ce rendu ; la carte et le tracé restent accessibles.")
         }
     }
-    LaunchedEffect(map, northReset, cameraMoving, cameraActive) {
+    LaunchedEffect(map, northReset, cameraMoving, cameraActive,foregroundGeneration) {
         // A compass tap must not cancel a search/tilt halfway through its destination.
-        if (northReset > appliedNorthReset && !cameraMoving && cameraActive) map?.let { current ->
+        if (northReset > appliedNorthReset && !cameraMoving && cameraActive && foreground.active &&
+            lifetime.acceptsCallbacks(owner.lifecycle.currentState)) map?.let { current ->
             appliedNorthReset = northReset
             val update = CameraUpdateFactory.newCameraPosition(CameraPosition.Builder(current.cameraPosition)
                 .bearing(0.0).tilt(perspectiveCamera.tilt).build())
@@ -1096,7 +1115,11 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
         }
     }
     MapLibreCameraUpdates(map,center,zoom,motion,cameraRequest,cameraPadding,cameraPresentation,
-        requestedTilt=perspectiveCamera.tilt, commands=cameraCommands, gesturing=cameraGesturing, active=cameraActive)
+        requestedTilt=perspectiveCamera.tilt, commands=cameraCommands, gesturing=cameraGesturing, active=cameraActive,
+        foregroundGeneration=foregroundGeneration,
+        admitted={foreground.active && lifetime.acceptsCallbacks(owner.lifecycle.currentState)},
+        perspectiveRevision=perspectiveCamera.revision, styleGeneration=styleRevision,
+        onTargetReached={perspectiveCamera.idle(it)}, onInterrupted={perspectiveCamera.interrupted(it)})
     LaunchedEffect(map,loaded,searchPlacePoint,searchPlaceLabelFr,cameraActive,foregroundGeneration) {
         val current = map
         searchMarker?.let { current?.removeMarker(it) }
@@ -1173,7 +1196,8 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
         customActions = actions + CustomAccessibilityAction(if (perspective3D) "Passer en vue 2D" else "Passer en vue 3D") {
             requestPerspective(!perspective3D)
         }
-        stateDescription = (if (perspective3D) "Vue 3D en perspective. " else "Vue 2D. ") + "Zoom %.2f".format(java.util.Locale.ROOT, zoom) +
+        stateDescription = (if (perspectiveCamera.pending) "Vue ${if (perspective3D) "3D" else "2D"} demandée. "
+            else if (perspective3D) "Vue 3D en perspective. " else "Vue 2D. ") + "Zoom %.2f".format(java.util.Locale.ROOT, zoom) +
             if (locationEnabled) " · ${if(liveFix==null) "Position indisponible" else if(loaded && renderedPosition==liveFix.point) "Position transmise à la carte" else "Position reçue · repère en attente"} · ${if(following) "Caméra en suivi" else "Carte libre"}" else " · Localisation inactive"
     })}}
     if (confirmPoint && pointDraft != null) NativeMapPointConfirmation(

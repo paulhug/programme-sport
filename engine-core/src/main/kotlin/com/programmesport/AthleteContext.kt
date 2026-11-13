@@ -59,6 +59,8 @@ data class AthleteSources(
     val protocols: List<TestProtocol> = emptyList(),
     /** Les exercices du contenu : sans eux, aucun domaine de force ne se lit (poussée, tirage, jambes). */
     val exercises: List<Exercise> = emptyList(),
+    /** Ephemeral source proof, never a persisted consent or a replacement domain journal. */
+    val activityProvenance: CanonicalActivityProvenance.Context? = null,
 )
 
 /** Les familles de contexte qu'une question peut réclamer. */
@@ -136,36 +138,37 @@ object AthleteContext {
         now: Long = System.currentTimeMillis(),
         zone: ZoneId = ZoneId.systemDefault(),
     ): List<ContextSlice> {
+        val visible = AssistantModelPrivacy.sources(sources)
         val wanted = topics(question)
         val slices = mutableListOf<ContextSlice>()
 
         // --- Socle : toujours présent, quelle que soit la question -------------------------
-        currentState(sources, now, zone)?.let { slices += it }
-        activeGoals(sources, now, zone)?.let {
+        currentState(visible, now, zone)?.let { slices += it }
+        activeGoals(visible, now, zone)?.let {
             slices += it.copy(weight = if (ContextTopic.GOALS in wanted || ContextTopic.PLANNING in wanted) 95 else 80)
         }
-        openPain(sources, now)?.let {
+        openPain(visible, now)?.let {
             slices += it.copy(weight = if (ContextTopic.PAIN in wanted) 100 else 85)
         }
 
         // --- À la demande ------------------------------------------------------------------
         if (ContextTopic.ENDURANCE in wanted || ContextTopic.PLANNING in wanted)
-            enduranceRecent(sources, now, zone)?.let { slices += it }
+            enduranceRecent(visible, now, zone)?.let { slices += it }
         if (ContextTopic.STRENGTH in wanted)
-            strengthRecent(sources, now, zone)?.let { slices += it }
+            strengthRecent(visible, now, zone)?.let { slices += it }
         val recoverySlice = ContextTopic.RECOVERY in wanted || ContextTopic.PLANNING in wanted
         if (ContextTopic.MEASUREMENTS in wanted || ContextTopic.RECOVERY in wanted)
-            measurements(sources, now, zone, withoutRecovery = recoverySlice)?.let {
+            measurements(visible, now, zone, withoutRecovery = recoverySlice)?.let {
                 slices += it.copy(weight = if (ContextTopic.MEASUREMENTS in wanted) 75 else 55)
             }
         if (ContextTopic.RECOVERY in wanted || ContextTopic.PLANNING in wanted)
-            recovery(sources, now, zone)?.let { slices += it }
+            recovery(visible, now, zone)?.let { slices += it }
         if (ContextTopic.PLANNING in wanted)
-            availability(sources)?.let { slices += it }
+            availability(visible)?.let { slices += it }
         if (ContextTopic.STRENGTH in wanted || ContextTopic.ENDURANCE in wanted)
-            references(sources, now, zone)?.let { slices += it }
+            references(visible, now, zone)?.let { slices += it }
         if (ContextTopic.STRENGTH in wanted || ContextTopic.ENDURANCE in wanted || ContextTopic.PLANNING in wanted)
-            capabilities(sources, now, zone)?.let { slices += it }
+            capabilities(visible, now, zone)?.let { slices += it }
 
         return slices.sortedByDescending { it.weight }
     }

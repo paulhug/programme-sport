@@ -22,3 +22,11 @@ internal fun sessionReviewFacts(report: SessionReport): SessionReviewReading {
         } + highlights + report.changesFr + report.interruptionsFr
     return SessionReviewReading(lead, facts, highlights)
 }
+
+/** Source-backed ambition facts are projected separately from local presentation and body context. */
+internal fun sessionReviewFacts(report: SessionReport,
+    contributions: com.programmesport.programme.SessionAmbitionContributions.Reading?,
+    healthAllowed: Boolean): SessionReviewReading {
+    val base = sessionReviewFacts(report)
+    return base.copy(factsFr = base.factsFr + contributions?.modelFacts(healthAllowed).orEmpty())
+}

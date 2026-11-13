@@ -12,7 +12,7 @@ internal class AssistantIntentTool(private val original: String, private val wor
         if (operation != "adjust_goal_target") return false
         val goal = AssistantDurableRequests.goal(original, world, selected,
             (arguments["goal_id"] as? JsonPrimitive)?.contentOrNull) ?: return false
-        return goal.metric in AssistantDurableRequests.BODY_METRICS
+        return AssistantModelPrivacy.goalContainsHealth(goal)
     }
     override val spec = ToolSpec("preparer_action_app",
         "Comprend une demande libre et prépare une action réelle de l'application à vérifier : séance courte, remplacement d'exercice, allègement en cours, semaine, ambition, Outdoor, Santé, export ou repos. Jamais d'écriture. quote cite exactement la demande, les nombres/lieux doivent y figurer.",
@@ -20,7 +20,7 @@ internal class AssistantIntentTool(private val original: String, private val wor
             put("type", "object")
             putJsonObject("properties") {
                 putJsonObject("operation") { put("type", "string"); put("enum", JsonArray(listOf("prepare_week", "pause_goal", "complete_goal",
-                    "adjust_goal_target", "move_activity", "extend_goal_deadline", "shorten_session", "shorten_live_session", "prepare_next_session", "replace_exercise", "lighten_session", "prepare_route", "prepare_itinerary", "open_backup", "open_health", "rest_today").map { JsonPrimitive(it) })) }
+                    "adjust_goal_target", "move_activity", "extend_goal_deadline", "shorten_session", "shorten_live_session", "prepare_next_session", "replace_exercise", "lighten_session", "prepare_route", "prepare_itinerary", "open_backup", "open_assistant_settings", "open_health_permissions", "open_health", "rest_today").map { JsonPrimitive(it) })) }
                 listOf("quote", "goal_id", "activity_id", "date", "target", "replacement", "signal", "budget_basis", "place", "departure", "arrival", "travel").forEach { key ->
                     putJsonObject(key) { put("type", "string") }
                 }

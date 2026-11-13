@@ -6,6 +6,7 @@ import com.programmesport.HyroxPrograms
 import com.programmesport.MultisportOnDemand
 import com.programmesport.Pack
 import com.programmesport.Plan
+import com.programmesport.PlanDurationPresentation
 import com.programmesport.RunSessionsOnDemand
 import com.programmesport.RunTrainingZones
 import com.programmesport.SessionKind
@@ -252,6 +253,7 @@ object OnDemandTypedAdapter {
             report = OnDemandReport2027(
                 request = requestOf(request),
                 estimatedMinutes = estimatedMinutes,
+                displayMinutes = plan?.let(PlanDurationPresentation::minutes),
                 budgetMinutes = budgetOf(request, refusalReasons + noticeReasons),
                 volume = volumeOf(noticeReasons),
                 paceTestAt = paceTestAt(noticeReasons, prescriptions),

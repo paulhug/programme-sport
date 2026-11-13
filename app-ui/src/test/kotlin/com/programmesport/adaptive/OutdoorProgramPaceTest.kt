@@ -191,4 +191,21 @@ class OutdoorProgramPaceTest {
         assertTrue(controller.state.value.finished)
         assertNull(controller.continueAfterManual())
     }
+    @Test fun linkedProgrammeRequiresJournalAdmissionAndNeverCreditsTheUnconfirmedDistanceLater() {
+        val controller=OutdoorProgramPaceController()
+        controller.start(distancePlan(),"outing")
+        controller.onFix(0,0.0,SampleUse.ACCEPTED,"outing")
+        controller.onFix(10_000,100.0,SampleUse.ACCEPTED,"outing")
+        controller.onFix(20_000,9000.0,null,"outing")
+        assertEquals(100.0,controller.state.value.measuredM,.001)
+        assertEquals(0,controller.state.value.index)
+        assertTrue(controller.state.value.message!!.contains("non confirmée"))
+        controller.onFix(30_000,10000.0,SampleUse.ACCEPTED,"outing")
+        assertEquals(100.0,controller.state.value.measuredM,.001)
+        controller.onFix(40_000,10050.0,SampleUse.ACCEPTED,"outing")
+        assertEquals(150.0,controller.state.value.measuredM,.001)
+        assertEquals("outing",controller.state.value.recordingId)
+        assertFalse(controller.state.value.finished)
+    }
+
 }

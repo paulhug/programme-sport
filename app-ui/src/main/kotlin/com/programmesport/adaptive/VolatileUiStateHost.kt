@@ -42,7 +42,7 @@ internal fun VolatileUiStateHost(memory: VolatileUiStateMemory, content: @Compos
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val owner = memory.revision
     val registry = remember(memory, owner) { SaveableStateRegistry(memory.restored()) { true } }
-    key(owner) {
+    key(memory, owner) {
         CompositionLocalProvider(LocalSaveableStateRegistry provides registry, content = content)
     }
     // Register cleanup after the descendant holders, before they release their providers.

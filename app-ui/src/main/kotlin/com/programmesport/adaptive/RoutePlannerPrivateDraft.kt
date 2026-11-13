@@ -25,15 +25,30 @@ internal class RoutePlannerPrivateDraft {
         pendingAssistantRequest=null
         if(planned!=offered.request || selected==null || selected.id !in currentRouteIds ||
             RouteFreshness.publishable(selected,RouteFreshness.Request(offered.request.origin,offered.request.waypoints,
-                offered.request.shape,offered.request.travel))==null)return null
+                offered.request.shape,offered.request.travel))==null) {
+            current.assistantTransferIssue.value="Cette proposition n’est plus actuelle. Choisis à nouveau le départ avant de calculer ou de démarrer."
+            return null
+        }
         current.applyAssistantRequest(offered)
         return offered
+    }
+
+    /** An explicit manual departure supersedes an unconsumed Assistant offer, only in its own draft. */
+    fun confirmManualDeparture(expected:Fields):Boolean {
+        if(current!==expected)return false
+        pendingAssistantRequest=null;current.assistantTransferIssue.value=null
+        return true
     }
 
     /** Data reset replaces the complete draft, including undo and GPS provenance. */
     fun clear() { pendingAssistantRequest=null;current = Fields(seeded = true) }
 
     class Fields(private var seeded: Boolean = false) {
+        val map = RoutePlannerMapState()
+        val assistantTransferIssue = mutableStateOf<String?>(null)
+        fun permitsAutomaticDeparture(hasPendingAssistantRequest:Boolean):Boolean =
+            !hasPendingAssistantRequest && assistantTransferIssue.value==null &&
+                !departureManuallyCleared.value && lat.value.isBlank() && lon.value.isBlank()
         val query = mutableStateOf("")
         val lat = mutableStateOf("")
         val lon = mutableStateOf("")
@@ -54,8 +69,18 @@ internal class RoutePlannerPrivateDraft {
         val openedSavedRequest = mutableLongStateOf(-1L)
         val openedControllerOwner = mutableStateOf<String?>(null)
 
+        /** CAS against live RAM, not a captured composition's waypoint list. */
+        fun commitStops(change:RouteWaypointChange):Boolean {
+            val live=Codec.json.decodeFromString<List<RouteWaypoint>>(stopsJson.value)
+            if(change.before!=live || change.before==change.after)return false
+            stopsJson.value=Codec.json.encodeToString(change.after)
+            undoStopsJson.value=Codec.json.encodeToString(change)
+            return true
+        }
+
         fun applyAssistantRequest(offered:AssistantRequest) {
             seeded=true
+            assistantTransferIssue.value=null
             val request=offered.request
             lat.value=request.origin.lat.toString();lon.value=request.origin.lon.toString()
             startLabel.value=offered.originLabel

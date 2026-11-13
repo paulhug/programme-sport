@@ -44,28 +44,50 @@ internal val LocalWeekReview = staticCompositionLocalOf<(() -> Unit)?> { null }
                     Text("Du ${report.facts.civilFrom} au ${report.facts.civilUntilExclusive} (fin exclue)", style = MaterialTheme.typography.titleLarge)
                     Text("Les faits sont enregistrés. Les propositions restent à confirmer. Une période non renseignée ne signifie pas une inactivité.")
                 }
+                val followUp = computed(state.entries, minute, report.zoneId, clock.refresh) {
+                    val current = SportJournalSnapshot.fromCurrent(vm.pack, state.entries)
+                    PlannedSessionFollowUp.read(vm.pack, current, System.currentTimeMillis())
+                }
+                followUp.value?.takeIf { it.intentions.isNotEmpty() }?.let { pending ->
+                    Panel("Séances prévues à relire") {
+                        pending.reasonsFr.forEach { Text(it) }
+                        pending.intentions.forEach { intention ->
+                            Text("Prévue le ${intention.civilDate} (${intention.sourceZoneId}) · réalisation non renseignée")
+                            TextButton({ source(SelfNode.Activity(intention.source.id)) }) { Text("Ouvrir cette intention et sa source") }
+                        }
+                        pending.alreadyPlanned.forEach { existing ->
+                            TextButton({ source(SelfNode.Activity(existing.id)) }) { Text("Relire la séance déjà prévue") }
+                        }
+                        pending.next?.let { next ->
+                            val proposed = requireNotNull(next.proposal.plan)
+                            Text("Prochaine proposition : ${proposed.plan.name} · ${proposed.estimatedMinutes} min")
+                            Text("Le contenu et le créneau seront relus dans l’aperçu actuel avant toute confirmation.")
+                            Button({ dismiss(); vm.prepareCapabilityAction(CapabilityRequest.AdoptWeek) },
+                                Modifier.fillMaxWidth().testTag("week-review-unconfirmed-next")) {
+                                Text("Aperçu des propositions actuelles")
+                            }
+                        }
+                        OutlinedButton(planning, Modifier.fillMaxWidth()) { Text("Examiner le planning et les contraintes") }
+                    }
+                }
                 // V1.1 : la semaine se lit aussi à l'aune des programmes en cours et de leurs repères.
-                val programReferences = computed(state.goals, state.activities, state.tests, state.observations, state.settings, minute, report.zoneId, clock.refresh) {
+                val programReading = computed(state.goals, state.goalPrograms, state.activities, state.tests, state.observations, state.settings, minute, report.zoneId, clock.refresh) {
                     val now = System.currentTimeMillis()
                     val zone = java.time.ZoneId.of(report.zoneId)
-                    state.goals.filter { com.programmesport.chemin.c6.AmbitionAdoption.isAmbition(it) && Coach.active(it) }.take(2).flatMap { g ->
-                        val sheet = com.programmesport.programme.ProgramSheet.parse(g.name, java.time.Instant.ofEpochMilli(now).atZone(zone).toLocalDate(), vm.pack.exercises)
-                        com.programmesport.programme.ProgramReferences.read(sheet, state.input(vm.pack), state.tests, now, state.observations)
-                    }.distinct()
-                }.value.orEmpty()
+                    val input = state.input(vm.pack)
+                    val readings = input.goals.filter { com.programmesport.chemin.c6.AmbitionAdoption.isAmbition(it) && Coach.active(it) }.take(2).flatMap { g ->
+                        val sheet = com.programmesport.programme.ProgramSheet.read(g, java.time.Instant.ofEpochMilli(now).atZone(zone).toLocalDate(), vm.pack.exercises, zone)
+                        com.programmesport.programme.ProgramProgress.read(sheet, input, state.tests, now, state.observations, zone)
+                    }
+                    com.programmesport.programme.ProgramReferences.fromReadings(readings).distinct() to
+                        readings.filter { it.points.isNotEmpty() }.take(4)
+                }
+                val programReferences = programReading.value?.first.orEmpty()
                 val programLines = programReferences.map { "Repère du programme : " + com.programmesport.programme.ProgramReferences.lineFr(it) }.distinct()
                 if (programLines.isNotEmpty()) Panel("Tes repères actuels") {
                     programLines.forEach { Text("• " + it.removePrefix("Repère du programme : "), modifier = Modifier.testTag("week-review-reference")) }
                 }
-                val progress = computed(state.goals, state.activities, state.tests, state.observations, state.settings, minute, report.zoneId, clock.refresh) {
-                    val now = System.currentTimeMillis()
-                    val zone = java.time.ZoneId.of(report.zoneId)
-                    state.goals.filter { com.programmesport.chemin.c6.AmbitionAdoption.isAmbition(it) && Coach.active(it) }.take(2).flatMap { g ->
-                        val sheet = com.programmesport.programme.ProgramSheet.parse(g.name, java.time.Instant.ofEpochMilli(now).atZone(zone).toLocalDate(), vm.pack.exercises)
-                        com.programmesport.programme.ProgramProgress.read(sheet, state.input(vm.pack), state.tests, now, state.observations, zone)
-                            .filter { it.points.isNotEmpty() }
-                    }.take(4)
-                }.value.orEmpty()
+                val progress = programReading.value?.second.orEmpty()
                 if (progress.isNotEmpty()) Panel("La tendance de tes ambitions") {
                     progress.forEach { current ->
                         Text(current.goal.labelFr, style = MaterialTheme.typography.titleMedium)
@@ -319,7 +341,7 @@ private fun weekLoad(load: PrescribedLoad): String {
     }
     if (facts.isEmpty()) return
     val lead = "Semaine du ${report.facts.civilFrom} au ${report.facts.civilUntilExclusive}"
-    val story = rememberNarration(com.programmesport.FactNarrator.Scene.WEEK, facts, lead)
+    val story = rememberScopedNarration(com.programmesport.FactNarrator.Scene.WEEK, facts, lead)
     story?.let { text ->
         Panel("Récit de la semaine") {
             Text(text, modifier = Modifier.testTag("week-review-story"))

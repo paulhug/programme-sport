@@ -99,4 +99,14 @@ class SessionComparisonTest {
         assertTrue(row.actualFactsFr.any { it == "RPE déclarés : 9/10 (1 série renseignée sur 2)." })
         assertFalse(row.actualFactsFr.any { it.contains("RPE déclarés : 0") })
     }
+
+    @Test fun exactRecordedDecimalsAreNotRoundedIntoDifferentLoadsEffortOrDistances() {
+        val a = result(work, "precise-a").copy(load = work.load.copy(kg = 20.0001), distanceM = 1000.0001, rpe = 7.555)
+        val b = result(work, "precise-b", 2).copy(load = a.load, distanceM = 0.0001, rpe = 7.555)
+        val row = compare(session(listOf(a, b))).single { it.role == ComparisonRole.WORK }.rows.single()
+        assertTrue(row.actualFactsFr.any { it.contains("20,0001 kg") })
+        assertTrue(row.actualFactsFr.any { it == "RPE déclarés : 7,555/10." })
+        assertTrue(row.actualFactsFr.any { it == "Distance cumulée déclarée : 1000,0002 m." })
+        assertEquals(listOf(a.id, b.id), row.sourceResultIds)
+    }
 }

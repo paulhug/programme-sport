@@ -106,6 +106,8 @@ class AssistantSendAdmissionJourneyTest {
             compose.awaitOrDump("first request exposes its real stop action") {
                 compose.onAllNodesWithTag("assistant-stop").fetchSemanticsNodes().isNotEmpty()
             }
+            val voluntaryDraft = "SYNTHETIC voluntary next draft while a response is pending"
+            compose.onNodeWithTag("assistant-input").performTextReplacement(voluntaryDraft)
             val queuedStop = click("assistant-stop")
             // Keep the actual Modifier attached until its queued action is delivered. In
             // particular, do not render the temporary pending=null state between requests.
@@ -123,6 +125,7 @@ class AssistantSendAdmissionJourneyTest {
                 assertEquals("An action owned by the first reply must leave the second request running",
                     question, vm.assistantPending.value)
                 assertNull(vm.assistantFailed.value)
+                assertEquals("Stopping an old reply must preserve voluntary text", voluntaryDraft, vm.assistantDraft)
             }
             // Positive control: render B, then its own current button must still stop B.
             compose.mainClock.autoAdvance = true
@@ -130,6 +133,7 @@ class AssistantSendAdmissionJourneyTest {
             compose.onNodeWithTag("assistant-stop").performClick()
             compose.awaitOrDump("current request accepts its own stop") { vm.assistantPending.value == null }
             assertEquals(question, vm.assistantFailed.value)
+            assertEquals("The current Stop also preserves the next draft", voluntaryDraft, vm.assistantDraft)
         } finally {
             compose.mainClock.autoAdvance = true
             compose.runOnIdle { vm.stopAssistant() }
@@ -159,8 +163,15 @@ class AssistantSendAdmissionJourneyTest {
                 .config[SemanticsActions.SetText].action)
             compose.runOnIdle {
                 vm.openAssistantConversation(next)
-                type(AnnotatedString(nextDraft))
-                assertEquals("The real input callback must update the new draft first", nextDraft, vm.assistantDraft)
+                type(AnnotatedString("SYNTHETIC obsolete dictation from the old thread"))
+                assertEquals("The old editor must not fill another thread", "", vm.assistantDraft)
+            }
+            compose.waitForIdle()
+            val currentType = requireNotNull(compose.onNodeWithTag("assistant-input").fetchSemanticsNode()
+                .config[SemanticsActions.SetText].action)
+            compose.runOnIdle {
+                currentType(AnnotatedString(nextDraft))
+                assertEquals("The real current input callback must update the new draft first", nextDraft, vm.assistantDraft)
                 queuedSend()
                 assertEquals(next, vm.assistantConversation.value)
                 assertEquals("Old owner must not consume another thread's input", nextDraft, vm.assistantDraft)
