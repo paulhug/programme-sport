@@ -349,13 +349,13 @@ object AssistantTurnPlanner {
         // 7 ter. V1.1 : malade ou épuisé — le programme s'adapte au lieu de répondre « sans connexion ».
         val flat = AssistantSignals.flatten(text)
         // Une douleur dite dans la même phrase garde son triage (étape 9) : la sécurité passe d'abord.
-        if (pains.mentions.isEmpty() && Regex("\\b(malade|fievre|grippe|covid|rhume|angine)\\b").containsMatchIn(flat))
+        if (pains.mentions.isEmpty() && Regex("\\b(malade|fievre|grippe|grippee|covid|rhume|enrhume|enrhumee|angine|gastro|bronchite|sinusite|otite|la creve|je tousse)\\b").containsMatchIn(flat))
             return AssistantTurnPlan(AssistantTopic.TODAY_ADVICE, proposal,
                 listOf("La personne se dit malade. Règle : pas d'entraînement avec de la fièvre ou une infection ; repos, puis reprise progressive une fois guéri " +
                     "(première séance plus légère). Propose de mettre la journée au repos ; rien n'est modifié sans son accord."),
                 listOf(AssistantAction(AssistantActions.REST_TODAY, "Repos aujourd'hui")),
                 "Repose-toi : pas d'entraînement avec de la fièvre ou une infection. Je peux mettre aujourd'hui au repos ; à la reprise, la première séance sera plus légère.")
-        if (pains.mentions.isEmpty() && Regex("\\b(je suis|je me sens|suis|me sens)\\s+(\\w+\\s+)?(creve|crevee|epuise|epuisee|lessive|fatigue|fatiguee|vide|ko)\\b|\\b(mal dormi|pas dormi|peu dormi|nuit blanche)\\b").containsMatchIn(flat) &&
+        if (pains.mentions.isEmpty() && Regex("\\b(je suis|je me sens|suis|me sens)\\s+(\\w+\\s+)?(creve|crevee|epuise|epuisee|lessive|lessivee|fatigue|fatiguee|vide|videe|ko|naze|hs|claque|claquee|a plat|mort|morte|vanne|vannee)\\b|\\b(mal dormi|pas dormi|peu dormi|nuit blanche|pas en forme|sans energie|plus d energie|aucune energie)\\b").containsMatchIn(flat) &&
             !AssistantSignals.asksForPlan(text))
             return AssistantTurnPlan(AssistantTopic.TODAY_ADVICE, proposal,
                 listOf("La personne se dit fatiguée ou a mal dormi. Propose soit une séance allégée (mobilité ou endurance facile courte), soit le repos ; " +

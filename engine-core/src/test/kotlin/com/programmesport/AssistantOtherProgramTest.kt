@@ -27,6 +27,10 @@ class AssistantOtherProgramTest {
         assertEquals(AssistantActions.REST_TODAY, AssistantTurnPlanner.plan("je suis malade cette semaine", w, emptyList()).actions.first().kind)
         assertEquals(AssistantActions.REST_TODAY, AssistantTurnPlanner.plan("je suis crevé, j'ai mal dormi", w, emptyList()).actions.first().kind)
         assertEquals(AssistantActions.OPEN_WEEKLY_BUDGET, AssistantTurnPlanner.plan("je n'ai que mardi et samedi", w, emptyList()).actions.single().kind)
+        for (text in listOf("j'ai la crève", "j'ai une gastro depuis hier", "je suis enrhumée", "j'ai de la fièvre"))
+            assertEquals(text, AssistantActions.REST_TODAY, AssistantTurnPlanner.plan(text, w, emptyList()).actions.first().kind)
+        for (text in listOf("je suis naze", "je me sens à plat", "pas en forme aujourd'hui", "je suis HS", "je suis complètement vanné"))
+            assertEquals(text, AssistantActions.REST_TODAY, AssistantTurnPlanner.plan(text, w, emptyList()).actions.first().kind)
         // Une douleur dans la même phrase garde son triage.
         assertTrue(AssistantTurnPlanner.plan("je suis fatigué et j'ai mal au genou", w, emptyList()).actions.none { it.kind == AssistantActions.REST_TODAY })
     }
