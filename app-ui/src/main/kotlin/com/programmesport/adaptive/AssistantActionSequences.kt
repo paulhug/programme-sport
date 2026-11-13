@@ -123,7 +123,9 @@ internal object AssistantActionSequences {
             }, "Voir les actions séparées")
     }
 
-    fun heads(rows: List<Entry>) = rows.filterNot { it.kind in setOf("assistant_turn", "conversation_meta") }
+    /** Sources an action may depend on. Display markers (an editorial seen today) are written in the
+     *  background and never a source: counting them would void every pending choice after a screen refresh. */
+    fun heads(rows: List<Entry>) = rows.filterNot { it.kind in setOf("assistant_turn", "conversation_meta", "editorial_shown") }
         .associate { "${it.kind}:${it.entity}" to it.id }
     fun fingerprint(turn: AssistantTurn) = AssistantGateway.digest(Codec.json.encodeToString(turn).toByteArray())
 }

@@ -270,7 +270,10 @@ class RouteService(private val get: suspend (String) -> String) {
         if(autocomplete) {
             val params=linkedMapOf("text" to query.trim(),"type" to if(placesOnly)"PositionOfInterest" else "PositionOfInterest,StreetAddress","maximumResponses" to "15")
             around?.let { params["lonlat"]="${it.lon},${it.lat}" }
-            val french=RouteGeography.completion(get("https://data.geopf.fr/geocodage/completion/?"+RouteMath.query(params)))
+            // V1.1 : une complétion IGN refusée ou illisible (hors France, service en panne) n'arrête pas la
+            // recherche : le géocodeur mondial répond comme pour une liste vide.
+            val french=try { RouteGeography.completion(get("https://data.geopf.fr/geocodage/completion/?"+RouteMath.query(params))) }
+                catch (c: CancellationException) { throw c } catch (_: Exception) { emptyList() }
             return french.ifEmpty { worldwide(query, around) }
         }
         val params =
