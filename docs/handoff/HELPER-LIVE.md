@@ -7,4 +7,41 @@
 - Données : uniquement SYNTHETIC. Aucun fichier `src/main`, stockage chiffré, schéma, sauvegarde, permission ou signature touché.
 
 ## Bilan par classe
-(en cours : premier passage de toutes les classes)
+Premier passage le 2026-11-14 entre 23:16 et 23:43 (Europe/Paris). Les classes marquées « à traiter » sont en cours d'analyse.
+
+| Classe | Résultat | Commit | Remarque |
+|---|---|---|---|
+| TrainingForegroundGestureJourneyTest | 5/5 vert | `94400e1cc` | Juste après une série, la ligne « dernière série » propose « Annuler » (`training-undo-last`) et non le lien source. Le test ouvre l'étape depuis le rail (`training-rail-<étape>`) pour corriger. |
+| TrainingRecapInterruptionJourneyTest | 0/4 | — | B1 (bug produit). |
+| RecapCorrectionRevisionTest | 1/2 | — | à traiter |
+| SessionRecoveryJourneyTest | 2/3 | — | B2 (bug produit). |
+| SessionContributionOriginMainJourneyTest | 1/1 vert | `64d06abfc` | `ask-header` fusionne ses descendants (heading) : on attend l'en-tête, puis on vérifie le titre exact dans l'arbre non fusionné. |
+| SetLoadEntryContinuityMainJourneyTest | 2/3 | — | à traiter |
+| Wave2AccessibilityTest | 2/2 vert | `28ac5dddf` | Le libellé actuel est « Temps restant inconnu : … » (SessionTimerPresentation.work). |
+| LiveEditAdmissionJourneyTest | 2/3 | — | à traiter |
+| LiveEditDismissedOwnershipJourneyTest | 0/1 | — | à traiter |
+| JournalUndoSourceMainJourneyTest | 1/2 | — | à traiter |
+| JournalGestureCrossHostRoomJourneyTest | 2/2 vert | — | vert sans modification |
+| FinishedCorrectionJourneyTest | 2/3 | — | à traiter |
+| AmbitionDeclarationCreationApplicationJourneyTest | 2/3 | — | à traiter |
+| CompositeCreationParentApplicationJourneyTest | 0/2 | — | à traiter |
+| CoachRunningTestApplicationJourneyTest | 1/2 | — | à traiter |
+| GoalDraftFormsJourneyTest | 8/10 | — | à traiter |
+
+## Bugs produit
+
+**B1 — TrainingRecapInterruptionJourneyTest** (les 4 tests)
+- Observé : `TrainingRecapActions.heads(id, entries)` (experience-2027, TrainingRecapActions.kt l. 19) cherche les lignes du journal dont `entity == "<kind>:<id>"`. Or le dépôt (`LocalStore.append/put`) écrit `entity = <id>` seul ; seule la clé de tête vaut `"$kind:$entity"`. `heads` renvoie donc toujours null sur des données réelles :
+  - `correctedSource…` : `requireNotNull(heads(...))` échoue (l. 90) ;
+  - dans l'interface (`Training2027Host.kt` l. ~403), la suppression confirmée tombe dans `else` (« Le bilan a changé… ») et n'écrit jamais ;
+  - `pauseReturn…` (l. 83), `anAcceptedDelete…` (l. 154) et `busyRefusal…` (l. 126, attend `training-recap-delete-error`) restent en attente.
+- Attendu : « Supprimer cet entraînement » confirmé supprime la séance, son activité et ses observations brutes liées, et l'annulation rétablit l'ensemble.
+- Nature : action sans effet (suppression impossible depuis le bilan).
+- Pourquoi les tests unitaires de experience-2027 passent : leur fixture `entry()` fabrique `entity = "$kind:$entityId"`, un format que le dépôt n'écrit pas.
+- Suspect : `61e49f3ce` (2026-11-13, `git log -S 'it.entity == "${it.kind}:$id"'`).
+
+**B2 — SessionRecoveryJourneyTest.anUnknownRunningRestNeverRestartsOrAdvancesUntilThePersonChoosesTheCanonicalNextAction** (l. 107)
+- Observé : après redémarrage, la carte de reprise affiche bien « Repos restant inconnu », mais le panneau de repos situé dessous affiche toujours « +30 s » (`training-extend`). `LiveActions.extend = can(EXTEND)`, et le réducteur n'exige que `timer != null`, sans vérifier que le temps restant est connu.
+- Attendu : tant que le repos est inconnu, aucune commande ne relance ni ne prolonge le repos ; seule la reprise manuelle (`training-recovery-ready`) est proposée.
+- Nature : garde contournée. Un appui prolongerait un minuteur dont l'origine est perdue. Je n'ai pas vérifié si `scopedSend` filtre la commande en aval.
+- Suspects : `61e49f3ce` (2026-11-13, ajout de `SessionRecoveryCard` au-dessus du panneau live, `git log -S 'SessionRecoveryCard('`). Le panneau live a ensuite été modifié par `73ab75688`, `0358aca7d` et `96d06af05`.
