@@ -51,7 +51,9 @@ internal suspend fun readDashboard(data: HealthDataStore, from: LocalDate, throu
         ensureActive()
         // Once the bounded migration has nothing left, an incomplete projection (days without rows) is read
         // directly below, with its own ceilings, instead of being reported as a dense refusal.
-        if(!known.complete)return if(migrated) null else DashboardRead(emptyList(),emptyList(),true)
+        // An incomplete projection first finishes its bounded migration (below), then is read directly
+        // with its own ceilings: never reported as a dense refusal before either step ran.
+        if(!known.complete)return null
         return cached ?: DashboardRead(known.values,emptyList(),false,known.descriptors,known.exclusions,
             known.intervalObservations,emptyList(),HealthMetricRange(start,until),known.exclusionsByDay)
             .also {HealthReadCache.put(data,cacheKey,it)}
