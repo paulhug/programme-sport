@@ -16,15 +16,15 @@
 | RecoveryIntegrationTest | 1/1 vert | `a813092ca` | Même règle : une reprise arrêtée ne fait pas avancer la phase. |
 | AssistantCompositeTargetP4Test | 5/5 vert | `6fa2c249e` | L'ancienne valeur choisie par le modèle est refusée en amont (`resolve` → null, ca29cfcc5) : `!!.intent` → `?.intent`, toujours aucune intention. |
 | FirstReferenceProtocolJourneyTest | 3/3 vert | `2860eb540` | L'éditeur ciblé enveloppe la question native et son testTag extérieur l'emporte. L'unicité est vérifiée par l'étiquette de l'éditeur, le titre « Préciser … » unique et l'option hang_max descendante. |
-| SelfKnowledgeBindingTest | 1/2 | — | B2 (bug produit) |
-| FirstProgramMeasurementNeedsBindingTest | 5/7 | — | en cours |
+| SelfKnowledgeBindingTest | 1/2 | — | B2 (bug produit). |
+| FirstProgramMeasurementNeedsBindingTest | 5/7 | — | B3, B4 (bugs produit). |
 | DigitalBodyGeometryReadinessTest | 2/3 | — | à traiter |
 | BodyImageGenerationJourneyTest | 0/1 | — | à traiter |
 | LocalSpeechOutputTest | 3/5 | — | à traiter |
-| NarrationPayloadPrivacyTest | 2/4 | — | à traiter |
-| NarrationSettingsRevocationTest | 0/1 | — | à traiter |
-| SixAxisGuidedSessionMainJourneyTest | 0/1 | — | à traiter |
-| AssistantPreparationLifecycleTest | 2/3 | — | à traiter |
+| NarrationPayloadPrivacyTest | 3/4 (instable) | — | B5. |
+| NarrationSettingsRevocationTest | 1/1 vert | `0ae415014` | Remplacer le contenu de MainActivity ferme son `JournalGestureAuthority`, ce qui rend la politique inactive (61e49f3ce). Le test réinstalle la même liaison que MainActivity (autorité liée au premier plan + `ObserveNarrationPresentation`). Le modèle local, actif par défaut (c26de146e), est désactivé pour isoler le chemin du consentement Santé en ligne. |
+| SixAxisGuidedSessionMainJourneyTest | 0/1 | — | B6. |
+| AssistantPreparationLifecycleTest | 3/3 vert | `1a04fc79e` | `forget()` marque désormais `releaseRequested=true` (« libération demandée ; prochain usage à recharger », 61e49f3ce) : égalité exacte sur `unloaded().copy(releaseRequested=true)`. |
 
 ## Décision produit à confirmer
 La règle V1.1 (e637fdcff, `ExerciseProgress`/`WorkReference` : `ActivityFacts.isCompleted`) fait qu'une séance ABORT reste partielle, même quand toutes les séries principales sont faites. Elle ne valide donc ni repère ni progression de reprise.
@@ -44,3 +44,31 @@ Trois tests construisaient leur scénario avec ABORT et ont été passés à FIN
 - Attendu : une saisie manuelle n'est pas une donnée Santé ; la conclusion course atteint la surface.
 - Nature : donnée sportive retirée à tort de la connaissance de soi.
 - Suspects : propagation de `rawObservationIds` aux activités manuelles dans `61e49f3ce` / `b133fade7` (2026-11-13, `git log -S rawObservationIds`). La règle `containsHealth` date de `23123626d`.
+
+**B3 — FirstProgramMeasurementNeedsBindingTest.generalCardioOffersOnlyItsActualC4EasyCalibrationWithNoNumericFitnessLevel** (l. 98)
+- Observé : la carte « Cardio » existe, mais `measurementSessions` est vide. Pourtant le projet contient 3 séances de calibration cardio (pas `run`).
+- Cause : `FirstProgramReferenceBinding.enrich` (l. ~99) ne retient une préparation cardio que si une étape hors échauffement a `exercise == "easy_run"`. Or `easy_run` est l'identifiant du MODÈLE de séance (`plan.id`) ; l'exercice réel des étapes est `run`. La condition n'est donc jamais vraie.
+- Attendu : la séance facile C4 est proposée comme préparation du repère cardio.
+- Nature : action sans effet, aucune préparation proposée.
+- Suspect : `61e49f3ce` (2026-11-13, `git log -S 'it.exercise == "easy_run"'`).
+
+**B4 — FirstProgramMeasurementNeedsBindingTest.aMissingWeightUsesItsExplicitMeasurementNeedRatherThanAWorkoutDerivedValue** (l. 106)
+- Observé : pour l'ambition « Perdre du poids pour atteindre 72 kg », `reading.needs` est entièrement vide : aucun besoin `BODY_WEIGHT`, et l'explication « Le poids vient d'une mesure réellement saisie… » est absente.
+- Attendu : un besoin poids sans valeur de départ, sans protocole, qui explique qu'il faut une mesure saisie.
+- Cause probable : la fiche canonique (`CanonicalProgramContext` / `ProgramSheet`) ne produit plus d'axe BODY_WEIGHT pour cette phrase, ou le contexte n'est pas actif. Je ne l'ai pas isolée.
+- Suspects : `61e49f3ce` / `b133fade7` (2026-11-13, binding et contexte canonique).
+
+**B5 — NarrationPayloadPrivacyTest**
+- Test 1, `withdrawingHealthRemovesAPublicSceneBodyNarrativeAndStillAllowsPublicBarbellFacts` (l. 41) :
+  - Observé : après le retrait Santé, le fait public « Développé couché : objectif 140 kg » n'est jamais renarré (`calls` reste à 1 après 10 s). Le diagnostic montre pourtant que la politique l'autorise (`request.health=false`, `allows=true`).
+  - Attendu : un nouvel appel et le récit affiché.
+  - Lecture : un fait public autorisé n'est plus narré (`rememberScopedNarration`, ScopedNarrationHost.kt).
+- Test 2, `aLateOldRequestCannotFillTheNewSlotAfterWithdrawalAndReopening` (l. 57) :
+  - Observé : il passe quand on lui laisse plus de 5 s (deuxième appel lent) et échoue avec l'attente d'origine de 5 s.
+- Suspect : `61e49f3ce` (ScopedNarrationHost, clés `slot`/lifecycle). Je n'ai pas modifié ce test : allonger les attentes masquerait le test 1.
+
+**B6 — SixAxisGuidedSessionMainJourneyTest.sixAxesThroughRealSetsPauseRotationPartialFinishCorrectionContextualNextReviewAndWithdrawal** (l. 103)
+- Observé : l'adoption, les 6 axes et l'aperçu C4 (bench) sont corrects. Ensuite, le rappel « training-start » capturé est appelé deux fois (double appui voulu par le test). `vm.busy` reste à `true` pendant plus de 45 s, `live=null`, aucune séance n'est créée et aucun message ne s'affiche.
+- Attendu : un seul départ admis, l'écran `training-live` affiché.
+- Nature : action sans effet, opération bloquée.
+- Suspects : `baeba6f05` (2026-11-14, `run(silentWhenBusy=true)` sur les gestes de séance : le second appui est ignoré, mais le premier ne termine pas) et `61e49f3ce` (garde de gestes). Je n'ai pas vérifié si un appui unique aboutit, pour ne pas modifier le scénario.
