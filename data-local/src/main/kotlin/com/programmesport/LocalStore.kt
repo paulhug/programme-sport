@@ -1267,7 +1267,9 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
                 val turn=assistantActionTurn(turnId)
                 require(turn==null || !turn.deleted && !Codec.json.decodeFromString<AssistantTurn>(turn.payload).confirmed) { "Cette proposition a déjà été confirmée." }
                 if(week!=null) {
-                    require(current.map {it.id}.sorted()==week.journalRevisions) { "Le journal a changé : relisez la semaine." }
+                    // Display-only entries (editorial shown, private workout draft) never make a week stale.
+                    val sportRevisions=current.filterNot {it.kind=="editorial_shown" || it.kind=="workout_draft"}.map {it.id}.sorted()
+                    require(current.map {it.id}.sorted()==week.journalRevisions || sportRevisions==week.journalRevisions) { "Le journal a changé : relisez la semaine." }
                     require(practiceReview == null || practiceReview.adoption == week) { "La revue ne correspond pas à la séance choisie." }
                     validateWeek(week,requireNotNull(pack),practiceReview)
                     return@withTransaction ActionDraft("accept_week","week-${week.from}","Aucune de ces séances n’est adoptée.",
