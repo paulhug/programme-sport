@@ -104,7 +104,7 @@ class HealthHistoryCatchUpJourneyTest {
                 assertTrue(HealthArchiveBackfill.ticket(db.data)!!.active)
             }
             compose.onNodeWithText("Réglages avancés").performScrollTo().performClick()
-            compose.onNodeWithText("Choisir les mesures · ${AndroidHealthConnectArchiveTransport.types.size} familles").performScrollTo().performClick()
+            compose.onNodeWithText("Choisir les mesures").performScrollTo().performClick()
             val wanted=setOf("DistanceRecord","ActiveCaloriesBurnedRecord")
             AndroidHealthConnectArchiveTransport.types.keys.filter {it !in wanted}.forEach { type ->
                 compose.onNode(hasText(hcLabel(type)) and isToggleable()).performScrollTo().performClick()
