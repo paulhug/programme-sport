@@ -74,8 +74,10 @@ internal class LocalSpeechOutput private constructor(private val app: Context) {
             pending = null
             status(if (ready) State.READY else State.UNAVAILABLE)
             // A READY observer can synchronously submit a newer turn. Init owns only its old pending turn.
-            if (ready && next != null) deliver(next)
-            else if(next!=null && turns.finish(next))releaseFocus()
+            // If that observer already replaced it, the old turn neither speaks nor releases the newer turn's focus.
+            if (next != null && turns.current === next) {
+                if (ready) deliver(next) else if (turns.finish(next)) releaseFocus()
+            }
         } } }.getOrNull()
         if (engine == null) status(State.UNAVAILABLE)
         engine?.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
