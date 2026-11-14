@@ -28,7 +28,7 @@ class CompositeAxisEstimatedLoadJourneyTest {
     @Test fun anEstimateWithoutEffortKeepsBothQualificationsInsteadOfBecomingARecordedMaximum() {
         val now = CompositeAxesFixture.now
         val set = SetResult("SYNTHETIC-work-set", "bench-step", "bench", Block.MAIN, 1, now - 500,
-            Load(LoadKind.BAR_TOTAL, 50.0), reps = 5, techniqueOk = true) // No RIR/RPE was supplied.
+            Load(LoadKind.BAR_TOTAL, 50.0, tare = 20.0), reps = 5, techniqueOk = true) // No RIR/RPE was supplied.
         val activity = Activity("SYNTHETIC-activity", "strength", now - 1000, "Pacific/Auckland",
             sources = emptyList(), sets = listOf(set))
         val state = Snapshot(CompositeAxesFixture.state().entries + Entry("activity-head", activity.id, "activity",

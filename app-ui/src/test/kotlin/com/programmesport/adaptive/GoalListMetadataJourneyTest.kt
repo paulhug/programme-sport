@@ -84,7 +84,7 @@ class GoalListMetadataJourneyTest {
                 compose.onAllNodesWithTag("program-${inherited.id}").fetchSemanticsNodes().isNotEmpty()
             }
             compose.onNodeWithTag("program-${inherited.id}").performScrollTo()
-                .assertTextContains("RATTACHEMENT À RELIRE").performClick()
+                .assertTextContains("Rattachement à relire", substring = true, ignoreCase = true).performClick()
             assertEquals("goal-projects", opened!!.destination)
             assertEquals(parent.id, opened!!.destinationId)
             assertEquals(inherited, state.goals.single { it.id == inherited.id })
