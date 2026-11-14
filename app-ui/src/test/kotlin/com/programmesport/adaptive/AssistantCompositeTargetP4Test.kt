@@ -79,7 +79,9 @@ class AssistantCompositeTargetP4Test {
         val args = buildJsonObject {
             put("operation", "adjust_goal_target"); put("quote", text); put("goal_id", goal().id); put("target_value", "140")
         }
-        assertNull(AssistantStructuredActions.resolve(args, text, world(), selected)!!.intent)
+        // L'ancienne valeur choisie par le modèle n'est plus du tout une résolution structurée (aucune proposition,
+        // aucune écriture) : le refus est désormais en amont, avant toute intention (ca29cfcc5).
+        assertNull(AssistantStructuredActions.resolve(args, text, world(), selected)?.intent)
         assertNotNull(AssistantStructuredActions.resolve(buildJsonObject {
             args.forEach { (key, value) -> put(key, value) }; put("target_value", "150")
         }, text, world(), selected)!!.intent)

@@ -107,8 +107,10 @@ class RecoveryIntegrationTest {
                 SessionReducer.start("new", prepared, now).copy(actual = actual),
                 Decision("d", now, prepared.id, prepared.reasons),
             )
+            // V1.1 (e637fdcff) : une séance arrêtée (ABORT) reste partielle et ne fait pas avancer la reprise ;
+            // ce rejeu porte sur une séance de reprise menée à son terme puis corrigée.
             repo.act(
-                Action("finish", "new", ActionKind.ABORT, now + 1200000, now + 1200000, "test")
+                Action("finish", "new", ActionKind.FINISH, now + 1200000, now + 1200000, "test")
             )
             val original = Journal.inspect(Codec.json.encodeToString(repo.backup()))
             repo.reset()

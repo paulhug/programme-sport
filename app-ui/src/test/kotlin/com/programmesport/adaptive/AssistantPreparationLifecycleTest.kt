@@ -54,14 +54,16 @@ class AssistantPreparationLifecycleTest {
         val retiredGeneration=generation.get()
         runtime.forget()
         assertFalse(runtime.preparing.value)
-        assertEquals(evidence.unloaded(),runtime.runtimeEvidence.value)
+        // V1.1 (61e49f3ce) : oublier le fil décharge le moteur et le dit (« libération demandée ; prochain usage à recharger »).
+        val forgotten=evidence.unloaded().copy(releaseRequested=true)
+        assertEquals(forgotten,runtime.runtimeEvidence.value)
         assertEquals("",runtime.activeBackend.value)
         val success=LocalAssistantRuntime::class.java.getDeclaredMethod("recordSuccess",java.lang.Long.TYPE,
             String::class.java,String::class.java,java.lang.Boolean.TYPE).apply {isAccessible=true}
         // Late prepare and reply acknowledgements both belong to the retired conversation.
         for (answered in listOf(false,true)) {
             assertEquals(false,success.invoke(runtime,retiredGeneration,"SYNTHETIC late backend","",answered))
-            assertEquals(evidence.unloaded(),runtime.runtimeEvidence.value)
+            assertEquals(forgotten,runtime.runtimeEvidence.value)
             assertEquals("",runtime.activeBackend.value)
         }
         runtime.runtimeEvidence.value=evidence.unloaded(AssistantFallbackReason.MODEL_FILE_ALTERED)

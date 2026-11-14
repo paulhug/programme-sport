@@ -85,9 +85,16 @@ class FirstReferenceProtocolJourneyTest {
         } } }
         compose.waitUntil { compose.onAllNodesWithTag("first-reference-targeted-editor").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("first-reference-targeted-editor").assertExists()
-        assertEquals(1, compose.onAllNodesWithTag("ambition-protocol-question-${target.requirementId}").fetchSemanticsNodes().size)
+        // La question native ciblée porte l'étiquette de l'éditeur ciblé qui l'enveloppe (modificateur extérieur,
+        // AmbitionAtelier2027) : c'est ce nœud-là qui est la question, unique, avec ses propres options.
+        assertEquals(1, compose.onAllNodesWithTag("first-reference-targeted-editor").fetchSemanticsNodes().size)
+        assertEquals(1, compose.onAllNodesWithText("Préciser ${target.titleFr}", useUnmergedTree = true).fetchSemanticsNodes().size)
+        compose.onNode(hasText("Préciser ${target.titleFr}") and hasAnyAncestor(hasTestTag("first-reference-targeted-editor")), useUnmergedTree = true).assertExists()
+        compose.onNode(hasTestTag("ambition-protocol-option-${target.requirementId}-hang_max") and
+            hasAnyAncestor(hasTestTag("first-reference-targeted-editor")), useUnmergedTree = true).assertExists()
         val cards = compose.onAllNodes(SemanticsMatcher("native protocol question") { node ->
-            node.config.getOrElseNullable(SemanticsProperties.TestTag) { null }?.startsWith("ambition-protocol-question-") == true
+            node.config.getOrElseNullable(SemanticsProperties.TestTag) { null }.let {
+                it?.startsWith("ambition-protocol-question-") == true || it == "first-reference-targeted-editor" }
         }).fetchSemanticsNodes()
         assertTrue(cards.size <= 3)
         compose.onNodeWithTag("ambition-protocol-option-${target.requirementId}-hang_max").performScrollTo().performClick()

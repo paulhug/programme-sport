@@ -194,8 +194,10 @@ class CalibrationJourneyTest {
                 SessionReducer.start("cal", p, now).copy(actual = actual),
                 Decision("decision", now, p.id, p.reasons),
             )
+            // V1.1 (e637fdcff) : une séance arrêtée (ABORT) reste partielle et ne valide jamais de repère ;
+            // ce parcours porte sur la marge (RIR) manquante d'une séance menée à son terme.
             vm.repo.act(
-                Action("finish", "cal", ActionKind.ABORT, now + 1200000, now + 1200000, "test")
+                Action("finish", "cal", ActionKind.FINISH, now + 1200000, now + 1200000, "test")
             )
         }
         compose.openProductDestination("progress")
