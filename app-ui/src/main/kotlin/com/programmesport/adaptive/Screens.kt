@@ -318,7 +318,7 @@ fun LibraryScreen(
 }
 
 /** Display historical catalogue wording without changing stored equipment or confirmation. */
-private fun equipmentDisplayName(name:String):String=when(name) {
+internal fun equipmentDisplayName(name:String):String=when(name) {
     "Leg curl assis · machine dédiée" -> "Flexion des jambes assis · machine"
     "Leg extension · machine dédiée" -> "Extension des jambes · machine"
     "Chest press · machine dédiée" -> "Développé pour la poitrine · machine"

@@ -144,7 +144,8 @@ class FeatureDiscoveryJourneyTest {
         field("Que cherches-tu ?", "poids")
         compose.awaitOrDump("fonction matériel canonique") {compose.onAllNodesWithTag("global-search-hit-feature-equipment").fetchSemanticsNodes().isNotEmpty()}
         compose.onNodeWithTag("global-search-hit-feature-equipment").performScrollTo().performClick()
-        click(pair.name + " · confirmé")
+        compose.awaitOrDump("matériel confirmé ${pair.name}") { compose.onAllNodes(confirmedEquipment(pair.name)).fetchSemanticsNodes().isNotEmpty() }
+        compose.onAllNodes(confirmedEquipment(pair.name)).onLast().performScrollTo().performClick()
         compose.onNodeWithText("Masses disponibles par main, séparées par ;").assertTextContains("2 ; 50")
         compose.onNodeWithTag("choice-Saisie des charges").performScrollTo().performClick()
         compose.onNode(hasText("Minimum et maximum") and hasClickAction() and !hasSetTextAction()).performClick()

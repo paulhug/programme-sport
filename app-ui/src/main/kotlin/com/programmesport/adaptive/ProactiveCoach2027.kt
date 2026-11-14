@@ -31,11 +31,15 @@ private fun ProactiveCoach(vm: AppModel, state: Snapshot, sourceSessionId: Strin
     val source = computed(state.entries, clock.day, clock.zone, clock.refresh, sourceSessionId) {
         ProactiveCoachFacts.of(assistantWorld(state, vm.pack, clock.now, clock.zone), sourceSessionId)
     }
-    val shown = source.value ?: return
+    // Remembered before the early return: a brief recomputation must not cancel a review being prepared.
     val scope = rememberCoroutineScope()
-    val openWeekReview = LocalWeekReview.current
     var preparing by remember { mutableStateOf(false) }
     var review by remember { mutableStateOf<ProactiveCoachReview?>(null) }
+    // While a review is being prepared, a recomputation in flight keeps the card (its freshness is re-checked).
+    var held by remember { mutableStateOf<ProactiveCoachProposal?>(null) }
+    source.value?.let { if (held != it) held = it }
+    val shown = source.value ?: held.takeIf { preparing || review != null } ?: return
+    val openWeekReview = LocalWeekReview.current
     var error by remember(shown.id, shown.heads) { mutableStateOf<String?>(null) }
     val latestShown by rememberUpdatedState(shown)
     var visible by remember { mutableStateOf(true) }

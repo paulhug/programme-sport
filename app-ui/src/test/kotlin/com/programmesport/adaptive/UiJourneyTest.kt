@@ -134,12 +134,12 @@ class UiJourneyTest {
         compose.onNodeWithText("Rechercher un matériel").performTextInput(saved.name)
         compose.waitUntil(10000) {
             compose
-                .onAllNodesWithText(saved.name + " · confirmé")
+                .onAllNodes(confirmedEquipment(saved.name))
                 .fetchSemanticsNodes()
                 .isNotEmpty()
         }
         screenshot("18-materiel")
-        compose.onNodeWithText(saved.name + " · confirmé").performScrollTo().performClick()
+        compose.onAllNodes(confirmedEquipment(saved.name)).onFirst().performScrollTo().performClick()
         val values = compose.onNodeWithText("Masses disponibles par main, séparées par ;")
         values.assertTextContains("10 ; 12,5 ; 15")
         values.performTextReplacement("10 ; 12,5 ; 15 ; 17,5")

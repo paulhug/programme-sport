@@ -64,3 +64,8 @@ internal fun androidx.compose.ui.test.junit4.ComposeTestRule.openAmbitionPathIfP
     if (onAllNodesWithTag("ambition-step-path").fetchSemanticsNodes().isNotEmpty())
         onNodeWithTag("ambition-step-path").performScrollTo().performClick()
 }
+
+/** An equipment card that the list marks as confirmed (checkbox + « Confirmé » state), by its displayed name. */
+internal fun confirmedEquipment(name: String) =
+    androidx.compose.ui.test.hasText(equipmentDisplayName(name), substring = true) and
+        androidx.compose.ui.test.SemanticsMatcher.expectValue(androidx.compose.ui.semantics.SemanticsProperties.StateDescription, "Confirmé")
