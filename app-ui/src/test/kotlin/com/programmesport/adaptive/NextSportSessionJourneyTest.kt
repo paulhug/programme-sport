@@ -221,9 +221,14 @@ class NextSportSessionJourneyTest {
         compose.awaitOrDump("repos canonique après l’aperçu", 20_000) {
             !model.busy.value && DayChoice.declined(model.state.value.decisions, model.state.value.activities, System.currentTimeMillis())
         }
+        // L'aperçu ouvert relit sa source dès la décision de repos : il dit qu'il est périmé et
+        // désactive « Commencer » au lieu de refuser après l'appui (Training2027Host.staleFr).
+        await("training-preview-stale")
+        compose.onNodeWithTag("training-preview-stale").assertTextEquals(
+            "Le budget, le matériel, le programme ou le jour de cet aperçu a changé. " +
+                "Reviens aux propositions pour relire la séance avant de commencer.")
+        compose.onNodeWithTag("training-start").performScrollTo().assertIsDisplayed().assertIsNotEnabled()
         tap("training-start")
-        await("plan-start-error")
-        compose.onNodeWithTag("plan-start-error").assertTextContains("prescription a changé",substring=true)
         assertNull(model.state.value.live)
         assertEquals(1, model.state.value.sessions.size)
         assertEquals(1, model.state.value.activities.size)

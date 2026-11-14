@@ -107,14 +107,18 @@ class PlanningConcurrentEditJourneyTest {
                 androidx.compose.ui.semantics.LiveRegionMode.Polite))
         assertEquals(before, entries(vm))
         compose.onNodeWithTag("planning-form-close").performScrollTo().assertIsDisplayed().performClick()
-        compose.awaitOrDump("underlying course sheet",10_000) {
-            compose.onAllNodesWithTag("planning-course-sheet").fetchSemanticsNodes().isNotEmpty()
+        // The selected course changed underneath: the page now shows its stale-selection sheet
+        // (SportPlanningScreen « planning-selection-stale ») instead of the old course sheet.
+        compose.awaitOrDump("underlying stale course selection",10_000) {
+            compose.onAllNodesWithTag("planning-selection-stale").fetchSemanticsNodes().isNotEmpty()
         }
+        compose.onAllNodesWithTag("planning-course-sheet").assertCountEquals(0)
         // Dismiss the real underlying sheet; do not click the page through a modal.
         compose.onAllNodes(SemanticsMatcher.keyIsDefined(androidx.compose.ui.semantics.SemanticsActions.Dismiss))
             .onLast().performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.Dismiss) {it()}
         compose.awaitOrDump("course sheet dismissed",10_000) {
-            compose.onAllNodesWithTag("planning-course-sheet").fetchSemanticsNodes().isEmpty()
+            compose.onAllNodesWithTag("planning-selection-stale").fetchSemanticsNodes().isEmpty() &&
+                compose.onAllNodesWithTag("planning-course-sheet").fetchSemanticsNodes().isEmpty()
         }
         compose.onNodeWithTag("planning-add").performScrollTo().assertIsDisplayed().performClick()
         compose.expandPlanningSheet(compose)
