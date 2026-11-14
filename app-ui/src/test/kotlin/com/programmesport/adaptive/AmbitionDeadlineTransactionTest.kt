@@ -78,8 +78,10 @@ class AmbitionDeadlineTransactionTest {
         assertEquals("absente", change.beforeFr)
         assertNotEquals("absente", change.afterFr)
         val receipt = repo.confirmAction(prepared, gateway, gateway.approveReviewed(prepared.request, false))
-        val updated = original.copy(deadline = deadline)
-        assertEquals(updated, currentGoal(original.id))
+        val confirmed = currentGoal(original.id)
+        assertTrue(confirmed.modified >= original.modified)
+        val updated = original.copy(deadline = deadline, modified = confirmed.modified)
+        assertEquals(updated, confirmed)
         val row = repo.currentKinds(setOf("goal")).single()
         assertEquals(originalRow.source, row.source)
         assertEquals(originalRow.sourceId, row.sourceId)
@@ -106,12 +108,15 @@ class AmbitionDeadlineTransactionTest {
         val nearer = wall + 20 * 86_400_000L
         val move = repo.prepareAmbitionDeadline(original, nearer)
         val moved = repo.confirmAction(move, gateway, gateway.approveReviewed(move.request, false))
-        assertEquals(original.copy(deadline = nearer), currentGoal(original.id))
+        // A confirmed change records its modification instant; every other field stays exact.
+        currentGoal(original.id).let { now -> assertTrue(now.modified >= original.modified)
+            assertEquals(original.copy(deadline = nearer, modified = now.modified), now) }
         repo.undoJournalChange(moved.undo)
         val clear = repo.prepareAmbitionDeadline(currentGoal(original.id), null)
         assertEquals("absente", clear.changes(ZoneOffset.UTC).single().afterFr)
         val cleared = repo.confirmAction(clear, gateway, gateway.approveReviewed(clear.request, false))
-        assertEquals(original.copy(deadline = null), currentGoal(original.id))
+        currentGoal(original.id).let { now -> assertTrue(now.modified >= original.modified)
+            assertEquals(original.copy(deadline = null, modified = now.modified), now) }
         repo.undoJournalChange(cleared.undo)
         assertEquals(original, currentGoal(original.id))
     }

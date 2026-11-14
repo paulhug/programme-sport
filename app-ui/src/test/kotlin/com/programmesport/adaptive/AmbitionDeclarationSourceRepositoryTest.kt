@@ -114,7 +114,7 @@ class AmbitionDeclarationSourceRepositoryTest {
         repo.cancelAmbitionDeclarationReview(canceled)
         assertTrue(runCatching { confirm(canceled) }.isFailure)
         val expired = repo.prepareAmbitionDeclaration(draft(), pack)
-        clock.now += 600_000
+        clock.now += com.programmesport.chemin.c6.AmbitionAdoption.REVIEW_MILLIS
         assertTrue(runCatching { confirm(expired) }.isFailure)
         val stale = repo.prepareAmbitionDeclaration(draft(), pack)
         repo.put("settings", "preferences", Codec.json.encodeToString(Settings(timeZoneId = "UTC")), clock.now)
