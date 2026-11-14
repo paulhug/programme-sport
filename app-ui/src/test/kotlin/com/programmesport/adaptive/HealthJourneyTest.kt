@@ -276,9 +276,13 @@ class HealthJourneyTest {
         }
         assertEquals(0, reads)
         assertEquals(0, writes)
-        compose.onNodeWithTag("health-read").assertIsNotEnabled()
-        compose.onNodeWithTag("health-type-WEIGHT").performScrollTo().performClick()
-        compose.onNodeWithTag("health-type-HRV").performScrollTo().performClick()
+        // Every category is preselected since 06/11 (2070857b2): the granted WEIGHT can be read, nothing is read yet.
+        compose.onNodeWithTag("health-read").assertIsEnabled()
+        // Keep exactly WEIGHT and HRV chosen: deselect every other preselected category.
+        HealthCategory.entries.filter { it != HealthCategory.WEIGHT && it != HealthCategory.HRV }.forEach { category ->
+            if (compose.onAllNodesWithTag("health-type-${category.name}").fetchSemanticsNodes().isNotEmpty())
+                compose.onNodeWithTag("health-type-${category.name}").performScrollTo().performClick()
+        }
         compose.onNodeWithText("Autoriser les catégories choisies").performScrollTo().performClick()
         assertEquals(setOf(HealthCategory.WEIGHT, HealthCategory.HRV), authorized)
         compose.onNodeWithTag("health-read").performScrollTo().performClick()
@@ -328,7 +332,7 @@ class HealthJourneyTest {
             )
             .assertExists()
         compose.onNodeWithTag("health-read").assertDoesNotExist()
-        compose.onNodeWithText("Utilisation de mes données et confidentialité").performClick()
+        compose.onNodeWithText("Utilisation de mes données et confidentialité").performScrollTo().performClick()
         compose.onNodeWithText(healthPrivacy[2]).performScrollTo().assertExists()
         capture("27-health-connect-confidentialite")
     }

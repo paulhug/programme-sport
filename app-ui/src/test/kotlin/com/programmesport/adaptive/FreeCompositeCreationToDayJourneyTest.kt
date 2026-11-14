@@ -37,7 +37,9 @@ class FreeCompositeCreationToDayJourneyTest {
         runCatching { node.performScrollTo() }
         node.performClick()
     }
-    private fun vm() = ViewModelProvider(compose.activity)[AppModel::class.java]
+    // Cached after the first read on Main: repository fixtures call vm() off Main, where the Activity is unreachable.
+    private var vmCached: AppModel? = null
+    private fun vm(): AppModel = vmCached ?: ViewModelProvider(compose.activity)[AppModel::class.java].also { vmCached = it }
     private fun openDaySession() {
         ready("Day has a real proposed session") { has("today-open-session") }
         // The session is inside a horizontal pager: scroll the actual vertical page, rather

@@ -24,7 +24,7 @@ import org.robolectric.annotation.GraphicsMode
 class JournalFormPreservationJourneyTest {
     @get:Rule val compose = createComposeRule()
     private val at = Instant.parse("2026-03-08T11:30:00.123Z").toEpochMilli()
-    private fun click(text: String) = compose.onAllNodesWithText(text).onLast().performScrollTo().performClick()
+    private fun click(text: String) = compose.onAllNodesWithText(text).onLast().also { node -> runCatching { node.performScrollTo() } }.performClick()  // a target outside any scroll is clicked directly
     private fun field(label: String, value: String) = compose.onNodeWithText(label).performScrollTo().performTextReplacement(value)
     private fun choose(label: String, text: String) {
         compose.onNodeWithTag("choice-$label").performScrollTo().performClick()

@@ -45,8 +45,9 @@ class JournalGestureLockJourneyTest {
         compose.runOnIdle {vm.prepareCapabilityAction(request)}
         compose.awaitOrDump("review for P4 lock") {compose.onAllNodesWithTag("action-card-prepared").fetchSemanticsNodes().isNotEmpty()}
     }
-    private fun click(tag:String):()->Boolean = requireNotNull(compose.onNodeWithTag(tag).performScrollTo()
-        .fetchSemanticsNode().config[SemanticsActions.OnClick].action)
+    // The old application callback, not Compose's live node (CapturedApplicationClick).
+    private fun click(tag:String):()->Boolean = compose.onNodeWithTag(tag).also { runCatching { it.performScrollTo() } }
+        .captureApplicationClick().let { callback -> { callback(); true } }
     private fun background(block:()->Unit) {
         compose.activityRule.scenario.moveToState(Lifecycle.State.CREATED)
         InstrumentationRegistry.getInstrumentation().runOnMainSync {block()}
@@ -150,7 +151,7 @@ class JournalGestureLockJourneyTest {
         compose.runOnIdle {vm.deleteGoalProgram(program.id)}
         compose.awaitOrDump("real canonical snackbar receipt") {vm.journalUndo.value!=null && compose.onAllNodesWithText("Annuler",substring=false).fetchSemanticsNodes().isNotEmpty()}
         val receipt=requireNotNull(vm.journalUndo.value)
-        val old=requireNotNull(compose.onNodeWithText("Annuler",substring=false).fetchSemanticsNode().config[SemanticsActions.OnClick].action)
+        val old=compose.onNodeWithText("Annuler",substring=false).captureApplicationClick()
         background {old()}
         resume()
         compose.runOnIdle {old();assertSame(receipt,vm.journalUndo.value)}
