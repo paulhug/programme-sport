@@ -3,6 +3,8 @@ package com.programmesport.adaptive
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -60,5 +62,10 @@ internal fun VolatileUiStateHost(memory: VolatileUiStateMemory, content: @Compos
     SideEffect {
         memory.attach(registry, owner)
         memory.capture(registry, owner)
+    }
+    // Follow every edit while mounted: on disposal the providers may already be released, so the
+    // retained snapshot must already hold the latest unsubmitted values.
+    LaunchedEffect(memory, registry, owner) {
+        snapshotFlow { registry.performSave() }.collect { memory.capture(registry, owner) }
     }
 }
