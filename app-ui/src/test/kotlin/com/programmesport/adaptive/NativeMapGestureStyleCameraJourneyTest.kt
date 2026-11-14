@@ -70,6 +70,13 @@ class NativeMapGestureStyleCameraJourneyTest {
         compose.waitForIdle()
         compose.runOnIdle {assertNotNull(sdk.pending)}
     }
+    private fun beginGesture() {
+        sdk.dispatchCameraStarted(MapLibreMap.OnCameraMoveStartedListener.REASON_API_GESTURE)
+        // Le CameraChangeDispatcher réel livre ses écouteurs via le looper principal.
+        shadowOf(Looper.getMainLooper()).idle()
+        sdk.map.cancelTransitions()
+        sdk.manualViewport(CameraPosition.Builder(sdk.actual).target(LatLng(explored.lat,explored.lon)).tilt(22.0).build())
+    }
     private fun receiveStyle() {
         perspective.holdForStyle(gesturing)
         style=Any();styleRevision++
