@@ -64,6 +64,9 @@ class OutdoorOutingHost2027Test {
             compose.onNodeWithTag("outing-stop").performScrollTo().performClick()
             println("CONVERGENCE_ROBOLECTRIC outing_route_back_stop_ms="+(System.nanoTime()-transition)/1_000_000)
             compose.onNodeWithTag("outing").assertDoesNotExist()
+            // Après la fin, l'hôte revient à la carte ; le bouton Commencer vit dans le panneau
+            // d'itinéraire avancé : l'utilisateur le rouvre par le même chemin qu'à l'ouverture.
+            openOutdoorPlannerForTest(compose)
             compose.onNodeWithTag("recording-start").performScrollTo().assertIsDisplayed().assertTextContains("Commencer")
             compose.onNodeWithTag("map-gestures").assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, initial + " · Localisation inactive"))
             assertEquals(route.id, controller.state.value.selected!!.id)
