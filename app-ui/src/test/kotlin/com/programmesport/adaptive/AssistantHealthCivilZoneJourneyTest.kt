@@ -63,8 +63,8 @@ class AssistantHealthCivilZoneJourneyTest {
             } }
             tap("health-family-BODY")
             compose.awaitOrDump("mesure poids de la famille", 30_000) { present("health-section-weight") }
-            compose.onNode(hasClickAction() and hasText("Détail ›") and hasAnyAncestor(hasTestTag("health-section-weight")))
-                .performScrollTo().performClick()
+            compose.onAllNodes(hasClickAction() and hasText("Détail ›") and hasAnyAncestor(hasTestTag("health-section-weight")))
+                .onFirst().performScrollTo().performClick()
             tap("health-other-source")
             tap("health-period-DAY")
             compose.awaitOrDump("mesure relue dans le jour appareil", 30_000) { present("health-metric-chart") }

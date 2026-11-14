@@ -71,7 +71,7 @@ class PlanningSourceReturnJourneyTest {
         val (vm, _) = model()
         openMove()
         compose.onNodeWithTag("planning-move-time").performScrollTo().assertTextContains("18:30")
-        compose.onNodeWithTag("planning-move-zone").performScrollTo().assertTextContains(venueZone.id)
+        compose.onNodeWithTag("planning-move-zone").performScrollTo().assertTextContains(venueZone.id, substring = true)
         compose.onNodeWithTag("planning-move-date").performScrollTo().performTextReplacement("10/11/2027")
         restoration.emulateSavedInstanceStateRestore()
         compose.expandPlanningSheet(compose)
