@@ -199,11 +199,15 @@ class OutdoorRecordingRuntime(val store: OutingStore, private val now: () -> Ins
     }
     private suspend fun <T> io(block: () -> T): T = withContext(Dispatchers.IO) {lock.withLock {block()}}
     suspend fun refresh() = io {refreshLocked()}
+    // A stopped recording never becomes active again: remember it (RAM only) instead of decrypting it on every refresh.
+    private val knownStopped=HashSet<String>()
     private fun refreshLocked() {
         val all=store.ids().mapNotNull {store.metadata(it)}.sortedByDescending {it.consentedAt}
         historyMutable.value=all
+        knownStopped.retainAll(all.map {it.id}.toSet())
         if (metadata==null) {
-            val active=all.firstOrNull {store.loadRecording(it.id)?.phase!=RecorderPhase.STOPPED}
+            val active=all.firstOrNull { meta -> meta.id !in knownStopped &&
+                (store.loadRecording(meta.id)?.phase!=RecorderPhase.STOPPED).also { running -> if(!running)knownStopped+=meta.id } }
             val selected=active ?: all.firstOrNull()
             if(selected!=null) load(selected.id)
         }
