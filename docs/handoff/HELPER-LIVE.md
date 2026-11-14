@@ -18,8 +18,8 @@ Premier passage le 2026-11-14 entre 23:16 et 23:43 (Europe/Paris). Les classes m
 | SessionContributionOriginMainJourneyTest | 1/1 vert | `64d06abfc` | `ask-header` fusionne ses descendants (heading) : on attend l'en-tête, puis on vérifie le titre exact dans l'arbre non fusionné. |
 | SetLoadEntryContinuityMainJourneyTest | 2/3 | — | à traiter |
 | Wave2AccessibilityTest | 2/2 vert | `28ac5dddf` | Le libellé actuel est « Temps restant inconnu : … » (SessionTimerPresentation.work). |
-| LiveEditAdmissionJourneyTest | 2/3 | — | à traiter |
-| LiveEditDismissedOwnershipJourneyTest | 0/1 | — | à traiter |
+| LiveEditAdmissionJourneyTest | 2/3 | — | Q1 (question de règle) : rouge non corrigé, pas un bug produit. |
+| LiveEditDismissedOwnershipJourneyTest | 1/1 vert | `d5938d1d6` | La revue est longue : « Appliquer à la suite de la séance » est atteinte par défilement, puis exigée affichée avant l'appui. Sans cela, l'appui tombait hors écran et n'avait aucun effet. |
 | JournalUndoSourceMainJourneyTest | 1/2 | — | B4 (bug produit). |
 | JournalGestureCrossHostRoomJourneyTest | 2/2 vert | — | vert sans modification |
 | FinishedCorrectionJourneyTest | 2/3 | — | B6 (bug produit). |
@@ -70,3 +70,12 @@ Premier passage le 2026-11-14 entre 23:16 et 23:43 (Europe/Paris). Les classes m
 - Attendu : le brouillon non soumis est retrouvé dans le même bilan, et seul « Annuler » repart de la source.
 - Nature : donnée de saisie perdue.
 - Suspects : `c2c3ba647` (2026-11-13 19:25 Europe/Paris, « training source continuity », dernière modification de TrainingPages2027.kt), `b133fade7`, `ffbb327c6`. L'hôte `VolatileUiStateHost` vient de `b1c15d811`, mais le bilan n'y est pas branché (TrainingPages2027 n'apparaît pas parmi ses utilisateurs).
+
+## Questions de règle pour l'utilisateur
+
+**Q1 — LiveEditAdmissionJourneyTest.partialReplacementReopensOnItsRemainingTargetAndCancelThenConfirmPreserveTheHistoricMeasure** (l. 90)
+- Le test capture « Remplacer » sur l'étape courante, applique une adaptation fatigue (remplacement partiel), puis rejoue l'ancien rappel. Il attend que l'éditeur s'ouvre avec `live-edit-target-unavailable`.
+- Constaté : l'ancien rappel est refusé en amont. `StepDetail.detailCurrent()` exige `latestScene == scene` (Training2027.kt l. ~556), donc aucun éditeur ne s'ouvre et rien n'est écrit. C'est la règle V1.1 des rappels périmés, déjà vérifiée par TrainingForegroundGestureJourneyTest.
+- L'étape retirée n'est plus `replaceable` : son bouton « Remplacer » frais n'existe pas. La branche « cible indisponible » de LiveSessionEditor n'est donc plus atteignable par ce chemin.
+- Adapter le test reviendrait à remplacer l'assertion « éditeur ouvert sur la cible restante » par « rappel refusé », ce qui change son objet. Je ne l'ai pas fait.
+- À trancher : accepter ce refus plus strict et réécrire le scénario, ou considérer que l'ancien bouton doit encore rouvrir l'éditeur (alors c'est un bug produit, suspect `61e49f3ce` / `c2c3ba647`).
