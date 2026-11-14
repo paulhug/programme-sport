@@ -160,7 +160,7 @@ class NextSportSessionJourneyTest {
         assertTrue(text("next-sport-session-requested").contains("60 min demandées"))
         tap("next-sport-session-preview")
         await("training-preview")
-        compose.onNodeWithTag("training-preview").assertIsDisplayed()
+        compose.onNodeWithTag("training-preview").performScrollTo().assertIsDisplayed()
         compose.awaitOrDump("le bilan a cédé sa place à l’aperçu") { !has("next-sport-session") }
         // This is the existing preview, not an implicit start or a P4 placement.
         assertFalse(has("training-live"))

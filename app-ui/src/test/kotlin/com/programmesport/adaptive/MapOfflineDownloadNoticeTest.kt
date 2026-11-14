@@ -31,19 +31,19 @@ class MapOfflineDownloadNoticeTest {
         } }
         // False is deliberately not proof of a painted map: the ambient cache can be unknown or visible.
         compose.onNodeWithTag("map-background-not-downloaded").assertTextEquals("Zone non téléchargée").assertIsDisplayed()
-        compose.onNodeWithText("Sans réseau").assertIsDisplayed()
+        compose.onNodeWithText("Sans réseau").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("Pas de réseau : fond de carte indisponible ici").assertDoesNotExist()
         compose.onNodeWithText("Carte hors ligne").assertDoesNotExist()
         compose.runOnIdle { unavailable = true }
-        compose.onNodeWithTag("map-background-not-downloaded").assertIsDisplayed()
-        compose.onNodeWithText("Pas de réseau : fond de carte indisponible ici").assertIsDisplayed()
+        compose.onNodeWithTag("map-background-not-downloaded").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Pas de réseau : fond de carte indisponible ici").performScrollTo().assertIsDisplayed()
         compose.runOnIdle { covered = true }
-        compose.onNodeWithText("Carte hors ligne").assertIsDisplayed()
+        compose.onNodeWithText("Carte hors ligne").performScrollTo().assertIsDisplayed()
         compose.onNodeWithTag("map-background-not-downloaded").assertDoesNotExist()
         compose.onNodeWithText("Pas de réseau : fond de carte indisponible ici").assertDoesNotExist()
         compose.runOnIdle { covered = false; online = false; unavailable = false }
-        compose.onNodeWithTag("map-background-not-downloaded").assertIsDisplayed()
-        compose.onNodeWithTag("map-background-enable").assertIsDisplayed()
+        compose.onNodeWithTag("map-background-not-downloaded").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithTag("map-background-enable").performScrollTo().assertIsDisplayed()
         compose.onNodeWithTag("map-background-download").assertIsNotEnabled()
         assertEquals(0, enableCalls)
         assertEquals(0, downloadCalls)

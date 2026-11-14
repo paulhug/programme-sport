@@ -53,7 +53,7 @@ class StudioCloseDraftOwnershipJourneyTest {
             gate = ReflectionHelpers.getField<Mutex>(model.repo, "mutex")
             compose.repositoryFixture { requireNotNull(gate).lock(gateOwner) }
             // Close is a fixed header action, not a descendant of the content scroller.
-            compose.onNodeWithTag("studio-close").assertIsDisplayed().assertIsEnabled()
+            compose.onNodeWithTag("studio-close").performScrollTo().assertIsDisplayed().assertIsEnabled()
                 .performSemanticsAction(SemanticsActions.OnClick) { it() }
             compose.awaitOrDump("the actual close persistence is admitted and waiting") { model.busy.value }
             compose.onNodeWithText("Nom de la séance").performScrollTo().performTextReplacement(newerName)

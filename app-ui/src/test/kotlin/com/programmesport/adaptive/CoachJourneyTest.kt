@@ -63,7 +63,7 @@ class CoachJourneyTest {
         compose.awaitOrDump("le sélecteur « Vue du Coach » après la navigation", 10_000) {
             compose.onAllNodesWithTag("choice-Vue du Coach").fetchSemanticsNodes().isNotEmpty()
         }
-        compose.onNodeWithTag("choice-Vue du Coach").assertIsDisplayed()
+        compose.onNodeWithTag("choice-Vue du Coach").performScrollTo().assertIsDisplayed()
         compose.awaitOrDump("la séance proposée par le rapport du Coach", 10_000) {
             compose.onAllNodesWithText("Voir la séance complète").fetchSemanticsNodes().isNotEmpty()
         }

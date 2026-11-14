@@ -135,7 +135,7 @@ class ExperienceConvergenceJourneyTest {
         compose.runOnIdle { compose.activity.onBackPressedDispatcher.onBackPressed() }
         compose.onNodeWithTag("outing").assertDoesNotExist()
         compose.onNodeWithTag("nav-training").assertExists()
-        compose.onNodeWithTag("recording-start").assertIsDisplayed().assertTextEquals("Revenir à la sortie")
+        compose.onNodeWithTag("recording-start").performScrollTo().assertIsDisplayed().assertTextEquals("Revenir à la sortie")
         assertEquals(route.id,vm.routeController.state.value.selected!!.id)
     }
 }

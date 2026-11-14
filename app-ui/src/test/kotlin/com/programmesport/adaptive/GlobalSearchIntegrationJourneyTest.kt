@@ -34,9 +34,9 @@ class GlobalSearchIntegrationJourneyTest {
             compose.onAllNodesWithTag("global-search-hit-feature-backup").fetchSemanticsNodes().isNotEmpty()
         }
         compose.onNodeWithTag("global-search-hit-feature-backup").performScrollTo().performClick()
-        compose.onNodeWithText("Journal et Santé réunis").assertIsDisplayed()
-        compose.onNodeWithTag("unified-backup-create").assertIsDisplayed()
-        compose.onNodeWithTag("unified-backup-restore").assertIsDisplayed()
+        compose.onNodeWithText("Journal et Santé réunis").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithTag("unified-backup-create").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithTag("unified-backup-restore").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("Journal uniquement").assertDoesNotExist()
         compose.onNodeWithText("Santé uniquement").assertDoesNotExist()
         compose.onNodeWithTag("unified-backup-more").performScrollTo().performClick()

@@ -75,7 +75,7 @@ class DigitalBodySilhouetteTouchJourneyTest {
                 compose.onAllNodesWithTag("body-silhouette").fetchSemanticsNodes().isNotEmpty() &&
                     compose.onAllNodesWithTag("body-details").fetchSemanticsNodes().isNotEmpty()
             }
-            val figure = compose.onNodeWithTag("body-silhouette").assertIsDisplayed()
+            val figure = compose.onNodeWithTag("body-silhouette").performScrollTo().assertIsDisplayed()
             val size = figure.fetchSemanticsNode().size
             val box = compileHolo(emptyList()).viewBox
             val viewport = requireNotNull(AndroidSceneViewport.create(box.left, box.top, box.right, box.bottom,
@@ -94,7 +94,7 @@ class DigitalBodySilhouetteTouchJourneyTest {
             compose.waitUntil(30_000) {
                 compose.mainClock.advanceTimeByFrame(); compose.waitForIdle(); selectedRender.get()
             }
-            val after = compose.onNodeWithTag("body-silhouette").assertIsDisplayed().captureToImage().toPixelMap()
+            val after = compose.onNodeWithTag("body-silhouette").performScrollTo().assertIsDisplayed().captureToImage().toPixelMap()
             fun litPixels(bounds: Bounds): Int {
                 val a = screen(bounds.left + offset, bounds.top)
                 val b = screen(bounds.right + offset, bounds.bottom)

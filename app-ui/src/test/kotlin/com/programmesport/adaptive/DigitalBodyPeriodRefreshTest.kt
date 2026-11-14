@@ -78,7 +78,7 @@ class DigitalBodyPeriodRefreshTest {
             val week=BodyWindow.ending(BodySpan.WEEK,fresh.today,null)
             assertNotEquals(chosenWindow,week)
             compose.runOnIdle {snapshot.value=null}
-            compose.onNodeWithTag("digital-body-loading").assertIsDisplayed()
+            compose.onNodeWithTag("digital-body-loading").performScrollTo().assertIsDisplayed()
             compose.runOnIdle {snapshot.value=fresh}
             compose.awaitOrDump("seconde lecture mensuelle bloquée hors Main") {entered.get()}
             assertTrue("Le blocage doit rester hors du fil principal",worker.get())
@@ -99,7 +99,7 @@ class DigitalBodyPeriodRefreshTest {
             // A failed fresh read must also stay in the chosen monthly mode, with an
             // honest error and a working explicit exit rather than a hidden WEEK fallback.
             compose.runOnIdle {snapshot.value=null;failPeriods.set(true)}
-            compose.onNodeWithTag("digital-body-loading").assertIsDisplayed()
+            compose.onNodeWithTag("digital-body-loading").performScrollTo().assertIsDisplayed()
             val afterFailure=fresh.copy(now=fresh.now+60_000L)
             compose.runOnIdle {snapshot.value=afterFailure}
             compose.awaitOrDump("échec honnête des nouvelles périodes") {

@@ -90,7 +90,7 @@ class MovementPreparationPlatformTest {
             }
         }
         compose.onNodeWithTag("m3d-course-canvas").assertContentDescriptionContains("Écartement des coudes",substring=true)
-        compose.onNodeWithTag("m3d-course-range").assertIsDisplayed()
+        compose.onNodeWithTag("m3d-course-range").performScrollTo().assertIsDisplayed()
         compose.onNodeWithTag("m3d-course").captureToImage()
         compose.onNodeWithTag("m3d-course-canvas").performTouchInput {click(percentOffset(.9f,.5f))}
         compose.runOnIdle {assertTrue(phase>course.start && phase<=course.end)}

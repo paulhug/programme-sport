@@ -108,7 +108,7 @@ class BenchmarkJourneyTest {
         compose.repositoryFixture { vm.repo.put("activity", ref.id, Codec.json.encodeToString(ref), ref.at) }
         waitFor(vm) { vm.state.value.activities.size == 1 }
         compose.openProductDestination("tests")
-        compose.onNodeWithText("Tests physiques").assertIsDisplayed()
+        compose.onNodeWithText("Tests physiques").performScrollTo().assertIsDisplayed()
         capture("52-tests-physiques")
         click("Préparer : Pompes · 2 minutes")
         field("Conditions à reproduire", "Profondeur 90°, mêmes mains et pieds")

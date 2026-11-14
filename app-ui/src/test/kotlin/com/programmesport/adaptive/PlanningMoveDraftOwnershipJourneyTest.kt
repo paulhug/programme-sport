@@ -60,8 +60,8 @@ class PlanningMoveDraftOwnershipJourneyTest {
             compose.expandPlanningSheet(compose)
             compose.onNodeWithTag("planning-action-move_day").performScrollTo().assertIsDisplayed().performClick()
             compose.expandPlanningSheet(compose)
-            compose.onNodeWithTag("planning-move-date").assertIsDisplayed().performTextReplacement("05/11/2026")
-            compose.onNodeWithTag("planning-move-time").assertIsDisplayed().performTextReplacement("20:00")
+            compose.onNodeWithTag("planning-move-date").performScrollTo().assertIsDisplayed().performTextReplacement("05/11/2026")
+            compose.onNodeWithTag("planning-move-time").performScrollTo().assertIsDisplayed().performTextReplacement("20:00")
             compose.repositoryFixture {gate.lock(owner)}
             compose.onNodeWithTag("planning-move-submit").performScrollTo().assertIsDisplayed().performClick()
             compose.awaitOrDump("real move write is pending") {vm.busy.value}

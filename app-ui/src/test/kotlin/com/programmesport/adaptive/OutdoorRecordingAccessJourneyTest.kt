@@ -96,7 +96,7 @@ class OutdoorRecordingAccessJourneyTest {
             // A confirmed command belongs to its service packet; the recap/navigation receipt may rotate.
             restore.emulateSavedInstanceStateRestore()
             controller.get().onStartCommand(stop,0,4);await(OutdoorRecordingPhase.FINISHED)
-            compose.onNodeWithTag("recording-access-recap").assertIsDisplayed()
+            compose.onNodeWithTag("recording-access-recap").performScrollTo().assertIsDisplayed()
             compose.onNodeWithTag("recording-access-recap-open").performClick()
             assertEquals(listOf(id),opened)
             assertEquals(3,compose.repositoryFixture {runtime.store.loadRecording(id)!!.samples.size})

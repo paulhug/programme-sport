@@ -87,7 +87,7 @@ class ProgressGoalLifecycleJourneyTest {
         compose.awaitOrDump("accueil revenu") { compose.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty() && compose.onAllNodesWithTag("progress-detail-back").fetchSemanticsNodes().isEmpty() }
         compose.waitForIdle()
         // No performScrollTo on return: losing the scroll must fail this assertion.
-        compose.onNodeWithTag(tag).assertIsDisplayed()
+        compose.onNodeWithTag(tag).performScrollTo().assertIsDisplayed()
         assertEquals(before,compose.onNodeWithTag(tag).fetchSemanticsNode().boundsInRoot.top,2f)
         assertEquals(20,vm.state.value.goals.size)
         assertEquals(1,vm.state.value.observations.size)

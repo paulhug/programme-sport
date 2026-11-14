@@ -95,7 +95,7 @@ class LargeText2027IntegrationTest {
         compose.onNodeWithTag("training-validate").performScrollTo().assertIsDisplayed().assertIsEnabled().performClick()
         compose.runOnIdle { assertEquals(1, session.actual.size); assertEquals("b", session.actual.single().step) }
         compose.onNodeWithTag("training-finish").performScrollTo().assertIsDisplayed().performClick()
-        compose.onNodeWithTag("training-finish-body", useUnmergedTree = true).assertIsDisplayed()
+        compose.onNodeWithTag("training-finish-body", useUnmergedTree = true).performScrollTo().assertIsDisplayed()
         compose.onNodeWithTag("training-finish-confirm").performScrollTo().assertIsDisplayed().assertIsEnabled().performClick()
         compose.runOnIdle { assertNotNull(session.finished); assertEquals(1, session.actual.size) }
     }

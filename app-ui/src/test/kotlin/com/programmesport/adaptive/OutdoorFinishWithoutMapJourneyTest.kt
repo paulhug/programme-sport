@@ -98,7 +98,7 @@ class OutdoorFinishWithoutMapJourneyTest {
             assertNull("The same confirmation cannot enqueue a second STOP",shadowOf(app).nextStartedService)
             controller.get().onStartCommand(stop,0,2);await(OutdoorRecordingPhase.FINISHED)
             assertEquals(1,compose.repositoryFixture {runtime.store.readMarks(id).count{it.kind==OutingMarkKind.STOP}})
-            compose.onNodeWithTag("recording-access-recap").assertIsDisplayed()
+            compose.onNodeWithTag("recording-access-recap").performScrollTo().assertIsDisplayed()
             compose.onNodeWithTag("recording-access-recap-open").performClick()
             assertEquals(listOf(id),opened)
             assertEquals(measured,compose.repositoryFixture {runtime.store.loadRecording(id)!!.samples})

@@ -85,7 +85,7 @@ class OutdoorEditedRouteJourneyTest {
             fun preview() {
                 val actions=compose.onNodeWithTag("map-gestures").fetchSemanticsNode().config[SemanticsActions.CustomActions]
                 compose.runOnIdle { assertTrue(actions.single { it.label=="Déplacer ${original.last().label} au centre de la carte" }.action()) }
-                compose.onNodeWithText("Confirmer").assertIsDisplayed()
+                compose.onNodeWithText("Confirmer").performScrollTo().assertIsDisplayed()
                 assertEquals(before,controller.state.value.selected)
             }
             preview();compose.onNodeWithText("Annuler").performClick()

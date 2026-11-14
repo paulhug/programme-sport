@@ -43,7 +43,7 @@ class BodySourceContinuityJourneyTest {
         val shape=TodayAnatomy.shared.renderer.atlas[view].shapes.first {
             it.site.structure==StructureId.muscle(muscle) && it.site.side==side
         }
-        val figure=compose.onNodeWithTag("body-silhouette").assertIsDisplayed()
+        val figure=compose.onNodeWithTag("body-silhouette").performScrollTo().assertIsDisplayed()
         val size=figure.fetchSemanticsNode().size
         val box=compileHolo(emptyList()).viewBox
         val viewport=requireNotNull(AndroidSceneViewport.create(box.left,box.top,box.right,box.bottom,size.width.toFloat(),size.height.toFloat()))

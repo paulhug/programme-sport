@@ -145,7 +145,7 @@ class TrainingCompactViewportJourneyTest {
         tap("training-effort-mode-rpe"); tap("training-rpe-8")
         val after = compose.onNodeWithTag("training-validate").getUnclippedBoundsInRoot()
         assertEquals(before.bottom.value, after.bottom.value, 1f)
-        compose.onNodeWithTag("training-validate").assertIsDisplayed().assertIsEnabled()
+        compose.onNodeWithTag("training-validate").performScrollTo().assertIsDisplayed().assertIsEnabled()
         untruncatedButton("training-validate")
         val oldStickyValidate = compose.onNodeWithTag("training-validate").captureApplicationClick()
         compose.runOnIdle { obstruction.value = 220.dp }

@@ -120,7 +120,7 @@ class VisualComponentsTest {
                 }
             }
         }
-        compose.onNodeWithTag("route-map").assertIsDisplayed()
+        compose.onNodeWithTag("route-map").performScrollTo().assertIsDisplayed()
         capture("08-trace-hors-ligne")
         compose.onNodeWithTag("route-map").performTouchInput { click(center) }
         // The point stays private until the existing confirmation explicitly retains it.

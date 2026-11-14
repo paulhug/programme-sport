@@ -63,14 +63,14 @@ class AssistantOriginReceptionTest {
         compose.onNodeWithTag("assistant-thread").performScrollToIndex(0)
         compose.onAllNodesWithTag("assistant-origin-back").assertCountEquals(1)
         compose.onNodeWithTag("assistant-thread").performScrollToNode(hasText("FIN-14",substring=true))
-        compose.onNodeWithTag("assistant-send").assertIsDisplayed()
+        compose.onNodeWithTag("assistant-send").performScrollTo().assertIsDisplayed()
         val bounds=compose.onNodeWithTag("assistant-thread").getUnclippedBoundsInRoot()
         assertTrue("conversation retains at least 24dp",bounds.bottom.value-bounds.top.value>=24f)
         compose.onAllNodesWithTag("assistant-origin-back").assertCountEquals(1)
         compose.onNodeWithTag("assistant-origin-back").assertHasClickAction().assertIsDisplayed().performClick()
         compose.runOnIdle {assertEquals(exercise.id,returned);viewport=720}
-        compose.onNodeWithTag("return-from-exercise").assertIsDisplayed()
-        compose.onNodeWithText(exercise.fr).assertIsDisplayed()
+        compose.onNodeWithTag("return-from-exercise").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText(exercise.fr).performScrollTo().assertIsDisplayed()
         assertEquals(thread,vm.assistantConversation.value)
         assertEquals(15,compose.repositoryFixture {vm.repo.conversationTurnCount(thread)})
     }

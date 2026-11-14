@@ -81,7 +81,7 @@ class OutdoorUserJourneyTest {
     }
 
     private fun commandAboveSystemNavigation(tag: String, navigationBottom: Int): SemanticsNodeInteraction {
-        val node = compose.onNodeWithTag(tag).assertIsDisplayed()
+        val node = compose.onNodeWithTag(tag).performScrollTo().assertIsDisplayed()
         val bounds = node.getUnclippedBoundsInRoot()
         val window = compose.onRoot().getUnclippedBoundsInRoot()
         val safeBottom = window.bottom.value - navigationBottom / compose.activity.resources.displayMetrics.density

@@ -66,7 +66,7 @@ class RadialMenuFirstFrameTest {
                 compose.waitForIdle()
                 val menu = compose.onNodeWithTag("orb-radial").fetchSemanticsNode().boundsInRoot
                 val bounds = actions.map { action ->
-                    val label = compose.onNodeWithText(action.labelFr, useUnmergedTree = true).assertIsDisplayed()
+                    val label = compose.onNodeWithText(action.labelFr, useUnmergedTree = true).performScrollTo().assertIsDisplayed()
                     val layouts = mutableListOf<TextLayoutResult>()
                     label.performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
                     assertTrue("Missing text layout for ${action.tag}", layouts.isNotEmpty())
@@ -74,7 +74,7 @@ class RadialMenuFirstFrameTest {
                         assertEquals("Actual font scale for ${action.tag}, dark=$theme", scale, layout.layoutInput.density.fontScale, 0f)
                     }
                     assertFalse("Truncated ${action.labelFr}, dark=$theme scale=$scale", layouts.any { it.hasVisualOverflow })
-                    val rect = compose.onNodeWithTag("orb-quick-${action.tag}").assertIsDisplayed().fetchSemanticsNode().boundsInRoot
+                    val rect = compose.onNodeWithTag("orb-quick-${action.tag}").performScrollTo().assertIsDisplayed().fetchSemanticsNode().boundsInRoot
                     assertTrue("Action outside menu: ${action.tag}, dark=$theme scale=$scale",
                         rect.left >= menu.left && rect.right <= menu.right && rect.top >= menu.top && rect.bottom <= menu.bottom)
                     action.tag to rect

@@ -26,7 +26,7 @@ class SettingsNavigationPresenceJourneyTest {
         compose.onNodeWithTag("nav-training").assertIsSelected()
 
         compose.openProductDestination("settings")
-        compose.onNodeWithText("Ton application, tes repères, tes données.").assertIsDisplayed()
+        compose.onNodeWithText("Ton application, tes repères, tes données.").performScrollTo().assertIsDisplayed()
         listOf("today", "training", "map", "health").forEach { space ->
             compose.onNodeWithTag("nav-$space").assertIsNotSelected()
         }

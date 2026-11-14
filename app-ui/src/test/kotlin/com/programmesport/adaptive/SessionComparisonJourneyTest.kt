@@ -56,7 +56,7 @@ class SessionComparisonJourneyTest {
         compose.onAllNodes(hasAnyAncestor(hasTestTag("session-comparison-row-work")) and hasText("RPE déclarés : 9/10."),
             useUnmergedTree = true).assertCountEquals(1)
         compose.onNodeWithTag("session-comparison-source-work").performScrollTo().performClick()
-        compose.onNodeWithTag("training-recap-line-work").assertIsDisplayed()
+        compose.onNodeWithTag("training-recap-line-work").performScrollTo().assertIsDisplayed()
         compose.onNodeWithTag("training-correct-record").performScrollTo().assertIsDisplayed().performClick()
         compose.onNodeWithTag("training-correction").assertExists()
         assertEquals(listOf(record), session.actual)

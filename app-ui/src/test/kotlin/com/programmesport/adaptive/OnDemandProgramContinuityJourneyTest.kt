@@ -37,7 +37,7 @@ class OnDemandProgramContinuityJourneyTest {
         runCatching { node.performScrollTo() }
         node.assertIsEnabled().performClick()
     }
-    private fun callback(tag: String) = compose.onNodeWithTag(tag).assertIsDisplayed().captureApplicationClick()
+    private fun callback(tag: String) = compose.onNodeWithTag(tag).performScrollTo().assertIsDisplayed().captureApplicationClick()
     private fun sportHeads(): List<Entry> {
         val model = vm()
         return compose.repositoryFixture { model.repo.currentKinds(setOf("goal", "goal_program", "session", "activity", "decision", "test", "observation")) }

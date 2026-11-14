@@ -184,8 +184,8 @@ class PlanningLiveContinuityJourneyTest {
         compose.awaitOrDump("feuille du cours", 10_000) { compose.onAllNodesWithTag("planning-course-sheet").fetchSemanticsNodes().isNotEmpty() }
         compose.expandPlanningSheet(compose)
         compose.onNodeWithTag("planning-action-move_day").performScrollTo().assertIsDisplayed().performClick(); compose.expandPlanningSheet(compose)
-        compose.onNodeWithTag("planning-move-date").assertIsDisplayed().performTextReplacement("12/11/2026")
-        compose.onNodeWithTag("planning-move-time").assertIsDisplayed().performTextReplacement("20:00")
+        compose.onNodeWithTag("planning-move-date").performScrollTo().assertIsDisplayed().performTextReplacement("12/11/2026")
+        compose.onNodeWithTag("planning-move-time").performScrollTo().assertIsDisplayed().performTextReplacement("20:00")
         compose.onNodeWithTag("planning-move-submit").performScrollTo().assertIsDisplayed().performClick()
         settled(vm, "déplacement écrit")
 

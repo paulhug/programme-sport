@@ -87,13 +87,13 @@ class OutdoorMapLocationTest {
         }}}
         compose.onNodeWithTag("map-about").performScrollTo().performClick()
         compose.onNodeWithTag("open-topo25").performScrollTo().performClick()
-        compose.onNodeWithText("Ouvrir la zone chez IGN ?").assertIsDisplayed()
+        compose.onNodeWithText("Ouvrir la zone chez IGN ?").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("Rester sur l’appareil").performClick()
         compose.onNodeWithText("Ouvrir la zone chez IGN ?").assertDoesNotExist()
         compose.runOnIdle {enabled=false}
         // The retained viewport is still private after acquisition has stopped.
         compose.onNodeWithTag("open-topo25").performScrollTo().performClick()
-        compose.onNodeWithText("Ouvrir la zone chez IGN ?").assertIsDisplayed()
+        compose.onNodeWithText("Ouvrir la zone chez IGN ?").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("Rester sur l’appareil").performClick()
     }
 

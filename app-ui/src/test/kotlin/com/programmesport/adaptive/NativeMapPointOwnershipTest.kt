@@ -42,7 +42,7 @@ class NativeMapPointOwnershipTest {
         } }
         fun preview() {
             compose.onNodeWithTag("map-gestures").performTouchInput { click(center) }
-            compose.onNodeWithText("Confirmer").assertIsDisplayed()
+            compose.onNodeWithText("Confirmer").performScrollTo().assertIsDisplayed()
             assertEquals(0,calls)
         }
         preview()

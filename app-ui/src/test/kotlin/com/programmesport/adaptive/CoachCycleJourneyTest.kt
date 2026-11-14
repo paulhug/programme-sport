@@ -64,7 +64,7 @@ class CoachCycleJourneyTest {
         compose.waitUntil(15000) {compose.onAllNodesWithText("Statut modifié").fetchSemanticsNodes().isNotEmpty()}
         compose.onNodeWithText("Statut modifié").performScrollTo().assertExists()
         capture("revisions-objectif")
-        compose.onNodeWithText("Fermer").assertIsDisplayed()
+        compose.onNodeWithText("Fermer").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("Fermer").performClick()
         assertTrue(vm().state.value.activities.isEmpty());assertTrue(vm().state.value.tests.isEmpty())
     }
@@ -101,7 +101,7 @@ class CoachCycleJourneyTest {
         compose.waitUntil(15000) {compose.onAllNodes(hasText(" · Escalade",substring=true)).fetchSemanticsNodes().isNotEmpty()}
         compose.onNode(hasText(" · Escalade",substring=true)).performScrollTo().assertExists()
         capture("contributions-grip")
-        compose.onNodeWithText("Fermer").assertIsDisplayed()
+        compose.onNodeWithText("Fermer").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("Fermer").performClick()
     }
     @Test fun SeveralExerciseAndQualityGoalsCanBeSelectedTogetherAndPersist() {

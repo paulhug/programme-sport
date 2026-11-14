@@ -54,7 +54,7 @@ class DigitalBodyGeometryReadinessTest {
         val shape = atlas[BodyView.ANTERIOR].shapes.first {
             it.site.structure == StructureId.muscle("biceps_brachii") && it.site.side == BodySide.RIGHT
         }
-        val figure = compose.onNodeWithTag("body-silhouette").assertIsDisplayed()
+        val figure = compose.onNodeWithTag("body-silhouette").performScrollTo().assertIsDisplayed()
         val size = figure.fetchSemanticsNode().size
         val box = compileHolo(emptyList()).viewBox
         val viewport = requireNotNull(AndroidSceneViewport.create(box.left, box.top, box.right, box.bottom, size.width.toFloat(), size.height.toFloat()))

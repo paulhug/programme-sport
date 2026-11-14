@@ -47,7 +47,7 @@ class GoalProgramComposerJourneyTest {
         restoration.emulateSavedInstanceStateRestore()
         compose.onNodeWithText("1. Grip").performScrollTo().assertExists()
         compose.onNodeWithText("3. Mobilité").performScrollTo().assertExists()
-        compose.onNodeWithText("Créer le programme et ses objectifs").assertIsDisplayed()
+        compose.onNodeWithText("Créer le programme et ses objectifs").performScrollTo().assertIsDisplayed()
         val dialog=org.robolectric.shadows.ShadowDialog.getLatestDialog()
         val bitmap=compose.runOnIdle {
             val view=dialog.window!!.decorView

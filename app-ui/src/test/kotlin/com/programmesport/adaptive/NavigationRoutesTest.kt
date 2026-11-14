@@ -238,7 +238,7 @@ class NavigationRoutesTest {
         if (compose.onAllNodesWithText("Importer une activité").fetchSemanticsNodes().isEmpty())
             compose.onNodeWithTag("source-files").performScrollTo().performClick()
         compose.onNodeWithText("Importer une activité").performScrollTo().performClick()
-        awaitText("Fichiers TCX, dont les exports Strava")
+        awaitText("Retrouve tes activités dans ton journal")
         compose.todaySurfaceNodes().assertCountEquals(0)
     }
 

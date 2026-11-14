@@ -36,7 +36,7 @@ class UnifiedBackupEntryJourneyTest {
                 }
             }
             compose.awaitOrDump("settings are loaded") { vm.state.value.loaded }
-            val entry = compose.onNodeWithText("Sauvegarde et restauration").assertIsDisplayed()
+            val entry = compose.onNodeWithText("Sauvegarde et restauration").performScrollTo().assertIsDisplayed()
             val training = compose.onNodeWithText("Ton entraînement").fetchSemanticsNode().boundsInRoot
             assertTrue("The single backup entry precedes the training settings", entry.fetchSemanticsNode().boundsInRoot.top < training.top)
             entry.performClick()

@@ -65,7 +65,7 @@ class StudioTemplateRereadJourneyTest {
         val before=compose.repositoryFixture {vm.repo.backup().entries}
         tap("studio-tab-MODELS")
         tap("studio-open-${initial.templateId}")
-        compose.onNodeWithText("Remplacer le brouillon ouvert ?").assertIsDisplayed()
+        compose.onNodeWithText("Remplacer le brouillon ouvert ?").performScrollTo().assertIsDisplayed()
         assertEquals(before,compose.repositoryFixture {vm.repo.backup().entries})
         compose.onNodeWithText("Annuler").performScrollTo().assertIsDisplayed().performClick()
         assertEquals(before,compose.repositoryFixture {vm.repo.backup().entries})

@@ -98,8 +98,8 @@ class AssistantConversationLayoutTest {
         // Exercise the actual navigation/header branch transition, not just a static short layout.
         if(short) compose.runOnIdle {viewportHeight=heightDp}
         compose.waitForIdle()
-        compose.onNodeWithTag("assistant-input").assertIsDisplayed().assertTextContains(draft)
-        compose.onNodeWithTag("assistant-send").assertIsDisplayed()
+        compose.onNodeWithTag("assistant-input").performScrollTo().assertIsDisplayed().assertTextContains(draft)
+        compose.onNodeWithTag("assistant-send").performScrollTo().assertIsDisplayed()
         val window=compose.onNodeWithTag("test-window").fetchSemanticsNode().boundsInRoot
         val input=compose.onNodeWithTag("assistant-input").fetchSemanticsNode().boundsInRoot
         val send=compose.onNodeWithTag("assistant-send").fetchSemanticsNode().boundsInRoot

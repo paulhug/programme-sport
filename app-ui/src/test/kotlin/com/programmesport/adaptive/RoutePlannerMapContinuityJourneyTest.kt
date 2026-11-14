@@ -52,7 +52,7 @@ class RoutePlannerMapContinuityJourneyTest {
             val hit=exactPlaceFixtureTag(fixture)
             compose.waitUntil(5000) {compose.onAllNodesWithTag(hit).fetchSemanticsNodes().isNotEmpty()}
             compose.onNodeWithTag(hit).performClick()
-            compose.onNodeWithTag("outdoor-search-place").assertIsDisplayed()
+            compose.onNodeWithTag("outdoor-search-place").performScrollTo().assertIsDisplayed()
             val memory=vm.routePlannerPrivateDraft.current.map
             compose.waitUntil(5000) {memory.pendingCenter==null && memory.restoredCamera(null)!=null}
             val actualPlace=memory.place.value!!
@@ -68,7 +68,7 @@ class RoutePlannerMapContinuityJourneyTest {
                 assertEquals(route,controller.state.value.selected)
             }
             compose.onNodeWithTag("outdoor-search-place").assertDoesNotExist()
-            compose.onNodeWithTag("outdoor-search-marker").assertIsDisplayed()
+            compose.onNodeWithTag("outdoor-search-marker").performScrollTo().assertIsDisplayed()
             compose.runOnIdle {
                 val saved=registry!!.performSave().toString()
                 assertFalse(saved.contains("SYNTHETIC PRIVATE"))
@@ -78,7 +78,7 @@ class RoutePlannerMapContinuityJourneyTest {
             compose.onNodeWithTag("outdoor-search-place").assertDoesNotExist()
             compose.onNodeWithTag("outdoor-sheet").assertDoesNotExist()
             compose.onNodeWithTag("outdoor-search-marker").performScrollTo().assertIsDisplayed().performClick()
-            compose.onNodeWithTag("outdoor-search-place").assertIsDisplayed()
+            compose.onNodeWithTag("outdoor-search-place").performScrollTo().assertIsDisplayed()
             compose.runOnIdle {
                 assertSame(actualPlace,memory.place.value)
                 assertEquals(exactPose,memory.restoredCamera(null))

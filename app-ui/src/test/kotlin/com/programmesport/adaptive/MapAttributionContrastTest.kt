@@ -50,7 +50,7 @@ class MapAttributionContrastTest {
 
     /** Probe slots are measured but never placed. Scope to the real accessible wrapper. */
     private fun visibleCreditContent(matcher:SemanticsMatcher):SemanticsNodeInteraction {
-        val visibleId=compose.onNodeWithTag("outdoor-attribution").assertIsDisplayed().fetchSemanticsNode().id
+        val visibleId=compose.onNodeWithTag("outdoor-attribution").performScrollTo().assertIsDisplayed().fetchSemanticsNode().id
         val visibleWrapper=SemanticsMatcher("the visible attribution wrapper") {it.id==visibleId}
         return compose.onNode(matcher and hasAnyAncestor(visibleWrapper),useUnmergedTree=true)
     }
@@ -143,7 +143,7 @@ class MapAttributionContrastTest {
                 compose.runOnIdle {fullCredit=credit;dark=theme;scale=font;planner=open}
                 compose.waitForIdle()
                 val screen=compose.onNodeWithTag("outdoor-map-screen").fetchSemanticsNode().boundsInRoot
-                val attribution=compose.onNodeWithTag("outdoor-attribution").assertIsDisplayed().fetchSemanticsNode().boundsInRoot
+                val attribution=compose.onNodeWithTag("outdoor-attribution").performScrollTo().assertIsDisplayed().fetchSemanticsNode().boundsInRoot
                 val visibleBottom=chrome?.placed?.get("panel")?.top?.let {screen.top+it*density}
                     ?: (screen.bottom-bottomInset)
                 assertEquals("Credits must touch the visible map's bottom, panel=$open dark=$theme font=$font",

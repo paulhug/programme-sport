@@ -81,7 +81,7 @@ class BodyFactsHostJourneyTest {
             compose.awaitOrDump("known region history before planning", 20_000) { has("region-exposure") }
             compose.onNodeWithTag("region-exposure", useUnmergedTree = true).assertTextEquals(requireNotNull(DigitalBody.story(facts, target)).exposureFr)
             compose.onNodeWithTag("region-history").performScrollToNode(hasTestTag("region-upcoming-reading"))
-            compose.onNodeWithTag("region-upcoming-reading").assertIsDisplayed()
+            compose.onNodeWithTag("region-upcoming-reading").performScrollTo().assertIsDisplayed()
             compose.onNodeWithTag("region-history").performScrollToNode(hasTestTag("region-pending-honesty"))
             compose.onAllNodesWithText("Aucune séance à venir connue ne la sollicite.", substring = true).assertCountEquals(0)
             val futureAt = now + 86_400_000L

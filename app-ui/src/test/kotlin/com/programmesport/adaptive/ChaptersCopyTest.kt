@@ -26,7 +26,7 @@ class ChaptersCopyTest {
                 Story2027(world, emptyMap(), null, {}, {}, preparedBook = book, bookPreparedByHost = true)
             }
         }
-        compose.onNodeWithText("Tirée de ton journal. Un record bat tout ce qui le précède.").assertIsDisplayed()
+        compose.onNodeWithText("Tirée de ton journal. Un record bat tout ce qui le précède.").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("Composée seulement depuis ton journal : un record est ce qui bat tout ce qui précède, une estimation le dit.")
             .assertDoesNotExist()
     }

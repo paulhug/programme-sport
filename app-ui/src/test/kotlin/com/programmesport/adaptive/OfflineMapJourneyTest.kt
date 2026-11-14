@@ -102,7 +102,7 @@ class OfflineMapJourneyTest {
             assertEquals(24,calls);assertEquals(1,saves)
             // La confirmation vise les cartes seulement, jamais une sortie mesurée ou le parcours prévu.
             compose.onNodeWithText("Supprimer la zone SYNTHETIC Ceillac").performScrollTo().performClick()
-            compose.onNodeWithText("Le parcours prévu conservé dans Mes parcours reste disponible. La carte devra être téléchargée à nouveau.").assertIsDisplayed()
+            compose.onNodeWithText("Le parcours prévu conservé dans Mes parcours reste disponible. La carte devra être téléchargée à nouveau.").performScrollTo().assertIsDisplayed()
             compose.onNodeWithText("Conserver").performClick()
             assertEquals(route, controller.state.value.route)
             assertEquals(route, controller.state.value.manifest!!.route)

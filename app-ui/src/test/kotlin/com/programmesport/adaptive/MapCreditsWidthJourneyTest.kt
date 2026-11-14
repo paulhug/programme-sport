@@ -44,7 +44,7 @@ class MapCreditsWidthJourneyTest {
             assertEquals(font,layout.layoutInput.density.fontScale,0.0f)
             assertFalse("No clipped credits at width=$w scale=$font",layout.hasVisualOverflow)
             val parent=compose.onNodeWithTag("outdoor-attribution").fetchSemanticsNode().boundsInRoot
-            val info=compose.onNodeWithTag("outdoor-attribution-info").assertIsDisplayed().fetchSemanticsNode().boundsInRoot
+            val info=compose.onNodeWithTag("outdoor-attribution-info").performScrollTo().assertIsDisplayed().fetchSemanticsNode().boundsInRoot
             assertTrue(parent.contains(info.topLeft));assertTrue(info.right<=parent.right+1)
             assertFalse(info.overlaps(label.fetchSemanticsNode().boundsInRoot))
             compose.onNodeWithTag("outdoor-attribution-info").performClick()

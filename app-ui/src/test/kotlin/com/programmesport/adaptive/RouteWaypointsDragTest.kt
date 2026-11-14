@@ -66,8 +66,8 @@ class RouteWaypointsDragTest {
                 }
             }
         }
-        compose.onNodeWithTag("route-shape-ORDERED").assertIsDisplayed().assertIsSelected()
-        compose.onNodeWithText("Ajouter l’arrivée").assertIsDisplayed()
+        compose.onNodeWithTag("route-shape-ORDERED").performScrollTo().assertIsDisplayed().assertIsSelected()
+        compose.onNodeWithText("Ajouter l’arrivée").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("Trek multiétapes").assertExists()
     }
 

@@ -169,7 +169,7 @@ class MeasureLifecycleJourneyTest {
 
     @Test fun `the form says what it is about to change`() {
         compose.setContent { MaterialTheme { ObservationForm(imported, emptyList(), {}, {}) } }
-        compose.onNodeWithText("Corriger la mesure").assertIsDisplayed()
+        compose.onNodeWithText("Corriger la mesure").performScrollTo().assertIsDisplayed()
         assertNotNull(
             compose.onAllNodesWithText("Samsung Health", substring = true).fetchSemanticsNodes()
                 .firstOrNull()
@@ -179,7 +179,7 @@ class MeasureLifecycleJourneyTest {
     @Test fun `a new measure is still a new measure`() {
         var saved: Observation? = null
         compose.setContent { MaterialTheme { ObservationForm(null, emptyList(), {}, { saved = it }) } }
-        compose.onNodeWithText("Ajouter une mesure").assertIsDisplayed()
+        compose.onNodeWithText("Ajouter une mesure").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("Valeur en kg").performScrollTo().performTextInput("79")
         compose.onNodeWithText("Enregistrer la mesure").performScrollTo().performClick()
         compose.awaitOrDump("la mesure enregistrée") { saved != null }

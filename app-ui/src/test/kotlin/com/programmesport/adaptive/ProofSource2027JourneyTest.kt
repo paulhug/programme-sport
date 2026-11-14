@@ -82,7 +82,7 @@ class ProofSource2027JourneyTest {
             compose.onNodeWithTag("proof-source-notice").performScrollTo().assertIsDisplayed()
             noClip("proof-source-notice")
             compose.onAllNodesWithText("40 s").onFirst().performScrollTo().assertIsDisplayed()
-            compose.onNodeWithTag("proof-source-return").assertIsDisplayed()
+            compose.onNodeWithTag("proof-source-return").performScrollTo().assertIsDisplayed()
         }
         compose.onNodeWithTag("proof-source-return").performClick()
         compose.onNodeWithTag("proof-parent-ambition").assertTextEquals("Mon ambition · onglet Preuves").assertIsDisplayed()
@@ -113,7 +113,7 @@ class ProofSource2027JourneyTest {
         compose.onNodeWithTag("proof-source-status").performScrollTo().assertIsDisplayed()
         noClip("proof-source-status")
         compose.onNodeWithTag("proof-source-return").performScrollTo().assertIsDisplayed().performClick()
-        compose.onNodeWithTag("proof-parent-ambition").assertIsDisplayed()
+        compose.onNodeWithTag("proof-parent-ambition").performScrollTo().assertIsDisplayed()
         assertEquals(1, returned); assertEquals(0, currentOpened)
     }
 }

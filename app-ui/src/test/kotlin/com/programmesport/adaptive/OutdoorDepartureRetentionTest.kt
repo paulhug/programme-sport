@@ -455,13 +455,13 @@ class OutdoorDepartureRetentionTest {
                 compose.onAllNodes(result).fetchSemanticsNodes().isNotEmpty()
             }
             compose.onNode(result).performClick()
-            compose.onNodeWithTag("outdoor-search-place").assertIsDisplayed()
+            compose.onNodeWithTag("outdoor-search-place").performScrollTo().assertIsDisplayed()
         }
         fun reopenFromTheMarker() {
             compose.onNodeWithTag("outdoor-search-place").assertDoesNotExist()
-            compose.onNodeWithTag("outdoor-search-marker").assertIsDisplayed()
+            compose.onNodeWithTag("outdoor-search-marker").performScrollTo().assertIsDisplayed()
                 .performTouchInput { click(center) }
-            compose.onNodeWithTag("outdoor-search-place").assertIsDisplayed()
+            compose.onNodeWithTag("outdoor-search-place").performScrollTo().assertIsDisplayed()
         }
         chooseLyon()
         val card = compose.onNodeWithTag("outdoor-search-place").fetchSemanticsNode().boundsInRoot
@@ -469,8 +469,8 @@ class OutdoorDepartureRetentionTest {
         val primary = compose.onNodeWithTag("outdoor-primary").fetchSemanticsNode().boundsInRoot
         assertTrue("The place notice sits at the bottom of the map", card.top > map.center.y)
         assertTrue("The place notice does not cover the route action", card.bottom <= primary.top)
-        val route = compose.onNodeWithTag("outdoor-search-place-route").assertIsDisplayed().fetchSemanticsNode().boundsInRoot
-        val start = compose.onNodeWithTag("outdoor-search-place-start").assertIsDisplayed().fetchSemanticsNode().boundsInRoot
+        val route = compose.onNodeWithTag("outdoor-search-place-route").performScrollTo().assertIsDisplayed().fetchSemanticsNode().boundsInRoot
+        val start = compose.onNodeWithTag("outdoor-search-place-start").performScrollTo().assertIsDisplayed().fetchSemanticsNode().boundsInRoot
         assertTrue("The two actions share a single row", kotlin.math.abs(route.top-start.top) < 2f)
         compose.onNodeWithTag("outdoor-search-place-point").assertDoesNotExist()
         compose.onNodeWithTag("map-gestures").performTouchInput {

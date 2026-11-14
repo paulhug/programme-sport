@@ -134,8 +134,8 @@ class MapOpeningFocusAndRemovalJourneyTest {
             compose.onNodeWithText(headline).assertDoesNotExist()
             compose.mainClock.advanceTimeBy(1_200)
             compose.waitForIdle()
-            compose.onNodeWithText(headline).assertIsDisplayed()
-            compose.onNodeWithText("Ta sortie et ton parcours ne sont pas touchés.").assertIsDisplayed()
+            compose.onNodeWithText(headline).performScrollTo().assertIsDisplayed()
+            compose.onNodeWithText("Ta sortie et ton parcours ne sont pas touchés.").performScrollTo().assertIsDisplayed()
             compose.runOnIdle { assertEquals(listOf(false, true), scene.notices); assertEquals(1, scene.mounts); assertEquals(0, scene.disposals) }
         } finally {
             // Restore only the test host's focus before cleanup, no device/screen control.
@@ -169,7 +169,7 @@ class MapOpeningFocusAndRemovalJourneyTest {
             compose.onNodeWithText(headline).assertDoesNotExist()
             compose.mainClock.advanceTimeBy(1_200)
             compose.waitForIdle()
-            compose.onNodeWithText(headline).assertIsDisplayed()
+            compose.onNodeWithText(headline).performScrollTo().assertIsDisplayed()
             compose.runOnIdle { assertEquals(listOf(false, false, true), scene.notices); assertEquals(2, scene.mounts); assertEquals(1, scene.disposals) }
             scene.change(false, true) { scene.present.value = false }
             compose.runOnIdle { assertEquals(2, scene.mounts); assertEquals(2, scene.disposals) }

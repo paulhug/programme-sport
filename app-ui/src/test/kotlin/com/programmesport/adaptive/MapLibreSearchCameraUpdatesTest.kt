@@ -44,7 +44,7 @@ class MapLibreSearchCameraUpdatesTest {
     private fun choose(name:String,point:GeoPoint,bottom:Int) {
         compose.runOnIdle {label=name;center=point;padding=MapContentInset(bottom=bottom);request++}
         compose.waitForIdle()
-        compose.onNodeWithTag("outdoor-search-place").assertIsDisplayed()
+        compose.onNodeWithTag("outdoor-search-place").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText(name).assertExists()
     }
     private fun finishAt(point:GeoPoint,bottom:Int) {

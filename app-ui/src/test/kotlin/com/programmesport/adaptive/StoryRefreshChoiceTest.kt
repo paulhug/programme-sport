@@ -145,7 +145,7 @@ class StoryRefreshChoiceTest {
         compose.onNodeWithTag("story-view-records").performClick()
         awaitWall()
         assertEquals(0.0,position().toDouble(),0.0)
-        compose.onNodeWithTag("records-rule").assertIsDisplayed()
+        compose.onNodeWithTag("records-rule").performScrollTo().assertIsDisplayed()
     }
 
     @Test fun openRecordHistorySurvivesRefreshWithFreshValuesAndSourceButResetsOnLeavingRecords() {

@@ -53,7 +53,7 @@ class OutdoorFreeRecordedPageJourneyTest {
             compose.onNodeWithText(com.programmesport.outing.OutingNotification.TEXT_NOTIFICATIONS_OFF).assertExists()
             val id=requireNotNull(app.outdoorRecording.state.value.metadata).id
             fun secondaryAction(tag:String):SemanticsNodeInteraction {
-                val node=compose.onNodeWithTag(tag).assertIsDisplayed()
+                val node=compose.onNodeWithTag(tag).performScrollTo().assertIsDisplayed()
                 val bounds=node.getUnclippedBoundsInRoot()
                 val footer=compose.onNodeWithTag("outing-commands").getUnclippedBoundsInRoot()
                 val page=compose.onNodeWithTag("outing").getUnclippedBoundsInRoot()
@@ -147,7 +147,7 @@ class OutdoorFreeRecordedPageJourneyTest {
             val stop=serviceIntent();assertEquals(OutdoorRecordingService.STOP,stop.action)
             if(leaveDuringStop) {
                 compose.runOnIdle {showingHost=false}
-                compose.onNodeWithText("Autre écran").assertIsDisplayed()
+                compose.onNodeWithText("Autre écran").performScrollTo().assertIsDisplayed()
             }
             service.onStartCommand(stop,0,2);phase(OutdoorRecordingPhase.FINISHED)
             assertTrue(runtime.serviceAttached)
@@ -167,9 +167,9 @@ class OutdoorFreeRecordedPageJourneyTest {
                 runtime.state.value.phase==OutdoorRecordingPhase.EMPTY &&
                     compose.onAllNodesWithTag("outing").fetchSemanticsNodes().isEmpty()
             }
-            if(leaveDuringStop) compose.onNodeWithText("Autre écran").assertIsDisplayed()
+            if(leaveDuringStop) compose.onNodeWithText("Autre écran").performScrollTo().assertIsDisplayed()
             else {
-                compose.onNodeWithTag("outdoor-map-screen").assertIsDisplayed()
+                compose.onNodeWithTag("outdoor-map-screen").performScrollTo().assertIsDisplayed()
                 compose.onNodeWithTag("outdoor-sheet-handle").assertDoesNotExist()
             }
             assertFalse(runtime.serviceAttached)

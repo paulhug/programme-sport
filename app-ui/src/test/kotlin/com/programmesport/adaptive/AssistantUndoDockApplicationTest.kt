@@ -76,10 +76,10 @@ class AssistantUndoDockApplicationTest {
                     compose.onAllNodesWithText("Annuler", substring = false).fetchSemanticsNodes().isNotEmpty()
             }
         }
-        val input = compose.onNodeWithTag("assistant-input").assertIsDisplayed()
+        val input = compose.onNodeWithTag("assistant-input").performScrollTo().assertIsDisplayed()
         input.performTextReplacement("Bonjour")
         val send = compose.onNodeWithTag("assistant-send").assertIsEnabled().assertIsDisplayed()
-        val undo = compose.onNodeWithText("Annuler", substring = false).assertIsDisplayed()
+        val undo = compose.onNodeWithText("Annuler", substring = false).performScrollTo().assertIsDisplayed()
         val sendBounds = send.fetchSemanticsNode().boundsInRoot
         val undoBounds = undo.fetchSemanticsNode().boundsInRoot
         val inputBounds = input.fetchSemanticsNode().boundsInRoot
@@ -106,7 +106,7 @@ class AssistantUndoDockApplicationTest {
                 compose.repositoryFixture { vm.repo.conversationTurnCount(vm.assistantConversation.value) } > 0)
         }
         assertTrue("Send did not suppress the canonical undo", vm.journalUndoSecondsLeft.value in 1..8)
-        compose.onNodeWithText("Annuler", substring = false).assertIsDisplayed().performTouchInput { click(center) }
+        compose.onNodeWithText("Annuler", substring = false).performScrollTo().assertIsDisplayed().performTouchInput { click(center) }
         compose.awaitOrDump("real pointer undo removed the canonical source", 20_000) {
             vm.journalUndo.value == null && compose.repositoryFixture {
                 vm.repo.currentKinds(setOf(AmbitionDeclarationDrafts.SOURCE_KIND)).none { it.entity == sourceId }

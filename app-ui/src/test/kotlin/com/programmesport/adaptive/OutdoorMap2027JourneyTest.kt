@@ -80,7 +80,7 @@ class OutdoorMap2027JourneyTest {
         show(OutdoorDemoState(bearing = 35f))
         compose.onNodeWithTag("synthetic-map").assertExists()
         listOf("outdoor-back", "outdoor-search", "outdoor-layers-button", "outdoor-compass", "outdoor-zoom-in", "outdoor-zoom-out", "outdoor-locate",
-            "outdoor-gps", "outdoor-attribution", "outdoor-primary").forEach { compose.onNodeWithTag(it).assertIsDisplayed() }
+            "outdoor-gps", "outdoor-attribution", "outdoor-primary").forEach { compose.onNodeWithTag(it).performScrollTo().assertIsDisplayed() }
         compose.onAllNodesWithTag("outdoor-sheet").assertCountEquals(0)
         // Plus de fonds en puces au-dessus de la carte, de phrase qui décrit le panneau, ni de carte encadrée.
         listOf("Choisis ton horizon", "sont dans ce panneau", "Agrandir", "Plan IGN", "Carte et parcours", "La carte est affichée derrière")
@@ -100,7 +100,7 @@ class OutdoorMap2027JourneyTest {
 
     @Test fun aTurnedMapShowsTheCompassWhichResetsNorth() {
         show(OutdoorDemoState(bearing = 120f))
-        compose.onNodeWithTag("outdoor-compass").assertIsDisplayed().assertContentDescriptionContains("120°", substring = true).performClick()
+        compose.onNodeWithTag("outdoor-compass").performScrollTo().assertIsDisplayed().assertContentDescriptionContains("120°", substring = true).performClick()
         compose.waitForIdle()
         assertTrue(events.contains("north"))
         compose.onAllNodesWithTag("outdoor-compass").assertCountEquals(0)
@@ -119,13 +119,13 @@ class OutdoorMap2027JourneyTest {
         compose.onNodeWithTag("outdoor-panel-close").performClick()
         compose.waitForIdle()
         compose.onAllNodesWithTag("outdoor-sheet").assertCountEquals(0)
-        compose.onNodeWithTag("outdoor-primary").assertIsDisplayed()
+        compose.onNodeWithTag("outdoor-primary").performScrollTo().assertIsDisplayed()
     }
 
     @Test fun aFullPanelWithdrawsTheFloatingCommandsButKeepsTheRow() {
         show(OutdoorDemoState(panel = OutdoorDemoPanel.FULL))
         listOf("outdoor-locate", "outdoor-zoom-in", "outdoor-gps", "outdoor-attribution", "outdoor-primary").forEach { compose.onAllNodesWithTag(it).assertCountEquals(0) }
-        compose.onNodeWithTag("outdoor-back").assertIsDisplayed()
+        compose.onNodeWithTag("outdoor-back").performScrollTo().assertIsDisplayed()
         assertEquals("Panneau déplié", compose.onNodeWithTag("outdoor-sheet").fetchSemanticsNode().config[SemanticsProperties.StateDescription])
     }
 
@@ -217,10 +217,10 @@ class OutdoorMap2027JourneyTest {
         for (frame in listOf(DpSize(640.dp, 320.dp), DpSize(891.dp, 411.dp))) {
             compose.runOnIdle { size = frame }
             compose.waitForIdle()
-            compose.onNodeWithTag("outdoor-search-place").assertIsDisplayed()
-            compose.onNodeWithTag("outdoor-search-place-route").assertIsDisplayed().assertTextEquals("Itinéraire")
-            compose.onNodeWithTag("outdoor-search-place-start").assertIsDisplayed().assertTextEquals("Partir d’ici")
-            compose.onNodeWithTag("outdoor-search-place-dismiss").assertIsDisplayed()
+            compose.onNodeWithTag("outdoor-search-place").performScrollTo().assertIsDisplayed()
+            compose.onNodeWithTag("outdoor-search-place-route").performScrollTo().assertIsDisplayed().assertTextEquals("Itinéraire")
+            compose.onNodeWithTag("outdoor-search-place-start").performScrollTo().assertIsDisplayed().assertTextEquals("Partir d’ici")
+            compose.onNodeWithTag("outdoor-search-place-dismiss").performScrollTo().assertIsDisplayed()
             val measured = requireNotNull(last)
             assertFalse("Fiche retirée à $frame : $measured", "bottom-notice" in measured.hidden)
             val notice = requireNotNull(measured.placed["bottom-notice"])

@@ -73,7 +73,7 @@ class LivingBody2027StatesTest {
         }
         compose.waitForIdle()
         assertTrue("la lecture en cours ne doit pas être affichée comme un échec", texts("Lecture du corps impossible").isEmpty())
-        compose.onNodeWithTag("living-body", useUnmergedTree = true).assertIsDisplayed()
+        compose.onNodeWithTag("living-body", useUnmergedTree = true).performScrollTo().assertIsDisplayed()
     }
 
     @Test
@@ -85,7 +85,7 @@ class LivingBody2027StatesTest {
         compose.waitUntil(10_000) { compose.onAllNodesWithTag("living-body-no-figure", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("living-body-no-figure", useUnmergedTree = true).assertTextContains("Figure indisponible", substring = true)
         // Les données du journal restent affichées : elles sont vraies même sans figure.
-        compose.onNodeWithTag("living-body", useUnmergedTree = true).assertIsDisplayed()
+        compose.onNodeWithTag("living-body", useUnmergedTree = true).performScrollTo().assertIsDisplayed()
     }
 
     @Test

@@ -164,7 +164,7 @@ class AssistantContextV2JourneyTest {
             }
         } finally { repositoryMutex.unlock() }
         compose.waitUntil(15000) { compose.onAllNodesWithTag("assistant-retry").fetchSemanticsNodes().isNotEmpty() }
-        compose.onNodeWithText("Explique ces données.").assertIsDisplayed()
+        compose.onNodeWithText("Explique ces données.").performScrollTo().assertIsDisplayed()
         runBlocking { assertTrue(vm.repo.conversation(vm.assistantConversation.value).isEmpty()) }
         compose.runOnIdle {
             assertNull(vm.assistantPending.value)

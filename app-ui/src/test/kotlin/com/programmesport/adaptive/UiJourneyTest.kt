@@ -130,7 +130,7 @@ class UiJourneyTest {
         compose.onNodeWithText("Matériel disponible").assertDoesNotExist()
         openSurface("exercises")
         compose.onNodeWithTag("open-equipment").performClick()
-        compose.onNodeWithText("Matériel disponible").assertIsDisplayed()
+        compose.onNodeWithText("Matériel disponible").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("Rechercher un matériel").performTextInput(saved.name)
         compose.waitUntil(10000) {
             compose

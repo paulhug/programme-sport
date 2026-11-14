@@ -50,20 +50,20 @@ class DigitalBodyFirstUsefulStateTest {
         }}}
         compose.awaitOrDump("commandes avant défilement") {has("body-details")}
         compose.revealBodyTag("body-open-thread")
-        compose.onNodeWithTag("body-open-thread").assertIsDisplayed()
+        compose.onNodeWithTag("body-open-thread").performScrollTo().assertIsDisplayed()
         fun position()=compose.onNodeWithTag("digital-body").fetchSemanticsNode()
             .config[androidx.compose.ui.semantics.SemanticsProperties.VerticalScrollAxisRange].value()
         val before=position()
         assertTrue("Le parcours doit réellement quitter le début",before>0f)
         for (minute in 1..2) {
             compose.runOnIdle {snapshot.value=null}
-            compose.onNodeWithTag("digital-body-loading").assertIsDisplayed()
+            compose.onNodeWithTag("digital-body-loading").performScrollTo().assertIsDisplayed()
             compose.runOnIdle {snapshot.value=sample.copy(now=sample.now+minute*60_000)}
             compose.awaitOrDump("nouvelle lecture après rafraîchissement") {has("body-details")}
             compose.waitForIdle()
             // No reveal/scroll helper here: only the product can restore the reading position.
             assertEquals("Le rafraîchissement minute ne doit pas ramener au début",before,position(),1f)
-            compose.onNodeWithTag("body-open-thread").assertIsDisplayed()
+            compose.onNodeWithTag("body-open-thread").performScrollTo().assertIsDisplayed()
         }
         compose.revealBodyTag("body-layer-PAIN")
         compose.onNodeWithTag("body-layer-PAIN").performScrollTo().performClick()
@@ -132,7 +132,7 @@ class DigitalBodyFirstUsefulStateTest {
                 compose.onNodeWithTag("body-layer-PAIN").performScrollTo().performClick()
                 compose.awaitOrDump("couche douleurs avant toucher") { has("body-details") && has("body-silhouette") }
                 compose.revealBodyTag("body-region-$target")
-                compose.onNodeWithTag("body-region-$target").assertIsDisplayed()
+                compose.onNodeWithTag("body-region-$target").performScrollTo().assertIsDisplayed()
                 compose.onNodeWithTag("digital-body").performScrollToIndex(0)
             }
             val before = compose.onNodeWithTag("digital-body-figure").captureToImage().toPixelMap()
@@ -152,7 +152,7 @@ class DigitalBodyFirstUsefulStateTest {
                 selectedFigureEntered.get()
             }
             // This is an ordering witness, not a physical-device latency measurement.
-            compose.onNodeWithTag("body-silhouette").assertIsDisplayed()
+            compose.onNodeWithTag("body-silhouette").performScrollTo().assertIsDisplayed()
             val after = compose.onNodeWithTag("digital-body-figure").captureToImage().toPixelMap()
             var litPixels = 0
             for (y in 0 until minOf(before.height, after.height)) for (x in 0 until minOf(before.width, after.width)) {
@@ -194,7 +194,7 @@ class DigitalBodyFirstUsefulStateTest {
                 compose.waitForIdle()
                 has("body-silhouette") && (region==null || selected.get())
             }
-            compose.onNodeWithTag("digital-body-figure").assertIsDisplayed()
+            compose.onNodeWithTag("digital-body-figure").performScrollTo().assertIsDisplayed()
             // Force an actual native Canvas drawing in the host, which normally skips traversals.
             // Pixels prove the first image contains anatomy rather than a tagged empty container.
             val image=compose.onNodeWithTag("digital-body-figure").captureToImage()
@@ -205,12 +205,12 @@ class DigitalBodyFirstUsefulStateTest {
                 if(pixel.blue>.2f && pixel.red>.08f && pixel.alpha>.5f) anatomyPixels++
             }
             assertTrue("La première image doit contenir la silhouette dessinée",anatomyPixels>100)
-            compose.onNodeWithTag("body-empty").assertIsDisplayed()
+            compose.onNodeWithTag("body-empty").performScrollTo().assertIsDisplayed()
             compose.onNodeWithTag("body-details").assertDoesNotExist()
             compose.onNodeWithTag("region-sheet").assertDoesNotExist()
             if (region!=null) {
                 assertTrue("La silhouette doit contenir la sélection réelle",selected.get())
-                compose.onNodeWithTag("body-region-first-title").assertIsDisplayed()
+                compose.onNodeWithTag("body-region-first-title").performScrollTo().assertIsDisplayed()
             }
             compose.mainClock.autoAdvance=true
             compose.awaitOrDump("détails après première image") {has("body-details")}
@@ -413,7 +413,7 @@ class DigitalBodyFirstUsefulStateTest {
             compose.setContent { MaterialTheme { DigitalBody2027(world,null,{}, {},prepareFigure=prepare,openPlan={}) } }
             compose.waitUntil(10_000) { entered.get() && has("body-empty") }
             assertFalse(main.get())
-            compose.onNodeWithTag("body-empty",useUnmergedTree=true).assertIsDisplayed()
+            compose.onNodeWithTag("body-empty",useUnmergedTree=true).performScrollTo().assertIsDisplayed()
                 .assertTextEquals("Ton corps s'allumera après ta première séance.")
             assertEquals(1L,release.count)
         } finally { release.countDown() }

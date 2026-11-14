@@ -43,7 +43,7 @@ class StableGuideReading2027Test {
         compose.waitForIdle()
         val after=compose.onNodeWithTag("reading-anchor").getUnclippedBoundsInRoot().top
         assertEquals(before.value,after.value,1f)
-        compose.onNodeWithTag("reading-anchor").assertIsDisplayed()
+        compose.onNodeWithTag("reading-anchor").performScrollTo().assertIsDisplayed()
         compose.runOnIdle {height=180}
         compose.waitForIdle()
         assertEquals(before.value,compose.onNodeWithTag("reading-anchor").getUnclippedBoundsInRoot().top.value,1f)

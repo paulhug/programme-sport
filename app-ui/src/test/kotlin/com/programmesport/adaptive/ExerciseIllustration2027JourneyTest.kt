@@ -89,7 +89,7 @@ class ExerciseIllustration2027JourneyTest {
         compose.onNodeWithTag("sketch-caption").assertTextContains("3/3",substring=true)
         compose.onNodeWithTag("exercise-sketch").performScrollTo().assertIsDisplayed()
         compose.onNodeWithTag("sketch-enlarge").performScrollTo().performClick()
-        compose.onNodeWithText("Mouvement en grand").assertIsDisplayed()
+        compose.onNodeWithText("Mouvement en grand").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("Revenir à la fiche").performScrollTo().performClick()
         assertTrue(!ExplorerGuides.has(exercise.id))
         assertTrue(exercise.technique.steps.isNotEmpty())

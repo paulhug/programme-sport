@@ -44,8 +44,8 @@ class AssistantEntityClarificationMainJourneyTest {
         await("assistant-entity-clarification")
         val oldChoice=compose.onNodeWithTag("assistant-entity-choice-1").captureApplicationClick()
         compose.onNodeWithTag("assistant-input").performTextReplacement(a.name)
-        compose.onNodeWithTag("assistant-input").assertIsDisplayed()
-        compose.onNodeWithTag("assistant-send").assertIsDisplayed()
+        compose.onNodeWithTag("assistant-input").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithTag("assistant-send").performScrollTo().assertIsDisplayed()
         val observedMessages=java.util.concurrent.CopyOnWriteArrayList<String>()
         val observationScope=CoroutineScope(SupervisorJob()+Dispatchers.Unconfined)
         observationScope.launch {vm.message.filterNotNull().collect {observedMessages+=it}}

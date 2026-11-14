@@ -110,7 +110,7 @@ class Wave2PerformanceTest {
                 val older="Question ordinaire ${940-page*20}"
                 compose.waitUntil(20_000) { compose.onAllNodesWithText(older).fetchSemanticsNodes().isNotEmpty() }
                 compose.onNodeWithTag("assistant-thread").performScrollToNode(hasText(older))
-                compose.onNodeWithText(older).assertIsDisplayed()
+                compose.onNodeWithText(older).performScrollTo().assertIsDisplayed()
             }
         } finally { store.clear() }
     }

@@ -219,7 +219,7 @@ class MapOpeningPresentationJourneyTest {
             compose.waitForIdle()
             compose.onNodeWithText(headline).assertDoesNotExist()
             compose.onNodeWithText(detail).assertDoesNotExist()
-            compose.onNodeWithTag("d52-existing-map-content").assertIsDisplayed()
+            compose.onNodeWithTag("d52-existing-map-content").performScrollTo().assertIsDisplayed()
             compose.runOnIdle { assertEquals(1, mounts); assertEquals(0, disposals); assertFalse(notices.last()) }
             outcome = "ASSERTIONS_PASSED"
         } catch (failure: AssertionError) {

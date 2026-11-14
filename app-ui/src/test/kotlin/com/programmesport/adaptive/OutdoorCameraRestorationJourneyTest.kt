@@ -27,6 +27,6 @@ class OutdoorCameraRestorationJourneyTest {
             compose.onAllNodesWithTag("map-gestures").fetchSemanticsNodes().isNotEmpty() && actual.get()!=null
         }
         assertEquals(restored,actual.get())
-        compose.onNodeWithTag("map-gestures").assertIsDisplayed()
+        compose.onNodeWithTag("map-gestures").performScrollTo().assertIsDisplayed()
     }
 }

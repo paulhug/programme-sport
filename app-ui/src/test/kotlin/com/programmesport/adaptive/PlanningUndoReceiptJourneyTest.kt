@@ -123,8 +123,8 @@ class PlanningUndoReceiptJourneyTest {
         // 3. Déplacer ce jour-là : mercredi 4/11 → jeudi 5/11 à 20:00.
         openRow(key)
         sheetAction("planning-action-move_day")
-        compose.onNodeWithTag("planning-move-date").assertIsDisplayed().performTextReplacement("05/11/2026")
-        compose.onNodeWithTag("planning-move-time").assertIsDisplayed().performTextReplacement("20:00")
+        compose.onNodeWithTag("planning-move-date").performScrollTo().assertIsDisplayed().performTextReplacement("05/11/2026")
+        compose.onNodeWithTag("planning-move-time").performScrollTo().assertIsDisplayed().performTextReplacement("20:00")
         compose.onNodeWithTag("planning-move-submit").performScrollTo().assertIsDisplayed().performClick()
         settled(vm, "déplacement écrit")
         val j3 = journal(vm)

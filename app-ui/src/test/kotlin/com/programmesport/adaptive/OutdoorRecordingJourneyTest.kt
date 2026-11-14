@@ -82,6 +82,6 @@ class OutdoorRecordingJourneyTest {
         compose.setContent {MaterialTheme {RoutePlannerScreen(vm,snapshot,null,"Retour",{})}}
         openOutdoorPlannerForTest(compose)
         compose.onNodeWithTag("outdoor-recording-panel").assertExists()
-        compose.onNodeWithTag("recording-start").assertIsDisplayed()
+        compose.onNodeWithTag("recording-start").performScrollTo().assertIsDisplayed()
     }
 }

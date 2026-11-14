@@ -159,7 +159,7 @@ class OutdoorJournalUiTest {
         compose.onNodeWithTag("recording-candidate-card").performScrollTo()
         compose.onNodeWithText("Une activité proche existe déjà").assertExists()
         compose.onNodeWithText("Samsung Santé via Health Connect").assertExists()
-        compose.onNodeWithText("Ajouter comme sortie distincte").assertIsDisplayed()
+        compose.onNodeWithText("Ajouter comme sortie distincte").performScrollTo().assertIsDisplayed()
         val layouts=mutableListOf<TextLayoutResult>()
         compose.onNodeWithTag("recording-candidate").performSemanticsAction(SemanticsActions.GetTextLayoutResult) {it(layouts)}
         assertTrue(layouts.single().lineCount<=2 && !layouts.single().hasVisualOverflow)

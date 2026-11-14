@@ -78,7 +78,7 @@ class MapLibrePerspectiveCameraUpdatesTest {
             assertEquals(190.0, sdk.actual.padding!![3], 0.0)
         }
         compose.onNodeWithText("Paris").assertExists()
-        compose.onNodeWithTag("outdoor-search-place").assertIsDisplayed()
+        compose.onNodeWithTag("outdoor-search-place").performScrollTo().assertIsDisplayed()
     }
 
     @Test fun reducedMotionLandsOnTheSelectedPlaceAndFinalAngleWithoutAnAnimation() {

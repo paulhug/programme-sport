@@ -72,12 +72,12 @@ class Run52ProductShellTest {
         capture("calendar-dark-360")
         compose.runOnIdle { RuntimeEnvironment.setFontScale(1.3f) }
         compose.openProductDestination("training")
-        compose.onNodeWithTag("space-tab-exercises").assertIsDisplayed()
+        compose.onNodeWithTag("space-tab-exercises").performScrollTo().assertIsDisplayed()
         capture("training-large-text-360")
         // Coque 2027 : quatre espaces du dock et l'étincelle de l'Assistant (Progrès vit dans l'espace Corps).
         listOf("nav-today","nav-training","nav-assistant","nav-health","nav-map").forEach { tag ->
             val layouts=mutableListOf<androidx.compose.ui.text.TextLayoutResult>()
-            compose.onNodeWithTag(tag).assertIsDisplayed().performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.GetTextLayoutResult) { it(layouts) }
+            compose.onNodeWithTag(tag).performScrollTo().assertIsDisplayed().performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.GetTextLayoutResult) { it(layouts) }
             assertTrue("$tag label must be measured",layouts.isNotEmpty())
             // Compose's integer box rounds fractional native glyph widths: didOverflowWidth can
             // be true for a subpixel difference (81 px box inside 114 px available). Check
@@ -110,8 +110,8 @@ class Run52ProductShellTest {
         assertTrue(turn.actions.any { it.kind==AssistantActions.OPEN_GOAL && it.target==goal.id })
         compose.waitUntil(10000) { compose.onAllNodesWithTag("assistant-reply").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("assistant-reply").performClick()
-        compose.onNodeWithText("Copier").assertIsDisplayed()
-        compose.onNodeWithText("Partager cet échange").assertIsDisplayed()
+        compose.onNodeWithText("Copier").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Partager cet échange").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("Copier").performClick()
         compose.onAllNodesWithText("Partager cet échange").assertCountEquals(0)
     }
