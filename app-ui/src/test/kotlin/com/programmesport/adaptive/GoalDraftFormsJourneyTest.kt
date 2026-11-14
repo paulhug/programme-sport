@@ -19,7 +19,8 @@ import org.robolectric.annotation.GraphicsMode
 class GoalDraftFormsJourneyTest {
     @get:Rule val compose=createComposeRule()
     private fun field(label:String,value:String)=compose.onNodeWithText(label).performScrollTo().performTextReplacement(value)
-    private fun fixed(text:String)=compose.onNodeWithText(text).assertIsDisplayed().performClick()
+    // Form actions share the form's single scroll (Forms.kt): reach them, then require them displayed.
+    private fun fixed(text:String)=compose.onNodeWithText(text).also { node -> runCatching { node.performScrollTo() } }.assertIsDisplayed().performClick()
 
     @Test fun `exercise draft and open discard survive restoration without creating an objective`() {
         val restoration=StateRestorationTester(compose)
@@ -39,7 +40,7 @@ class GoalDraftFormsJourneyTest {
         field("Nom de l’objectif","Tractions contrôlées")
         field("Cible · répétitions","10")
         field("Fenêtre chronométrée · secondes · facultatif","120")
-        compose.onNodeWithText("Enregistrer l’objectif").assertIsDisplayed()
+        compose.onNodeWithText("Enregistrer l’objectif").also { runCatching { it.performScrollTo() } }.assertIsDisplayed()
         fixed("Fermer")
         compose.onNodeWithText("Abandonner les saisies ?").assertExists()
         restoration.emulateSavedInstanceStateRestore()

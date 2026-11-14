@@ -32,7 +32,7 @@ class CoachJourneyTest {
         }
         compose.waitUntil(10000) {compose.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty()}
         val node = compose.onAllNodesWithText(text).onLast()
-        if (text in setOf("Enregistrer l’objectif", "Commencer cette séance")) node.assertIsDisplayed().performClick()
+        if (text in setOf("Enregistrer l’objectif", "Commencer cette séance")) { runCatching { node.performScrollTo() }; node.assertIsDisplayed().performClick() }  // form actions share the form scroll (Forms.kt)
         else node.performScrollTo().performClick()
     }
     private fun field(label:String,value:String)=compose.onNodeWithText(label).performScrollTo().performTextReplacement(value)

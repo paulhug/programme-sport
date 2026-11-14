@@ -69,7 +69,7 @@ class EquipmentRangeJourneyTest {
 
     private fun click(text: String) {
         val node = compose.onNodeWithText(text)
-        if (text in setOf("Enregistrer", "Commencer cette séance")) node.assertIsDisplayed().performClick()
+        if (text in setOf("Enregistrer", "Commencer cette séance")) { runCatching { node.performScrollTo() }; node.assertIsDisplayed().performClick() }  // form actions share the form scroll (Forms.kt)
         else if (text == "Prendre des repères sur un exercice") {
             node.performScrollTo().assertIsDisplayed().assertIsEnabled()
             calibrationDiagnostics("after-scroll-before-tap")

@@ -23,6 +23,8 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import org.robolectric.annotation.SQLiteMode
 import org.robolectric.util.ReflectionHelpers
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.launch
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], qualifiers = "fr-rFR-w411dp-h891dp", application = TestSportApplication::class)
@@ -45,6 +47,8 @@ class GoalEditorGestureSourceJourneyTest {
     private fun model(): AppModel {
         val vm = AppModel(ApplicationProvider.getApplicationContext<TestSportApplication>())
         models.put("goal", vm)
+        // Like the screen it replaces: state is shared WhileSubscribed, so observe it before awaiting it.
+        vm.viewModelScope.launch { vm.state.collect {} }
         compose.repositoryFixture { vm.repo.saveGoalProgram(parent, listOf(source), mapOf(source.id to null)) }
         compose.awaitOrDump("canonical source loaded", 20_000) { vm.state.value.loaded && vm.state.value.goals.singleOrNull() == source }
         return vm
