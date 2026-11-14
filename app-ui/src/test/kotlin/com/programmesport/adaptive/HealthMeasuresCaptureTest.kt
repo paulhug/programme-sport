@@ -79,6 +79,10 @@ class HealthMeasuresCaptureTest {
             capture("$prefix-07-fc-suite")
             compose.onNodeWithTag("health-line-steps", useUnmergedTree = true).assertDoesNotExist()
             compose.onNodeWithTag("health-back").performScrollTo().performClick()
+            // The heart-rate page returns to the heart family page it was opened from; its own « Santé » back returns home.
+            waitTag("retour page cœur", "health-family-title")
+            compose.onNodeWithTag("health-family-title").assertTextEquals("Cardio")
+            compose.onNodeWithTag("health-back").performScrollTo().performClick()
             waitTag("pas", "health-line-steps")
             compose.onNodeWithTag("health-line-steps").performScrollTo().performClick()
             waitTag("pas par jour", "health-metric-chart")
