@@ -36,6 +36,19 @@ object AssistantRequestModes {
         var start = 0; var preceding = ""
         separators.forEach { hit -> fragments += text.substring(start, hit.range.first).trim() to preceding; preceding = hit.value; start = hit.range.last + 1 }
         fragments += text.substring(start).trim() to preceding
+        // A leading complement before a comma (« À partir de cette séance, prépare… ») frames the next action;
+        // a prepositional opening without its own verb is never a separate action.
+        if (fragments.size >= 2) {
+            val (fragment, before) = fragments[0]
+            val (next, separator) = fragments[1]
+            val clean = commandText(fragment).trim()
+            if (separator.trimStart().startsWith(",") && !startsExplicitInstruction(fragment) &&
+                Regex("^(?:a partir d|apres|avant|pour|depuis|dans|sur la base d|selon|vu|compte tenu d)").containsMatchIn(clean) &&
+                !Regex("\\b(?:$verbs|$imperative)\\b").containsMatchIn(clean)) {
+                fragments[0] = "$fragment${separator.trimEnd()} $next".trim() to before
+                fragments.removeAt(1)
+            }
+        }
         var conditional = false; var leadingCondition = false; var question = false
         return fragments.filter { it.first.isNotEmpty() }.map { (clause, separator) ->
             val clean = commandText(clause).trim()
