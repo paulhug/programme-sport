@@ -50,7 +50,7 @@ class ActionJourneyP4Test {
         val state=Snapshot(repo.current(),true)
         val canonical=repo.activity(activity.id)!!
         val reply=interpretAssistant(repo,state,pack,null,"Annule l'activite ${activity.id}","p4")
-        val value=reply.plan.capability!!.value!!
+        val value=requireNotNull(reviewedCapability(repo,pack,reply.turn).value)
         assertTrue(value is CapabilityValue.PlannedCancellation)
         val before=repo.current()
         val prepared=repo.prepareAction(value,reply.turn.id)

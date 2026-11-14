@@ -27,3 +27,19 @@ internal fun SemanticsNodeInteraction.captureApplicationClick(): () -> Unit {
 
 /** [captureApplicationClick] with the semantic action's `() -> Boolean` shape used by older delayed-callback tests. */
 internal fun SemanticsNodeInteraction.capturedClick(): () -> Boolean = captureApplicationClick().let { callback -> { callback(); true } }
+
+/**
+ * The capability a reviewed Assistant turn actually prepares: its review action is bound to the locally verified
+ * intent (AssistantIntentOrchestrator), which the screen executes before preparing the confirmation.
+ */
+internal suspend fun reviewedCapability(repo: com.programmesport.Repository, pack: com.programmesport.Pack,
+    turn: com.programmesport.AssistantTurn): com.programmesport.CapabilityResult {
+    val world = assistantWorld(Snapshot(repo.current(), true), pack, System.currentTimeMillis())
+    val resolution = requireNotNull(AssistantIntentOrchestrator.resolve(turn.userText,
+        com.programmesport.AssistantModelPrivacy.world(world), turn.selectedContext))
+    org.junit.Assert.assertTrue("the review action is bound to this intent",
+        turn.actions.any { it.kind == com.programmesport.AssistantActions.REVIEW && it.target == resolution.actionBinding() })
+    val intent = resolution.intent as AssistantExecutableIntent.Capability
+    return com.programmesport.CapabilityCatalog.execute(intent.request,
+        com.programmesport.CapabilityContext(world, com.programmesport.CapabilityCaller.INTERFACE, turn.userText))
+}
