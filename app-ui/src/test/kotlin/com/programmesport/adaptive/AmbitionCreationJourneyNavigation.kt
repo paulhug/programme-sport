@@ -14,6 +14,14 @@ internal fun ComposeTestRule.openAmbitionCreationDetails() {
 }
 
 internal fun ComposeTestRule.openAmbitionProgramDetails() {
+    // The page reads its current program values after each return; act on the settled page only.
+    waitUntil(20_000) {
+        onAllNodesWithText("Lecture des valeurs actuelles du programme", substring = true).fetchSemanticsNodes().isEmpty() &&
+            (onAllNodesWithTag("space-tabs").fetchSemanticsNodes().isNotEmpty() ||
+                onAllNodesWithTag("ambition-detail-toggle-details").fetchSemanticsNodes().isNotEmpty())
+    }
     if (onAllNodesWithTag("space-tabs").fetchSemanticsNodes().isEmpty())
         onNodeWithTag("ambition-detail-toggle-details").performScrollTo().performClick()
+    waitUntil(20_000) { onAllNodesWithTag("space-tabs").fetchSemanticsNodes().isNotEmpty() }
+    waitForIdle()
 }

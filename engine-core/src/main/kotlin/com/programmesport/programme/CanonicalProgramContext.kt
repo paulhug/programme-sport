@@ -63,12 +63,15 @@ object CanonicalProgramContext {
     fun understand(effectiveGoal: Goal, zone: ZoneId): AmbitionSpec = AmbitionUnderstanding.understand(effectiveGoal.name)
         .copy(horizon=effectiveGoal.deadline?.let { Horizon(GoalDates.display(it,zone),Horizon.Kind.PERIOD) })
 
-    fun project(reading: Reading, facts: PathFacts): PathProject {
+    fun project(reading: Reading, facts: PathFacts): PathProject = decorate(projectExact(reading,facts),reading.view)
+
+    /** The replayable projection, without the program facts appended for reading: placement replays exactly this one. */
+    fun projectExact(reading: Reading, facts: PathFacts): PathProject {
         checkCurrent(reading,facts)
         require(reading.view.trainingEnabled) { "Ce programme ou cette ambition est en pause : relis son état avant de proposer un chemin." }
         val spec=understand(reading.view.effectiveGoal,ZoneId.of(reading.view.zoneId))
         val selections=AmbitionProtocols.selections(reading.view.sourceGoal,facts)
-        return decorate(CheminProjector.project(spec,facts,selections),reading.view)
+        return CheminProjector.project(spec,facts,selections)
     }
 
     fun assess(reading: Reading, held: PathProject, before: SelfJournal, facts: PathFacts,

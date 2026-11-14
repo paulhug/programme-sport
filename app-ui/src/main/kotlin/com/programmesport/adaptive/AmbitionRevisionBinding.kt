@@ -80,7 +80,7 @@ internal object AmbitionRevisionBinding {
     }
 
     /** Current evidence and the held document are different things. Only fresh authenticated candidates may be placed. */
-    fun page(read: HeldPathRead, fresh: PathProject, currentPage: AmbitionPageScene): AmbitionPageScene {
+    fun page(read: HeldPathRead, fresh: PathProject, currentPage: AmbitionPageScene, exact: PathProject = fresh): AmbitionPageScene {
         com.programmesport.chemin.c6.AmbitionProtocols.selections(read.goal, read.facts)
         val held = read.current
         val zone = java.time.ZoneId.of(read.facts.journal.input.settings.timeZoneId ?: "UTC")
@@ -97,7 +97,7 @@ internal object AmbitionRevisionBinding {
         val document = AmbitionPageScenes.read(documentGoal, held.canonicalRevision, held.at,
             AmbitionPageProjection(documentGoal, held), zone(read), protocolNames = read.facts.pack.tests.associate { it.id to it.name })
         require(document.isCurrent) { "Le document adopté ne peut pas être relu exactement pour cette ambition." }
-        val placement = HeldPathPlacement.review(held, requireNotNull(read.before), fresh, read.facts,
+        val placement = HeldPathPlacement.review(held, requireNotNull(read.before), exact, read.facts,
             requireNotNull(read.goal.heldPath).packFingerprint,
             canonicalHeld = read.goal.heldPath, canonicalReferenceEntries = read.canonicalReferenceEntries)
         val candidates = if (comparison.stage == AmbitionRevisionStage.UNAVAILABLE) emptyList() else

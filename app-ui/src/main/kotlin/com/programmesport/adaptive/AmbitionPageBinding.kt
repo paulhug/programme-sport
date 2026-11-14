@@ -40,7 +40,8 @@ internal object AmbitionPageBinding {
         if (!canonical.view.trainingEnabled) return unavailable(goal, facts.canonicalRevision, facts.at, zone.id,
             "Ce programme ou cette ambition est en pause ; aucune nouvelle séance n’est proposée.",
             pack.tests.associate { it.id to it.name }).copy(destinationFr = canonical.view.factsFr.take(2).joinToString(" "))
-        val fresh = com.programmesport.programme.CanonicalProgramContext.project(canonical, facts)
+        val exact = com.programmesport.programme.CanonicalProgramContext.projectExact(canonical, facts)
+        val fresh = com.programmesport.programme.CanonicalProgramContext.decorate(exact, canonical.view)
         require(PathStructureCritic.check(fresh, facts).isEmpty()) {
             "La lecture du chemin doit être actualisée avant d'afficher des séances."
         }
@@ -48,7 +49,7 @@ internal object AmbitionPageBinding {
             AmbitionPageProjection(goal, fresh), zone, protocolNames = pack.tests.associate { it.id to it.name })
         return AmbitionRevisionBinding.page(read, fresh, page.copy(
             destinationFr = canonical.view.factsFr.take(2).joinToString(" "),
-            limitsFr = (page.limitsFr + canonical.view.factsFr.drop(2)).distinct()))
+            limitsFr = (page.limitsFr + canonical.view.factsFr.drop(2)).distinct()), exact)
     }
 
     private fun unavailable(goal: Goal, revision: String, at: Long, zoneId: String?, reason: String,

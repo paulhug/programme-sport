@@ -70,7 +70,7 @@ internal object FirstProgramReferenceBinding {
 
     /** Existing catalogue/scenes establish every protocol, field, condition and missing reference. */
     internal fun heads(entries: List<Entry>): Map<String, String> = entries
-        .filterNot { it.deleted || it.kind in setOf("assistant_turn", "conversation_meta") }
+        .filterNot { it.deleted || it.kind in setOf("assistant_turn", "conversation_meta", "editorial_shown", "workout_draft") }
         .associate { "${it.kind}:${it.entity}" to it.id }
 
     fun enrich(base: FirstProgramReferenceRead, goal: Goal, facts: PathFacts, sessions: List<SessionScene> = base.measurementSessions): FirstProgramReferenceRead {

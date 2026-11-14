@@ -95,6 +95,14 @@ class AmbitionPlacementApplicationJourneyTest {
         println("PLACEMENT_JOURNEY selected_future day=${envelope.civilDay} zone=${envelope.zoneId} time=$chosenTime")
         val targets = Codec.json.encodeToString(selected.plan.steps)
         compose.openAmbitionProgramDetails()
+        compose.awaitOrDump("proposed session rendered", 20_000) {
+            compose.onAllNodesWithTag("ambition-detail-session-${selected.id}").fetchSemanticsNodes().isNotEmpty()
+        }
+        // The page re-reads its first references once after opening its details; click the settled node.
+        compose.waitForIdle()
+        compose.awaitOrDump("program values read", 20_000) {
+            compose.onAllNodesWithText("Lecture des valeurs actuelles du programme", substring = true).fetchSemanticsNodes().isEmpty()
+        }
         compose.onNodeWithTag("ambition-detail-session-${selected.id}").performScrollTo().performClick()
         compose.onNodeWithTag("training-preview").assertExists()
         assertNull(vm.ambitionPlacement.state.value.candidate)
