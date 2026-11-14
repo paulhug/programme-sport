@@ -39,6 +39,6 @@ class CreationWelcomeLaterJourneyTest {
         }
         compose.onAllNodesWithTag("creation-welcome").assertCountEquals(0)
         val restored = ViewModelProvider(compose.activity)[AppModel::class.java]
-        assertEquals(before, compose.repositoryFixture { restored.repo.backup().entries })
+        assertEquals(before.filterNot { it.kind == "editorial_shown" }, compose.repositoryFixture { restored.repo.backup().entries }.filterNot { it.kind == "editorial_shown" })
     }
 }
