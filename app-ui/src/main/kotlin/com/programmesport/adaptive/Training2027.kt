@@ -1004,6 +1004,8 @@ private fun Stepper(label: String, value: String, tag: String, minus: (() -> Uni
             plus?.let { CustomAccessibilityAction("Augmenter") { it(); true } },
         )
     }.testTag(tag)
+    // At 200 % text the metric keeps a large reading size that still fits a 360 dp screen without overflow.
+    val metricSize = 44.sp
     val reading: @Composable (Modifier) -> Unit = { modifier ->
         Column(modifier) {
             Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -1015,7 +1017,9 @@ private fun Stepper(label: String, value: String, tag: String, minus: (() -> Uni
                     (androidx.compose.animation.slideOutVertically(tween(160)) { h -> if (up) -h else h } + fadeOut(tween(120)))
                 else EnterTransition.None togetherWith ExitTransition.None
             }) { v ->
-                Text(v, style = SportType.metric.copy(fontSize = 44.sp, lineHeight = 46.sp), modifier = Modifier.testTag("$tag-value"))
+                Text(v, style = SportType.metric.copy(fontSize = metricSize, lineHeight = metricSize * 1.05f), maxLines = 1,
+                    autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = 20.sp, maxFontSize = metricSize),
+                    modifier = Modifier.testTag("$tag-value"))
             }
             hint?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
         }

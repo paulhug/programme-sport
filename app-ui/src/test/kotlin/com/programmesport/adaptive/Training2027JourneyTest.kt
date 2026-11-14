@@ -99,7 +99,8 @@ class Training2027JourneyTest {
     private fun tap(tag: String) = compose.onNodeWithTag(tag).performScrollTo().performClick()
     private fun text(tag: String) = compose.onNodeWithTag(tag, useUnmergedTree = true).fetchSemanticsNode().config
         .getOrNull(androidx.compose.ui.semantics.SemanticsProperties.Text)?.joinToString("") { it.text }.orEmpty()
-    private fun bottom(tag: String) = compose.onNodeWithTag(tag).performClick()
+    // At large text sizes the commands join the scrolling content: reach them as a person would.
+    private fun bottom(tag: String) = compose.onNodeWithTag(tag).also { node -> runCatching { node.performScrollTo() } }.performClick()
     /** Un texte affiché quelque part sous le nœud [tag] (les cartes ne fusionnent pas toutes leurs lignes). */
     private fun assertUnder(tag: String, text: String) = assertTrue("« $text » sous $tag",
         compose.onAllNodes(hasAnyAncestor(hasTestTag(tag)) and hasText(text, substring = true, ignoreCase = true), useUnmergedTree = true)
