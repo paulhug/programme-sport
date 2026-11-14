@@ -35,7 +35,7 @@ internal suspend fun readDashboard(data: HealthDataStore, from: LocalDate, throu
     val start = from.atStartOfDay(zone).toInstant()
     val until = through.plusDays(1).atStartOfDay(zone).toInstant()
     if (start >= until) return@withContext DashboardRead(emptyList(), emptyList(), false)
-    suspend fun committedScalars():DashboardRead? {
+    suspend fun committedScalars(migrated:Boolean=false):DashboardRead? {
         if(query.isNotBlank())return null
         val known=withContext(Dispatchers.IO) {data.dashboardProjection(from,through,zone)} ?: return null
         // Mixed homes consume typed persisted event facts in HealthReading2027. Other
@@ -49,7 +49,9 @@ internal suspend fun readDashboard(data: HealthDataStore, from: LocalDate, throu
         if(withContext(Dispatchers.IO) {data.dashboardProjectionGeneration()}!=known.generation)
             return DashboardRead(emptyList(),emptyList(),true)
         ensureActive()
-        if(!known.complete)return DashboardRead(emptyList(),emptyList(),true)
+        // Once the bounded migration has nothing left, an incomplete projection (days without rows) is read
+        // directly below, with its own ceilings, instead of being reported as a dense refusal.
+        if(!known.complete)return if(migrated) null else DashboardRead(emptyList(),emptyList(),true)
         return cached ?: DashboardRead(known.values,emptyList(),false,known.descriptors,known.exclusions,
             known.intervalObservations,emptyList(),HealthMetricRange(start,until),known.exclusionsByDay)
             .also {HealthReadCache.put(data,cacheKey,it)}
@@ -59,7 +61,7 @@ internal suspend fun readDashboard(data: HealthDataStore, from: LocalDate, throu
     // The UI keeps its last known projection while this explicit worker runs.
     if(query.isBlank()) {
         while(withContext(Dispatchers.IO) {data.prepareDashboardProjection(zone,checkActive={ensureActive()})}) {ensureActive();yield()}
-        committedScalars()?.let {return@withContext it}
+        committedScalars(migrated=true)?.let {return@withContext it}
     }
     withContext(Dispatchers.IO) { data.prepareDashboardIndex() }
     val values = linkedMapOf<String, HealthDashboardValue>()

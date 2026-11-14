@@ -61,7 +61,10 @@ internal object HealthFacts {
 
     private suspend fun <T> bounded(data: HealthDataStore, window: Window, zone: ZoneId,
         facts: (DashboardRead) -> T): Read<T> {
-        val read = readDashboard(data, window.from, window.through, zone)
+        // A first read may itself prepare the index/projection, which changes the archive stamp it compares at the
+        // end: that read reports "limited" although nothing is dense. Re-read (bounded) before refusing.
+        var read = readDashboard(data, window.from, window.through, zone)
+        repeat(2) { if (read.limited) read = readDashboard(data, window.from, window.through, zone) }
         if (read.limited) return Read(window, zone, null, true, DENSE_REFUSAL_FR, SHORTER_FR, LIMITS_FR)
         return Read(window, zone, facts(read), false, null, null, LIMITS_FR)
     }
