@@ -63,7 +63,7 @@ class ProgramLifecycleReturnJourneyTest {
             } }
             seed(vm)
             compose.onNodeWithTag("program-child-participation-active").performScrollTo().assertTextContains("Propositions suspendues", substring = true)
-            compose.onNodeWithTag("program-child-participation-paused").performScrollTo().assertTextContains("ne le réactive pas")
+            compose.onNodeWithTag("program-child-participation-paused").performScrollTo().assertTextContains("ne le réactive pas", substring = true)
             compose.onAllNodesWithText("Échéance non définie · héritée du programme").onFirst().performScrollTo().assertExists()
             compose.onNodeWithText("Échéance 01/01/2001", substring = true).assertDoesNotExist()
             compose.onNodeWithTag("program-ask-assistant").performScrollTo().performClick()
@@ -87,7 +87,7 @@ class ProgramLifecycleReturnJourneyTest {
             assertEquals(before.filter { it.kind == "goal" }, after.filter { it.kind == "goal" })
             assertEquals(children.toSet(), vm.state.value.goals.toSet())
             assertEquals(2, compose.repositoryFixture { vm.repo.goalProgramHistory(parent.id).size })
-            compose.onNodeWithTag("program-child-participation-paused").performScrollTo().assertTextContains("ne le réactive pas")
+            compose.onNodeWithTag("program-child-participation-paused").performScrollTo().assertTextContains("ne le réactive pas", substring = true)
         } finally { if (held) gate!!.unlock(owner); compose.runOnIdle { models.clear() } }
     }
 

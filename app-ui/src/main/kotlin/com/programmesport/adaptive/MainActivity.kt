@@ -2041,9 +2041,10 @@ fun SportApp(
                         vm = vm,
                         state = state,
                         dismiss = { syncHubOpen = false; leaveSearchIfClear() },
-                        onOpenHealthConnect = { syncHubOpen = false; syncPage = SyncPage.HEALTH_CONNECT },
+                        // Health Connect opens above the hub: « Retour » comes back to the hub it was opened from.
+                        onOpenHealthConnect = { syncPage = SyncPage.HEALTH_CONNECT },
                         onOpenSamsungHealth = { syncPage = SyncPage.SAMSUNG },
-                        onOpenHealthArchive = { syncHubOpen = false; syncPage = SyncPage.HEALTH_CONNECT },
+                        onOpenHealthArchive = { syncPage = SyncPage.HEALTH_CONNECT },
                         onOpenHealthLibrary = { syncPage = SyncPage.HEALTH_LIBRARY },
                         onOpenFileImport = { syncPage = SyncPage.FILE_IMPORT },
                         onOpenRoutes = { selectFeature("routes") },

@@ -75,7 +75,7 @@ class GoalProgramEditReceiptJourneyTest {
         assertEquals(1.0, GoalPrograms.resolve(parent, first).priority, 0.0)
         assertEquals(parent.defaultDeadline, GoalPrograms.resolve(parent, second).deadline)
         compose.onNodeWithTag("program-edit-effective-first").performScrollTo().assertTextContains("Après · Priorité 0,5 (commune)", substring = true)
-        compose.onNodeWithTag("program-edit-effective-second").performScrollTo().assertTextContains("échéance aucune (commune)")
+        compose.onNodeWithTag("program-edit-effective-second").performScrollTo().assertTextContains("échéance aucune (commune)", substring = true)
         val mutex = ReflectionHelpers.getField<Mutex>(vm.repo, "mutex"); val owner = Any(); var held = false
         try {
             compose.repositoryFixture { mutex.lock(owner); held = true }

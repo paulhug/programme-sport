@@ -24,7 +24,8 @@ internal data class AssistantReply(val turn: AssistantTurn, val plan: AssistantT
 /** Ce que le moteur sait de la personne, construit depuis l'instantané de l'application. */
 internal fun assistantWorld(state: Snapshot, pack: Pack, now: Long, zone: ZoneId = ZoneId.of(state.settings.timeZoneId ?: ZoneId.systemDefault().id)) = AssistantWorld(
     pack = pack,
-    journalRevisions = state.entries.map { it.id }.sorted(),
+    // Display-only entries (editorial shown, private workout draft) never make a proposal stale.
+    journalRevisions = state.entries.filterNot { it.kind == "editorial_shown" || it.kind == "workout_draft" }.map { it.id }.sorted(),
     admittedGuideIds = com.programmesport.visual.guide.Guides.IDS.toSet(),
     input = state.input(pack).copy(activities = state.activities,
         declined = DayRestDecision.declined(state.decisions, state.activities, now, zone)),
