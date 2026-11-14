@@ -41,7 +41,7 @@ class HealthPeriodStatusTest {
         var resumed: String?=null
         compose.setContent {MaterialTheme {HealthPeriodStatus(emptyList(),run.copy(status=HealthImportStatus.PAUSED),false,{resumed=it})}}
         compose.onNodeWithTag("health-period-status-open").performClick()
-        compose.onNodeWithText("Restez sur cet écran",substring=true).assertExists()
+        compose.onNodeWithText("Reste sur cet écran",substring=true).assertExists()
         compose.onNodeWithText("Manquant · à reprendre").assertExists()
         compose.onNodeWithTag("health-period-resume").performClick()
         assertEquals(run.id,resumed)

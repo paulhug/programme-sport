@@ -3,6 +3,10 @@ package com.programmesport.adaptive
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import java.time.ZoneId
 
@@ -18,7 +22,11 @@ internal fun HealthCivilZoneHost(
 ) {
     val deviceZoneId = remember(clock.refresh, clock.resumed) { deviceZone().id }
     val navigation = rememberSaveableStateHolder()
-    key(deviceZoneId) {
+    // Unmount the old zone first so its navigation is saved, then remount on the next frame:
+    // a same-frame remount would read the saved state before the old content saved it.
+    var mountedZone by remember { mutableStateOf(deviceZoneId) }
+    if (mountedZone != deviceZoneId) SideEffect { mountedZone = deviceZoneId }
+    else key(mountedZone) {
         navigation.SaveableStateProvider("health-navigation") { content() }
     }
 }

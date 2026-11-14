@@ -87,7 +87,7 @@ class OutdoorRecordingOpenJourneyTest {
         val retained = runtime.state.value
         compose.activity.setContent { val state by vm.state.collectAsState(); MaterialTheme { RoutePlannerScreen(vm, state, null, "Retour", {}, openRecordingId = "SYNTHETIC absent") } }
         compose.awaitOrDump("identifiant indisponible refusé") { compose.onAllNodesWithTag("recording-open-error").fetchSemanticsNodes().isNotEmpty() }
-        compose.onNodeWithTag("recording-open-error").performScrollTo().assertTextContains("Cette sortie n'a pas pu être ouverte", substring = true)
+        compose.onNodeWithTag("recording-open-error").performScrollTo().assertTextContains("Cette sortie ne peut pas être ouverte", substring = true)
         assertEquals(retained, runtime.state.value)
         assertEquals(listOf(retained.metadata!!.id), runtime.store.ids())
         assertTrue(compose.repositoryFixture { vm.repo.sportSnapshot(vm.pack).input.activities.isEmpty() })

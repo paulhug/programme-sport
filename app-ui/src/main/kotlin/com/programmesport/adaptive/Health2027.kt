@@ -257,7 +257,8 @@ internal fun Health2027(
 
     val d = data
     if (openFailed || d == null) {
-        Page("") {
+        // Same destination identity as the filled page: Santé is reached even when it is empty.
+        Box(Modifier.fillMaxSize().testTag("health-2027")) { Page("") {
             openProgress?.let { ProgressEntry(it) }
             when {
                 // Vraie erreur de lecture seulement : l'archive existe mais n'a pas pu être ouverte (D-16).
@@ -269,7 +270,7 @@ internal fun Health2027(
                         "tes mesures apparaîtront ici, avec leur source.", "Connecter une source", sources)
                 else -> SanteLoading("Ouverture de l'archive locale…")
             }
-        }
+        } }
         return
     }
 

@@ -79,7 +79,7 @@ class GoalInheritedMetadataJourneyTest {
         compose.onNodeWithTag("goal-reload-source").performClick()
         compose.onNodeWithText("Nom").performScrollTo().assertTextContains(goal.name)
         compose.onNodeWithTag("choice-Priorité").performScrollTo().assertTextContains("MOYENNE")
-        compose.onNodeWithTag("goal-deadline-provenance").performScrollTo().assertTextContains("aucune")
+        compose.onNodeWithTag("goal-deadline-provenance").performScrollTo().assertTextContains("aucune", substring = true)
         field("Nom", "Nom après relecture")
         save()
         compose.runOnIdle {

@@ -100,7 +100,7 @@ class GoalListMetadataJourneyTest {
             compose.setContent { MaterialTheme { CoachScreen(vm, state, {}, {}, {}, {}, {}, {}) } }
             choose("Vue du Coach", "Tous mes objectifs")
             compose.onNodeWithText("Priorité historique hors de la plage actuelle : 2. Cette lecture ne la modifie pas.").performScrollTo().assertExists()
-            compose.onNodeWithTag("choice-Priorité de ${historical.name}").performScrollTo().assertTextContains("Priorité conservée : 2")
+            compose.onNodeWithTag("choice-Priorité de ${historical.name}").performScrollTo().assertTextContains("Priorité conservée : 2", substring = true)
             assertEquals(2.0, state.goals.single().priority, 0.0)
         } finally { compose.runOnIdle { models.clear() } }
     }

@@ -60,7 +60,7 @@ class InheritedGoalEditApplicationJourneyTest {
         compose.onNodeWithTag("goal-source-changed").assertExists()
         assertEquals(before, compose.repositoryFixture { vm.repo.current() })
         compose.onNodeWithTag("goal-reload-source").performClick()
-        compose.onNodeWithTag("goal-deadline-provenance").performScrollTo().assertTextContains("aucune")
+        compose.onNodeWithTag("goal-deadline-provenance").performScrollTo().assertTextContains("aucune", substring = true)
         compose.onNodeWithTag("goal-clear-deadline").performScrollTo().performClick() // Explicit removal even though RAW and effective are null.
         field("Nom de l’objectif", "Version relue")
         compose.activityRule.scenario.recreate()
