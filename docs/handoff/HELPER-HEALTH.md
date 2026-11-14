@@ -86,7 +86,7 @@ Toutes les autres pannes viennent de la logique d'import, de lecture ou de stock
 - Cause : la préparation de projection exige désormais la page source.
 - Suspects : `ca01d0da6` puis `cd9cf69ef` (2026-11-08). Le test n'a pas été modifié : cela reviendrait à toucher la forme du stockage.
 
-**P8 — HealthCivilZoneHostTest.navigationSurvivesZoneChange** (l. 53)
+**P8 — HealthCivilZoneHostTest.aDeviceZoneChangeRemountsCapturedReadsAndPreservesTheSelectedMetricAndCivilDate** (l. 53)
 - Observé : `health-navigation` = `home:2026-11-12` après le changement de fuseau.
 - Attendu : `synthetic-metric-id:2026-11-10`. Le remontage (mounts=2, zone capturée) fonctionne.
 - Cause probable : dans `HealthCivilZoneHost`, `key(mountedZone)` enveloppe `SaveableStateProvider("health-navigation")`. La clé du groupe entre dans le `currentCompositeKeyHash` des `rememberSaveable` internes, donc l'état sauvegardé sous l'ancien hash n'est jamais relu.
