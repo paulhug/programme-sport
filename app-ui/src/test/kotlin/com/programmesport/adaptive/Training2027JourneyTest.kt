@@ -85,7 +85,9 @@ class Training2027JourneyTest {
                 LiveSessions.scene(LiveInputs(s, exercises, ProbeClock(store.wall, store.mono, BOOT))),
                 store.timers, busy = false, send = store::send, openExercise = {},
                 tools = TrainingTools(pain = pain, timeline = { TrainingReports.timeline(s, exercises, ZoneId.of("Europe/Paris")) }, liveAdapt = liveAdapt),
-                cue = store.cue, elapsedFr = elapsedFr, newId = { "set-${s.actual.size + 1}" }, now = { store.wall }, minimize = minimize)
+                cue = store.cue, elapsedFr = elapsedFr, newId = { "set-${s.actual.size + 1}" }, now = { store.wall }, minimize = minimize,
+                // Load steps are offered only for confirmed equipment (LiveSetLoadSteps): the bench bar is confirmed here.
+                inventory = listOf(Equipment("bar20", "Barre de démonstration", LoadKind.BAR_TOTAL, values = listOf(57.5, 60.0, 62.5), tare = 20.0, confirmed = true)))
             else TrainingRecap2027(TrainingReports.of(s, exercises, DurationView.Elapsed(s.finished!! - s.started), ZoneId.of("Europe/Paris")),
                 onClose = {}, openExercise = {}, send = store::send,
                 correction = { id -> s.actual.find { it.id == id }?.let { r -> SetDraft.correcting(s.plan.steps.first { it.id == r.step }, r) } },
