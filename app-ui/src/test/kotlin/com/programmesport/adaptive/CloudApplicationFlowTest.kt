@@ -58,7 +58,10 @@ data: [DONE]
             assertEquals(1,arbitrations);assertEquals(2,wires.size);assertEquals(0,others)
             val round2=wires[1].sent.toString()
             assertTrue(round2,round2.contains(goal.id)&&round2.contains(goal.name))
-            assertTrue("an unrequested write is refused by the canonical tool",round2.contains("Refusé"))
+            // The write tool's own result must be a refusal: nothing is prepared for an unrequested change.
+            val writeResult=Regex("\"tool_call_id\":\"SYNTHETIC-write\"[^}]*").find(round2)?.value.orEmpty()
+            assertTrue("an unrequested write is refused by the canonical tool: $writeResult",
+                writeResult.contains("Refusé") || writeResult.contains("aucune modification n’est préparée"))
             assertEquals(answer,reply.turn.answer)
             assertEquals(MistralProtocol.DEFAULT_MODEL,reply.turn.model)
             assertTrue(reply.turn.engineFacts.any {it.contains(goal.id)})
