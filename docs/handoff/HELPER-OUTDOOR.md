@@ -15,9 +15,16 @@ Objectif : aligner les classes de test listées sur l'interface Outdoor refaite,
 | OutdoorRecordingOpenJourneyTest | 3/3 verts | verts d'origine sur cette base |
 | OutdoorStopRecapJourneyTest | 3/3 verts | alignée (commandes de la page de sortie) |
 | OutdoorUserJourneyTest | échec au bloc pause = bug produit B1 | navigation alignée (stabilisation ATLAS avant réouverture du panneau ; page sortie restaurée après recreate ; listeners continus) |
+| NativeMapCachedStyleJourneyTest | 2/4 verts, 2 échecs = bug produit B2 (voir ci-dessous) | alignée (pompage des vrais dispatchers) |
 | … | … | … |
 
 ## Bugs produit constatés (non corrigés, conformément à la consigne)
+
+### B2 — Un remplacement de style reçu en cache pendant que l'hôte reste RESUMED n'est jamais republié
+- Classe/test : `NativeMapCachedStyleJourneyTest.instantEquivalentStyleRepopulatesChosenPointAndLabelsWithoutMovingTheActualSdkCamera` et `canceledOldPreparationCannotWriteIntoEquivalentReplacementStyle`.
+- Ce qui se passe : la composition re-comporte bien le nouveau style (`admitted` vrai, `NativeMapStyleSession.admits` vrai, instance différente), mais l'effet (`NativeMapStyleEffect`) n'est **jamais réexécuté** pour lui : ni les décorations ni les sources ne sont republiées. Même une relance forcée du premier plan (pause → resume, `generation++`) ne republie rien pour ce style. Diagnostic : la recomposition affiche le nouveau style, aucun passage d'effet ne le voit.
+- Ce qui devrait se passer : un style équivalent reçu en cache entre deux frames doit réinstaller son contenu (c'est le contrat écrit dans le KDoc de `NativeMapStyleEffect` : « Reinstall style-local content even if a cached style completed between two Compose frames »).
+- Note : ces tests ont été écrits dans le commit b133fade7 avec la mention « nouveaux tests Android écrits, non exécutés » — ce défaut n'a donc probablement jamais été observé. Piste : dans `Host.replace`, `loaded` repasse à `true` avant tout rendu du `false` ; les clés `LaunchedEffect(foreground, NativeMapIdentityKey(style), admitted, …)` devraient relancer l'effet quand l'instance change, mais aucune réexécution n'est observée sous Robolectric ; à distinguer d'un artefact du banc avant correction produit.
 
 ### B1 — Un abonnement GPS continu réapparaît après une pause qui a suivi des demandes ponctuelles
 - Classes/tests touchés : `OutdoorRecordingServiceTest.realAndroidProviderFeedsServicePauseRemovesItAndStopDuringPauseKeepsOnlyMeasuredDistance` (les deux SDK 34 et 36) et `OutdoorUserJourneyTest.preparedRouteRecordingSurvivesBackgroundRecreationAndRevocationThenPublishesOneMeasuredOuting` (bloc pause, SDK 34).
