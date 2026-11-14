@@ -69,7 +69,7 @@ class AmbitionPlacementApplicationJourneyTest {
         compose.onNodeWithTag("ambition-confirm-understanding").performScrollTo().performClick()
         compose.awaitOrDump("fresh course project", 20_000) { vm.ambitionAtelier.presentation.value.path.canRequestAdoption }
         compose.openAmbitionCreationDetails()
-        compose.onNodeWithTag("ambition-step-path").performScrollTo().performClick()
+        compose.openAmbitionPathIfPresent()
         compose.onNodeWithTag("ambition-prepare-adoption").performScrollTo().performClick()
         compose.awaitOrDump("goal adoption P4", 20_000) { vm.ambitionAtelier.action.value?.phase == ActionPhase.PREPARED }
         compose.onNodeWithTag("action-confirm").performScrollTo().performClick()

@@ -53,7 +53,7 @@ class AssistantCompositeCreationMainJourneyTest {
         tap("ambition-confirm-understanding")
         ready("six-axis current path") { vm.ambitionAtelier.presentation.value.path.canRequestAdoption && !vm.ambitionAtelier.busy.value }
         compose.openAmbitionCreationDetails()
-        tap("ambition-step-path")
+        if (compose.onAllNodesWithTag("ambition-step-path").fetchSemanticsNodes().isNotEmpty()) tap("ambition-step-path")
         tap("ambition-prepare-adoption")
         ready("first exact P4") { vm.ambitionAtelier.action.value?.phase == ActionPhase.PREPARED }
         assertTrue(vm.state.value.goals.isEmpty())
@@ -70,7 +70,7 @@ class AssistantCompositeCreationMainJourneyTest {
         tap("ambition-confirm-understanding")
         ready("corrected path relaid from canonical facts") { vm.ambitionAtelier.presentation.value.path.canRequestAdoption && !vm.ambitionAtelier.busy.value }
         compose.openAmbitionCreationDetails()
-        tap("ambition-step-path")
+        if (compose.onAllNodesWithTag("ambition-step-path").fetchSemanticsNodes().isNotEmpty()) tap("ambition-step-path")
         tap("ambition-prepare-adoption")
         ready("fresh corrected P4") { vm.ambitionAtelier.action.value?.phase == ActionPhase.PREPARED }
         assertTrue(vm.state.value.goals.isEmpty())

@@ -43,6 +43,9 @@ class AssistantUndoDockApplicationTest {
         }
         compose.openProductDestination("programs")
         click("ambition-new")
+        // Les déclarations de sources vivent dans l'atelier détaillé, derrière la création compacte.
+        if (compose.onAllNodesWithTag("ambition-declarations-toggle").fetchSemanticsNodes().isEmpty())
+            click("ambition-creation-advanced")
         click("ambition-declarations-toggle")
         click("ambition-declaration-new")
         compose.onNodeWithTag("ambition-declaration-label").performScrollTo().performTextReplacement("SYNTHETIC · reçu local")

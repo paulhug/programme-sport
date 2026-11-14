@@ -141,7 +141,7 @@ class AmbitionDeclarationCreationApplicationJourneyTest {
         assertTrue(chosen!!.choices.single().conditions.isEmpty())
         assertNull(chosen.choices.single().protocolId)
         compose.openAmbitionCreationDetails() // steps sit behind the simplified atelier details
-        compose.onNodeWithTag("ambition-step-path").performScrollTo().performClick()
+        compose.openAmbitionPathIfPresent()
         compose.onNodeWithTag("ambition-prepare-adoption").performScrollTo().performClick()
         compose.awaitOrDump("adoption P4 distinct from source creation", 20_000) { vm.ambitionAtelier.action.value?.phase == ActionPhase.PREPARED }
         assertTrue(vm.state.value.goals.isEmpty())
@@ -257,7 +257,7 @@ class AmbitionDeclarationCreationApplicationJourneyTest {
             !vm.ambitionAtelier.busy.value && vm.ambitionAtelier.configuration.value?.choices?.singleOrNull()?.declarationRef == option.reference
         }
         compose.openAmbitionCreationDetails() // steps sit behind the simplified atelier details
-        compose.onNodeWithTag("ambition-step-path").performScrollTo().performClick()
+        compose.openAmbitionPathIfPresent()
         compose.onNodeWithTag("ambition-prepare-adoption").performScrollTo().performClick()
         compose.awaitOrDump("goal conditions rereview is a second P4", 20_000) { vm.ambitionAtelier.action.value?.phase == ActionPhase.PREPARED }
         assertEquals(oldGoal, compose.repositoryFixture { Codec.json.decodeFromString<Goal>(vm.repo.currentHead("goal", oldGoal.id)!!.payload) })

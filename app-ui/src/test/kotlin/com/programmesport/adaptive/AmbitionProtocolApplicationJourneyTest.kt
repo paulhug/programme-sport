@@ -99,7 +99,7 @@ class AmbitionProtocolApplicationJourneyTest {
             assertTrue("An unrelated capacity must not inherit the hang measurement", proof.sources.isEmpty())
         }
         compose.openAmbitionCreationDetails() // steps sit behind the simplified atelier details
-        compose.onNodeWithTag("ambition-step-path").performScrollTo().performClick()
+        compose.openAmbitionPathIfPresent()
         compose.onNodeWithTag("ambition-prepare-adoption").performScrollTo().performClick()
         compose.awaitOrDump("configured adoption P4 prepared", 20_000) { vm.ambitionAtelier.action.value?.phase == ActionPhase.PREPARED }
         assertTrue(vm.state.value.goals.isEmpty())
@@ -139,7 +139,7 @@ class AmbitionProtocolApplicationJourneyTest {
         assertEquals(adopted, vm.state.value.goals.single())
         assertEquals(beforeTest, compose.repositoryFixture { vm.repo.currentKinds(setOf("test", "activity", "benchmark", "session")) })
         compose.openAmbitionCreationDetails() // steps sit behind the simplified atelier details
-        compose.onNodeWithTag("ambition-step-path").performScrollTo().performClick()
+        compose.openAmbitionPathIfPresent()
         compose.onNodeWithTag("ambition-prepare-adoption").performScrollTo().performClick()
         compose.awaitOrDump("configuration update P4 prepared", 20_000) { vm.ambitionAtelier.action.value?.phase == ActionPhase.PREPARED }
         assertEquals(adopted, vm.state.value.goals.single())

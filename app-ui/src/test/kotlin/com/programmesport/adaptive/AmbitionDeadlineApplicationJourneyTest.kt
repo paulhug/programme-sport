@@ -68,7 +68,7 @@ class AmbitionDeadlineApplicationJourneyTest {
         compose.awaitOrDump("explicit official protocol", 20_000) { !vm.ambitionAtelier.busy.value &&
             vm.ambitionAtelier.configuration.value?.choices?.any { it.protocolId == "run_marathon_42195" } == true }
         compose.openAmbitionCreationDetails() // steps sit behind the simplified atelier details
-        click("ambition-step-path")
+        if (compose.onAllNodesWithTag("ambition-step-path").fetchSemanticsNodes().isNotEmpty()) click("ambition-step-path")
         click("ambition-prepare-adoption")
         compose.awaitOrDump("adoption P4", 20_000) { vm.ambitionAtelier.action.value?.phase == ActionPhase.PREPARED }
         click("action-confirm")

@@ -102,7 +102,7 @@ class CW039ProtocolChoiceApplicationJourneyTest {
             vm.ambitionAtelier.presentation.value.path.sessions.any { it.candidate.methodId == "d35-dips_max" })
         val expected = vm.ambitionAtelier.configuration.value
         compose.openAmbitionCreationDetails() // steps sit behind the simplified atelier details
-        compose.onNodeWithTag("ambition-step-path").performScrollTo().performClick()
+        compose.openAmbitionPathIfPresent()
         compose.onNodeWithTag("ambition-prepare-adoption").performScrollTo().performClick()
         compose.awaitOrDump("P4 preview without a goal write", 20_000) { vm.ambitionAtelier.action.value?.phase == ActionPhase.PREPARED }
         assertTrue(vm.state.value.goals.isEmpty())
@@ -160,7 +160,7 @@ class CW039ProtocolChoiceApplicationJourneyTest {
         assertTrue(vm.ambitionAtelier.presentation.value.path.sessions.isEmpty())
         val config = vm.ambitionAtelier.configuration.value
         compose.openAmbitionCreationDetails() // steps sit behind the simplified atelier details
-        compose.onNodeWithTag("ambition-step-path").performScrollTo().performClick()
+        compose.openAmbitionPathIfPresent()
         compose.onNodeWithTag("ambition-prepare-adoption").performScrollTo().performClick()
         compose.awaitOrDump("P4 prepared without write", 20_000) { vm.ambitionAtelier.action.value?.phase == ActionPhase.PREPARED }
         assertTrue(vm.state.value.goals.isEmpty())

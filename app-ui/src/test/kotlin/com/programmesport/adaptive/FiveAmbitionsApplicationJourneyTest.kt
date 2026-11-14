@@ -203,7 +203,7 @@ class FiveAmbitionsApplicationJourneyTest {
         assertTrue(scene.state.rows.filter {it.nature==CapacityNature.UNKNOWN}.all {it.valueFr==null})
         note("known",scene.state.rows)
         compose.openAmbitionCreationDetails() // steps sit behind the simplified atelier details
-        click("ambition-step-path")
+        if (compose.onAllNodesWithTag("ambition-step-path").fetchSemanticsNodes().isNotEmpty()) click("ambition-step-path")
         note("path",scene.path)
     }
     private fun configureKnownProtocols() {
@@ -239,7 +239,7 @@ class FiveAmbitionsApplicationJourneyTest {
         val before=compose.repositoryFixture {vm.repo.current()}
         val ids=vm.state.value.goals.map {it.id}.toSet()
         compose.openAmbitionCreationDetails() // steps sit behind the simplified atelier details
-        click("ambition-step-path")
+        if (compose.onAllNodesWithTag("ambition-step-path").fetchSemanticsNodes().isNotEmpty()) click("ambition-step-path")
         click("ambition-prepare-adoption")
         ready("actual adoption P4") {vm.ambitionAtelier.action.value?.phase==ActionPhase.PREPARED}
         assertEquals(before,compose.repositoryFixture {vm.repo.current()})

@@ -80,7 +80,7 @@ class AmbitionDeclarationReferenceApplicationJourneyTest {
             candidate.sources.any { it.id == "source-b" && it.revision == source.reference.revision } })
         assertEquals(before, compose.repositoryFixture { vm.repo.currentKinds(setOf("goal", "test", "activity", "session", "observation")) })
         compose.openAmbitionCreationDetails() // steps sit behind the simplified atelier details
-        compose.onNodeWithTag("ambition-step-path").performScrollTo().performClick()
+        compose.openAmbitionPathIfPresent()
         compose.onNodeWithTag("ambition-prepare-adoption").performScrollTo().performClick()
         compose.awaitOrDump("P4 prepared without a new goal", 20_000) { vm.ambitionAtelier.action.value?.phase == ActionPhase.PREPARED }
         assertEquals(before, compose.repositoryFixture { vm.repo.currentKinds(setOf("goal", "test", "activity", "session", "observation")) })

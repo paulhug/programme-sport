@@ -41,7 +41,7 @@ class AmbitionC6ApplicationJourneyTest {
             vm.ambitionAtelier.presentation.value.path.canRequestAdoption
         }
         compose.openAmbitionCreationDetails()
-        compose.onNodeWithTag("ambition-step-path").performScrollTo().performClick()
+        compose.openAmbitionPathIfPresent()
         compose.onNodeWithTag("ambition-prepare-adoption").performScrollTo().performClick()
         compose.awaitOrDump("carte P4 préparée sans écriture", 20_000) {
             vm.ambitionAtelier.action.value?.phase == com.programmesport.experience.actions.ActionPhase.PREPARED

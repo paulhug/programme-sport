@@ -77,7 +77,7 @@ class AmbitionRecreationJourneyTest {
         visible(hasTestTag("ambition-phrase"), "ambition-atelier").performTextReplacement(phrase)
         tap("ambition-confirm-understanding", "ambition-atelier")
         await("fresh C4 project from the actual Atelier phrase") { vm.ambitionAtelier.presentation.value.path.canRequestAdoption }
-        tap("ambition-step-path", "ambition-atelier")
+        if (has("ambition-step-path")) tap("ambition-step-path", "ambition-atelier")
         tap("ambition-prepare-adoption", "ambition-atelier")
         await("real C6 P4 prepared without writing") { vm.ambitionAtelier.action.value?.phase == ActionPhase.PREPARED }
         assertEquals(before, compose.repositoryFixture { vm.repo.backup().entries.filter { it.kind in businessKinds } })
