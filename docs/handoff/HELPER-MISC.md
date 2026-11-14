@@ -91,3 +91,11 @@ Trois tests construisaient leur scénario avec ABORT et ont été passés à FIN
 - Essai : `@GraphicsMode(LEGACY)` sur la classe ne change rien (toujours rouge), essai annulé.
 - Pour DigitalBody, le test reste en `@GraphicsMode(NATIVE)` et attend `firstImage != null`, qui dépend du même callback. L'écran affiche bien le résumé et « Préparation des zones tactiles… ». Je n'ai pas fait de mesure dédiée.
 - Pourquoi rien n'est corrigé : il faudrait injecter une fausse vue non accélérée (une vue non attachée n'exécute pas `post`) ou forcer le chemin dans le code produit. Ni l'un ni l'autre n'est permis par les règles. À traiter par le propriétaire : soit un point d'injection de test pour `hardware`, soit des tests instrumentés sur appareil.
+
+## Bilan final
+- Vertes : ProgressGoalLifecycle, CalibrationIntegration, Recovery, AssistantCompositeTargetP4, FirstReferenceProtocol, NarrationSettingsRevocation, AssistantPreparationLifecycle.
+- Réparées partiellement : CalibrationJourney, encore rouge sur B1.
+- Restent rouges :
+  - bugs produit : SelfKnowledgeBinding (B2), FirstProgramMeasurementNeedsBinding (B3, B4), NarrationPayloadPrivacy (B5), SixAxisGuidedSessionMainJourney (B6), LocalSpeechOutput (B7) ;
+  - environnement : BodyImageGenerationJourney et DigitalBodyGeometryReadiness (E1).
+- Aucun test affaibli, aucun fichier hors `src/test` et ce document modifié.
