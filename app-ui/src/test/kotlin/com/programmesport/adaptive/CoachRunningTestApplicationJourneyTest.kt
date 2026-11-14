@@ -96,7 +96,9 @@ class CoachRunningTestApplicationJourneyTest {
         compose.activityRule.scenario.recreate()
         ready("same private creation draft") { has("ambition-phrase") && vm.ambitionAtelier.presentation.value.phrase == phrase }
         compose.onNodeWithTag("ambition-phrase").assertTextContains(phrase)
-        compose.runOnIdle { compose.activity.onBackPressedDispatcher.onBackPressed() }
+        // Une fois la phrase lue, le retour système ramène d'abord à l'étape de la phrase (AmbitionCreation2027, BackHandler) :
+        // on ferme avec l'action explicite « Garder le brouillon et fermer ».
+        tap("ambition-close")
         ready("creation sheet closed, draft retained") { !has("ambition-phrase") }
         openCatalogue(); tap("programs-new-goal")
         ready("same creator draft returned") { has("ambition-phrase") && vm.ambitionAtelier.presentation.value.phrase == phrase }
