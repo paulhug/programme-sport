@@ -103,7 +103,7 @@ class SyncCrashRegressionTest {
 
     private fun openDiagnostics() {
         if (compose.onAllNodesWithTag("sync-last-run").fetchSemanticsNodes().isEmpty())
-            compose.onNodeWithText("Sources et diagnostic").performScrollTo().performClick()
+            compose.onNodeWithTag("sync-diagnostics").performScrollTo().performClick()
         compose.awaitOrDump("les outils de vérification de source ouverts") {
             compose.onAllNodesWithTag("sync-last-run").fetchSemanticsNodes().isNotEmpty()
         }

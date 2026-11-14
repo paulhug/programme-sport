@@ -37,7 +37,8 @@ class ExerciseSheetCaptureTest {
         // La figure se prépare hors du fil principal : elle porte sa description une fois dessinée.
         val illustration = if (current.value?.first == "leg_press") "exercise-explorer" else "exercise-sketch"
         compose.awaitOrDump("figure rendue : $illustration", 20_000) {
-            compose.onAllNodes(hasTestTag(illustration) and hasContentDescription("", substring = true), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
+            compose.onAllNodes(hasTestTag(illustration) and hasContentDescription("", substring = true), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() ||
+                illustration == "exercise-sketch" && compose.onAllNodesWithTag("exercise-sketch-withdrawn", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
         }
         compose.waitForIdle(); out.mkdirs()
         File(out, "$name.png").outputStream().use { compose.onAllNodes(isRoot()).onFirst().captureToImage().asAndroidBitmap().compress(Bitmap.CompressFormat.PNG, 100, it) }

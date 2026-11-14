@@ -30,7 +30,9 @@ class CreationWelcomeLaterJourneyTest {
         compose.onAllNodesWithTag("ambition-phrase").assertCountEquals(0)
         assertTrue(model.state.value.goals.isEmpty())
         assertTrue(model.state.value.activities.isEmpty())
-        assertEquals(before, compose.repositoryFixture { model.repo.backup().entries })
+        // Today records which editorial it showed (a display marker, not a creation): compare everything else.
+        assertEquals(before.filterNot { it.kind == "editorial_shown" },
+            compose.repositoryFixture { model.repo.backup().entries }.filterNot { it.kind == "editorial_shown" })
         compose.activityRule.scenario.recreate()
         compose.awaitOrDump("dismissed welcome stays dismissed after recreation") {
             compose.todaySurfaceNodes().fetchSemanticsNodes().isNotEmpty()

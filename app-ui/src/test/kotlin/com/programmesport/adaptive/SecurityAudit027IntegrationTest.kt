@@ -55,7 +55,7 @@ class SecurityAudit027IntegrationTest {
         val uri = Uri.parse("content://audit/gpx")
         val output = ByteArrayOutputStream()
         shadowOf(compose.activity.application.contentResolver).registerOutputStream(uri, output)
-        compose.runOnIdle { vm.exportPreparedRoute(uri) }
+        compose.runOnIdle { vm.prepareRouteExport(route); vm.exportPreparedRoute(uri) }  // the screen now exports through its own owner
         compose.waitUntil(20000) {
             compose.onAllNodes(isRoot()).fetchSemanticsNodes()
             !vm.busy.value
