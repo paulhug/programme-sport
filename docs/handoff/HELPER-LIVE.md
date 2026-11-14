@@ -16,7 +16,7 @@ Premier passage le 2026-11-14 entre 23:16 et 23:43 (Europe/Paris). Les classes m
 | RecapCorrectionRevisionTest | 1/2 | — | à traiter |
 | SessionRecoveryJourneyTest | 2/3 | — | B2 (bug produit). |
 | SessionContributionOriginMainJourneyTest | 1/1 vert | `64d06abfc` | `ask-header` fusionne ses descendants (heading) : on attend l'en-tête, puis on vérifie le titre exact dans l'arbre non fusionné. |
-| SetLoadEntryContinuityMainJourneyTest | 2/3 | — | à traiter |
+| SetLoadEntryContinuityMainJourneyTest | 3/3 vert | `5a8d029c1` | Le bilan est une fenêtre `Dialog` (Training2027Host) : `onBackPressedDispatcher` de l'activité ne l'atteint pas. Le test quitte par « Fermer » du bilan (même rappel `close`) pendant que l'écriture admise attend le verrou, puis vérifie qu'elle aboutit après la sortie. |
 | Wave2AccessibilityTest | 2/2 vert | `28ac5dddf` | Le libellé actuel est « Temps restant inconnu : … » (SessionTimerPresentation.work). |
 | LiveEditAdmissionJourneyTest | 2/3 | — | Q1 (question de règle) : rouge non corrigé, pas un bug produit. |
 | LiveEditDismissedOwnershipJourneyTest | 1/1 vert | `d5938d1d6` | La revue est longue : « Appliquer à la suite de la séance » est atteinte par défilement, puis exigée affichée avant l'appui. Sans cela, l'appui tombait hors écran et n'avait aucun effet. |
