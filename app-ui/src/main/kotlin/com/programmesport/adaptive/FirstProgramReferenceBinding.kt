@@ -96,7 +96,7 @@ internal object FirstProgramReferenceBinding {
         val cardioRequirements = project.requirements.filter { it.selection.capacityId == "energy.aerobic_base" }.map { it.id }.toSet()
         val cardioPreparations = if (generalCardio.isEmpty()) emptyList() else sessions.filter { scene ->
             scene.candidate.plan.calibration && scene.candidate.requirementIds.any { it in cardioRequirements } &&
-                scene.candidate.plan.steps.any { it.block != Block.WARMUP && it.exercise == "easy_run" }
+                scene.candidate.plan.steps.any { it.block != Block.WARMUP && it.exercise in setOf("easy_run", "run") }
         }
         val spec = project.ambitions.single { it.phrase == goal.name }
         val questions = AmbitionProtocols.catalogue(facts, goal.name, goal.ambitionConfiguration, setOf(goal.id))

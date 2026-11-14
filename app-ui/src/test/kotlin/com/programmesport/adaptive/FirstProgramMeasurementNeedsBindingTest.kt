@@ -98,7 +98,7 @@ class FirstProgramMeasurementNeedsBindingTest {
         val preparation = reading.measurementSessions.first()
         assertSame(project.sessions.single { it.id == preparation.candidate.id }, preparation.candidate)
         assertTrue(preparation.candidate.plan.calibration)
-        assertTrue(preparation.candidate.plan.steps.any { it.block != Block.WARMUP && it.exercise == "easy_run" })
+        assertTrue(preparation.candidate.plan.steps.any { it.block != Block.WARMUP && it.exercise in setOf("easy_run", "run") })
         assertTrue(reading.needs.filter { it.reference?.kind == ProgramSheet.Kind.CARDIO }.all { it.reference?.start == null })
     }
     @Test fun aMissingWeightUsesItsExplicitMeasurementNeedRatherThanAWorkoutDerivedValue() {
