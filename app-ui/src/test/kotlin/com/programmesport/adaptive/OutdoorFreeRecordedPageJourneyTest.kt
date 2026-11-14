@@ -42,7 +42,7 @@ class OutdoorFreeRecordedPageJourneyTest {
         val snapshot=compose.repositoryFixture {Snapshot(app.repo.current(),true)}
         compose.setContent {MaterialTheme {RoutePlannerScreen(vm,snapshot,null,"Retour",{})}}
         openOutdoorPlannerForTest(compose)
-        compose.onNodeWithTag("recording-start").assertIsDisplayed().performClick()
+        compose.onNodeWithTag("recording-start").performScrollTo().assertIsDisplayed().performClick()
         compose.onNodeWithTag("outing-start-kind-walk").performScrollTo().performClick()
         compose.onNodeWithTag("outing-start-record").performScrollTo().performClick()
         val started=serviceIntent();assertEquals(OutdoorRecordingService.START,started.action)
@@ -76,15 +76,15 @@ class OutdoorFreeRecordedPageJourneyTest {
                 compose.onNodeWithTag("outdoor-primary").performClick()
                 compose.awaitOrDump("same recorded outing reopened after $tag",20000) {compose.onAllNodesWithTag("outing").fetchSemanticsNodes().isNotEmpty()}
             }
-            compose.onNodeWithTag("outing-command-PAUSE").assertIsDisplayed().performClick()
+            compose.onNodeWithTag("outing-command-PAUSE").performScrollTo().assertIsDisplayed().performClick()
             service.onStartCommand(serviceIntent(),0,2);phase(OutdoorRecordingPhase.PAUSED)
-            compose.onNodeWithTag("outing-command-RESUME").assertIsDisplayed().performClick()
+            compose.onNodeWithTag("outing-command-RESUME").performScrollTo().assertIsDisplayed().performClick()
             compose.onNodeWithTag("outing-command-cancel").performClick()
             assertNull(shadowOf(app).nextStartedService)
             compose.onNodeWithTag("outing-command-RESUME").performClick()
             compose.onNodeWithTag("outing-command-confirm").performClick()
             service.onStartCommand(serviceIntent(),0,3);phase(OutdoorRecordingPhase.RECORDING)
-            compose.onNodeWithTag("outing-command-FINISH").assertIsDisplayed().performClick()
+            compose.onNodeWithTag("outing-command-FINISH").performScrollTo().assertIsDisplayed().performClick()
             compose.onNodeWithTag("outing-command-confirm").performClick()
             service.onStartCommand(serviceIntent(),0,4);phase(OutdoorRecordingPhase.FINISHED)
             compose.onNodeWithTag("outing").assertExists()

@@ -95,7 +95,7 @@ class GoalLifecycleJourneyTest {
             compose.onAllNodesWithText("Supprimer définitivement").fetchSemanticsNodes().isNotEmpty()
         }
         capture("suppression")
-        compose.onNodeWithText("Supprimer définitivement").assertIsDisplayed().performClick()
+        compose.onNodeWithText("Supprimer définitivement").performScrollTo().assertIsDisplayed().performClick()
         compose.waitUntil(15000) { compose.onAllNodes(isRoot()).fetchSemanticsNodes();!vm.busy.value && vm.state.value.goals.size==10 }
         val database=(compose.activity.application as TestSportApplication).fixtureJournalDatabase
         compose.repositoryFixture {

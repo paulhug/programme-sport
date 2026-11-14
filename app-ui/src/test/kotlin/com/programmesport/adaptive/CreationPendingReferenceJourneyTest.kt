@@ -83,7 +83,7 @@ class CreationPendingReferenceJourneyTest {
         compose.onNodeWithTag("ambition-question-answer").performScrollTo().performTextInput(answer)
         compose.onNodeWithTag("ambition-confirm-understanding").performScrollTo().performClick()
         compose.onNodeWithTag("ambition-pending-answer-explanation").performScrollTo().assertIsDisplayed()
-        compose.onNodeWithTag("ambition-pending-answer-skip").assertIsDisplayed().performClick()
+        compose.onNodeWithTag("ambition-pending-answer-skip").performScrollTo().assertIsDisplayed().performClick()
         assertEquals(1, confirmations)
         assertEquals(0, writes)
         assertFalse(phrase.contains("Précision volontaire"))

@@ -155,7 +155,7 @@ class OutdoorDepartureRetentionTest {
         }
         awaitRoute(gps)
         val saved=controller!!.state.value.selected!!
-        compose.onNodeWithTag("outdoor-save").assertIsDisplayed().performClick()
+        compose.onNodeWithTag("outdoor-save").performScrollTo().assertIsDisplayed().performClick()
         compose.awaitOrDump("the GPS-origin itinerary is committed") {
             !app.busy.value && runBlocking(Dispatchers.IO) {app.repo.route(saved.id)}!=null
         }

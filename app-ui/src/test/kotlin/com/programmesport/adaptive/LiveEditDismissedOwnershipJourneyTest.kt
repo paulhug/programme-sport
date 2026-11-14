@@ -46,7 +46,7 @@ class LiveEditDismissedOwnershipJourneyTest {
                     !vm.busy.value && compose.onAllNodesWithTag("live-session-editor-v2").fetchSemanticsNodes().isNotEmpty()
                 }
                 compose.onNodeWithTag("move-down-${main.id}").performScrollTo().assertIsEnabled().performClick()
-                compose.onNodeWithText("Vérifier l’adaptation").assertIsDisplayed().performClick()
+                compose.onNodeWithText("Vérifier l’adaptation").performScrollTo().assertIsDisplayed().performClick()
                 compose.awaitOrDump("revue exacte disponible") {
                     !vm.busy.value && compose.onAllNodesWithTag("live-edit-review-v2").fetchSemanticsNodes().isNotEmpty()
                 }

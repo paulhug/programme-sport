@@ -75,7 +75,7 @@ class RunningProgramsJourneyTest {
         previewStep(vm, expectedPlan, Block.MOBILITY, "Rotations de hanche assises")
         previewStep(vm, expectedPlan, Block.COOLDOWN, "Course facile", "Course · retour au calme")
         capture("aperçu-endurance")
-        compose.onNodeWithTag("training-start").assertIsDisplayed().performClick()
+        compose.onNodeWithTag("training-start").performScrollTo().assertIsDisplayed().performClick()
         compose.waitUntil(15000){compose.onAllNodes(isRoot()).fetchSemanticsNodes();!vm.busy.value && vm.state.value.live!=null}
         compose.onNodeWithText("Séance en cours").assertExists()
         assertTrue(vm.state.value.activities.isEmpty());assertTrue(vm.state.value.tests.isEmpty());assertEquals("custom-running-easy-goal-5k",vm.state.value.live!!.plan.id)

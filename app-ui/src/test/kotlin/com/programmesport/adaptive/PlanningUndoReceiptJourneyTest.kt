@@ -74,7 +74,7 @@ class PlanningUndoReceiptJourneyTest {
         compose.awaitOrDump("feuille du cours", 10_000) { compose.onAllNodesWithTag("planning-course-sheet").fetchSemanticsNodes().isNotEmpty() }
         compose.expandPlanningSheet(compose)
     }
-    private fun sheetAction(tag: String) { compose.onNodeWithTag(tag).assertIsDisplayed().performClick(); compose.expandPlanningSheet(compose) }
+    private fun sheetAction(tag: String) { compose.onNodeWithTag(tag).performScrollTo().assertIsDisplayed().performClick(); compose.expandPlanningSheet(compose) }
 
     /** Une écriture = une révision de plus du même engagement, et rien d'autre dans le journal sportif. */
     private fun assertOneMoreRevision(before: List<Entry>, after: List<Entry>, id: String) {
@@ -125,7 +125,7 @@ class PlanningUndoReceiptJourneyTest {
         sheetAction("planning-action-move_day")
         compose.onNodeWithTag("planning-move-date").assertIsDisplayed().performTextReplacement("05/11/2026")
         compose.onNodeWithTag("planning-move-time").assertIsDisplayed().performTextReplacement("20:00")
-        compose.onNodeWithTag("planning-move-submit").assertIsDisplayed().performClick()
+        compose.onNodeWithTag("planning-move-submit").performScrollTo().assertIsDisplayed().performClick()
         settled(vm, "déplacement écrit")
         val j3 = journal(vm)
         assertOneMoreRevision(j2, j3, id)
@@ -252,7 +252,7 @@ class PlanningUndoReceiptJourneyTest {
         val j0 = journal(vm)
         openRow("course-${course.id}-$wednesday")
         sheetAction("planning-action-end")
-        compose.onNodeWithTag("planning-end-confirm").assertIsDisplayed().performClick()
+        compose.onNodeWithTag("planning-end-confirm").performScrollTo().assertIsDisplayed().performClick()
         compose.awaitOrDump("confirmation de l'arrêt", 10_000) { compose.onAllNodesWithText("Arrêter").fetchSemanticsNodes().isNotEmpty() }
         compose.onAllNodesWithText("Arrêter").onLast().performClick()
         settled(vm, "arrêt écrit")

@@ -183,10 +183,10 @@ class PlanningLiveContinuityJourneyTest {
         compose.onNodeWithTag("planning-row-$second").performScrollTo().performClick()
         compose.awaitOrDump("feuille du cours", 10_000) { compose.onAllNodesWithTag("planning-course-sheet").fetchSemanticsNodes().isNotEmpty() }
         compose.expandPlanningSheet(compose)
-        compose.onNodeWithTag("planning-action-move_day").assertIsDisplayed().performClick(); compose.expandPlanningSheet(compose)
+        compose.onNodeWithTag("planning-action-move_day").performScrollTo().assertIsDisplayed().performClick(); compose.expandPlanningSheet(compose)
         compose.onNodeWithTag("planning-move-date").assertIsDisplayed().performTextReplacement("12/11/2026")
         compose.onNodeWithTag("planning-move-time").assertIsDisplayed().performTextReplacement("20:00")
-        compose.onNodeWithTag("planning-move-submit").assertIsDisplayed().performClick()
+        compose.onNodeWithTag("planning-move-submit").performScrollTo().assertIsDisplayed().performClick()
         settled(vm, "déplacement écrit")
 
         // Le cours déplacé est dit déplacé, à sa nouvelle date, et n'est pas déclaré réalisé.

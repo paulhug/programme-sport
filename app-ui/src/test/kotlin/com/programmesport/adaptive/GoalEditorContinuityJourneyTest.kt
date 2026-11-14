@@ -27,7 +27,7 @@ class GoalEditorContinuityJourneyTest {
         1_800_111_222_333L, GoalStatus.ACTIVE, 1, 2, baseline = 80.0, baselineAt = 1_799_000_000_123L,
         lowerIsBetter = true, notes = "métadonnée source")
     private fun field(label: String, text: String) = compose.onNodeWithText(label).performScrollTo().performTextReplacement(text)
-    private fun click(text: String) = compose.onNodeWithText(text).assertIsDisplayed().performClick()
+    private fun click(text: String) = compose.onNodeWithText(text).performScrollTo().assertIsDisplayed().performClick()
 
     @Test fun sameIdentitySameTimestampNewFactsCannotBeOverwrittenByRotatedOldDraft() {
         val restoration = StateRestorationTester(compose)

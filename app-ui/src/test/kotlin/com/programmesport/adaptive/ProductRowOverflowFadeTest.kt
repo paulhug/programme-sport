@@ -56,7 +56,7 @@ class ProductRowOverflowFadeTest {
         compose.runOnIdle { assertFalse(scroll.canScrollForward) }
         val end = compose.onNodeWithTag("filter-viewport").captureToImage().toPixelMap()
         assertTrue("The final filter should lose the fade at the end", end[end.width - 2, 2].red < .1f)
-        compose.onNodeWithText("CrossFit").assertIsDisplayed().performClick()
+        compose.onNodeWithText("CrossFit").performScrollTo().assertIsDisplayed().performClick()
         compose.runOnIdle { assertEquals("CrossFit", selected) }
     }
 }

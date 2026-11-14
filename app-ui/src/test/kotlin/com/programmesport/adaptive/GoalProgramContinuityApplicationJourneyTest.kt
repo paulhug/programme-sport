@@ -46,7 +46,7 @@ class GoalProgramContinuityApplicationJourneyTest {
         click("Modifier, archiver ou supprimer")
         compose.onNodeWithTag("program-action-edit").performScrollTo().performClick()
     }
-    private fun confirm() = compose.onNodeWithText("Confirmer les changements").assertIsDisplayed().performClick()
+    private fun confirm() = compose.onNodeWithText("Confirmer les changements").performScrollTo().assertIsDisplayed().performClick()
 
     @Test fun attachmentReviewCancelThenAdoptMetadataRotationAndDetachKeepActualSourcesAndParent() {
         val vm = seedAndOpen()

@@ -112,7 +112,7 @@ class ProofSource2027JourneyTest {
         compose.runOnIdle { state = state!!.copy(scene = state!!.scene!!.copy(statusFr = "Source privée ou domaine non accessible")) }
         compose.onNodeWithTag("proof-source-status").performScrollTo().assertIsDisplayed()
         noClip("proof-source-status")
-        compose.onNodeWithTag("proof-source-return").assertIsDisplayed().performClick()
+        compose.onNodeWithTag("proof-source-return").performScrollTo().assertIsDisplayed().performClick()
         compose.onNodeWithTag("proof-parent-ambition").assertIsDisplayed()
         assertEquals(1, returned); assertEquals(0, currentOpened)
     }

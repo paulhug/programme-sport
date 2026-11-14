@@ -158,7 +158,7 @@ class IntelligenceJourneyTest {
         compose.onNodeWithTag("training-exercise").performClick();await("exercise-explorer")
         compose.onNodeWithTag("exercise-explorer-next").performScrollTo().performClick()
         capture("clair-seance-guide")
-        compose.onNodeWithText("← Retour à la séance").assertIsDisplayed().performClick();await("training-live")
+        compose.onNodeWithText("← Retour à la séance").performScrollTo().assertIsDisplayed().performClick();await("training-live")
         val after=compose.repositoryFixture {Snapshot(model.repo.current(),true).live!!}
         assertEquals(before.id,after.id);assertEquals(before.actual,after.actual);assertEquals(before.plan,after.plan)
     }

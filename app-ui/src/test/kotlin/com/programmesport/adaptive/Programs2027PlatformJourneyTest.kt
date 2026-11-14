@@ -20,12 +20,12 @@ class Programs2027PlatformJourneyTest {
         compose.repositoryFixture { vm.repo.reset() }
         compose.waitUntil(20_000) { compose.onAllNodes(isRoot()).fetchSemanticsNodes(); vm.state.value.loaded && vm.state.value.emptyExceptTodayEditorial }
         compose.openProductDestination("programs")
-        compose.onNodeWithText("Voir les préparations et objectifs existants").assertIsDisplayed().performClick()
+        compose.onNodeWithText("Voir les préparations et objectifs existants").performScrollTo().assertIsDisplayed().performClick()
         compose.waitUntil(20_000) { compose.onAllNodesWithTag("program-adaptive").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("program-adaptive").performScrollTo().performClick()
         compose.waitUntil(20_000) { compose.onAllNodesWithText("Voir la séance complète").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithText("Voir la séance complète").performScrollTo().performClick()
-        compose.onNodeWithTag("training-start").assertIsDisplayed().performClick()
+        compose.onNodeWithTag("training-start").performScrollTo().assertIsDisplayed().performClick()
         compose.waitUntil(20_000) { compose.onAllNodesWithTag("training-live").fetchSemanticsNodes().isNotEmpty() && vm.state.value.live != null }
         assertTrue(vm.state.value.live!!.actual.isEmpty())
         assertTrue(vm.state.value.activities.isEmpty())
@@ -37,14 +37,14 @@ class Programs2027PlatformJourneyTest {
         val protocol = vm.pack.tests.first { it.guided?.mode == BenchmarkMode.FIXED_REPS }
         val guide = requireNotNull(protocol.guided)
         compose.openProductDestination("programs")
-        compose.onNodeWithText("Voir les préparations et objectifs existants").assertIsDisplayed().performClick()
+        compose.onNodeWithText("Voir les préparations et objectifs existants").performScrollTo().assertIsDisplayed().performClick()
         compose.openCatalogEntry(protocol.id)
         compose.onNodeWithTag("program-aim-${protocol.id}").performScrollTo().performClick()
         compose.onNodeWithText("Objectif par exercice").assertExists()
         compose.onNodeWithText("Fenêtre chronométrée · secondes · facultatif").performScrollTo().assertTextContains(guide.capSeconds.toString())
         assertTrue(vm.state.value.goals.isEmpty())
         compose.onNodeWithText("Nom de l’objectif").performScrollTo().performTextReplacement("SYNTHETIC-seeded-goal")
-        compose.onNodeWithText("Enregistrer l’objectif").assertIsDisplayed().performClick()
+        compose.onNodeWithText("Enregistrer l’objectif").performScrollTo().assertIsDisplayed().performClick()
         compose.waitUntil(20_000) { compose.onAllNodes(isRoot()).fetchSemanticsNodes(); vm.state.value.goals.any { it.name == "SYNTHETIC-seeded-goal" } }
         val goal = vm.state.value.goals.single()
         assertEquals(guide.exercise, goal.exerciseTarget!!.exercise)

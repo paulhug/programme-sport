@@ -210,7 +210,7 @@ class ProgressAmbitionCapacitiesJourneyTest {
             assertTrue(shown(pack.tests.single { it.id == "hang_max" }.name))
             compose.onNode(hasTestTag("proof-source-field") and hasText("44 ${pack.tests.single { it.id == "hang_max" }.unit}"),
                 useUnmergedTree = true).assertExists()
-            compose.onNodeWithTag("proof-source-return").assertIsDisplayed().performClick()
+            compose.onNodeWithTag("proof-source-return").performScrollTo().assertIsDisplayed().performClick()
             compose.onNodeWithTag("proof-source-status").assertDoesNotExist()
             assertEquals(goal.name, text("progress-ambition-title"))
             compose.onNodeWithText("4 semaines").assertIsSelected()

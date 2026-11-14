@@ -152,7 +152,7 @@ class PlanningJourneyTest {
             setOf(60.0),
             model.state.value.activities.flatMap { it.sets }.map { it.load.kg }.toSet(),
         )
-        compose.onNodeWithTag("training-start").assertIsDisplayed().performClick()
+        compose.onNodeWithTag("training-start").performScrollTo().assertIsDisplayed().performClick()
         compose.waitUntil(10000) {
             compose.onAllNodesWithText("Séance en cours").fetchSemanticsNodes().isNotEmpty()
         }
@@ -178,7 +178,7 @@ class PlanningJourneyTest {
             .assertTextContains("étape 1 sur 3", substring = true)
             .assertTextContains("70 % de la dose d'avant", substring = true)
         capture("23-reprise-progressive")
-        compose.onNodeWithTag("training-start").assertIsDisplayed().performClick()
+        compose.onNodeWithTag("training-start").performScrollTo().assertIsDisplayed().performClick()
         compose.waitUntil(10000) {
             compose.onAllNodesWithText("Séance en cours").fetchSemanticsNodes().isNotEmpty()
         }
@@ -208,7 +208,7 @@ class PlanningJourneyTest {
             compose.onAllNodesWithText("Commencer cette séance").fetchSemanticsNodes()
             model.state.value.equipment.first { it.id == "bar20" }.values == changed.values
         }
-        compose.onNodeWithTag("training-start").assertIsDisplayed().performClick()
+        compose.onNodeWithTag("training-start").performScrollTo().assertIsDisplayed().performClick()
         compose.waitUntil(10000) {
             compose.onAllNodesWithTag("plan-start-error").fetchSemanticsNodes().isNotEmpty()
         }

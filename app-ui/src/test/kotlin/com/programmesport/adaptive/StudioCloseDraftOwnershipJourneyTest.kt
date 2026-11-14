@@ -72,7 +72,7 @@ class StudioCloseDraftOwnershipJourneyTest {
                 model.repo.currentKinds(setOf(WorkoutStudio.DRAFT)).single { it.entity == WorkoutStudio.CURRENT }
             }
             assertEquals(original.copy(name = newerName), Codec.json.decodeFromString(WorkoutDraft.serializer(), saved.payload))
-            compose.onNodeWithTag("studio-close").assertIsDisplayed().assertIsEnabled().performClick()
+            compose.onNodeWithTag("studio-close").performScrollTo().assertIsDisplayed().assertIsEnabled().performClick()
             compose.awaitOrDump("a new explicit close succeeds after the newer draft is saved") { !shown && !model.busy.value }
             compose.onNodeWithTag("studio").assertDoesNotExist()
             assertEquals(1, dismissals)

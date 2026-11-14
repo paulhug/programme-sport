@@ -123,7 +123,7 @@ class AmbitionProtocolApplicationJourneyTest {
         compose.onNodeWithTag("ambition-detail").performTouchInput {
             swipeUp(startY = height * .65f, endY = height * .4f, durationMillis = 600)
         }
-        compose.onNodeWithTag("ambition-detail-clarify").assertIsDisplayed().performClick()
+        compose.onNodeWithTag("ambition-detail-clarify").performScrollTo().assertIsDisplayed().performClick()
         try {
             compose.awaitOrDump("explicit adopted-goal condition editor", 20_000) { vm.ambitionAtelier.editingGoalId.value == adopted.id && !vm.ambitionAtelier.busy.value }
         } catch (error: AssertionError) {

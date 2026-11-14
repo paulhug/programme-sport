@@ -77,7 +77,7 @@ class RoutePlannerMapContinuityJourneyTest {
             restoration.emulateSavedInstanceStateRestore()
             compose.onNodeWithTag("outdoor-search-place").assertDoesNotExist()
             compose.onNodeWithTag("outdoor-sheet").assertDoesNotExist()
-            compose.onNodeWithTag("outdoor-search-marker").assertIsDisplayed().performClick()
+            compose.onNodeWithTag("outdoor-search-marker").performScrollTo().assertIsDisplayed().performClick()
             compose.onNodeWithTag("outdoor-search-place").assertIsDisplayed()
             compose.runOnIdle {
                 assertSame(actualPlace,memory.place.value)

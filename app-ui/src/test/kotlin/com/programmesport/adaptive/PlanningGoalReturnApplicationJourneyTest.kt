@@ -88,7 +88,7 @@ class PlanningGoalReturnApplicationJourneyTest {
             compose.onNodeWithTag("coach-goal-summary-${goal.id}").isDisplayed() }
         compose.onNodeWithTag("choice-Vue du Coach").assertTextContains("Trajectoire actuelle")
         assertEquals(settingsBefore, compose.repositoryFixture { vm.repo.currentKinds(setOf("settings")) })
-        compose.onNodeWithTag("coach-goal-summary-${goal.id}").assertIsDisplayed().performClick()
+        compose.onNodeWithTag("coach-goal-summary-${goal.id}").performScrollTo().assertIsDisplayed().performClick()
         ready("explicit user toggle changes the actual selection") { !vm.busy.value && vm.state.value.settings.coachGoalIds == emptySet<String>() }
         compose.onNodeWithTag("coach-goal-summary-${goal.id}").assert(
             SemanticsMatcher.expectValue(androidx.compose.ui.semantics.SemanticsProperties.StateDescription, "Objectif non suivi"))

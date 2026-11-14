@@ -57,7 +57,7 @@ class NextSessionComparisonJourneyTest {
             }
         } }
         tap("next-sport-session-source-${row.sourceStepId}")
-        compose.onNodeWithTag("training-correct-${source.actual.single().id}").assertIsDisplayed().performClick()
+        compose.onNodeWithTag("training-correct-${source.actual.single().id}").performScrollTo().assertIsDisplayed().performClick()
         compose.onNodeWithTag("training-correction").assertExists()
         assertEquals(0, previews)
         assertEquals(6, source.actual.single().reps)

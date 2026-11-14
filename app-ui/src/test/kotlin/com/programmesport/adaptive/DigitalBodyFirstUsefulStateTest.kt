@@ -303,7 +303,7 @@ class DigitalBodyFirstUsefulStateTest {
         val tag="body-region-${target.id}"
         compose.onNodeWithTag(tag).assertDoesNotExist()
         compose.onNodeWithTag("digital-body").performScrollToNode(hasTestTag(tag))
-        compose.onNodeWithTag(tag).assertIsDisplayed().performClick()
+        compose.onNodeWithTag(tag).performScrollTo().assertIsDisplayed().performClick()
         assertEquals(listOf(target.id),opened)
     }
 
@@ -399,7 +399,7 @@ class DigitalBodyFirstUsefulStateTest {
         // A long history must not lay out all off-screen exercises before the first useful frame.
         compose.onNodeWithTag("region-exercise-synthetic-199").assertDoesNotExist()
         compose.onNodeWithTag("region-history").performScrollToNode(hasTestTag("region-exercise-synthetic-199"))
-        compose.onNodeWithTag("region-exercise-synthetic-199").assertIsDisplayed().performClick()
+        compose.onNodeWithTag("region-exercise-synthetic-199").performScrollTo().assertIsDisplayed().performClick()
         assertEquals(listOf(AskAction.Open(com.programmesport.experience.copilot.SelfNode.Exercise("synthetic-199"))),opened)
     }
 

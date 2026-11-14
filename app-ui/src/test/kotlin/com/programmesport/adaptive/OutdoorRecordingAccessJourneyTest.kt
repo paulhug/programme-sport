@@ -69,7 +69,7 @@ class OutdoorRecordingAccessJourneyTest {
             restore.setContent {MaterialTheme {OutdoorRecordingAccess2027(runtime,null){opened+=it}}}
             emit(45.0,1)
             shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(10));emit(45.0001,2)
-            compose.onNodeWithTag("outing-command-PAUSE").assertIsDisplayed().performClick()
+            compose.onNodeWithTag("outing-command-PAUSE").performScrollTo().assertIsDisplayed().performClick()
             val pause=packet()
             assertEquals(id,pause.getStringExtra(OutdoorRecordingService.COMMAND_RECORDING_ID))
             controller.get().onStartCommand(pause,0,2);await(OutdoorRecordingPhase.PAUSED)

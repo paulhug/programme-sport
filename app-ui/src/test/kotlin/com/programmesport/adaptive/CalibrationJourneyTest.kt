@@ -92,7 +92,7 @@ class CalibrationJourneyTest {
         compose.onNodeWithText("Fermer").performClick()
         compose.onNodeWithText("Répétitions par série · 4 à 10").assertTextContains("8")
         compose.onNodeWithText("Vérifier la prise de repères").performScrollTo().performClick()
-        compose.onNodeWithTag("training-start").assertIsDisplayed().performClick()
+        compose.onNodeWithTag("training-start").performScrollTo().assertIsDisplayed().performClick()
         compose.waitUntil(10000) {
             compose.onAllNodesWithText("Séance en cours").fetchSemanticsNodes().isNotEmpty()
         }
@@ -151,7 +151,7 @@ class CalibrationJourneyTest {
         compose.onNodeWithTag("calibration-confirm").performScrollTo().performClick()
         compose.onNodeWithText("Vérifier la prise de repères").performScrollTo().performClick()
         compose.onNodeWithText("Repères · Développé couché à la barre").assertExists()
-        compose.onNodeWithTag("training-start").assertIsDisplayed().performClick()
+        compose.onNodeWithTag("training-start").performScrollTo().assertIsDisplayed().performClick()
         compose.waitUntil(10000) {
             compose.onAllNodesWithText("Séance en cours").fetchSemanticsNodes().isNotEmpty()
         }
@@ -237,7 +237,7 @@ class CalibrationJourneyTest {
         compose.waitUntil(10000) {
             compose.onAllNodesWithText("Commencer cette séance").fetchSemanticsNodes().isNotEmpty()
         }
-        compose.onNodeWithTag("training-start").assertIsDisplayed().performClick()
+        compose.onNodeWithTag("training-start").performScrollTo().assertIsDisplayed().performClick()
         compose.waitUntil(10000) {
             compose.onAllNodesWithText("Séance en cours").fetchSemanticsNodes().isNotEmpty()
         }

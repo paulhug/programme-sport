@@ -30,7 +30,7 @@ class SecondaryFormsJourneyTest {
     private fun field(label: String, value: String) =
         compose.onNodeWithText(label).performScrollTo().performTextReplacement(value)
     private fun fixed(label: String) =
-        compose.onNodeWithText(label).assertIsDisplayed().assertIsEnabled().performClick()
+        compose.onNodeWithText(label).performScrollTo().assertIsDisplayed().assertIsEnabled().performClick()
     private fun choose(label: String, option: String) {
         compose.onNodeWithTag("choice-$label").performScrollTo().performClick()
         compose.onNode(hasText(option) and hasClickAction()).performClick()
@@ -154,7 +154,7 @@ class SecondaryFormsJourneyTest {
         listOf(false, true).forEach { theme ->
             compose.runOnIdle { dark = theme }
             compose.onNodeWithText("TA DESTINATION COMMUNE").performScrollTo().assertIsDisplayed()
-            compose.onNodeWithText("Enregistrer").assertIsDisplayed().assertIsEnabled()
+            compose.onNodeWithText("Enregistrer").performScrollTo().assertIsDisplayed().assertIsEnabled()
             capture("programme-${if (theme) "dark" else "light"}")
         }
         fixed("Fermer")

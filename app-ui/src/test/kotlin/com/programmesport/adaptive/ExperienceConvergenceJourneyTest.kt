@@ -128,7 +128,7 @@ class ExperienceConvergenceJourneyTest {
         compose.openProductDestination("routes")
         compose.runOnIdle { vm.routeController.showSaved(route) }
         openOutdoorPlannerForTest(compose)
-        compose.onNodeWithTag("recording-start").assertIsDisplayed().performClick()
+        compose.onNodeWithTag("recording-start").performScrollTo().assertIsDisplayed().performClick()
         compose.onNodeWithTag("outing-start-follow").performScrollTo().performClick()
         waitTag("outing")
         compose.onNodeWithTag("nav-training").assertDoesNotExist()

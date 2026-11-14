@@ -111,7 +111,7 @@ class HealthPreviewResetOwnershipJourneyTest {
                 entered.isCompleted && model.health.state.value.busy
             }
             assertSame(preview, model.health.state.value.review)
-            compose.onNodeWithText("Fermer").assertIsDisplayed().performClick()
+            compose.onNodeWithText("Fermer").performScrollTo().assertIsDisplayed().performClick()
             compose.onNodeWithText("Gestion des données").assertExists()
             compose.awaitOrDump("dialog disposal cancelled its actual refresh but provider cleanup is still retained", 15_000) {
                 cancelled.isCompleted && oldJob.get()?.isCancelled == true && oldJob.get()?.isCompleted == false && disposals == 1

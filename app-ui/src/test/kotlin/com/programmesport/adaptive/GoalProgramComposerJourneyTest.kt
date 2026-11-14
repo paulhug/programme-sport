@@ -40,7 +40,7 @@ class GoalProgramComposerJourneyTest {
         for(name in listOf("Tractions","Grip","Mobilité")) {
             click("Sport ou compétence libre")
             field("Sport, activité ou compétence",name)
-            compose.onNodeWithText("Ajouter au brouillon").assertIsDisplayed().performClick()
+            compose.onNodeWithText("Ajouter au brouillon").performScrollTo().assertIsDisplayed().performClick()
         }
         assertNull(saved)
         compose.onNodeWithContentDescription("Monter · Grip").performScrollTo().performClick()
@@ -107,7 +107,7 @@ class GoalProgramComposerJourneyTest {
         compose.onNodeWithText("Priorité : HAUTE · individuelle").performScrollTo().assertExists()
         compose.onNodeWithText("Échéance : 01/12/2026 · commune").performScrollTo().assertExists()
         assertNull(saved)
-        compose.onNodeWithText("Créer le programme et ses objectifs").assertIsDisplayed().performClick()
+        compose.onNodeWithText("Créer le programme et ses objectifs").performScrollTo().assertIsDisplayed().performClick()
         compose.runOnIdle {
             val (program,goals)=requireNotNull(saved)
             val goal=goals.single()
@@ -141,7 +141,7 @@ class GoalProgramComposerJourneyTest {
         assertNull(saved)
         assertEquals(22,state.goals.size)
         assertTrue(state.goals.all {it.programId==null})
-        compose.onNodeWithText("Créer le programme et ses objectifs").assertIsDisplayed().performClick()
+        compose.onNodeWithText("Créer le programme et ses objectifs").performScrollTo().assertIsDisplayed().performClick()
         compose.runOnIdle {
             val (program,goals)=requireNotNull(saved)
             assertEquals(listOf("goal-22"),program.goalOrder)

@@ -54,7 +54,7 @@ class PlanningConcurrentEditJourneyTest {
         compose.onNodeWithTag("planning-row-course-${original.id}-$wednesday").performScrollTo().performClick()
         compose.awaitOrDump("course sheet",10_000) {compose.onAllNodesWithTag("planning-course-sheet").fetchSemanticsNodes().isNotEmpty()}
         compose.expandPlanningSheet(compose)
-        compose.onNodeWithTag("planning-action-edit").assertIsDisplayed().performClick()
+        compose.onNodeWithTag("planning-action-edit").performScrollTo().assertIsDisplayed().performClick()
         compose.expandPlanningSheet(compose)
     }
     private fun entries(vm:AppModel)=compose.repositoryFixture {vm.repo.backup().entries}

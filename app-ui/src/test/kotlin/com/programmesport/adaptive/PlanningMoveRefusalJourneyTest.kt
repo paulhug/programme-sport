@@ -55,11 +55,11 @@ class PlanningMoveRefusalJourneyTest {
                 compose.onAllNodesWithTag("planning-course-sheet").fetchSemanticsNodes().isNotEmpty()
             }
             compose.expandPlanningSheet(compose)
-            compose.onNodeWithTag("planning-action-move_day").assertIsDisplayed().performClick()
+            compose.onNodeWithTag("planning-action-move_day").performScrollTo().assertIsDisplayed().performClick()
             compose.expandPlanningSheet(compose)
             compose.onNodeWithTag("planning-move-date").assertIsDisplayed().performTextReplacement("28/03/2027")
             compose.onNodeWithTag("planning-move-time").assertIsDisplayed().performTextReplacement("02:30")
-            compose.onNodeWithTag("planning-move-submit").assertIsDisplayed().performClick()
+            compose.onNodeWithTag("planning-move-submit").performScrollTo().assertIsDisplayed().performClick()
             compose.awaitOrDump("civil rejection is in the actual move sheet") {
                 compose.onAllNodesWithTag("planning-move-error").fetchSemanticsNodes().size == 1
             }

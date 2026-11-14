@@ -58,12 +58,12 @@ class PlanningMoveDraftOwnershipJourneyTest {
             compose.onNodeWithTag("planning-row-course-${original.id}-$wednesday").performScrollTo().performClick()
             compose.awaitOrDump("real course sheet") {compose.onAllNodesWithTag("planning-course-sheet").fetchSemanticsNodes().isNotEmpty()}
             compose.expandPlanningSheet(compose)
-            compose.onNodeWithTag("planning-action-move_day").assertIsDisplayed().performClick()
+            compose.onNodeWithTag("planning-action-move_day").performScrollTo().assertIsDisplayed().performClick()
             compose.expandPlanningSheet(compose)
             compose.onNodeWithTag("planning-move-date").assertIsDisplayed().performTextReplacement("05/11/2026")
             compose.onNodeWithTag("planning-move-time").assertIsDisplayed().performTextReplacement("20:00")
             compose.repositoryFixture {gate.lock(owner)}
-            compose.onNodeWithTag("planning-move-submit").assertIsDisplayed().performClick()
+            compose.onNodeWithTag("planning-move-submit").performScrollTo().assertIsDisplayed().performClick()
             compose.awaitOrDump("real move write is pending") {vm.busy.value}
             compose.onNodeWithTag("planning-move-time").performTextReplacement("21:00")
             compose.onNodeWithTag("planning-move-time").assertTextContains("21:00")
@@ -79,7 +79,7 @@ class PlanningMoveDraftOwnershipJourneyTest {
             }
             compose.onNodeWithTag("planning-move").assertExists()
             compose.onNodeWithTag("planning-move-time").assertTextContains("21:00")
-            compose.onNodeWithTag("planning-move-submit").assertIsDisplayed().performClick()
+            compose.onNodeWithTag("planning-move-submit").performScrollTo().assertIsDisplayed().performClick()
             settled(vm,"newer move explicitly submitted")
             compose.onNodeWithTag("planning-move").assertDoesNotExist()
             compose.repositoryFixture {

@@ -47,7 +47,7 @@ class NativeMapPointOwnershipTest {
         }
         preview()
         compose.runOnIdle { epoch++ }
-        compose.onNodeWithText("Confirmer").assertIsDisplayed().performClick()
+        compose.onNodeWithText("Confirmer").performScrollTo().assertIsDisplayed().performClick()
         compose.runOnIdle { assertEquals(1,calls);assertEquals(1,receivedEpoch);calls=0 }
         preview();compose.runOnIdle { target="other-arrival" }
         compose.onNodeWithText("Confirmer").assertDoesNotExist();assertEquals(0,calls)

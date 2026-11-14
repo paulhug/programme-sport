@@ -30,9 +30,9 @@ class NativeMapPointConfirmationTest {
         for (shade in listOf(false, true)) {
             compose.runOnIdle { dark = shade; open = true }
             val before = commits
-            compose.onNodeWithText("Annuler").assertIsDisplayed().performClick()
+            compose.onNodeWithText("Annuler").performScrollTo().assertIsDisplayed().performClick()
             compose.runOnIdle { assertEquals(before, commits); open = true }
-            compose.onNodeWithText("Confirmer").assertIsDisplayed().performClick()
+            compose.onNodeWithText("Confirmer").performScrollTo().assertIsDisplayed().performClick()
             compose.runOnIdle { assertEquals(before + 1, commits) }
         }
     }

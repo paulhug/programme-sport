@@ -67,10 +67,10 @@ class StudioTemplateRereadJourneyTest {
         tap("studio-open-${initial.templateId}")
         compose.onNodeWithText("Remplacer le brouillon ouvert ?").assertIsDisplayed()
         assertEquals(before,compose.repositoryFixture {vm.repo.backup().entries})
-        compose.onNodeWithText("Annuler").assertIsDisplayed().performClick()
+        compose.onNodeWithText("Annuler").performScrollTo().assertIsDisplayed().performClick()
         assertEquals(before,compose.repositoryFixture {vm.repo.backup().entries})
         tap("studio-open-${initial.templateId}")
-        compose.onNodeWithText("Remplacer le brouillon").assertIsDisplayed().performClick()
+        compose.onNodeWithText("Remplacer le brouillon").performScrollTo().assertIsDisplayed().performClick()
         compose.awaitOrDump("replacement acknowledged",20_000) {
             !vm.busy.value && compose.onAllNodesWithText("Remplacer le brouillon ouvert ?").fetchSemanticsNodes().isEmpty() &&
                 compose.onAllNodesWithTag("builder-step-synthetic-push").fetchSemanticsNodes().isNotEmpty()

@@ -98,7 +98,7 @@ class ProofSourceApplicationJourneyTest {
         compose.onAllNodesWithTag("proof-source-field").assertCountEquals(0)
         compose.onAllNodesWithTag("proof-source-current-distinct").assertCountEquals(0)
         val afterDelete = compose.repositoryFixture { vm.repo.currentKinds(kinds) }
-        compose.onNodeWithTag("proof-source-return").assertIsDisplayed().performClick()
+        compose.onNodeWithTag("proof-source-return").performScrollTo().assertIsDisplayed().performClick()
         compose.awaitOrDump("same canonical ambition and proof tab restored", 20_000) {
             vm.proofInspector.state.value == null && compose.onAllNodesWithTag("ambition-detail-proofs").fetchSemanticsNodes().isNotEmpty()
         }

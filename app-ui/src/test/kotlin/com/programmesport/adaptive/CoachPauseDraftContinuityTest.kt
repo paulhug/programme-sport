@@ -41,7 +41,7 @@ class CoachPauseDraftContinuityTest {
         waitTag("training-live")
         compose.onNodeWithTag("training-reps-plus").performScrollTo().performClick()
         assertTrue(compose.repositoryFixture {Snapshot(vm.repo.current(),true).live!!.actual.isEmpty()})
-        compose.onNodeWithTag("training-pause").assertIsDisplayed().performClick()
+        compose.onNodeWithTag("training-pause").performScrollTo().assertIsDisplayed().performClick()
         compose.awaitOrDump("pause réellement engagée") {vm.state.value.live?.stage==Stage.PAUSED && !vm.busy.value}
         compose.onNodeWithTag("training-minimize").performClick();waitTag("live-session-bar")
         compose.onNodeWithTag("live-session-bar").performClick();waitTag("training-resume")

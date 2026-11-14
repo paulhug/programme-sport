@@ -30,7 +30,7 @@ class GoalInheritedMetadataJourneyTest {
         GoalStatus.ACTIVE, 10, 20, baseline = 80.0, baselineAt = 11, lowerIsBetter = true,
         programId = parent.id, inheritProgramPriority = true, inheritProgramDeadline = true)
     private fun field(label: String, text: String) = compose.onNodeWithText(label).performScrollTo().performTextReplacement(text)
-    private fun save() = compose.onNodeWithText("Enregistrer l’objectif").assertIsDisplayed().performClick()
+    private fun save() = compose.onNodeWithText("Enregistrer l’objectif").performScrollTo().assertIsDisplayed().performClick()
     private fun choosePriority(label: String) {
         compose.onNodeWithTag("choice-Priorité").performScrollTo().performClick()
         compose.onNode(hasText(label) and hasAnyAncestor(isPopup())).performClick()

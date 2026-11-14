@@ -48,7 +48,7 @@ class LiveEditReviewDraftOwnershipJourneyTest {
             val before=compose.repositoryFixture {vm.repo.current()}
             compose.onNodeWithTag("move-down-${first.id}").performScrollTo().assertIsEnabled().performClick()
             compose.repositoryFixture {gate.lock(owner)}
-            compose.onNodeWithText("Vérifier l’adaptation").assertIsDisplayed().assertIsEnabled().performClick()
+            compose.onNodeWithText("Vérifier l’adaptation").performScrollTo().assertIsDisplayed().assertIsEnabled().performClick()
             compose.awaitOrDump("review is waiting for the actual repository") {vm.busy.value}
             // Revert through the actual order control while the reviewed read is still blocked.
             compose.onNodeWithTag("move-up-${first.id}").performScrollTo().assertIsEnabled().performClick()
@@ -62,12 +62,12 @@ class LiveEditReviewDraftOwnershipJourneyTest {
             compose.onNodeWithTag("move-up-${first.id}").performScrollTo().assertIsNotEnabled()
             // A fresh explicit edit/review still works and applies exactly once to the same session.
             compose.onNodeWithTag("move-down-${first.id}").assertIsEnabled().performClick()
-            compose.onNodeWithText("Vérifier l’adaptation").assertIsDisplayed().performClick()
+            compose.onNodeWithText("Vérifier l’adaptation").performScrollTo().assertIsDisplayed().performClick()
             compose.awaitOrDump("current draft is reviewed") {
                 !vm.busy.value && compose.onAllNodesWithTag("live-edit-review-v2").fetchSemanticsNodes().isNotEmpty()
             }
             assertEquals(before,compose.repositoryFixture {vm.repo.current()})
-            compose.onNodeWithText("Appliquer à la suite de la séance").assertIsDisplayed().performClick()
+            compose.onNodeWithText("Appliquer à la suite de la séance").performScrollTo().assertIsDisplayed().performClick()
             compose.awaitOrDump("explicit current review committed") {!vm.busy.value && dismissed}
             val saved=compose.repositoryFixture {Snapshot(vm.repo.current(),true).sessions.single {it.id==original.id}}
             assertNotEquals(original.plan.steps.map {it.id},saved.plan.steps.map {it.id})

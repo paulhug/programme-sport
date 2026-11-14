@@ -53,7 +53,7 @@ class TraceDeletionReceptionJourneyTest {
             assertNotNull(runtime.store.metadata(id))
         }
         compose.onNodeWithTag("recording-trace-delete").performScrollTo().performClick()
-        compose.onNodeWithTag("recording-confirm").assertIsDisplayed().assertIsEnabled().performClick()
+        compose.onNodeWithTag("recording-confirm").performScrollTo().assertIsDisplayed().assertIsEnabled().performClick()
         compose.awaitOrDump("confirmed discard removes the finished source",15_000) {
             // This operation survives the panel in the VM scope. Drain the real Main
             // dispatcher after Room, independently of Compose's own idling scope.

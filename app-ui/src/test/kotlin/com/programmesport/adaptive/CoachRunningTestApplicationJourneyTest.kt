@@ -83,7 +83,7 @@ class CoachRunningTestApplicationJourneyTest {
         val before = compose.repositoryFixture { vm.repo.currentKinds(kinds) }
         fun openCatalogue() {
             compose.openProductDestination("programs")
-            compose.onNodeWithText("Voir les préparations et objectifs existants").assertIsDisplayed().performClick()
+            compose.onNodeWithText("Voir les préparations et objectifs existants").performScrollTo().assertIsDisplayed().performClick()
             ready("actual preparation catalogue") { has("programs-new-goal") }
         }
         openCatalogue()

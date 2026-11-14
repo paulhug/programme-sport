@@ -46,7 +46,7 @@ class OutdoorOutingHost2027Test {
             val before = map.fetchSemanticsNode()
             fun zoom(): String = compose.onNodeWithTag("map-gestures").fetchSemanticsNode().config[SemanticsProperties.StateDescription].substringBefore(" ·")
             val initial = zoom()
-            compose.onNodeWithTag("recording-start").assertIsDisplayed().performClick()
+            compose.onNodeWithTag("recording-start").performScrollTo().assertIsDisplayed().performClick()
             compose.onNodeWithTag("outing-start-follow").performScrollTo().performClick()
             compose.onNodeWithTag("outing").assertExists()
             assertEquals(before.id, compose.onNodeWithTag("map-gestures").fetchSemanticsNode().id)

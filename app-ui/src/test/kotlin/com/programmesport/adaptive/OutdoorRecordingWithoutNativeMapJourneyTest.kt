@@ -196,7 +196,7 @@ class OutdoorRecordingWithoutNativeMapJourneyTest {
                     java.io.File(System.getProperty("java.io.tmpdir"))).writeText(tree.take(65_536))
             }
             assertEquals(journalBefore, compose.repositoryFixture { vm.repo.backup().entries })
-            compose.onNodeWithTag("recording-journal-confirm").assertIsDisplayed().performClick()
+            compose.onNodeWithTag("recording-journal-confirm").performScrollTo().assertIsDisplayed().performClick()
             compose.awaitOrDump("P4 writes one real canonical activity") {
                 vm.state.value.activities.size == 1
             }

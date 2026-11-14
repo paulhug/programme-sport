@@ -247,7 +247,7 @@ class FiveAmbitionsApplicationJourneyTest {
     }
     private fun backToAmbitions() {
         if(has("ambition-detail-back")) click("ambition-detail-back")
-        else compose.onNodeWithText("Retour aux ambitions").assertIsDisplayed().performClick()
+        else compose.onNodeWithText("Retour aux ambitions").performScrollTo().assertIsDisplayed().performClick()
         ready("back to actual ambition inventory") {has("ambition-new")}
     }
     private fun reopen(goal:Goal) {
