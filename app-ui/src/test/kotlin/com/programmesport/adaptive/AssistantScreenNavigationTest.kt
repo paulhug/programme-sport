@@ -52,7 +52,8 @@ class AssistantScreenNavigationTest {
         val backup = AssistantIntentOrchestrator.resolve(AssistantScreenQuestions.backup.prompt, w)!!
         assertEquals(AssistantNavigation("health"), (health.intent as AssistantExecutableIntent.Destination).navigation)
         assertEquals(AssistantNavigation("backup"), (backup.intent as AssistantExecutableIntent.Destination).navigation)
-        assertTrue(backup.facts.any { it.contains("Aucun fichier") })
+        // Opening the backup flow never claims an export: the person chooses and confirms in that screen.
+        assertTrue(backup.facts.toString(), backup.facts.any { it.contains("Aucun fichier") || it.contains("Tu choisis et confirmes dans cet écran") })
         assertTrue(health.facts.isEmpty())
         assertEquals(2, w.activities.size)
         assertEquals(2, w.input.sessions.size)
