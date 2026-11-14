@@ -149,8 +149,11 @@ internal object HealthReading2027 {
                 HealthEpisode(event.id,event.kind,event.title,event.start,event.end,ContextConfidence.UNKNOWN,
                     emptyList(),emptyList(),listOfNotNull(event.evidenceRevision),"")
             }
-            HealthUniverseRead(from,through,known.values.filterNot(HealthConnectDailyPresentation::rawCumulative),overviews,nights,activities,fine,!known.complete || views.ambiguous,
-                known.intervalObservations.filterNot(HealthConnectDailyPresentation::rawCumulative),if(known.complete)HealthMetricRange(from.atStartOfDay(zone).toInstant(),through.plusDays(1).atStartOfDay(zone).toInstant()) else null,known.exclusions)
+            // Raw cumulative values give way only to a daily Health Connect total that really exists for their type.
+            val totalTypes=withContext(Dispatchers.IO) { runCatching { data.healthConnectDailyTotals(from,through.plusDays(1),zone).map {it.type}.toSet() }.getOrDefault(emptySet()) }
+            val superseded={ v:HealthDashboardValue -> HealthConnectDailyPresentation.rawCumulative(v) && HealthConnectDailyPresentation.typeOf(v.metric) in totalTypes }
+            HealthUniverseRead(from,through,known.values.filterNot(superseded),overviews,nights,activities,fine,!known.complete || views.ambiguous,
+                known.intervalObservations.filterNot(superseded),if(known.complete)HealthMetricRange(from.atStartOfDay(zone).toInstant(),through.plusDays(1).atStartOfDay(zone).toInstant()) else null,known.exclusions)
         }
     }
 
@@ -484,6 +487,8 @@ internal data class HealthConnectDailyRead(val totals:List<HealthConnectDailyTot
 internal object HealthConnectDailyPresentation {
     val types=listOf("StepsRecord","DistanceRecord","ActiveCaloriesBurnedRecord","TotalCaloriesBurnedRecord")
     private val rawMetrics=setOf("steps","distance","active_energy","total_energy")
+    fun typeOf(metric:String):String? = when(metric) {"steps"->"StepsRecord";"distance"->"DistanceRecord";
+        "active_energy"->"ActiveCaloriesBurnedRecord";"total_energy"->"TotalCaloriesBurnedRecord";else->null}
     fun rawCumulative(value:HealthDashboardValue):Boolean {
         if(value.metric !in rawMetrics)return false
         return value.recordKey?.let {it.provider=="health_connect" && it.type in types} ?: run {

@@ -83,8 +83,14 @@ class HealthMeasuresCaptureTest {
             waitTag("retour page cœur", "health-family-title")
             compose.onNodeWithTag("health-family-title").assertTextEquals("Cardio")
             compose.onNodeWithTag("health-back").performScrollTo().performClick()
-            waitTag("pas", "health-line-steps")
-            compose.onNodeWithTag("health-line-steps").performScrollTo().performClick()
+            // Home summarizes steps in its « Mouvement » card; the detailed line lives on that family page.
+            waitTag("carte mouvement", "health-family-ACTIVITY")
+            if (compose.onAllNodesWithTag("health-line-steps").fetchSemanticsNodes().isEmpty()) {
+                compose.onNodeWithTag("health-family-ACTIVITY").performScrollTo().performClick()
+                waitTag("pas", "health-section-steps")
+                compose.onAllNodes(hasClickAction() and hasText("Détail ›") and hasAnyAncestor(hasTestTag("health-section-steps")))
+                    .onFirst().performScrollTo().performClick()
+            } else compose.onNodeWithTag("health-line-steps").performScrollTo().performClick()
             waitTag("pas par jour", "health-metric-chart")
             compose.awaitOrDump("lecture pas", 60_000) { compose.onAllNodesWithTag("health-loading").fetchSemanticsNodes().isEmpty() }
             // Des jours reçus ne sont jamais dits « sans mesure ».
