@@ -16,7 +16,7 @@ internal class AssistantCommitBoundary {
     val undoSource = JournalUndoSource()
     val exportSource = JournalExportSource()
     private val policy = com.programmesport.experience.assistant.AssistantCommitGate()
-    fun open(conversation: String) = AssistantCommitLease(this, policy.open(conversation))
+    fun open(conversation: String, send: Boolean = true) = AssistantCommitLease(this, policy.open(conversation, send))
     fun accepts(lease: AssistantCommitLease) = lease.boundary === this && policy.allows(lease.ticket)
     fun supersedeOlder(lease: AssistantCommitLease) { if (lease.boundary === this) policy.supersedeOlder(lease.ticket) }
     fun close(lease: AssistantCommitLease) { if (lease.boundary === this) policy.close(lease.ticket) }

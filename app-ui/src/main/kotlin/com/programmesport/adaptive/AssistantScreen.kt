@@ -286,7 +286,7 @@ private fun AssistantScreenWithSwitch(
             actionQueue = queued.bindCommittedTurn(committed.first, committed.second)
         val reviewRequestToken = vm.assistantStopAction
         scope.launch {
-            val lease = vm.repo.beginAssistantCommit(turn.conversation)
+            val lease = vm.repo.beginAssistantCommit(turn.conversation, send = false)
             intentLeases += lease
             var retained = false
             try {
@@ -409,6 +409,10 @@ private fun AssistantScreenWithSwitch(
         shortSessionReview == null && nextSessionReview == null && completing == null && weeklyBudgetReview == null &&
         !readinessOpen && !(vm.assistantOnDemand.value != null &&
             AssistantOnDemand.sheetOwnedBy(vm.assistantOnDemandOwner.value, vm.assistantConversation.value))
+    // Message action rows may skip recomposition and keep an old callback; route them to the latest
+    // perform (its own live checks still apply). Input/IME callbacks keep their per-render tickets.
+    val performLatest = remember { arrayOfNulls<(AssistantAction, AssistantTurn) -> Unit>(1) }
+    val stablePerform: (AssistantAction, AssistantTurn) -> Unit = remember { { a, t -> performLatest[0]?.invoke(a, t) } }
     fun currentInputOwner() = AssistantInputOwnership.Owner(vm.assistantConversation.value, vm.assistantPresentationEpoch,
         vm.dataEpoch.value, rootContextRequest?.invoke() ?: contextRequestId, handledContextRequest, contextJson,
         inputLifecycleEpoch, vm.assistantStopAction, inputSurfaceActive(), vm.cloudPreferences.changes.value)
@@ -469,7 +473,7 @@ private fun AssistantScreenWithSwitch(
         if (!showAlerts || preparingCompletion || !completionOwnerCurrent(owner)) return
         preparingCompletion = true
         scope.launch {
-            val lease = vm.repo.beginAssistantCommit(owner.conversation)
+            val lease = vm.repo.beginAssistantCommit(owner.conversation, send = false)
             var retained = false
             try {
                 val rows = withContext(Dispatchers.IO) { vm.repo.current() }
@@ -530,7 +534,7 @@ private fun AssistantScreenWithSwitch(
                 val choosingToken=Any()
                 entityChoosing=choosingToken
                 scope.launch {
-                    val lease=vm.repo.beginAssistantCommit(requestConversation)
+                    val lease=vm.repo.beginAssistantCommit(requestConversation, send = false)
                     try {
                         val rows=withContext(Dispatchers.IO) {vm.repo.current()}
                         require(entityClarification===clarification && owner==clarificationOwner() && currentInput()) {"Le contexte de ce choix a changé."}
@@ -594,7 +598,7 @@ private fun AssistantScreenWithSwitch(
             AssistantActions.ASK -> {
                 if (action.target?.startsWith(AssistantLiveBudget.CHOICE_PREFIX) != true) send(action.target ?: action.label)
                 else scope.launch {
-                    val lease = vm.repo.beginAssistantCommit(conversation)
+                    val lease = vm.repo.beginAssistantCommit(conversation, send = false)
                     try {
                         val choice = requireNotNull(AssistantLiveBudget.decodeChoice(action.target)) { "Ce choix de durée n’est plus lisible." }
                         val fresh = withContext(Dispatchers.IO) { Snapshot(vm.repo.current(), true) }
@@ -630,7 +634,7 @@ private fun AssistantScreenWithSwitch(
                 val opening=Any()
                 weeklyBudgetOpening=opening
                 scope.launch {
-                    val lease=vm.repo.beginAssistantCommit(conversation)
+                    val lease=vm.repo.beginAssistantCommit(conversation, send = false)
                     try {
                         val budget=vm.repo.weeklyBudgetState()
                         if(weeklyBudgetOpening!==opening || !weeklyBudgetOwnerCurrent(owner))return@launch
@@ -730,7 +734,7 @@ private fun AssistantScreenWithSwitch(
                     if (privateAssistantScreenContext(renderedFailedContext, state) || privateQuestion(renderedFailedText)) privateMessageSent = true
                 }
             },
-            onAction = ::perform,
+            onAction = stablePerform.also { performLatest[0] = ::perform },
             onWhy = { whyTurn = AssistantPanelItem(it) },
             onDiagnostic = { diagnosticTurn = AssistantPanelItem(it) },
             onSuggestion = { send(it) },
@@ -950,7 +954,7 @@ private fun AssistantScreenWithSwitch(
         ModalBottomSheet(onDismissRequest=dismissBudget,sheetState=rememberModalBottomSheetState(skipPartiallyExpanded=true)) {
             WeeklyBudgetSheet2027(shown.value,onSave={ intent ->
                 if(panel.isCurrent())scope.launch {
-                    val lease=vm.repo.beginAssistantCommit(conversation)
+                    val lease=vm.repo.beginAssistantCommit(conversation, send = false)
                     try {
                         val rows=withContext(Dispatchers.IO) {vm.repo.current()}
                         val source=rows.singleOrNull {it.kind=="assistant_turn" && it.entity==shown.source.id && !it.deleted}

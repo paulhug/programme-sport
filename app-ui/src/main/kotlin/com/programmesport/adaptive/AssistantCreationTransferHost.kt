@@ -27,7 +27,7 @@ import kotlinx.coroutines.launch
     val ownerContext = remember(token) { contextRequest() }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val lock by rememberUpdatedState(LocalAppLock.current)
-    val lease = remember(token) { vm.repo.beginAssistantCommit(offer.conversation) }
+    val lease = remember(token) { vm.repo.beginAssistantCommit(offer.conversation, send = false) }
     var closed by remember(token) { mutableStateOf(false) }
     var error by remember(token) { mutableStateOf<String?>(null) }
     val gate = remember(token) { AssistantOutdoorActionGate() }

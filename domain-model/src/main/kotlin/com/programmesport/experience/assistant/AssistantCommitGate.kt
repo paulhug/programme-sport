@@ -18,7 +18,7 @@ package com.programmesport.experience.assistant
  * en mémoire que tant qu'un tour ouvert avant l'effacement est encore en vol, puis oubliés.
  */
 class AssistantCommitGate {
-    class Ticket internal constructor(val conversation: String, internal val epoch: Long, internal val serial: Long)
+    class Ticket internal constructor(val conversation: String, internal val epoch: Long, internal val serial: Long, internal val send: Boolean = true)
 
     private var epoch = 0L
     private var serial = 0L
@@ -26,18 +26,18 @@ class AssistantCommitGate {
     private val erased = HashMap<String, Long>()
     private var allErasedAt = 0L
 
-    @Synchronized fun open(conversation: String): Ticket {
+    @Synchronized fun open(conversation: String, send: Boolean = true): Ticket {
         require(conversation.isNotBlank())
-        return Ticket(conversation, epoch, ++serial).also { open[it.serial] = it }
+        return Ticket(conversation, epoch, ++serial, send).also { open[it.serial] = it }
     }
 
     /** Un tour en vol concerne-t-il ce fil (ou n'importe quel fil si [conversation] est `null`) ? */
     @Synchronized fun concerns(conversation: String?): Boolean =
         open.values.any { conversation == null || it.conversation == conversation }
 
-    /** Un tour écrit rend caducs les envois plus anciens du même fil : une réponse en retard ne s'écrit jamais après lui. */
+    /** Un tour écrit rend caducs les envois (pas les revues) plus anciens du même fil : une réponse en retard ne s'écrit jamais après lui. */
     @Synchronized fun supersedeOlder(ticket: Ticket) {
-        open.values.filter { it.conversation == ticket.conversation && it.serial < ticket.serial }.forEach { open.remove(it.serial) }
+        open.values.filter { it.send && it.conversation == ticket.conversation && it.serial < ticket.serial }.forEach { open.remove(it.serial) }
     }
 
     /** Effacement d'un fil. */

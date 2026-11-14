@@ -13,7 +13,7 @@ internal suspend fun prepareProactiveCoachReview(vm: AppModel, shown: ProactiveC
     isVisible: () -> Boolean, navigate: (AssistantNavigation) -> Unit, openWeekReview: (() -> Unit)? = null): ProactiveCoachReview? {
     require(isVisible() && vm.assistantPending.value == null) { "Une autre demande est en cours. Réessaie après sa réponse." }
     val owner = vm.assistantConversation.value
-    val lease = vm.repo.beginAssistantCommit(owner)
+    val lease = vm.repo.beginAssistantCommit(owner, send = false)
     var retained = false
     try {
         val fresh = withContext(Dispatchers.IO) { Snapshot(vm.repo.current(), true) }

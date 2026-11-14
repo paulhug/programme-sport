@@ -2850,7 +2850,8 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
      */
     /** Every purge invalidates the current in-flight Assistant epoch, across Repository instances.
      * Future explicit sends acquire a fresh lease; no durable erasure metadata is introduced. */
-    fun beginAssistantCommit(conversation: String): AssistantCommitLease = assistantCommitGate.open(conversation)
+    /** [send] : a request send, made obsolete by a later turn of the same thread. Reviews and screen gestures pass false. */
+    fun beginAssistantCommit(conversation: String, send: Boolean = true): AssistantCommitLease = assistantCommitGate.open(conversation, send)
     fun closeAssistantCommit(lease: AssistantCommitLease) = assistantCommitGate.close(lease)
     fun assistantCommitCurrent(lease: AssistantCommitLease) = assistantCommitGate.accepts(lease)
     suspend fun commitAssistantTurn(lease: AssistantCommitLease, turn: AssistantTurn,
