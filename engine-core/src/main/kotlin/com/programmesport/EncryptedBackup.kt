@@ -181,47 +181,64 @@ object EncryptedBackup {
         val spec = PBEKeySpec(password, salt, ITERATIONS, 256)
         val key = try { SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256").generateSecret(spec).encoded }
                   finally { spec.clearPassword() }
-        val file = try { privateTemporary(directory) } catch (error: Throwable) { key.fill(0); throw error }
+        // V1.1 (décision 14/11) : vérifier d'abord, déchiffrer ensuite. Le texte chiffré est copié tel quel
+        // (illisible), authentifié en mémoire sans rien écrire, puis seulement déchiffré vers le fichier privé.
+        val sealed = try { privateTemporary(directory) } catch (error: Throwable) { key.fill(0); throw error }
+        var file: File? = null
         try {
             val secret = SecretKeySpec(key, "AES")
-            // 96-bit IV is fixed by v1. At most Int.MAX_VALUE bytes: the low
-            // 32-bit GCM counter cannot wrap (fewer than 2^27 blocks).
-            val counter = ByteArray(16).also { nonce.copyInto(it); it[15] = 2 }
-            val ctr = Cipher.getInstance("AES/CTR/NoPadding").apply {
-                init(Cipher.DECRYPT_MODE, secret, IvParameterSpec(counter))
-            }
-            val auth = Cipher.getInstance("AES/GCM/NoPadding").apply {
-                init(Cipher.ENCRYPT_MODE, secret, GCMParameterSpec(128, nonce)); updateAAD(header)
-            }
+            val expected = ByteArray(TAG)
             val bytes = ByteArray(8192)
-            file.outputStream().use { output ->
+            sealed.outputStream().use { output ->
                 var remaining = length
                 while (remaining > 0) {
                     checkActive()
                     val n = input.read(bytes, 0, minOf(remaining, bytes.size))
                     require(n > 0) { FAILURE }
                     remaining -= n
-                    val plain = ctr.update(bytes, 0, n)
-                    if (plain != null) {
-                        try { auth.update(plain); output.write(plain) } finally { plain.fill(0) }
-                    }
+                    output.write(bytes, 0, n)
                 }
-                val tail = ctr.doFinal()
-                try { auth.update(tail); output.write(tail) } finally { tail.fill(0) }
             }
-            val expected = ByteArray(TAG)
             input.readFully(expected, checkActive)
             checkActive()
             require(input.read() == -1) { FAILURE }
-            val final = auth.doFinal()
-            require(final.size >= TAG && MessageDigest.isEqual(expected, final.copyOfRange(final.size - TAG, final.size))) { FAILURE }
+            // 96-bit IV is fixed by v1. At most Int.MAX_VALUE bytes: the low
+            // 32-bit GCM counter cannot wrap (fewer than 2^27 blocks).
+            fun pass(sink: ((ByteArray) -> Unit)?) {
+                val counter = ByteArray(16).also { nonce.copyInto(it); it[15] = 2 }
+                val ctr = Cipher.getInstance("AES/CTR/NoPadding").apply {
+                    init(Cipher.DECRYPT_MODE, secret, IvParameterSpec(counter))
+                }
+                val auth = if (sink == null) Cipher.getInstance("AES/GCM/NoPadding").apply {
+                    init(Cipher.ENCRYPT_MODE, secret, GCMParameterSpec(128, nonce)); updateAAD(header)
+                } else null
+                sealed.inputStream().use { source ->
+                    while (true) {
+                        checkActive()
+                        val n = source.read(bytes)
+                        if (n < 0) break
+                        val plain = ctr.update(bytes, 0, n) ?: continue
+                        try { auth?.update(plain); sink?.invoke(plain) } finally { plain.fill(0) }
+                    }
+                }
+                val tail = ctr.doFinal()
+                try { auth?.update(tail); sink?.invoke(tail) } finally { tail.fill(0) }
+                if (auth != null) {
+                    val final = auth.doFinal()
+                    require(final.size >= TAG && MessageDigest.isEqual(expected, final.copyOfRange(final.size - TAG, final.size))) { FAILURE }
+                }
+            }
+            pass(null)
             checkActive()
-            return file
+            val plainFile = privateTemporary(directory).also { file = it }
+            plainFile.outputStream().use { output -> pass { output.write(it) } }
+            checkActive()
+            return plainFile
         } catch (error: Throwable) {
-            file.delete()
+            file?.delete()
             if (error is GeneralSecurityException) throw IllegalArgumentException(FAILURE, error)
             throw error
-        } finally { key.fill(0) }
+        } finally { sealed.delete(); key.fill(0) }
     }
 
     internal fun privateTemporary(directory: File): File {
