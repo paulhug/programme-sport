@@ -1925,6 +1925,16 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         nextSportPreview.set(com.programmesport.experience.training.NextSportSessionStart.Request(source, minutes, shown, renderedHeads.toSet()))
     }
 
+    /** A session proposed right now by an adopted ambition's path (C4), recomputed from the current journal. */
+    private suspend fun programmeCandidate(plan: Plan, snapshot: Snapshot): Plan? = withContext(Dispatchers.Default) {
+        for (goal in snapshot.goals) {
+            if (!com.programmesport.chemin.c6.AmbitionAdoption.isAmbition(goal) || !Coach.active(goal)) continue
+            val page = try { AmbitionPageBinding.read(repo, pack, goal.id) } catch (e: IllegalArgumentException) { continue }
+            page.path.sessions.firstOrNull { it.candidate.plan == plan }?.let { return@withContext plan }
+        }
+        null
+    }
+
     fun start(plan: Plan, onError: (String) -> Unit = {}, onSaved: () -> Unit = {},
         expectedPreview: com.programmesport.experience.training.SessionPreviewReview? = null) =
         run(onError) {
@@ -1936,11 +1946,11 @@ class AppModel(app: Application) : AndroidViewModel(app) {
             val snapshot = Snapshot(repo.current(), true)
             expectedPreview?.let { requireSessionPreview(it, plan, snapshot.entries) }
             val input = snapshot.input(pack)
-            val compatible =
-                Engine(pack, Clock.systemUTC()).recommend(input).plans.firstOrNull {
-                    it.id == plan.id
-                }
-            val coachCandidates = Coach.build(pack,input,snapshot.tests,System.currentTimeMillis()).candidates
+            // Engine and coach computations stay off the UI thread: a six-axis programme is heavy to recompute.
+            val (compatible, coachCandidates) = withContext(Dispatchers.Default) {
+                Engine(pack, Clock.systemUTC()).recommend(input).plans.firstOrNull { it.id == plan.id } to
+                    Coach.build(pack,input,snapshot.tests,System.currentTimeMillis()).candidates
+            }
             val nextSportClock = nextSportRequest?.let { activeSession.runtime.clock.now() }
             val nextSportApproved = nextSportRequest?.let { request ->
                 val at = requireNotNull(nextSportClock).wall
@@ -1988,7 +1998,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                         }
                     } else if (plan.id.startsWith("repeat-"))
                         repeatCandidate(plan.id.removePrefix("repeat-"), input)
-                    else null
+                    else programmeCandidate(plan, snapshot)
             requireNotNull(approved) {
                 "Cette séance n’est pas compatible avec les informations actuelles"
             }
