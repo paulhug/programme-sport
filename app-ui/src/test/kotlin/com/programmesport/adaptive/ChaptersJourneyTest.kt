@@ -260,7 +260,7 @@ class ChaptersJourneyTest {
     @Test fun anEmptyJournalWritesNothingAndSaysSo() {
         seed(full = false)
         await("story-empty")
-        compose.onNodeWithText("Rien n'est inventé", substring = true, useUnmergedTree = true).assertExists()
+        compose.onNodeWithText("Tes chapitres commenceront avec ta première activité enregistrée.", substring = true, useUnmergedTree = true).assertExists()
         capture("clair-chapitres-vide")
         click("story-view-gallery"); await("gallery-empty")
         click("story-view-records"); await("records-empty")

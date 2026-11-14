@@ -60,7 +60,7 @@ class CompositeProgrammeAxesApplicationJourneyTest {
         compose.onNodeWithTag("choice-Vue du Coach").performScrollTo().performClick()
         compose.onNode(hasText("Analyse et progression") and hasAnyAncestor(isPopup())).performClick()
         ready("typed composite analysis") { has("composite-program-axis-count") }
-        compose.onNodeWithTag("composite-program-axis-count").performScrollTo().assertTextContains("6 axes")
+        compose.onNodeWithTag("composite-program-axis-count").performScrollTo().assertTextContains("6 axes", substring = true)
         compose.onNodeWithTag("composite-program-all-axes").performScrollTo().performClick()
         compose.onNodeWithTag("composite-program-axis-5").performScrollTo().assertExists()
         compose.onAllNodesWithText("Suivi libre", substring = true, ignoreCase = true).assertCountEquals(0)

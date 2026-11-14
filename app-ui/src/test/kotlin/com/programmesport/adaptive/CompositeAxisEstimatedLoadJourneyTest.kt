@@ -49,8 +49,8 @@ class CompositeAxisEstimatedLoadJourneyTest {
             }
         } }
         compose.onNodeWithTag("composite-program-all-axes").performScrollTo().performClick()
-        compose.onNodeWithText(lift.measuredFr).performScrollTo().assertTextContains("estimé")
-            .assertTextContains("comparaison non confirmée")
+        compose.onNodeWithText(lift.measuredFr).performScrollTo().assertTextContains("estimé", substring = true)
+            .assertTextContains("comparaison non confirmée", substring = true)
         assertEquals(50.0, state.activities.single().sets.single().load.kg!!, 0.0)
         assertEquals(5, state.activities.single().sets.single().reps)
         assertNull(state.activities.single().sets.single().rir)

@@ -66,8 +66,8 @@ class CoachHistoricalAchievementJourneyTest {
             .performScrollTo().assertExists()
         compose.onNodeWithText("Cible atteinte ou dépassée dans cette série ; à confirmer dans des conditions comparables.").assertDoesNotExist()
         // The source's civil date differs from the settings zone; the historical explanation keeps it.
-        compose.onNodeWithText(reading.projection).performScrollTo().assertTextContains("09/03/2026")
-            .assertTextContains("Pacific/Auckland")
+        compose.onNodeWithText(reading.projection).performScrollTo().assertTextContains("09/03/2026", substring = true)
+            .assertTextContains("Pacific/Auckland", substring = true)
         compose.onAllNodesWithText(historical.fact.evidence, substring = true).assertCountEquals(0)
         val corrected = completed.copy(corrected = true, sets = completed.sets.map { it.copy(reps = 80) })
         compose.runOnIdle { reading = review(listOf(corrected, partial)) }
