@@ -985,7 +985,9 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
             val proposal = current?.let { com.programmesport.programme.CanonicalProgramContext.assess(canonical,
                 it, requireNotNull(read.before), read.facts, read.refusedProposalIds).proposal }
             val reconfirming = decision == PathDecision.RECONFIRM_CURRENT
-            val chosen = if (current == null || reconfirming) com.programmesport.programme.CanonicalProgramContext.project(canonical, read.facts)
+            // A reconfirmation is replayed exactly by its critic: it holds the undecorated projection.
+            val chosen = if (reconfirming) com.programmesport.programme.CanonicalProgramContext.projectExact(canonical, read.facts)
+                else if (current == null) com.programmesport.programme.CanonicalProgramContext.project(canonical, read.facts)
                 else requireNotNull(proposal?.recomposed) { "Aucun nouveau fait admissible ne demande cette révision." }
             val reconfirmation = if (reconfirming) {
                 require(current != null) { "Aucun chemin n’est adopté à relire." }

@@ -39,11 +39,14 @@ internal class AssistantCommitBoundary {
 
     companion object {
         private val boundaries = WeakHashMap<LocalDatabase, AssistantCommitBoundary>()
+        /** The same file reopened in this process shares its volatile boundary; an in-memory base has its own. */
+        private fun identity(db: LocalDatabase): String? =
+            db.assistantStorageIdentity ?: runCatching { db.openHelper.databaseName }.getOrNull()?.let { "room:$it" }
         @Synchronized fun forDatabase(db: LocalDatabase): AssistantCommitBoundary {
             boundaries[db]?.let { return it }
-            val identity = db.assistantStorageIdentity
+            val identity = identity(db)
             val shared = if(identity==null) null else boundaries.entries.firstOrNull {
-                it.key.assistantStorageIdentity==identity
+                identity(it.key)==identity
             }?.value
             return (shared ?: AssistantCommitBoundary()).also { boundaries[db]=it }
         }
