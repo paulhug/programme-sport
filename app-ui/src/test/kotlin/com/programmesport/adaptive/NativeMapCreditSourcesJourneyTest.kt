@@ -11,6 +11,7 @@ import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
+import androidx.test.core.app.ApplicationProvider
 import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
@@ -26,6 +27,12 @@ class NativeMapCreditSourcesJourneyTest {
     @Test fun nativePhotoFullCreditsAndLinksStayReachableAtLargeTextInBothThemes() {
         var dark by mutableStateOf(false)
         val opened=mutableListOf<String>()
+        // Un AlertDialog compose dans sa propre fenêtre, où Compose re-fournit LocalDensity depuis
+        // la configuration : le 200 % du banc passe par la configuration réelle, comme sur appareil.
+        val app=ApplicationProvider.getApplicationContext<TestSportApplication>()
+        val previousFontScale=app.resources.configuration.fontScale
+        app.resources.configuration.fontScale=2.4f
+        try {
         compose.setContent {
             val density=LocalDensity.current
             CompositionLocalProvider(LocalDensity provides Density(density.density,2.4f),LocalUriHandler provides object:UriHandler {
@@ -50,6 +57,7 @@ class NativeMapCreditSourcesJourneyTest {
             compose.onNodeWithText("OpenStreetMap ↗").performScrollTo().performClick()
             compose.onNodeWithText("Fermer").performClick()
         }
+        } finally {app.resources.configuration.fontScale=previousFontScale}
         assertEquals(2,opened.count {it=="https://openfreemap.org/"})
         assertEquals(2,opened.count {it=="https://www.openmaptiles.org/"})
         assertEquals(2,opened.count {it=="https://www.openstreetmap.org/copyright"})
