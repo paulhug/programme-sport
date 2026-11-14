@@ -20,6 +20,10 @@ open class TestSportApplication : SportApplication() {
         // Each case supplies a new in-memory journal. Reset the *test* factory, not product data.
         val field=androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory::class.java.getDeclaredField("_instance")
         field.isAccessible=true;field.set(null,null)
+        // A real phone always has a boot counter; Robolectric leaves it unset, which reads as an unknown clock
+        // origin and refuses every remaining-time calculation. Tests that need another value still set it.
+        if (android.provider.Settings.Global.getString(contentResolver, android.provider.Settings.Global.BOOT_COUNT) == null)
+            android.provider.Settings.Global.putInt(contentResolver, android.provider.Settings.Global.BOOT_COUNT, 1)
         super.onCreate()
     }
 
