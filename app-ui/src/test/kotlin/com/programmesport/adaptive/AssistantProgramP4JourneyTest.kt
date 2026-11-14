@@ -89,7 +89,7 @@ class AssistantProgramP4JourneyTest {
         send("Renomme ce programme «Nouveau cap»")
         review("Vérifier les métadonnées du programme")
         assertEquals("edit_program_metadata", f.vm.actionDraft.value!!.capability)
-        val oldConfirm = requireNotNull(compose.onNodeWithTag("action-confirm").fetchSemanticsNode().config[SemanticsActions.OnClick].action)
+        val oldConfirm = compose.onNodeWithTag("action-confirm").capturedClick()
         val changed = f.parent.copy(description = "Correction concurrente", modified = f.parent.modified + 1)
         compose.repositoryFixture { f.vm.repo.put("goal_program", changed.id, Codec.json.encodeToString(changed)) }
         ready("stale P4 removed") { f.vm.actionDraft.value == null }

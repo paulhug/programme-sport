@@ -42,8 +42,7 @@ class AssistantActionConversationOwnershipJourneyTest {
             compose.awaitOrDump("first receipt action") {
                 compose.onAllNodesWithTag("assistant-action-open_activity").fetchSemanticsNodes().isNotEmpty()
             }
-            val oldAction = requireNotNull(compose.onNodeWithTag("assistant-action-open_activity")
-                .fetchSemanticsNode().config[SemanticsActions.OnClick].action)
+            val oldAction = compose.onNodeWithTag("assistant-action-open_activity").capturedClick()
             // Deliver the captured real action after the VM switches ownership, before a new frame.
             compose.mainClock.autoAdvance = false
             compose.runOnIdle {

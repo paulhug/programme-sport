@@ -112,8 +112,8 @@ class OutdoorRecordingAccessJourneyTest {
             restore.setContent {MaterialTheme {OutdoorRecordingPanel(runtime,null,{})}}
             val first=runtime.state.value.metadata!!.id
             compose.onNodeWithTag("recording-stop").performScrollTo().performClick()
-            val oldFinish=compose.onNodeWithTag("recording-confirm").fetchSemanticsNode().config[SemanticsActions.OnClick].action!!
-            val oldCancel=compose.onNodeWithTag("outing-command-cancel").fetchSemanticsNode().config[SemanticsActions.OnClick].action!!
+            val oldFinish=compose.onNodeWithTag("recording-confirm").capturedClick()
+            val oldCancel=compose.onNodeWithTag("outing-command-cancel").capturedClick()
             compose.onNodeWithTag("outing-command-cancel").performClick()
             compose.onNodeWithTag("recording-stop").performScrollTo().performClick()
             compose.runOnIdle {oldCancel();oldFinish()}
@@ -133,7 +133,7 @@ class OutdoorRecordingAccessJourneyTest {
             assertNull(shadowOf(app).nextStartedService)
             assertEquals(second,runtime.state.value.metadata!!.id)
             assertEquals(OutdoorRecordingPhase.RECORDING,runtime.state.value.phase)
-            val preRotationFinish=compose.onNodeWithTag("recording-confirm").fetchSemanticsNode().config[SemanticsActions.OnClick].action!!
+            val preRotationFinish=compose.onNodeWithTag("recording-confirm").capturedClick()
             restore.emulateSavedInstanceStateRestore()
             compose.runOnIdle {preRotationFinish()}
             compose.onNodeWithTag("recording-confirm").assertDoesNotExist()

@@ -55,7 +55,7 @@ class BandSetDeclarationJourneyTest {
         } }
         compose.onNodeWithTag("training-validate").assertIsNotEnabled()
         compose.onNodeWithTag("training-band-input").performScrollTo().performTextReplacement("fort")
-        val oldValidate = requireNotNull(compose.onNodeWithTag("training-validate").fetchSemanticsNode().config[SemanticsActions.OnClick].action)
+        val oldValidate = compose.onNodeWithTag("training-validate").capturedClick()
         compose.onNodeWithTag("training-band-input").performScrollTo().performTextReplacement("léger")
         compose.runOnIdle { oldValidate() }
         assertTrue(source.actual.isEmpty())

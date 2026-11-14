@@ -37,7 +37,7 @@ class QuickPhraseAdmissionMainJourneyTest {
         node.assertIsEnabled().performClick()
     }
     private fun click(tag: String): () -> Boolean {
-        val raw = requireNotNull(compose.onNodeWithTag(tag).fetchSemanticsNode().config[SemanticsActions.OnClick].action)
+        val raw = compose.onNodeWithTag(tag).capturedClick()
         return { try { raw() } catch (_: IllegalStateException) { false } }
     }
     private fun entries() = compose.repositoryFixture { app.repo.backup().entries }

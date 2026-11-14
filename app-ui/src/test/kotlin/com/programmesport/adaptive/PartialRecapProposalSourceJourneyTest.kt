@@ -28,7 +28,7 @@ import org.robolectric.annotation.GraphicsMode
 class PartialRecapProposalSourceJourneyTest {
     @get:Rule val compose = createComposeRule()
     private fun action(tag: String): () -> Boolean {
-        val raw = requireNotNull(compose.onNodeWithTag(tag).fetchSemanticsNode().config[SemanticsActions.OnClick].action)
+        val raw = compose.onNodeWithTag(tag).capturedClick()
         return { try { raw() } catch (_: IllegalStateException) { false } }
     }
 

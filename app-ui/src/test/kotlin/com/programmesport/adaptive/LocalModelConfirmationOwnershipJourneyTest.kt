@@ -56,8 +56,7 @@ class LocalModelConfirmationOwnershipJourneyTest {
             } }
             compose.onNodeWithTag("model-pending-digest").assertTextEquals(firstDigest)
             compose.onNodeWithText(confirmText).performScrollTo()
-            val oldConfirmation = requireNotNull(compose.onNodeWithText(confirmText)
-                .fetchSemanticsNode().config[SemanticsActions.OnClick].action)
+            val oldConfirmation = compose.onNodeWithText(confirmText).capturedClick()
             compose.mainClock.autoAdvance = false
             compose.runOnIdle {
                 runtime.select(candidate)

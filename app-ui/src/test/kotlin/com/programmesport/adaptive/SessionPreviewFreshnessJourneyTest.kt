@@ -30,8 +30,7 @@ class SessionPreviewFreshnessJourneyTest {
         runCatching { node.performScrollTo() }
         node.performScrollTo().assertIsDisplayed().performClick()
     }
-    private fun click(): () -> Boolean = requireNotNull(compose.onNodeWithTag("training-start")
-        .fetchSemanticsNode().config[SemanticsActions.OnClick].action)
+    private fun click(): () -> Boolean = compose.onNodeWithTag("training-start").capturedClick()
     private fun seed(): Activity {
         val model = vm()
         val plan = model.pack.templates.single { it.id == "foundation" }

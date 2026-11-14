@@ -72,7 +72,7 @@ class ProgramLifecycleReturnJourneyTest {
             click("Modifier, archiver ou supprimer")
             gate = ReflectionHelpers.getField(vm.repo, "mutex")
             compose.repositoryFixture { gate!!.lock(owner); held = true }
-            val resume = compose.onNodeWithTag("program-action-resume").performScrollTo().fetchSemanticsNode().config[SemanticsActions.OnClick].action!!
+            val resume = compose.onNodeWithTag("program-action-resume").performScrollTo().capturedClick()
             compose.runOnIdle { resume(); resume() }
             compose.onNodeWithTag("journal-form-submitting").assertExists()
             restoration.emulateSavedInstanceStateRestore()
@@ -100,7 +100,7 @@ class ProgramLifecycleReturnJourneyTest {
             val original = parent.copy(status = GoalProgramStatus.ACTIVE)
             seed(vm, original)
             click("Modifier, archiver ou supprimer")
-            val pause = compose.onNodeWithTag("program-action-pause").performScrollTo().fetchSemanticsNode().config[SemanticsActions.OnClick].action!!
+            val pause = compose.onNodeWithTag("program-action-pause").performScrollTo().capturedClick()
             val renamed = original.copy(title = "SYNTHETIC nom actualisé", modified = 30)
             compose.repositoryFixture { vm.repo.editGoalProgram(original, renamed, children, emptyList()) }
             compose.awaitOrDump("changed source notice") { compose.onAllNodesWithTag("journal-form-source-changed").fetchSemanticsNodes().isNotEmpty() }
@@ -144,7 +144,7 @@ class ProgramLifecycleReturnJourneyTest {
                 val state by vm.state.collectAsState(); GoalProgramsScreen(vm, state, {})
             } }
             seed(vm, extra = other)
-            val openOther = compose.onNodeWithTag("program-list-actions-${other.id}").performScrollTo().fetchSemanticsNode().config[SemanticsActions.OnClick].action!!
+            val openOther = compose.onNodeWithTag("program-list-actions-${other.id}").performScrollTo().capturedClick()
             compose.onNodeWithTag("program-list-actions-${parent.id}").performScrollTo().performClick()
             gate = ReflectionHelpers.getField(vm.repo, "mutex")
             compose.repositoryFixture { gate!!.lock(owner); held = true }
@@ -196,7 +196,7 @@ class ProgramLifecycleReturnJourneyTest {
             compose.onNodeWithTag("program-action-delete").performScrollTo().performClick()
             gate = ReflectionHelpers.getField(vm.repo, "mutex")
             compose.repositoryFixture { gate!!.lock(owner); held = true }
-            val confirm = compose.onNodeWithText("Supprimer définitivement").fetchSemanticsNode().config[SemanticsActions.OnClick].action!!
+            val confirm = compose.onNodeWithText("Supprimer définitivement").capturedClick()
             compose.runOnIdle { confirm(); confirm() }
             compose.onNodeWithTag("journal-form-submitting").assertExists()
             restoration.emulateSavedInstanceStateRestore()

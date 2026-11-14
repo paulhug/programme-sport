@@ -93,7 +93,7 @@ class GuidedEmptyCompletionJourneyTest {
     @Test fun warmupThenExplicitSkipAndFinishKeepsOnlyWarmupAndOldValidationCannotAddWork() {
         val memory = Memory()
         show(memory)
-        val oldValidate = requireNotNull(compose.onNodeWithTag("training-validate").fetchSemanticsNode().config[SemanticsActions.OnClick].action)
+        val oldValidate = compose.onNodeWithTag("training-validate").capturedClick()
         tap("training-validate")
         assertEquals(Block.WARMUP, memory.source.actual.single().block)
         tap("training-ready")

@@ -53,7 +53,7 @@ class BodyPrivateShareJourneyTest {
             MaterialTheme {if(visible)BodyShareSheet("SYNTHETIC period",figure,"SYNTHETIC") {visible=false}}
         }}
         compose.awaitOrDump("real share bitmap ready",15000) {compose.onAllNodesWithTag("body-share-image").fetchSemanticsNodes().isNotEmpty()}
-        val tap=requireNotNull(compose.onNodeWithTag("body-share-send").performScrollTo().fetchSemanticsNode().config[SemanticsActions.OnClick].action)
+        val tap=compose.onNodeWithTag("body-share-send").performScrollTo().capturedClick()
         compose.runOnIdle {tap();tap()}
         compose.awaitOrDump("one exact chooser launched",15000) {dialogs.launches.isNotEmpty()}
         assertEquals(1,dialogs.launches.size);val uri=dialogs.uri(0);assertTrue(file(uri).isFile)

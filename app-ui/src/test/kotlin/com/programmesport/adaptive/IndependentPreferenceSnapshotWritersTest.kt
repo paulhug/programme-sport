@@ -52,7 +52,7 @@ class IndependentPreferenceSnapshotWritersTest {
     }
 
     private fun clickFromVisibleFrame(node: SemanticsNodeInteraction, concurrentHomeChange: Boolean = false): Settings {
-        val action = requireNotNull(node.fetchSemanticsNode().config[SemanticsActions.OnClick].action)
+        val action = node.capturedClick()
         compose.mainClock.autoAdvance = false
         compose.repositoryFixture {
             vm.repo.updateSettings { current -> current.copy(assistantHealthAccess = false,

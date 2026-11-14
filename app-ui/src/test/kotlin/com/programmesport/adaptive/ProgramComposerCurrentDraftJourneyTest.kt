@@ -29,7 +29,7 @@ class ProgramComposerCurrentDraftJourneyTest {
         } }
         compose.onNodeWithText("Titre du programme").performScrollTo().performTextReplacement("SYNTHETIC initial")
         compose.onNodeWithText("Rattacher · ${goal.name}").performScrollTo().performClick()
-        val save = compose.onNodeWithText("Créer le programme et ses objectifs").performScrollTo().fetchSemanticsNode().config[SemanticsActions.OnClick].action!!
+        val save = compose.onNodeWithText("Créer le programme et ses objectifs").performScrollTo().capturedClick()
         val title = compose.onNodeWithText("Titre du programme").performScrollTo().fetchSemanticsNode().config[SemanticsActions.SetText].action!!
         val description = compose.onNodeWithText("Description facultative").performScrollTo().fetchSemanticsNode().config[SemanticsActions.SetText].action!!
         compose.runOnIdle {

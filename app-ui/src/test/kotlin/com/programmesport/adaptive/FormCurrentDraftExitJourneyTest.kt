@@ -20,7 +20,7 @@ import org.robolectric.annotation.GraphicsMode
 class FormCurrentDraftExitJourneyTest {
     @get:Rule val compose = createComposeRule()
     private fun changeThenClose(fieldLabel: String, value: String) {
-        val close = compose.onAllNodesWithText("Fermer").onFirst().fetchSemanticsNode().config[SemanticsActions.OnClick].action!!
+        val close = compose.onAllNodesWithText("Fermer").onFirst().capturedClick()
         val field = compose.onNodeWithText(fieldLabel).performScrollTo().fetchSemanticsNode().config[SemanticsActions.SetText].action!!
         compose.runOnIdle { assertTrue(field(AnnotatedString(value))); assertTrue(close()) }
         compose.onNodeWithText("Abandonner les modifications ?").assertExists()

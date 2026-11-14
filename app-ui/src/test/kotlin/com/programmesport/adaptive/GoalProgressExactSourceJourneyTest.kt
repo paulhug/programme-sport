@@ -67,7 +67,7 @@ class GoalProgressExactSourceJourneyTest {
                 else opened=ProgressSources.resolve(lease.source!!,live)?.navigation?.id
             },back={})}
         }
-        val oldClick=compose.onNodeWithTag("progress-open-source").fetchSemanticsNode().config[SemanticsActions.OnClick].action!!
+        val oldClick=compose.onNodeWithTag("progress-open-source").capturedClick()
         compose.runOnIdle {live=snapshot(listOf(original.copy(value=81.25)));oldClick();assertTrue(refused);assertNull(opened)}
         compose.runOnIdle {refused=false;live=snapshot(emptyList());oldClick();assertTrue(refused);assertNull(opened)}
         compose.runOnIdle {displayed=listOf(original.copy(value=81.25));live=snapshot(displayed);refused=false}
@@ -83,7 +83,7 @@ class GoalProgressExactSourceJourneyTest {
             if(visible)ProgressDetail2027(detail(values),onOpenSource={opened++},back={})
             else androidx.compose.material3.Text("Autre page")
         }}
-        val oldClick=compose.onNodeWithTag("progress-open-source").fetchSemanticsNode().config[SemanticsActions.OnClick].action!!
+        val oldClick=compose.onNodeWithTag("progress-open-source").capturedClick()
         compose.runOnIdle {visible=false}
         compose.waitForIdle()
         compose.runOnIdle {oldClick();assertEquals(0,opened)}

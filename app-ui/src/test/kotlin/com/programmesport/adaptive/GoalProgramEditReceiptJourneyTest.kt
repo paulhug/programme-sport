@@ -46,8 +46,7 @@ class GoalProgramEditReceiptJourneyTest {
         compose.awaitOrDump("canonical parent and children loaded", 20_000) { vm.state.value.loaded && vm.state.value.goals.size == 2 }
         return vm
     }
-    private fun confirm() = requireNotNull(compose.onNodeWithText("Confirmer les changements").performScrollTo()
-        .fetchSemanticsNode().config[SemanticsActions.OnClick].action)
+    private fun confirm() = compose.onNodeWithText("Confirmer les changements").performScrollTo().capturedClick()
     private fun draft() = GoalProgramEditDraft(parent, listOf(first, second)).also {
         it.defaults(parent.copy(title = "Brouillon relu", defaultPriority = 0.5, defaultDeadline = null,
             modified = 30), false, false, 30)

@@ -44,8 +44,7 @@ class JournalGestureCrossHostRoomJourneyTest {
         compose.runOnIdle {vm.prepareCapabilityAction(CapabilityRequest.PauseGoal(goal.id))}
         compose.awaitOrDump("real review before sibling disposal") {compose.onAllNodesWithTag("action-confirm").fetchSemanticsNodes().isNotEmpty()}
     }
-    private fun click(tag:String):()->Boolean=requireNotNull(compose.onNodeWithTag(tag).performScrollTo()
-        .fetchSemanticsNode().config[SemanticsActions.OnClick].action)
+    private fun click(tag:String):()->Boolean=compose.onNodeWithTag(tag).performScrollTo().capturedClick()
     private fun currentGoal()=compose.repositoryFixture {Snapshot(vm.repo.current(),true).goals.single {it.id==goal.id}}
     private fun addSibling() {
         val ready=AtomicBoolean()

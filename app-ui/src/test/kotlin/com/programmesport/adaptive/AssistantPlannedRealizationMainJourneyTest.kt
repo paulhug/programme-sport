@@ -86,7 +86,7 @@ class AssistantPlannedRealizationMainJourneyTest {
     @Test fun pauseKeepsThePrivateDraftButOldSaveCallbacksCannotWriteAfterResumeOrAThreadSwitch() {
         val (vm, source) = open()
         field("Durée en minutes · facultatif", "17")
-        val pausedSave = requireNotNull(compose.onNodeWithTag("action-Enregistrer").fetchSemanticsNode().config[SemanticsActions.OnClick].action)
+        val pausedSave = compose.onNodeWithTag("action-Enregistrer").capturedClick()
         compose.activityRule.scenario.moveToState(Lifecycle.State.CREATED)
         compose.activityRule.scenario.moveToState(Lifecycle.State.RESUMED)
         ready("same draft resumed") { compose.onAllNodesWithText("Saisir la réalisation").fetchSemanticsNodes().isNotEmpty() }
@@ -94,7 +94,7 @@ class AssistantPlannedRealizationMainJourneyTest {
         compose.runOnIdle { pausedSave() }
         compose.waitForIdle()
         assertEquals(source, vm.state.value.activities.single())
-        val previousThreadSave = requireNotNull(compose.onNodeWithTag("action-Enregistrer").fetchSemanticsNode().config[SemanticsActions.OnClick].action)
+        val previousThreadSave = compose.onNodeWithTag("action-Enregistrer").capturedClick()
         compose.runOnIdle { vm.newAssistantConversation() }
         ready("new conversation owns its composer") { has("assistant-input") && compose.onAllNodesWithText("Saisir la réalisation").fetchSemanticsNodes().isEmpty() }
         compose.runOnIdle { previousThreadSave() }

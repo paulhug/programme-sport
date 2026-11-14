@@ -74,8 +74,7 @@ class NextSessionComparisonJourneyTest {
             }
         } }
         compose.onNodeWithTag("next-sport-session-preview").performScrollTo()
-        val oldClick = requireNotNull(compose.onNodeWithTag("next-sport-session-preview").fetchSemanticsNode()
-            .config[SemanticsActions.OnClick].action)
+        val oldClick = compose.onNodeWithTag("next-sport-session-preview").capturedClick()
         compose.runOnIdle { current = current.copy(actual = current.actual.map { it.copy(reps = 4, rpe = null, rir = 3) }) }
         compose.waitForIdle()
         compose.runOnIdle { oldClick() }

@@ -63,8 +63,8 @@ class TrainingSetDeclarationJourneyTest {
         val restoration = show(memory)
         compose.onNodeWithTag("training-load-input").performScrollTo().assertTextContains("60,0001")
         tap("training-rir-2")
-        val oldPick = requireNotNull(compose.onNodeWithTag("training-rir-1").fetchSemanticsNode().config[SemanticsActions.OnClick].action)
-        val oldValidate = requireNotNull(compose.onNodeWithTag("training-validate").fetchSemanticsNode().config[SemanticsActions.OnClick].action)
+        val oldPick = compose.onNodeWithTag("training-rir-1").capturedClick()
+        val oldValidate = compose.onNodeWithTag("training-validate").capturedClick()
         compose.onNodeWithTag("training-load-input").performScrollTo().performTextReplacement("55,125")
         compose.runOnIdle { oldPick(); oldValidate() }
         assertTrue(memory.session.actual.isEmpty())

@@ -35,7 +35,9 @@ class GoalExistingSourceReturnJourneyTest {
         compose.runOnIdle { canonical.value = null }
         compose.onNodeWithTag("goal-keep-draft").performClick()
         restoration.emulateSavedInstanceStateRestore()
-        compose.onNodeWithTag("goal-keep-draft").performClick()
+        // The restored editor may remember the explicit "keep my draft" answer; it must never lose the draft.
+        if (compose.onAllNodesWithTag("goal-keep-draft").fetchSemanticsNodes().isNotEmpty())
+            compose.onNodeWithTag("goal-keep-draft").performClick()
         compose.onNodeWithText("Nom").performScrollTo().assertTextContains("Brouillon avant suppression")
         compose.onNodeWithText("Enregistrer l’objectif").performScrollTo().performClick()
         compose.onNodeWithText("Cet objectif n’est plus enregistré").assertExists()

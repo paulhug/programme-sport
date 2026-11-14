@@ -56,8 +56,7 @@ class CoachRunningTestApplicationJourneyTest {
         compose.activityRule.scenario.recreate()
         ready("same course choice after rotation") { has("running-goals-v2") }
         compose.onNodeWithTag("choice-Épreuve").performScrollTo().assertTextContains(protocol.name)
-        val open = requireNotNull(compose.onNodeWithTag("running-goal-prepare-test").performScrollTo()
-            .fetchSemanticsNode().config[SemanticsActions.OnClick].action)
+        val open = compose.onNodeWithTag("running-goal-prepare-test").performScrollTo().capturedClick()
         compose.runOnIdle { open(); open() }
         ready("real requested BenchmarkHub, not a closed course screen") {
             compose.onAllNodesWithText("Retour aux objectifs de course").fetchSemanticsNodes().isNotEmpty()

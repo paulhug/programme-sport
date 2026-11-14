@@ -69,8 +69,7 @@ class GoalEditorGestureSourceJourneyTest {
         }
     }
     private fun field(label: String, value: String) = compose.onNodeWithText(label).performScrollTo().performTextReplacement(value)
-    private fun saveAction() = requireNotNull(compose.onNodeWithText("Enregistrer l’objectif").performScrollTo()
-        .fetchSemanticsNode().config[SemanticsActions.OnClick].action)
+    private fun saveAction() = compose.onNodeWithText("Enregistrer l’objectif").performScrollTo().capturedClick()
 
     @Test fun aCapturedSaveCannotReviveAfterPauseAndTheFreshSavePreservesRawInheritedMetadata() {
         val vm = model(); val owner = Owner(); render(vm, owner)
@@ -126,7 +125,7 @@ class GoalEditorGestureSourceJourneyTest {
         val updated = parent.copy(title = "Premier changement", defaultPriority = 1.0, modified = 30)
         compose.repositoryFixture { vm.repo.editGoalProgram(parent, updated, listOf(source), emptyList()) }
         compose.awaitOrDump("first parent conflict") { compose.onAllNodesWithTag("goal-reload-source").fetchSemanticsNodes().isNotEmpty() }
-        val oldReload = requireNotNull(compose.onNodeWithTag("goal-reload-source").fetchSemanticsNode().config[SemanticsActions.OnClick].action)
+        val oldReload = compose.onNodeWithTag("goal-reload-source").capturedClick()
         val newer = updated.copy(title = "Deuxième changement", defaultPriority = 0.5, defaultDeadline = null, modified = 40)
         compose.repositoryFixture { vm.repo.editGoalProgram(updated, newer, listOf(source), emptyList()) }
         compose.awaitOrDump("second exact parent loaded") { vm.state.value.goalPrograms.single() == newer }

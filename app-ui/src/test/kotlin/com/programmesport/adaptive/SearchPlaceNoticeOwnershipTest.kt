@@ -33,7 +33,7 @@ class SearchPlaceNoticeOwnershipTest {
     }
     @Test fun oldSameNameDismissCannotCloseTheCorrectedPlaceAndCurrentDismissKeepsItsMarker() {
         open()
-        val oldDismiss=compose.onNodeWithTag("outdoor-search-place-dismiss").fetchSemanticsNode().config[SemanticsActions.OnClick].action!!
+        val oldDismiss=compose.onNodeWithTag("outdoor-search-place-dismiss").capturedClick()
         compose.runOnIdle {memory.place.value=corrected}
         compose.waitForIdle()
         compose.runOnIdle {oldDismiss()}

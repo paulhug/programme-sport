@@ -29,7 +29,7 @@ import org.robolectric.util.ReflectionHelpers
 class HealthAutoConsentGestureJourneyTest {
     @get:Rule val compose=createAndroidComposeRule<ComponentActivity>()
     private val access=HealthAccess(HealthAvailability.AVAILABLE,setOf(HealthCategory.WEIGHT),true,false)
-    private fun click()=requireNotNull(compose.onNodeWithTag("auto-enabled").fetchSemanticsNode().config[SemanticsActions.OnClick].action)
+    private fun click()=compose.onNodeWithTag("auto-enabled").capturedClick()
 
     @Test fun changingTheSourceOwnerWithTheSameGenerationDoesNotLetAnOldSwitchEnableIt() {
         var state by mutableStateOf(HealthAutoState())

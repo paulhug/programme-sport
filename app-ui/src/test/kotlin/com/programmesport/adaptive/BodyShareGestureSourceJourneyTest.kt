@@ -49,7 +49,7 @@ class BodyShareGestureSourceJourneyTest {
         compose.onAllNodesWithTag("body-share-image").fetchSemanticsNodes().isNotEmpty()
     }
     private fun captured(tag:String):()->Boolean {
-        val raw=requireNotNull(compose.onNodeWithTag(tag).performScrollTo().fetchSemanticsNode().config[SemanticsActions.OnClick].action)
+        val raw=compose.onNodeWithTag(tag).performScrollTo().capturedClick()
         return {try {raw()} catch(_:IllegalStateException) {false}}
     }
     private fun scenario(oldCancelAfterLaunch:Boolean) {

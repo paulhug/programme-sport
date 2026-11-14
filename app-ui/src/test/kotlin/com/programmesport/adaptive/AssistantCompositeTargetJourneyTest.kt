@@ -55,8 +55,7 @@ class AssistantCompositeTargetJourneyTest {
         tap("assistant-send")
         await("assistant-action-review")
         val owner = vm.assistantConversation.value
-        val oldReview = requireNotNull(compose.onNodeWithTag("assistant-action-review").fetchSemanticsNode()
-            .config[SemanticsActions.OnClick].action)
+        val oldReview = compose.onNodeWithTag("assistant-action-review").capturedClick()
         fun current() = compose.repositoryFixture { Snapshot(vm.repo.current(), true).goals.single() }
         tap("assistant-action-review")
         await("action-card-prepared")

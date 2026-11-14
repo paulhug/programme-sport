@@ -54,7 +54,7 @@ class RoutePlannerOperationJourneyTest {
             restoration.setContent {MaterialTheme {Surface {RoutePlannerScreen(vm,Snapshot(emptyList(),true),null,"Retour",{},controller)}}}
             compose.onNodeWithTag("outdoor-primary").performClick()
             compose.onNodeWithText("Arrêter la recherche").performScrollTo()
-            val oldCancel=compose.onNodeWithText("Arrêter la recherche").fetchSemanticsNode().config[SemanticsActions.OnClick].action!!
+            val oldCancel=compose.onNodeWithText("Arrêter la recherche").capturedClick()
             var current:RouteOperation?=null
             compose.runOnIdle {
                 assertEquals(1,pending.size)
@@ -102,7 +102,7 @@ class RoutePlannerOperationJourneyTest {
                 shape=RouteShape.ORDERED,waypoints=stops)
             compose.runOnIdle {controller.showSaved(route)}
             compose.onNodeWithContentDescription("Supprimer l’étape 1").performScrollTo()
-            val oldRemove=compose.onNodeWithContentDescription("Supprimer l’étape 1").fetchSemanticsNode().config[SemanticsActions.OnClick].action!!
+            val oldRemove=compose.onNodeWithContentDescription("Supprimer l’étape 1").capturedClick()
             val correction=RouteWaypointEdits.replace(stops,"via","Corrected via D",d)
             compose.runOnIdle {
                 assertTrue(fields.commitStops(correction));controller.invalidate()

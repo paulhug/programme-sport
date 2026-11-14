@@ -66,7 +66,7 @@ class TrainingRecapAssistantMainJourneyTest {
         tap("training-finish-confirm")
         await("training-recap")
         val performed = vm.state.value.sessions.single { it.id == source.id }.actual.last()
-        val oldAsk = requireNotNull(compose.onNodeWithTag("training-recap-ask").fetchSemanticsNode().config[SemanticsActions.OnClick].action)
+        val oldAsk = compose.onNodeWithTag("training-recap-ask").capturedClick()
         tap("training-correct-${performed.id}")
         tap("training-correct-rpe-8")
         tap("training-correct-save")
@@ -76,7 +76,7 @@ class TrainingRecapAssistantMainJourneyTest {
         compose.runOnUiThread { oldAsk() }
         compose.waitForIdle()
         assertFalse(has("assistant-input"))
-        val rotationAsk = requireNotNull(compose.onNodeWithTag("training-recap-ask").fetchSemanticsNode().config[SemanticsActions.OnClick].action)
+        val rotationAsk = compose.onNodeWithTag("training-recap-ask").capturedClick()
         compose.activityRule.scenario.recreate()
         await("training-recap")
         compose.runOnUiThread { rotationAsk() }

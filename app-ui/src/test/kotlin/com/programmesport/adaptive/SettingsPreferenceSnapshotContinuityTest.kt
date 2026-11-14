@@ -63,8 +63,7 @@ class SettingsPreferenceSnapshotContinuityTest {
                 compose.onNodeWithTag("nano-availability").assertTextEquals("Disponible")
             }
             val aiTag = if (assistant) "assistant-settings-local-ai" else "settings-local-ai"
-            val toggle = requireNotNull(compose.onNodeWithTag(aiTag).performScrollTo().assertIsOn()
-                .fetchSemanticsNode().config[SemanticsActions.OnClick].action)
+            val toggle = compose.onNodeWithTag(aiTag).performScrollTo().assertIsOn().capturedClick()
             compose.mainClock.autoAdvance = false
             // Commit a real revision before another frame. No frozen snapshot or mocked repository:
             // the currently visible toggle must mutate only localAssistantEnabled.

@@ -35,7 +35,7 @@ class FinishedCorrectionJourneyTest {
     private fun callback(tag: String): () -> Boolean {
         val node = compose.onNodeWithTag(tag)
         runCatching { node.performScrollTo() }
-        return requireNotNull(node.fetchSemanticsNode().config[SemanticsActions.OnClick].action)
+        return node.capturedClick()
     }
     private fun history() = compose.repositoryFixture { vm().repo.backup().entries }
     private fun finish(complete: Boolean = false): Session {

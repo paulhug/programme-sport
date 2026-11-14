@@ -26,7 +26,7 @@ class ActivityFormCurrentDraftJourneyTest {
         var saved: Activity? = null
         compose.setContent { MaterialTheme { ActivityForm(original, listOf(original), {}) { saved = it } } }
         compose.onNodeWithText("Note · facultatif").performScrollTo().performTextReplacement("SYNTHETIC note")
-        val save = compose.onNodeWithTag("action-Enregistrer").performScrollTo().fetchSemanticsNode().config[SemanticsActions.OnClick].action!!
+        val save = compose.onNodeWithTag("action-Enregistrer").performScrollTo().capturedClick()
         val field = compose.onNodeWithText("Durée en minutes · facultatif").performScrollTo().fetchSemanticsNode().config[SemanticsActions.SetText].action!!
         compose.runOnIdle {
             assertTrue(field(AnnotatedString("20")))
@@ -45,7 +45,7 @@ class ActivityFormCurrentDraftJourneyTest {
             values = listOf(50.125, 60.375), confirmed = true)
         var saved: Equipment? = null
         compose.setContent { MaterialTheme { EquipmentForm(original, {}) { saved = it } } }
-        val save = compose.onNodeWithText("Enregistrer").performScrollTo().fetchSemanticsNode().config[SemanticsActions.OnClick].action!!
+        val save = compose.onNodeWithText("Enregistrer").performScrollTo().capturedClick()
         val field = compose.onNodeWithText("Charges affichées disponibles, séparées par ;").performScrollTo().fetchSemanticsNode().config[SemanticsActions.SetText].action!!
         compose.runOnIdle { assertTrue(field(AnnotatedString("55,125 ; 65,375"))); assertTrue(save()) }
         assertNotNull(saved)

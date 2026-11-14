@@ -118,7 +118,7 @@ class FreeCompositeCreationToDayJourneyTest {
         ready("one P4 without writes") { model.ambitionAtelier.action.value?.phase == ActionPhase.PREPARED }
         assertTrue(model.state.value.goals.isEmpty())
         assertEquals(beforeSport, compose.repositoryFixture { model.repo.currentKinds(sportKinds) })
-        val confirm = requireNotNull(compose.onNodeWithTag("action-confirm").performScrollTo().fetchSemanticsNode().config[SemanticsActions.OnClick].action)
+        val confirm = compose.onNodeWithTag("action-confirm").performScrollTo().capturedClick()
         compose.runOnIdle { confirm(); confirm() }
         ready("one adopted programme") { model.state.value.goals.size == 1 && has("ambition-detail") }
         val original = model.state.value.goals.single()
