@@ -95,7 +95,9 @@ class PlanningJourneyTest {
                     Action(
                         "finish-$index",
                         id,
-                        ActionKind.ABORT,
+                        // Only a completed session is evidence for a load increase; since the V1.1
+                        // progression rule a partial (aborted) session never justifies one.
+                        ActionKind.FINISH,
                         at + 1200000,
                         at + 1200000,
                         "test",
@@ -203,19 +205,21 @@ class PlanningJourneyTest {
                 .first { it.id == "bar20" }
                 .copy(values = listOf(57.5, 60.0, 65.0))
         compose.repositoryFixture { model.repo.put("equipment", changed.id, Codec.json.encodeToString(changed)) }
-        compose.waitUntil(10000) {
-            compose.onAllNodesWithText("Commencer cette séance").fetchSemanticsNodes()
-            model.state.value.equipment.first { it.id == "bar20" }.values == changed.values
-        }
-        compose.onNodeWithTag("training-start").performScrollTo().assertIsDisplayed().performClick()
-        compose.waitUntil(10000) {
-            compose.onAllNodesWithTag("plan-start-error").fetchSemanticsNodes().isNotEmpty()
+        // The open preview now rechecks its source as soon as the inventory changes: it shows the
+        // stale notice and disables its start button instead of refusing after the tap.
+        compose.awaitOrDump("aperçu périmé signalé", 10000) {
+            model.state.value.equipment.first { it.id == "bar20" }.values == changed.values &&
+                compose.onAllNodesWithTag("training-preview-stale").fetchSemanticsNodes().isNotEmpty()
         }
         compose
-            .onNodeWithTag("plan-start-error")
-            .assertTextContains("changé depuis l’aperçu", substring = true)
+            .onNodeWithTag("training-preview-stale")
+            .assertTextEquals("Le budget, le matériel, le programme ou le jour de cet aperçu a changé. " +
+                "Reviens aux propositions pour relire la séance avant de commencer.")
+        compose.onNodeWithTag("training-start").performScrollTo().assertIsDisplayed().assertIsNotEnabled().performClick()
+        compose.waitForIdle()
         assertNull(model.state.value.live)
         compose.onNodeWithText("Commencer cette séance").assertExists()
+        compose.onNodeWithTag("training-preview-return").performScrollTo().assertIsDisplayed()
     }
 
     @Test
