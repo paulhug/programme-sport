@@ -102,8 +102,12 @@ class SyncCrashRegressionTest {
     }
 
     private fun openDiagnostics() {
-        if (compose.onAllNodesWithTag("sync-last-run").fetchSemanticsNodes().isEmpty())
+        if (compose.onAllNodesWithTag("sync-last-run").fetchSemanticsNodes().isEmpty()) {
+            // The diagnostics disclosure lives under « Réglages avancés » of the sync page.
+            if (compose.onAllNodesWithTag("sync-diagnostics").fetchSemanticsNodes().isEmpty())
+                compose.onNodeWithTag("health-sync-advanced").performScrollTo().performClick()
             compose.onNodeWithTag("sync-diagnostics").performScrollTo().performClick()
+        }
         compose.awaitOrDump("les outils de vérification de source ouverts") {
             compose.onAllNodesWithTag("sync-last-run").fetchSemanticsNodes().isNotEmpty()
         }

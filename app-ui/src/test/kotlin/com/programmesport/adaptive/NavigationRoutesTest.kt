@@ -208,7 +208,7 @@ class NavigationRoutesTest {
 
     @Test fun `the sync hub actually opens Health Connect`() {
         openSyncHub()
-        compose.onNodeWithText("Sources et diagnostic").performScrollTo().performClick()
+        compose.openSyncDiagnostics()
         compose.onNodeWithText("Ouvrir Health Connect").performScrollTo().performClick()
         awaitText("Import manuel facultatif")
     }
@@ -246,7 +246,7 @@ class NavigationRoutesTest {
      */
     @Test fun `the sync hub does not claim a synchronisation that never happened`() {
         openSyncHub()
-        compose.onNodeWithText("Sources et diagnostic").performScrollTo().performClick()
+        compose.openSyncDiagnostics()
         compose.assertTagShowsText("sync-last-run", "Jamais synchronisé depuis cet appareil.")
     }
 }

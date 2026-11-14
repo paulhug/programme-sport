@@ -332,7 +332,8 @@ class HealthJourneyTest {
             )
             .assertExists()
         compose.onNodeWithTag("health-read").assertDoesNotExist()
-        compose.onNodeWithText("Utilisation de mes données et confidentialité").performScrollTo().performClick()
+        // The privacy explanation now lives in « Comment c'est calculé » of the same screen.
+        compose.onNodeWithTag("health-connect-calculation").performScrollTo().performClick()
         compose.onNodeWithText(healthPrivacy[2]).performScrollTo().assertExists()
         capture("27-health-connect-confidentialite")
     }

@@ -68,7 +68,10 @@ class HealthMeasuresCaptureTest {
             capture("$prefix-05-annee")
             compose.onNodeWithTag("health-back").performScrollTo().performClick()
             waitTag("retour accueil", "health-object-CARDIO")
-            compose.onNodeWithText("Fréquence cardiaque détaillée").performScrollTo().performClick()
+            // Detailed heart rate is reached through the heart family page (« Voir le cœur »).
+            compose.onNodeWithTag("health-family-CARDIO").performScrollTo().performClick()
+            compose.awaitOrDump("page cœur") { compose.onAllNodesWithText("Fréquence cardiaque", substring = true).fetchSemanticsNodes().isNotEmpty() }
+            compose.onAllNodes(hasText("Fréquence cardiaque", substring = true) and hasClickAction()).onFirst().performScrollTo().performClick()
             waitTag("fréquence cardiaque", "health-metric-title")
             compose.awaitOrDump("lecture FC", 60_000) { compose.onAllNodesWithTag("health-loading").fetchSemanticsNodes().isEmpty() }
             capture("$prefix-06-fc-jour")

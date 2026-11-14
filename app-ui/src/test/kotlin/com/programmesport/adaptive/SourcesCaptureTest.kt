@@ -62,6 +62,8 @@ class SourcesCaptureTest {
         capture("$prefix-01-page")
         compose.onNodeWithTag("source-files").performScrollTo()
         capture("$prefix-02-sources")
+        if (compose.onAllNodesWithTag("sync-diagnostics").fetchSemanticsNodes().isEmpty())
+            compose.onNodeWithTag("health-sync-advanced").performScrollTo().performClick()
         compose.onNodeWithTag("sync-diagnostics").performScrollTo()
         capture("$prefix-03-consulter")
         // Le diagnostic est replié : la vérification n'apparaît qu'après un geste.

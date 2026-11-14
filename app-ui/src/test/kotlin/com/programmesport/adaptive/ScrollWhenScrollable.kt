@@ -3,6 +3,7 @@ package com.programmesport.adaptive
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.performScrollTo as composePerformScrollTo
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.performClick
 
 /**
  * Same-package overload, preferred over the star-imported Compose one: scroll to the node when it lives in a
@@ -21,4 +22,11 @@ internal fun androidx.compose.ui.test.junit4.ComposeTestRule.assertTagShowsText(
     onAllNodes(androidx.compose.ui.test.hasText(text, substring = substring) and
         (androidx.compose.ui.test.hasTestTag(tag) or androidx.compose.ui.test.hasAnyAncestor(androidx.compose.ui.test.hasTestTag(tag))),
         useUnmergedTree = true).onFirst().assertExists()
+}
+
+/** Opens « Sources et diagnostic », which lives under « Réglages avancés » of the sync page. */
+internal fun androidx.compose.ui.test.junit4.ComposeTestRule.openSyncDiagnostics() {
+    if (onAllNodes(androidx.compose.ui.test.hasTestTag("sync-diagnostics")).fetchSemanticsNodes().isEmpty())
+        onNode(androidx.compose.ui.test.hasTestTag("health-sync-advanced")).performScrollTo().performClick()
+    onNode(androidx.compose.ui.test.hasTestTag("sync-diagnostics")).performScrollTo().performClick()
 }
