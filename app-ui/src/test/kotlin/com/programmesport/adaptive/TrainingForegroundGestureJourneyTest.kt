@@ -39,7 +39,7 @@ class TrainingForegroundGestureJourneyTest {
     private fun click(tag: String): () -> Boolean {
         val node = compose.onNodeWithTag(tag)
         runCatching { node.performScrollTo() }
-        return requireNotNull(node.fetchSemanticsNode().config[SemanticsActions.OnClick].action)
+        return node.capturedClick()
     }
     private fun start(): Session {
         val model = vm()

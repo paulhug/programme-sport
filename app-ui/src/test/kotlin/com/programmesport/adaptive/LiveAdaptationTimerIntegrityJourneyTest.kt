@@ -34,7 +34,7 @@ class LiveAdaptationTimerIntegrityJourneyTest {
     private fun click(tag: String): () -> Boolean {
         val node = compose.onNodeWithTag(tag)
         runCatching { node.performScrollTo() }
-        return requireNotNull(node.fetchSemanticsNode().config[SemanticsActions.OnClick].action)
+        return node.capturedClick()
     }
     private fun settle() = compose.awaitOrDump("commande engagée", 30_000) { !vm().busy.value }
     private fun start(withNext: Boolean = false): Session {

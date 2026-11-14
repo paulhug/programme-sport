@@ -79,8 +79,7 @@ class LiveEditAdmissionJourneyTest {
         val initial = start()
         val old = initial.plan.steps.single { it.id == initial.current }
         tap("training-rail-${old.id}")
-        val oldReplace = requireNotNull(compose.onNodeWithTag("training-replace-${old.id}").performScrollTo()
-            .fetchSemanticsNode().config[SemanticsActions.OnClick].action)
+        val oldReplace = compose.onNodeWithTag("training-replace-${old.id}").performScrollTo().capturedClick()
         tap("training-fatigue"); tap("training-adaptation-review"); tap("training-adaptation-apply")
         compose.awaitOrDump("remplacement partiel canonique", 30_000) { vm().state.value.live?.retired?.contains(old.id) == true && !vm().busy.value }
         val adapted = requireNotNull(vm().state.value.live)
@@ -145,7 +144,7 @@ class LiveEditAdmissionJourneyTest {
         start(loaded = true)
         val source = requireNotNull(vm().state.value.live)
         editor(); review()
-        val oldApply = requireNotNull(compose.onNodeWithTag("live-edit-apply").fetchSemanticsNode().config[SemanticsActions.OnClick].action)
+        val oldApply = compose.onNodeWithTag("live-edit-apply").capturedClick()
         compose.repositoryFixture {
             val gear = vm().state.value.equipment.single { it.id == "bar20" }.copy(tare = 25.0)
             vm().repo.put("equipment", gear.id, Codec.json.encodeToString(gear))

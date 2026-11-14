@@ -359,7 +359,7 @@ class DataLifecycleDeletionTest {
         repository.put("goal_program", program.id, Codec.json.encodeToString(GoalProgram.serializer(), program))
         assertEquals(1, Snapshot(repository.current(), true).goalPrograms.size)
 
-        repository.delete("goal_program", program.id)
+        repository.deleteGoalProgram(program.id) // the real deletion detaches its goals (GoalLifecycle.deletingProgram)
 
         val after = Snapshot(repository.current(), true)
         assertTrue("the program is gone from the current snapshot", after.goalPrograms.isEmpty())

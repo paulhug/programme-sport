@@ -68,7 +68,7 @@ class TrainingRecapInterruptionJourneyTest {
         val source = seed()
         open(source)
         tap("training-recap-delete")
-        val oldDelete = requireNotNull(confirm().fetchSemanticsNode().config[SemanticsActions.OnClick].action)
+        val oldDelete = confirm().capturedClick()
         val before = entries()
         compose.activityRule.scenario.moveToState(Lifecycle.State.STARTED)
         compose.runOnIdle { oldDelete() }
@@ -120,7 +120,7 @@ class TrainingRecapInterruptionJourneyTest {
         val source = seed()
         open(source)
         tap("training-recap-delete")
-        val oldDelete = requireNotNull(confirm().fetchSemanticsNode().config[SemanticsActions.OnClick].action)
+        val oldDelete = confirm().capturedClick()
         val before = entries()
         compose.runOnIdle { vm().busy.value = true; oldDelete(); vm().busy.value = false }
         compose.awaitOrDump("refus visible et formulaire libéré", 30_000) { has("training-recap-delete-error") && !vm().busy.value }

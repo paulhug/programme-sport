@@ -39,11 +39,12 @@ fun ComposeTestRule.awaitOrDump(
 ) {
     try {
         waitUntil(timeoutMillis) {
-            onAllNodes(isRoot()).fetchSemanticsNodes()
+            // Before any setContent there is no hierarchy yet: the repository condition still decides.
+            runCatching { onAllNodes(isRoot()).fetchSemanticsNodes() }
             condition()
         }
     } catch (timeout: ComposeTimeoutException) {
-        throw AssertionError("$what : toujours faux après $timeoutMillis ms.\n${screen()}", timeout)
+        throw AssertionError("$what : toujours faux après $timeoutMillis ms.\n${runCatching { screen() }.getOrDefault("(aucun écran composé)")}", timeout)
     }
 }
 

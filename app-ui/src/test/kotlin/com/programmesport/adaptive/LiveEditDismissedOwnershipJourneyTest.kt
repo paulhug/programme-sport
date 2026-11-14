@@ -52,8 +52,7 @@ class LiveEditDismissedOwnershipJourneyTest {
                 }
             }
             review()
-            val oldApply = requireNotNull(compose.onNodeWithText("Appliquer à la suite de la séance")
-                .fetchSemanticsNode().config[SemanticsActions.OnClick].action)
+            val oldApply = compose.onNodeWithText("Appliquer à la suite de la séance").capturedClick()
             val entries = compose.repositoryFixture { vm.repo.current() }
             compose.runOnIdle { shown = false }
             compose.waitForIdle()

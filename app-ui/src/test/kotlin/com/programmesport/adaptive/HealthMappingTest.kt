@@ -151,7 +151,7 @@ class HealthMappingTest {
                 androidx.health.connect.client.permission.HealthPermission.PERMISSION_READ_HEALTH_DATA_HISTORY,
             health,
         )
-        assertEquals(39, health.size) // 37 distinct metric READ permissions + history + optional background.
+        assertEquals(31, health.size) // sport-only Health (owner decision): 29 metric READ permissions + history + optional background.
         assertEquals(setOf("android.permission.ACCESS_FINE_LOCATION", "android.permission.ACCESS_COARSE_LOCATION"),
             info.requestedPermissions.orEmpty().filter { it.startsWith("android.permission.ACCESS_") && it.endsWith("_LOCATION") }.toSet())
         assertFalse(info.requestedPermissions.orEmpty().contains("android.permission.ACCESS_WIFI_STATE"))

@@ -3,7 +3,7 @@ package com.programmesport.adaptive
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.performScrollTo as composePerformScrollTo
 import androidx.compose.ui.test.onFirst
-import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performClick as composePerformClick
 
 /**
  * Same-package overload, preferred over the star-imported Compose one: scroll to the node when it lives in a
@@ -36,4 +36,15 @@ internal fun androidx.compose.ui.test.junit4.ComposeTestRule.openSyncAdvanced() 
     if (onAllNodes(androidx.compose.ui.test.hasTestTag("sources-state")).fetchSemanticsNodes().isEmpty() &&
         onAllNodes(androidx.compose.ui.test.hasTestTag("health-sync-advanced")).fetchSemanticsNodes().isNotEmpty())
         onNode(androidx.compose.ui.test.hasTestTag("health-sync-advanced")).performScrollTo().performClick()
+}
+
+/**
+ * Same-package overload of the star-imported Compose click: a touch outside the window (an action below the fold)
+ * is retried once after scrolling the node into view. It is still a real injected touch, never a semantic shortcut.
+ */
+internal fun SemanticsNodeInteraction.performClick(): SemanticsNodeInteraction = try {
+    composePerformClick()
+} catch (error: AssertionError) {
+    if (error.message?.contains("Failed to inject touch input") != true) throw error
+    performScrollTo(); composePerformClick()
 }

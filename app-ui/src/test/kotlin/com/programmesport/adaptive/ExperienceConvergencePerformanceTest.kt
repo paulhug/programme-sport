@@ -14,7 +14,7 @@ class ExperienceConvergencePerformanceTest {
         fun ms(block: () -> Unit): Double { val t=System.nanoTime();block();return (System.nanoTime()-t)/1e6 }
         fun median(block: () -> Unit) = List(5) { ms(block) }.sorted()[2]
         val indexMs=ms {
-            assertEquals(195, EssentialGuides.IDS.size)
+            assertEquals(190, EssentialGuides.IDS.size) // same catalogue size as PedagogyTest
             assertTrue(EssentialGuides.IDS.containsAll(setOf("hamstring_stretch", "adductor_straddle_stretch", "couch_stretch", "downhill_walk")))
         }
         val coldSheetMs=ms { assertNotNull(EssentialGuides.of("kb_swing")) }
