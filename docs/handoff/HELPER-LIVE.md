@@ -24,9 +24,9 @@ Premier passage le 2026-11-14 entre 23:16 et 23:43 (Europe/Paris). Les classes m
 | JournalGestureCrossHostRoomJourneyTest | 2/2 vert | — | vert sans modification |
 | FinishedCorrectionJourneyTest | 2/3 | — | à traiter |
 | AmbitionDeclarationCreationApplicationJourneyTest | 2/3 | — | à traiter |
-| CompositeCreationParentApplicationJourneyTest | 0/2 | — | à traiter |
-| CoachRunningTestApplicationJourneyTest | 1/2 | — | à traiter |
-| GoalDraftFormsJourneyTest | 8/10 | — | à traiter |
+| CompositeCreationParentApplicationJourneyTest | 2/2 vert | `30e3c16fd` | Avec ui-test (BOM 2026.09), une activité seulement STARTED n'expose plus ses racines Compose (« No compose hierarchies »). Pendant la pause, le test lit donc l'arbre sémantique non fusionné réel de toutes les fenêtres (même texte, même tag). Le clic sur la section 2 de « Ma semaine » ne l'ouvrait pas (section restée « Faits · ouvert ») : on fait défiler jusqu'à elle, on exige qu'elle soit affichée, on l'active, puis on exige « Proposition · ouvert ». |
+| CoachRunningTestApplicationJourneyTest | 2/2 vert | `013ea3bd1` | Une fois la phrase lue, le retour système ramène d'abord à l'étape de la phrase (BackHandler d'AmbitionCreation2027). Le test ferme avec l'action explicite `ambition-close` (« Garder le brouillon et fermer »). |
+| GoalDraftFormsJourneyTest | 8/10 | — | B3 (bug produit) : les 2 variantes du même test. |
 
 ## Bugs produit
 
@@ -45,3 +45,9 @@ Premier passage le 2026-11-14 entre 23:16 et 23:43 (Europe/Paris). Les classes m
 - Attendu : tant que le repos est inconnu, aucune commande ne relance ni ne prolonge le repos ; seule la reprise manuelle (`training-recovery-ready`) est proposée.
 - Nature : garde contournée. Un appui prolongerait un minuteur dont l'origine est perdue. Je n'ai pas vérifié si `scopedSend` filtre la commande en aval.
 - Suspects : `61e49f3ce` (2026-11-13, ajout de `SessionRecoveryCard` au-dessus du panneau live, `git log -S 'SessionRecoveryCard('`). Le panneau live a ensuite été modifié par `73ab75688`, `0358aca7d` et `96d06af05`.
+
+**B3 — GoalDraftFormsJourneyTest.`free distance can return change distance restore and save the retained target once`** (l. 105, variantes sdk par défaut et [34])
+- Observé : distance libre 7,5 km → « Continuer » → nom « Course personnelle », temps 40:00, échéance 26/11/2026 → « Revenir à la distance » → 8 km → « Continuer ». Avant la restauration d'état, le nom vaut bien « Course personnelle » (mesuré). Après `emulateSavedInstanceStateRestore()`, le champ « Nom de l'objectif » vaut « Course libre · 8 km ».
+- Attendu : le nom saisi survit à la recréation, comme le temps et l'échéance, et c'est lui qui est enregistré.
+- Nature : donnée de saisie perdue à la recréation. Probablement `name`/`previousProtocolName` (`RunningGoalEditor`, RunningGoalsScreen.kt l. 175-185) restaurés par l'hôte de continuité `GoalEditorContinuityHost` / `SaveableStateProvider("custom-running-target")`, mais je ne l'ai pas isolé.
+- Suspects : `61e49f3ce` (2026-11-13, `GoalEditorContinuityHost`, `git log -S 'fun GoalEditorContinuityHost'`), `0358aca7d` (dernière modification de RunningGoalsScreen.kt).
