@@ -753,7 +753,9 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     internal val sessionPreviewCatalogueDigest: String by lazy { com.programmesport.experience.training.SessionPreviewAuthority.catalogueDigest(pack) }
     /** Journal sources a session preview depends on; display markers (an editorial seen today, written in the
      *  background) are never a source and must not void an open preview. */
-    internal fun previewHeadIds(entries: List<Entry>): Set<String> = entries.filterNot { it.kind == "editorial_shown" }.map { it.id }.toSet()
+    // The Studio draft is re-saved after its preview opens; a custom-studio start re-prepares from its verified
+    // preparation and refuses any prescription that differs from the preview, so the draft row is not a source here.
+    internal fun previewHeadIds(entries: List<Entry>): Set<String> = entries.filterNot { it.kind == "editorial_shown" || it.kind == "workout_draft" }.map { it.id }.toSet()
     private fun requireSessionPreview(review: com.programmesport.experience.training.SessionPreviewReview, shown: Plan, heads: List<Entry>) {
         val settings = heads.singleOrNull { it.kind == "settings" }?.let { Codec.json.decodeFromString<Settings>(it.payload) } ?: Settings()
         require(com.programmesport.experience.training.SessionPreviewAuthority.isCurrent(review, shown,
