@@ -146,6 +146,10 @@ class PlanningUndoReceiptJourneyTest {
 
         openRow(key)
         sheetAction("planning-action-cancel_day")
+        // L'annulation d'un jour se confirme désormais dans la feuille même (« Confirmer l’annulation »).
+        compose.onNodeWithTag("planning-cancel-confirmation").assertExists()
+        assertEquals(j4, journal(vm))
+        compose.onNodeWithTag("planning-cancel-confirm").performScrollTo().assertIsDisplayed().performClick()
         settled(vm, "annulation du jour écrite")
         val j5 = journal(vm)
         assertOneMoreRevision(j4, j5, id)
@@ -252,10 +256,12 @@ class PlanningUndoReceiptJourneyTest {
         val j0 = journal(vm)
         openRow("course-${course.id}-$wednesday")
         sheetAction("planning-action-end")
+        // Une seule confirmation, dans la feuille : l'hôte ne repose plus la question (« Arrêter »).
+        compose.onNodeWithTag("planning-end-confirmation").assertExists()
+        assertEquals(j0, journal(vm))
         compose.onNodeWithTag("planning-end-confirm").performScrollTo().assertIsDisplayed().performClick()
-        compose.awaitOrDump("confirmation de l'arrêt", 10_000) { compose.onAllNodesWithText("Arrêter").fetchSemanticsNodes().isNotEmpty() }
-        compose.onAllNodesWithText("Arrêter").onLast().performClick()
         settled(vm, "arrêt écrit")
+        compose.onAllNodesWithText("Arrêter").assertCountEquals(0)
         assertOneMoreRevision(j0, journal(vm), course.id)
         assertEquals(SportEngagement.Status.ENDED, stored(vm).engagements.single().status)
         compose.onNodeWithTag("planning-receipt").performScrollTo().assertIsDisplayed()
