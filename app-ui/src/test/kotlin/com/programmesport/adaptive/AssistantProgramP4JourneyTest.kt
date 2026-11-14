@@ -51,7 +51,7 @@ class AssistantProgramP4JourneyTest {
         compose.runOnIdle { vm.cloudPreferences.enabled = false; vm.cloudPreferences.forced = "ENGINE" }
         ready("programme loaded") { vm.state.value.goalPrograms.singleOrNull() == parent }
         compose.openProductDestination("goal-projects")
-        tap("goal-program-${parent.id}"); tap("program-ask-assistant")
+        ready("goal-program-${parent.id}") { has("goal-program-${parent.id}") }; compose.onNodeWithTag("goal-program-${parent.id}").performScrollTo().performTouchInput { click(androidx.compose.ui.geometry.Offset(width / 2f, 24f)) }; tap("program-ask-assistant")
         ready("exact programme context") { has("assistant-input") }
         return Fixture(vm, parent, goals, activity)
     }

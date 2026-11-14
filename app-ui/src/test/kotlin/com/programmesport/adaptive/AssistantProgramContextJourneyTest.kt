@@ -42,7 +42,7 @@ class AssistantProgramContextJourneyTest {
         compose.runOnIdle { vm.cloudPreferences.enabled = false; vm.cloudPreferences.forced = "ENGINE" }
         ready("programmes loaded") { vm.state.value.goalPrograms.size == 2 }
         compose.openProductDestination("goal-projects")
-        tap("goal-program-${exact.id}"); tap("program-ask-assistant")
+        ready("goal-program-${exact.id}") { has("goal-program-${exact.id}") }; compose.onNodeWithTag("goal-program-${exact.id}").performScrollTo().performTouchInput { click(androidx.compose.ui.geometry.Offset(width / 2f, 24f)) }; tap("program-ask-assistant")
         ready("exact program context") { has("assistant-input") && compose.onAllNodesWithText("Programme choisi").fetchSemanticsNodes().isNotEmpty() }
         return vm to exact
     }

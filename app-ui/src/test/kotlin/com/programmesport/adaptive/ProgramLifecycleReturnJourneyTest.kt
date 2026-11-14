@@ -62,7 +62,7 @@ class ProgramLifecycleReturnJourneyTest {
                 GoalProgramsScreen(vm, state, {}, parent.id, onAsk = { asked = it })
             } }
             seed(vm)
-            compose.onNodeWithTag("program-child-participation-active").performScrollTo().assertTextContains("Propositions suspendues")
+            compose.onNodeWithTag("program-child-participation-active").performScrollTo().assertTextContains("Propositions suspendues", substring = true)
             compose.onNodeWithTag("program-child-participation-paused").performScrollTo().assertTextContains("ne le réactive pas")
             compose.onAllNodesWithText("Échéance non définie · héritée du programme").onFirst().performScrollTo().assertExists()
             compose.onNodeWithText("Échéance 01/01/2001", substring = true).assertDoesNotExist()

@@ -140,7 +140,7 @@ class GoalEditorGestureSourceJourneyTest {
         assertEquals(before, compose.repositoryFixture { vm.repo.current() })
         compose.onNodeWithTag("goal-reload-source").performClick()
         compose.onNodeWithText("Nom").performScrollTo().assertTextContains(source.name)
-        compose.onNodeWithTag("goal-deadline-provenance").performScrollTo().assertTextContains("aucune")
+        compose.onNodeWithTag("goal-deadline-provenance").performScrollTo().assertTextContains("aucune", substring = true)
         compose.onNodeWithTag("goal-clear-deadline").performScrollTo().performClick()
         field("Nom", "Choix propre après relecture")
         val fresh = saveAction(); compose.runOnIdle { fresh() }

@@ -357,8 +357,13 @@ internal fun Today2027(
                                     catch (_: IllegalArgumentException) { null }
                                 }
                                 .firstOrNull { it.trainingEnabled }?.let { canonical ->
-                                    com.programmesport.programme.ProgramReferences.read(canonical.sheet, input, state.tests,
-                                        civilClock.now, state.observations).map(com.programmesport.programme.ProgramReferences::lineFr)
+                                    val references = com.programmesport.programme.ProgramReferences.read(canonical.sheet, input, state.tests,
+                                        civilClock.now, state.observations)
+                                    // Every axis keeps its line; an axis without a measured reference still says what it aims at.
+                                    canonical.sheet.goals.map { goal ->
+                                        references.firstOrNull { it.goal == goal }?.let(com.programmesport.programme.ProgramReferences::lineFr)
+                                            ?: com.programmesport.programme.ProgramSheet.lineFr(goal)
+                                    }
                                 }.orEmpty()
                         }
                         val programCard = programCardReading.value.orEmpty()

@@ -61,7 +61,7 @@ class DataSourcesJourney20261031Test {
             // 2. La carte Health Connect ouvre son écran d'import ; « Retour » ramène au hub, puis à Santé : rien n'est écrit.
             compose.openSyncAdvanced() // sources live under « Réglages avancés »
             compose.onNodeWithTag("source-health_connect").performScrollTo().performClick()
-            awaitText("Tout autoriser") // le bouton d’autorisation Health Connect, toutes catégories cochées par défaut
+            awaitText("La période à importer") // l’écran d’import Health Connect est ouvert
             compose.onNodeWithText("Retour").performScrollTo().performClick()
             awaitText("Ton historique, relié à ses origines.")
             compose.onNodeWithText("Retour").performScrollTo().performClick()

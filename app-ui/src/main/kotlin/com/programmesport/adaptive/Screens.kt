@@ -204,7 +204,9 @@ fun HistoryScreen(
                     )
                     a.notes?.let { Text(it) }
                     Empty(a.sources.joinToString(" · ") { it.name })
-                    TextButton({ inspectedActivity = a.id }, Modifier.testTag("activity-history-detail-${a.id}")) {
+                    // A planned session opens its full canonical sheet, which offers its preview; others keep the read-only sheet.
+                    TextButton({ if (a.state == ActivityState.PLANNED && a.targets.isNotEmpty()) edit(a) else inspectedActivity = a.id },
+                        Modifier.testTag("activity-history-detail-${a.id}")) {
                         Text("Voir l’activité et ses sources")
                     }
                     if (a.sets.isNotEmpty()) {

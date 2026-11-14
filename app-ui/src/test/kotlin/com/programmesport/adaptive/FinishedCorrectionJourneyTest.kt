@@ -120,8 +120,11 @@ class FinishedCorrectionJourneyTest {
         val activity = vm().state.value.activities.single { it.id == source.id }
         assertEquals(ActivityState.COMPLETED, activity.state); assertEquals(previousActivity.duration, activity.duration)
         assertEquals(previousActivity.targets, activity.targets); assertEquals(revised.actual, activity.sets)
-        compose.onNodeWithTag("training-recap-set-${actual.id}").performScrollTo().assertTextContains("RPE 7,255", substring = true)
-        compose.onNodeWithTag("training-recap-set-${actual.id}").assertTextContains("repos réel avant série", substring = true)
+        compose.onNodeWithTag("training-recap-set-${actual.id}").performScrollTo()
+        // The set row lays its facts out as separate texts; each fact must be shown inside that exact row.
+        val inRow = hasAnyAncestor(hasTestTag("training-recap-set-${actual.id}")) or hasTestTag("training-recap-set-${actual.id}")
+        compose.onAllNodes(inRow and hasText("RPE 7,255", substring = true), useUnmergedTree = true).onFirst().assertExists()
+        compose.onAllNodes(inRow and hasText("repos réel avant série", substring = true), useUnmergedTree = true).onFirst().assertExists()
     }
 
     @Test fun aPartialRecapKeepsItsDraftOnConcurrentCorrectionAndReloadIsAnExplicitChoice() {

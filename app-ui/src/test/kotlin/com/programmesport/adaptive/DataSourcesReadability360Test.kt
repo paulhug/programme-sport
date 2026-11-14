@@ -77,7 +77,9 @@ class DataSourcesReadability360Test {
             compose.awaitOrDump("étape confirmation visible (sombre=$shade)") {
                 compose.onAllNodesWithText("Ta confirmation", substring = true).fetchSemanticsNodes().isNotEmpty()
             }
-            // La garantie, la plus longue phrase convertie, reste entière et visible.
+            // La garantie, la plus longue phrase convertie, reste entière et visible (sous « Comment c’est calculé »).
+            if (compose.onAllNodesWithText("Rien n’entre dans ton journal sans ton accord", substring = true).fetchSemanticsNodes().isEmpty())
+                compose.onNodeWithTag("health-sync-technical").performScrollTo().performClick()
             compose.awaitOrDump("garantie visible (sombre=$shade)") {
                 compose.onAllNodesWithText("Rien n’entre dans ton journal sans ton accord", substring = true).fetchSemanticsNodes().isNotEmpty()
             }
