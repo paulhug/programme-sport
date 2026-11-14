@@ -59,6 +59,7 @@ class CW039ProtocolChoiceApplicationJourneyTest {
         compose.onNodeWithTag("ambition-new").performScrollTo().performClick()
 
         fun phrase(text: String): String {
+            compose.openAmbitionCreationDetails() // steps sit behind the simplified atelier details
             compose.onNodeWithTag("ambition-step-understood").performScrollTo().performClick()
             compose.onNodeWithTag("ambition-phrase").performScrollTo().performTextReplacement(text)
             compose.onNodeWithTag("ambition-confirm-understanding").performScrollTo().performClick()
@@ -100,6 +101,7 @@ class CW039ProtocolChoiceApplicationJourneyTest {
         assertTrue(vm.ambitionAtelier.presentation.value.path.let { it.reasonsFr + it.unknownsFr + it.limitsFr }.toString(),
             vm.ambitionAtelier.presentation.value.path.sessions.any { it.candidate.methodId == "d35-dips_max" })
         val expected = vm.ambitionAtelier.configuration.value
+        compose.openAmbitionCreationDetails() // steps sit behind the simplified atelier details
         compose.onNodeWithTag("ambition-step-path").performScrollTo().performClick()
         compose.onNodeWithTag("ambition-prepare-adoption").performScrollTo().performClick()
         compose.awaitOrDump("P4 preview without a goal write", 20_000) { vm.ambitionAtelier.action.value?.phase == ActionPhase.PREPARED }
@@ -157,6 +159,7 @@ class CW039ProtocolChoiceApplicationJourneyTest {
         assertTrue(row.sources.any { it.id == test.id })
         assertTrue(vm.ambitionAtelier.presentation.value.path.sessions.isEmpty())
         val config = vm.ambitionAtelier.configuration.value
+        compose.openAmbitionCreationDetails() // steps sit behind the simplified atelier details
         compose.onNodeWithTag("ambition-step-path").performScrollTo().performClick()
         compose.onNodeWithTag("ambition-prepare-adoption").performScrollTo().performClick()
         compose.awaitOrDump("P4 prepared without write", 20_000) { vm.ambitionAtelier.action.value?.phase == ActionPhase.PREPARED }

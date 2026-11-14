@@ -60,6 +60,7 @@ class AssistantCompositeCreationMainJourneyTest {
         val oldConfirm = compose.onNodeWithTag("action-confirm").captureApplicationClick()
         // The real editor invalidates that review. A queued old button cannot adopt the old phrase.
         val corrected = phrase.replace("140 kg", "150 kg")
+        compose.openAmbitionCreationDetails() // steps sit behind the simplified atelier details
         tap("ambition-step-understood")
         compose.onNodeWithTag("ambition-phrase").performScrollTo().performTextReplacement(corrected)
         compose.runOnIdle { oldConfirm() }

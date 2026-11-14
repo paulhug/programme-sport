@@ -186,6 +186,7 @@ class FiveAmbitionsApplicationJourneyTest {
         ready("the actual demand citation is displayed after layout") {runCatching {demandSource.assertIsDisplayed()}.isSuccess}
         demandSource.assertIsDisplayed()
         note("requirements",initial.demands)
+        compose.openAmbitionCreationDetails() // steps sit behind the simplified atelier details
         click("ambition-step-known")
         // An explicit unknown is tested without choosing the first protocol or inventing a fact.
         val unknown=vm.ambitionAtelier.clarifications.value.questions.firstOrNull()
@@ -201,6 +202,7 @@ class FiveAmbitionsApplicationJourneyTest {
         val scene=vm.ambitionAtelier.presentation.value
         assertTrue(scene.state.rows.filter {it.nature==CapacityNature.UNKNOWN}.all {it.valueFr==null})
         note("known",scene.state.rows)
+        compose.openAmbitionCreationDetails() // steps sit behind the simplified atelier details
         click("ambition-step-path")
         note("path",scene.path)
     }
@@ -236,6 +238,7 @@ class FiveAmbitionsApplicationJourneyTest {
     private fun adopt(phrase:String):Goal {
         val before=compose.repositoryFixture {vm.repo.current()}
         val ids=vm.state.value.goals.map {it.id}.toSet()
+        compose.openAmbitionCreationDetails() // steps sit behind the simplified atelier details
         click("ambition-step-path")
         click("ambition-prepare-adoption")
         ready("actual adoption P4") {vm.ambitionAtelier.action.value?.phase==ActionPhase.PREPARED}

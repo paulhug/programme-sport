@@ -69,6 +69,7 @@ class AmbitionAtelier2027JourneyTest {
         compose.onNodeWithTag("ambition-confirm-understanding").performScrollTo().performClick()
         AtelierStep.entries.forEach { compose.onNodeWithTag("ambition-section-${it.name.lowercase()}").assertExists() }
         compose.onNodeWithTag("ambition-demand-source").performScrollTo().assertIsDisplayed()
+        compose.openAmbitionCreationDetails() // steps sit behind the simplified atelier details
         compose.onNodeWithTag("ambition-step-understood").performScrollTo().performClick()
         compose.assertTagShowsText("ambition-phrase", "Courir un marathon en 3 h 15")
         compose.onNodeWithTag("ambition-close").performScrollTo().assertHeightIsAtLeast(48.dp).performClick()

@@ -52,6 +52,7 @@ class AmbitionMeasuredMethodsApplicationJourneyTest {
         compose.awaitOrDump("configured fresh C4", 20_000) { !vm.ambitionAtelier.busy.value && vm.ambitionAtelier.presentation.value.path.canonicalRevision != null }
     }
     private fun adoptAndReopen(vm: AppModel, id: String, protocol: String, fields: Map<String, String?>): Goal {
+        compose.openAmbitionCreationDetails() // steps sit behind the simplified atelier details
         compose.onNodeWithTag("ambition-step-path").performScrollTo().performClick()
         compose.onNodeWithTag("ambition-prepare-adoption").performScrollTo().performClick()
         compose.awaitOrDump("explicit P4 review only", 20_000) { vm.ambitionAtelier.action.value?.phase == ActionPhase.PREPARED }
