@@ -572,9 +572,9 @@ fun SportApp(
     val previewGestureCurrent = trainingGestureCurrent()
     val showPlan: (Plan) -> Unit = { p ->
         if (previewGestureCurrent() && navigationDataEpoch == vm.dataEpoch.value && state.loaded &&
-            vm.state.value.entries.map { it.id }.toSet() == state.entries.map { it.id }.toSet()) {
+            vm.previewHeadIds(vm.state.value.entries) == vm.previewHeadIds(state.entries)) {
             navigationMemory.previewReview.value = com.programmesport.experience.training.SessionPreviewAuthority.capture(
-                p, state.entries.map { it.id }.toSet(), civilClock.now, civilClock.zone, vm.sessionPreviewCatalogueDigest, navigationDataEpoch)
+                p, vm.previewHeadIds(state.entries), civilClock.now, civilClock.zone, vm.sessionPreviewCatalogueDigest, navigationDataEpoch)
             navigationMemory.previewPlan.value = p
             chosenPlanId = p.id
         } else vm.message.value = "Cette proposition a changé. Relis les choix actuels avant d’ouvrir son aperçu."

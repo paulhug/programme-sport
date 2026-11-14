@@ -283,7 +283,7 @@ internal fun TrainingPreviewHost(
     val latestReview by rememberUpdatedState(previewReview)
     val catalogueDigest = vm.sessionPreviewCatalogueDigest
     val currentPreview = journal.loaded && SessionPreviewAuthority.isCurrent(previewReview, plan,
-        journal.entries.map { it.id }.toSet(), civil.now, zone, catalogueDigest, epoch)
+        vm.previewHeadIds(journal.entries), civil.now, zone, catalogueDigest, epoch)
     val staleFr = when {
         !journal.loaded -> "Lecture du journal avant de commencer…"
         previewReview == null -> "Cet aperçu temporaire n’a plus sa source de vérification. Rouvre une proposition depuis ton programme."
@@ -295,7 +295,7 @@ internal fun TrainingPreviewHost(
         if (!current() || vm.busy.value) return
         val actual = vm.state.value
         val valid = actual.loaded && SessionPreviewAuthority.isCurrent(previewReview, plan,
-            actual.entries.map { it.id }.toSet(), System.currentTimeMillis(), AmbitionPathFeedClock.presentationZone(actual.settings),
+            vm.previewHeadIds(actual.entries), System.currentTimeMillis(), AmbitionPathFeedClock.presentationZone(actual.settings),
             catalogueDigest, vm.dataEpoch.value)
         if (valid) onStart() else vm.message.value = "L’aperçu a changé. Reviens aux propositions avant de commencer."
     }

@@ -751,10 +751,13 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         proposalStamp = ProposalFreshness.stamp(trajectory, pack, input, tests, now)
     }
     internal val sessionPreviewCatalogueDigest: String by lazy { com.programmesport.experience.training.SessionPreviewAuthority.catalogueDigest(pack) }
+    /** Journal sources a session preview depends on; display markers (an editorial seen today, written in the
+     *  background) are never a source and must not void an open preview. */
+    internal fun previewHeadIds(entries: List<Entry>): Set<String> = entries.filterNot { it.kind == "editorial_shown" }.map { it.id }.toSet()
     private fun requireSessionPreview(review: com.programmesport.experience.training.SessionPreviewReview, shown: Plan, heads: List<Entry>) {
         val settings = heads.singleOrNull { it.kind == "settings" }?.let { Codec.json.decodeFromString<Settings>(it.payload) } ?: Settings()
         require(com.programmesport.experience.training.SessionPreviewAuthority.isCurrent(review, shown,
-            heads.map { it.id }.toSet(), System.currentTimeMillis(), AmbitionPathFeedClock.presentationZone(settings),
+            previewHeadIds(heads), System.currentTimeMillis(), AmbitionPathFeedClock.presentationZone(settings),
             sessionPreviewCatalogueDigest, dataEpoch.value)) {
             "L’aperçu, le budget, le matériel ou le programme a changé. Relis une nouvelle proposition avant de commencer."
         }

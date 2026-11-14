@@ -44,7 +44,9 @@ class BodyFactsHostJourneyTest {
     private fun has(tag: String) = compose.onAllNodesWithTag(tag, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
     private fun database() = Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext<Context>(), LocalDatabase::class.java).build()
     private fun seed(repo: Repository, allowed: Boolean = true, weight: Double = 80.0): Snapshot = compose.repositoryFixture {
-        val sets = listOf(SetResult("synthetic-host-set", "synthetic-step", "pushup", Block.MAIN, 1, at, Load(LoadKind.BODYWEIGHT), reps = 8))
+        // A recorded set belongs to an actual step of its plan (journal validation).
+        val step = plan.steps.first { it.exercise == "pushup" }
+        val sets = listOf(SetResult("synthetic-host-set", step.id, "pushup", step.block, 1, at, Load(LoadKind.BODYWEIGHT), reps = 8))
         val activity = Activity("synthetic-host-session", "strength", at, "UTC", duration = 600,
             sources = listOf(Source(Origin.MANUAL, "SYNTHETIC", at = at)), sets = sets)
         val session = Session(activity.id, plan, at, null, stage = Stage.COMPLETE, actual = sets, finished = at + 600_000)

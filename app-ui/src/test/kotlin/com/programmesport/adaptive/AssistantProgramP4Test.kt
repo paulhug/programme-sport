@@ -113,15 +113,19 @@ class AssistantProgramP4Test {
         assertEquals(body, Snapshot(repo.current(), true).goalPrograms.single())
     }
     @Test fun legacyPriorityTwoIsPreservedForStatusAndCanBeRepairedOnlyWhenExplicitlyRequested() = database { repo ->
-        val legacy = parent.copy(defaultPriority = 2.0)
+        // The journal has refused priorities outside 0.5..1.5 since programmes exist (18/09): a stored 2.0 cannot occur.
+        assertThrows(IllegalArgumentException::class.java) {
+            runBlocking { repo.put("goal_program", parent.id, Codec.json.encodeToString(parent.copy(defaultPriority = 2.0))) }
+        }
+        val legacy = parent.copy(defaultPriority = 1.5)
         repo.put("goal_program", legacy.id, Codec.json.encodeToString(legacy))
         val reply = turn(repo, "Mets ce programme en pause")
         confirm(repo, repo.prepareAssistantProgramChange(legacy, legacy.copy(status = GoalProgramStatus.PAUSED), reply.id))
         val paused = Snapshot(repo.current(), true).goalPrograms.single()
-        assertEquals(2.0, paused.defaultPriority!!, 0.0)
-        val repair = turn(repo, "Mets la priorité de ce programme à 1,5")
-        confirm(repo, repo.prepareAssistantProgramChange(paused, paused.copy(defaultPriority = 1.5), repair.id))
-        assertEquals(paused.copy(defaultPriority = 1.5), Snapshot(repo.current(), true).goalPrograms.single())
+        assertEquals("A status change keeps the stored priority", 1.5, paused.defaultPriority!!, 0.0)
+        val repair = turn(repo, "Mets la priorité de ce programme à 1")
+        confirm(repo, repo.prepareAssistantProgramChange(paused, paused.copy(defaultPriority = 1.0), repair.id))
+        assertEquals(paused.copy(defaultPriority = 1.0), Snapshot(repo.current(), true).goalPrograms.single())
         assertEquals(children.associateBy { it.id }, Snapshot(repo.current(), true).goals.associateBy { it.id })
     }
     @Test fun deniedBodyProgrammeStopsTheActualAssistantBeforeAnEnabledBackendCanReadOrPrepareIt() = database { repo ->

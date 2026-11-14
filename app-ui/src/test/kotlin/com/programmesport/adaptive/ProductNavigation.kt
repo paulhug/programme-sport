@@ -54,6 +54,15 @@ internal fun ComposeTestRule.openProductDestination(id:String) {
             awaitOrDump("les sous-onglets du Corps") { onAllNodesWithTag("space-tab-progress").fetchSemanticsNodes().isNotEmpty() }
             onNodeWithTag("space-tab-progress").performClick()
         }
+        "goal-projects" -> {
+            // Programmes d'objectifs : reached through the finder, like a person, then its own hit.
+            onNodeWithTag("find-feature").performClick()
+            waitUntil(15000) { onAllNodesWithText("Que cherches-tu ?").fetchSemanticsNodes().isNotEmpty() }
+            onNodeWithText("Que cherches-tu ?").performTextReplacement("Programmes d’objectifs")
+            awaitOrDump("le résultat canonique $id") {onAllNodesWithTag("global-search-hit-feature-$id").fetchSemanticsNodes().isNotEmpty()}
+            onNodeWithTag("global-search-hit-feature-$id").performScrollTo().performClick()
+            awaitOrDump("la recherche refermée sur $id") { onAllNodesWithText("Que cherches-tu ?").fetchSemanticsNodes().isEmpty() }
+        }
         "profile" -> {
             onNodeWithTag("find-feature").performClick()
             waitUntil(15000) { onAllNodesWithText("Que cherches-tu ?").fetchSemanticsNodes().isNotEmpty() }

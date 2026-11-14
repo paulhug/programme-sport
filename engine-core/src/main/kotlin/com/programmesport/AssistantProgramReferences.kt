@@ -33,7 +33,7 @@ object AssistantProgramReferences {
         if (quotes.isNotEmpty()) return false
         val tail = Regex("\\b(?:programme|celui ci)\\b(.*)$").find(clean)?.groupValues?.get(1)?.trim()
         if (tail != null && tail.isNotBlank() &&
-            !Regex("^(?:en pause|en cours|a |au |de |du |des |actuel\\b|courant\\b|selectionne\\b|ci\\b|la\\b|que je consulte\\b|dont on vient de parler\\b)").containsMatchIn(tail)) return false
+            !Regex("^(?:en pause|en cours|a\\b|au\\b|de\\b|du\\b|des\\b|actuel\\b|courant\\b|selectionne\\b|ci\\b|la\\b|que je consulte\\b|dont on vient de parler\\b)").containsMatchIn(tail)) return false
         return Regex("\\b(?:ce programme|mon programme|le programme|ce meme programme|celui ci|sa description|sa priorite|son echeance|son nom)\\b").containsMatchIn(clean) ||
             Regex("\\b(?:mets|mettre|passe|reprends|reactive|renomme|retire|modifie|change|fixe) (?:le|lui)\\b").containsMatchIn(clean)
     }

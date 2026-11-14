@@ -101,7 +101,7 @@ class GoalDraftFormsJourneyTest {
         field("Distance en kilomètres","8")
         fixed("Continuer vers l’objectif")
         restoration.emulateSavedInstanceStateRestore()
-        compose.onNodeWithText("Course libre · 8 km").performScrollTo().assertExists()
+        compose.onAllNodesWithText("Course libre · 8 km").onFirst().performScrollTo().assertExists()  // title and summary both name it
         compose.onNodeWithText("Nom de l’objectif").performScrollTo().assertTextContains("Course personnelle")
         compose.onNodeWithText("Temps visé · facultatif").performScrollTo().assertTextContains("40:00")
         compose.onNodeWithText("Échéance facultative").performScrollTo().assertTextContains("26/11/2026")

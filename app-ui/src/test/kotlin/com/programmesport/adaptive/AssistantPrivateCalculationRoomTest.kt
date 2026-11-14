@@ -59,7 +59,7 @@ class AssistantPrivateCalculationRoomTest {
         assertFalse(afterRevoke.contains("Santé — proposition calculée"))
         assertEquals(before, repo.current().filterNot { it.kind == "assistant_turn" })
         assertEquals(activity, Snapshot(repo.current(), true).activities.single())
-        assertSame(original.input, AssistantModelPrivacy.world(original).input)
+        AssistantModelPrivacy.world(original).input.let { kept -> assertEquals(original.input, kept.copy(settings = original.input.settings)); assertSame(original.input.activities, kept.activities) }  // only the denial flag is copied (7e6e6ac9c)
     }
 
     @Test fun existingPublicPlanningRemainsExplainableWithoutRevealingThePrivatePainNotice() = database { repo ->

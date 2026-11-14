@@ -36,7 +36,7 @@ class AssistantImeOwnershipJourneyTest {
         compose.runOnIdle { vm.cloudPreferences.enabled = false }
     }
     private fun edit() = requireNotNull(compose.onNodeWithTag("assistant-input").fetchSemanticsNode().config[SemanticsActions.SetText].action)
-    private fun send() = requireNotNull(compose.onNodeWithTag("assistant-send").fetchSemanticsNode().config[SemanticsActions.OnClick].action)
+    private fun send() = compose.onNodeWithTag("assistant-send").captureApplicationClick()  // old application callback (CapturedApplicationClick)
     private fun noTurn(vm: AppModel) {
         assertNull(vm.assistantPending.value)
         compose.repositoryFixture { assertTrue(vm.repo.conversation(vm.assistantConversation.value).isEmpty()) }
@@ -57,7 +57,7 @@ class AssistantImeOwnershipJourneyTest {
             }
             val staleEdit = edit()
             val staleSend = send()
-            val staleNew = requireNotNull(compose.onAllNodesWithTag("assistant-new").onFirst().fetchSemanticsNode().config[SemanticsActions.OnClick].action)
+            val staleNew = compose.onAllNodesWithTag("assistant-new").onFirst().captureApplicationClick()
             val conversation = vm.assistantConversation.value
             compose.runOnIdle {
                 request = 2; context = null; prompt = "SYNTHETIC chosen new context prompt"
