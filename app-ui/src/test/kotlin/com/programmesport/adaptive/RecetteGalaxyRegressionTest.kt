@@ -76,7 +76,9 @@ class RecetteGalaxyRegressionTest {
         compose.waitUntil(15000) { compose.onAllNodesWithTag("assistant-model-banner").fetchSemanticsNodes().isNotEmpty() }
         // Recette 0.46 (WC-G46-AI-01) : la bannière nomme la phase réelle, jamais un « indisponible » vague.
         compose.onNodeWithTag("assistant-model-banner")
-            .assert(hasText("Aucun modèle installé", substring = true) or hasText("Le modèle local est désactivé", substring = true))
+            .assert(hasText("Aucun modèle installé", substring = true) or hasText("Le modèle local est désactivé", substring = true) or
+                // V1.1 : le modèle système (Gemini Nano) est la voie par défaut ; sa phase réelle est nommée.
+                hasText("Gemini Nano · ", substring = true))
         compose.onNodeWithTag("assistant-configure").performClick()
         compose.waitUntil(15000) { compose.onAllNodesWithTag("assistant-settings-local-ai").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithText("Assistant / IA").assertExists()
@@ -227,6 +229,9 @@ class RecetteGalaxyRegressionTest {
         // Depuis la 0.42, tout ce qui règle l'Assistant vit dans Paramètres → Assistant / IA.
         compose.onNodeWithText("Ouvrir les réglages de l'Assistant").performScrollTo().performClick()
         compose.waitUntil(15000) { compose.onAllNodesWithTag("assistant-settings-local-ai").fetchSemanticsNodes().isNotEmpty() }
+        // Les réglages des modèles importés sont repliés sous leur section facultative.
+        if (compose.onAllNodesWithTag("choice-Profil mémoire du modèle").fetchSemanticsNodes().isEmpty())
+            compose.onNodeWithTag("assistant-imported-models").performScrollTo().performClick()
         compose.onNodeWithTag("choice-Profil mémoire du modèle").performScrollTo().assertExists()
         compose.onNodeWithTag("choice-Processeur du modèle").performScrollTo().assertExists()
     }

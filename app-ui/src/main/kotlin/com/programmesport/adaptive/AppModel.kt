@@ -1221,9 +1221,11 @@ class AppModel(app: Application) : AndroidViewModel(app) {
 
     private class PublicOperationRefusal(val publicSentence: String, cause: Exception) : Exception(cause)
 
-    fun run(onError: ((String) -> Unit)? = null, task: suspend () -> Unit) {
-        // V1.1 lot 7 : un geste pendant une opération en cours n'est plus perdu en silence.
+    fun run(onError: ((String) -> Unit)? = null, silentWhenBusy: Boolean = false, task: suspend () -> Unit) {
+        // V1.1 lot 7 : un geste pendant une opération en cours n'est plus perdu en silence,
+        // sauf la répétition d'un geste de séance (double appui) : la première action suffit.
         if (busy.value) {
+            if (silentWhenBusy) return
             val refusal = "Une opération est en cours : réessaie dans un instant."
             message.value = refusal
             onError?.invoke(refusal)
@@ -2139,7 +2141,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         sessionId: String? = null,
         owner: SessionOwner = sessionOwner,
         onSaved: () -> Unit = {},
-    ) = run {
+    ) = run(silentWhenBusy = true) {
         val s =
             requireNotNull(
                 if (sessionId == null) state.value.live
