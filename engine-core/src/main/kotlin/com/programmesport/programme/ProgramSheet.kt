@@ -88,7 +88,10 @@ object ProgramSheet {
             run {
                 if (Regex("""perdre du poids|maigrir|\bpoids\b|perdre \d+ ?kg|stabiliser""").containsMatchIn(c) && !Regex("""couch|squat|souleve""").containsMatchIn(c)) {
                     val kgs = Regex("""(\d{2,3}(?:[.,]\d)?)\s*kg""").findAll(c).mapNotNull { num(it.groupValues[1]) }.filter { it in 30.0..300.0 }.toList()
-                    if (kgs.isNotEmpty()) goals += weight(kgs.first(), kgs.drop(1), weeks)
+                    // « atteindre 72 kg » names a target: the starting weight stays unknown until it is measured.
+                    if (kgs.size == 1 && Regex("""atteindre|arriver a|descendre a|viser|objectif|revenir a""").containsMatchIn(c))
+                        goals += Goal(Kind.BODY_WEIGHT, "Poids", null, null, kgs, "kg")
+                    else if (kgs.isNotEmpty()) goals += weight(kgs.first(), kgs.drop(1), weeks)
                     else goals += Goal(Kind.BODY_WEIGHT, "Poids", unit = "kg")
                 }
                 if (Regex("""developpe\w* couch|\bbench\b|souleve\w* de terre|deadlift|\bsquat\b|developpe\w* militaire|strict press|overhead press|rowing\s+(?:a\s+la\s+)?barre|tirage\s+(?:a\s+la\s+)?barre""").containsMatchIn(c)) {
