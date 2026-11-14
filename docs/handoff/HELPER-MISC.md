@@ -18,9 +18,9 @@
 | FirstReferenceProtocolJourneyTest | 3/3 vert | `2860eb540` | L'éditeur ciblé enveloppe la question native et son testTag extérieur l'emporte. L'unicité est vérifiée par l'étiquette de l'éditeur, le titre « Préciser … » unique et l'option hang_max descendante. |
 | SelfKnowledgeBindingTest | 1/2 | — | B2 (bug produit). |
 | FirstProgramMeasurementNeedsBindingTest | 5/7 | — | B3, B4 (bugs produit). |
-| DigitalBodyGeometryReadinessTest | 2/3 | — | à traiter |
-| BodyImageGenerationJourneyTest | 0/1 | — | à traiter |
-| LocalSpeechOutputTest | 3/5 | — | à traiter |
+| DigitalBodyGeometryReadinessTest | 2/3 | — | E1 (limite d'environnement probable, pas de correction possible côté test sans affaiblir). |
+| BodyImageGenerationJourneyTest | 0/1 | — | E1 (limite d'environnement Robolectric : vue « accélérée matériel », le chemin logiciel testé est inatteignable). |
+| LocalSpeechOutputTest | 3/5 | — | B7 (bug produit, focus audio). |
 | NarrationPayloadPrivacyTest | 3/4 (instable) | — | B5. |
 | NarrationSettingsRevocationTest | 1/1 vert | `0ae415014` | Remplacer le contenu de MainActivity ferme son `JournalGestureAuthority`, ce qui rend la politique inactive (61e49f3ce). Le test réinstalle la même liaison que MainActivity (autorité liée au premier plan + `ObserveNarrationPresentation`). Le modèle local, actif par défaut (c26de146e), est désactivé pour isoler le chemin du consentement Santé en ligne. |
 | SixAxisGuidedSessionMainJourneyTest | 0/1 | — | B6. |
@@ -72,3 +72,22 @@ Trois tests construisaient leur scénario avec ABORT et ont été passés à FIN
 - Attendu : un seul départ admis, l'écran `training-live` affiché.
 - Nature : action sans effet, opération bloquée.
 - Suspects : `baeba6f05` (2026-11-14, `run(silentWhenBusy=true)` sur les gestes de séance : le second appui est ignoré, mais le premier ne termine pas) et `61e49f3ce` (garde de gestes). Je n'ai pas vérifié si un appui unique aboutit, pour ne pas modifier le scénario.
+
+**B7 — LocalSpeechOutputTest** (`LocalSpeechOutput.kt`, propriété du focus audio par tour)
+- Test 1, `aReadyObserverCanSubmitANewerTurnWithoutTheInitializersOldPendingTurnDroppingItsFocus` (l. 106) :
+  - Observé : pendant `onInit`, l'observateur READY soumet un tour plus récent, qui est prononcé et demande son focus. Le callback d'init livre ensuite quand même l'ancien tour en attente (`val next = pending … if (ready && next != null) deliver(next)`). Cet ancien tour redemande le focus, puis le relâche, ce qui remet `focus` à null. Le dernier focus demandé appartient donc au tour périmé. Une perte de focus n'arrête pas la voix du tour courant (`tts.isStopped` reste faux), et le focus du nouveau tour n'est plus suivi : il ne sera jamais rendu.
+  - Attendu : l'init n'agit que sur son propre tour en attente s'il est encore courant. Le nouveau tour garde son focus et son écouteur, et une perte de focus coupe la voix.
+- Test 2, `duplicateInitializationDoesNotRetireTheAlreadySpeakingTurnOrItsFocus` (l. 124) :
+  - Observé : après un second `onInit`, la perte de focus `AUDIOFOCUS_LOSS_TRANSIENT` sur la demande en cours n'arrête plus la synthèse (`tts.isStopped` faux).
+  - Attendu : le tour en cours garde son focus, et la perte de focus l'interrompt.
+  - Mécanisme exact non isolé : le tour est soit retiré, soit terminé avant la perte de focus, et l'écouteur ignore alors `turns.current != turn`.
+- Nature : garde de sécurité contournée (la voix continue malgré la perte de focus) et focus audio jamais rendu.
+- Suspect : `61e49f3ce` (2026-11-13, « Init owns only its old pending turn », réécriture de la logique tours/focus).
+
+## Limites d'environnement (pas des bugs produit démontrés)
+
+**E1 — BodyImageGenerationJourneyTest.anOldDrawFunctionCannotReportIntoAnEqualButDistinctSourceOrANewComposition** (l. 39) et, cause probable, **DigitalBodyGeometryReadinessTest.actualSilhouetteAndKnownReadingsAreDrawnBeforeAtlasWorkAndAnEarlyTapKeepsItsExactRegion** (l. 79)
+- Observé : sous Robolectric (sdk 34), `LocalView.current.isHardwareAccelerated == true` (mesuré par une trace temporaire, retirée depuis). `rememberBodyImageCommit` (BodyImageFrame.kt, `45d67e206`) prend alors le chemin matériel `registerFrameCommitCallback`, et Robolectric ne délivre jamais ce callback. Le chemin logiciel `view.post(callback)` que le test vise (« software commit ») n'est jamais emprunté : aucune image n'est rapportée (`frames` vide, `onFirstImage` jamais appelé).
+- Essai : `@GraphicsMode(LEGACY)` sur la classe ne change rien (toujours rouge), essai annulé.
+- Pour DigitalBody, le test reste en `@GraphicsMode(NATIVE)` et attend `firstImage != null`, qui dépend du même callback. L'écran affiche bien le résumé et « Préparation des zones tactiles… ». Je n'ai pas fait de mesure dédiée.
+- Pourquoi rien n'est corrigé : il faudrait injecter une fausse vue non accélérée (une vue non attachée n'exécute pas `post`) ou forcer le chemin dans le code produit. Ni l'un ni l'autre n'est permis par les règles. À traiter par le propriétaire : soit un point d'injection de test pour `hardware`, soit des tests instrumentés sur appareil.
