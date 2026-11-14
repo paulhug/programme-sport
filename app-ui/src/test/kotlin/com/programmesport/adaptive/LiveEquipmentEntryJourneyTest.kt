@@ -36,7 +36,7 @@ class LiveEquipmentEntryJourneyTest {
         node.assertIsEnabled().performClick()
     }
     private fun input(tag: String, text: String) = compose.onNodeWithTag(tag).performScrollTo().performTextReplacement(text)
-    private fun click(tag: String) = requireNotNull(compose.onNodeWithTag(tag).fetchSemanticsNode().config[SemanticsActions.OnClick].action)
+    private fun click(tag: String) = compose.onNodeWithTag(tag).capturedClick()  // the old application callback, not the live node
     private fun entries() = vm().let { model -> compose.repositoryFixture { model.repo.backup().entries } }
     private fun start(): Session {
         val model = vm()
