@@ -62,6 +62,7 @@ class CivilClockTest {
             deviceZone = ZoneId.of("Pacific/Honolulu")
             ApplicationProvider.getApplicationContext<android.content.Context>()
                 .sendBroadcast(Intent(Intent.ACTION_TIMEZONE_CHANGED))
+            org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle()
         }
         compose.waitUntil(10_000) { observed?.zone == ZoneId.of("Pacific/Honolulu") }
         compose.runOnIdle {
