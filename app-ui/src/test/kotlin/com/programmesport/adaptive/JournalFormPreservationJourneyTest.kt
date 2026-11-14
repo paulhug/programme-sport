@@ -69,7 +69,7 @@ class JournalFormPreservationJourneyTest {
     }
     @Test fun painUnchangedDatesAndMedicalDetailsKeepTheirExactInstantsAcrossRotation() {
         val original = Pain("pain", "knee", "left", 3, at, "effort", setOf("zone"),
-            note = "SYNTHETIC note", until = at + 80_123, bodyView = "front", perceivedKind = "gêne",
+            note = "SYNTHETIC note", until = at + 80_123, bodyView = "front", perceivedKind = "muscle",
             trigger = "SYNTHETIC contexte", medicalAdvice = "SYNTHETIC conseil", reviewAt = at + 60_001)
         val restoration = StateRestorationTester(compose)
         var saved: Pain? = null
