@@ -66,10 +66,10 @@ class BodySourceContinuityJourneyTest {
             DigitalBody2027(current,"region:upper_arm",{}, {},prepareFigure={null},readRegion=reader,openPlan={})
         }}}
         compose.awaitOrDump("first exact history") {has("region-exposure")}
-        compose.onNodeWithTag("region-exposure").assertTextEquals("SYNTHETIC première source")
+        compose.assertTagShowsText("region-exposure", "SYNTHETIC première source", substring = false)
         compose.runOnIdle {current=next}
         compose.awaitOrDump("equal replacement has its own history") {seen.any {it===next} && has("region-exposure")}
-        compose.onNodeWithTag("region-exposure").assertTextEquals("SYNTHETIC source courante")
+        compose.assertTagShowsText("region-exposure", "SYNTHETIC source courante", substring = false)
         assertSame(next,seen.last())
     }
 
@@ -112,7 +112,7 @@ class BodySourceContinuityJourneyTest {
             release.countDown()
             compose.awaitOrDump("old uncooperative reader returned") {returned.count==0L}
             compose.waitForIdle()
-            compose.onNodeWithTag("region-exposure").assertTextEquals("SYNTHETIC current result")
+            compose.assertTagShowsText("region-exposure", "SYNTHETIC current result", substring = false)
             compose.onAllNodesWithText("SYNTHETIC retired result").assertCountEquals(0)
         } finally {release.countDown()}
     }
@@ -131,7 +131,7 @@ class BodySourceContinuityJourneyTest {
             DigitalBody2027(current,"region:upper_arm",{}, {},prepareFigure={null},readRegion=reader,storyWorld=old,openPlan={})
         }}}
         compose.awaitOrDump("current known history while stale planning is refused") {has("region-exposure")}
-        compose.onNodeWithTag("region-exposure").assertTextEquals("SYNTHETIC current 70.0")
+        compose.assertTagShowsText("region-exposure", "SYNTHETIC current 70.0", substring = false)
         assertTrue(seen.isNotEmpty());assertTrue(seen.all {it===current})
         compose.onNodeWithTag("region-history").performScrollToNode(hasTestTag("region-pending-honesty"))
         compose.onNodeWithTag("region-pending-honesty").assertExists()
@@ -183,7 +183,7 @@ class BodySourceContinuityJourneyTest {
             }}}}
             compose.awaitOrDump("retired source silhouette before geometry") {entered.count==0L && has("body-silhouette")}
             tap("biceps_brachii")
-            compose.onNodeWithTag("body-touch-preparing").assertTextContains("Ton toucher")
+            compose.assertTagShowsText("body-touch-preparing", "Ton toucher")
             when(mode) {
                 "equal-source"->compose.runOnIdle {current=world.copy()}
                 "epoch"->compose.runOnIdle {current=world.copy(now=now+1);epoch++}
@@ -191,7 +191,7 @@ class BodySourceContinuityJourneyTest {
             }
             compose.awaitOrDump("current source picture before geometry") {has("body-silhouette")}
             // New picture must own an empty gesture slot before old Default work returns.
-            compose.onNodeWithTag("body-touch-preparing").assertTextContains("Préparation des zones")
+            compose.assertTagShowsText("body-touch-preparing", "Préparation des zones")
             release.countDown()
             compose.awaitOrDump("current controls ready") {has("body-details") && !has("body-touch-preparing")}
             compose.runOnIdle {

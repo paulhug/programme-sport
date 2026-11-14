@@ -36,6 +36,7 @@ class TodayFunctionalConvergenceTest {
         compose.onNodeWithTag("training-minimize").performClick()
         waitTag("today-2027")
         waitTag("live-session-bar")
+        compose.awaitTodayAfterOptionalWelcome() // the optional first-visit welcome precedes Today on an empty journal
         compose.awaitOrDump("reprise depuis Aujourd'hui") {
             compose.onAllNodesWithTag("today-open-session").fetchSemanticsNodes().isNotEmpty() &&
                 compose.onAllNodesWithTag("today-change-session").fetchSemanticsNodes().isEmpty()
@@ -114,6 +115,7 @@ class TodayFunctionalConvergenceTest {
         compose.onNodeWithText(goal.name,substring=true).assertExists()
         compose.runOnIdle {compose.activity.onBackPressedDispatcher.onBackPressed()};waitTag("today-goal-${goal.id}")
         compose.repositoryFixture {vm.repo.setGoalProgramStatus(program.id,GoalProgramStatus.PAUSED)}
+        compose.awaitTodayAfterOptionalWelcome() // the optional first-visit welcome precedes Today on an empty journal
         compose.awaitOrDump("cap suspendu avec son programme") {vm.state.value.goalPrograms.single().status==GoalProgramStatus.PAUSED && compose.onAllNodesWithTag("today-goal-${goal.id}").fetchSemanticsNodes().isEmpty()}
         assertEquals(goal,vm.state.value.goals.single())
         compose.repositoryFixture {vm.repo.setGoalProgramStatus(program.id,GoalProgramStatus.ACTIVE)}

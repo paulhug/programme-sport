@@ -19,6 +19,7 @@ class TodayResponsiveRecipeTest {
 
     @Test fun whyAndHideReasoningHaveRoomAt320DpAndLargeText() {
         compose.runOnIdle { RuntimeEnvironment.setFontScale(2f) }
+        compose.awaitTodayAfterOptionalWelcome() // the optional first-visit welcome precedes Today on an empty journal
         compose.awaitOrDump("Today session", 20000) { compose.onAllNodesWithTag("today-open-session").fetchSemanticsNodes().isNotEmpty() }
         val why = compose.onNodeWithTag("today-why")
         val vertical = compose.onNode(hasScrollAction() and SemanticsMatcher.keyIsDefined(

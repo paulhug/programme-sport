@@ -98,7 +98,7 @@ class GoalInheritedMetadataJourneyTest {
             ExerciseGoalForm(old, pack, pack.equipment, {}) { saved = it }
         } } }
         compose.onNodeWithTag("goal-legacy-priority").performScrollTo().assertExists()
-        compose.onNodeWithTag("goal-priority-provenance").assertTextContains("héritée")
+        compose.assertTagShowsText("goal-priority-provenance", "héritée")
         choosePriority("HAUTE") // Same 1.5 displayed, explicit own intent is NOT inferred from a changed number.
         save()
         compose.runOnIdle {

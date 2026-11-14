@@ -151,6 +151,7 @@ class BenchmarkJourneyTest {
         // The revision guard deliberately refuses a changed journal. Finish Today's
         // real automatic references and leave that entry before capturing revisions;
         // this fixture must not race those writes or retry a rejected business action.
+        compose.awaitTodayAfterOptionalWelcome() // the optional first-visit welcome precedes Today on an empty journal
         compose.awaitOrDump("les références Today engagées avant la fixture de test physique") {
             compose.onAllNodesWithTag("today-epigraph").fetchSemanticsNodes().isNotEmpty() &&
                 compose.onAllNodesWithTag("today-week-title").fetchSemanticsNodes().isNotEmpty()

@@ -219,7 +219,7 @@ class UiJourneyTest {
         val target = requireNotNull(live.plan.steps.first { it.id == live.current }.seconds)
         // Non lancé, le minuteur n'affiche pas de temps restant (« — ») ; la durée prévue reste dite dans l'explication.
         compose.onNodeWithTag("training-work-timer-value", useUnmergedTree = true).assertTextEquals("—")
-        assertTrue(com.programmesport.experience.training.SessionTimerPresentation.work(null, target, null, false)
+        org.junit.Assert.assertTrue(com.programmesport.experience.training.SessionTimerPresentation.work(null, target, null, false)
             .stateFr.contains(com.programmesport.HumanDuration.seconds(target.toLong(), com.programmesport.HumanDuration.Precision.SECONDS)))
         compose.onNodeWithTag("training-seconds-minus").performScrollTo().performClick()
         val adjusted = draftValue("training-seconds")

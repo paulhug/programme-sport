@@ -65,6 +65,7 @@ class ExperienceConvergenceJourneyTest {
         // Actions stay above the citation. The long "Montrée le" list arrives after the sheet
         // opens; the favorite must remain displayed at 200 % once that delayed text exists.
         assertDisplayed("today-quote-favorite")
+        compose.awaitTodayAfterOptionalWelcome() // the optional first-visit welcome precedes Today on an empty journal
         compose.awaitOrDump("historique retardé de la citation", 20000) {
             compose.onAllNodesWithText("Montrée le", substring = true).fetchSemanticsNodes().isNotEmpty()
         }
@@ -108,6 +109,7 @@ class ExperienceConvergenceJourneyTest {
         pager.performScrollTo()
         // Le geste part de la partie visible du sélecteur de jours (le Corps vivant le place plus bas qu'avant).
         pager.performTouchInput { val y = top + visibleSize.height / 2f; swipe(androidx.compose.ui.geometry.Offset(right * .9f, y), androidx.compose.ui.geometry.Offset(left + 10f, y), 300) }
+        compose.awaitTodayAfterOptionalWelcome() // the optional first-visit welcome precedes Today on an empty journal
         compose.awaitOrDump("Swipe changes the day") { pagePosition() > .9f }
         compose.onNodeWithTag("today-day-2").performScrollTo().performClick()
         compose.awaitOrDump("Return to Today") { pagePosition() > 1.9f }

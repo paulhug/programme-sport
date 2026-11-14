@@ -102,6 +102,7 @@ class SportLoopJourneyTest {
     fun theSportLoopRunsFromTheOrbToTheDoneCardAndTheWeek() {
         val model = vm()
         compose.repositoryFixture { model.repo.reset() }
+        compose.awaitTodayAfterOptionalWelcome() // the optional first-visit welcome precedes Today on an empty journal
         compose.awaitOrDump("journal chargé", 20_000) { model.state.value.loaded }
         compose.onNodeWithTag("nav-today").performClick()
         compose.waitForIdle()

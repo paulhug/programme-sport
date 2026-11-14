@@ -43,6 +43,7 @@ class Run52ProductShellTest {
                 vm.repo.put("activity",activity.id,Codec.json.encodeToString(activity),activity.at)
             }
         }
+        compose.awaitTodayAfterOptionalWelcome() // the optional first-visit welcome precedes Today on an empty journal
         compose.waitUntil(15000) { compose.onAllNodes(isRoot()).fetchSemanticsNodes();vm.state.value.activities.size==8 && vm.state.value.settings.theme=="dark" }
         capture("today-dark-360")
         // Aujourd'hui 2027 : le rythme des 14 jours remplace l'ancienne semaine dépliable ; un

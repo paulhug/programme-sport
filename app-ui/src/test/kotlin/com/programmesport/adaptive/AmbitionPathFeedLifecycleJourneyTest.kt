@@ -28,6 +28,7 @@ class AmbitionPathFeedLifecycleJourneyTest {
         compose.repositoryFixture { vm.repo.reset() }
         // Today commits its daily/weekly references asynchronously. Its rendered title
         // acknowledges both commits; dashboard.loaded alone excludes those metadata heads.
+        compose.awaitTodayAfterOptionalWelcome() // the optional first-visit welcome precedes Today on an empty journal
         compose.awaitOrDump("Main loaded and editorial references committed", 20_000) {
             vm.state.value.loaded && compose.onAllNodesWithTag("nav-today").fetchSemanticsNodes().isNotEmpty() &&
                 compose.onAllNodesWithTag("today-week-title").fetchSemanticsNodes().isNotEmpty()
