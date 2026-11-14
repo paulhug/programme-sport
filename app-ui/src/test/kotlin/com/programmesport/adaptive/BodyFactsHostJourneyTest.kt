@@ -79,7 +79,7 @@ class BodyFactsHostJourneyTest {
             compose.revealBodyTag("body-region-$target")
             compose.onNodeWithTag("body-region-$target").performScrollTo().performClick()
             compose.awaitOrDump("known region history before planning", 20_000) { has("region-exposure") }
-            compose.onNodeWithTag("region-exposure").assertTextEquals(requireNotNull(DigitalBody.story(facts, target)).exposureFr)
+            compose.onNodeWithTag("region-exposure", useUnmergedTree = true).assertTextEquals(requireNotNull(DigitalBody.story(facts, target)).exposureFr)
             compose.onNodeWithTag("region-history").performScrollToNode(hasTestTag("region-upcoming-reading"))
             compose.onNodeWithTag("region-upcoming-reading").assertIsDisplayed()
             compose.onNodeWithTag("region-history").performScrollToNode(hasTestTag("region-pending-honesty"))

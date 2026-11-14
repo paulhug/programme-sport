@@ -177,7 +177,7 @@ class AssistantImeOwnershipJourneyTest {
                     compose.onAllNodesWithTag("assistant-action-review").fetchSemanticsNodes().isNotEmpty()
             }
             val turn = compose.repositoryFixture { vm.repo.conversation(vm.assistantConversation.value).single() }
-            assertEquals("Ouvre la sauvegarde", turn.userText)
+            assertEquals("Ouvre le flux manuel de sauvegarde et restauration.", turn.userText)  // manual handoffs keep only the intention (AssistantManualHandoffs.canonicalText)
             assertEquals(AssistantEngine.DETERMINISTIC, turn.engineReport.engine)
             assertFalse(turn.confirmed)
         } finally { compose.runOnIdle { models.clear() } }

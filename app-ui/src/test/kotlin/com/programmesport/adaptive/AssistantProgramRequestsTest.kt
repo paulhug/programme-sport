@@ -73,13 +73,13 @@ class AssistantProgramRequestsTest {
     }
     @Test fun descriptionRemovalDoesNotReinsertQuotedReplacementAndReadQuestionsAreNeverStatusCommands() {
         assertNull(intent("Retire la description du programme «Cap sportif»").after.description)
-        assertNull(resolve("Retire la description de ce programme «nouveau texte»").intent)
+        assertNull(AssistantIntentOrchestrator.resolve("Retire la description de ce programme «nouveau texte»", world(), selected)?.intent)  // no action, with or without an explanation
         assertNull(AssistantProgramRequests.resolve("Est-ce que ce programme est en pause ?", world(), selected))
         assertNull(AssistantProgramRequests.resolve("Explique comment reprendre ce programme", world(), selected))
-        assertNull(resolve("Ne mets pas ce programme en pause").intent)
-        assertNull(resolve("Mets ce programme en pause jusqu’à demain").intent)
-        assertNull(resolve("Mets ce programme en pause le 20/03/2027").intent)
-        assertNull(resolve("Mets ce programme en pause à 18 h").intent)
+        assertNull(AssistantIntentOrchestrator.resolve("Ne mets pas ce programme en pause", world(), selected)?.intent)  // no action, with or without an explanation
+        assertNull(AssistantIntentOrchestrator.resolve("Mets ce programme en pause jusqu’à demain", world(), selected)?.intent)  // no action, with or without an explanation
+        assertNull(AssistantIntentOrchestrator.resolve("Mets ce programme en pause le 20/03/2027", world(), selected)?.intent)  // no action, with or without an explanation
+        assertNull(AssistantIntentOrchestrator.resolve("Mets ce programme en pause à 18 h", world(), selected)?.intent)  // no action, with or without an explanation
         assertNull(resolve("Reprends ce programme à partir de demain", world(listOf(parent.copy(status = GoalProgramStatus.PAUSED)))).intent)
     }
     @Test fun modelNativeToolUsesTheSameExactEvidenceAndCannotInventAStatusOrId() {

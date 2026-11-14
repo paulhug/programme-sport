@@ -18,6 +18,7 @@ internal class AssistantCommitBoundary {
     private val policy = com.programmesport.experience.assistant.AssistantCommitGate()
     fun open(conversation: String) = AssistantCommitLease(this, policy.open(conversation))
     fun accepts(lease: AssistantCommitLease) = lease.boundary === this && policy.allows(lease.ticket)
+    fun supersedeOlder(lease: AssistantCommitLease) { if (lease.boundary === this) policy.supersedeOlder(lease.ticket) }
     fun close(lease: AssistantCommitLease) { if (lease.boundary === this) policy.close(lease.ticket) }
 
     suspend fun <T> invalidating(conversation: String? = null, block: suspend () -> T): T = mutex.withLock {

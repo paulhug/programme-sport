@@ -35,6 +35,11 @@ class AssistantCommitGate {
     @Synchronized fun concerns(conversation: String?): Boolean =
         open.values.any { conversation == null || it.conversation == conversation }
 
+    /** Un tour écrit rend caducs les envois plus anciens du même fil : une réponse en retard ne s'écrit jamais après lui. */
+    @Synchronized fun supersedeOlder(ticket: Ticket) {
+        open.values.filter { it.conversation == ticket.conversation && it.serial < ticket.serial }.forEach { open.remove(it.serial) }
+    }
+
     /** Effacement d'un fil. */
     @Synchronized fun erase(conversation: String) {
         epoch++

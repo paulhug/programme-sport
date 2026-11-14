@@ -2877,6 +2877,7 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
                 }
                 append("assistant_turn",turn.id,Codec.json.encodeToString(turn),turn.at)
             }
+            assistantCommitGate.supersedeOlder(lease) // An older in-flight send can no longer write after this turn.
             assistantCommitGate.close(lease) // One successful callback consumes this send.
         }
     }
