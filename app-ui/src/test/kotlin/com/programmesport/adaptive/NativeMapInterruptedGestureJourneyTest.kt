@@ -8,6 +8,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.lifecycle.*
 import androidx.test.core.app.ApplicationProvider
 import com.programmesport.GeoPoint
+import android.os.Looper
 import org.maplibre.android.camera.CameraPosition
 import org.maplibre.android.geometry.LatLng
 import org.maplibre.android.maps.MapLibreMap
@@ -17,6 +18,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
 /** Real touch/lifecycle/SDK dispatcher, production pose finalizer and camera effect. JNI only is scripted. */
@@ -100,6 +102,9 @@ class NativeMapInterruptedGestureJourneyTest {
     private fun beginUnfinishedGesture() {
         send(MotionEvent.ACTION_DOWN)
         sdk.dispatchCameraStarted(MapLibreMap.OnCameraMoveStartedListener.REASON_API_GESTURE)
+        // Le CameraChangeDispatcher réel livre son écouteur via le looper principal :
+        // sans ce pompage, le geste n'est jamais reconnu par le banc.
+        shadowOf(Looper.getMainLooper()).idle()
         sdk.map.cancelTransitions()
         sdk.manualViewport(CameraPosition.Builder(sdk.actual).target(LatLng(explored.lat,explored.lon)).tilt(22.0).build())
         // Deliberately no SDK camera-idle callback: this is the actual blocked-state trigger.
