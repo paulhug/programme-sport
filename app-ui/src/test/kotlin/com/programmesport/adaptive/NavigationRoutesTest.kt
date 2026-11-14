@@ -74,7 +74,6 @@ class NavigationRoutesTest {
         }
         compose.todaySurfaceNodes().assertCountEquals(0)
         compose.onNodeWithTag("nav-today").performClick()
-        compose.awaitTodayAfterOptionalWelcome() // the optional first-visit welcome precedes Today on an empty journal
         compose.awaitOrDump("la surface Aujourd’hui affichée") {
             compose.todaySurfaceNodes().fetchSemanticsNodes().isNotEmpty()
         }

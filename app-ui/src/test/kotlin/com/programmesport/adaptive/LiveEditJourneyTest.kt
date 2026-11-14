@@ -29,7 +29,6 @@ class LiveEditJourneyTest {
     private fun seed(): Pair<AppModel, Session> {
         val vm = ViewModelProvider(compose.activity)[AppModel::class.java]
         compose.repositoryFixture { vm.repo.reset() }
-        compose.awaitTodayAfterOptionalWelcome() // the optional first-visit welcome precedes Today on an empty journal
         compose.waitUntil(15000) {
             compose.onAllNodesWithTag("today-2027").fetchSemanticsNodes().isNotEmpty()
         }
@@ -99,7 +98,6 @@ class LiveEditJourneyTest {
         val restored = ViewModelProvider(compose.activity)[AppModel::class.java]
         assertEquals(paused, compose.repositoryFixture { Snapshot(restored.repo.current(), true).live })
         compose.onNodeWithTag("nav-today").performClick()
-        compose.awaitTodayAfterOptionalWelcome() // the optional first-visit welcome precedes Today on an empty journal
         compose.awaitOrDump("Aujourd’hui et barre de reprise") {
             compose.onAllNodesWithTag("today-2027").fetchSemanticsNodes().isNotEmpty() &&
                 compose.onAllNodesWithTag("live-session-bar").fetchSemanticsNodes().isNotEmpty()

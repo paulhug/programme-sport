@@ -132,7 +132,6 @@ class TrustJourneyTest {
         val model = ViewModelProvider(compose.activity)[AppModel::class.java]
         val resolver = shadowOf(compose.activity.application.contentResolver)
         // Les écritures éditoriales automatiques de Today doivent être réglées avant toute capture.
-        compose.awaitTodayAfterOptionalWelcome() // the optional first-visit welcome precedes Today on an empty journal
         compose.awaitOrDump("Today engagé avant la fixture") {
             compose.onAllNodesWithTag("today-epigraph").fetchSemanticsNodes().isNotEmpty() &&
                 compose.onAllNodesWithTag("today-week-title").fetchSemanticsNodes().isNotEmpty()

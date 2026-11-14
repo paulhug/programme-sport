@@ -52,7 +52,6 @@ class AmbitionPathFeedApplicationJourneyTest {
         if (compose.onAllNodesWithTag("ambition-detail-back").fetchSemanticsNodes().isNotEmpty()) click("ambition-detail-back")
         compose.onNodeWithTag("nav-today").performClick()
         compose.onNodeWithTag("space-tab-today").performClick()
-        compose.awaitTodayAfterOptionalWelcome() // the optional first-visit welcome precedes Today on an empty journal
         compose.awaitOrDump("actual Jour", 20_000) { compose.onAllNodesWithTag("today-2027").fetchSemanticsNodes().isNotEmpty() }
     }
 

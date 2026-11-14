@@ -139,7 +139,6 @@ class IntelligenceJourneyTest {
         compose.awaitOrDump("séance chargée") {model.state.value.live?.id==live.id}
         // LivePresence may reopen or leave the explicit resume entry according to the clock.
         // Exercise the real visible entry, without assuming either launch policy.
-        compose.awaitTodayAfterOptionalWelcome() // the optional first-visit welcome precedes Today on an empty journal
         compose.awaitOrDump("séance ou reprise visible") {has("training-live") || has("today-open-session")}
         if(has("training-live")) compose.onNodeWithTag("training-minimize").performClick()
         await("today-open-session")

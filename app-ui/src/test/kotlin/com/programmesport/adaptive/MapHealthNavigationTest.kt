@@ -27,7 +27,6 @@ class MapHealthNavigationTest {
         compose.onNodeWithTag("nav-map").performClick()
         compose.awaitOrDump("carte depuis Progrès") { compose.onAllNodesWithTag("route-map").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("nav-today").performClick()
-        compose.awaitTodayAfterOptionalWelcome() // the optional first-visit welcome precedes Today on an empty journal
         compose.awaitOrDump("retour Aujourd’hui") { compose.todaySurfaceNodes().fetchSemanticsNodes().isNotEmpty() }
     }
 }

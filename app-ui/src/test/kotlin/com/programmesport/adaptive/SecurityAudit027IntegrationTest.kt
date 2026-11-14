@@ -88,7 +88,6 @@ class SecurityAudit027IntegrationTest {
         // A malformed restore must leave the entire journal byte-for-byte unchanged.
         // Finish the real automatic Today references and leave their producer before
         // taking that snapshot; do not filter editorial entries out of the oracle.
-        compose.awaitTodayAfterOptionalWelcome() // the optional first-visit welcome precedes Today on an empty journal
         compose.awaitOrDump("les références Today engagées avant la fixture de restauration") {
             compose.onAllNodesWithTag("today-epigraph").fetchSemanticsNodes().isNotEmpty() &&
                 compose.onAllNodesWithTag("today-week-title").fetchSemanticsNodes().isNotEmpty()

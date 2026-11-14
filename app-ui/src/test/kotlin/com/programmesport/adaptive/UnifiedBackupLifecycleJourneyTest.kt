@@ -47,7 +47,6 @@ class UnifiedBackupLifecycleJourneyTest {
     private fun openBackupEntry():AppModel {
         val vm=ViewModelProvider(compose.activity)[AppModel::class.java]
         compose.repositoryFixture {vm.repo.reset()}
-        compose.awaitTodayAfterOptionalWelcome() // the optional first-visit welcome precedes Today on an empty journal
         compose.awaitOrDump("application prête") {vm.state.value.loaded && compose.todaySurfaceNodes().fetchSemanticsNodes().isNotEmpty()}
         compose.onNodeWithTag("top-settings").performClick()
         compose.onNodeWithText("Sauvegarde et restauration").performScrollTo().performClick()

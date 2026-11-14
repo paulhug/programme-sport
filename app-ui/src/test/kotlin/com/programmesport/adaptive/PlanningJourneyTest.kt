@@ -26,7 +26,6 @@ class PlanningJourneyTest {
     private fun seed(days: List<Int>): AppModel {
         val model = ViewModelProvider(compose.activity)[AppModel::class.java]
         compose.repositoryFixture { model.repo.reset() }
-        compose.awaitTodayAfterOptionalWelcome() // the optional first-visit welcome precedes Today on an empty journal
         compose.waitUntil(15000) {
             compose.todaySurfaceNodes().fetchSemanticsNodes().isNotEmpty()
         }
@@ -239,7 +238,6 @@ class PlanningJourneyTest {
             assertTrue(62.5 in model.state.value.equipment.first { it.id == "bar20" }.values)
             model.start(preview, onError = { error = it })
         }
-        compose.awaitTodayAfterOptionalWelcome() // the optional first-visit welcome precedes Today on an empty journal
         compose.waitUntil(10000) {
             compose.todaySurfaceNodes().fetchSemanticsNodes()
             !model.busy.value

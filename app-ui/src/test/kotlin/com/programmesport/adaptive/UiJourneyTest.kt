@@ -68,7 +68,6 @@ class UiJourneyTest {
         try {
             // These asynchronously loaded references change the hero's vertical position.
             // Await the actual final content before testing its visibility and scroll.
-            compose.awaitTodayAfterOptionalWelcome() // the optional first-visit welcome precedes Today on an empty journal
             compose.waitUntil(15000) {
                 compose.todaySurfaceNodes().fetchSemanticsNodes().isNotEmpty() &&
                     model.state.value.loaded &&

@@ -127,7 +127,6 @@ class BatteryRealHostJourneyTest {
         assertEquals(1, compose.onAllNodesWithTag("today-battery-line").fetchSemanticsNodes().size)
         compose.onNodeWithTag("today-battery-line").performScrollTo().assertTextContains("Batterie en cours : épreuve 2 sur 2", substring = true)
         compose.repositoryFixture { vm.repo.setAssessmentBatteryStatus("today-b", AssessmentBattery.Status.PARTIAL) }
-        compose.awaitTodayAfterOptionalWelcome() // the optional first-visit welcome precedes Today on an empty journal
         compose.awaitOrDump("ligne retirée après interruption") { compose.onAllNodesWithTag("today-battery-line").fetchSemanticsNodes().isEmpty() }
         assertEquals(1, compose.repositoryFixture { vm.repo.sportSnapshot(vm.pack).tests.size })
     }

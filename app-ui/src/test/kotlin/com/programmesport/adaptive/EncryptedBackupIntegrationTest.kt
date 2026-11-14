@@ -42,7 +42,6 @@ class EncryptedBackupIntegrationTest {
         // Today commits real daily/week observations before this export journey.
         // Preserve those exact facts: dataEpoch recreates Today after restore, and
         // deleting its observations here would legitimately record them again.
-        compose.awaitTodayAfterOptionalWelcome() // the optional first-visit welcome precedes Today on an empty journal
         compose.awaitOrDump("la phrase et le titre Today engagés avant la fixture de sauvegarde") {
             compose.onAllNodesWithTag("today-epigraph").fetchSemanticsNodes().isNotEmpty() &&
                 compose.onAllNodesWithTag("today-week-title").fetchSemanticsNodes().isNotEmpty()
@@ -174,7 +173,6 @@ class EncryptedBackupIntegrationTest {
         val resolver = shadowOf(compose.activity.application.contentResolver)
         // Today's automatic editorial writes must be settled before the journal is captured:
         // the assertion compares the journal across the failed export, not across those writes.
-        compose.awaitTodayAfterOptionalWelcome() // the optional first-visit welcome precedes Today on an empty journal
         compose.awaitOrDump("la phrase et le titre Today engagés avant la fixture tronquée") {
             compose.onAllNodesWithTag("today-epigraph").fetchSemanticsNodes().isNotEmpty() &&
                 compose.onAllNodesWithTag("today-week-title").fetchSemanticsNodes().isNotEmpty()

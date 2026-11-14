@@ -56,7 +56,6 @@ class DiagnosticsJourneyTest {
                     Codec.json.encodeToString(privateFact),
                 )
             }
-            compose.awaitTodayAfterOptionalWelcome() // the optional first-visit welcome precedes Today on an empty journal
             compose.waitUntil(15000) {
                 compose.todaySurfaceNodes().fetchSemanticsNodes().isNotEmpty() &&
                     model.state.value.loaded

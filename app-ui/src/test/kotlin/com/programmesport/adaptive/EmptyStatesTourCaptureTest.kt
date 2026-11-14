@@ -118,7 +118,6 @@ class EmptyStatesTourCaptureTest {
         assumeTrue(System.getenv("EMPTY_TOUR") == "1")
         val model = androidx.lifecycle.ViewModelProvider(compose.activity)[AppModel::class.java]
         compose.repositoryFixture { model.repo.reset() }
-        compose.awaitTodayAfterOptionalWelcome() // the optional first-visit welcome precedes Today on an empty journal
         compose.waitUntil(20000) { compose.todaySurfaceNodes().fetchSemanticsNodes().isNotEmpty() && model.state.value.loaded }
         Thread.sleep(800)
         capture("01-jour")
@@ -139,7 +138,6 @@ class EmptyStatesTourCaptureTest {
         assumeTrue(System.getenv("EMPTY_TOUR") == "1")
         val model = androidx.lifecycle.ViewModelProvider(compose.activity)[AppModel::class.java]
         compose.repositoryFixture { model.repo.reset() }
-        compose.awaitTodayAfterOptionalWelcome() // the optional first-visit welcome precedes Today on an empty journal
         compose.waitUntil(20000) { compose.todaySurfaceNodes().fetchSemanticsNodes().isNotEmpty() && model.state.value.loaded }
         tab("nav-training"); tab("space-tab-exercises")
         compose.waitUntil(15000) { compose.onAllNodesWithText("Composer une séance").fetchSemanticsNodes().isNotEmpty() }

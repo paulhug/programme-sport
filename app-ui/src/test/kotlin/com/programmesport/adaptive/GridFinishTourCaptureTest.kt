@@ -242,7 +242,6 @@ class GridFinishTourCaptureTest {
                     sources = listOf(Source(Origin.MEASURED, "Programme Sport", at = start)))))
             }
         }
-        compose.awaitTodayAfterOptionalWelcome() // the optional first-visit welcome precedes Today on an empty journal
         compose.waitUntil(20_000) { model.state.value.loaded && compose.todaySurfaceNodes().fetchSemanticsNodes().isNotEmpty() }
     }
 
