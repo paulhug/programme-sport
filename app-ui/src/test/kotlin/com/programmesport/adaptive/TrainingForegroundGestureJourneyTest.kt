@@ -123,7 +123,8 @@ class TrainingForegroundGestureJourneyTest {
         start(); record()
         val recorded = requireNotNull(vm().state.value.live)
         val actual = recorded.actual.single()
-        tap("training-last-set-source"); tap("training-live-correct-${actual.id}")
+        // Juste après la série, la ligne propose « Annuler » (undoLast) au lieu du lien source : on ouvre l’étape depuis le rail.
+        tap("training-rail-${actual.step}"); tap("training-live-correct-${actual.id}")
         tap("training-correct-reps-plus")
         val oldSave = click("training-correct-save")
         val oldIncrement = click("training-correct-reps-plus")
