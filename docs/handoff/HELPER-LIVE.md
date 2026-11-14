@@ -7,13 +7,13 @@
 - Données : uniquement SYNTHETIC. Aucun fichier `src/main`, stockage chiffré, schéma, sauvegarde, permission ou signature touché.
 
 ## Bilan par classe
-Premier passage le 2026-11-14 entre 23:16 et 23:43 (Europe/Paris). Les classes marquées « à traiter » sont en cours d'analyse.
+Premier passage le 2026-11-14 entre 23:16 et 23:43 (Europe/Paris), puis réparations une classe à la fois jusqu'au 2026-11-15 (Europe/Paris).
 
 | Classe | Résultat | Commit | Remarque |
 |---|---|---|---|
 | TrainingForegroundGestureJourneyTest | 5/5 vert | `94400e1cc` | Juste après une série, la ligne « dernière série » propose « Annuler » (`training-undo-last`) et non le lien source. Le test ouvre l'étape depuis le rail (`training-rail-<étape>`) pour corriger. |
 | TrainingRecapInterruptionJourneyTest | 0/4 | — | B1 (bug produit). |
-| RecapCorrectionRevisionTest | 1/2 | — | à traiter |
+| RecapCorrectionRevisionTest | 1/2 | — | B7 (non résolu). |
 | SessionRecoveryJourneyTest | 2/3 | — | B2 (bug produit). |
 | SessionContributionOriginMainJourneyTest | 1/1 vert | `64d06abfc` | `ask-header` fusionne ses descendants (heading) : on attend l'en-tête, puis on vérifie le titre exact dans l'arbre non fusionné. |
 | SetLoadEntryContinuityMainJourneyTest | 3/3 vert | `5a8d029c1` | Le bilan est une fenêtre `Dialog` (Training2027Host) : `onBackPressedDispatcher` de l'activité ne l'atteint pas. Le test quitte par « Fermer » du bilan (même rappel `close`) pendant que l'écriture admise attend le verrou, puis vérifie qu'elle aboutit après la sortie. |
@@ -79,3 +79,18 @@ Premier passage le 2026-11-14 entre 23:16 et 23:43 (Europe/Paris). Les classes m
 - L'étape retirée n'est plus `replaceable` : son bouton « Remplacer » frais n'existe pas. La branche « cible indisponible » de LiveSessionEditor n'est donc plus atteignable par ce chemin.
 - Adapter le test reviendrait à remplacer l'assertion « éditeur ouvert sur la cible restante » par « rappel refusé », ce qui change son objet. Je ne l'ai pas fait.
 - À trancher : accepter ce refus plus strict et réécrire le scénario, ou considérer que l'ancien bouton doit encore rouvrir l'éditeur (alors c'est un bug produit, suspect `61e49f3ce` / `c2c3ba647`).
+
+**B7 — RecapCorrectionRevisionTest.aPublishedConcurrentCorrectionPreservesTheDraftThroughRecreationAndReloadRequiresAChoice** (l. 118) — non résolu
+- Observé : `TrainingRecapHost` est composé seul, avec `StateRestorationTester`. On ouvre la correction de la série (8 → brouillon 9), puis une correction concurrente (12) est publiée par le dépôt. L'éditeur reste ouvert avec 9 (mesuré : `training-correction` présent, valeur 9), mais aucun avertissement `training-correction-conflict` ni bouton « Remplacer mon brouillon par la série conservée » n'apparaît.
+- Attendu : le conflit est signalé, l'enregistrement est désactivé, et seul un rechargement explicite repart de 12.
+- Nuance : le même scénario passe par MainActivity (FinishedCorrectionJourneyTest.aPartialRecapKeepsItsDraftOnConcurrentCorrectionAndReloadIsAnExplicitChoice, vert). Le défaut se limite peut-être à l'hôte isolé, sans les fournisseurs de MainActivity (`LocalTrainingSource`, mémoire volatile). Je ne l'ai pas isolé, et je n'ai pas mesuré si « Enregistrer » restait actif.
+- Nature possible : écriture non voulue, si un brouillon périmé peut écraser une correction plus récente sans choix explicite.
+- Suspects : `b133fade7` / `61e49f3ce` (2026-11-13, `git log -S training-correction-conflict`) et `c2c3ba647` (2026-11-13 19:25 Europe/Paris, dernière modification de TrainingPages2027.kt).
+
+## Bilan final
+- Vertes après alignement (7) : TrainingForegroundGesture, SessionContributionOrigin, Wave2Accessibility, CoachRunningTestApplication, CompositeCreationParentApplication, LiveEditDismissedOwnership, SetLoadEntryContinuity.
+- Verte sans modification (1) : JournalGestureCrossHostRoom.
+- Restent rouges, bugs produit : TrainingRecapInterruption (B1), SessionRecovery (B2), GoalDraftForms (B3), JournalUndoSource (B4), FinishedCorrection (B6).
+- Restent rouges, non résolus : AmbitionDeclarationCreationApplication (B5, et `aPackUpgrade…` instable), RecapCorrectionRevision (B7).
+- Reste rouge, question de règle : LiveEditAdmission (Q1).
+- Aucun test affaibli. Tous les essais de diagnostic ont été retirés. Seuls des fichiers `src/test` de la liste et ce document ont été modifiés.
