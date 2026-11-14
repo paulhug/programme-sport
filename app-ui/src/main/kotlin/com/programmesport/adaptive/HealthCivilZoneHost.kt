@@ -25,8 +25,7 @@ internal fun HealthCivilZoneHost(
     // Unmount the old zone first so its navigation is saved, then remount on the next frame:
     // a same-frame remount would read the saved state before the old content saved it.
     var mountedZone by remember { mutableStateOf(deviceZoneId) }
+    // No group key here: a varying key would change the saved-state identity of every inner field.
     if (mountedZone != deviceZoneId) SideEffect { mountedZone = deviceZoneId }
-    else key(mountedZone) {
-        navigation.SaveableStateProvider("health-navigation") { content() }
-    }
+    else navigation.SaveableStateProvider("health-navigation") { content() }
 }
