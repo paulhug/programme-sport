@@ -20,10 +20,10 @@ Premier passage le 2026-11-14 entre 23:16 et 23:43 (Europe/Paris). Les classes m
 | Wave2AccessibilityTest | 2/2 vert | `28ac5dddf` | Le libellé actuel est « Temps restant inconnu : … » (SessionTimerPresentation.work). |
 | LiveEditAdmissionJourneyTest | 2/3 | — | à traiter |
 | LiveEditDismissedOwnershipJourneyTest | 0/1 | — | à traiter |
-| JournalUndoSourceMainJourneyTest | 1/2 | — | à traiter |
+| JournalUndoSourceMainJourneyTest | 1/2 | — | B4 (bug produit). |
 | JournalGestureCrossHostRoomJourneyTest | 2/2 vert | — | vert sans modification |
-| FinishedCorrectionJourneyTest | 2/3 | — | à traiter |
-| AmbitionDeclarationCreationApplicationJourneyTest | 2/3 | — | à traiter |
+| FinishedCorrectionJourneyTest | 2/3 | — | B6 (bug produit). |
+| AmbitionDeclarationCreationApplicationJourneyTest | 2/3 (instable) | — | B5 (non résolu). `aPackUpgrade…` a aussi échoué 2 fois sur 4 (« Le journal a changé : relisez l'ambition / recalculez le chemin »), l. 210 : instable. |
 | CompositeCreationParentApplicationJourneyTest | 2/2 vert | `30e3c16fd` | Avec ui-test (BOM 2026.09), une activité seulement STARTED n'expose plus ses racines Compose (« No compose hierarchies »). Pendant la pause, le test lit donc l'arbre sémantique non fusionné réel de toutes les fenêtres (même texte, même tag). Le clic sur la section 2 de « Ma semaine » ne l'ouvrait pas (section restée « Faits · ouvert ») : on fait défiler jusqu'à elle, on exige qu'elle soit affichée, on l'active, puis on exige « Proposition · ouvert ». |
 | CoachRunningTestApplicationJourneyTest | 2/2 vert | `013ea3bd1` | Une fois la phrase lue, le retour système ramène d'abord à l'étape de la phrase (BackHandler d'AmbitionCreation2027). Le test ferme avec l'action explicite `ambition-close` (« Garder le brouillon et fermer »). |
 | GoalDraftFormsJourneyTest | 8/10 | — | B3 (bug produit) : les 2 variantes du même test. |
@@ -51,3 +51,22 @@ Premier passage le 2026-11-14 entre 23:16 et 23:43 (Europe/Paris). Les classes m
 - Attendu : le nom saisi survit à la recréation, comme le temps et l'échéance, et c'est lui qui est enregistré.
 - Nature : donnée de saisie perdue à la recréation. Probablement `name`/`previousProtocolName` (`RunningGoalEditor`, RunningGoalsScreen.kt l. 175-185) restaurés par l'hôte de continuité `GoalEditorContinuityHost` / `SaveableStateProvider("custom-running-target")`, mais je ne l'ai pas isolé.
 - Suspects : `61e49f3ce` (2026-11-13, `GoalEditorContinuityHost`, `git log -S 'fun GoalEditorContinuityHost'`), `0358aca7d` (dernière modification de RunningGoalsScreen.kt).
+
+**B4 — JournalUndoSourceMainJourneyTest.oldP4UndoCannotTouchPreservedHeadsAfterPurgeButNewP4UndoWorks** (l. 41/53)
+- Observé : `prepareCapabilityAction(PauseGoal(id))` avec l'identifiant exact n'ouvre aucune revue. Message : « Précise l'objectif à mettre en pause. Rien n'est modifié. » (mesuré). La fixture contient deux objectifs actifs de même nom (« SYNTHETIC Montagne » et sa copie `-fresh`). Pour un appel INTERFACE, `CapabilityCatalog.PauseGoal` rejoue une phrase « Mets en pause l'objectif <nom> » dans `AssistantOrchestrator.bind`, qui ne peut pas départager deux homonymes.
+- Attendu : depuis l'interface, la mise en pause d'un objectif désigné par son identifiant prépare la revue P4, même s'il existe un homonyme (MainActivity `onPreparePause` emprunte ce chemin).
+- Nature : action sans effet pour une personne qui a deux objectifs de même nom.
+- Suspect : `58c7e778b` (2026-11-14 00:34 Europe/Paris, « garde l'objectif cité juste avant », dernière modification d'AssistantOrchestrator). La liaison par phrase vient de `90fd88496` / `639afbba5`. Je n'ai pas renommé la fixture : ce serait masquer le cas.
+
+**B5 — AmbitionDeclarationCreationApplicationJourneyTest.theFirstDeclarationIsCreatedEditedDeletedUndoneThenExplicitlyChosenAndAdoptedWithoutAProfileGoal** (l. 82) — non résolu
+- Observé : brouillon de déclaration « SYNTHETIC · mon vélo puis course » préparé (P4 PREPARED), puis `recreate()`. La revue P4 est bien retirée, mais la création revient à l'étape phrase (atelier compact) et le bouton `ambition-declaration-prepare` n'existe plus.
+- Essais côté test, tous annulés : rouvrir l'atelier détaillé (`openAmbitionCreationDetails`), toucher l'étape `ambition-step-known` et la bascule `ambition-declarations-toggle`. L'atelier reste sur « Voici ce que j'ai compris », sans éditeur de déclaration.
+- Attendu : après recréation, le même brouillon de déclaration, sans sa revue P4.
+- Lecture : `detailedCreation` (AmbitionAtelier2027 l. 102-109) est remis à false par le `LaunchedEffect` quand l'étape vaut UNDERSTOOD. L'éditeur de déclarations sort alors de la composition, et ses `rememberSaveable` (label, séquence…) sont perdus. C'est une perte de brouillon probable, que je n'ai pas prouvée.
+- Suspects : `61e49f3ce`, `b1c15d811` (2026-11-13, logique `detailedCreation`).
+
+**B6 — FinishedCorrectionJourneyTest.leavingAndReopeningTheSameRecapKeepsUnsubmittedValuesButExplicitCancelStartsAgainFromTheSource** (l. 176)
+- Observé : correction d'un bilan arrêté avec charge 44,75, RPE 7,25 et repos 90 non soumis, puis « Fermer », puis on rouvre le même bilan depuis l'accueil Entraînement. L'éditeur n'est plus ouvert. Une fois rouvert explicitement (essai côté test, annulé), il affiche les valeurs de la source (charge 40) et non le brouillon.
+- Attendu : le brouillon non soumis est retrouvé dans le même bilan, et seul « Annuler » repart de la source.
+- Nature : donnée de saisie perdue.
+- Suspects : `c2c3ba647` (2026-11-13 19:25 Europe/Paris, « training source continuity », dernière modification de TrainingPages2027.kt), `b133fade7`, `ffbb327c6`. L'hôte `VolatileUiStateHost` vient de `b1c15d811`, mais le bilan n'y est pas branché (TrainingPages2027 n'apparaît pas parmi ses utilisateurs).
