@@ -31,7 +31,9 @@ import org.robolectric.annotation.GraphicsMode
 @Config(sdk = [34], qualifiers = "fr-rFR-w360dp-h800dp", application = TestSportApplication::class)
 class IntelligenceJourneyTest {
     @get:Rule val compose = createAndroidComposeRule<MainActivity>()
-    private fun vm() = ViewModelProvider(compose.activity)[AppModel::class.java]
+    // Cached after the first read on Main: repository fixtures call vm() off Main, where the Activity is unreachable.
+    private var vmCached: AppModel? = null
+    private fun vm(): AppModel = vmCached ?: ViewModelProvider(compose.activity)[AppModel::class.java].also { vmCached = it }
     private val out = File(System.getenv("INTELLIGENCE_OUT") ?: "build/screenshots/intelligence")
     private var n = 0
     private fun capture(name: String) {

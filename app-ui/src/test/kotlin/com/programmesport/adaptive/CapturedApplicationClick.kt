@@ -24,3 +24,6 @@ internal fun SemanticsNodeInteraction.captureApplicationClick(): () -> Unit {
     @Suppress("UNCHECKED_CAST")
     return callback as () -> Unit
 }
+
+/** [captureApplicationClick] with the semantic action's `() -> Boolean` shape used by older delayed-callback tests. */
+internal fun SemanticsNodeInteraction.capturedClick(): () -> Boolean = captureApplicationClick().let { callback -> { callback(); true } }

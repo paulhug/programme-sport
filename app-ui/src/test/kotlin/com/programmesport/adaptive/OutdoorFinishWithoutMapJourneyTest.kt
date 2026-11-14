@@ -90,7 +90,7 @@ class OutdoorFinishWithoutMapJourneyTest {
             shadowOf(app).denyPermissions(Manifest.permission.ACCESS_FINE_LOCATION,Manifest.permission.ACCESS_COARSE_LOCATION)
             assertFalse(OutdoorRecordingService.permitted(app))
             compose.onNodeWithTag("outing-command-FINISH").performClick()
-            val confirm=compose.onNodeWithTag("outing-command-confirm").fetchSemanticsNode().config[SemanticsActions.OnClick].action!!
+            val confirm=compose.onNodeWithTag("outing-command-confirm").capturedClick()
             compose.runOnIdle {confirm();confirm()}
             val stop=packet()
             assertEquals(OutdoorRecordingService.STOP,stop.action)
@@ -129,7 +129,7 @@ class OutdoorFinishWithoutMapJourneyTest {
             compose.waitForIdle()
             assertSame(first,exposed)
             compose.onNodeWithTag("outing-command-confirm").assertExists()
-            val old=compose.onNodeWithTag("outing-command-confirm").fetchSemanticsNode().config[SemanticsActions.OnClick].action!!
+            val old=compose.onNodeWithTag("outing-command-confirm").capturedClick()
             restore.emulateSavedInstanceStateRestore()
             compose.runOnIdle {old()}
             compose.onNodeWithTag("outing-command-confirm").assertDoesNotExist()

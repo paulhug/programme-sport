@@ -33,7 +33,9 @@ class SixAxisGuidedSessionMainJourneyTest {
     private val phrase = "Développé couché 140 kg ; 25 tractions (actuellement 6) ; " +
         "100 pompes en 180 s ; améliorer mon grip ; perdre du gras ; améliorer mon cardio."
     private val sportKinds = setOf("session", "activity", "test", "benchmark", "observation", "raw_activity")
-    private fun vm() = ViewModelProvider(compose.activity)[AppModel::class.java]
+    // Cached after the first read on Main: repository fixtures call vm() off Main, where the Activity is unreachable.
+    private var vmCached: AppModel? = null
+    private fun vm(): AppModel = vmCached ?: ViewModelProvider(compose.activity)[AppModel::class.java].also { vmCached = it }
     private fun has(tag: String) = compose.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty()
     private fun ready(label: String, predicate: () -> Boolean) = compose.awaitOrDump(label, 45000, predicate)
     private fun tap(tag: String) {

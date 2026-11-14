@@ -17,7 +17,9 @@ import org.robolectric.annotation.GraphicsMode
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class WorkoutStudioJourneyTest {
     @get:Rule val compose = createAndroidComposeRule<MainActivity>()
-    private fun vm() = ViewModelProvider(compose.activity)[AppModel::class.java]
+    // Cached after the first read on Main: repository fixtures call vm() off Main, where the Activity is unreachable.
+    private var vmCached: AppModel? = null
+    private fun vm(): AppModel = vmCached ?: ViewModelProvider(compose.activity)[AppModel::class.java].also { vmCached = it }
     private fun waitFor(label: String, predicate: () -> Boolean) = compose.awaitOrDump(label, 20_000, predicate)
     private fun click(text: String) {
         waitFor(text) { !vm().busy.value && compose.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty() }

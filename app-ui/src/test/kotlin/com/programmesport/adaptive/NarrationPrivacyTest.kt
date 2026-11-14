@@ -59,7 +59,9 @@ class NarrationRevocationRaceTest {
 @Config(sdk = [34], qualifiers = "fr-rFR-w411dp-h891dp", application = TestSportApplication::class)
 class NarrationSettingsRevocationTest {
     @get:Rule val compose = createAndroidComposeRule<MainActivity>()
-    private fun vm() = ViewModelProvider(compose.activity)[AppModel::class.java]
+    // Cached after the first read on Main: repository fixtures call vm() off Main, where the Activity is unreachable.
+    private var vmCached: AppModel? = null
+    private fun vm(): AppModel = vmCached ?: ViewModelProvider(compose.activity)[AppModel::class.java].also { vmCached = it }
     private val scene = HealthBriefScene(BriefMoment.MORNING, "Synthétique", "fixture", listOf(BriefLine("Fait synthétique", null)), null, "fixture", "fixture")
 
     @Test fun withdrawingTheHealthConsentInSettingsRemovesTheShownNarrativeAndBlocksNewOnes() {

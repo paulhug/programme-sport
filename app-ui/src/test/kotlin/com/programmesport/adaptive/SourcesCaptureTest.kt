@@ -42,7 +42,9 @@ import org.robolectric.annotation.GraphicsMode
 class SourcesCaptureTest {
     @get:Rule val compose = createAndroidComposeRule<MainActivity>()
     private val out = File(System.getProperty("capture.out") ?: "build/screenshots/sources")
-    private fun vm() = ViewModelProvider(compose.activity)[AppModel::class.java]
+    // Cached after the first read on Main: repository fixtures call vm() off Main, where the Activity is unreachable.
+    private var vmCached: AppModel? = null
+    private fun vm(): AppModel = vmCached ?: ViewModelProvider(compose.activity)[AppModel::class.java].also { vmCached = it }
     private fun capture(name: String) {
         compose.waitForIdle(); out.mkdirs()
         File(out, "$name.png").outputStream().use { compose.onAllNodes(isRoot()).onFirst().captureToImage().asAndroidBitmap().compress(Bitmap.CompressFormat.PNG, 100, it) }

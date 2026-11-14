@@ -102,7 +102,7 @@ class PlanningSourceReturnJourneyTest {
         val gate = ReflectionHelpers.getField<Mutex>(vm.repo, "mutex"); val owner = Any(); var held = false
         try {
             compose.repositoryFixture { gate.lock(owner); held = true }
-            val confirm = compose.onNodeWithTag("planning-cancel-confirm").performScrollTo().fetchSemanticsNode().config[SemanticsActions.OnClick].action!!
+            val confirm = compose.onNodeWithTag("planning-cancel-confirm").performScrollTo().capturedClick()
             compose.runOnIdle { confirm(); confirm() }
             compose.awaitOrDump("actual cancellation queued") { vm.busy.value }
             restoration.emulateSavedInstanceStateRestore()
@@ -134,7 +134,7 @@ class PlanningSourceReturnJourneyTest {
     }
     @Test fun anOlderPlannedCardCannotOpenADifferentPrescriptionWithTheSameIdentity() {
         val (vm, originalOrNull) = model(planned = true); val original = requireNotNull(originalOrNull)
-        val old = compose.onNodeWithTag("planning-workout-${original.id}").performScrollTo().fetchSemanticsNode().config[SemanticsActions.OnClick].action!!
+        val old = compose.onNodeWithTag("planning-workout-${original.id}").performScrollTo().capturedClick()
         val targets = original.targets.mapIndexed { index, step -> if (index == 0) step.copy(sets = step.sets + 1) else step }
         val changed = original.copy(targets = targets, planned = targets.groupBy { it.exercise }.mapValues { it.value.sumOf { step -> step.sets } })
         compose.repositoryFixture { vm.repo.put("activity", changed.id, Codec.json.encodeToString(changed), changed.at) }

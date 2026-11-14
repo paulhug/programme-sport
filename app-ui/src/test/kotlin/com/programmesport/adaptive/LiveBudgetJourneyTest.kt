@@ -18,7 +18,9 @@ import org.robolectric.annotation.GraphicsMode
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class LiveBudgetJourneyTest {
     @get:Rule val compose = createAndroidComposeRule<MainActivity>()
-    private fun vm() = ViewModelProvider(compose.activity)[AppModel::class.java]
+    // Cached after the first read on Main: repository fixtures call vm() off Main, where the Activity is unreachable.
+    private var vmCached: AppModel? = null
+    private fun vm(): AppModel = vmCached ?: ViewModelProvider(compose.activity)[AppModel::class.java].also { vmCached = it }
     private fun has(tag: String) = compose.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty()
     private fun tap(tag: String) {
         compose.awaitOrDump(tag, 30_000) { has(tag) }
@@ -95,8 +97,7 @@ class LiveBudgetJourneyTest {
         calculate()
         tap("live-budget-review")
         compose.awaitOrDump("revue disponible", 30_000) { has("live-budget-apply") && !model.busy.value }
-        val oldApply = requireNotNull(compose.onNodeWithTag("live-budget-apply")
-            .fetchSemanticsNode().config[SemanticsActions.OnClick].action)
+        val oldApply = compose.onNodeWithTag("live-budget-apply").capturedClick()
         tap("live-budget-cancel")
         calculate()
         val entries = compose.repositoryFixture { model.repo.backup().entries }

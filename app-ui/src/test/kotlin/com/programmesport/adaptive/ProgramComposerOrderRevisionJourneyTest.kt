@@ -34,12 +34,12 @@ class ProgramComposerOrderRevisionJourneyTest {
         } }
         compose.onNodeWithText("Titre du programme").performScrollTo().performTextReplacement("Un programme relu")
         listOf(first, second).forEach { compose.onNodeWithText("Rattacher · ${it.name}").performScrollTo().performClick() }
-        val oldMove = requireNotNull(compose.onNodeWithContentDescription("Monter · ${second.name}")
-            .performScrollTo().fetchSemanticsNode().config[SemanticsActions.OnClick].action)
-        val oldEdit = requireNotNull(compose.onNodeWithContentDescription("Modifier · ${first.name}")
-            .performScrollTo().fetchSemanticsNode().config[SemanticsActions.OnClick].action)
-        val oldSave = requireNotNull(compose.onNodeWithText("Créer le programme et ses objectifs")
-            .performScrollTo().fetchSemanticsNode().config[SemanticsActions.OnClick].action)
+        val oldMove = compose.onNodeWithContentDescription("Monter · ${second.name}")
+            .performScrollTo().capturedClick()
+        val oldEdit = compose.onNodeWithContentDescription("Modifier · ${first.name}")
+            .performScrollTo().capturedClick()
+        val oldSave = compose.onNodeWithText("Créer le programme et ses objectifs")
+            .performScrollTo().capturedClick()
         compose.onNodeWithContentDescription("Retirer · ${first.name}").performScrollTo().performClick()
         compose.runOnIdle { oldMove(); oldEdit(); oldSave() }
         assertNull(packet)
@@ -63,7 +63,7 @@ class ProgramComposerOrderRevisionJourneyTest {
         restoration.setContent { MaterialTheme { VolatileUiStateHost(fields) {
             GoalProgramForm(source, { closes++ }, reviewOnly = true) { _, _, _ -> fail("No review requested") }
         } } }
-        val oldClose = requireNotNull(compose.onNodeWithText("Fermer").fetchSemanticsNode().config[SemanticsActions.OnClick].action)
+        val oldClose = compose.onNodeWithText("Fermer").capturedClick()
         val field = requireNotNull(compose.onNodeWithText("Titre").performScrollTo().fetchSemanticsNode().config[SemanticsActions.SetText].action)
         compose.runOnIdle { field(AnnotatedString("Saisie avant la prochaine image")); oldClose() }
         assertEquals(0, closes)

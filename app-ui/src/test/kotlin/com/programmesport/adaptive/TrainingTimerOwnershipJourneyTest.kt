@@ -19,7 +19,9 @@ import org.robolectric.annotation.GraphicsMode
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class TrainingTimerOwnershipJourneyTest {
     @get:Rule val compose = createAndroidComposeRule<MainActivity>()
-    private fun vm() = ViewModelProvider(compose.activity)[AppModel::class.java]
+    // Cached after the first read on Main: repository fixtures call vm() off Main, where the Activity is unreachable.
+    private var vmCached: AppModel? = null
+    private fun vm(): AppModel = vmCached ?: ViewModelProvider(compose.activity)[AppModel::class.java].also { vmCached = it }
     private fun has(tag: String) = compose.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty()
     private fun tap(tag: String) {
         compose.awaitOrDump(tag, 30_000) { has(tag) }
@@ -30,7 +32,7 @@ class TrainingTimerOwnershipJourneyTest {
     private fun callback(tag: String): () -> Boolean {
         val node = compose.onNodeWithTag(tag)
         runCatching { node.performScrollTo() }
-        return requireNotNull(node.fetchSemanticsNode().config[SemanticsActions.OnClick].action)
+        return node.capturedClick()
     }
     private fun settled() = compose.awaitOrDump("commande réellement engagée", 30_000) { !vm().busy.value }
     private fun start(steps: List<Step>): Session {

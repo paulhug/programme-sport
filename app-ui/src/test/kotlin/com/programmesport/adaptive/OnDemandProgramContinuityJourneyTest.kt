@@ -26,7 +26,9 @@ class OnDemandProgramContinuityJourneyTest {
     @get:Rule val compose = createAndroidComposeRule<MainActivity>()
     @Before fun before() = releaseDeviceLock()
     @After fun after() = releaseDeviceLock()
-    private fun vm() = ViewModelProvider(compose.activity)[AppModel::class.java]
+    // Cached after the first read on Main: repository fixtures call vm() off Main, where the Activity is unreachable.
+    private var vmCached: AppModel? = null
+    private fun vm(): AppModel = vmCached ?: ViewModelProvider(compose.activity)[AppModel::class.java].also { vmCached = it }
     private fun has(tag: String) = compose.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty()
     private fun ready(label: String, predicate: () -> Boolean) = compose.awaitOrDump(label, 45000, predicate)
     private fun tap(tag: String) {

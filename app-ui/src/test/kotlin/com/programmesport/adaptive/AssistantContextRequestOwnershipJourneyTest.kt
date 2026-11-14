@@ -69,8 +69,7 @@ class AssistantContextRequestOwnershipJourneyTest {
             compose.awaitOrDump("first context request is applied") {
                 vm.assistantDraft=="SYNTHETIC first prompt" && compose.onAllNodesWithTag("assistant-selected-context").fetchSemanticsNodes().isNotEmpty()
             }
-            oldSend=requireNotNull(compose.onNodeWithTag("assistant-send").assertHasClickAction()
-                .fetchSemanticsNode().config[SemanticsActions.OnClick].action)
+            oldSend=compose.onNodeWithTag("assistant-send").assertHasClickAction().capturedClick()
             compose.repositoryFixture {gate.lock(owner)}
             compose.mainClock.autoAdvance=false
             compose.runOnUiThread {
@@ -90,8 +89,7 @@ class AssistantContextRequestOwnershipJourneyTest {
             compose.waitForIdle()
             compose.onNodeWithTag("assistant-selected-context").assertExists()
             compose.onNodeWithTag("assistant-input").assertTextContains("SYNTHETIC second prompt")
-            val currentSend=requireNotNull(compose.onNodeWithTag("assistant-send").fetchSemanticsNode()
-                .config[SemanticsActions.OnClick].action)
+            val currentSend=compose.onNodeWithTag("assistant-send").capturedClick()
             compose.runOnIdle {
                 currentSend()
                 assertEquals("SYNTHETIC second prompt",vm.assistantPending.value)

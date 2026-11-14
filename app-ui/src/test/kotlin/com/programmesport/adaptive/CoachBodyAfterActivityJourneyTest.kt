@@ -36,7 +36,9 @@ class CoachBodyAfterActivityJourneyTest {
 
     @get:Rule val compose = createAndroidComposeRule<MainActivity>()
 
-    private fun vm() = ViewModelProvider(compose.activity)[AppModel::class.java]
+    // Cached after the first read on Main: repository fixtures call vm() off Main, where the Activity is unreachable.
+    private var vmCached: AppModel? = null
+    private fun vm(): AppModel = vmCached ?: ViewModelProvider(compose.activity)[AppModel::class.java].also { vmCached = it }
     private fun await(tag: String, ms: Long = 30_000) {
         compose.revealBodyTag(tag)
         compose.awaitOrDump(tag, ms) { compose.onAllNodesWithTag(tag, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }

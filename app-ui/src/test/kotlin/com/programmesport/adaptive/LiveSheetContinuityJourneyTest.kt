@@ -36,8 +36,7 @@ class LiveSheetContinuityJourneyTest {
         runCatching { node.performScrollTo() }
         node.assertIsDisplayed().performClick()
     }
-    private fun click(tag: String): () -> Boolean = requireNotNull(compose.onNodeWithTag(tag)
-        .fetchSemanticsNode().config[SemanticsActions.OnClick].action)
+    private fun click(tag: String): () -> Boolean = compose.onNodeWithTag(tag).capturedClick()
     private fun start(record: Boolean = false): Session {
         val model = vm()
         val base = model.pack.templates.single { it.id == "foundation" }

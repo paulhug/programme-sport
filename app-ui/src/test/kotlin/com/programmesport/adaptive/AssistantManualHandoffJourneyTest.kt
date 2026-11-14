@@ -36,7 +36,7 @@ class AssistantManualHandoffJourneyTest {
         await(tag); val node = compose.onNodeWithTag(tag)
         runCatching { node.performScrollTo() }; node.performClick()
     }
-    private fun click(tag: String) = requireNotNull(compose.onNodeWithTag(tag).fetchSemanticsNode().config[SemanticsActions.OnClick].action)
+    private fun click(tag: String) = compose.onNodeWithTag(tag).capturedClick()
     private fun seed(): AppModel {
         val vm = ViewModelProvider(compose.activity)[AppModel::class.java]
         compose.repositoryFixture {

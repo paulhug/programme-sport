@@ -1,0 +1,16 @@
+package com.programmesport.adaptive
+
+import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.performScrollTo as composePerformScrollTo
+
+/**
+ * Same-package overload, preferred over the star-imported Compose one: scroll to the node when it lives in a
+ * scrollable container. A node outside any scroll (a fixed action bar, a dialog footer) is already where it
+ * is; only that exact Compose refusal is absorbed. Every other failure (no node, several nodes) still throws,
+ * and the assertions/clicks that follow still verify the node.
+ */
+internal fun SemanticsNodeInteraction.performScrollTo(): SemanticsNodeInteraction = try {
+    composePerformScrollTo()
+} catch (error: AssertionError) {
+    if (error.message?.contains("no parent layout with a Scroll SemanticsAction") == true) this else throw error
+}

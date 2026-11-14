@@ -52,8 +52,7 @@ class JournalUndoSourceMainJourneyTest {
     @Test fun oldP4UndoCannotTouchPreservedHeadsAfterPurgeButNewP4UndoWorks() {
         seed();p4(goal.id)
         val oldReceipt=requireNotNull(vm.journalUndo.value)
-        val oldUndo=requireNotNull(compose.onNodeWithTag("action-undo").performScrollTo()
-            .fetchSemanticsNode().config[SemanticsActions.OnClick].action)
+        val oldUndo=compose.onNodeWithTag("action-undo").performScrollTo().capturedClick()
         val head=compose.repositoryFixture {vm.repo.currentHead("goal",goal.id)}
         purgeConversations()
         assertEquals(head,compose.repositoryFixture {vm.repo.currentHead("goal",goal.id)})
@@ -76,7 +75,7 @@ class JournalUndoSourceMainJourneyTest {
         compose.runOnIdle {vm.deleteGoalProgram(program.id)}
         compose.awaitOrDump("actual snackbar undo before purge") {vm.journalUndo.value!=null &&
             compose.onAllNodesWithText("Annuler",substring=false).fetchSemanticsNodes().isNotEmpty()}
-        val old=requireNotNull(compose.onNodeWithText("Annuler",substring=false).fetchSemanticsNode().config[SemanticsActions.OnClick].action)
+        val old=compose.onNodeWithText("Annuler",substring=false).capturedClick()
         purgeConversations();compose.activityRule.scenario.recreate()
         assertSame(vm,ViewModelProvider(compose.activity)[AppModel::class.java])
         compose.runOnIdle {old();assertFalse(vm.busy.value)}

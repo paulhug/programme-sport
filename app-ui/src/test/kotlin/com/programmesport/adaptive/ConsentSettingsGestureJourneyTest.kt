@@ -41,8 +41,7 @@ class ConsentSettingsGestureJourneyTest {
         }
         compose.awaitOrDump("canonical consent controls") {vm.state.value.loaded && vm.state.value.consentSettingsHead()!=null}
     }
-    private fun oldClick(tag:String):()->Boolean = requireNotNull(compose.onNodeWithTag(tag).performScrollTo()
-        .fetchSemanticsNode().config[SemanticsActions.OnClick].action)
+    private fun oldClick(tag:String):()->Boolean = compose.onNodeWithTag(tag).performScrollTo().capturedClick()
     @After fun cleanup() {compose.mainClock.autoAdvance=true;compose.runOnIdle {models.clear()}}
 
     @Test fun oldLocalHealthGrantCannotCrossAWithdrawnThenReopenedCanonicalHead() {

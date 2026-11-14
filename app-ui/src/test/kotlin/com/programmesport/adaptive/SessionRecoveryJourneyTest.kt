@@ -43,7 +43,7 @@ class SessionRecoveryJourneyTest {
     private fun click(tag: String): () -> Boolean {
         val node = compose.onNodeWithTag(tag)
         runCatching { node.performScrollTo() }
-        return requireNotNull(node.fetchSemanticsNode().config[SemanticsActions.OnClick].action)
+        return node.capturedClick()
     }
     private fun source(paused: Boolean = false, workRunning: Boolean = false): Session {
         val model = vm()

@@ -49,15 +49,15 @@ class OutingCommandAuthorityTest {
         compose.setContent {MaterialTheme {OutingCommandBar2027(OutdoorRecordingPhase2027.RECORDING,
             command,commandAuthority=authority)}}
         compose.onNodeWithTag("outing-command-FINISH").performClick()
-        val oldFinish=compose.onNodeWithTag("outing-command-confirm").fetchSemanticsNode().config[SemanticsActions.OnClick].action!!
-        val oldCancel=compose.onNodeWithTag("outing-command-cancel").fetchSemanticsNode().config[SemanticsActions.OnClick].action!!
+        val oldFinish=compose.onNodeWithTag("outing-command-confirm").capturedClick()
+        val oldCancel=compose.onNodeWithTag("outing-command-cancel").capturedClick()
         compose.runOnIdle {authority=Any()}
         compose.onNodeWithTag("outing-command-confirm").assertDoesNotExist()
         compose.onNodeWithTag("outing-command-FINISH").performClick()
         compose.runOnIdle {oldFinish();oldCancel()}
         compose.onNodeWithTag("outing-command-confirm").assertExists()
         assertTrue(sent.isEmpty())
-        val fresh=compose.onNodeWithTag("outing-command-confirm").fetchSemanticsNode().config[SemanticsActions.OnClick].action!!
+        val fresh=compose.onNodeWithTag("outing-command-confirm").capturedClick()
         compose.runOnIdle {fresh();fresh()}
         assertEquals(listOf(OutingCommand2027.FINISH),sent)
     }
@@ -71,7 +71,7 @@ class OutingCommandAuthorityTest {
         compose.onNodeWithTag("outing-command-PAUSE").performClick()
         assertEquals(listOf(OutingCommand2027.PAUSE),sent)
         compose.onNodeWithTag("outing-command-FINISH").performClick()
-        val oldFinish=compose.onNodeWithTag("outing-command-confirm").fetchSemanticsNode().config[SemanticsActions.OnClick].action!!
+        val oldFinish=compose.onNodeWithTag("outing-command-confirm").capturedClick()
         restore.emulateSavedInstanceStateRestore()
         compose.runOnIdle {oldFinish()}
         compose.onNodeWithTag("outing-command-confirm").assertDoesNotExist()

@@ -19,7 +19,9 @@ import org.robolectric.annotation.GraphicsMode
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class LiveStepGuidanceJourneyTest {
     @get:Rule val compose = createAndroidComposeRule<MainActivity>()
-    private fun vm() = ViewModelProvider(compose.activity)[AppModel::class.java]
+    // Cached after the first read on Main: repository fixtures call vm() off Main, where the Activity is unreachable.
+    private var vmCached: AppModel? = null
+    private fun vm(): AppModel = vmCached ?: ViewModelProvider(compose.activity)[AppModel::class.java].also { vmCached = it }
     private fun has(tag: String) = compose.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty()
     private fun await(tag: String) = compose.awaitOrDump(tag, 60_000) { has(tag) }
     private fun tap(tag: String) {
@@ -120,8 +122,7 @@ class LiveStepGuidanceJourneyTest {
         compose.awaitOrDump("échauffement conservé", 20_000) { model.state.value.live?.actual?.size == 1 && !model.busy.value }
         tap("training-ready")
         val oldStep = started.plan.steps.last()
-        val oldClick = requireNotNull(compose.onNodeWithTag("training-explain-planned-load").performScrollTo()
-            .fetchSemanticsNode().config[SemanticsActions.OnClick].action)
+        val oldClick = compose.onNodeWithTag("training-explain-planned-load").performScrollTo().capturedClick()
         val before = requireNotNull(model.state.value.live)
         tap("training-too-hard")
         tap("training-adaptation-review")
@@ -153,8 +154,7 @@ class LiveStepGuidanceJourneyTest {
         tap("training-too-hard")
         tap("training-adaptation-review")
         await("training-adaptation-apply")
-        val oldApply = requireNotNull(compose.onNodeWithTag("training-adaptation-apply")
-            .fetchSemanticsNode().config[SemanticsActions.OnClick].action)
+        val oldApply = compose.onNodeWithTag("training-adaptation-apply").capturedClick()
         tap("training-adaptation-keep")
         val before = requireNotNull(model.state.value.live)
         val entries = compose.repositoryFixture { model.repo.backup().entries }
