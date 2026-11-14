@@ -66,7 +66,7 @@ class PlanningMoveDraftOwnershipJourneyTest {
             compose.onNodeWithTag("planning-move-submit").performScrollTo().assertIsDisplayed().performClick()
             compose.awaitOrDump("real move write is pending") {vm.busy.value}
             compose.onNodeWithTag("planning-move-time").performTextReplacement("21:00")
-            compose.onNodeWithTag("planning-move-time").assertTextContains("21:00")
+            compose.assertTagShowsText("planning-move-time", "21:00")
             compose.runOnIdle {assertTrue("New input must be accepted before the old write completes",vm.busy.value)}
             gate.unlock(owner)
             settled(vm,"first canonical move completed")
@@ -78,7 +78,7 @@ class PlanningMoveDraftOwnershipJourneyTest {
                 assertTrue(vm.repo.current().none {it.kind in setOf("activity","session")})
             }
             compose.onNodeWithTag("planning-move").assertExists()
-            compose.onNodeWithTag("planning-move-time").assertTextContains("21:00")
+            compose.assertTagShowsText("planning-move-time", "21:00")
             compose.onNodeWithTag("planning-move-submit").performScrollTo().assertIsDisplayed().performClick()
             settled(vm,"newer move explicitly submitted")
             compose.onNodeWithTag("planning-move").assertDoesNotExist()

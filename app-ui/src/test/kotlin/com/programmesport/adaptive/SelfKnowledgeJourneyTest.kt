@@ -87,7 +87,7 @@ class SelfKnowledgeJourneyTest {
             }
         }
         compose.onNodeWithTag("self-knowledge-synthetic").assertExists()
-        compose.onNodeWithTag("self-belief-statement-synthetic-frequency").assertTextContains("Tu as enregistré des séances plusieurs semaines de suite.")
+        compose.assertTagShowsText("self-belief-statement-synthetic-frequency", "Tu as enregistré des séances plusieurs semaines de suite.")
         compose.onNodeWithText("Nature : Déduit").assertExists()
         compose.onNodeWithText("Confiance : tendance à confirmer").assertExists()
         compose.onNodeWithTag("self-belief-reviewed-synthetic-frequency").assertTextContains("20 octobre 2026", substring=true)

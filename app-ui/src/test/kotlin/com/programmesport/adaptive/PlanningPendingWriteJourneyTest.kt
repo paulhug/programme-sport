@@ -108,7 +108,7 @@ class PlanningPendingWriteJourneyTest {
             compose.expandPlanningSheet(compose)
             compose.onNodeWithTag("planning-form-name").performScrollTo().assertIsDisplayed()
                 .performTextReplacement("SYNTHETIC nouveau brouillon")
-            compose.onNodeWithTag("planning-form-name").assertTextContains("SYNTHETIC nouveau brouillon")
+            compose.assertTagShowsText("planning-form-name", "SYNTHETIC nouveau brouillon")
             assertTrue("The first save must still be pending until the real queue is released",vm.busy.value)
         } finally {queue.unlock()}
         settled(vm,"older save actually committed")

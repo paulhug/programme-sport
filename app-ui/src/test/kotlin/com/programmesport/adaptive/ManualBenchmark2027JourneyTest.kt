@@ -84,7 +84,7 @@ class ManualBenchmark2027JourneyTest {
         compose.onNodeWithTag("manual-benchmark-preview").assertDoesNotExist()
         compose.onNodeWithTag("manual-benchmark-review").performScrollTo().performClick()
         compose.onNodeWithText("2026-10-25T02:30+01:00[Europe/Paris]").assertExists()
-        compose.onNodeWithTag("manual-benchmark-time").assertTextContains("02:30")
+        compose.assertTagShowsText("manual-benchmark-time", "02:30")
         enter("manual-benchmark-day", "2026-10-24")
         compose.onNodeWithTag("manual-benchmark-offset-3600").assertDoesNotExist()
         compose.onNodeWithTag("manual-benchmark-offset-7200").assertDoesNotExist()

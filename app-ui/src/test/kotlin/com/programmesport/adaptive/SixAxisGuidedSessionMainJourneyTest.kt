@@ -209,7 +209,7 @@ class SixAxisGuidedSessionMainJourneyTest {
         tap("training-correct-rpe-8")
         compose.activityRule.scenario.recreate()
         ready("same unsubmitted correction restored") { has("training-correction") }
-        compose.onNodeWithTag("training-correct-load-input").assertTextContains("50,0625")
+        compose.assertTagShowsText("training-correct-load-input", "50,0625")
         assertEquals(actual, session(source.id).actual.last())
         tap("training-correct-save")
         ready("canonical correction once") { !vm().busy.value && session(source.id).actual.last().load.kg == 50.0625 }

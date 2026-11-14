@@ -58,7 +58,7 @@ class BodyFactsImmediateJourneyTest {
             assertTrue(displayed.get().anatomyPending)
             assertSame(snapshot.sessions,displayed.get().world!!.sessions)
             assertEquals(80.0,displayed.get().world!!.observations.single().value,0.0)
-            compose.onNodeWithTag("body-known-facts").assertTextContains("1 séance enregistrée")
+            compose.assertTagShowsText("body-known-facts", "1 séance enregistrée")
             compose.onNodeWithTag("body-anatomy-preparing").assertExists()
             compose.onAllNodesWithText("Corps indisponible.").assertCountEquals(0)
             release.countDown()
@@ -112,7 +112,7 @@ class BodyFactsImmediateJourneyTest {
                 }
             }}}
             compose.awaitOrDump("original decoded journal before public asset") {entered.count==0L && displayed.get()?.world!=null}
-            compose.onNodeWithTag("body-known-facts").assertTextContains("1 séance enregistrée")
+            compose.assertTagShowsText("body-known-facts", "1 séance enregistrée")
             compose.runOnIdle {snapshot=Snapshot()}
             compose.onNodeWithTag("digital-body-loading").assertExists()
             compose.onNodeWithTag("body-known-facts").assertDoesNotExist()
@@ -122,7 +122,7 @@ class BodyFactsImmediateJourneyTest {
             compose.awaitOrDump("new empty decoded journal") {displayed.get()?.world!=null}
             assertTrue(displayed.get().world!!.sessions.isEmpty())
             assertTrue(displayed.get().world!!.observations.isEmpty())
-            compose.onNodeWithTag("body-known-facts").assertTextContains("0 séances enregistrées")
+            compose.assertTagShowsText("body-known-facts", "0 séances enregistrées")
             release.countDown()
             compose.awaitOrDump("current empty world with public anatomy") {displayed.get()?.world?.anatomy===anatomy}
             assertTrue(displayed.get().world!!.sessions.isEmpty())

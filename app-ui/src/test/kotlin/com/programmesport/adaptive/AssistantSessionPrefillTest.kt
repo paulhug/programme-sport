@@ -33,7 +33,7 @@ class AssistantSessionPrefillTest {
             }
         }
         compose.waitUntil(10_000) { compose.onAllNodesWithTag("session-change-preview").fetchSemanticsNodes().isNotEmpty() }
-        compose.onNodeWithTag("session-change-minutes").assertTextContains("45")
+        compose.assertTagShowsText("session-change-minutes", "45")
         compose.onNodeWithTag("session-change-shortcut-20").performScrollTo().performClick()
         compose.onNodeWithTag("session-change-preview").assertDoesNotExist()
         compose.onNodeWithTag("session-change-consult").performScrollTo().performClick()

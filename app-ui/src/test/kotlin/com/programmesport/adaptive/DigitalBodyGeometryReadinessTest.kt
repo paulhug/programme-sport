@@ -86,7 +86,7 @@ class DigitalBodyGeometryReadinessTest {
             val expected = DigitalBody.scene(world, BodyLayer.LOAD, BodyWindow.ending(BodySpan.WEEK, world.today, null), false)
             compose.onNodeWithTag("body-summary").assertTextEquals(expected.summaryFr)
             tapRightArm()
-            compose.onNodeWithTag("body-touch-preparing").assertTextContains("Ton toucher")
+            compose.assertTagShowsText("body-touch-preparing", "Ton toucher")
             compose.runOnIdle { assertTrue("No region may be guessed before its hit geometry", opened.isEmpty()) }
             release.countDown()
             compose.awaitOrDump("the original physical tap resolves its actual atlas region", 20_000) {

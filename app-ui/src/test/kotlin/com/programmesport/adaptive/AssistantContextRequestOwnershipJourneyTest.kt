@@ -88,7 +88,7 @@ class AssistantContextRequestOwnershipJourneyTest {
             compose.mainClock.autoAdvance=true
             compose.waitForIdle()
             compose.onNodeWithTag("assistant-selected-context").assertExists()
-            compose.onNodeWithTag("assistant-input").assertTextContains("SYNTHETIC second prompt")
+            compose.assertTagShowsText("assistant-input", "SYNTHETIC second prompt")
             val currentSend=compose.onNodeWithTag("assistant-send").capturedClick()
             compose.runOnIdle {
                 currentSend()

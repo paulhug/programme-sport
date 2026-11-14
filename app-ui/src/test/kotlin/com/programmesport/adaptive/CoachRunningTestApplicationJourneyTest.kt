@@ -74,7 +74,7 @@ class CoachRunningTestApplicationJourneyTest {
         compose.onNodeWithTag("choice-Épreuve").performScrollTo().assertTextContains(protocol.name)
         assertEquals(before, compose.repositoryFixture { vm.repo.currentKinds(kinds) })
         compose.onAllNodesWithText("Retour").onLast().performScrollTo().performClick()
-        compose.onNodeWithTag("choice-Vue du Coach").assertTextContains("Tous mes objectifs")
+        compose.assertTagShowsText("choice-Vue du Coach", "Tous mes objectifs")
         assertEquals(listOf(CompositeAxesFixture.goal), vm.state.value.goals)
         assertEquals(listOf(CompositeAxesFixture.parent), vm.state.value.goalPrograms)
     }
@@ -87,7 +87,7 @@ class CoachRunningTestApplicationJourneyTest {
             ready("actual preparation catalogue") { has("programs-new-goal") }
         }
         openCatalogue()
-        compose.onNodeWithTag("programs-new-goal").assertTextContains("Créer")
+        compose.assertTagShowsText("programs-new-goal", "Créer")
         tap("programs-new-goal")
         ready("creator, not the generic Coach") { has("ambition-phrase") && vm.ambitionAtelier.creationInputReady.value }
         compose.onNodeWithTag("choice-Vue du Coach").assertDoesNotExist()

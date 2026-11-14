@@ -247,6 +247,6 @@ class NavigationRoutesTest {
     @Test fun `the sync hub does not claim a synchronisation that never happened`() {
         openSyncHub()
         compose.onNodeWithText("Sources et diagnostic").performScrollTo().performClick()
-        compose.onNodeWithTag("sync-last-run").assertTextContains("Jamais synchronisé depuis cet appareil.")
+        compose.assertTagShowsText("sync-last-run", "Jamais synchronisé depuis cet appareil.")
     }
 }

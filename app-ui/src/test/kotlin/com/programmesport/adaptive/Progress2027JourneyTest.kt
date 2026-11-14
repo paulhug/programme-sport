@@ -122,7 +122,7 @@ class Progress2027JourneyTest {
 
     @Test fun anActivityToReviewIsExcludedFromTheVolumeAndTheScreenSaysSo() {
         show(history + run("r5", 1, 5.0, 99_999, ReviewState.TO_REVIEW))
-        compose.onNodeWithTag("progress-volume-review").assertTextContains("1 activité à relire · durées exclues du volume.")
+        compose.assertTagShowsText("progress-volume-review", "1 activité à relire · durées exclues du volume.")
     }
 
     @Test fun withoutDataTheStoryStartsHereWithoutZeros() {

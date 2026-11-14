@@ -32,7 +32,7 @@ class ExerciseGoalFormJourneyTest {
     @Test fun unseededCreationHasNoInventedMovementAndExplicitChoicesCreateOneComparableRepetitionGoal() {
         var saved: Goal? = null
         compose.setContent { MaterialTheme { ExerciseGoalForm(null, pack, pack.equipment, {}) { saved = it } } }
-        compose.onNodeWithTag("choice-Exercice").assertTextContains("Choisir un exercice")
+        compose.assertTagShowsText("choice-Exercice", "Choisir un exercice")
         compose.onNodeWithText("Enregistrer l’objectif").assertIsNotEnabled()
         field("Rechercher un exercice", "traction")
         choose("Exercice", "Tractions pronation")

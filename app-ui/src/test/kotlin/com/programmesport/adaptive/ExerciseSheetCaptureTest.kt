@@ -73,7 +73,7 @@ class ExerciseSheetCaptureTest {
     private fun tour(prefix: String) {
         show("face_pull", "strength")
         phase(1)
-        compose.onNodeWithTag("sketch-phase-1").assertTextContains("2 · Geste")
+        compose.assertTagShowsText("sketch-phase-1", "2 · Geste")
         compose.onNodeWithTag("sketch-nature", useUnmergedTree = true).assertTextContains("Schéma de positions clés", substring = true)
         capture("$prefix-face-pull-geste")
         show("slam_ball", "strength")

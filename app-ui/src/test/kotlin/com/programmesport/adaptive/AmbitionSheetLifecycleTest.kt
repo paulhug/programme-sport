@@ -77,7 +77,7 @@ class AmbitionSheetLifecycleTest {
         assertEquals(1, closed)
         compose.runOnIdle { open = true }
         awaitOpen()
-        compose.onNodeWithTag("sheet-draft").assertTextContains("Marathon : brouillon conservé")
+        compose.assertTagShowsText("sheet-draft", "Marathon : brouillon conservé")
         assertEquals(1, closed)
     }
 

@@ -83,7 +83,7 @@ class AmbitionDeclarationCreationApplicationJourneyTest {
             vm.ambitionDeclarations.action.value == null && compose.onAllNodesWithTag("ambition-declaration-prepare").fetchSemanticsNodes().isNotEmpty()
         }
         assertTrue(compose.repositoryFixture { vm.repo.currentKinds(setOf(kind, "goal")) }.isEmpty())
-        compose.onNodeWithTag("ambition-declaration-label").assertTextContains("SYNTHETIC · mon vélo puis course")
+        compose.assertTagShowsText("ambition-declaration-label", "SYNTHETIC · mon vélo puis course")
         compose.runOnIdle { Shadows.shadowOf(compose.activity.getSystemService(KeyguardManager::class.java)).setIsDeviceSecure(true) }
         compose.onNodeWithTag("ambition-declaration-prepare").performScrollTo().performClick()
         compose.awaitOrDump("fresh source P4 after recreation", 20_000) { vm.ambitionDeclarations.action.value?.phase == ActionPhase.PREPARED }

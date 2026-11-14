@@ -52,7 +52,7 @@ class AmbitionDeclarations2027Test {
         compose.onNodeWithContentDescription("Supprimer la déclaration Ma piscine surveillée").performScrollTo().performClick()
         assertEquals("piscine", deletedSource)
         compose.onNodeWithContentDescription("Modifier la déclaration Mon vélo puis course").performScrollTo().performClick()
-        compose.onNodeWithTag("ambition-declaration-label").assertTextContains("Mon vélo puis course")
+        compose.assertTagShowsText("ambition-declaration-label", "Mon vélo puis course")
         compose.onNodeWithTag("ambition-declaration-new").performScrollTo().performClick()
         compose.onNodeWithTag("ambition-declaration-label").performScrollTo().performTextReplacement("SYNTHETIC · mon enchaînement")
         compose.onNodeWithTag("ambition-declaration-kind-personal_multisport_brick").assertIsNotSelected()

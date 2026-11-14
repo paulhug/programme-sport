@@ -41,7 +41,7 @@ class RecetteGalaxyRegressionTest {
         // Coque 2027 : quatre espaces, l'orbe de séance et l'étincelle de l'Assistant.
         listOf("nav-today", "nav-training", "nav-assistant", "nav-health", "nav-map", "dock-orb")
             .forEach { compose.onNodeWithTag(it).assertExists() }
-        compose.onNodeWithTag("nav-label-today", useUnmergedTree = true).assertTextContains("Jour")
+        compose.assertTagShowsText("nav-label-today", "Jour")
         compose.onNodeWithText("Assistant").assertExists()
     }
 

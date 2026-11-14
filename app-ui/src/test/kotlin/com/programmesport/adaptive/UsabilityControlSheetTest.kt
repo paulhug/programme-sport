@@ -59,7 +59,7 @@ class UsabilityControlSheetTest {
         compose.waitUntil { gear.last() }
         compose.onNodeWithTag("session-change-gear-equipped").performClick()
         compose.waitUntil { !gear.last() }
-        compose.onNodeWithTag("session-change-keep").assertTextContains("Fermer sans créer de séance")
+        compose.assertTagShowsText("session-change-keep", "Fermer sans créer de séance")
         compose.onNodeWithTag("session-change-keep").performClick()
         compose.onNodeWithTag("session-change-rest").performClick()
         assertEquals(0, started)

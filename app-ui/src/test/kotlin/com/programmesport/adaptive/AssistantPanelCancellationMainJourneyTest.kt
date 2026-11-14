@@ -95,7 +95,7 @@ class AssistantPanelCancellationMainJourneyTest {
         val cancelA=click("live-budget-cancel");tap("live-budget-cancel")
         send(vm,"Raccourcis ma séance : il me reste 7 minutes");reviewLatest();await("live-budget-sheet")
         compose.runOnIdle {cancelA()}
-        assertTrue(has("live-budget-sheet"));compose.onNodeWithTag("live-budget-minutes").assertTextContains("7")
+        assertTrue(has("live-budget-sheet"));compose.assertTagShowsText("live-budget-minutes", "7")
         compose.repositoryFixture {assertEquals(original,Snapshot(vm.repo.current(),true).sessions.single {it.id==original.id})}
         tap("live-budget-cancel")
         compose.awaitOrDump("current B closes normally") {!has("live-budget-sheet")}

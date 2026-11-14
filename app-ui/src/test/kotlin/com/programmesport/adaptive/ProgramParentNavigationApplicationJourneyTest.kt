@@ -110,7 +110,7 @@ class ProgramParentNavigationApplicationJourneyTest {
         val before = compose.repositoryFixture { vm.repo.current() }
         compose.onNodeWithTag("program-goal-ambition-${ambition.id}").performScrollTo().performClick()
         ready("real canonical ambition page") { has("ambition-detail") && vm.ambitionPage.value?.goalId == ambition.id }
-        compose.onNodeWithTag("ambition-detail-back").assertTextContains("Retour au programme")
+        compose.assertTagShowsText("ambition-detail-back", "Retour au programme")
         compose.onNodeWithTag("ambition-parent-program").assertDoesNotExist() // One return, no parent/child navigation cycle.
         compose.activityRule.scenario.recreate()
         ready("same child after recreation") { has("ambition-detail") }

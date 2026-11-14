@@ -60,9 +60,9 @@ class VolatileUiStateHostTest {
         } }
         compose.onNodeWithTag("same-entity-form").performTextReplacement("SYNTHETIC unsaved old value")
         compose.runOnIdle { caption = "ordinary reading"; memory.ensureEpoch(1) }
-        compose.onNodeWithTag("same-entity-form").assertTextContains("SYNTHETIC unsaved old value")
+        compose.assertTagShowsText("same-entity-form", "SYNTHETIC unsaved old value")
         compose.runOnIdle { canonical = "SYNTHETIC replacement payload"; memory.ensureEpoch(2) }
-        compose.onNodeWithTag("same-entity-form").assertTextContains("SYNTHETIC replacement payload")
+        compose.assertTagShowsText("same-entity-form", "SYNTHETIC replacement payload")
         compose.onNodeWithText("SYNTHETIC unsaved old value").assertDoesNotExist()
     }
 }

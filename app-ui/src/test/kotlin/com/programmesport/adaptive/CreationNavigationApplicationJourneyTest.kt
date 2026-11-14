@@ -54,7 +54,7 @@ class CreationNavigationApplicationJourneyTest {
         compose.onNodeWithTag("action-card-done").assertDoesNotExist()
         compose.activityRule.scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
         ready("Back returns to the phrase rather than closing creation") { has("ambition-phrase") }
-        compose.onNodeWithTag("ambition-phrase").assertTextContains("Je veux faire 20 tractions")
+        compose.assertTagShowsText("ambition-phrase", "Je veux faire 20 tractions")
         assertEquals(before, compose.repositoryFixture { vm.repo.currentKinds(sportingKinds) })
     }
 

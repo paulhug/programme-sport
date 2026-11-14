@@ -103,7 +103,7 @@ class FeatureDiscoveryJourneyTest {
         }
         compose.onNodeWithTag("body-view-back").performScrollTo().performClick()
         compose.onNodeWithTag("body-back-dos-central").performScrollTo().performClick()
-        compose.onNodeWithTag("body-selection").assertTextContains("Sélection : Dos · Central")
+        compose.assertTagShowsText("body-selection", "Sélection : Dos · Central")
         compose.onNodeWithTag("body-map").performScrollTo()
         capture("carte-corporelle")
         click("Signaler sur cette zone")

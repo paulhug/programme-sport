@@ -107,7 +107,7 @@ open class FirstProgramApplicationJourneyTest {
         assertTrue(vm.state.value.observations.isEmpty())
         assertEquals(goal, vm.state.value.goals.single())
         ready("a planned session does not manufacture the missing level") { has("first-program-unknown") }
-        compose.onNodeWithTag("first-program-unknown").assertTextContains("Niveau encore inconnu")
+        compose.assertTagShowsText("first-program-unknown", "Niveau encore inconnu")
         compose.onNodeWithTag("first-program-week").performScrollTo().performClick()
         ready("real global week review") { has("week-review-current") }
         assertTrue(planned.sets.isEmpty())

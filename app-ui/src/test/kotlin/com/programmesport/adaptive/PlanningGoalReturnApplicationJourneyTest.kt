@@ -50,7 +50,7 @@ class PlanningGoalReturnApplicationJourneyTest {
         tap("planning-goal-${goal.id}"); compose.expandPlanningSheet(compose)
         tap("planning-goal-sheet-open")
         ready("canonical child ambition opened by actual planning callback") { has("ambition-detail") && vm.ambitionPage.value?.goal == goal }
-        compose.onNodeWithTag("ambition-detail-back").assertTextContains("Retour au programme")
+        compose.assertTagShowsText("ambition-detail-back", "Retour au programme")
         compose.activityRule.scenario.recreate()
         vm = ViewModelProvider(compose.activity)[AppModel::class.java]
         ready("same child after rotation") { has("ambition-detail") && vm.ambitionPage.value?.goal == goal }
@@ -77,7 +77,7 @@ class PlanningGoalReturnApplicationJourneyTest {
         compose.openProductDestination("coach")
         compose.onNodeWithTag("choice-Vue du Coach").performScrollTo().performClick()
         compose.onNodeWithText("Analyse et progression").performClick()
-        compose.onNodeWithTag("choice-Vue du Coach").assertTextContains("Analyse et progression")
+        compose.assertTagShowsText("choice-Vue du Coach", "Analyse et progression")
         tap("nav-today"); tap("open-week-review"); tap("week-review-section-2")
         compose.onNodeWithText("Examiner le planning et les disponibilités").performScrollTo().performClick()
         ready("actual planning goal chooser") { has("planning-goals-choose") }
@@ -86,7 +86,7 @@ class PlanningGoalReturnApplicationJourneyTest {
         tap("planning-goals-choose")
         ready("real selector visible rather than restored analysis") { has("coach-goal-summary-${goal.id}") &&
             compose.onNodeWithTag("coach-goal-summary-${goal.id}").isDisplayed() }
-        compose.onNodeWithTag("choice-Vue du Coach").assertTextContains("Trajectoire actuelle")
+        compose.assertTagShowsText("choice-Vue du Coach", "Trajectoire actuelle")
         assertEquals(settingsBefore, compose.repositoryFixture { vm.repo.currentKinds(setOf("settings")) })
         compose.onNodeWithTag("coach-goal-summary-${goal.id}").performScrollTo().assertIsDisplayed().performClick()
         ready("explicit user toggle changes the actual selection") { !vm.busy.value && vm.state.value.settings.coachGoalIds == emptySet<String>() }
@@ -98,7 +98,7 @@ class PlanningGoalReturnApplicationJourneyTest {
         compose.activityRule.scenario.recreate()
         vm = ViewModelProvider(compose.activity)[AppModel::class.java]
         ready("consumed navigation request preserves the later user view after rotation") { has("choice-Vue du Coach") }
-        compose.onNodeWithTag("choice-Vue du Coach").assertTextContains("Analyse et progression")
+        compose.assertTagShowsText("choice-Vue du Coach", "Analyse et progression")
         assertEquals(emptySet<String>(), vm.state.value.settings.coachGoalIds)
         assertEquals(listOf(goal), vm.state.value.goals)
     }

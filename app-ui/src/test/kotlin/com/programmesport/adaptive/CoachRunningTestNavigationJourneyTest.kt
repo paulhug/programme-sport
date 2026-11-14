@@ -56,7 +56,7 @@ class CoachRunningTestNavigationJourneyTest {
             // Opening the external protocol does not replace this return destination with trajectory.
             compose.onNodeWithTag("running-goals-v2").assertExists()
             compose.onAllNodesWithText("Retour").onLast().performScrollTo().performClick()
-            compose.onNodeWithTag("choice-Vue du Coach").assertTextContains("Tous mes objectifs")
+            compose.assertTagShowsText("choice-Vue du Coach", "Tous mes objectifs")
             compose.onNodeWithTag("coach-running-goals").performScrollTo().performClick()
             assertEquals(listOf(CompositeAxesFixture.goal), state.goals)
             assertEquals(listOf(CompositeAxesFixture.parent), state.goalPrograms)

@@ -73,7 +73,7 @@ class StudioDraftFailureOwnershipJourneyTest {
             assertEquals(2, stored.steps.single().sets) // Editing text did not apply a dose or invent a performed set.
             assertEquals(step.id, stored.editing)
             compose.onNodeWithTag("studio").assertExists()
-            compose.onNodeWithTag("studio-draft-status").assertTextContains("Brouillon conservé sur cet appareil")
+            compose.assertTagShowsText("studio-draft-status", "Brouillon conservé sur cet appareil")
             compose.onNodeWithText(failedSaveMessage).assertDoesNotExist()
             assertTrue(compose.repositoryFixture { model.repo.current().none { it.kind in setOf("session", "activity") } })
         } finally { compose.runOnIdle { models.clear() } }

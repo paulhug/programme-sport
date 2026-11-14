@@ -62,7 +62,7 @@ class AmbitionDeadline2027Test {
     @Test fun anExistingInstantIsNotNormalizedAndClearingTheFieldDoesNotSilentlyRemoveTheDate() {
         val original = goal.copy(deadline = Instant.parse("2027-03-27T11:00:00Z").toEpochMilli())
         show(original)
-        compose.onNodeWithTag("ambition-deadline-date").assertTextContains("27/03/2027")
+        compose.assertTagShowsText("ambition-deadline-date", "27/03/2027")
         compose.onNodeWithTag("ambition-deadline-prepare").assertIsNotEnabled()
         compose.onNodeWithTag("ambition-deadline-date").performTextReplacement("")
         compose.onNodeWithTag("ambition-deadline-prepare").assertIsNotEnabled()

@@ -44,7 +44,7 @@ class AssistantStopActionTest {
         compose.mainClock.autoAdvance = true
         compose.waitForIdle()
         compose.onNodeWithTag("assistant-stop").assertDoesNotExist()
-        compose.onNodeWithTag("assistant-input").assertTextContains("SYNTHETIC next question")
+        compose.assertTagShowsText("assistant-input", "SYNTHETIC next question")
         compose.onNodeWithContentDescription("Envoyer le message").assertIsEnabled()
         compose.runOnIdle {
             assertEquals(1, stops)

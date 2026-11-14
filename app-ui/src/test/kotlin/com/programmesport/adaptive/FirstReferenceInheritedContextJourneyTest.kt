@@ -51,13 +51,13 @@ class FirstReferenceInheritedContextJourneyTest {
         val reading = mutableStateOf<FirstProgramReferenceRead?>(null)
         compose.setContent { MaterialTheme { AmbitionDetail2027(page, {}, {}, {}, {}, {}, {}, {},
             zoneId = "UTC", firstReferences = reading.value) } }
-        compose.onNodeWithTag("ambition-detail-destination").assertTextContains("Lecture des valeurs héritées")
+        compose.assertTagShowsText("ambition-detail-destination", "Lecture des valeurs héritées")
         compose.onNodeWithTag("ambition-detail-sheet").assertDoesNotExist()
         compose.runOnIdle {
             reading.value = initialReading
         }
-        compose.onNodeWithTag("ambition-detail-destination").assertTextContains("14/07/2030")
-        compose.onNodeWithTag("ambition-detail-destination").assertTextContains("héritée")
+        compose.assertTagShowsText("ambition-detail-destination", "14/07/2030")
+        compose.assertTagShowsText("ambition-detail-destination", "héritée")
         compose.onNodeWithTag("ambition-detail-sheet").assertExists()
         compose.runOnIdle {
             reading.value = clearedReading
