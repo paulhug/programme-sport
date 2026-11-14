@@ -25,7 +25,13 @@ internal class PlanningWriteContinuity {
         if (pending != null || completed != null) return null
         return Ticket(owner, draft, move, selection).also { pending = it; error.value = null }
     }
-    fun fail(ticket: Ticket, reason: String) { if (pending === ticket) { pending = null; error.value = reason } }
+    /** The form currently on screen; a late refusal of an earlier form never lands in a newer draft. */
+    var currentOwner: Long = 0L
+    fun fail(ticket: Ticket, reason: String, late: (String) -> Unit = {}) {
+        if (pending !== ticket) return
+        pending = null
+        if (ticket.owner == currentOwner) error.value = reason else late(reason)
+    }
     fun accepted(ticket: Ticket, text: String, before: List<SportEngagement>?, after: List<SportEngagement>?, revision: List<String>) {
         if (pending !== ticket) return
         receipt.value = text; undoBefore.value = before; undoAfter.value = after

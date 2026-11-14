@@ -86,6 +86,7 @@ private fun SportPlanningEditor(vm: AppModel, back: () -> Unit, preview: (Plan) 
     var unresolvedMove by rememberSaveable { mutableStateOf<SportPlanner.UnresolvedOccurrence?>(null) }
     val writeState = rememberSaveable { PlanningWriteContinuity() }
     var temporalError by writeState.error
+    SideEffect { writeState.currentOwner = formOwner }
     var receipt by writeState.receipt
     var activityEditor by rememberSaveable { mutableStateOf(false) }
     var editedActivityId by rememberSaveable { mutableStateOf<String?>(null) }
@@ -275,14 +276,14 @@ private fun SportPlanningEditor(vm: AppModel, back: () -> Unit, preview: (Plan) 
         val sourceEpoch = epoch
         val before = expected.map(SportPlanningBinding::experience)
         val requestedAt = nowMillis()
-        vm.run(onError = { writeState.fail(ticket, it) }) {
+        vm.run(onError = { writeState.fail(ticket, it) { late -> vm.message.value = late } }) {
             val updated = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
                 PlanningWrites.apply(before, intent).map(SportPlanningBinding::domain)
             }
             val issue = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
                 SportPlanningBinding.unresolvedChange(vm.pack, current, updated, intent, requestedAt, zone)
             }
-            if (issue != null) { writeState.fail(ticket, issue); return@run }
+            if (issue != null) { writeState.fail(ticket, issue) { late -> vm.message.value = late }; return@run }
             vm.repo.replaceSportEngagements(expected, updated, zone, verifySource = {
                 require(vm.dataEpoch.value == sourceEpoch) { "Les données ont changé. Rouvre le planning avant de confirmer." }
             })
@@ -504,12 +505,14 @@ private fun SportPlanningEditor(vm: AppModel, back: () -> Unit, preview: (Plan) 
             }
         }
     }
+    // The course confirmation lives at screen level: a modal sheet does not restore its own saved state.
+    val courseConfirmation = rememberSaveable(selectedSource?.token) { mutableStateOf<CourseAction?>(null) }
     if (selectionCurrent && selected is PlannedRow && move == null && !form) ModalBottomSheet(onDismissRequest = gestures.bind { dismissRow(requireNotNull(selectedSource)) }) {
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
         val openedCourse = requireNotNull(selectedSource)
         TextButton(gestures.bind { dismissRow(openedCourse) }, Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("planning-course-close")) { Text("Revenir à la semaine") }
         Text("Horaires affichés dans ${openedCourse.zoneId}", Modifier.padding(horizontal = 20.dp), style = MaterialTheme.typography.bodySmall)
-        key(openedCourse.token) { CourseSheet2027(PlanningAgenda.courseSheet(selected, input), onAction = { action ->
+        key(openedCourse.token) { CourseSheet2027(PlanningAgenda.courseSheet(selected, input), confirmationState = courseConfirmation, onAction = { action ->
             gestures.bind {
             if (!liveSelectionCurrent(openedCourse)) vm.message.value = "Ce cours a changé ou sa fiche a été fermée. Relis la semaine avant d’agir."
             else when (action) {

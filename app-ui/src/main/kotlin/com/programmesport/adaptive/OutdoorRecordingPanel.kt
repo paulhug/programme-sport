@@ -404,6 +404,9 @@ internal fun OutdoorRecordingPanel(runtime:OutdoorRecordingRuntime,route:Running
                 Button({ if(entry.opensSheet) { kind=null;dialog="start" } else onReturnToOuting?.invoke() },
                     enabled=!pending,modifier=Modifier.testTag("recording-start")) {Text(entry.labelFr)}
             }
+            // After a finished outing, preparing the next one stays reachable from this panel.
+            if(showEntry && !active && view.phase==OutdoorRecordingPhase.FINISHED && !prepareNext)
+                TextButton({prepareNext=true},enabled=!pending,modifier=Modifier.testTag("recording-prepare-next")) {Text("Préparer une autre sortie")}
             if(view.metadata!=null) {
                 val finished=view.phase==OutdoorRecordingPhase.FINISHED
                 val shortOuting=view.report?.elapsedMs?.let {it<60_000}==true || recordingFacts.measuredM==null

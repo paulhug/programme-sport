@@ -419,8 +419,11 @@ internal fun PlanningTodayLine2027(textFr: String, onOpen: () -> Unit, modifier:
  * suspendre, arrêter). « Arrêter ce cours » se confirme dans la feuille même.
  */
 @Composable
-internal fun CourseSheet2027(sheet: CourseSheet, onAction: (CourseAction) -> Unit, modifier: Modifier = Modifier) {
-    var confirmation by rememberSaveable(sheet.engagementId, sheet.subtitleFr) { mutableStateOf<CourseAction?>(null) }
+internal fun CourseSheet2027(sheet: CourseSheet, onAction: (CourseAction) -> Unit, modifier: Modifier = Modifier,
+    /** Held by the host outside a modal sheet, whose own saved state is not restored after recreation. */
+    confirmationState: MutableState<CourseAction?>? = null) {
+    val ownConfirmation = rememberSaveable(sheet.engagementId, sheet.subtitleFr) { mutableStateOf<CourseAction?>(null) }
+    var confirmation by (confirmationState ?: ownConfirmation)
     Column(modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 24.dp).testTag("planning-course-sheet"),
         verticalArrangement = Arrangement.spacedBy(18.dp)) {
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
