@@ -54,13 +54,13 @@ class OutdoorOutingHost2027Test {
             val transition=System.nanoTime()
             compose.onNodeWithTag("outing-route").performScrollTo().performClick()
             compose.onNodeWithTag("outing").assertDoesNotExist()
-            compose.onNodeWithTag("recording-start").performScrollTo().assertIsDisplayed().assertTextContains("Revenir à la sortie")
+            compose.onNodeWithTag("outdoor-primary").performScrollTo().assertIsDisplayed().assertTextContains("Revenir à la sortie")  // « Revenir à la sortie » is the map host primary action
             assertEquals(initial, zoom())
-            compose.onNodeWithTag("recording-start").performClick()
+            compose.onNodeWithTag("outdoor-primary").performClick()
             compose.runOnIdle { back!!.onBackPressed() }
             compose.onNodeWithTag("outing").assertDoesNotExist()
-            compose.onNodeWithTag("recording-start").performScrollTo().assertIsDisplayed().assertTextContains("Revenir à la sortie")
-            compose.onNodeWithTag("recording-start").performClick()
+            compose.onNodeWithTag("outdoor-primary").performScrollTo().assertIsDisplayed().assertTextContains("Revenir à la sortie")  // « Revenir à la sortie » is the map host primary action
+            compose.onNodeWithTag("outdoor-primary").performClick()
             compose.onNodeWithTag("outing-stop").performScrollTo().performClick()
             println("CONVERGENCE_ROBOLECTRIC outing_route_back_stop_ms="+(System.nanoTime()-transition)/1_000_000)
             compose.onNodeWithTag("outing").assertDoesNotExist()
