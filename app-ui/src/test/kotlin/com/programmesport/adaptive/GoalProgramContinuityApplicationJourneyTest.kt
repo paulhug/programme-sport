@@ -38,7 +38,7 @@ class GoalProgramContinuityApplicationJourneyTest {
         }
         compose.awaitOrDump("canonical program loaded") { vm.state.value.goalPrograms.any { it.id == program.id } }
         click("Gérer les programmes d'objectifs")
-        compose.onNodeWithTag("goal-program-${program.id}").performScrollTo().performClick()
+        compose.onNodeWithTag("goal-program-${program.id}").performScrollTo().performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick) /* the card, not a child row under the finger */
         compose.onNodeWithText("Retour aux programmes").assertExists()
         return vm
     }
