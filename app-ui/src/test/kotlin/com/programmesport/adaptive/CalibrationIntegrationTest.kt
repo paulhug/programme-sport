@@ -63,11 +63,13 @@ class CalibrationIntegrationTest {
                     SessionReducer.start("calibration", p, now - 1800000).copy(actual = actual),
                     Decision("d", now - 1800000, p.id, p.reasons),
                 )
+                // V1.1 (e637fdcff) : une séance arrêtée (ABORT) reste partielle et ne valide jamais de repère ;
+                // ce rejeu porte sur une prise de repères menée à son terme puis corrigée.
                 repo.act(
                     Action(
                         "finish",
                         "calibration",
-                        ActionKind.ABORT,
+                        ActionKind.FINISH,
                         now - 600000,
                         now - 600000,
                         "test",
