@@ -58,7 +58,7 @@ class ProgressGoalLifecycleJourneyTest {
         compose.onNodeWithTag("goal-action-edit").performScrollTo().performClick()
         compose.awaitOrDump("formulaire de l'objectif") {compose.onAllNodesWithText("Modifier l’objectif").fetchSemanticsNodes().isNotEmpty()}
         compose.onNodeWithText("Nom").performTextReplacement("Poids synthétique modifié")
-        compose.onNodeWithText("Enregistrer l’objectif").performClick()
+        compose.onNodeWithText("Enregistrer l’objectif").performScrollTo().performClick()
         compose.awaitOrDump("nom engagé et retour au détail") {vm.state.value.goals.single().name=="Poids synthétique modifié" && compose.onAllNodesWithTag("progress-goal-manage").fetchSemanticsNodes().isNotEmpty()}
         assertEquals("PROGRESS_SYNTHETIC",vm.state.value.goals.single().id)
         assertEquals(1,vm.state.value.observations.size)

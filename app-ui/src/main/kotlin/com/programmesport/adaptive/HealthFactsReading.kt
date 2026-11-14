@@ -184,7 +184,8 @@ internal object HealthFacts {
         val totals = runCatching { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
             data.healthConnectDailyTotals(window.from, window.through.plusDays(1), zone) } }.getOrElse {
                 if(it is kotlin.coroutines.cancellation.CancellationException || ScreenFailures.fatal(it))throw it
-                return Read(window,zone,null,true,"Les totaux journaliers n'ont pas pu être relus.","Réessaie depuis Santé.",LIMITS_FR)
+                // Daily totals are an addition: when they cannot be read, the raw step series stay the honest answer.
+                emptyList()
             }
             .filter { it.type == "StepsRecord" && it.value != null }
         if(data.changes.value!=revision || data.presentationEpoch.value!=presentation)

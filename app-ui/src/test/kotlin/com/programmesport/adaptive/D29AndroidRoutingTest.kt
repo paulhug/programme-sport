@@ -79,34 +79,37 @@ class D29AndroidRoutingTest {
     @Test fun configuredKeyValidatedAndroidNetworkAndOpenLedgerSelectOnlyCloud() {
         assertEquals(syntheticKey,vm.cloudKeys.read())
         assertTrue(vm.networkAvailable())
-        val decision=vm.assistantRouting(true)
+        // V1.1 lot 2 (owner decision): in Auto, an installed phone model answers first, free and offline.
+        val local=vm.assistantRouting(true)
+        assertEquals(AssistantRouting.Responder.PHONE,local.responder);assertEquals(AssistantRouting.Why.LOCAL_FIRST,local.why)
+        val decision=vm.assistantRouting(false)
         assertEquals(AssistantRouting.Responder.ONLINE,decision.responder)
-        assertFalse(decision.prewarmPhone);assertTrue(decision.phoneAsSafetyNet)
-        assertFalse(vm.shouldPrewarmAssistant(true))
+        assertFalse(decision.prewarmPhone);assertFalse(decision.phoneAsSafetyNet)
+        assertFalse(vm.shouldPrewarmAssistant(false))
     }
     @Test fun internetWithoutAndroidValidationSelectsThePhoneWithoutACloudAttempt() {
         network(false)
         assertFalse(vm.networkAvailable())
-        val decision=vm.assistantRouting(true)
-        assertEquals(AssistantRouting.Responder.PHONE,decision.responder)
-        assertEquals(AssistantRouting.Why.NO_NETWORK,decision.why);assertTrue(decision.prewarmPhone)
+        val decision=vm.assistantRouting(false) // no phone model: the online gates decide
+        assertEquals(AssistantRouting.Responder.ENGINE_ONLY,decision.responder)
+        assertEquals(AssistantRouting.Why.NO_NETWORK,decision.why)
     }
     @Test fun pendingReservationsCloseTheCeilingAndNeverCreateHeadroom() {
         vm.cloudBudget.reserve(10_000)
-        val decision=vm.assistantRouting(true)
-        assertEquals(AssistantRouting.Responder.PHONE,decision.responder)
+        val decision=vm.assistantRouting(false) // no phone model: the online gates decide
+        assertEquals(AssistantRouting.Responder.ENGINE_ONLY,decision.responder)
         assertEquals(AssistantRouting.Why.CEILINGS_REACHED,decision.why)
         assertTrue(vm.claudeBudget.snapshot().reservations.isEmpty())
     }
     @Test fun aProviderPausePreservesItsKeyAndDoesNotPauseTheOtherProvider() {
         vm.pauseCloudProvider("mistral",true)
         assertEquals(syntheticKey,vm.cloudKeys.read());assertFalse(vm.mistralOn())
-        assertEquals(AssistantRouting.Responder.PHONE,vm.assistantRouting(true).responder)
+        assertEquals(AssistantRouting.Responder.ENGINE_ONLY,vm.assistantRouting(false).responder)
         vm.claudeKeys.save(syntheticKey);vm.claudeBudget.setCeiling(10_000)
         assertTrue(vm.claudeOn())
-        assertEquals(AssistantRouting.Responder.ONLINE,vm.assistantRouting(true).responder)
+        assertEquals(AssistantRouting.Responder.ONLINE,vm.assistantRouting(false).responder)
         vm.pauseCloudProvider("anthropic",true)
-        assertEquals(AssistantRouting.Responder.PHONE,vm.assistantRouting(true).responder)
+        assertEquals(AssistantRouting.Responder.ENGINE_ONLY,vm.assistantRouting(false).responder)
     }
     @Test fun offSwitchWithNoPhoneChoosesOnlyTheEngine() {
         vm.cloudPreferences.enabled=false

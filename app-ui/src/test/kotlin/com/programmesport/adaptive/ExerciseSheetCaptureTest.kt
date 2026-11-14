@@ -62,7 +62,9 @@ class ExerciseSheetCaptureTest {
         compose.runOnIdle { current.value = id to type }
         val expected = if (id == "leg_press") "exercise-explorer" else "exercise-sketch"
         compose.awaitOrDump("illustration de $id : $expected", 20_000) {
-            compose.onAllNodesWithTag(expected).fetchSemanticsNodes().isNotEmpty()
+            // A withdrawn illustration says so in its own place (ExerciseIllustration2027.WITHDRAWN_FR).
+            compose.onAllNodesWithTag(expected).fetchSemanticsNodes().isNotEmpty() ||
+                expected == "exercise-sketch" && compose.onAllNodesWithTag("exercise-sketch-withdrawn").fetchSemanticsNodes().isNotEmpty()
         }
     }
     private fun phase(i: Int) {

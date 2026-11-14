@@ -56,7 +56,7 @@ class InheritedGoalEditApplicationJourneyTest {
         if (has("goal-keep-draft")) compose.onNodeWithTag("goal-keep-draft").performClick()
         compose.onNodeWithText("Nom de l’objectif").performScrollTo().assertTextContains("Brouillon retenu")
         val before = compose.repositoryFixture { vm.repo.current() }
-        compose.onNodeWithText("Enregistrer l’objectif").performClick()
+        compose.onNodeWithText("Enregistrer l’objectif").performScrollTo().performClick()
         compose.onNodeWithTag("goal-source-changed").assertExists()
         assertEquals(before, compose.repositoryFixture { vm.repo.current() })
         compose.onNodeWithTag("goal-reload-source").performClick()
@@ -66,7 +66,7 @@ class InheritedGoalEditApplicationJourneyTest {
         compose.activityRule.scenario.recreate()
         ready("explicit own null retained") { has("goal-deadline-provenance") }
         compose.onNodeWithTag("goal-deadline-provenance").performScrollTo().assertTextContains("choix propre explicite")
-        compose.onNodeWithText("Enregistrer l’objectif").performClick()
+        compose.onNodeWithText("Enregistrer l’objectif").performScrollTo().performClick()
         ready("one canonical goal saved") {
             !vm.busy.value && vm.state.value.goals.single { it.id == goal.id }.name == "Version relue" &&
                 !has("goal-inherited-metadata")

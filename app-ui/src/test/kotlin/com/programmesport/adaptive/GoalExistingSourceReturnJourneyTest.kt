@@ -37,7 +37,7 @@ class GoalExistingSourceReturnJourneyTest {
         restoration.emulateSavedInstanceStateRestore()
         compose.onNodeWithTag("goal-keep-draft").performClick()
         compose.onNodeWithText("Nom").performScrollTo().assertTextContains("Brouillon avant suppression")
-        compose.onNodeWithText("Enregistrer l’objectif").performClick()
+        compose.onNodeWithText("Enregistrer l’objectif").performScrollTo().performClick()
         compose.onNodeWithText("Cet objectif n’est plus enregistré").assertExists()
         compose.runOnIdle { assertEquals(0, writes) }
     }
@@ -67,12 +67,12 @@ class GoalExistingSourceReturnJourneyTest {
         compose.onNodeWithText("Temps visé · facultatif").performScrollTo().assertTextContains("3:15:00")
         compose.runOnIdle { canonical.value = canonical.value.copy(target = 12_000.0) }
         compose.onNodeWithTag("goal-keep-draft").performClick()
-        compose.onNodeWithText("Enregistrer l’objectif").performClick()
+        compose.onNodeWithText("Enregistrer l’objectif").performScrollTo().performClick()
         compose.onNodeWithTag("goal-source-changed").assertExists()
         compose.runOnIdle { assertEquals(0, writes) }
         compose.onNodeWithTag("goal-reload-source").performClick()
         compose.onNodeWithText("Temps visé · facultatif").performScrollTo().assertTextContains("3:20:00")
-        compose.onNodeWithText("Enregistrer l’objectif").performClick()
+        compose.onNodeWithText("Enregistrer l’objectif").performScrollTo().performClick()
         compose.runOnIdle { assertEquals(1, writes) }
     }
 }
