@@ -24,6 +24,11 @@ open class TestSportApplication : SportApplication() {
         // origin and refuses every remaining-time calculation. Tests that need another value still set it.
         if (android.provider.Settings.Global.getString(contentResolver, android.provider.Settings.Global.BOOT_COUNT) == null)
             android.provider.Settings.Global.putInt(contentResolver, android.provider.Settings.Global.BOOT_COUNT, 1)
+        // The first-visit welcome is passed by default; journeys about it declare FirstVisitWelcomeRule.
+        getSharedPreferences(PreferencesFirstUseMemory.PREFERENCES, MODE_PRIVATE).let { preferences ->
+            preferences.edit().putStringSet("closed", preferences.getStringSet("closed", emptySet()).orEmpty() +
+                com.programmesport.experience.discovery.FirstUse.TODAY_CALIBRATION.id).commit()
+        }
         super.onCreate()
     }
 

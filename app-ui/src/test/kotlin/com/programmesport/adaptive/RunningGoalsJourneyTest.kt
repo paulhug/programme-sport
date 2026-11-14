@@ -24,7 +24,7 @@ class RunningGoalsJourneyTest {
     private fun click(text:String) {
         compose.waitUntil(10000) { compose.onAllNodesWithText("Enregistré sur cet appareil").fetchSemanticsNodes().isEmpty() && compose.onAllNodesWithText("Supprimé de l’affichage ; correction conservée dans le journal").fetchSemanticsNodes().isEmpty() }
         val node=compose.onAllNodesWithText(text).onLast()
-        if(text=="Enregistrer l’objectif") node.assertIsDisplayed().performClick()
+        if(text=="Enregistrer l’objectif") node.performScrollTo().assertIsDisplayed().performClick()
         else node.performScrollTo().performClick()
     }
     private fun field(label:String,value:String)=compose.onNodeWithText(label).performScrollTo().performTextReplacement(value)

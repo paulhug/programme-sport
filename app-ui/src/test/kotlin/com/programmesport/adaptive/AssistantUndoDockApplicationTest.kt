@@ -29,7 +29,7 @@ class AssistantUndoDockApplicationTest {
         val node = compose.onNodeWithTag(tag)
         if (compose.onAllNodes(hasTestTag(tag) and hasAnyAncestor(hasScrollAction())).fetchSemanticsNodes().isNotEmpty())
             node.performScrollTo()
-        node.assertIsDisplayed().performTouchInput { click(center) }
+        node.performScrollTo().assertIsDisplayed().performTouchInput { click(center) }
     }
 
     private fun journey(compact: Boolean = false) {

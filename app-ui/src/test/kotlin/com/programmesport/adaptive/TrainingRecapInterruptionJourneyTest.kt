@@ -36,7 +36,7 @@ class TrainingRecapInterruptionJourneyTest {
         compose.awaitOrDump(tag, 45_000) { has(tag) }
         val node = compose.onNodeWithTag(tag)
         runCatching { node.performScrollTo() }
-        node.assertIsDisplayed().performClick()
+        node.performScrollTo().assertIsDisplayed().performClick()
     }
     private fun confirm() = compose.onNodeWithText("Supprimer", substring = false)
     private fun shownConfirmation() = compose.onAllNodesWithText("Supprimer cet entraînement ?", substring = false).fetchSemanticsNodes().isNotEmpty()

@@ -34,7 +34,7 @@ class LiveSheetContinuityJourneyTest {
         compose.awaitOrDump(tag, 45_000) { has(tag) }
         val node = compose.onNodeWithTag(tag)
         runCatching { node.performScrollTo() }
-        node.assertIsDisplayed().performClick()
+        node.performScrollTo().assertIsDisplayed().performClick()
     }
     private fun click(tag: String): () -> Boolean = compose.onNodeWithTag(tag).capturedClick()
     private fun start(record: Boolean = false): Session {

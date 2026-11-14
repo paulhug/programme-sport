@@ -28,7 +28,7 @@ class SessionPreviewFreshnessJourneyTest {
         compose.awaitOrDump(tag, 30_000) { has(tag) }
         val node = compose.onNodeWithTag(tag)
         runCatching { node.performScrollTo() }
-        node.assertIsDisplayed().performClick()
+        node.performScrollTo().assertIsDisplayed().performClick()
     }
     private fun click(): () -> Boolean = requireNotNull(compose.onNodeWithTag("training-start")
         .fetchSemanticsNode().config[SemanticsActions.OnClick].action)

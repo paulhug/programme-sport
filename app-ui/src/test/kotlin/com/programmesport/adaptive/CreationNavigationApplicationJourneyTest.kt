@@ -29,6 +29,7 @@ import org.robolectric.annotation.SQLiteMode
 @GraphicsMode(GraphicsMode.Mode.LEGACY)
 @SQLiteMode(SQLiteMode.Mode.NATIVE)
 class CreationNavigationApplicationJourneyTest {
+    @get:org.junit.Rule(order = -10) val firstVisitWelcome = FirstVisitWelcomeRule()
     @get:Rule val compose = androidx.compose.ui.test.junit4.v2.createAndroidComposeRule<MainActivity>()
     private val sportingKinds = setOf("goal", "activity", "test", "session", "benchmark", "observation", "pain", "route")
     private fun has(tag: String) = compose.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty()

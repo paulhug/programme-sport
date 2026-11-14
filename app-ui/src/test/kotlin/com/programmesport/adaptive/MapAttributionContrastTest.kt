@@ -95,7 +95,7 @@ class MapAttributionContrastTest {
         for(capture in listOf(false,true)) {
             compose.runOnIdle { captureTheme.value=capture }
             val node=compose.onNodeWithTag("outdoor-attribution")
-            node.assertIsDisplayed()
+            node.performScrollTo().assertIsDisplayed()
             val label=visibleCreditContent(hasTestTag("outdoor-attribution-label")).assertTextEquals("© OpenStreetMap").assertIsDisplayed()
             val layout=compactCreditLayout(label)
             assertEquals(if(dark) Color(0xFFC9CDC9) else Color(0xFF4A4F4B),layout.layoutInput.style.color)

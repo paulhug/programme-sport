@@ -40,7 +40,7 @@ class NextSessionComparisonJourneyTest {
         compose.awaitOrDump(tag, 45_000) { compose.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty() }
         val node = compose.onNodeWithTag(tag)
         runCatching { node.performScrollTo() }
-        node.assertIsDisplayed().performClick()
+        node.performScrollTo().assertIsDisplayed().performClick()
     }
 
     @Test fun realizedAndProposedComparisonReturnsToTheExactCorrectableSourceWithoutStarting() {

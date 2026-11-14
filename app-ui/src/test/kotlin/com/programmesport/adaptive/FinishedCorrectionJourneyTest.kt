@@ -27,7 +27,7 @@ class FinishedCorrectionJourneyTest {
         compose.awaitOrDump(tag, 30_000) { has(tag) }
         val node = compose.onNodeWithTag(tag)
         runCatching { node.performScrollTo() }
-        node.assertIsDisplayed().assertIsEnabled().performClick()
+        node.performScrollTo().assertIsDisplayed().assertIsEnabled().performClick()
     }
     private fun input(tag: String, text: String) = compose.onNodeWithTag(tag).performScrollTo().performTextReplacement(text)
     private fun assertInput(tag: String, text: String) = compose.onNodeWithTag(tag).performScrollTo().assert(

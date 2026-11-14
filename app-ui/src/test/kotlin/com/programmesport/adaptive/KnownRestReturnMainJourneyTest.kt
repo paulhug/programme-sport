@@ -48,7 +48,7 @@ class KnownRestReturnMainJourneyTest {
     private fun click(tag: String): () -> Unit {
         val node = compose.onNodeWithTag(tag)
         if (!node.isDisplayed()) node.performScrollTo()
-        return node.assertIsDisplayed().assertIsEnabled().captureApplicationClick()
+        return node.performScrollTo().assertIsDisplayed().assertIsEnabled().captureApplicationClick()
     }
     private fun settle() = ready("canonical command published") { !vm().busy.value }
     private fun entries() = vm().let { model -> compose.repositoryFixture { model.repo.backup().entries.filter {

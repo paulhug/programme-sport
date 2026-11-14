@@ -13,6 +13,7 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], qualifiers = "fr-rFR-w360dp-h640dp", application = TestSportApplication::class)
 class CreationWelcomeLaterJourneyTest {
+    @get:org.junit.Rule(order = -10) val firstVisitWelcome = FirstVisitWelcomeRule()
     @get:Rule val compose = androidx.compose.ui.test.junit4.v2.createAndroidComposeRule<MainActivity>()
 
     @Test fun laterOpensTodayWithoutCreatingAnythingAndSurvivesRecreation() {

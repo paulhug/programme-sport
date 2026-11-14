@@ -27,6 +27,7 @@ import org.robolectric.annotation.GraphicsMode
 @Config(sdk = [34], qualifiers = "fr-rFR-w360dp-h720dp", application = TestSportApplication::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class AmbitionCreation2027JourneyTest {
+    @get:org.junit.Rule(order = -10) val firstVisitWelcome = FirstVisitWelcomeRule()
     @get:Rule val compose = createComposeRule()
     private var scene by mutableStateOf(AmbitionScenes.atelier(AmbitionUnderstanding.understand("")))
     private var action by mutableStateOf<ActionView?>(null)

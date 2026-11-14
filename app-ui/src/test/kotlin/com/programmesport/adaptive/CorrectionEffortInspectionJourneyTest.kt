@@ -22,7 +22,7 @@ class CorrectionEffortInspectionJourneyTest {
     private fun tap(tag: String) {
         val node = compose.onNodeWithTag(tag)
         runCatching { node.performScrollTo() }
-        node.assertIsDisplayed().performClick()
+        node.performScrollTo().assertIsDisplayed().performClick()
     }
     @Test fun inspectingAnotherEffortScaleDoesNotEnableAWriteOrEraseTheHistoricalRir() {
         val pack = ContentPack.load()

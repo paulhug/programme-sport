@@ -38,7 +38,7 @@ class AmbitionRecreationJourneyTest {
             if (node.fetchSemanticsNode().boundsInRoot.center.y > bounds.top + bounds.height * .65f)
                 container.performTouchInput { swipeUp(startY = height * .65f, endY = height * .35f, durationMillis = 500) }
         }
-        return node.assertIsDisplayed()
+        return node.performScrollTo().assertIsDisplayed()
     }
     private fun tap(tag: String, body: String? = null) = visible(hasTestTag(tag), body).performTouchInput { click() }
 

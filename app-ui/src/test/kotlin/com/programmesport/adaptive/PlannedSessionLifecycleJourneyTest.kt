@@ -34,7 +34,7 @@ class PlannedSessionLifecycleJourneyTest {
         compose.awaitOrDump(tag, 30_000) { has(tag) }
         val node = compose.onNodeWithTag(tag)
         runCatching { node.performScrollTo() }
-        node.assertIsDisplayed().performClick()
+        node.performScrollTo().assertIsDisplayed().performClick()
     }
     private fun settled() = compose.awaitOrDump("commande engagée et rendue", 30_000) { !vm().busy.value }
 

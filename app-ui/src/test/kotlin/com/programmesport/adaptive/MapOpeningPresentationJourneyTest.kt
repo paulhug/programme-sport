@@ -84,7 +84,7 @@ class MapOpeningPresentationJourneyTest {
 
     private fun displayedWithGeometry(text: String, sibling: String) {
         val node = compose.onNodeWithText(text)
-        try { node.assertIsDisplayed() } catch (failure: AssertionError) {
+        try { node.performScrollTo().assertIsDisplayed() } catch (failure: AssertionError) {
             fun geometry(target: SemanticsNodeInteraction): String = runCatching {
                 "clippedPx=${target.fetchSemanticsNode().boundsInRoot}, unclippedDp=${target.getUnclippedBoundsInRoot()}"
             }.getOrElse { "unavailable:${it.javaClass.simpleName}" }

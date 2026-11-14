@@ -25,6 +25,7 @@ import org.robolectric.annotation.SQLiteMode
 @GraphicsMode(GraphicsMode.Mode.LEGACY)
 @SQLiteMode(SQLiteMode.Mode.NATIVE)
 class FreeCompositeCreationToDayJourneyTest {
+    @get:org.junit.Rule(order = -10) val firstVisitWelcome = FirstVisitWelcomeRule()
     @get:Rule val compose = androidx.compose.ui.test.junit4.v2.createAndroidComposeRule<MainActivity>()
     private val phrase = "Développé couché 140 kg (actuellement 60 kg) ; " +
         "25 tractions (actuellement 6) ; 100 pompes en 180 s ; améliorer mon grip ; perdre du gras ; améliorer mon cardio."

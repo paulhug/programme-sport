@@ -28,7 +28,7 @@ class StudioTemplateRereadJourneyTest {
         compose.awaitOrDump(tag,20_000) {compose.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty()}
         val node=compose.onNodeWithTag(tag)
         if(!node.isDisplayed())node.performScrollTo()
-        node.assertIsDisplayed().assertIsEnabled().performClick()
+        node.performScrollTo().assertIsDisplayed().assertIsEnabled().performClick()
     }
     @Test fun theOpenModelCanBeRereadAfterAnExternalRevisionOnlyAfterReplacementConfirmation() {
         val vm=AppModel(ApplicationProvider.getApplicationContext<Application>());models.put("studio",vm)

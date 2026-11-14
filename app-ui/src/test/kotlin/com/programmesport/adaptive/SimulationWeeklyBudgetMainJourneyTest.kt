@@ -20,6 +20,7 @@ import org.robolectric.annotation.GraphicsMode
 @Config(sdk=[34],qualifiers="fr-rFR-w360dp-h800dp",application=TestSportApplication::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class SimulationWeeklyBudgetMainJourneyTest {
+    @get:org.junit.Rule(order = -10) val firstVisitWelcome = FirstVisitWelcomeRule()
     @get:Rule val compose=createAndroidComposeRule<MainActivity>()
     private val before=Settings(timeZoneId="Europe/Paris",localAssistantEnabled=false,weeklyMinutes=mapOf(1 to 60,3 to 45))
     private val hypothesis=ReplaceWeeklyMinutesHypothesis("weekly-review","Disponibilités choisies",mapOf(2 to 30,5 to 75))

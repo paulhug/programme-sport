@@ -36,14 +36,14 @@ class FeatureDiscoveryJourneyTest {
     private fun click(text: String) {
         compose.awaitOrDump("action $text") {compose.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty()}
         val node = compose.onAllNodesWithText(text).onLast()
-        if (text == "Enregistrer") node.assertIsDisplayed().performClick()
+        if (text == "Enregistrer") node.performScrollTo().assertIsDisplayed().performClick()
         else node.performScrollTo().performClick()
     }
     private fun field(text: String, value: String) {
         compose.awaitOrDump("champ $text") {compose.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty()}
         compose.onNodeWithText(text).let {node ->
         if(!node.isDisplayed())node.performScrollTo()
-        node.assertIsDisplayed().performTextReplacement(value)
+        node.performScrollTo().assertIsDisplayed().performTextReplacement(value)
         }
     }
 

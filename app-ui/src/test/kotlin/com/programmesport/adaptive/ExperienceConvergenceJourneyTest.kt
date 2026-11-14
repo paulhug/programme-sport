@@ -26,7 +26,7 @@ class ExperienceConvergenceJourneyTest {
     private fun waitTag(tag:String)=compose.awaitOrDump(tag,20000) { compose.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty() }
     private fun assertDisplayed(tag:String) {
         val node=compose.onNodeWithTag(tag)
-        try { node.assertIsDisplayed() }
+        try { node.performScrollTo().assertIsDisplayed() }
         catch(error:AssertionError) {
             val item=runCatching { node.fetchSemanticsNode().boundsInRoot }.getOrNull()
             val root=runCatching { compose.onAllNodes(isRoot()).onFirst().fetchSemanticsNode().boundsInRoot }.getOrNull()

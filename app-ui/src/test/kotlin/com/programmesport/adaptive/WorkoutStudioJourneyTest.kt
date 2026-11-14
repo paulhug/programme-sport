@@ -27,14 +27,14 @@ class WorkoutStudioJourneyTest {
         if (!node.isDisplayed()) node.performScrollTo()
         // Le défilement laisse passer l'enregistrement différé du brouillon (600 ms) : attendre qu'il se termine.
         waitFor("$text disponible après défilement") { !vm().busy.value && runCatching { node.assertIsEnabled() }.isSuccess }
-        node.assertIsDisplayed().assertIsEnabled().performClick()
+        node.performScrollTo().assertIsDisplayed().assertIsEnabled().performClick()
     }
     private fun field(label: String, value: String) {
         waitFor("$label disponible") { compose.onAllNodesWithText(label).fetchSemanticsNodes().size == 1 }
         val node = compose.onNodeWithText(label)
         if (!node.isDisplayed()) node.performScrollTo()
         waitFor("$label visible") { node.isDisplayed() }
-        node.assertIsDisplayed().performTextReplacement(value)
+        node.performScrollTo().assertIsDisplayed().performTextReplacement(value)
     }
     private fun openStudio() {
         compose.onNodeWithTag("find-feature").performClick()
@@ -48,7 +48,7 @@ class WorkoutStudioJourneyTest {
         val node = compose.onNodeWithTag(tag)
         if (!node.isDisplayed()) node.performScrollTo()
         waitFor("$tag visible après défilement") { node.isDisplayed() }
-        node.assertIsDisplayed().assertIsEnabled().performClick()
+        node.performScrollTo().assertIsDisplayed().assertIsEnabled().performClick()
     }
 
     @Test fun createSaveCloseReopenEditStartAndKeepOnlyThePerformedWork() {

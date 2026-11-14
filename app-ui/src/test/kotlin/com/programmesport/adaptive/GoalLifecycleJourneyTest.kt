@@ -24,7 +24,7 @@ class GoalLifecycleJourneyTest {
     private fun click(s:String) {
         compose.waitUntil(10000) { compose.onAllNodesWithText("Enregistré sur cet appareil").fetchSemanticsNodes().isEmpty() && compose.onAllNodesWithText("Supprimé de l’affichage ; correction conservée dans le journal").fetchSemanticsNodes().isEmpty() }
         val node=compose.onAllNodesWithText(s).onLast()
-        if(s in setOf("Enregistrer l’objectif","Continuer vers l’objectif")) node.assertIsDisplayed().performClick()
+        if(s in setOf("Enregistrer l’objectif","Continuer vers l’objectif")) node.performScrollTo().assertIsDisplayed().performClick()
         else node.performScrollTo().performClick()
     }
     fun field(s:String,v:String)=compose.onNodeWithText(s).performScrollTo().performTextReplacement(v)

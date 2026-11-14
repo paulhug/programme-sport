@@ -72,7 +72,7 @@ class FiveAmbitionsApplicationJourneyTest {
         // A newly mounted dialog must complete its real layout before asserting and touching its control.
         compose.waitForIdle()
         ready("actual control enabled before tap: $tag") {runCatching {node.assertIsEnabled()}.isSuccess}
-        node.assertIsDisplayed().assertIsEnabled().performClick()
+        node.performScrollTo().assertIsDisplayed().assertIsEnabled().performClick()
     }
     @Before fun syntheticJournal() {
         vm=ViewModelProvider(compose.activity)[AppModel::class.java]
@@ -268,7 +268,7 @@ class FiveAmbitionsApplicationJourneyTest {
         val application=ApplicationProvider.getApplicationContext<SportApplication>()
         val direct=compose.repositoryFixture {application.proofSourceReader.read(SourceRef(source.kind,source.id,source.revision,source.at))}
         assertEquals("The cited source must identify the exact canonical current revision",ProofSourceStatus.EXACT_CURRENT,direct.status)
-        node.assertIsDisplayed().performClick()
+        node.performScrollTo().assertIsDisplayed().performClick()
         ready("actual exact source inspector") {has("proof-source-status") && !has("proof-source-loading")}
         assertEquals(source,vm.proofInspector.state.value?.source)
         compose.onNodeWithTag("proof-source-status").assertTextEquals("Version cit\u00E9e \u00B7 actuelle")

@@ -24,7 +24,7 @@ class GoalProgramComposerJourneyTest {
     private fun click(text:String) {
         val node = compose.onAllNodesWithText(text).onLast()
         if (text in setOf("Ajouter au brouillon", "Mettre à jour le brouillon", "Créer le programme et ses objectifs"))
-            node.assertIsDisplayed().assertIsEnabled().performClick()
+            node.performScrollTo().assertIsDisplayed().assertIsEnabled().performClick()
         else node.performScrollTo().assertIsEnabled().performClick()
     }
     private fun field(label:String,value:String)=compose.onNodeWithText(label).performScrollTo().performTextReplacement(value)

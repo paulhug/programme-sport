@@ -23,6 +23,7 @@ import org.robolectric.annotation.GraphicsMode
 )
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class EquipmentRangeJourneyTest {
+    @get:org.junit.Rule(order = -10) val firstVisitWelcome = FirstVisitWelcomeRule()
     @get:Rule val compose = createAndroidComposeRule<MainActivity>()
 
     // Record the real target and every window without changing the gesture or its budget.
@@ -69,7 +70,7 @@ class EquipmentRangeJourneyTest {
 
     private fun click(text: String) {
         val node = compose.onNodeWithText(text)
-        if (text in setOf("Enregistrer", "Commencer cette séance")) { runCatching { node.performScrollTo() }; node.assertIsDisplayed().performClick() }  // form actions share the form scroll (Forms.kt)
+        if (text in setOf("Enregistrer", "Commencer cette séance")) { runCatching { node.performScrollTo() }; node.performScrollTo().assertIsDisplayed().performClick() }  // form actions share the form scroll (Forms.kt)
         else if (text == "Prendre des repères sur un exercice") {
             node.performScrollTo().assertIsDisplayed().assertIsEnabled()
             calibrationDiagnostics("after-scroll-before-tap")

@@ -22,7 +22,7 @@ class WorkoutStudioAdvancedJourneyTest {
     private fun use(node:SemanticsNodeInteraction) {
         if(!node.isDisplayed())node.performScrollTo()
         waitFor("commande visible"){node.isDisplayed()}
-        node.assertIsDisplayed().assertIsEnabled().performClick()
+        node.performScrollTo().assertIsDisplayed().assertIsEnabled().performClick()
     }
     private fun click(text:String) {
         waitFor(text){!vm().busy.value && compose.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty()}

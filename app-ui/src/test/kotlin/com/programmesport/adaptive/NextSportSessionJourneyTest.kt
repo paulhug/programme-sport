@@ -55,7 +55,7 @@ class NextSportSessionJourneyTest {
         await(tag)
         val node = compose.onAllNodesWithTag(tag, useUnmergedTree = true).onFirst()
         runCatching { node.performScrollTo() }
-        node.assertIsDisplayed().performTouchInput { click() }
+        node.performScrollTo().assertIsDisplayed().performTouchInput { click() }
         compose.waitForIdle()
     }
 
