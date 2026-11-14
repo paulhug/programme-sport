@@ -125,9 +125,14 @@ class PlanningSourceReturnJourneyTest {
         compose.repositoryFixture { vm.repo.replaceSportEngagements(listOf(course), listOf(changed), "UTC") }
         settled(vm)
         compose.expandPlanningSheet(compose)
+        // The open move sheet is recomposed for the new source; wait until its real button is reachable again.
+        compose.awaitOrDump("move sheet still open on the changed source", 10_000) {
+            compose.onAllNodesWithTag("planning-move-submit").fetchSemanticsNodes().isNotEmpty()
+        }
         val before = compose.repositoryFixture { vm.repo.current() }
         compose.onNodeWithTag("planning-move-submit").performScrollTo().performClick()
-        compose.onNodeWithTag("planning-move-error").performScrollTo().assertTextContains("a changé")
+        compose.onNodeWithTag("planning-move-error").performScrollTo().assertTextEquals(
+            "Ce cours ou son contexte civil a changé. Tes champs restent conservés ; ferme puis rouvre sa source avant de confirmer.")
         compose.onNodeWithTag("planning-move-date").performScrollTo().assertTextContains("10/11/2027")
         compose.onNodeWithTag("planning-move-time").performScrollTo().assertTextContains("18:30")
         assertEquals(changed, savedCourse(vm)); assertEquals(before, compose.repositoryFixture { vm.repo.current() })
