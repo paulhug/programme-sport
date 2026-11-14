@@ -506,7 +506,17 @@ private fun SportPlanningEditor(vm: AppModel, back: () -> Unit, preview: (Plan) 
         }
     }
     // The course confirmation lives at screen level: a modal sheet does not restore its own saved state.
-    val courseConfirmation = rememberSaveable(selectedSource?.token) { mutableStateOf<CourseAction?>(null) }
+    // Saved with its course token: the selection itself comes back a frame later after recreation.
+    val savedCourseConfirmation = rememberSaveable { mutableStateOf<String?>(null) }
+    val confirmationToken = selectedSource?.token?.toString()
+    val courseConfirmation = remember(confirmationToken) { object : MutableState<CourseAction?> {
+        override var value: CourseAction?
+            get() = savedCourseConfirmation.value?.takeIf { confirmationToken != null && it.substringBefore('|') == confirmationToken }
+                ?.substringAfter('|')?.let { name -> CourseAction.entries.firstOrNull { it.name == name } }
+            set(action) { savedCourseConfirmation.value = action?.let { "$confirmationToken|${it.name}" } }
+        override fun component1() = value
+        override fun component2(): (CourseAction?) -> Unit = { value = it }
+    } }
     if (selectionCurrent && selected is PlannedRow && move == null && !form) ModalBottomSheet(onDismissRequest = gestures.bind { dismissRow(requireNotNull(selectedSource)) }) {
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
         val openedCourse = requireNotNull(selectedSource)
