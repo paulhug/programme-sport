@@ -16,9 +16,17 @@ Objectif : aligner les classes de test listées sur l'interface Outdoor refaite,
 | OutdoorStopRecapJourneyTest | 3/3 verts | alignée (commandes de la page de sortie) |
 | OutdoorUserJourneyTest | échec au bloc pause = bug produit B1 | navigation alignée (stabilisation ATLAS avant réouverture du panneau ; page sortie restaurée après recreate ; listeners continus) |
 | NativeMapCachedStyleJourneyTest | 2/4 verts, 2 échecs = bug produit B2 (voir ci-dessous) | alignée (pompage des vrais dispatchers) |
+| NativeMapGestureStyleCameraJourneyTest | 0/3 : les trois échouent sur le bug produit B3 (voir ci-dessous) | alignée (livraison du looper après dispatch, pattern des bancs verts) |
 | … | … | … |
 
 ## Bugs produit constatés (non corrigés, conformément à la consigne)
+
+### B3 — Une commande caméra vers la recherche précédente est réémise après un geste manuel et écrase le viewport de la personne
+- Classe/test : `NativeMapGestureStyleCameraJourneyTest` (les trois tests).
+- Ce qui se passe : une recherche programme une `ease` vers Paris (angle 50°). La personne fait un geste manuel (explored, angle 22°) : l'animation SDK est annulée, le geste est reconnu (`gesturing`, `freeCamera`), l'idle manuel publie bien le nouveau centre et le nouvel angle (`target=explored`, `acceptedManual=1`, `perspective.tilt=22`). Ensuite, une nouvelle commande vers **Paris avec l'angle d'avant le geste (50°)** est émise par le renderer et finit par l'emporter : la caméra saute à Paris/50° au lieu de rester sur le viewport manuel. Trace (listeners réels) : `started(geste) → idle(22°, exploré) → started(réémis) → idle(pending=Paris/50°) → … → idle(Paris/50° appliqué)`.
+- Ce qui devrait se passer : un geste reconnu doit consommer/retirer la destination programmée en cours ; ni un style reçu en cache, ni la recomposition post-idle ne doivent réarmer la recherche ni l'angle d'avant le geste (c'est le contrat écrit dans `OutdoorCameraTarget` : « A gesture frees the camera before renderer idle feedback is accepted »).
+- Piste : la re-émission vient du request non consommé du `recenter` d'origine combiné au `commands.retire()` du listener de geste (la recomposition suivante ré-émet l'ease vers `target`, qui porte encore la destination précédente, avec `perspective.tilt` d'avant le geste au moment de l'émission). Même racine pour l'ease d'un lieu récent demandé PENDANT le geste : elle part avec l'angle d'avant le geste (50°) au lieu de l'angle manuel (22°).
+- Note : comme B2, ces tests ont été écrits « non exécutés » (commit b133fade7) ; le défaut n'avait donc probablement jamais été observé.
 
 ### B2 — Un remplacement de style reçu en cache pendant que l'hôte reste RESUMED n'est jamais republié
 - Classe/test : `NativeMapCachedStyleJourneyTest.instantEquivalentStyleRepopulatesChosenPointAndLabelsWithoutMovingTheActualSdkCamera` et `canceledOldPreparationCannotWriteIntoEquivalentReplacementStyle`.
