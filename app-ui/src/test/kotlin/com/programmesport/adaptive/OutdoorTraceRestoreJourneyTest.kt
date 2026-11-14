@@ -31,6 +31,7 @@ class OutdoorTraceRestoreJourneyTest {
         val model=ViewModelProvider(compose.activity)[AppModel::class.java]
         val app=ApplicationProvider.getApplicationContext<RecordingTestApplication>()
         compose.repositoryFixture {model.repo.reset()}
+        compose.awaitTodayAfterOptionalWelcome() // the optional first-visit welcome precedes Today on an empty journal
         compose.awaitOrDump("accueil chargé") {
             model.state.value.loaded && compose.todaySurfaceNodes().fetchSemanticsNodes().isNotEmpty()
         }
@@ -116,6 +117,7 @@ class OutdoorTraceRestoreJourneyTest {
         // are unrelated to importing a trace. Every other journal fact must stay identical.
         fun facts()=compose.repositoryFixture {model.repo.current().filterNot {it.kind=="editorial_shown"}}
         val before=facts()
+        compose.awaitTodayAfterOptionalWelcome() // the optional first-visit welcome precedes Today on an empty journal
         compose.awaitOrDump("accueil disponible") {model.state.value.loaded && compose.todaySurfaceNodes().fetchSemanticsNodes().isNotEmpty()}
         compose.openProductDestination("profile")
         compose.onNodeWithTag("profile-restore-trace").performScrollTo().performClick()

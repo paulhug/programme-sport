@@ -25,6 +25,7 @@ class BenchmarkJourneyTest {
     private fun model(): AppModel {
         val vm = ViewModelProvider(compose.activity)[AppModel::class.java]
         compose.repositoryFixture { vm.repo.reset() }
+        compose.awaitTodayAfterOptionalWelcome() // the optional first-visit welcome precedes Today on an empty journal
         compose.waitUntil(15000) {
             compose.todaySurfaceNodes().fetchSemanticsNodes().isNotEmpty() &&
                 vm.state.value.emptyExceptTodayEditorial

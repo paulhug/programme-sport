@@ -36,6 +36,7 @@ class AquaticLearningJourneyTest {
             if (!node.isDisplayed()) node.performScrollTo()
             node.performTextReplacement(value)
         }
+        compose.awaitTodayAfterOptionalWelcome() // the optional first-visit welcome precedes Today on an empty journal
         compose.awaitOrDump("Accueil",20_000) { compose.onAllNodesWithTag("today-2027").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("find-feature").performClick()
         compose.onNodeWithText("Que cherches-tu ?").performTextInput("composer")

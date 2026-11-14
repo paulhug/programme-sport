@@ -21,6 +21,7 @@ class GlobalSearchIntegrationJourneyTest {
     private fun ready():AppModel {
         val vm=ViewModelProvider(compose.activity)[AppModel::class.java]
         compose.repositoryFixture {vm.repo.reset()}
+        compose.awaitTodayAfterOptionalWelcome() // the optional first-visit welcome precedes Today on an empty journal
         compose.awaitOrDump("Today prêt") {vm.state.value.loaded && compose.todaySurfaceNodes().fetchSemanticsNodes().isNotEmpty()}
         compose.onNodeWithTag("find-feature").performClick()
         compose.awaitOrDump("recherche globale") {compose.onAllNodesWithTag("global-search").fetchSemanticsNodes().isNotEmpty()}

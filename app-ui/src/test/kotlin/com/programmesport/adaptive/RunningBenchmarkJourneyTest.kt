@@ -33,6 +33,7 @@ class RunningBenchmarkJourneyTest {
             123,
         )
         compose.repositoryFixture { vm.repo.reset() }
+        compose.awaitTodayAfterOptionalWelcome() // the optional first-visit welcome precedes Today on an empty journal
         waitFor(vm) {
             vm.state.value.emptyExceptTodayEditorial &&
                 compose.todaySurfaceNodes().fetchSemanticsNodes().isNotEmpty()

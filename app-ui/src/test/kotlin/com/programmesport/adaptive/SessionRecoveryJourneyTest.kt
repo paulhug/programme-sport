@@ -23,8 +23,12 @@ import org.robolectric.annotation.GraphicsMode
 class SessionRecoveryJourneyTest {
     @get:Rule val compose = createAndroidComposeRule<MainActivity>()
     private var previousBoot: String? = null
-    private fun vm() = ViewModelProvider(compose.activity)[AppModel::class.java]
+    // Read once on Main: repository fixtures run off Main, where the Activity cannot be reached.
+    // The ViewModel survives Activity recreation, so this is the same model throughout.
+    private lateinit var model: AppModel
+    private fun vm() = model
     @Before fun before() {
+        model = ViewModelProvider(compose.activity)[AppModel::class.java]
         previousBoot = AndroidSettings.Global.getString(compose.activity.contentResolver, AndroidSettings.Global.BOOT_COUNT)
         AndroidSettings.Global.putInt(compose.activity.contentResolver, AndroidSettings.Global.BOOT_COUNT, 41)
     }

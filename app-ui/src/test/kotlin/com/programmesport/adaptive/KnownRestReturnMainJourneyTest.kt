@@ -113,8 +113,8 @@ class KnownRestReturnMainJourneyTest {
         assertEquals(firstRest.actual, resumed.actual)
         val afterReturnReady = click("training-ready")
         val first = resumed.actual.single()
-        tap("training-step-${first.step}")
-        tap("training-correct-${first.id}")
+        tap("training-rail-${first.step}")  // the live step rail opens its recorded sets
+        tap("training-live-correct-${first.id}")
         tap("training-correct-rpe-8")
         tap("training-correct-save")
         ready("corrected actual without restarting its resumed timer") {

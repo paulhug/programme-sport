@@ -19,6 +19,7 @@ class ExperienceConvergenceJourneyTest {
     @org.junit.After fun restoreFontScale() { org.robolectric.RuntimeEnvironment.setFontScale(1f) }
     private fun ready():AppModel {
         val vm=ViewModelProvider(compose.activity)[AppModel::class.java]
+        compose.awaitTodayAfterOptionalWelcome() // the optional first-visit welcome precedes Today on an empty journal
         compose.awaitOrDump("Today integrated",20000) { compose.onAllNodesWithTag("today-2027").fetchSemanticsNodes().isNotEmpty() && vm.state.value.loaded }
         return vm
     }

@@ -78,6 +78,7 @@ class DataSourcesJourney20261031Test {
             ))
             cache.set(HealthDataFiles, database.data)
             compose.onNodeWithTag("nav-today").performClick()
+            compose.awaitTodayAfterOptionalWelcome() // the optional first-visit welcome precedes Today on an empty journal
             compose.awaitOrDump("retour à Jour") { compose.todaySurfaceNodes().fetchSemanticsNodes().isNotEmpty() }
             compose.openProductDestination("health")
             awaitText("Poids")

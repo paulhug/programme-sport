@@ -94,6 +94,7 @@ class EquipmentRangeJourneyTest {
     fun EditMachineBoundsThenChooseExactWorkAndWarmupLoads() {
         val vm = ViewModelProvider(compose.activity)[AppModel::class.java]
         compose.repositoryFixture { vm.repo.reset() }
+        compose.awaitTodayAfterOptionalWelcome() // the optional first-visit welcome precedes Today on an empty journal
         compose.awaitOrDump("le journal vide chargé et son accueil", 15000) {
             vm.state.value.loaded && (compose.onAllNodesWithTag("creation-welcome").fetchSemanticsNodes().isNotEmpty() ||
                 compose.onAllNodesWithTag("today-2027").fetchSemanticsNodes().isNotEmpty())
@@ -101,6 +102,7 @@ class EquipmentRangeJourneyTest {
         if (compose.onAllNodesWithTag("creation-welcome").fetchSemanticsNodes().isNotEmpty()) {
             compose.onNodeWithTag("creation-welcome-later").performScrollTo().performClick()
         }
+        compose.awaitTodayAfterOptionalWelcome() // the optional first-visit welcome precedes Today on an empty journal
         compose.awaitOrDump("Jour après le choix de découvrir plus tard", 15000) {
             compose.onAllNodesWithTag("today-2027").fetchSemanticsNodes().isNotEmpty()
         }
