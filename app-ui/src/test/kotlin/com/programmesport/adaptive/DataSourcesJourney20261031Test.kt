@@ -59,6 +59,7 @@ class DataSourcesJourney20261031Test {
             compose.onNodeWithText("Connecter une source").performClick()
             awaitText("Ton historique, relié à ses origines.")
             // 2. La carte Health Connect ouvre son écran d'import ; « Retour » ramène au hub, puis à Santé : rien n'est écrit.
+            compose.openSyncAdvanced() // sources live under « Réglages avancés »
             compose.onNodeWithTag("source-health_connect").performScrollTo().performClick()
             awaitText("Autoriser la sélection Health Connect")
             compose.onNodeWithText("Retour").performScrollTo().performClick()
@@ -91,7 +92,7 @@ class DataSourcesJourney20261031Test {
             compose.onNodeWithText("Retour").performScrollTo().performClick()
             awaitText("Poids")
             // 5. Couverture de l'état des lectures, puis retour système à l'accueil consulté.
-            compose.onNodeWithTag("health-coverage-entry").performScrollTo().performClick()
+            compose.openSyncAdvanced(); compose.onNodeWithTag("health-coverage-entry").performScrollTo().performClick()
             awaitText("Le calendrier de tes données")
             compose.runOnIdle { compose.activity.onBackPressedDispatcher.onBackPressed() }
             compose.waitForIdle()

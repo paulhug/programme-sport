@@ -55,6 +55,8 @@ class SourcesCaptureTest {
         compose.repositoryFixture { model.repo.reset() }
         compose.awaitOrDump("journal", 20_000) { vm().state.value.loaded }
         compose.openProductDestination("sync")
+        compose.awaitOrDump("page synchronisation", 20_000) { compose.onAllNodesWithTag("health-sync-advanced").fetchSemanticsNodes().isNotEmpty() || compose.onAllNodesWithTag("sources-state").fetchSemanticsNodes().isNotEmpty() }
+        compose.openSyncAdvanced()
         compose.awaitOrDump("sources", 20_000) { compose.onAllNodesWithTag("sources-state").fetchSemanticsNodes().isNotEmpty() }
         compose.awaitOrDump("bilans locaux lus", 20_000) {
             compose.onAllNodesWithText("Lecture de l’état local…").fetchSemanticsNodes().isEmpty()

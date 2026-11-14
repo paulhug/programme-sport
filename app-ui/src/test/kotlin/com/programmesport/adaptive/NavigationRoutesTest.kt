@@ -107,7 +107,7 @@ class NavigationRoutesTest {
 
     /** The historical programs route opens Ambitions; existing preparations remain reachable. */
     @Test fun `the product hub opens the programmes hub`() {
-        assertDestinationOpens("programs", "Une phrase pour ouvrir un chemin, puis une décision à valider.")
+        assertDestinationOpens("programs", "Tes ambitions")
         compose.onNodeWithText("Voir les préparations et objectifs existants").performClick()
         awaitText("Ce que tu suis, ce que tu peux commencer.")
     }
@@ -136,7 +136,7 @@ class NavigationRoutesTest {
         val previous = cache.get(HealthDataFiles)
         try {
             cache.set(HealthDataFiles, HealthDataStore(helper.writableDatabase))
-            assertDestinationOpens("health", "Santé montre ce que tes sources ont mesuré et transmis.")
+            assertDestinationOpens("health", "Sources et imports")
             compose.onAllNodesWithText("Lire toute la période").assertCountEquals(0)
             compose.onNodeWithText("Sources et imports").performScrollTo().performClick()
             awaitText("Ton historique, relié à ses origines.")
@@ -210,7 +210,7 @@ class NavigationRoutesTest {
         openSyncHub()
         compose.openSyncDiagnostics()
         compose.onNodeWithText("Ouvrir Health Connect").performScrollTo().performClick()
-        awaitText("Import manuel facultatif")
+        awaitText("Retrouve tes activités, tes nuits et tes mesures")
     }
 
     @Test fun `the sync hub actually opens Samsung Health`() {
@@ -228,12 +228,16 @@ class NavigationRoutesTest {
             compose.onNodeWithText("Importer / choisir la période").performScrollTo().performClick()
             awaitText("Autoriser cette famille")
             compose.onNodeWithText("Lire une page").performScrollTo().assertIsEnabled()
-        } else awaitText("Cette version ne contient pas le SDK Samsung.")
+        } else awaitText("Health Connect reste disponible.")
         compose.todaySurfaceNodes().assertCountEquals(0)
     }
 
     @Test fun `the sync hub actually opens the file import`() {
         openSyncHub()
+        // File imports sit in the « Fichiers » source card, under « Réglages avancés », folded until opened.
+        compose.openSyncAdvanced()
+        if (compose.onAllNodesWithText("Importer une activité").fetchSemanticsNodes().isEmpty())
+            compose.onNodeWithTag("source-files").performScrollTo().performClick()
         compose.onNodeWithText("Importer une activité").performScrollTo().performClick()
         awaitText("Fichiers TCX, dont les exports Strava")
         compose.todaySurfaceNodes().assertCountEquals(0)

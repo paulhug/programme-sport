@@ -30,3 +30,10 @@ internal fun androidx.compose.ui.test.junit4.ComposeTestRule.openSyncDiagnostics
         onNode(androidx.compose.ui.test.hasTestTag("health-sync-advanced")).performScrollTo().performClick()
     onNode(androidx.compose.ui.test.hasTestTag("sync-diagnostics")).performScrollTo().performClick()
 }
+
+/** The sources overview (state, cards, imports, diagnostics) lives under « Réglages avancés » of the sync page. */
+internal fun androidx.compose.ui.test.junit4.ComposeTestRule.openSyncAdvanced() {
+    if (onAllNodes(androidx.compose.ui.test.hasTestTag("sources-state")).fetchSemanticsNodes().isEmpty() &&
+        onAllNodes(androidx.compose.ui.test.hasTestTag("health-sync-advanced")).fetchSemanticsNodes().isNotEmpty())
+        onNode(androidx.compose.ui.test.hasTestTag("health-sync-advanced")).performScrollTo().performClick()
+}
