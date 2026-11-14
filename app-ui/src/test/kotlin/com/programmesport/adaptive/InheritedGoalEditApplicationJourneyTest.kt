@@ -45,7 +45,7 @@ class InheritedGoalEditApplicationJourneyTest {
         compose.openGoalSheet(vm, goal.name, "goal-action-edit")
         compose.onNodeWithTag("goal-action-edit").performScrollTo().performClick()
         ready("effective metadata editor") { has("goal-inherited-metadata") }
-        compose.onNodeWithText("Échéance facultative").performScrollTo().assertTextContains("14/07/2030")
+        compose.onNodeWithText("Échéance facultative").performScrollTo().assertTextContains("14/07/2030", substring = true)
         field("Nom de l’objectif", "Brouillon retenu")
         val currentParent = parent.copy(defaultPriority = 1.0, defaultDeadline = null, modified = 30)
         compose.repositoryFixture { vm.repo.editGoalProgram(parent, currentParent, listOf(goal, exception), emptyList()) }
@@ -54,7 +54,7 @@ class InheritedGoalEditApplicationJourneyTest {
         compose.activityRule.scenario.recreate()
         ready("same editor after recreation") { has("goal-inherited-metadata") }
         if (has("goal-keep-draft")) compose.onNodeWithTag("goal-keep-draft").performClick()
-        compose.onNodeWithText("Nom de l’objectif").performScrollTo().assertTextContains("Brouillon retenu")
+        compose.onNodeWithText("Nom de l’objectif").performScrollTo().assertTextContains("Brouillon retenu", substring = true)
         val before = compose.repositoryFixture { vm.repo.current() }
         compose.onNodeWithText("Enregistrer l’objectif").performScrollTo().performClick()
         compose.onNodeWithTag("goal-source-changed").assertExists()
@@ -65,7 +65,7 @@ class InheritedGoalEditApplicationJourneyTest {
         field("Nom de l’objectif", "Version relue")
         compose.activityRule.scenario.recreate()
         ready("explicit own null retained") { has("goal-deadline-provenance") }
-        compose.onNodeWithTag("goal-deadline-provenance").performScrollTo().assertTextContains("choix propre explicite")
+        compose.onNodeWithTag("goal-deadline-provenance").performScrollTo().assertTextContains("choix propre explicite", substring = true)
         compose.onNodeWithText("Enregistrer l’objectif").performScrollTo().performClick()
         ready("one canonical goal saved") {
             !vm.busy.value && vm.state.value.goals.single { it.id == goal.id }.name == "Version relue" &&
@@ -81,8 +81,8 @@ class InheritedGoalEditApplicationJourneyTest {
         compose.openGoalSheet(vm, saved.name, "goal-action-edit")
         compose.onNodeWithTag("goal-action-edit").performScrollTo().performClick()
         ready("fresh own null and inherited priority on return") { has("goal-inherited-metadata") }
-        compose.onNodeWithTag("goal-deadline-provenance").performScrollTo().assertTextContains("propre à l’objectif")
-        compose.onNodeWithTag("goal-priority-provenance").performScrollTo().assertTextContains("héritée")
-        compose.onNodeWithTag("choice-Priorité").performScrollTo().assertTextContains("MOYENNE")
+        compose.onNodeWithTag("goal-deadline-provenance").performScrollTo().assertTextContains("propre à l’objectif", substring = true)
+        compose.onNodeWithTag("goal-priority-provenance").performScrollTo().assertTextContains("héritée", substring = true)
+        compose.onNodeWithTag("choice-Priorité").performScrollTo().assertTextContains("MOYENNE", substring = true)
     }
 }

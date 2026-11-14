@@ -17,6 +17,9 @@ internal fun FirstPullupAssessment(vm: AppModel, state: Snapshot, initiallyOpen:
     var strict by rememberSaveable { mutableStateOf<Boolean?>(null) }
     var centimeters by rememberSaveable { mutableStateOf("") }
     var preview by rememberSaveable { mutableStateOf(false) }
+    // The preview carries its own freshness proof, captured when it is opened (same rule as the programme previews).
+    var previewReview by remember { mutableStateOf<com.programmesport.experience.training.SessionPreviewReview?>(null) }
+    val previewClock = rememberCivilClock(state.settings)
     var error by remember { mutableStateOf<String?>(null) }
     val busy by vm.busy.collectAsState()
     SignatureSurface(SignatureTone.CALM) {
@@ -52,14 +55,19 @@ internal fun FirstPullupAssessment(vm: AppModel, state: Snapshot, initiallyOpen:
                 val plan = report.plan
                 if (plan != null) {
                     Text("Validez seulement les répétitions faites. La technique prévue ne remplace pas la confirmation de chaque série réalisée.")
-                    Button(enabled = !busy, onClick = { preview = true },
+                    Button(enabled = !busy, onClick = {
+                        previewReview = com.programmesport.experience.training.SessionPreviewAuthority.capture(plan,
+                            vm.previewHeadIds(vm.state.value.entries), previewClock.now, previewClock.zone,
+                            vm.sessionPreviewCatalogueDigest, vm.dataEpoch.value)
+                        preview = true
+                    },
                         modifier = Modifier.testTag("first-pullup-preview")) { Text("Voir la séance") }
                     if (preview) TrainingPreviewHost(vm, plan, busy, error,
                         onStart = {
                             vm.startFirstAssessment(plan, grip, technique, bar,
                                 onError = { error = it }, onSaved = { preview = false; started() })
                         }, onDismiss = { preview = false }, exercise = exercise, route = { },
-                        startLabel = "Commencer la prise de repères")
+                        startLabel = "Commencer la prise de repères", previewReview = previewReview)
                 }
             }
             error?.let { Text(it, color = MaterialTheme.colorScheme.error) }

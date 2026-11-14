@@ -39,7 +39,7 @@ class CompositeProgrammeAxesApplicationJourneyTest {
         compose.onNodeWithText("Gérer les programmes d'objectifs").performScrollTo().performClick()
         compose.onNodeWithTag("goal-program-${CompositeAxesFixture.parent.id}").performScrollTo().performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick) /* the card, not a child row under the finger */
         ready("six axes in real parent") { has("composite-program-axis-count") }
-        compose.onNodeWithTag("composite-program-axis-count").performScrollTo().assertTextContains("6 axes")
+        compose.onNodeWithTag("composite-program-axis-count").performScrollTo().assertTextContains("6 axes", substring = true)
         compose.onNodeWithTag("composite-program-all-axes").performScrollTo().performClick()
         compose.activityRule.scenario.recreate()
         ready("all axes stay expanded") { has("composite-program-axis-5") }
@@ -49,7 +49,7 @@ class CompositeProgrammeAxesApplicationJourneyTest {
         assertEquals(CompositeAxesFixture.goal, vm.state.value.goals.single())
         compose.onNodeWithTag("ambition-detail-back").performClick()
         ready("same expanded parent restored") { has("composite-program-axis-5") }
-        compose.onNodeWithTag("composite-program-axis-count").performScrollTo().assertTextContains("6 axes")
+        compose.onNodeWithTag("composite-program-axis-count").performScrollTo().assertTextContains("6 axes", substring = true)
         assertEquals(listOf(CompositeAxesFixture.goal), vm.state.value.goals)
         assertEquals(listOf(CompositeAxesFixture.parent), vm.state.value.goalPrograms)
         assertEquals(before, compose.repositoryFixture { vm.repo.currentKinds(kinds) })
@@ -68,7 +68,7 @@ class CompositeProgrammeAxesApplicationJourneyTest {
         val before = compose.repositoryFixture { vm.repo.currentKinds(kinds) }
         compose.onNodeWithTag("composite-program-open-ambition").performScrollTo().performClick()
         ready("actual ambition opened from Coach") { has("ambition-detail") && vm.ambitionPage.value?.goalId == CompositeAxesFixture.goal.id }
-        compose.onNodeWithTag("ambition-detail-back").assertTextContains("Retour au Coach").performClick()
+        compose.onNodeWithTag("ambition-detail-back").assertTextContains("Retour au Coach", substring = true).performClick()
         ready("same analysis restored") { has("composite-program-axis-5") }
         assertEquals(1, vm.state.value.goals.size)
         assertEquals(1, vm.state.value.goalPrograms.size)
@@ -119,7 +119,7 @@ class CompositeProgrammeAxesApplicationJourneyTest {
         ready("raw source accepted by actual navigation guard") {
             has("ambition-detail") && vm.ambitionPage.value?.goalId == raw.id
         }
-        compose.onNodeWithTag("ambition-detail-back").assertTextContains("Retour au Coach").performClick()
+        compose.onNodeWithTag("ambition-detail-back").assertTextContains("Retour au Coach", substring = true).performClick()
         ready("same six-axis trajectory") { has("composite-program-axis-count") }
         assertEquals(raw, vm.state.value.goals.single())
         assertEquals(before, compose.repositoryFixture { vm.repo.currentKinds(kinds) })

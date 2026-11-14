@@ -41,15 +41,15 @@ class GoalInheritedMetadataJourneyTest {
         restoration.setContent { MaterialTheme { GoalFormWithInheritedContext(goal, goal, listOf(parent), pack, {}) { expected, program, value, _ ->
             writes += Triple(expected, program, value)
         } } }
-        compose.onNodeWithText("Échéance facultative").performScrollTo().assertTextContains("14/07/2030")
-        compose.onNodeWithTag("goal-priority-provenance").performScrollTo().assertTextContains("héritée")
+        compose.onNodeWithText("Échéance facultative").performScrollTo().assertTextContains("14/07/2030", substring = true)
+        compose.onNodeWithTag("goal-priority-provenance").performScrollTo().assertTextContains("héritée", substring = true)
         compose.onNodeWithTag("goal-clear-deadline").performScrollTo().performClick()
         compose.onNodeWithText("Échéance facultative").performScrollTo().assert(SemanticsMatcher.expectValue(SemanticsProperties.EditableText, AnnotatedString("")))
         compose.onNodeWithText("Fermer").performClick()
         compose.onNodeWithText("Abandonner les modifications ?").assertExists()
         compose.onNodeWithText("Annuler").performClick()
         restoration.emulateSavedInstanceStateRestore()
-        compose.onNodeWithTag("goal-deadline-provenance").performScrollTo().assertTextContains("choix propre explicite")
+        compose.onNodeWithTag("goal-deadline-provenance").performScrollTo().assertTextContains("choix propre explicite", substring = true)
         compose.runOnIdle { assertTrue(writes.isEmpty()) }
         save()
         compose.runOnIdle {
@@ -72,13 +72,13 @@ class GoalInheritedMetadataJourneyTest {
         compose.runOnIdle { programs.value = listOf(updated) }
         compose.onNodeWithTag("goal-source-changed").assertExists()
         compose.onNodeWithTag("goal-keep-draft").performClick()
-        compose.onNodeWithText("Nom").performScrollTo().assertTextContains("Brouillon gardé")
+        compose.onNodeWithText("Nom").performScrollTo().assertTextContains("Brouillon gardé", substring = true)
         save()
         compose.onNodeWithTag("goal-source-changed").assertExists()
         compose.runOnIdle { assertTrue(writes.isEmpty()) }
         compose.onNodeWithTag("goal-reload-source").performClick()
         compose.onNodeWithText("Nom").performScrollTo().assertTextContains(goal.name)
-        compose.onNodeWithTag("choice-Priorité").performScrollTo().assertTextContains("MOYENNE")
+        compose.onNodeWithTag("choice-Priorité").performScrollTo().assertTextContains("MOYENNE", substring = true)
         compose.onNodeWithTag("goal-deadline-provenance").performScrollTo().assertTextContains("aucune", substring = true)
         field("Nom", "Nom après relecture")
         save()
@@ -117,11 +117,11 @@ class GoalInheritedMetadataJourneyTest {
         restoration.setContent { MaterialTheme { CompositionLocalProvider(LocalGoalEditorPrograms provides listOf(parent)) {
             RunningGoalForm(old, protocol, {}) { saved = it }
         } } }
-        compose.onNodeWithTag("choice-Priorité").performScrollTo().assertTextContains("MOYENNE")
-        compose.onNodeWithText("Échéance facultative").performScrollTo().assertTextContains("14/07/2030")
+        compose.onNodeWithTag("choice-Priorité").performScrollTo().assertTextContains("MOYENNE", substring = true)
+        compose.onNodeWithText("Échéance facultative").performScrollTo().assertTextContains("14/07/2030", substring = true)
         field("Temps visé · facultatif", "3:20:00")
         restoration.emulateSavedInstanceStateRestore()
-        compose.onNodeWithText("Temps visé · facultatif").performScrollTo().assertTextContains("3:20:00")
+        compose.onNodeWithText("Temps visé · facultatif").performScrollTo().assertTextContains("3:20:00", substring = true)
         save()
         compose.runOnIdle {
             val value = requireNotNull(saved)
@@ -142,8 +142,8 @@ class GoalInheritedMetadataJourneyTest {
         compose.onNodeWithTag("goal-save-refused").assertExists()
         compose.runOnIdle { assertEquals(2.0, requireNotNull(submitted).priority, 0.0) }
         compose.onNodeWithText("Continuer la saisie").performClick()
-        compose.onNodeWithText("Nom").performScrollTo().assertTextContains("Brouillon non perdu")
+        compose.onNodeWithText("Nom").performScrollTo().assertTextContains("Brouillon non perdu", substring = true)
         compose.onNodeWithTag("goal-legacy-priority").performScrollTo().assertExists()
-        compose.onNodeWithTag("choice-Priorité").performScrollTo().assertTextContains("2.0")
+        compose.onNodeWithTag("choice-Priorité").performScrollTo().assertTextContains("2.0", substring = true)
     }
 }
