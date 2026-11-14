@@ -48,7 +48,11 @@ internal object SportPlanningBinding {
         // Include the prior day so a course crossing midnight remains available to the view.
         val declared = SportPlanner.plan(pack, snapshot.input.copy(settings = snapshot.input.settings.copy(timeZoneId = base.zoneId)),
             snapshot.engagements, CivilInstant.startOfDay(startDate.minusDays(1), zone), days + 1, commitmentsOnly = true)
-        return CalendarRead(base.copy(occurrences = declared.occurrences.map(::occurrence),
+        // The prior day only lends courses that cross midnight into the browsed week; earlier ones stay out.
+        val weekStart = CivilInstant.startOfDay(startDate, zone)
+        val visible = declared.occurrences.filter { o -> o.startAt >= weekStart || o.startAt + o.minutes * 60_000L > weekStart ||
+            o.movedTo?.let { it.startAt >= weekStart } == true }
+        return CalendarRead(base.copy(occurrences = visible.map(::occurrence),
             contradictions = (base.contradictions + declared.contradictions.map(::contradiction)).distinctBy { listOf(it.engagementId, it.localDate, it.localStartMinute) }),
             declared.unresolved)
     }
