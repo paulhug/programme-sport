@@ -80,6 +80,7 @@ internal class JournalRestoreBackups(private val context: Context) {
         // Identity is essential: AbstractList.hashCode would decode every private payload,
         // and would cease to be readable after close. Callers explicitly close their preview.
         private val previews = java.util.IdentityHashMap<PreparedAutomaticJournalEntries, String>()
+        const val KEPT = 10
     }
     private val parent get() = context.noBackupFilesDir.canonicalFile
     private val root get() = File(parent, "journal-restore-backups-v1")
@@ -185,6 +186,7 @@ internal class JournalRestoreBackups(private val context: Context) {
                     check(!published.exists())
                     Files.move(candidate.toPath(), published.toPath(), StandardCopyOption.ATOMIC_MOVE)
                     sync(folder)
+                    rotate(folder, published)
                     checkActive()
                     AutomaticJournalBackup(id, before.at, before.entries.size)
                 } finally { candidate.delete() }
@@ -237,6 +239,21 @@ internal class JournalRestoreBackups(private val context: Context) {
                 }.also { inventoryCache[stamp] = it }
             }.sortedWith(compareByDescending<AutomaticJournalBackup> { it.at }.thenBy { it.id })
         }
+    }
+
+    /**
+     * V1.1 (décision du 14/11) : on garde les [KEPT] filets de sécurité les plus récents. Jamais celui qui vient
+     * d'être publié, jamais un fichier ouvert en aperçu de restauration ; un échec de suppression laisse le fichier.
+     */
+    private fun rotate(folder: File, published: File) {
+        val open = previews.keys.filter { !it.closed }.map { it.archiveId }.toSet()
+        val files = folder.listFiles().orEmpty().filter { it.isFile && it.name.endsWith(".psbackup") &&
+            !Files.isSymbolicLink(it.toPath()) && it.canonicalFile.parentFile == folder.canonicalFile }
+            .sortedByDescending { it.lastModified() }
+        files.drop(KEPT).filter { it != published && it.name.removeSuffix(".psbackup") !in open }.forEach { old ->
+            if (runCatching { old.delete() }.getOrDefault(false)) inventoryCache.keys.removeAll { it.first == old.name.removeSuffix(".psbackup") }
+        }
+        runCatching { sync(folder) }
     }
 
     /** Explicit erasure invalidates every local return path, even when a key is unavailable. */
