@@ -48,3 +48,11 @@ internal fun SemanticsNodeInteraction.performClick(): SemanticsNodeInteraction =
     if (error.message?.contains("Failed to inject touch input") != true) throw error
     performScrollTo(); composePerformClick()
 }
+
+/** Read steps sit under « Réglages avancés » then « Détail des lectures » of the sync scene. */
+internal fun androidx.compose.ui.test.junit4.ComposeTestRule.openSyncReadDetails() {
+    if (onAllNodes(androidx.compose.ui.test.hasTestTag("health-sync-steps")).fetchSemanticsNodes().isNotEmpty()) return
+    if (onAllNodes(androidx.compose.ui.test.hasTestTag("health-sync-details")).fetchSemanticsNodes().isEmpty())
+        onNode(androidx.compose.ui.test.hasTestTag("health-sync-advanced")).performScrollTo().performClick()
+    onNode(androidx.compose.ui.test.hasTestTag("health-sync-details")).performScrollTo().performClick()
+}
