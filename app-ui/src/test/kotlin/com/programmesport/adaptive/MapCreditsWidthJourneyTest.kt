@@ -42,6 +42,8 @@ class MapCreditsWidthJourneyTest {
             label.performSemanticsAction(SemanticsActions.GetTextLayoutResult){it(layouts)}
             val layout=layouts.single()
             assertEquals(font,layout.layoutInput.density.fontScale,0.0f)
+            // BUG produit B4 (HELPER-OUTDOOR.md) : à 120 dp, la mesure de largeur du produit
+            // choisit la branche Row (60 px au libellé) et la ligne est clippée ; maintenu.
             assertFalse("No clipped credits at width=$w scale=$font",layout.hasVisualOverflow)
             val parent=compose.onNodeWithTag("outdoor-attribution").fetchSemanticsNode().boundsInRoot
             val info=compose.onNodeWithTag("outdoor-attribution-info").performScrollTo().assertIsDisplayed().fetchSemanticsNode().boundsInRoot

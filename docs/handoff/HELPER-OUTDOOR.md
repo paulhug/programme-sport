@@ -17,6 +17,9 @@ Objectif : aligner les classes de test listées sur l'interface Outdoor refaite,
 | OutdoorUserJourneyTest | échec au bloc pause = bug produit B1 | navigation alignée (stabilisation ATLAS avant réouverture du panneau ; page sortie restaurée après recreate ; listeners continus) |
 | NativeMapCachedStyleJourneyTest | 2/4 verts, 2 échecs = bug produit B2 (voir ci-dessous) | alignée (pompage des vrais dispatchers) |
 | NativeMapGestureStyleCameraJourneyTest | 0/3 : les trois échouent sur le bug produit B3 (voir ci-dessous) | alignée (livraison du looper après dispatch, pattern des bancs verts) |
+| NativeMapInterruptedGestureJourneyTest | 3/3 verts | alignée (pompage du looper après dispatch) |
+| NativeMapResumeSourceJourneyTest | 2/2 verts | alignée (pompage des vrais dispatchers) |
+| MapCreditsWidthJourneyTest | échec = bug produit B4 (voir ci-dessous) | assertions maintenues |
 | … | … | … |
 
 ## Bugs produit constatés (non corrigés, conformément à la consigne)
@@ -27,6 +30,11 @@ Objectif : aligner les classes de test listées sur l'interface Outdoor refaite,
 - Ce qui devrait se passer : un geste reconnu doit consommer/retirer la destination programmée en cours ; ni un style reçu en cache, ni la recomposition post-idle ne doivent réarmer la recherche ni l'angle d'avant le geste (c'est le contrat écrit dans `OutdoorCameraTarget` : « A gesture frees the camera before renderer idle feedback is accepted »).
 - Piste : la re-émission vient du request non consommé du `recenter` d'origine combiné au `commands.retire()` du listener de geste (la recomposition suivante ré-émet l'ease vers `target`, qui porte encore la destination précédente, avec `perspective.tilt` d'avant le geste au moment de l'émission). Même racine pour l'ease d'un lieu récent demandé PENDANT le geste : elle part avec l'angle d'avant le geste (50°) au lieu de l'angle manuel (22°).
 - Note : comme B2, ces tests ont été écrits « non exécutés » (commit b133fade7) ; le défaut n'avait donc probablement jamais été observé.
+
+### B4 — Le libellé de crédits est clippé quand la largeur manque (120 dp, fontScale 1)
+- Classe/test : `MapCreditsWidthJourneyTest.fullFontScaleAndNarrowWidthsKeepAllGlyphsAndTheRealCreditAction`.
+- Ce qui se passe : à 120 dp, `OutdoorAttribution2027` mesure « © IGN · © OSM » (mesure `softWrap=false, maxLines=1`) et conclut que la ligne tient : branche Row, le libellé reçoit ~60 px. Le rendu réel du `Text` dans ces 60 px dépasse : `lines=1, didOverflowWidth=true, hasVisualOverflow=true` (contraintes mesurées : `maxWidth=60`) — la mention légale est coupée.
+- Ce qui devrait se passer : soit la mesure d'intrinsèque détecte le débordement et choisit le repli vertical (Column), soit le libellé passe en multi-lignes sans clipping ; aucun glyphe coupé, à toute largeur et tout fontScale (c'est le contrat du KDoc du composant : « repli vertical quand la largeur manque »).
 
 ### B2 — Un remplacement de style reçu en cache pendant que l'hôte reste RESUMED n'est jamais republié
 - Classe/test : `NativeMapCachedStyleJourneyTest.instantEquivalentStyleRepopulatesChosenPointAndLabelsWithoutMovingTheActualSdkCamera` et `canceledOldPreparationCannotWriteIntoEquivalentReplacementStyle`.
