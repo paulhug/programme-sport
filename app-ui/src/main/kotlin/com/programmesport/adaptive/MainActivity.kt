@@ -657,6 +657,14 @@ fun SportApp(
     // being one of two similarly-named destinations in "Plus".
     var programsHubOpen by rememberSaveable { mutableStateOf(false) }
     var ambitionOpen by rememberSaveable { mutableStateOf(false) }
+    // Counts real openings of the creation sheet. An Activity recreation restores ambitionOpenSeen and
+    // therefore keeps the same opening: the sheet's restored detailed view is not mistaken for a new one.
+    var ambitionOpening by rememberSaveable { mutableIntStateOf(0) }
+    var ambitionOpenSeen by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(ambitionOpen) {
+        if (ambitionOpen && !ambitionOpenSeen) ambitionOpening++
+        ambitionOpenSeen = ambitionOpen
+    }
     // Question identities, not answers: closing/reopening must not restart the three-question budget.
     var creationQuestionIds by rememberSaveable { mutableStateOf(emptyList<String>()) }
     var ambitionCatalogue by rememberSaveable { mutableStateOf(false) }
@@ -1312,6 +1320,7 @@ fun SportApp(
                 creationZoneId = civilClock.zone.id,
                 onAsk = { askScreenContext(null, "Aide-moi à préciser cette ambition : " + ambitionScene.phrase) },
                 compactCreation = ambitionEditingGoalId == null,
+                openingId = ambitionOpening,
                 phraseEditable = ambitionEditingGoalId == null,
                 prepareLabelFr = if (ambitionEditingGoalId == null) "Vérifier et créer mon programme" else "Revoir les conditions de cette ambition",
                 noticeFr = ambitionNotice,
