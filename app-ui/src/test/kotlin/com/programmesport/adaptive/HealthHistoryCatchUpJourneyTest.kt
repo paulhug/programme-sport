@@ -112,9 +112,10 @@ class HealthHistoryCatchUpJourneyTest {
             compose.onNode(hasText("Du (AAAA-MM-JJ)") and hasSetTextAction()).performScrollTo().performTextReplacement(today.minusDays(2).toString())
             compose.onNode(hasText("Jusqu’au (exclu, AAAA-MM-JJ)") and hasSetTextAction()).performScrollTo().performTextReplacement(today.toString())
             compose.onNodeWithText("Importer mes données Santé").performScrollTo().performClick()
-            compose.awaitOrDump("deux familles manuelles lues sans confirmation",30000) {
-                snapshots.size==2 && db.data.runs().any { pending ->
-                    pending.status==HealthImportStatus.REVIEW &&
+            // Owner decision 15/11 (P5 abandoned): a manual import publishes its complete families itself.
+            compose.awaitOrDump("deux familles manuelles lues puis publiées",30000) {
+                snapshots.size==2 && db.data.pendingImports(HealthImportSource.HEALTH_CONNECT).isEmpty() && db.data.runs().any { pending ->
+                    pending.status==HealthImportStatus.CONFIRMED &&
                         pending.tasks.mapNotNull {it.spec["type"]?.jsonPrimitive?.contentOrNull}.toSet()==wanted &&
                         wanted.all { type -> pending.tasks.filter {it.spec["type"]?.jsonPrimitive?.contentOrNull==type}
                             .let { family -> family.isNotEmpty() && family.all {it.cursor?.complete==true && !it.failed} } }
@@ -130,7 +131,7 @@ class HealthHistoryCatchUpJourneyTest {
                 val selected=HealthConnectImportChoice.decode(created.single().request)
                 assertFalse(selected.automatic)
                 assertEquals(wanted,selected.types.toSet())
-                assertNotEquals(HealthImportStatus.CONFIRMED,created.single().status)
+                assertEquals(HealthImportStatus.CONFIRMED,created.single().status)
                 assertEquals(oldChoice,db.data.setting("hc_auto_choice"))
                 assertEquals(encodedTicket,db.data.setting(HealthArchiveBackfill.SETTING))
                 assertEquals("synthetic-samsung-selection-unchanged",db.data.setting("auto_choice"))
