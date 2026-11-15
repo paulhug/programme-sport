@@ -53,11 +53,11 @@ Tests concernés : `NativeMapGestureStyleCameraJourneyTest`, 3 tests, toujours e
 
 ## Non-régression (helper/outdoor-fixes, une classe à la fois)
 Classes : toutes les `Outdoor*`, `NativeMap*`, `Route*` et `Atlas*` de app-ui (162), plus `MapCreditsWidthJourneyTest`. Toute classe en échec est relancée sur la base c8abc98b5 (worktree séparé, rien n'est commité depuis la base).
-Avancement : 94/163 classes exécutées ; 88 OK ; 1 en échec préexistant ; 0 régression(s) à analyser ; 5 en attente de vérification sur la base.
+Avancement : 105/163 classes exécutées ; 98 OK ; 2 en échec préexistant ; 2 régression(s) à analyser ; 3 en attente de vérification sur la base.
 
 | Classe | Résultat sur la branche | Même classe sur la base | Classement |
 |---|---|---|---|
-| AtlasActivityJourneyTest | ÉCHEC 0/1 : `savedReliefOpensItsOwnRouteAndActivitySpecificAtlasWithoutWritingJournal` |  | base à vérifier |
+| AtlasActivityJourneyTest | ÉCHEC 0/1 : `savedReliefOpensItsOwnRouteAndActivitySpecificAtlasWithoutWritingJournal` | base : 1 échec(s) | **préexistant** |
 | NativeMapCachedStyleJourneyTest | tests OK 4/4 mais EXIT 1 (fork d'exécution Gradle injoignable après 120 s, machine chargée) | | infrastructure, relance prévue |
 | NativeMapCameraCommandsTest | OK 1/1 | | |
 | NativeMapCameraPresentationTest | OK 3/3 | | |
@@ -107,7 +107,7 @@ Avancement : 94/163 classes exécutées ; 88 OK ; 1 en échec préexistant ; 0 r
 | OutdoorEditedRouteJourneyTest | OK 2/2 | | |
 | OutdoorFinishWithoutMapJourneyTest | OK 2/2 | | |
 | OutdoorFollowRestorationTest | OK 2/2 | | |
-| OutdoorFreeRecordedPageJourneyTest | ÉCHEC 3/4 : `aConfirmedDiscardFinishesAfterLeavingTheRealHostDuringStop` |  | base à vérifier |
+| OutdoorFreeRecordedPageJourneyTest | ÉCHEC 3/4 : `aConfirmedDiscardFinishesAfterLeavingTheRealHostDuringStop` | base : 0 échec(s) | **RÉGRESSION ?** (à analyser) |
 | OutdoorFundLargeTextTest | OK 1/1 | | |
 | OutdoorGpxPickerJourneyTest | OK 8/8 | | |
 | OutdoorGuidanceChainTest | OK 7/7 | | |
@@ -130,7 +130,7 @@ Avancement : 94/163 classes exécutées ; 88 OK ; 1 en échec préexistant ; 0 r
 | OutdoorMapFirstHostTest | OK 1/1 | | |
 | OutdoorMapLocationTest | OK 8/8 | | |
 | OutdoorMeasuredFramingTest | OK 3/3 | | |
-| OutdoorMeasuredNavigationJourneyTest | ÉCHEC 0/1 : `explicitlyOpenedMeasuredTraceSurvivesRotationWithoutReopeningGpsOrInventingAPlannedTrace` |  | base à vérifier |
+| OutdoorMeasuredNavigationJourneyTest | ÉCHEC 0/1 : `explicitlyOpenedMeasuredTraceSurvivesRotationWithoutReopeningGpsOrInventingAPlannedTrace` | base : 0 échec(s) | **RÉGRESSION ?** (à analyser) |
 | OutdoorMeasuredTraceContinuityTest | OK 3/3 | | |
 | OutdoorNotificationIdentityTest | OK 5/5 | | |
 | OutdoorNotificationPrivacyJourneyTest | OK 6/6 | | |
@@ -151,17 +151,17 @@ Avancement : 94/163 classes exécutées ; 88 OK ; 1 en échec préexistant ; 0 r
 | OutdoorProgramRevisionJourneyTest | OK 1/1 | | |
 | OutdoorProgramRevisionTest | OK 5/5 | | |
 | OutdoorProgramRuntimeTemporalTest | OK 3/3 | | |
-| OutdoorProgramTemporalContinuityTest | (à venir) | | |
-| OutdoorProgrammeAmbitionsTest | (à venir) | | |
-| OutdoorProgrammeEvidenceJourneyTest | (à venir) | | |
-| OutdoorProgrammeGuidanceChainTest | (à venir) | | |
-| OutdoorProgrammeOutputJourneyTest | (à venir) | | |
-| OutdoorProgrammeOutputLeaseTest | (à venir) | | |
-| OutdoorProviderContinuityJourneyTest | (à venir) | | |
-| OutdoorQualitativePrescriptionTest | (à venir) | | |
-| OutdoorQualitativePreviewJourneyTest | (à venir) | | |
-| OutdoorRasterReliabilityTest | (à venir) | | |
-| OutdoorRecordedPageBindingTest | (à venir) | | |
+| OutdoorProgramTemporalContinuityTest | OK 6/6 | | |
+| OutdoorProgrammeAmbitionsTest | OK 2/2 | | |
+| OutdoorProgrammeEvidenceJourneyTest | OK 4/4 | | |
+| OutdoorProgrammeGuidanceChainTest | OK 5/5 | | |
+| OutdoorProgrammeOutputJourneyTest | OK 1/1 | | |
+| OutdoorProgrammeOutputLeaseTest | OK 2/2 | | |
+| OutdoorProviderContinuityJourneyTest | ÉCHEC 0/1 : `disabledProviderAndPermissionLossCutTheRealTraceWhileOldCallbacksCannotReachTheNextOuting` |  | base à vérifier |
+| OutdoorQualitativePrescriptionTest | OK 3/3 | | |
+| OutdoorQualitativePreviewJourneyTest | OK 1/1 | | |
+| OutdoorRasterReliabilityTest | OK 8/8 | | |
+| OutdoorRecordedPageBindingTest | OK 4/4 | | |
 | OutdoorRecordingAccessJourneyTest | (à venir) | | |
 | OutdoorRecordingAcquisitionEpochTest | (à venir) | | |
 | OutdoorRecordingBindingTest | (à venir) | | |
