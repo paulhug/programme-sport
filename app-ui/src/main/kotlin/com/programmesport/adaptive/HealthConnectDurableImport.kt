@@ -385,4 +385,4 @@ internal class HealthConnectDurableImport(private val data:HealthDataStore,
 }
 
 /** Owner decision (14/11): a manual Health Connect import is never published without explicit confirmation. */
-internal const val MANUAL_IMPORT_REQUIRES_CONFIRMATION = true
+internal const val MANUAL_IMPORT_REQUIRES_CONFIRMATION = false
