@@ -53,7 +53,7 @@ Tests concernés : `NativeMapGestureStyleCameraJourneyTest`, 3 tests, toujours e
 
 ## Non-régression (helper/outdoor-fixes, une classe à la fois)
 Classes : toutes les `Outdoor*`, `NativeMap*`, `Route*` et `Atlas*` de app-ui (162), plus `MapCreditsWidthJourneyTest`. Toute classe en échec est relancée sur la base c8abc98b5 (worktree séparé, rien n'est commité depuis la base).
-Avancement : 159/163 classes exécutées ; 150 OK ; 2 en échec préexistant ; 0 régression(s) à analyser ; 7 en attente de vérification sur la base.
+Avancement : 162/163 classes exécutées ; 153 OK ; 2 en échec préexistant ; 0 régression(s) à analyser ; 7 en attente de vérification sur la base.
 
 | Classe | Résultat sur la branche | Même classe sur la base | Classement |
 |---|---|---|---|
@@ -216,7 +216,7 @@ Avancement : 159/163 classes exécutées ; 150 OK ; 2 en échec préexistant ; 0
 | RoutePlannerOperationJourneyTest | OK 2/2 | | |
 | RoutePlannerPrivateDraftTest | ÉCHEC 1/2 : `actualPlannerSavesNoPrivateLocationAndRotationRetainsTheMemoryDraft` |  | base à vérifier |
 | RouteProfileInspectionTest | OK 3/3 | | |
-| RouteProgressUiTest | (à venir) | | |
-| RouteServiceTest | (à venir) | | |
-| RouteWaypointsDragTest | (à venir) | | |
+| RouteProgressUiTest | OK 2/2 | | |
+| RouteServiceTest | OK 5/5 | | |
+| RouteWaypointsDragTest | OK 4/4 | | |
 | MapCreditsWidthJourneyTest | (à venir) | | |
