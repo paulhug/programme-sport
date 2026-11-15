@@ -23,3 +23,10 @@
   - Si la commande expire (`OutdoorRecordingCommandExpired`, sortie inchangée et toujours RECORDING), l'acquisition est relancée.
   - `subscribe()` refuse toute phase autre que RECORDING, donc un redémarrage différé (watch, fournisseur, demande ponctuelle) ne peut plus rien recréer.
 - Vérification : OutdoorRecordingServiceTest 8/8, OutdoorUserJourneyTest 1/1.
+
+## B3 : geste manuel contre caméra programmée (NON corrigé, voir l'analyse en fin de document)
+
+## B2 : style équivalent reçu en cache, hôte RESUMED (corrigé)
+- Cause réelle : `NativeMapStyleEffect` (et `NativeMapSourceDelivery`, qui l'appelle) étaient des composables *skippables*. Compose compare un paramètre stable avec `equals()`. Un style « port » à égalité structurelle (ici `data class StylePort`) qui arrive comme nouvelle instance équivalente fait donc sauter l'appel entier : le `LaunchedEffect` n'est jamais recomposé et sa clé référentielle `NativeMapIdentityKey(style)` n'est jamais réévaluée. Le contenu (point choisi, libellés, sources) n'est pas réinstallé dans la nouvelle instance de style, même après pause/reprise.
+- Correction : `@NonSkippableComposable` sur `NativeMapStyleEffect` et `NativeMapSourceDelivery`. Les clés sont réévaluées à chaque recomposition, et l'identité référentielle prévue par le KDoc s'applique enfin. Aucun autre changement de comportement : mêmes clés, mêmes gardes `admitted`/`foreground`/`currentStyle`.
+- Vérification : NativeMapCachedStyleJourneyTest 4/4.

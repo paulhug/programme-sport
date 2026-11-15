@@ -5,6 +5,7 @@ import kotlinx.coroutines.*
 
 /** Shared production boundary for private source preparation. Restart on actual resume, publish only to its actual style. */
 @Composable
+@NonSkippableComposable // same referential contract as NativeMapStyleEffect (equivalent style instances)
 internal fun <S:Any,D> NativeMapSourceDelivery(
     style:S?, admitted:Boolean, foreground:NativeMapForeground, input:D,
     allowed:()->Boolean, currentStyle:()->S?,

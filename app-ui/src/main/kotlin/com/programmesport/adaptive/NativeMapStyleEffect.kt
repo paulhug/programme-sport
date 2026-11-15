@@ -9,8 +9,11 @@ internal class NativeMapIdentityKey(private val owner: Any?) {
     override fun hashCode(): Int = System.identityHashCode(owner)
 }
 
-/** Reinstall style-local content even if a cached style completed between two Compose frames. */
+/** Reinstall style-local content even if a cached style completed between two Compose frames.
+ * Non-skippable: Compose compares a stable style parameter with equals(), so an equivalent
+ * replacement instance would skip this call and never re-evaluate its referential effect key. */
 @Composable
+@NonSkippableComposable
 internal fun <S:Any,D> NativeMapStyleEffect(
     style:S?, admitted:Boolean, foreground:NativeMapForeground, input:D,
     allowed:()->Boolean, currentStyle:()->S?, effect:suspend CoroutineScope.(S)->Unit,
