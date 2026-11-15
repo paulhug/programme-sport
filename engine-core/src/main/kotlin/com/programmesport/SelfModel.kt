@@ -811,7 +811,14 @@ internal object HealthGate {
         source.dataDomain == SourceDataDomain.HEALTH ||
             (source.dataDomain == null && source.origin in setOf(Origin.IMPORTED, Origin.MEASURED))
 
-    fun isHealth(activity: Activity): Boolean = AssistantModelPrivacy.containsHealth(activity)
+    fun isHealth(activity: Activity): Boolean {
+        // A hand-entered activity keeps only its own "manual:" observation and no health provenance:
+        // it is sport the person declared, not health data (the coarse privacy API stays deliberately strict).
+        val manualOnly = activity.rawObservationIds.isNotEmpty() && activity.rawObservationIds.all { it.startsWith("manual:") } &&
+            (activity.sources + activity.fieldSources.values).none { it.dataDomain == SourceDataDomain.HEALTH ||
+                it.origin in setOf(Origin.IMPORTED, Origin.MEASURED) }
+        return !manualOnly && AssistantModelPrivacy.containsHealth(activity)
+    }
 
     fun admits(settings: Settings, grant: HealthReadGrant, at: Long): Boolean =
         settings.assistantHealthAccess && grant.admits(at)
