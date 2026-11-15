@@ -118,3 +118,25 @@ ce trou. Le résultat dépend donc du moment exact : c'est l'instabilité.
 - **Tests** : `OutdoorTraceConsultationRaceTest` 5/5, tous les `OutdoorRecording*` (Runtime 10, Service 8, SourceRace 4,
   Journey 3, OpenJourney 3, ResetAdmission 3, Binding 3, Access 2, CommandGuard 2, CommandTarget 2, AcquisitionEpoch 1,
   DiagnosticSource 1, LiveMetrics 1, WithoutNativeMap 1) : 0 échec.
+
+### PlanningMoveDraftOwnershipJourneyTest#aCompletedMoveCannotCloseTheNewerDateAndTimeDraft — CORRIGÉ
+- **Échec CI 173** (l. 84) : après la 2ᵉ confirmation, `planning-move` est toujours affiché : la confirmation a été
+  refusée sans écriture (`source.current(...)` faux), donc `settled` rend la main tout de suite.
+- **Cause** : deux signaux indépendants terminent une écriture : le reçu (`writeState.accepted`, publié par la
+  tâche d'écriture) et le nouvel instantané (`vm.sportState`, publié plus tard par l'observateur du dépôt).
+  `LaunchedEffect(completion…)` traitait le reçu dès son arrivée ; si l'instantané n'était pas encore arrivé
+  (`writtenRevision != current.revision`), la continuation du brouillon plus récent (21:00) n'était pas
+  rebasée sur la tête acquittée, et le reçu était **consommé** quand même : la sélection restait sur l'ancienne
+  révision et la confirmation explicite suivante était refusée. En local l'instantané arrive presque toujours
+  d'abord ; sous charge CI, l'ordre s'inverse.
+- **Correctif** (`PlanningWriteContinuity`, `SportPlanningScreen`) : le ticket garde la révision affichée au moment de
+  la confirmation (`baseRevision`). Tant que l'écran montre encore cette révision et pas celle écrite, le reçu
+  attend (l'effet est déjà relancé par `current.revision`) au lieu d'être consommé contre l'ancienne tête. Une
+  écriture sans effet (révision inchangée) ou une révision externe différente sont traitées comme avant, donc
+  pas de blocage. En plus, la fiche de déplacement est composée **avant** le retour anticipé « Calcul… »
+  (même cause commune que la partie 3) : elle ne quitte plus la composition pendant un recalcul ; tant que les
+  lignes courantes ne sont pas connues, une confirmation est refusée avec le message existant, sans écriture.
+- **Tests** : toutes les classes `*Planning*` (84 tests, dont MoveDraftOwnership 1/1, SourceReturn 6/6,
+  CardOwnership, UndoReceipt, JournalCourse, PendingWrite, MoveRefusal, SheetReachability) : 0 échec. Non reproduit
+  en local avant correctif (comme indiqué « vert en local ») ; la cause est établie par lecture de l'ordre de
+  publication et par la trace CI.

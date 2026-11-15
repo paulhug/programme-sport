@@ -7,7 +7,9 @@ import java.util.UUID
 
 /** The VM's completion mutates this RAM holder, never a departed composition's primitive state. */
 internal class PlanningWriteContinuity {
-    class Ticket(val owner: Long, val draft: EngagementDraft, val move: MoveDraft, val selection: String?) {
+    class Ticket(val owner: Long, val draft: EngagementDraft, val move: MoveDraft, val selection: String?,
+                 /** Revision shown when the write was confirmed; its receipt waits until the screen has left it. */
+                 val baseRevision: List<String>? = null) {
         val id = UUID.randomUUID().toString()
         var writtenRevision: List<String>? = null
             internal set
@@ -21,9 +23,9 @@ internal class PlanningWriteContinuity {
         private set
     var completed by mutableStateOf<Ticket?>(null)
         private set
-    fun begin(owner: Long, draft: EngagementDraft, move: MoveDraft, selection: String?): Ticket? {
+    fun begin(owner: Long, draft: EngagementDraft, move: MoveDraft, selection: String?, baseRevision: List<String>? = null): Ticket? {
         if (pending != null || completed != null) return null
-        return Ticket(owner, draft, move, selection).also { pending = it; error.value = null }
+        return Ticket(owner, draft, move, selection, baseRevision?.toList()).also { pending = it; error.value = null }
     }
     /** The form currently on screen; a late refusal of an earlier form never lands in a newer draft. */
     var currentOwner: Long = 0L
