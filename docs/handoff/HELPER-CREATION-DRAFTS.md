@@ -157,3 +157,34 @@ Les classes en `@Config(sdk=[34,36])` comptent chaque test deux fois.
   faut alors que l'hôte volatil capte aussi la sous-composition du Dialog pendant les rotations). C'est la même piste
   que **B6** (FinishedCorrection : brouillon perdu en rouvrant le même bilan : il vit dans le registre du Dialog, qui
   meurt avec lui). Décision produit/architecture requise ; pas de changement de test.
+
+## 3. Non-régression (tête finale)
+
+Fichiers produit modifiés depuis la base : `AmbitionAtelier2027.kt`, `MainActivity.kt`, `Training2027Host.kt`,
+`TrainingPages2027.kt`, `VolatileUiStateHost.kt`. Classes voisines prévues :
+- les 7 classes cibles, plus CalibrationIntegrationTest ;
+- séance et bilan (`Training2027Host` / `TrainingPages2027`) : TrainingTimerOwnershipJourneyTest,
+  CorrectionTimerLifecycleJourneyTest, RetiredCorrectionDraftsMainJourneyTest, TrainingRecapReadJourneyTest,
+  CorrectionEffortInspectionJourneyTest ;
+- ambition et création (`AmbitionAtelier2027` / `MainActivity`) : AmbitionAtelier2027JourneyTest,
+  AmbitionAtelierDraftNavigationTest, AmbitionCreation2027JourneyTest, AmbitionAtelierReturnContinuityTest ;
+- modale matériel depuis `MainActivity` : EquipmentRangeJourneyTest, LiveDraftEquipmentReturnJourneyTest ;
+- hôtes `VolatileUiStateHost` (brouillons) : GoalEditorContinuityJourneyTest, GoalProgramComposerJourneyTest,
+  PlanningMoveDraftOwnershipJourneyTest.
+
+### Lot A, tête `7b36c5458`, une seule exécution Gradle pour 12 classes (`regA`)
+
+| Classe | Résultat | Base |
+|---|---|---|
+| SessionRecoveryJourneyTest | 3/3 ✅ | 2/3 |
+| GoalDraftFormsJourneyTest | 8/8 ✅ | 6/8 |
+| FinishedCorrectionJourneyTest | 2/3 (même échec que la base, B6) | 2/3 |
+| AmbitionDeclarationCreationApplicationJourneyTest | 3/3 ✅ | 2/3 |
+| CreationNavigationApplicationJourneyTest | 5/7 : `threeSkippedQuestions` (attendu, décision produit) **+ `createGoesDirectlyToThePhrase…` AppNotIdle** (vert sur base) → à vérifier, voir ci-dessous | 6/7 |
+| CalibrationJourneyTest | 3/3 ✅ | 2/3 |
+| CalibrationIntegrationTest | 1/1 ✅ | 1/1 |
+| RecapCorrectionRevisionTest | 1/2 (test 2 arrêté, décision) | 0/2 |
+| TrainingTimerOwnershipJourneyTest | 2/2 ✅ | — |
+| CorrectionTimerLifecycleJourneyTest | 1/1 ✅ | — |
+| RetiredCorrectionDraftsMainJourneyTest | 1/1 ✅ | — |
+| TrainingRecapReadJourneyTest | 2/2 ✅ | — |
