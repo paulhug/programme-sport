@@ -78,8 +78,8 @@ internal fun androidx.compose.ui.test.junit4.ComposeTestRule.pressSystemBack() {
     runOnIdle {
         val global = org.robolectric.util.ReflectionHelpers.callStaticMethod<Any>(Class.forName("android.view.WindowManagerGlobal"), "getInstance")
         val names = org.robolectric.util.ReflectionHelpers.callInstanceMethod<Array<String>>(global, "getViewRootNames")
-        // The first root is the activity window; the newest window that handles Back is the top-most sheet.
-        for (name in names.drop(1).reversed()) {
+        // The newest window that owns a Back dispatcher is the top-most one (a sheet, else the activity).
+        for (name in names.reversed()) {
             val root = org.robolectric.util.ReflectionHelpers.callInstanceMethod<android.view.View>(global, "getRootView",
                 org.robolectric.util.ReflectionHelpers.ClassParameter.from(String::class.java, name))
             // A ComponentDialog routes system Back to its own dispatcher, the one its BackHandler observes.

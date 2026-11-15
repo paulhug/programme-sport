@@ -51,7 +51,7 @@ class SixAxisGuidedSessionMainJourneyTest {
     private fun session(id: String) = vm().state.value.sessions.single { it.id == id }
     private fun contribution(id: String) = vm().let { model -> compose.repositoryFixture { model.repo.sessionAmbitionContributions(id, model.pack) } }
     private fun backToRecap() {
-        compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
+        compose.pressSystemBack()
         ready("same canonical recap") { has("training-recap") && !vm().busy.value }
     }
 
