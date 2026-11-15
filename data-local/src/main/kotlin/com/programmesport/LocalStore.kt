@@ -503,6 +503,9 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
     /** Ephemeral live protection only. The callback must not call this repository recursively. */
     private val readPracticeProtection: (suspend (PathFacts) -> D37PracticeRuntime?)? = null,
 ) : ActiveSessionStore {
+    /** The repository clock is the single dating authority for assistant turns: a turn is
+     * interpreted at the same instant the journal would record it, never at the wall clock. */
+    fun nowMillis(): Long = clock.millis()
     private val mutex = Mutex()
     private val assistantCommitGate = AssistantCommitBoundary.forDatabase(db)
     private val dao = db.events()
