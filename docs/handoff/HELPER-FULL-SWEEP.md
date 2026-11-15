@@ -18,7 +18,8 @@ Chaque classe app-ui est affectée au premier préfixe qu'elle contient (Health,
 | Assistant (94 classes) | fait (324 s) | 459 | 5 |
 | Goal (35 classes) | fait (249 s) | 148 | 0 |
 | Program (24 classes) | fait (171 s) | 91 | 0 |
-| Reste 00–03 | en cours (relancé 22:46 CET : le 1er essai a lancé par erreur toute la suite app-ui faute de fichier de lot, arrêté à 30 min sans résultat exploitable) | | |
+| Reste 00 (145 classes) | fait (801 s) | 651 | 3 |
+| Reste 01–03 | en cours (relancé 22:46 CET : le 1er essai a lancé par erreur toute la suite app-ui faute de fichier de lot, arrêté à 30 min sans résultat exploitable) | | |
 
 ## Défauts fuseau (non bloquants APK)
 - HealthPlatformStoreTest (6 tests, ancienne base) : `HealthDashboardProjectionStore.ensure()` enregistre la projection pour `ZoneId.systemDefault()`, le test lit en `ZoneId.of("UTC")`. Hors UTC : projection absente (« Required value was null », 455 lectures brutes). 25/25 sous `TZ=UTC`.
@@ -41,6 +42,9 @@ Pistes relevées alors, à revérifier sur la nouvelle base :
 | app-ui | AssistantPlannedOccurrenceP4Test | ownMoveReceiptAllowsFreshCancellation… | idem | à faire | idem |
 | app-ui | AssistantEntityClarificationMainJourneyTest | eachAmbiguousClauseNeedsItsOwnChoice… | action-card-prepared faux après 30 s | à faire | |
 | app-ui | AssistantManualHandoffJourneyTest | oldNavigationCannotCrossLifecycleAppLock… | AssertionError | à faire | |
+| app-ui | D37PlacementTransactionTest | realConditionsAndC7AdoptionReopenThenPlaceOneExactActivityAndUndo | IllegalStateException: connection pool has been closed | à faire | |
+| app-ui | BodyImageGenerationJourneyTest | anOldDrawFunctionCannotReportIntoAnEqualButDistinctSource… | « current source software commit » faux après 15 s | — | limite d'environnement connue (rendu BodyImage) |
+| app-ui | DigitalBodyGeometryReadinessTest | actualSilhouetteAndKnownReadingsAreDrawnBeforeAtlasWork… | « raster really drawn while atlas work is held » faux après 20 s | — | limite d'environnement connue (rendu DigitalBody) |
 
 ## Tableau final
 _(en cours)_
