@@ -53,7 +53,7 @@ Tests concernés : `NativeMapGestureStyleCameraJourneyTest`, 3 tests, toujours e
 
 ## Non-régression (helper/outdoor-fixes, une classe à la fois)
 Classes : toutes les `Outdoor*`, `NativeMap*`, `Route*` et `Atlas*` de app-ui (162), plus `MapCreditsWidthJourneyTest`. Toute classe en échec est relancée sur la base c8abc98b5 (worktree séparé, rien n'est commité depuis la base).
-Avancement : 59/163 classes exécutées ; 54 OK ; 1 en échec préexistant ; 0 régression(s) à analyser ; 4 en attente de vérification sur la base.
+Avancement : 70/163 classes exécutées ; 65 OK ; 1 en échec préexistant ; 0 régression(s) à analyser ; 4 en attente de vérification sur la base.
 
 | Classe | Résultat sur la branche | Même classe sur la base | Classement |
 |---|---|---|---|
@@ -116,17 +116,17 @@ Avancement : 59/163 classes exécutées ; 54 OK ; 1 en échec préexistant ; 0 r
 | OutdoorGuidanceGpxTest | OK 2/2 | | |
 | OutdoorGuidanceLive2027Test | OK 1/1 | | |
 | OutdoorGuidancePanelTest | OK 1/1 | | |
-| OutdoorGuidanceRecoveredFinishTest | (à venir) | | |
-| OutdoorGuidanceReopenTest | (à venir) | | |
-| OutdoorJournalJourneyTest | (à venir) | | |
-| OutdoorJournalReviewOwnershipJourneyTest | (à venir) | | |
-| OutdoorJournalUiTest | (à venir) | | |
-| OutdoorLateMeasuredFramingJourneyTest | (à venir) | | |
-| OutdoorLocalDataResetTest | (à venir) | | |
-| OutdoorLocationControllerTest | (à venir) | | |
-| OutdoorLocationUiTest | (à venir) | | |
-| OutdoorMap2027JourneyTest | (à venir) | | |
-| OutdoorMapControlsOwnershipTest | (à venir) | | |
+| OutdoorGuidanceRecoveredFinishTest | OK 10/10 | | |
+| OutdoorGuidanceReopenTest | OK 4/4 | | |
+| OutdoorJournalJourneyTest | OK 15/15 | | |
+| OutdoorJournalReviewOwnershipJourneyTest | OK 2/2 | | |
+| OutdoorJournalUiTest | OK 6/6 | | |
+| OutdoorLateMeasuredFramingJourneyTest | OK 4/4 | | |
+| OutdoorLocalDataResetTest | OK 9/9 | | |
+| OutdoorLocationControllerTest | OK 46/46 | | |
+| OutdoorLocationUiTest | OK 26/26 | | |
+| OutdoorMap2027JourneyTest | OK 10/10 | | |
+| OutdoorMapControlsOwnershipTest | OK 1/1 | | |
 | OutdoorMapFirstHostTest | (à venir) | | |
 | OutdoorMapLocationTest | (à venir) | | |
 | OutdoorMeasuredFramingTest | (à venir) | | |
