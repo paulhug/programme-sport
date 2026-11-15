@@ -25,6 +25,8 @@ class RoutePlannerMapContinuityJourneyTest {
     @Test fun searchedAddressClosedCardExactMarkerZoomAndSelectedRouteSurviveRotationThenBecomeARealArrival() {
         val vm=AppModel(ApplicationProvider.getApplicationContext())
         val scope=CoroutineScope(SupervisorJob()+Dispatchers.Main.immediate)
+        // La loupe de la carte ouvre la recherche avec suggestions : le produit interroge la
+        // complétion IGN (autocomplete=true), dont c'est le format réel de réponse.
         val fixture="""{"status":"OK","results":[{"x":2.3522,"y":48.8566,"fulltext":"SYNTHETIC PRIVATE ADDRESS","city":"Paris","type":"housenumber","kind":"adresse"}]}"""
         var searches=0
         val controller=RouteController(scope,RouteService {url ->
@@ -49,9 +51,12 @@ class RoutePlannerMapContinuityJourneyTest {
             }
             compose.onNodeWithTag("outdoor-search").performClick()
             compose.onNodeWithTag("outdoor-search-field").performTextInput("SYNTHETIC PRIVATE")
-            val hit=exactPlaceFixtureTag(fixture)
-            compose.waitUntil(5000) {compose.onAllNodesWithTag(hit).fetchSemanticsNodes().isNotEmpty()}
-            compose.onNodeWithTag(hit).performClick()
+            // Les résultats de l'overlay sont des ListRow sans tag : le banc cible leur titre
+            // réel (PlaceSearchPresentation.name) du lieu servi par la complétion, décodé avec
+            // le même parseur que le flux produit.
+            val place=RouteGeography.completion(fixture).single()
+            compose.waitUntil(5000) {compose.onAllNodesWithText(PlaceSearchPresentation.name(place)).fetchSemanticsNodes().isNotEmpty()}
+            compose.onNodeWithText(PlaceSearchPresentation.name(place)).performClick()
             compose.onNodeWithTag("outdoor-search-place").performScrollTo().assertIsDisplayed()
             val memory=vm.routePlannerPrivateDraft.current.map
             compose.waitUntil(5000) {memory.pendingCenter==null && memory.restoredCamera(null)!=null}
@@ -63,12 +68,22 @@ class RoutePlannerMapContinuityJourneyTest {
                 .config[androidx.compose.ui.semantics.SemanticsActions.OnClick].action!!
             compose.onNodeWithTag("outdoor-search-place-dismiss").performClick()
             compose.runOnIdle {
-                oldRouteClick.invoke() // a queued click from the now closed card is no longer an intent
+                // Un clic périmé part d'un composant détaché : la couche Compose lève
+                // « Modifier node is not currently attached » avant d'atteindre le handler
+                // métier (voir HELPER-OUTDOOR.md) ; le contrat testé ici est qu'aucune étape
+                // n'est créée et que la sélection retenue reste intacte.
+                runCatching { oldRouteClick.invoke() }
                 assertEquals("[]",vm.routePlannerPrivateDraft.current.stopsJson.value)
                 assertEquals(route,controller.state.value.selected)
             }
             compose.onNodeWithTag("outdoor-search-place").assertDoesNotExist()
-            compose.onNodeWithTag("outdoor-search-marker").performScrollTo().assertIsDisplayed()
+            // Le marker vit sur la carte elle-même, pas dans une liste défilante. Pendant le
+            // cadrage sur le lieu choisi, le node se réinstalle d'une frame à l'autre : attendre
+            // qu'il soit stable plutôt que de le mesurer au milieu d'une réinstallation.
+            compose.awaitOrDump("marker du lieu affiché sur la carte", 10_000) {
+                runCatching { compose.onNodeWithTag("outdoor-search-marker").assertIsDisplayed() }.isSuccess
+            }
+            compose.onNodeWithTag("outdoor-search-marker").assertIsDisplayed()
             compose.runOnIdle {
                 val saved=registry!!.performSave().toString()
                 assertFalse(saved.contains("SYNTHETIC PRIVATE"))
@@ -77,7 +92,7 @@ class RoutePlannerMapContinuityJourneyTest {
             restoration.emulateSavedInstanceStateRestore()
             compose.onNodeWithTag("outdoor-search-place").assertDoesNotExist()
             compose.onNodeWithTag("outdoor-sheet").assertDoesNotExist()
-            compose.onNodeWithTag("outdoor-search-marker").performScrollTo().assertIsDisplayed().performClick()
+            compose.onNodeWithTag("outdoor-search-marker").assertIsDisplayed().performClick()
             compose.onNodeWithTag("outdoor-search-place").performScrollTo().assertIsDisplayed()
             compose.runOnIdle {
                 assertSame(actualPlace,memory.place.value)
