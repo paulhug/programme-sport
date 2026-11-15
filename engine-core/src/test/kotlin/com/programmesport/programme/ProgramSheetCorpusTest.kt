@@ -33,6 +33,15 @@ class ProgramSheetCorpusTest {
         "rowing à la barre 90 kg, départ à 65 kg" to Want("bar_row", ProgramSheet.Kind.LIFT, 65.0, 90.0),
         "strict press 65 kg, je soulève 45 kg" to Want("strict_press", ProgramSheet.Kind.LIFT, 45.0, 65.0),
         "objectif 20 tractions, départ 5" to Want("pullup", ProgramSheet.Kind.REPS, 5.0, 20.0),
+        // Décision Claude (15/11) : « courir/course D km en T » est une allure cible T/D sans départ ;
+        // « et <verbe d'objectif> » sépare deux objectifs comme une virgule.
+        "courir 10 km en 45 minutes" to Want("run", ProgramSheet.Kind.PACE, null, 270.0),
+        "une course de 5 km en 30 min" to Want("run", ProgramSheet.Kind.PACE, null, 360.0),
+        "courir 21,1 km en 1h45" to Want("run", ProgramSheet.Kind.PACE, null, 299.0),
+        "je veux faire 20 tractions, courir 10 km en 45 minutes et perdre 5 kg" to Want("run", ProgramSheet.Kind.PACE, null, 270.0),
+        "je veux faire 20 tractions, courir 10 km en 45 minutes et perdre 5 kg" to Want("pullup", ProgramSheet.Kind.REPS, null, 20.0),
+        "soulever 100 kg au squat et perdre du poids" to Want(null, ProgramSheet.Kind.BODY_WEIGHT, null, null),
+        "soulever 100 kg au squat et perdre du poids" to Want("back_squat", ProgramSheet.Kind.LIFT, null, 100.0),
     )
 
     @Test fun variedPhrasingsAreReadGoalByGoal() {
