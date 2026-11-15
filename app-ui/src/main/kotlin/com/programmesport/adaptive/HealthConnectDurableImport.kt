@@ -254,6 +254,9 @@ internal class HealthConnectDurableImport(private val data:HealthDataStore,
                 owned=change(owned,owned.second.copy(phase=HealthManualImportPhase.RUNNING))
             suspend fun commitComplete(value:HealthImportRun,type:String) {
                 runnable()
+                // Owner decision (14/11): a manual import always waits for the person's confirmation;
+                // complete families stay in the preview and are published only by the explicit review.
+                if(MANUAL_IMPORT_REQUIRES_CONFIRMATION)return
                 val receipts=value.request["hcCommittedFamilies"] as? JsonObject
                 if(type !in (receipts?.keys ?: emptySet()))importer.confirmFamily(value.id,type,owned.first)
             }
@@ -380,3 +383,6 @@ internal class HealthConnectDurableImport(private val data:HealthDataStore,
         }
     }
 }
+
+/** Owner decision (14/11): a manual Health Connect import is never published without explicit confirmation. */
+internal const val MANUAL_IMPORT_REQUIRES_CONFIRMATION = true
