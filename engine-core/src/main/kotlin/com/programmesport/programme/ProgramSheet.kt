@@ -57,6 +57,7 @@ object ProgramSheet {
 
     private val DATE = Regex("""(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})""")
     private val PACE = Regex("""(\d{1,2})[:,.h'](\d{2})\s*(?:/|min/|min\s*/|par\s*)?\s*km""")
+    private val RUN_IN = Regex("""\b(?:courir|course)\b\D{0,20}?(\d+(?:[.,]\d+)?)\s*km\s+en\s+(?:(\d{1,2})\s*h\s*(\d{1,2})?|(\d{1,3})\s*min(?:utes?)?\b)""")
     private val BENCH_VARIANT_NAME = Regex("""developpe\w* couch|\bbench press\b""")
 
     /** Legacy phrase interpretation, used before a canonical Goal exists. */
@@ -78,7 +79,7 @@ object ProgramSheet {
         deadline: LocalDate?): Sheet {
         val f = fold(com.programmesport.ExplicitNumericCorrections.read(phrase).effectiveText)
         val weeks = deadline?.let { ChronoUnit.DAYS.between(today, it).toInt() / 7 }
-        val clauses = f.split(Regex("""[;\n]|\.(?!\d)|,(?=\s*(?:ameliorer|faire|passer|perdre|soulever|courir|atteindre|gagner|\d+\s*tractions))"""))
+        val clauses = f.split(Regex("""[;\n]|\.(?!\d)|,(?=\s*(?:ameliorer|faire|passer|perdre|soulever|courir|atteindre|gagner|\d+\s*tractions))|\s+et\s+(?=(?:ameliorer|faire|passer|perdre|soulever|courir|atteindre|gagner)\b)"""))
             .flatMap { splitComposed(it, catalog) }
             .map { it.trim() }.filter { it.isNotEmpty() }
         val goals = mutableListOf<Goal>()
@@ -144,6 +145,14 @@ object ProgramSheet {
                 if (PACE.containsMatchIn(cp)) {
                     val paces = PACE.findAll(cp).map { it.groupValues[1].toInt() * 60.0 + it.groupValues[2].toInt() }.filter { it in 150.0..900.0 }.toList()
                     if (paces.isNotEmpty()) goals += pace(paces.first(), paces.drop(1), weeks)
+                }
+                // « courir 10 km en 45 minutes » : une allure cible (temps / distance), sans départ déclaré.
+                else RUN_IN.find(c)?.let { m ->
+                    val km = num(m.groupValues[1])
+                    val seconds = (m.groupValues[2].toIntOrNull() ?: 0) * 3600 + (m.groupValues[3].toIntOrNull() ?: 0) * 60 +
+                        (m.groupValues[4].toIntOrNull() ?: 0) * 60
+                    val target = if (km != null && km > 0 && seconds > 0) Math.round(seconds / km).toDouble() else null
+                    if (target != null && target in 150.0..900.0) goals += Goal(Kind.PACE, "Allure de course", targets = listOf(target), exercise = "run")
                 }
                 if (Regex("""cardio|endurance|souffle""").containsMatchIn(c)) goals += Goal(Kind.CARDIO, "Cardio")
             }

@@ -332,7 +332,9 @@ internal fun TrainingRecapHost(vm: AppModel, state: Snapshot, s: Session, busy: 
     /** D-14 : ouvre l'aperçu de la prochaine séance depuis « Et maintenant ». */
     previewPlan: ((Plan) -> Unit)? = null,
     onAsk: ((AssistantContextSelection?, String) -> Unit)? = null,
-    proactive: (@Composable () -> Unit)? = null) {
+    proactive: (@Composable () -> Unit)? = null,
+    /** Brouillon RAM du contenu du Dialog ; « Annuler » explicite l'efface. */
+    dialogUiState: VolatileUiStateMemory = androidx.lifecycle.viewmodel.compose.viewModel<CentralNavigationMemory>().sessionUiState("recap-dialog", s.id)) {
     val runtime = vm.activeSession.runtime
     val gestureCurrent = trainingGestureCurrent()
     val dataEpoch by vm.dataEpoch.collectAsStateWithLifecycle()
@@ -386,7 +388,10 @@ internal fun TrainingRecapHost(vm: AppModel, state: Snapshot, s: Session, busy: 
     }
     CompositionLocalProvider(LocalTrainingGestureCurrent provides gestureCurrent, LocalTrainingSource provides s,
         LocalTrainingSourceCurrent provides sourceCurrent) {
-    Dialog(close, DialogProperties(usePlatformDefaultWidth = false)) {
+    // Le brouillon du bilan vit en RAM (jamais dans un Bundle) : la fenêtre du Dialog a son propre registre,
+    // que ni la recréation d'Activity ni la réouverture du bilan ne retrouvent. Le contenu a donc son
+    // propre hôte volatil, adossé à la mémoire de navigation (« recap-dialog », id de séance).
+    Dialog(close, DialogProperties(usePlatformDefaultWidth = false)) { VolatileUiStateHost(dialogUiState) {
         Surface(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
             TrainingRecap2027(report, close, { id ->
                 if (sourceCurrent(s)) {
@@ -415,6 +420,7 @@ internal fun TrainingRecapHost(vm: AppModel, state: Snapshot, s: Session, busy: 
                     else vm.message.value = "Le bilan a changé. Relis la séance avant de demander sa suppression."
                 },
                 deleteError = deleteError,
+                discardCorrectionDraft = { dialogUiState.clear() },
                 next = next,
                 proactive = proactive,
                 comparison = remember(s, report, civil.now) { sessionComparison(s, report, civil.now) },
@@ -469,7 +475,7 @@ internal fun TrainingRecapHost(vm: AppModel, state: Snapshot, s: Session, busy: 
                         returnToPrograms?.let { Secondary("Retour à Programmes", onClick = it) }
                     }
                 }))
-        }
+        }}
     }
     }
 }

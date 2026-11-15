@@ -253,6 +253,8 @@ internal fun TrainingRecap2027(
     askStep: ((String) -> Unit)? = null,
     askSet: ((String) -> Unit)? = null,
     proactive: (@Composable () -> Unit)? = null,
+    /** « Annuler » explicite : l'hôte efface le brouillon RAM de ce bilan. */
+    discardCorrectionDraft: () -> Unit = {},
 ) {
     var timeline by rememberSaveable(report.sessionId) { mutableStateOf(false) }
     val sourceRequests = remember(report.sessionId, report.lines.map { it.stepId }) {
@@ -385,7 +387,7 @@ internal fun TrainingRecap2027(
                                 askSet?.let { action -> TextButton({ readAction(resultId = set.resultId) { action(set.resultId) } }, enabled = !busy,
                                     modifier = Modifier.testTag("training-recap-explain-set-${set.resultId}")) { Text("Expliquer cette série enregistrée") } }
                                 if (editing == set.resultId) CorrectionEditor(correction?.invoke(set.resultId), busy, inventory,
-                                    { editing = null }, committed = { editing = null },
+                                    { editing = null; discardCorrectionDraft() }, committed = { editing = null },
                                     refuseStale = saveCorrection?.let { sc -> { result -> sc(result) { } } }) {
                                     if (saveCorrection != null) saveCorrection(it) { /* Le journal rendu constate l'effet exact. */ }
                                     else send(TrainingCommand.Correct(it))
