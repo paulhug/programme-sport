@@ -126,3 +126,34 @@ Les classes en `@Config(sdk=[34,36])` comptent chaque test deux fois.
   la calibration change toujours de propriétaire et efface tout. Un premier essai qui ne sautait que le `clear()` du
   retour restait rouge (la révision avait déjà changé à l'aller), ce qui confirme la cause.
 - **Résultat** : CalibrationJourneyTest 2/3 → **3/3**.
+
+### RecapCorrectionRevisionTest (B7) — test 1 CORRIGÉ (`58a5fa95f`), test 2 ARRÊTÉ (choix de conception)
+
+**Test 1 `anOlderRenderedCorrectionCannotOverwriteANewerRecordedCorrection`**
+- **Cause** : le bilan affiché reste sur l'ancienne révision ; « Enregistrer » ne faisait **rien** car
+  `CorrectionEditor.editable()` exige `sessionCurrent(session)`. Aucune écriture (correct), mais aucun message : le
+  test attend un refus explicite (`vm.message != null`).
+- **Correctif** (`TrainingPages2027.kt`, non épinglé) : paramètre optionnel `refuseStale` ; si l'éditeur est attaché,
+  le geste courant, pas occupé, sans conflit, mais la source périmée, le bouton appelle `refuseStale(résultat)`.
+  `TrainingRecap2027` le relie à `saveCorrection` ; l'hôte (`TrainingRecapHost`) revérifie `sourceCurrent(s)` et
+  affiche « Cette série ou ce bilan a changé… » **sans écrire**. Le brouillon (9) reste affiché.
+- **Résultat** : test 1 rouge → **vert** (run `dbg7`, puis confirmé dans les régressions ci-dessous).
+
+**Test 2 `aPublishedConcurrentCorrectionPreservesTheDraftThroughRecreationAndReloadRequiresAChoice`**
+- **Constaté** (traces temporaires, retirées) : avant la recréation, le conflit est bien affiché (`conflict=true`,
+  brouillon 9, source 12). Après `StateRestorationTester.emulateSavedInstanceStateRestore()`, `editing` (l'éditeur
+  ouvert) revient à `null` : l'éditeur n'est plus là, d'où l'absence de `training-correction-conflict` (l. 122).
+- **Cause** : `TrainingRecapHost` affiche le bilan dans un `Dialog`. La fenêtre du Dialog fournit son **propre**
+  `LocalSaveableStateRegistry` (identifiant différent de celui de l'hôte, tracé), adossé au SavedStateRegistry de la
+  fenêtre, pas au registre englobant. Le testeur ne sauvegarde/restaure que le registre englobant ; le registre du
+  Dialog repart vide.
+- **Essai non retenu** : re-fournir le registre englobant dans le Dialog (`CompositionLocalProvider(LocalSaveableStateRegistry
+  provides enclosingRegistry)` dans `TrainingRecapHost`). Résultat : FinishedCorrectionJourneyTest 2/3 → **0/3** (les
+  rotations réelles d'Activity reposent sur le registre de la fenêtre du Dialog) et le test 1 B7 régresse (brouillon
+  remis à 8). Annulé, rien n'est poussé.
+- **Pourquoi arrêté** : faire passer ce test demande de décider où vit le brouillon du bilan : registre de la fenêtre
+  du Dialog (actuel ; il passe par le Bundle de l'Activity, et contourne le `VolatileUiStateHost(sessionUiState("recap", …))`
+  de `MainActivity`) ou mémoire RAM du `VolatileUiStateHost` (cohérent avec la règle « jamais dans un Bundle », mais il
+  faut alors que l'hôte volatil capte aussi la sous-composition du Dialog pendant les rotations). C'est la même piste
+  que **B6** (FinishedCorrection : brouillon perdu en rouvrant le même bilan : il vit dans le registre du Dialog, qui
+  meurt avec lui). Décision produit/architecture requise ; pas de changement de test.
