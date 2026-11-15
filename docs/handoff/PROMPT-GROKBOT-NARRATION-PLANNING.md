@@ -1,4 +1,10 @@
-Mission suivante (repo paulhug/programme-sport), à faire après helper/creation-drafts.
+Décisions Claude sur ta mission helper/creation-drafts (fusionnée dans claude/sharp-knuth-ox64hf) :
+1. CreationNavigation, threeSkippedQuestions : proposition validée. (a) Découpe aussi « et <verbe d'objectif> » comme une virgule ; (b) lis « courir/course D km en T » comme un objectif PACE sans départ, cible T/D, exercise = run ; la question start-run existante s'applique. Mets à jour le corpus ProgramSheetCorpusTest seulement en AJOUTANT les nouveaux cas, sans retirer ni assouplir les cas existants.
+2. Brouillon du bilan (B6 FinishedCorrection et B7 test 2) : le brouillon vit en mémoire vive, jamais dans un Bundle. Donne au contenu du Dialog de TrainingRecapHost son propre VolatileUiStateHost, adossé à navigationMemory.sessionUiState("recap-dialog", id) ou équivalent, pour que rotation, recréation et réouverture du même bilan retrouvent le brouillon. « Annuler » explicite efface ce brouillon. Vérifie FinishedCorrectionJourneyTest 3/3, RecapCorrectionRevisionTest 2/2 et les voisins (TrainingRecapReadJourneyTest, RetiredCorrectionDraftsMainJourneyTest, CorrectionTimerLifecycleJourneyTest).
+
+Fais ces deux points en PARTIE 0, sur la branche helper/narration-planning, avant la suite.
+
+Mission (repo paulhug/programme-sport).
 
 Pars de origin/claude/sharp-knuth-ox64hf (HEAD actuel) et crée la branche helper/narration-planning. Pousse régulièrement sur cette branche, et sur aucune autre. Tu corriges le code produit, jamais les tests : aucun test affaibli, ignoré, ralenti ou supprimé.
 
