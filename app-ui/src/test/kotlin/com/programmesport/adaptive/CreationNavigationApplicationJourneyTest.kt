@@ -53,7 +53,7 @@ class CreationNavigationApplicationJourneyTest {
         assertNull(vm.ambitionAtelier.action.value)
         assertEquals(before, compose.repositoryFixture { vm.repo.currentKinds(sportingKinds) })
         compose.onNodeWithTag("action-card-done").assertDoesNotExist()
-        compose.activityRule.scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
+        compose.pressSystemBack()
         ready("Back returns to the phrase rather than closing creation") { has("ambition-phrase") }
         compose.assertTagShowsText("ambition-phrase", "Je veux faire 20 tractions")
         assertEquals(before, compose.repositoryFixture { vm.repo.currentKinds(sportingKinds) })
@@ -111,7 +111,7 @@ class CreationNavigationApplicationJourneyTest {
         val before = compose.repositoryFixture { vm.repo.currentKinds(sportingKinds) }
         val routes = listOf(
             Triple("Ouvre Santé", "Ouvrir Santé", "health-2027"),
-            Triple("Ouvre la sauvegarde", "Ouvrir l’export chiffré", "unified-backup-create"),
+            Triple("Ouvre la sauvegarde", "Ouvrir la sauvegarde manuelle", "unified-backup-create"),
         )
         routes.forEach { (prompt, label, destination) ->
             compose.openProductDestination("assistant")
@@ -161,7 +161,7 @@ class CreationNavigationApplicationJourneyTest {
         val old = Session("synthetic-old-session", plan, now, plan.steps.first().id, stage = Stage.WORK)
         compose.repositoryFixture { vm.repo.put("session", old.id, Codec.json.encodeToString(old), now) }
         ready("real original live session") { vm.state.value.live?.id == old.id && has("training-ask") }
-        compose.onNodeWithTag("training-ask").performClick()
+        compose.onNodeWithTag("training-ask").performScrollTo().performClick()
         ready("question about the original session") { has("assistant-origin-back") && has("assistant-input") }
         compose.activityRule.scenario.recreate()
         ready("contextual return retained after rotation") { has("assistant-origin-back") }
@@ -175,7 +175,7 @@ class CreationNavigationApplicationJourneyTest {
         compose.onNodeWithTag("training-live").assertDoesNotExist()
         compose.onNodeWithTag("assistant-origin-back").performClick()
         ready("the exact source now opens its completed recap") { has("training-recap") }
-        compose.onNodeWithText("SYNTHÉTIQUE · ancienne séance", substring = true).assertExists()
+        compose.onAllNodes(hasText("SYNTHÉTIQUE · ancienne séance", substring = true) and hasAnyAncestor(hasTestTag("training-recap"))).onFirst().assertExists()
         compose.onNodeWithTag("training-live").assertDoesNotExist()
         assertEquals(next.id, vm.state.value.live?.id)
     }

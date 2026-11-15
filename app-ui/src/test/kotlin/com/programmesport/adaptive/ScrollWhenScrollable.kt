@@ -69,3 +69,28 @@ internal fun androidx.compose.ui.test.junit4.ComposeTestRule.openAmbitionPathIfP
 internal fun confirmedEquipment(name: String) =
     androidx.compose.ui.test.hasText(equipmentDisplayName(name), substring = true) and
         androidx.compose.ui.test.SemanticsMatcher.expectValue(androidx.compose.ui.semantics.SemanticsProperties.StateDescription, "Confirmé")
+
+/**
+ * System Back as Android delivers it: to the top-most window (a dialog sheet when one is open),
+ * not to the activity's own dispatcher, which a dialog window never sees.
+ */
+internal fun androidx.compose.ui.test.junit4.ComposeTestRule.pressSystemBack() {
+    runOnIdle {
+        val global = org.robolectric.util.ReflectionHelpers.callStaticMethod<Any>(Class.forName("android.view.WindowManagerGlobal"), "getInstance")
+        val names = org.robolectric.util.ReflectionHelpers.callInstanceMethod<Array<String>>(global, "getViewRootNames")
+        // The first root is the activity window; the newest window that handles Back is the top-most sheet.
+        for (name in names.drop(1).reversed()) {
+            val root = org.robolectric.util.ReflectionHelpers.callInstanceMethod<android.view.View>(global, "getRootView",
+                org.robolectric.util.ReflectionHelpers.ClassParameter.from(String::class.java, name))
+            // A ComponentDialog routes system Back to its own dispatcher, the one its BackHandler observes.
+            var view: android.view.View? = root
+            var owner: androidx.activity.OnBackPressedDispatcherOwner? = null
+            while (view != null && owner == null) {
+                owner = view.getTag(androidx.activity.R.id.view_tree_on_back_pressed_dispatcher_owner) as? androidx.activity.OnBackPressedDispatcherOwner
+                view = (view as? android.view.ViewGroup)?.takeIf { it.childCount > 0 }?.getChildAt(0)
+            }
+            if (owner != null) { owner.onBackPressedDispatcher.onBackPressed(); break }
+        }
+    }
+    waitForIdle()
+}

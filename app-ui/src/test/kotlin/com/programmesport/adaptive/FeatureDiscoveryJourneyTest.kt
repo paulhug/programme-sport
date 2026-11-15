@@ -152,6 +152,8 @@ class FeatureDiscoveryJourneyTest {
         field("Charge minimale (kg)", "2")
         field("Charge maximale (kg)", "50")
         capture("charges-halteres")
+        // Switching to a range asks for a new on-site verification (EquipmentFormDraft.recheck): confirm it explicitly.
+        compose.onNodeWithTag("equipment-verify").performScrollTo().performClick()
         click("Enregistrer")
         compose.waitUntil(15000) { compose.onAllNodes(isRoot()).fetchSemanticsNodes(); vm.state.value.equipment.any { it.id == pair.id && it.hasRange } }
         val saved = vm.state.value.equipment.single { it.id == pair.id }
