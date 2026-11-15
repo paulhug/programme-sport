@@ -11,7 +11,7 @@
 | Cas | Classe | État | Notes |
 | --- | --- | --- | --- |
 | P5 | HealthHistoryCatchUpJourneyTest | **arrêté (décision produit)** | rouge à la revérification (`IllegalStateException: attempt to re-open an already-closed object`, écriture du ticket `HealthConnectDurableImport.execute` L382 après fermeture de la base de test). Le propriétaire a tranché ce matin même : commit `e20a7d6f3` (2026-11-15 08:52) « abandon de P5 sur décision du propriétaire, l'import manuel Health Connect publie les familles complètes » — `MANUAL_IMPORT_REQUIRES_CONFIRMATION=false`. Le test exige toujours l'arrêt en REVIEW sans écriture ultérieure (run REVIEW non confirmé, familles non publiées, aucune écriture après les assertions) ; il contredit la décision produit et ne peut pas passer sans être réécrit. Pas de modification produit possible ici : arrêt conforme à la consigne. |
-| P2 | HealthBackfillV2PersistenceTest | à vérifier | un seul test ciblé : `aConfirmedPartialImportStillDoesNotClaimItsWholePeriod` |
+| P2 | HealthBackfillV2PersistenceTest | **corrigé** | 11/11 verts. `HealthDataStore.apply` : la confirmation globale d'un run publie aussi une famille partiellement lue (au moins une tâche complète suffit) ; la publication par famille (`confirmFamily`, `selectedFamilies`) exige toujours toutes les tâches complètes. Refus maintenu quand rien n'est publiable et aucun reçu n'existe. Le refus venait de `a2077d5ff` (07/11) ; aucun test n'exigeait ce refus global. |
 | P4 | HealthFactsReadingTest | à vérifier | 3 échecs attendus (lecture « limitée ») |
 | P6 | HealthMeasuresCaptureTest | à vérifier | 3 tests, étape `health-line-steps` |
 
@@ -19,3 +19,4 @@
 
 - Création de la branche et de ce document ; état des lieux en cours (une classe à la fois).
 - P5 revérifié sur la base : rouge (écriture du ticket après fermeture de la base). Décision produit déjà actée par le propriétaire (`e20a7d6f3`, abandon de P5, publication automatique des familles complètes) : cas arrêté sans modification produit, conformément à la consigne.
+- P2 corrigé dans `HealthDataStore.apply` (éligibilité de la confirmation globale) : 11/11 verts. Voisins en cours de revalidation — `HealthPlatformStoreTest` : 19/25 avec et sans le correctif (les 6 échecs sont préexistants sur la base, aucune régression).

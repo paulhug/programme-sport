@@ -758,7 +758,12 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
         if(r.status==HealthImportStatus.CONFIRMED)return@tx requireNotNull(r.report)
         val hcExpected=r.request["hcExpected"] as? JsonObject
         val hcEligibleTypes = if(samsung)selectedFamilies else if (hcExpected == null) null else r.tasks.groupBy { it.spec["type"]?.jsonPrimitive?.content }
-            .filterValues { tasks -> tasks.all { it.cursor?.complete == true && !it.failed } }.keys.filterNotNull()
+            // A whole-family publication (selectedFamilies) still requires every task complete.
+            // An explicit run confirmation publishes a partially read family too: at least one
+            // complete task is publishable, refused tasks stay out of the receipt.
+            .filterValues { tasks -> if (selectedFamilies==null)
+                tasks.any { it.cursor?.complete == true && !it.failed }
+                else tasks.all { it.cursor?.complete == true && !it.failed } }.keys.filterNotNull()
             .filter {it !in receipts && (selectedFamilies==null || it in selectedFamilies)}.toSet()
         if (commit && hcEligibleTypes != null && hcEligibleTypes.isEmpty()) {
             check(selectedFamilies==null && receipts.isNotEmpty()) { "HEALTH_IMPORT_NO_COMPLETE_FAMILY" }
