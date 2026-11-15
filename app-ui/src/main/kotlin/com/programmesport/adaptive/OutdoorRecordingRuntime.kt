@@ -157,10 +157,14 @@ class OutdoorRecordingRuntime(val store: OutingStore, private val now: () -> Ins
             marks+=current.interruptAcquisition(now());incomplete=true;continuityLive=false
             guidance?.holdOutcome()
         }
+        // The fix is published BEFORE the sample: acceptLocked publishes the new sample count, and an observer
+        // released by that count (another thread since recording IO has its own lane) must already read this
+        // position. A refused write still retires the acquisition and clears the position inside acceptLocked.
+        if(fix.fresh(nowNanos()))position(fix,token.precise)
         acceptLocked(fix.point.lat,fix.point.lon,at,fix.accuracyM,elevation)
         if(lastSampleUse in setOf(SampleUse.ACCEPTED,SampleUse.STILL))lastAcquiredFixNanos=fix.elapsedRealtimeNanos
         else if(lastSampleUse==SampleUse.GAP)lastAcquiredFixNanos=null
-        if(ownsAcquisition(token) && admitted() && fix.fresh(nowNanos()))position(fix,token.precise)
+        if(!ownsAcquisition(token) || !admitted()) {if(positionMutable.value.fix===fix)positionMutable.value=OutdoorLocationState()}
         true
     }
     private fun requireRecordingIdentity(expectedId:String?) {
