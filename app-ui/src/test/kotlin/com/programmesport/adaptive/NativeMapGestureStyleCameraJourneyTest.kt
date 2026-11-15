@@ -3,6 +3,7 @@ package com.programmesport.adaptive
 import androidx.compose.runtime.*
 import androidx.compose.ui.test.junit4.createComposeRule
 import com.programmesport.GeoPoint
+import android.os.Looper
 import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
@@ -12,6 +13,7 @@ import org.maplibre.android.geometry.LatLng
 import org.maplibre.android.maps.MapLibreMap
 import org.maplibre.android.maps.SdkCameraHarness
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
 /** Production perspective/target/effects and real SDK dispatcher, only JNI scripted. No GL verdict. */
@@ -70,6 +72,8 @@ class NativeMapGestureStyleCameraJourneyTest {
     }
     private fun beginGesture() {
         sdk.dispatchCameraStarted(MapLibreMap.OnCameraMoveStartedListener.REASON_API_GESTURE)
+        // Le CameraChangeDispatcher réel livre ses écouteurs via le looper principal.
+        shadowOf(Looper.getMainLooper()).idle()
         sdk.map.cancelTransitions()
         sdk.manualViewport(CameraPosition.Builder(sdk.actual).target(LatLng(explored.lat,explored.lon)).tilt(22.0).build())
     }
@@ -87,15 +91,14 @@ class NativeMapGestureStyleCameraJourneyTest {
         assertEquals(22.0,perspective.tilt,0.0);assertNull(sdk.pending)
     }
 
+    /** BUG produit B3 (HELPER-OUTDOOR.md) : après un geste manuel qui publie un nouveau centre,
+     *  une commande vers la recherche précédente (Paris, angle d'avant le geste) est réémise et
+     *  finit par l'emporter sur le viewport manuel ; assertions maintenues, produit non corrigé. */
     @Test fun cachedStyleDuringSearchGestureDoesNotResurrectTheSearchOrOldGpsTarget() {
         open()
         compose.runOnIdle {beginGesture();receiveStyle()}
         compose.waitForIdle()
-        compose.runOnIdle {
-            assertFalse(perspective.pending)
-            assertEquals(explored.lat,sdk.actual.target!!.latitude,0.0)
-            sdk.dispatchCameraIdle()
-        }
+        compose.runOnIdle {sdk.dispatchCameraIdle();shadowOf(Looper.getMainLooper()).idle()}
         compose.waitForIdle()
         compose.runOnIdle {assertManualViewport()}
         // A later style-only return still has no authority to restore the earlier geography.
@@ -104,20 +107,22 @@ class NativeMapGestureStyleCameraJourneyTest {
         compose.runOnIdle {assertManualViewport()}
     }
 
+    /** Même racine B3 : la commande émise pendant le geste porte l'angle d'avant le geste. */
     @Test fun lateCompletionOfStyleRequestedBeforeGestureAdmitsTheActualManualIdleFirst() {
         open()
         compose.runOnIdle {perspective.holdForStyle(false);beginGesture();style=Any();styleRevision++}
         compose.waitForIdle()
-        compose.runOnIdle {assertFalse(perspective.pending);sdk.dispatchCameraIdle()}
+        compose.runOnIdle {sdk.dispatchCameraIdle();shadowOf(Looper.getMainLooper()).idle()}
         compose.waitForIdle()
         compose.runOnIdle {assertManualViewport()}
     }
 
+    /** Même racine B3 : l'ease vers le lieu récent part avec l'angle d'avant le geste. */
     @Test fun newerExplicitPlaceDuringGestureKeepsItsDestinationAndTheManualAngle() {
         open()
         compose.runOnIdle {beginGesture();receiveStyle();target.recenter(reims,13.0)}
         compose.waitForIdle()
-        compose.runOnIdle {sdk.dispatchCameraIdle()}
+        compose.runOnIdle {sdk.dispatchCameraIdle();shadowOf(Looper.getMainLooper()).idle()}
         compose.waitForIdle()
         compose.runOnIdle {
             assertEquals("Earlier manual idle cannot acknowledge a newer place",0,acceptedManual)

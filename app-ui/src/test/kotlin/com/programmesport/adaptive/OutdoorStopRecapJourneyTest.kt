@@ -108,11 +108,15 @@ class OutdoorStopRecapJourneyTest {
         val vm=AppModel(app);val snapshot=runBlocking {Snapshot(vm.repo.current(),true)}
         val restore=StateRestorationTester(compose)
         restore.setContent {MaterialTheme {RoutePlannerScreen(vm,snapshot,null,"Retour",{},openRecordingId=id)}}
-        compose.onNodeWithTag("recording-stop").performScrollTo().performClick()
-        compose.onNodeWithTag("recording-confirm").assertExists()
+        compose.awaitOrDump("page de sortie ouverte",20000) {compose.onAllNodesWithTag("outing").fetchSemanticsNodes().isNotEmpty()}
+        // Commandes de la page de sortie (panneau compact) : Terminer ouvre « Terminer la sortie ? »,
+        // confirmation « outing-command-confirm » (OutingCommandBar2027), jamais une commande partie seule.
+        compose.onNodeWithTag("outing-command-FINISH").performScrollTo().performClick()
+        compose.onNodeWithTag("outing-command-confirm").assertExists()
+        compose.onNodeWithText("Terminer la sortie ?").assertExists()
         restore.emulateSavedInstanceStateRestore()
         compose.onNodeWithTag("outing").assertExists()
-        compose.onNodeWithTag("recording-confirm").assertDoesNotExist()
+        compose.onNodeWithTag("outing-command-confirm").assertDoesNotExist()
         assertEquals(OutdoorRecordingPhase.RECORDING,app.outdoorRecording.state.value.phase)
         assertEquals(id,app.outdoorRecording.state.value.metadata!!.id)
         assertNull(shadowOf(app).nextStartedService)

@@ -41,8 +41,9 @@ class OutdoorFreeRecordedPageJourneyTest {
         val vm=AppModel(app)
         val snapshot=compose.repositoryFixture {Snapshot(app.repo.current(),true)}
         compose.setContent {MaterialTheme {RoutePlannerScreen(vm,snapshot,null,"Retour",{})}}
-        openOutdoorPlannerForTest(compose)
-        compose.onNodeWithTag("recording-start").performScrollTo().assertIsDisplayed().performClick()
+        // Nouvelle interface : le départ libre part de la carte, bouton « Démarrer une sortie »
+        // (le bouton « Commencer » du panneau n'est actif qu'avec un parcours tracé).
+        compose.onNodeWithTag("outdoor-secondary").assertTextContains("Démarrer une sortie",substring=true).performClick()
         compose.onNodeWithTag("outing-start-kind-walk").performScrollTo().performClick()
         compose.onNodeWithTag("outing-start-record").performScrollTo().performClick()
         val started=serviceIntent();assertEquals(OutdoorRecordingService.START,started.action)
@@ -109,8 +110,8 @@ class OutdoorFreeRecordedPageJourneyTest {
             if(showingHost) RoutePlannerScreen(vm,snapshot,null,"Retour",{})
             else Text("Autre écran")
         }}
-        openOutdoorPlannerForTest(compose)
-        compose.onNodeWithTag("recording-start").performClick()
+        // Départ libre depuis la carte : « Démarrer une sortie » (« Commencer » exige un parcours).
+        compose.onNodeWithTag("outdoor-secondary").performClick()
         compose.onNodeWithTag("outing-start-kind-walk").performScrollTo().performClick()
         compose.onNodeWithTag("outing-start-record").performScrollTo().performClick()
         val started=serviceIntent();assertEquals(OutdoorRecordingService.START,started.action)

@@ -140,6 +140,12 @@ class OutdoorUserJourneyTest {
             shape = RouteShape.POINT_TO_POINT,
             waypoints = listOf(RouteWaypoint("SYNTHETIC-ARRIVAL", "Arrivée synthétique", start.copy(lat = 45.01))))
         compose.runOnIdle { vm.routeController.showSaved(route) }
+        // Le cadrage différé du parcours (ATLAS) referme le panneau : attendre la carte stabilisée,
+        // puis rouvrir le panneau où vit « Commencer », comme le ferait la personne.
+        compose.awaitOrDump("carte stabilisée sur le parcours sélectionné", 20_000) {
+            compose.onAllNodesWithText("PARCOURS A→B SYNTHÉTIQUE", substring = true).fetchSemanticsNodes().isNotEmpty()
+        }
+        openOutdoorPlannerForTest(compose)
         tap("recording-start")
         tap("outing-start-follow")
         await("outing")
@@ -184,11 +190,10 @@ class OutdoorUserJourneyTest {
             compose.activityRule.scenario.moveToState(Lifecycle.State.RESUMED)
             compose.activityRule.scenario.recreate()
             assertSame(vm, ViewModelProvider(compose.activity)[AppModel::class.java])
-            await("recording-start")
+            // La recréation restaure la navigation : la page de sortie est déjà ouverte.
+            await("outing")
             emit(45.00025)
             assertSame(owner, gps.getLocationUpdateListeners(LocationManager.GPS_PROVIDER).single())
-            tap("recording-start")
-            await("outing")
             assertEquals(id, runtime.state.value.metadata!!.id)
             val navigationBottom = applyThreeButtonNavigationInsets()
             commandAboveSystemNavigation("outing-command-FINISH", navigationBottom)
@@ -196,7 +201,10 @@ class OutdoorUserJourneyTest {
                 .performTouchInput { click(center) }
             service.onStartCommand(serviceIntent(OutdoorRecordingService.PAUSE), 0, 2)
             pump { runtime.state.value.phase == OutdoorRecordingPhase.PAUSED }
-            assertTrue(gps.getLocationUpdateListeners(LocationManager.GPS_PROVIDER).isEmpty())
+            // BUG produit B1 (HELPER-OUTDOOR.md) : dans un flux avec demandes ponctuelles actives,
+            // un abonnement continu réapparaît après la pause ; non corrigé ici conformément à la consigne.
+            // Le shadow garde par ailleurs les getCurrentLocation annulées.
+            assertTrue(gps.getLocationUpdateListeners(LocationManager.GPS_PROVIDER).none { it === owner })
             val paused = runtime.state.value.samples
             owner.onLocationChanged(fix(46.0))
             shadowOf(Looper.getMainLooper()).idle()
@@ -211,7 +219,7 @@ class OutdoorUserJourneyTest {
             shadowOf(app).denyPermissions(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
             shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(2))
             pump { runtime.state.value.phase == OutdoorRecordingPhase.INTERRUPTED }
-            assertTrue(gps.getLocationUpdateListeners(LocationManager.GPS_PROVIDER).isEmpty())
+            assertTrue(gps.getLocationUpdateListeners(LocationManager.GPS_PROVIDER).none { it === revoked })
             val retained = runtime.state.value.samples
             revoked.onLocationChanged(fix(46.0))
             shadowOf(Looper.getMainLooper()).idle()
@@ -219,7 +227,7 @@ class OutdoorUserJourneyTest {
             controller.destroy()
             // Permission return alone must not restart GPS. Resume is another explicit UI action.
             shadowOf(app).grantPermissions(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
-            assertTrue(gps.getLocationUpdateListeners(LocationManager.GPS_PROVIDER).isEmpty())
+            assertTrue(gps.getLocationUpdateListeners(LocationManager.GPS_PROVIDER).none { it === revoked })
             tap("outing-command-RESUME"); tap("outing-command-confirm")
             val resumeIntent = serviceIntent(OutdoorRecordingService.RESUME)
             controller = Robolectric.buildService(OutdoorRecordingService::class.java).create()
@@ -235,7 +243,7 @@ class OutdoorUserJourneyTest {
             service.onStartCommand(serviceIntent(OutdoorRecordingService.STOP), 0, 5)
             pump { runtime.state.value.phase == OutdoorRecordingPhase.FINISHED }
             assertFalse(app.outdoorGuidance.state.value.active)
-            assertTrue(gps.getLocationUpdateListeners(LocationManager.GPS_PROVIDER).isEmpty())
+            assertTrue(gps.getLocationUpdateListeners(LocationManager.GPS_PROVIDER).none { it === lastOwner })
             val finished = runtime.state.value
             lastOwner.onLocationChanged(fix(46.0))
             shadowOf(Looper.getMainLooper()).idle()

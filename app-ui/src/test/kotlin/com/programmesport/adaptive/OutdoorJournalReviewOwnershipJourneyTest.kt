@@ -120,14 +120,15 @@ class OutdoorJournalReviewOwnershipJourneyTest {
                 runtime.state.value.metadata?.id == ids.second
             }
             compose.waitForIdle() // Apply the Panel's source-change reset before releasing the old result.
-            compose.onNodeWithText("SYNTHETIC second trace").assertExists()
+            // La liste réelle affiche « titre · date » : lecture en sous-chaîne, comme la navigation.
+            compose.onNodeWithText("SYNTHETIC second trace", substring = true).assertExists()
             if (returnToFirst) {
                 compose.onNodeWithText("SYNTHETIC first trace", substring = true).performScrollTo().performClick()
                 compose.awaitOrDump("return to the same source is a new UI ownership epoch") {
                     runtime.state.value.metadata?.id == ids.first
                 }
                 compose.waitForIdle()
-                compose.onNodeWithText("SYNTHETIC first trace").assertExists()
+                compose.onNodeWithText("SYNTHETIC first trace", substring = true).assertExists()
             }
             release.complete(Unit)
             compose.awaitOrDump("the actual old review coroutine completes after the Room transaction is released") {

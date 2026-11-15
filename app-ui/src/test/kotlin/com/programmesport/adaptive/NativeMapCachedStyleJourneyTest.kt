@@ -1,4 +1,4 @@
-package com.programmesport.adaptive
+﻿package com.programmesport.adaptive
 
 import androidx.compose.runtime.*
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -54,6 +54,13 @@ class NativeMapCachedStyleJourneyTest {
         fun retire() {session.retire();foreground.retire();registry.removeObserver(observer)}
     }
     private val chosen=GeoPoint(48.8566,2.3522)
+    /** La publication passe par de vrais dispatchers (Default puis Main.immediate) : waitUntil seul
+     *  ne pompe pas ces reprises ; alterner waitForIdle et un sommeil réel jusqu'à la condition. */
+    private fun pumpUntil(timeoutMillis: Long = 5_000, condition: () -> Boolean) {
+        val end=System.nanoTime()+timeoutMillis*1_000_000L
+        while(!condition() && System.nanoTime()<end) { compose.waitForIdle(); Thread.sleep(10) }
+        assertTrue(condition())
+    }
     private val documents=mapOf("inspection" to mapPointsJson(listOf(chosen)),
         "route" to mapPointsJson(listOf(GeoPoint(48.85,2.34),chosen,GeoPoint(48.86,2.36))))
     @Composable private fun Contents(host:Host) {
@@ -87,10 +94,12 @@ class NativeMapCachedStyleJourneyTest {
             MapLibreCameraUpdates(sdk.map,chosen,15.0,false,0L,MapContentInset(),presentation,
                 requestedTilt=50.0,styleGeneration=host.session.revision)
         }
-        compose.waitUntil(5_000){host.contents[host.style]==documents}
+        pumpUntil {host.contents[host.style]==documents}
         val first=host.style
         compose.runOnIdle {host.replace("retry-offline")}
-        compose.waitUntil(5_000){host.contents[host.style]==documents}
+        // BUG produit B2 (HELPER-OUTDOOR.md) : l'effet de style n'est pas réexécuté pour le
+        // remplacement reçu en cache pendant que l'hôte reste RESUMED ; assertion maintenue.
+        pumpUntil {host.contents[host.style]==documents}
         compose.runOnIdle {
             assertEquals(first,host.style);assertNotSame(first,host.style)
             assertEquals(1,host.decorations[host.style])
@@ -105,22 +114,24 @@ class NativeMapCachedStyleJourneyTest {
     @Test fun styleReceivedWhilePausedPublishesExactlyLatestContentOnResume() {
         val host=Host()
         compose.setContent {Contents(host)}
-        compose.waitUntil(5_000){host.contents[host.style]==documents}
+        pumpUntil {host.contents[host.style]==documents}
         lateinit var hidden:StylePort
         compose.runOnIdle {host.pause();host.replace("IGN-cached","IGN-night");hidden=host.style}
         compose.waitForIdle()
         compose.runOnIdle {assertNull(host.contents[hidden]);assertNull(host.decorations[hidden]);host.resume()}
-        compose.waitUntil(5_000){host.contents[hidden]==documents}
+        pumpUntil {host.contents[hidden]==documents}
         compose.runOnIdle {assertEquals(1,host.decorations[hidden]);assertTrue(host.session.admits(hidden))}
     }
 
     @Test fun canceledOldPreparationCannotWriteIntoEquivalentReplacementStyle() {
         val host=Host().apply {holding.set(true)}
         compose.setContent {Contents(host)}
-        compose.waitUntil(5_000){host.entered.isCompleted}
+        pumpUntil {host.entered.isCompleted}
         val old=host.style
         compose.runOnIdle {host.replace("cached-replacement")}
-        compose.waitUntil(5_000){host.contents[host.style]==documents}
+        // BUG produit B2 (HELPER-OUTDOOR.md) : le remplacement reçu en cache pendant que l'hôte
+        // reste RESUMED n'est pas republié ; assertion maintenue, non corrigée.
+        pumpUntil {host.contents[host.style]==documents}
         compose.runOnIdle {host.release.complete(Unit)}
         compose.waitForIdle()
         compose.runOnIdle {assertNull(host.contents[old]);assertEquals(documents,host.contents[host.style])}
@@ -130,10 +141,10 @@ class NativeMapCachedStyleJourneyTest {
         val first=Host().apply {holding.set(true)}
         var visible by mutableStateOf(first)
         compose.setContent {Contents(visible)}
-        compose.waitUntil(5_000){first.entered.isCompleted}
+        pumpUntil {first.entered.isCompleted}
         val next=Host()
         compose.runOnIdle {first.retire();visible=next}
-        compose.waitUntil(5_000){next.contents[next.style]==documents}
+        pumpUntil {next.contents[next.style]==documents}
         compose.runOnIdle {first.release.complete(Unit)}
         compose.waitForIdle()
         compose.runOnIdle {

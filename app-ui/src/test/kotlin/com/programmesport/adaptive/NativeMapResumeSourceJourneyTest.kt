@@ -1,4 +1,4 @@
-package com.programmesport.adaptive
+﻿package com.programmesport.adaptive
 
 import android.os.Looper
 import androidx.compose.runtime.*
@@ -27,6 +27,13 @@ import java.util.concurrent.atomic.AtomicInteger
 @Config(sdk=[34],application=TestSportApplication::class)
 class NativeMapResumeSourceJourneyTest {
     @get:Rule val compose=createComposeRule()
+    /** La préparation encode 20 000 points sur Dispatchers.Default puis publie sur Main.immediate :
+     *  waitUntil seul ne pompe pas ces reprises ; alterner waitForIdle et un sommeil réel. */
+    private fun pumpUntil(timeoutMillis: Long = 10_000, condition: () -> Boolean) {
+        val end=System.nanoTime()+timeoutMillis*1_000_000L
+        while(!condition() && System.nanoTime()<end) { compose.waitForIdle(); Thread.sleep(10) }
+        assertTrue(condition())
+    }
     private class ActivityOwner:LifecycleOwner {
         val registry=LifecycleRegistry.createUnsafe(this)
         override val lifecycle:Lifecycle get()=registry
@@ -109,13 +116,13 @@ class NativeMapResumeSourceJourneyTest {
         val hold=AtomicBoolean(false)
         val entered=CompletableDeferred<Unit>();val release=CompletableDeferred<Unit>()
         compose.setContent {Sources(host,selected,hold,entered,release)}
-        compose.waitUntil(10_000){host.documents.containsKey("route")}
+        pumpUntil {host.documents.containsKey("route")}
         compose.runOnIdle {
             idle(sdk);assertEquals(1,host.cameraReads)
             hold.set(true)
             selected=route(points.toMutableList().also {it[5_000]=GeoPoint(45.1,6.1)})
         }
-        compose.waitUntil(10_000){entered.isCompleted}
+        pumpUntil {entered.isCompleted}
         val latest=points.toMutableList().also {it[5_000]=GeoPoint(45.222,6.333)}
         val expectedRoute=mapRouteJson(listOf(route(latest)))
         compose.runOnIdle {
@@ -136,7 +143,7 @@ class NativeMapResumeSourceJourneyTest {
             assertNull(host.styles.begin("night"))
             host.resume()
         }
-        compose.waitUntil(10_000){host.documents["route"]==expectedRoute}
+        pumpUntil {host.documents["route"]==expectedRoute}
         compose.runOnIdle {
             assertEquals(20_000,count(host.documents.getValue("route")))
             assertEquals(MeasuredTrace.geoJson(listOf(latest)),host.documents[MeasuredTrace.MAP_SOURCE])
@@ -154,11 +161,11 @@ class NativeMapResumeSourceJourneyTest {
         val entered=CompletableDeferred<Unit>();val release=CompletableDeferred<Unit>()
         val selected=route(points)
         compose.setContent {Sources(host,selected,hold,entered,release)}
-        compose.waitUntil(10_000){original.documents.containsKey("route")}
+        pumpUntil {original.documents.containsKey("route")}
         val before=original.preparations.get()
         val writes=original.writes
         compose.runOnIdle {original.pause();original.resume()}
-        compose.waitUntil(10_000){original.preparations.get()>before}
+        pumpUntil {original.preparations.get()>before}
         compose.runOnIdle {
             assertEquals(writes,original.writes)
             assertEquals(1,original.installs)
@@ -169,7 +176,7 @@ class NativeMapResumeSourceJourneyTest {
                 next.pause();next.resume()
             }
         }
-        compose.waitUntil(10_000){host!==original && host.documents.containsKey("route")}
+        pumpUntil {host!==original && host.documents.containsKey("route")}
         compose.runOnIdle {
             idle(sdk)
             assertEquals(0,original.cameraReads)
