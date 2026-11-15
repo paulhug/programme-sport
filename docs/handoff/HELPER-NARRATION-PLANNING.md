@@ -84,7 +84,10 @@ ce trou. Le résultat dépend donc du moment exact : c'est l'instabilité.
   composition ; toute autre clé recalcule comme avant. `SportPlanningScreen` l'utilise pour la projection et la semaine :
   après `emulateSavedInstanceStateRestore()` ou une rotation, les fiches (déplacement, confirmation d'annulation,
   sélections de ligne ou d'objectif) sont composées dès la restauration, avec leurs `rememberSaveable` existants.
-- Résultats : voir le tableau des répétitions ci-dessous.
+- Complément (`9a4ca1e1e`) : la fiche de déplacement est elle aussi composée avant le retour « Calcul… » (voir
+  MoveDraftOwnership plus bas).
+- **Validation (code final, `--rerun`)** : 3 passages de suite de `PlanningSourceReturnJourneyTest` + `PlanningCardOwnershipJourneyTest` :
+  passage 1 : 6/6 + 5/5 ; passage 2 : 6/6 + 5/5 ; passage 3 : 6/6 + 5/5 → **0 échec**.
 
 ## Partie 3 — instabilités CI (run 173)
 
@@ -140,3 +143,33 @@ ce trou. Le résultat dépend donc du moment exact : c'est l'instabilité.
   CardOwnership, UndoReceipt, JournalCourse, PendingWrite, MoveRefusal, SheetReachability) : 0 échec. Non reproduit
   en local avant correctif (comme indiqué « vert en local ») ; la cause est établie par lecture de l'ordre de
   publication et par la trace CI.
+
+## Bilan final
+
+| Cas | État | Commit |
+|---|---|---|
+| 0.1 CreationNavigation `threeSkippedQuestions` | corrigé, 7/7 + engine-core 3180/3180 | `e17a1b872` |
+| 0.2 Brouillon du bilan (B6, B7 test 2) | corrigé, 3/3 + 2/2 + voisins | `8aa70d0c0` |
+| 1 NarrationPayloadPrivacyTest (2 tests) | **arrêté : le test doit changer** (harnais, voir partie 1) | — |
+| 2 PlanningSourceReturn / PlanningCardOwnership | corrigé, 3 passages de suite sans échec | `c818ed2b2`, `9a4ca1e1e` |
+| 3 PlanningJournalCourse#explicitCourseChoice… | corrigé | `c818ed2b2` |
+| 3 Programs2027Platform#catalogSeedsTheRealGoal… | corrigé (cause établie par le code, non reproduit en local) | `0d956341f` |
+| 3 OutdoorTraceConsultationRace#aNewRecording… | corrigé, reproduit en local par saturation de l'IO | `318d56c32` |
+| 3 PlanningMoveDraftOwnership#aCompletedMove… | corrigé (ordre reçu/instantané, non reproduit en local) | `9a4ca1e1e` |
+
+**Relances finales sur le code final** :
+- toutes les classes `*Planning*` : 84/84 (dont PlanningUndoReceiptJourneyTest, PlanningJournalCourseJourneyTest) ;
+- 147 classes / 566 tests voisins (`--rerun`) : tous les `Outdoor*` et les autres utilisateurs de `OutdoorRecordingRuntime`
+  (ActivityFileResetOwnership, ActivityRecordNavigationIntegrity, AmbitionDraftResetOwnership, AppModelOutdoorResetRefusal,
+  HealthPreviewResetOwnership, RunningOpponent, TraceDeletionReception), NarrationSettingsRevocationTest, `Programs2027*`,
+  FinishedCorrection, RecapCorrectionRevision, `TrainingRecap*`, RetiredCorrectionDraftsMain, CorrectionTimerLifecycle,
+  `CreationNavigation*` : **3 échecs, tous attendus** :
+  - NarrationPayloadPrivacyTest ×2 : partie 1 (le test doit changer) ;
+  - OutdoorTraceRestoreJourneyTest#restoredReceiptOpensTheExistingCanonicalActivityAndObservesItsRemoval
+    (« Restauration atomique non disponible sur cet hôte ») : **préexistant**, déjà relevé identique sur la base dans
+    HELPER-OUTDOOR-FIXES ; il touche la restauration (zone interdite), non traité.
+- Aucun fichier de test ajouté ni modifié dans les commits (les sondes et le test de saturation étaient des
+  brouillons non versionnés, supprimés). Aucun fichier épinglé, stockage chiffré, schéma, sauvegarde, permission
+  ou signature touché.
+
+**Décision attendue** : valider l'ajout de `compose.waitForIdle()` dans les deux tests NarrationPayloadPrivacy (partie 1).
