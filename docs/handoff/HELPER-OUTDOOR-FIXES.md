@@ -53,7 +53,7 @@ Tests concernés : `NativeMapGestureStyleCameraJourneyTest`, 3 tests, toujours e
 
 ## Non-régression (helper/outdoor-fixes, une classe à la fois)
 Classes : toutes les `Outdoor*`, `NativeMap*`, `Route*` et `Atlas*` de app-ui (162), plus `MapCreditsWidthJourneyTest`. Toute classe en échec est relancée sur la base c8abc98b5 (worktree séparé, rien n'est commité depuis la base).
-Avancement : 83/163 classes exécutées ; 77 OK ; 1 en échec préexistant ; 0 régression(s) à analyser ; 5 en attente de vérification sur la base.
+Avancement : 94/163 classes exécutées ; 88 OK ; 1 en échec préexistant ; 0 régression(s) à analyser ; 5 en attente de vérification sur la base.
 
 | Classe | Résultat sur la branche | Même classe sur la base | Classement |
 |---|---|---|---|
@@ -140,17 +140,17 @@ Avancement : 83/163 classes exécutées ; 77 OK ; 1 en échec préexistant ; 0 r
 | OutdoorOutingHost2027Test | OK 1/1 | | |
 | OutdoorOutingNavigationTest | OK 4/4 | | |
 | OutdoorPlanning2027JourneyTest | OK 12/12 | | |
-| OutdoorPlatformBoundaryTest | (à venir) | | |
-| OutdoorPositionDiagnosticGateTest | (à venir) | | |
-| OutdoorPositionDiagnosticTest | (à venir) | | |
-| OutdoorPositionHonesty2027Test | (à venir) | | |
-| OutdoorPresentationTest | (à venir) | | |
-| OutdoorProgramControlOwnerJourneyTest | (à venir) | | |
-| OutdoorProgramFixFrontierTest | (à venir) | | |
-| OutdoorProgramPaceTest | (à venir) | | |
-| OutdoorProgramRevisionJourneyTest | (à venir) | | |
-| OutdoorProgramRevisionTest | (à venir) | | |
-| OutdoorProgramRuntimeTemporalTest | (à venir) | | |
+| OutdoorPlatformBoundaryTest | OK 4/4 | | |
+| OutdoorPositionDiagnosticGateTest | OK 1/1 | | |
+| OutdoorPositionDiagnosticTest | OK 3/3 | | |
+| OutdoorPositionHonesty2027Test | OK 2/2 | | |
+| OutdoorPresentationTest | OK 2/2 | | |
+| OutdoorProgramControlOwnerJourneyTest | OK 1/1 | | |
+| OutdoorProgramFixFrontierTest | OK 2/2 | | |
+| OutdoorProgramPaceTest | OK 12/12 | | |
+| OutdoorProgramRevisionJourneyTest | OK 1/1 | | |
+| OutdoorProgramRevisionTest | OK 5/5 | | |
+| OutdoorProgramRuntimeTemporalTest | OK 3/3 | | |
 | OutdoorProgramTemporalContinuityTest | (à venir) | | |
 | OutdoorProgrammeAmbitionsTest | (à venir) | | |
 | OutdoorProgrammeEvidenceJourneyTest | (à venir) | | |
