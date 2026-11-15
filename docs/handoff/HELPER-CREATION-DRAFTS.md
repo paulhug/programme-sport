@@ -215,3 +215,4 @@ Fichiers produit modifiés depuis la base : `AmbitionAtelier2027.kt`, `MainActiv
 ### Classes voisines, chacune seule, tête finale
 | Classe | Résultat |
 |---|---|
+| CalibrationIntegrationTest | 1/1 ✅ (`fin`) |
