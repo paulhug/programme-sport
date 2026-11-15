@@ -13,7 +13,10 @@ import androidx.compose.ui.test.performClick as composePerformClick
  * is; only that exact Compose refusal is absorbed. Every other failure (no node, several nodes) still throws,
  * and the assertions/clicks that follow still verify the node.
  */
-internal fun SemanticsNodeInteraction.performScrollTo(): SemanticsNodeInteraction = try {
+internal fun SemanticsNodeInteraction.performScrollTo(): SemanticsNodeInteraction = scrollToIfScrollable()
+
+/** Lenient scroll used inside this file, where the explicit Compose imports would otherwise shadow it. */
+private fun SemanticsNodeInteraction.scrollToIfScrollable(): SemanticsNodeInteraction = try {
     composePerformScrollTo()
 } catch (error: AssertionError) {
     if (error.message?.contains("no parent layout with a Scroll SemanticsAction") == true) this else throw error
@@ -29,40 +32,42 @@ internal fun androidx.compose.ui.test.junit4.ComposeTestRule.assertTagShowsText(
 /** Opens « Sources et diagnostic », which lives under « Réglages avancés » of the sync page. */
 internal fun androidx.compose.ui.test.junit4.ComposeTestRule.openSyncDiagnostics() {
     if (onAllNodes(androidx.compose.ui.test.hasTestTag("sync-diagnostics")).fetchSemanticsNodes().isEmpty())
-        onNode(androidx.compose.ui.test.hasTestTag("health-sync-advanced")).performScrollTo().performClick()
-    onNode(androidx.compose.ui.test.hasTestTag("sync-diagnostics")).performScrollTo().performClick()
+        onNode(androidx.compose.ui.test.hasTestTag("health-sync-advanced")).scrollToIfScrollable().clickOrScrollThenClick()
+    onNode(androidx.compose.ui.test.hasTestTag("sync-diagnostics")).scrollToIfScrollable().clickOrScrollThenClick()
 }
 
 /** The sources overview (state, cards, imports, diagnostics) lives under « Réglages avancés » of the sync page. */
 internal fun androidx.compose.ui.test.junit4.ComposeTestRule.openSyncAdvanced() {
     if (onAllNodes(androidx.compose.ui.test.hasTestTag("sources-state")).fetchSemanticsNodes().isEmpty() &&
         onAllNodes(androidx.compose.ui.test.hasTestTag("health-sync-advanced")).fetchSemanticsNodes().isNotEmpty())
-        onNode(androidx.compose.ui.test.hasTestTag("health-sync-advanced")).performScrollTo().performClick()
+        onNode(androidx.compose.ui.test.hasTestTag("health-sync-advanced")).scrollToIfScrollable().clickOrScrollThenClick()
 }
 
 /**
  * Same-package overload of the star-imported Compose click: a touch outside the window (an action below the fold)
  * is retried once after scrolling the node into view. It is still a real injected touch, never a semantic shortcut.
  */
-internal fun SemanticsNodeInteraction.performClick(): SemanticsNodeInteraction = try {
+internal fun SemanticsNodeInteraction.performClick(): SemanticsNodeInteraction = clickOrScrollThenClick()
+
+private fun SemanticsNodeInteraction.clickOrScrollThenClick(): SemanticsNodeInteraction = try {
     composePerformClick()
 } catch (error: AssertionError) {
     if (error.message?.contains("Failed to inject touch input") != true) throw error
-    performScrollTo(); composePerformClick()
+    scrollToIfScrollable(); composePerformClick()
 }
 
 /** Read steps sit under « Réglages avancés » then « Détail des lectures » of the sync scene. */
 internal fun androidx.compose.ui.test.junit4.ComposeTestRule.openSyncReadDetails() {
     if (onAllNodes(androidx.compose.ui.test.hasTestTag("health-sync-steps")).fetchSemanticsNodes().isNotEmpty()) return
     if (onAllNodes(androidx.compose.ui.test.hasTestTag("health-sync-details")).fetchSemanticsNodes().isEmpty())
-        onNode(androidx.compose.ui.test.hasTestTag("health-sync-advanced")).performScrollTo().performClick()
-    onNode(androidx.compose.ui.test.hasTestTag("health-sync-details")).performScrollTo().performClick()
+        onNode(androidx.compose.ui.test.hasTestTag("health-sync-advanced")).scrollToIfScrollable().clickOrScrollThenClick()
+    onNode(androidx.compose.ui.test.hasTestTag("health-sync-details")).scrollToIfScrollable().clickOrScrollThenClick()
 }
 
 /** La création compacte présente directement le programme proposé ; l'onglet « Chemin » n'existe qu'en atelier détaillé. */
 internal fun androidx.compose.ui.test.junit4.ComposeTestRule.openAmbitionPathIfPresent() {
     if (onAllNodes(androidx.compose.ui.test.hasTestTag("ambition-step-path")).fetchSemanticsNodes().isNotEmpty())
-        onNode(androidx.compose.ui.test.hasTestTag("ambition-step-path")).performScrollTo().performClick()
+        onNode(androidx.compose.ui.test.hasTestTag("ambition-step-path")).scrollToIfScrollable().clickOrScrollThenClick()
 }
 
 /** An equipment card that the list marks as confirmed (checkbox + « Confirmé » state), by its displayed name. */

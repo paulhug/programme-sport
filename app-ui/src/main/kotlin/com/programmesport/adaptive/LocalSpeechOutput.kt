@@ -106,15 +106,19 @@ internal class LocalSpeechOutput private constructor(private val app: Context) {
         releaseFocus()
         if (state == State.STARTING) pending = turn else deliver(turn)
     }
+    private var lastDelivered: LocalSpeechArbiter.Turn? = null
     private fun deliver(turn: LocalSpeechArbiter.Turn) {
         if (!turns.fresh(turn, SystemClock.elapsedRealtime())) { turns.finish(turn); return }
         if(clients[turn.owner]?.admitted?.invoke()!=true) {turns.finish(turn);releaseFocus();return}
         val request = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
             .setAudioAttributes(attributes).setAcceptsDelayedFocusGain(false)
             .setOnAudioFocusChangeListener({ change ->
-                if (change != AudioManager.AUDIOFOCUS_GAIN && turns.current == turn) halt()
+                // The newest delivered turn owns this listener even if the engine already reported it done:
+                // a loss always silences it, while an older turn's listener can never stop a newer one.
+                if (change != AudioManager.AUDIOFOCUS_GAIN && (turns.current == turn || lastDelivered === turn)) halt()
             }, main).build()
         focus = request
+        lastDelivered = turn
         if (runCatching { audio?.requestAudioFocus(request) }.getOrNull() != AudioManager.AUDIOFOCUS_REQUEST_GRANTED) {
             turns.finish(turn); releaseFocus(request); return
         }
