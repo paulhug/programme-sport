@@ -88,7 +88,8 @@ class Wave2AccessibilityTest {
             MaterialTheme { TrainingLive2027(LiveSessions.scene(LiveInputs(s, exercises, ProbeClock(tick, tick, "boot"))),
                 TimerReader { remaining }, false, {}, {}, now = { tick }) }
         } }
-        compose.onNodeWithText("Temps inconnu", substring = true).assertExists()
+        // Libellé actuel (SessionTimerPresentation.work) : « Temps restant inconnu : l'origine du minuteur n'est plus disponible… ».
+        compose.onNodeWithText("Temps restant inconnu", substring = true).assertExists()
         compose.runOnIdle { remaining = 20_000; tick += 1 }
         compose.runOnIdle { owner.registry.currentState = Lifecycle.State.CREATED; remaining = 0; tick += 30_000 }
         compose.runOnIdle { owner.registry.currentState = Lifecycle.State.RESUMED }

@@ -111,7 +111,10 @@ class SetLoadEntryContinuityMainJourneyTest {
             // A second callback in the same frame sees no new Compose busy value; the real VM still rejects it.
             compose.runOnUiThread { oldSave(); oldSave() }
             compose.awaitOrDump("commande admise avant transaction", 30000) { vm().busy.value }
-            compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
+            // Le bilan est une fenêtre Dialog (Training2027Host) : le retour de l'activité ne l'atteint pas.
+            // On quitte par la sortie réelle du bilan (« Fermer », même rappel `close` que le retour système du Dialog).
+            compose.onAllNodes(hasText("Fermer", substring = false) and hasClickAction() and hasAnyAncestor(isDialog())).onLast()
+                .performScrollTo().assertIsDisplayed().performClick()
             compose.waitForIdle()
             assertFalse(has("training-recap"))
         } finally { gate.unlock() }

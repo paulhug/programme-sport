@@ -38,6 +38,31 @@ class CompositeCreationParentApplicationJourneyTest {
         .also { retainedModel = it }
     private fun has(tag: String) = compose.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty()
     private fun ready(label: String, predicate: () -> Boolean) = compose.awaitOrDump(label, 30_000, predicate)
+    /**
+     * ui-test (BOM 2026.09) ne voit plus les racines Compose d'une activité seulement STARTED (« No compose hierarchies »).
+     * Pendant la pause on lit donc l'arbre sémantique réel (non fusionné) de toutes les fenêtres, sans rien simuler.
+     */
+    private fun pausedShows(tag: String? = null, text: String? = null): Boolean {
+        var found = false
+        fun visit(node: SemanticsNode) {
+            val config = node.config
+            if (tag != null && config.getOrElseNullable(SemanticsProperties.TestTag) { null } == tag) found = true
+            if (text != null && config.getOrElseNullable(SemanticsProperties.Text) { null }?.any { it.text == text } == true) found = true
+            node.children.forEach(::visit)
+        }
+        fun walk(view: android.view.View) {
+            if (view is androidx.compose.ui.platform.ViewRootForTest) visit(view.semanticsOwner.unmergedRootSemanticsNode)
+            if (view is android.view.ViewGroup) for (i in 0 until view.childCount) walk(view.getChildAt(i))
+        }
+        compose.runOnUiThread {
+            val global = ReflectionHelpers.callStaticMethod<Any>(Class.forName("android.view.WindowManagerGlobal"), "getInstance")
+            ReflectionHelpers.callInstanceMethod<Array<String>>(global, "getViewRootNames").forEach { name ->
+                walk(ReflectionHelpers.callInstanceMethod<android.view.View>(global, "getRootView",
+                    ReflectionHelpers.ClassParameter.from(String::class.java, name)))
+            }
+        }
+        return found
+    }
     private fun tap(tag: String) {
         ready(tag) { has(tag) }
         val node = compose.onNodeWithTag(tag); runCatching { node.performScrollTo() }; node.performClick()
@@ -130,7 +155,7 @@ class CompositeCreationParentApplicationJourneyTest {
             mutex.unlock(owner); held = false
             ready("one canonical parent") { !vm.busy.value && vm.state.value.goalPrograms.size == 1 }
             if (pauseParentCommit) {
-                compose.onNodeWithText("Enregistrement du programme et de ses objectifs…").assertExists()
+                assertTrue("reçu d’enregistrement visible pendant la pause", pausedShows(text = "Enregistrement du programme et de ses objectifs…"))
                 compose.activityRule.scenario.moveToState(Lifecycle.State.RESUMED)
             }
             ready("current parent resumed") { !has("program-composer-v2") && has("program-goal-edit-${adopted.id}") }
@@ -154,7 +179,12 @@ class CompositeCreationParentApplicationJourneyTest {
         val inProgramme = hasAnyAncestor(hasTestTag("today-program"))
         compose.onAllNodes(hasText("• ", substring = true) and inProgramme, useUnmergedTree = true).assertCountEquals(6)
         val before = compose.repositoryFixture { vm.repo.currentKinds(kinds) }
-        tap("open-week-review"); tap("week-review-section-2")
+        tap("open-week-review")
+        // Les sections sont des boutons verticaux avec une action de clic ordinaire (WeekReview2027) : on atteint
+        // « Proposition », on l'active, puis on exige qu'elle soit réellement ouverte.
+        ready("week-review-section-2") { has("week-review-section-2") }
+        compose.onNodeWithTag("week-review-section-2").performScrollTo().assertIsDisplayed().performSemanticsAction(SemanticsActions.OnClick)
+        ready("proposal section open") { compose.onAllNodesWithText("Proposition · ouvert").fetchSemanticsNodes().isNotEmpty() }
         click("Examiner le planning et les disponibilités")
         ready("actual week planning") { has("sport-planning-live") }
         val proposal = SemanticsMatcher("actual proposal card") {
@@ -237,7 +267,7 @@ class CompositeCreationParentApplicationJourneyTest {
             compose.activityRule.scenario.moveToState(Lifecycle.State.STARTED)
             mutex.unlock(owner); held = false
             ready("child committed while paused") { !model().busy.value && model().state.value.goals.single().inheritProgramPriority == false }
-            compose.onNodeWithTag("goal-editor-submitting").assertExists()
+            assertTrue("éditeur en cours d’enregistrement visible pendant la pause", pausedShows(tag = "goal-editor-submitting"))
             compose.activityRule.scenario.moveToState(Lifecycle.State.RESUMED)
             ready("current resumed editor acknowledged exactly once") { !has("goal-editor-submitting") && !has("goal-inherited-metadata") && has("program-goal-edit-${created.goal.id}") }
             val saved = model().state.value.goals.single()

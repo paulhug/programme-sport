@@ -66,7 +66,8 @@ class LiveEditDismissedOwnershipJourneyTest {
             assertEquals(entries, compose.repositoryFixture { vm.repo.current() })
             compose.onNodeWithTag("live-edit-review-v2").assertDoesNotExist()
             review()
-            compose.onNodeWithText("Appliquer à la suite de la séance").performClick()
+            // La revue est longue : l’action de confirmation est atteinte dans le défilement du formulaire avant l’appui.
+            compose.onNodeWithText("Appliquer à la suite de la séance").performScrollTo().assertIsDisplayed().performClick()
             compose.awaitOrDump("confirmation courante appliquée") { !vm.busy.value && !shown }
             val saved = compose.repositoryFixture { Snapshot(vm.repo.current(), true).sessions.single { it.id == source.id } }
             assertEquals(source.actual, saved.actual)

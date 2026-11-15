@@ -89,7 +89,9 @@ class SessionContributionOriginMainJourneyTest {
         val before = compose.repositoryFixture { vm.repo.backup().entries }
         compose.onNodeWithText("Ouvrir la source enregistrée").performScrollTo().performClick()
         await("ask-sheet")
-        await("ask-title")
+        // L'en-tête « ask-header » fusionne ses descendants (heading) : le titre se lit dans l'arbre non fusionné.
+        await("ask-header")
+        compose.onNodeWithTag("ask-title", useUnmergedTree = true).assertTextEquals("Suspension · préhension")
         assertFalse(vm.message.value?.contains("historique, corrigée ou supprimée") == true)
         assertEquals(22.125, vm.state.value.tests.single { it.id == run.id }.value, 0.0)
         compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
