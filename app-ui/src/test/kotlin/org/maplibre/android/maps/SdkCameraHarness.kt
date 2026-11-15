@@ -1,6 +1,8 @@
 package org.maplibre.android.maps
 
 import java.lang.reflect.Proxy
+import androidx.test.core.app.ApplicationProvider
+import org.maplibre.android.gestures.MoveGestureDetector
 import org.maplibre.android.camera.CameraPosition
 import org.maplibre.android.geometry.LatLng
 
@@ -19,6 +21,8 @@ class SdkCameraHarness(initial:CameraPosition) {
     private val transform:Transform
     private val changes=MapChangeReceiver()
     private val dispatcher=CameraChangeDispatcher()
+    /** Real SDK MapGestureDetector: MapLibreMap gesture listeners are registered and notified by it. */
+    private val gestures:MapGestureDetector
     init {
         val native=Proxy.newProxyInstance(NativeMap::class.java.classLoader,arrayOf(NativeMap::class.java)) {_,method,args->
             when(method.name) {
@@ -62,8 +66,35 @@ class SdkCameraHarness(initial:CameraPosition) {
         MapView::class.java.getDeclaredField("mapChangeReceiver").apply {isAccessible=true}.set(view,changes)
         transform=Transform::class.java.declaredConstructors.single().apply {isAccessible=true}
             .newInstance(view,native,dispatcher) as Transform
+        val ui=UiSettings::class.java.declaredConstructors.single().apply {isAccessible=true}
+            .newInstance(null,null,1f,view) as UiSettings
+        gestures=MapGestureDetector(ApplicationProvider.getApplicationContext(),transform,null,ui,null,dispatcher)
+        // Same delegation as MapView.GesturesManagerInteractionListener (MapView only wires it to its detector).
+        val interaction=Proxy.newProxyInstance(MapLibreMap.OnGesturesManagerInteractionListener::class.java.classLoader,
+            arrayOf(MapLibreMap.OnGesturesManagerInteractionListener::class.java)) {_,method,args->
+            val a=args ?: emptyArray()
+            when(method.name) {
+                "onAddMoveListener"->gestures.addOnMoveListener(a[0] as MapLibreMap.OnMoveListener)
+                "onRemoveMoveListener"->gestures.removeOnMoveListener(a[0] as MapLibreMap.OnMoveListener)
+                "onAddScaleListener"->gestures.addOnScaleListener(a[0] as MapLibreMap.OnScaleListener)
+                "onRemoveScaleListener"->gestures.removeOnScaleListener(a[0] as MapLibreMap.OnScaleListener)
+                "onAddRotateListener"->gestures.addOnRotateListener(a[0] as MapLibreMap.OnRotateListener)
+                "onRemoveRotateListener"->gestures.removeOnRotateListener(a[0] as MapLibreMap.OnRotateListener)
+                "onAddShoveListener"->gestures.addShoveListener(a[0] as MapLibreMap.OnShoveListener)
+                "onRemoveShoveListener"->gestures.removeShoveListener(a[0] as MapLibreMap.OnShoveListener)
+                "onAddMapClickListener"->gestures.addOnMapClickListener(a[0] as MapLibreMap.OnMapClickListener)
+                "onRemoveMapClickListener"->gestures.removeOnMapClickListener(a[0] as MapLibreMap.OnMapClickListener)
+                "onAddMapLongClickListener"->gestures.addOnMapLongClickListener(a[0] as MapLibreMap.OnMapLongClickListener)
+                "onRemoveMapLongClickListener"->gestures.removeOnMapLongClickListener(a[0] as MapLibreMap.OnMapLongClickListener)
+                "onAddFlingListener"->gestures.addOnFlingListener(a[0] as MapLibreMap.OnFlingListener)
+                "onRemoveFlingListener"->gestures.removeOnFlingListener(a[0] as MapLibreMap.OnFlingListener)
+                "getGesturesManager"->gestures.gesturesManager
+                "cancelAllVelocityAnimations"->gestures.cancelAnimators()
+                else->null
+            }.let {if(method.returnType==Void.TYPE)null else it}
+        } as MapLibreMap.OnGesturesManagerInteractionListener
         map=MapLibreMap::class.java.declaredConstructors.single().apply {isAccessible=true}
-            .newInstance(native,transform,null,null,null,dispatcher,mutableListOf<MapLibreMap.OnDeveloperAnimationListener>()) as MapLibreMap
+            .newInstance(native,transform,ui,null,interaction,dispatcher,mutableListOf<MapLibreMap.OnDeveloperAnimationListener>()) as MapLibreMap
     }
     fun finishAnimation() {
         pending?.let {actual=it};pending=null
@@ -71,5 +102,17 @@ class SdkCameraHarness(initial:CameraPosition) {
     }
     fun manualViewport(position:CameraPosition) {actual=position;pending=null;transform.onCameraDidChange(true)}
     fun dispatchCameraStarted(reason: Int) { dispatcher.onCameraMoveStarted(reason) }
+    /** A one-finger pan as MapGestureDetector handles it: its own MoveGestureListener (the one
+     *  AndroidGesturesManager calls for touch input) runs onMoveBegin (cancelTransitions, then
+     *  OnMoveListener.onMoveBegin) and onMove (dispatcher REASON_API_GESTURE, Transform.moveBy). */
+    fun userPan(dx:Float=40f,dy:Float=0f) {
+        val detector=gestures.gesturesManager.moveGestureDetector
+        @Suppress("UNCHECKED_CAST")
+        val listener=generateSequence<Class<*>>(detector.javaClass) {it.superclass}
+            .mapNotNull {runCatching {it.getDeclaredField("listener")}.getOrNull()}.first()
+            .apply {isAccessible=true}.get(detector) as MoveGestureDetector.OnMoveGestureListener
+        check(listener.onMoveBegin(detector)) {"SDK refused the pan gesture"}
+        listener.onMove(detector,dx,dy)
+    }
     fun dispatchCameraIdle() { dispatcher.onCameraIdle() }
 }
