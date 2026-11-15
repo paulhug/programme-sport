@@ -57,3 +57,18 @@ Les classes en `@Config(sdk=[34,36])` comptent chaque test deux fois.
      `null` : aucune valeur n'entre dans le registre parent ni dans un Bundle (contrat « RAM uniquement » conservé).
 - **Résultat** : GoalDraftFormsJourneyTest 6/8 → **8/8** (SDK 34 et 36). Une exécution intermédiaire (fournisseur
   seul) avait eu un `AppNotIdleException` isolé sur SDK 34 d'un autre test ; non reproduit avec le correctif final.
+
+### FinishedCorrectionJourneyTest (B6) — brouillon de correction non retrouvé en rouvrant le bilan — NON CORRIGÉ (arrêt au budget)
+
+- **Constaté** : `leavingAndReopeningTheSameRecapKeepsUnsubmittedValuesButExplicitCancelStartsAgainFromTheSource` :
+  après « Fermer » puis réouverture par `training-home-recent-<id>`, le bilan s'affiche sans l'éditeur
+  `training-correct-load-input` (30 s). Les deux autres tests de la classe sont verts.
+- **Investigation** (traces temporaires dans `VolatileUiStateHost` / `TrainingRecap2027`, retirées) :
+  le bilan est bien hébergé dans `VolatileUiStateHost(navigationMemory.sessionUiState("recap", id))` et la mémoire
+  RAM n'est pas effacée à la fermeture (aucun `clear()` entre fermeture et réouverture) ; la réouverture restaure
+  un instantané de 9 entrées. Le correctif `42df2054f` (capture des champs montés après la dernière lecture) ne suffit
+  pas : la classe reste à 2/3 après lui. Piste restante : l'éditeur (`editing` = `rememberSaveable(report.sessionId)`
+  et les champs `ownedSetInputSaver`) vit dans le contenu d'un `Dialog` (`TrainingRecapHost` → `Dialog`) ; la
+  clé positionnelle restaurée à la réouverture ne correspond peut-être plus à celle de l'éditeur, ou la valeur
+  `editing` capturée est celle d'avant l'ouverture. Non tranché dans le budget de ~25 min par cas.
+- **Aucun changement produit** pour ce cas. À reprendre avec une trace des clés `editing` capturées/restaurées.
