@@ -220,3 +220,12 @@ Avancement : 163/163 classes exécutées ; 159 OK ; 4 en échec préexistant ; 0
 | RouteServiceTest | OK 5/5 | | |
 | RouteWaypointsDragTest | OK 4/4 | | |
 | MapCreditsWidthJourneyTest | OK 1/1 | | |
+
+## Bilan final
+- **Corrigés :** B1 (`969fed86a`), B2 (`cc24799a1`), B4 (`ab229a521`). Tests de vérification verts : OutdoorRecordingServiceTest 8/8, OutdoorUserJourneyTest 1/1, NativeMapCachedStyleJourneyTest 4/4, MapCreditsWidthJourneyTest 1/1.
+- **Non corrigé :** B3 (NativeMapGestureStyleCameraJourneyTest 0/3, identique à la base). Le signal de geste est avalé par le `CameraChangeDispatcher` de MapLibre 13.6.1 ; la correction propre passe par les écouteurs de geste du SDK dans `MapLibreRouteRenderer.kt` et une adaptation du harnais de test, tous deux hors périmètre. Décision humaine attendue.
+- **Non-régression :** 163/163 classes Outdoor*, NativeMap*, Route*, Atlas* exécutées ; 159 vertes ; **0 régression**.
+  - Échecs préexistants (identiques sur la base c8abc98b5) : AtlasActivityJourneyTest, NativeMapGestureStyleCameraJourneyTest (B3), OutdoorTraceRestoreJourneyTest, RoutePlannerMapContinuityJourneyTest.
+  - Instables sous charge (vertes en relance) : OutdoorFreeRecordedPageJourneyTest, OutdoorMeasuredNavigationJourneyTest, OutdoorProviderContinuityJourneyTest, RoutePlannerPrivateDraftTest.
+  - Incidents d'infrastructure Gradle (exécuteur injoignable, tests verts, relance OK) : NativeMapCachedStyleJourneyTest, NativeMapLocalResourceAccessTest, OutdoorRecordingOpenJourneyTest, OutdoorSessionCommandOwnershipTest.
+- Aucun test modifié ; seuls `OutdoorRecordingService.kt`, `NativeMap*.kt` et `OutdoorMap2027.kt` (fonction `OutdoorAttribution2027`) touchés côté produit.
