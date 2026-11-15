@@ -104,3 +104,17 @@ ce trou. Le résultat dépend donc du moment exact : c'est l'instabilité.
   reçu arrive pendant le trou, l'éditeur revient vide au lieu de se fermer.
 - **Correctif** : l'éditeur est composé avant le calcul. Non reproduit en local (vert avant/après) ; la cause est
   établie par lecture du code et par le même mécanisme que JournalCourse.
+
+### OutdoorTraceConsultationRaceTest#aNewRecordingStartedAfterHistoryIo… — CORRIGÉ
+- **Cause** : « Synthetic caller continuation was not dispatched » = la file synthétique du test attend 5 s une
+  continuation que `OutdoorRecordingRuntime.io()` n'envoie jamais, parce que son travail attend un thread de
+  `Dispatchers.IO` (64 threads partagés par toute la JVM). En CI (`forkEvery 40`, de nombreux tests dans la même JVM),
+  des IO bloquées laissées par d'autres tests occupent ce pool : l'enregistrement et la lecture d'historique
+  attendent leur tour. **Reproduit en local** avec un test brouillon (non versionné, supprimé) qui sature d'abord
+  `Dispatchers.IO` avec 80 tâches bloquantes : échec identique avant le correctif, vert après.
+- **Correctif** : le journal d'enregistrement a sa propre vue `Dispatchers.IO.limitedParallelism(1)` (coroutines 1.11 :
+  une vue créée ainsi n'est pas comptée dans les 64 threads partagés). Une seule voie, comme le verrou existant : les
+  commandes restent sérialisées dans le même ordre.
+- **Tests** : `OutdoorTraceConsultationRaceTest` 5/5, tous les `OutdoorRecording*` (Runtime 10, Service 8, SourceRace 4,
+  Journey 3, OpenJourney 3, ResetAdmission 3, Binding 3, Access 2, CommandGuard 2, CommandTarget 2, AcquisitionEpoch 1,
+  DiagnosticSource 1, LiveMetrics 1, WithoutNativeMap 1) : 0 échec.
