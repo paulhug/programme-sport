@@ -10,7 +10,7 @@ Chaque classe app-ui est affectée au premier préfixe qu'elle contient (Health,
 
 | Lot | Statut | Tests | Échecs |
 |---|---|---|---|
-| domain/engine/data-local | à refaire | | |
+| domain/engine/data-local | fait (213 s) | 3356 | 0 |
 | Health (91 classes) | fait (1392 s, recompilation complète) | 371 (3 @Ignore existants) | 0 |
 | Outdoor (122 classes) | fait (235 s) | 518 | 2 |
 | Planning + Training (33 classes) | fait (285 s) | 109 | 0 |
