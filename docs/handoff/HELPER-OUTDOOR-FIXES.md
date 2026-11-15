@@ -7,5 +7,19 @@
 - Commande (une classe à la fois) : `./gradlew -q :app-ui:testDebugUnitTest --tests '*Classe' --max-workers=2 -Dorg.gradle.jvmargs=-Xmx5g -Pkotlin.compiler.execution.strategy=in-process`
 - Périmètre : uniquement les fichiers produit app-ui NativeMap*, OutdoorRecording*, OutdoorCamera*, OutdoorAttribution* (et RoutePlanner.kt si indispensable). Aucun test modifié. Aucun stockage chiffré, sauvegarde, schéma, permission ou signature.
 
-## État
-(en cours : mesure de référence sur la base)
+## Référence sur la base c8abc98b5 (avant correction)
+| Classe | Résultat base |
+|---|---|
+| OutdoorRecordingServiceTest | 6/8 : `realAndroidProviderFeedsService…` échoue (SDK 34 et 36) |
+| OutdoorUserJourneyTest | 0/1 (bloc pause, B1) |
+| NativeMapGestureStyleCameraJourneyTest | 0/3 (B3) |
+| NativeMapCachedStyleJourneyTest | 2/4 (B2) |
+| MapCreditsWidthJourneyTest | 0/1 (B4 : « No clipped credits at width=120 scale=1.0 ») |
+
+## B1 : GPS continu après PAUSE (corrigé)
+- Cause réelle : `OutdoorRecordingRuntime.pauseWithTicket` publie `PAUSED` depuis son thread IO (`withContext(Dispatchers.IO)`), et le service ne retirait l'abonnement continu (`unsubscribe()`) qu'au retour sur le thread principal. Tout observateur de `PAUSED` (UI, notification, test) voyait donc encore `requestLocationUpdates` actif pendant cette fenêtre, d'autant plus longue que des `getCurrentLocation` armés par le watch occupaient la file principale. Même course pour STOP/`FINISHED`. Par ailleurs `subscribe()` ne vérifiait pas la phase ; seul `beginAcquisition` le faisait, après `unsubscribe()`.
+- Correction (`OutdoorRecordingService.kt` uniquement) :
+  - PAUSE et STOP appellent `unsubscribe()` (abonnement continu, demandes ponctuelles et watch) AVANT de publier la nouvelle phase.
+  - Si la commande expire (`OutdoorRecordingCommandExpired`, sortie inchangée et toujours RECORDING), l'acquisition est relancée.
+  - `subscribe()` refuse toute phase autre que RECORDING, donc un redémarrage différé (watch, fournisseur, demande ponctuelle) ne peut plus rien recréer.
+- Vérification : OutdoorRecordingServiceTest 8/8, OutdoorUserJourneyTest 1/1.

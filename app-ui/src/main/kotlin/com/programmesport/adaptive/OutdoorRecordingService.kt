@@ -272,8 +272,30 @@ class OutdoorRecordingService : Service() {
                         if(runtime.state.value.phase!=OutdoorRecordingPhase.RECORDING) {runtime.refresh();runtime.resumeWithTicket(ticket,true,permitted(this),requestedRecording);if(ownsRecording()){cleanStop=false;subscribe(work)}}
                         else if(!acquiringFor(work)) {cleanStop=false;subscribe(work)} else publish(silentMs())
                     }
-                    PAUSE -> {if(runtime.state.value.phase==OutdoorRecordingPhase.RECORDING) {runtime.pauseWithTicket(ticket,requestedRecording);if(ownsRecording()){unsubscribe();publish(null)}}}
-                    STOP -> {runtime.refresh();if(runtime.state.value.phase in setOf(OutdoorRecordingPhase.RECORDING,OutdoorRecordingPhase.PAUSED,OutdoorRecordingPhase.INTERRUPTED)) runtime.finishWithTicket(ticket,requestedRecording);if(ownsRecording()){unsubscribe();cleanStop=true;runtime.clearNotice();finishForeground(startId)}}
+                    PAUSE -> {if(runtime.state.value.phase==OutdoorRecordingPhase.RECORDING) {
+                        // B1 : PAUSED est publié depuis le thread IO du runtime. Retirer l'abonnement
+                        // continu, les demandes ponctuelles et le watch AVANT cette publication : aucun
+                        // observateur de PAUSED ne doit encore voir (ni voir réarmer) le GPS continu.
+                        unsubscribe()
+                        try {runtime.pauseWithTicket(ticket,requestedRecording)}
+                        catch(expired:OutdoorRecordingCommandExpired) {
+                            // Pause refusée sans toucher la sortie : l'acquisition en cours doit reprendre.
+                            if(runtime.state.value.phase==OutdoorRecordingPhase.RECORDING && ownsRecording() &&
+                                runtime.matchesServiceScope(serviceOwner,work))subscribe(work)
+                            throw expired
+                        }
+                        if(ownsRecording()){unsubscribe();publish(null)}}}
+                    STOP -> {runtime.refresh();if(runtime.state.value.phase in setOf(OutdoorRecordingPhase.RECORDING,OutdoorRecordingPhase.PAUSED,OutdoorRecordingPhase.INTERRUPTED)) {
+                        // B1 : même ordre que PAUSE, FINISHED est publié depuis le thread IO.
+                        val wasRecording=runtime.state.value.phase==OutdoorRecordingPhase.RECORDING
+                        unsubscribe()
+                        try {runtime.finishWithTicket(ticket,requestedRecording)}
+                        catch(expired:OutdoorRecordingCommandExpired) {
+                            if(wasRecording && runtime.state.value.phase==OutdoorRecordingPhase.RECORDING && ownsRecording() &&
+                                runtime.matchesServiceScope(serviceOwner,work))subscribe(work)
+                            throw expired
+                        }
+                    };if(ownsRecording()){unsubscribe();cleanStop=true;runtime.clearNotice();finishForeground(startId)}}
                 }
             } finally {
                 if(pendingForegroundCommand==startId)pendingForegroundCommand=null
@@ -283,7 +305,11 @@ class OutdoorRecordingService : Service() {
     }
     @android.annotation.SuppressLint("MissingPermission")
     private suspend fun subscribe(work:OutdoorRecordingWorkScope) {
-        unsubscribe();check(permitted(this));val lm=requireNotNull(manager)
+        unsubscribe()
+        // B1 : un redémarrage différé (watch, changement de fournisseur, demande ponctuelle)
+        // ne recrée jamais d'abonnement continu hors RECORDING.
+        if(runtime.state.value.phase!=OutdoorRecordingPhase.RECORDING)return
+        check(permitted(this));val lm=requireNotNull(manager)
         val ticket=generation
         val acquisitionStartedNanos=SystemClock.elapsedRealtimeNanos()
         val precise=checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)==PackageManager.PERMISSION_GRANTED
