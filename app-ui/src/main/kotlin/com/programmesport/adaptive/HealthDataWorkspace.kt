@@ -48,7 +48,16 @@ object HealthDataWorkspace {
                         candidate.seeds.any {r->overview.seeds.any {s->s.raw.key==r.raw.key}})
             }.singleOrNull() ?: error("HEALTH_EVENT_CHANGED")
     }
-    suspend fun sessionObservations(data: HealthDataStore,from: Instant,until: Instant,zone: ZoneId): List<HealthEpisode> = withContext(Dispatchers.Default) {
+    /** A projection prepared in the background between the two receipts is a concurrent write, not a
+     *  failure: read the same window again (bounded); a persistent change is still refused. */
+    suspend fun sessionObservations(data: HealthDataStore,from: Instant,until: Instant,zone: ZoneId): List<HealthEpisode> {
+        repeat(2) {
+            try { return sessionObservationsOnce(data,from,until,zone) }
+            catch (e: IllegalStateException) { if (e.message != "HEALTH_EVENT_CHANGED") throw e }
+        }
+        return sessionObservationsOnce(data,from,until,zone)
+    }
+    private suspend fun sessionObservationsOnce(data: HealthDataStore,from: Instant,until: Instant,zone: ZoneId): List<HealthEpisode> = withContext(Dispatchers.Default) {
         require(from<until && Duration.between(from,until)<=Duration.ofDays(2)) { "HEALTH_SESSION_WINDOW_LIMIT" }
         val receipt=withContext(Dispatchers.IO) {data.projectionStamp(from,until,limit=10_000)}
         check(receipt!=null) { "HEALTH_VIEW_LIMIT" }
