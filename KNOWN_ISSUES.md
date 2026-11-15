@@ -1,3 +1,11 @@
+# Résidus V1.1 — mise à jour du 15/11 au soir
+
+- Relance complète (GrokBot, TZ=UTC, code à jour) : logique métier et données 3356/0 ; app-ui 4196 tests, tout vert hors cas ci-dessous.
+- Décision Claude : le dimanche soir, la revue de semaine doit proposer de préparer la semaine qui vient. Aujourd'hui, `WeekReviewJourneyTest#copilotAdoptionOpensTheCanonicalPlannedActivityAndItsStartPreview` échoue le dimanche soir (vert le lundi) : la préparation ne trouve plus de créneau dans la semaine finissante (`WeekActions.prepare` / chapitre du dimanche). Correctif produit à faire : ancrer la proposition sur la semaine suivante quand la semaine en cours n'a plus de jour planifiable.
+- Instables, verts seuls : AmbitionMeasuredMethodsApplicationJourneyTest (descente de course déclarée), FirstGripReferenceApplicationJourneyTest, WeekReviewJourneyTest#sourceAndRecreation….
+- Limites d'environnement (à vérifier sur téléphone) : rendu BodyImage et DigitalBody, restauration atomique de la trace extérieure.
+- Défaut fuseau : HealthPlatformStoreTest suppose un fuseau système UTC (projection préparée en `ZoneId.systemDefault()`, lue en UTC par le test). Sans effet sur l'appli.
+
 # Résidus V1.1 — 15/11/2026 (branche claude/sharp-knuth-ox64hf)
 
 Intégrés : helper/planning-tests, health-tests, misc-tests, live-tests, outdoor-tests, outdoor-fixes (B1, B2, B4 corrigés). Rouges restants, non affaiblis :
