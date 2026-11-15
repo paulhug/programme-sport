@@ -334,7 +334,7 @@ private fun SportPlanningEditor(vm: AppModel, back: () -> Unit, preview: (Plan) 
         }
         temporalError?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("planning-time-error")) }
         goalSelection?.let { source ->
-            ModalBottomSheet(onDismissRequest = gestures.bind { dismissGoal(source) }) {
+            ModalBottomSheet(sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), onDismissRequest = gestures.bind { dismissGoal(source) }) {
                 Column(Modifier.verticalScroll(rememberScrollState()).padding(16.dp)) {
                     if (!source.current(current, nowMillis())) {
                         Text(source.sheet.titleFr, style = MaterialTheme.typography.titleMedium)
@@ -433,7 +433,7 @@ private fun SportPlanningEditor(vm: AppModel, back: () -> Unit, preview: (Plan) 
         }, enabled = !busy) { Text("Annuler la modification") }
     }
     workoutMove?.let { moving ->
-        ModalBottomSheet(onDismissRequest = { if (!busy && workoutReview.pending == null) { workoutMove = null; workoutMoveError = null } }) {
+        ModalBottomSheet(sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), onDismissRequest = { if (!busy && workoutReview.pending == null) { workoutMove = null; workoutMoveError = null } }) {
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 workoutMoveError?.let { Text(it, Modifier.padding(20.dp).testTag("planning-workout-stale"), color = MaterialTheme.colorScheme.error) }
                 if (workoutReview.pending != null) Text("Vérification du déplacement…", Modifier.padding(20.dp).testTag("planning-workout-preparing"))
@@ -458,7 +458,7 @@ private fun SportPlanningEditor(vm: AppModel, back: () -> Unit, preview: (Plan) 
     fun closeDisplayedForm() {
         if (formOwner == displayedOwner) { formOwner++; form = false }
     }
-    if (form) ModalBottomSheet(onDismissRequest = ::closeDisplayedForm) { Column(Modifier.verticalScroll(rememberScrollState())) {
+    if (form) ModalBottomSheet(sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), onDismissRequest = ::closeDisplayedForm) { Column(Modifier.verticalScroll(rememberScrollState())) {
         val staleEdit = editing != null && editingExpected?.associateBy { it.id } != current.engagements.associateBy { it.id }
         if (staleEdit) {
             Text("Le planning a changé pendant la modification. Aucun changement du formulaire n’a été enregistré. Relire le cours remplace les champs par sa version actuelle.",
@@ -496,7 +496,7 @@ private fun SportPlanningEditor(vm: AppModel, back: () -> Unit, preview: (Plan) 
         (selectedSource.row !is ProposedRow || selectedSource.proposal(ready.second.proposals) != null)
     val selected = selectedSource?.row
     if (selectedSource != null && !selectionCurrent && writeState.pending == null && writeState.completed == null && move == null && !form) {
-        ModalBottomSheet(onDismissRequest = gestures.bind { dismissRow(selectedSource) }) {
+        ModalBottomSheet(sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), onDismissRequest = gestures.bind { dismissRow(selectedSource) }) {
             Column(Modifier.padding(20.dp)) {
                 Text(selectedSource.row.titleFr, style = MaterialTheme.typography.titleMedium)
                 Text("${GoalDates.display(selectedSource.row.startAt, ZoneId.of(selectedSource.zoneId))} · ${selectedSource.row.timeFr} (${selectedSource.zoneId})")
@@ -517,7 +517,7 @@ private fun SportPlanningEditor(vm: AppModel, back: () -> Unit, preview: (Plan) 
         override fun component1() = value
         override fun component2(): (CourseAction?) -> Unit = { value = it }
     } }
-    if (selectionCurrent && selected is PlannedRow && move == null && !form) ModalBottomSheet(onDismissRequest = gestures.bind { dismissRow(requireNotNull(selectedSource)) }) {
+    if (selectionCurrent && selected is PlannedRow && move == null && !form) ModalBottomSheet(sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), onDismissRequest = gestures.bind { dismissRow(requireNotNull(selectedSource)) }) {
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
         val openedCourse = requireNotNull(selectedSource)
         TextButton(gestures.bind { dismissRow(openedCourse) }, Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("planning-course-close")) { Text("Revenir à la semaine") }
@@ -545,7 +545,7 @@ private fun SportPlanningEditor(vm: AppModel, back: () -> Unit, preview: (Plan) 
         }) }
         }
     }
-    if (selectionCurrent && selected is ProposedRow) ModalBottomSheet(onDismissRequest = gestures.bind { dismissRow(requireNotNull(selectedSource)) }) {
+    if (selectionCurrent && selected is ProposedRow) ModalBottomSheet(sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), onDismissRequest = gestures.bind { dismissRow(requireNotNull(selectedSource)) }) {
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
         val openedProposal = requireNotNull(selectedSource)
         TextButton(gestures.bind { dismissRow(openedProposal) }, Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("planning-proposal-close")) { Text("Revenir à la semaine") }
@@ -566,7 +566,7 @@ private fun SportPlanningEditor(vm: AppModel, back: () -> Unit, preview: (Plan) 
             }.invoke() })
         }
     }
-    move?.let { row -> ModalBottomSheet(onDismissRequest = { formOwner++; move = null }) { Column(Modifier.verticalScroll(rememberScrollState())) {
+    move?.let { row -> ModalBottomSheet(sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), onDismissRequest = { formOwner++; move = null }) { Column(Modifier.verticalScroll(rememberScrollState())) {
         temporalError?.let { Text(it, color = MaterialTheme.colorScheme.error,
             modifier = Modifier.testTag("planning-move-error").semantics { liveRegion = LiveRegionMode.Polite }) }
         MoveForm2027(PlanningForm.TITLE_MOVE, row.titleFr, moveDraft, { moveDraft = it },
@@ -585,7 +585,7 @@ private fun SportPlanningEditor(vm: AppModel, back: () -> Unit, preview: (Plan) 
             onClose = { formOwner++; move = null; moveSelection = null },
             zoneId = moveSelection?.expectedEngagements?.singleOrNull { it.id == row.engagementId }?.zoneId)
     } } }
-    unresolvedMove?.let { issue -> ModalBottomSheet(onDismissRequest = { formOwner++; unresolvedMove = null }) {
+    unresolvedMove?.let { issue -> ModalBottomSheet(sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), onDismissRequest = { formOwner++; unresolvedMove = null }) {
         val courseZone = ZoneId.of(issue.zoneId)
         val courseToday = Instant.ofEpochMilli(now).atZone(courseZone).toLocalDate()
         temporalError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
