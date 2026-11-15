@@ -1,3 +1,14 @@
+# Résidus V1.1 — 15/11/2026 (branche claude/sharp-knuth-ox64hf)
+
+Intégrés : helper/planning-tests, health-tests, misc-tests, live-tests, outdoor-tests, outdoor-fixes (B1, B2, B4 corrigés). Rouges restants, non affaiblis :
+- Création : `threeSkippedQuestions` (objectif course perdu au parsing) ; brouillons GoalDraftForms (nom après restauration), FinishedCorrection B6, AmbitionDeclaration B5, Calibration B1 ; RecapCorrectionRevision B7 (conflit).
+- SessionRecovery « +30 s » (horloge différente du test).
+- Santé P1, P2, P3 (contrat dense), P4, P7, P9 (refus mémorisé bloque Progrès).
+- Narration B5, LocalSpeech (simulateur) ; NativeMap caméra B3 (documenté par le helper).
+- Limites d'environnement : DigitalBody/BodyImage (rendu), OutdoorTraceRestore (restauration atomique).
+- Instables : PlanningSourceReturn, OutdoorTraceConsultationRace (verts en relance).
+APK : la CI build-preview ne part que de codex/convergence-experience-20261102 ; le push vers cette branche demande l'accord explicite du propriétaire.
+
 # Réserves V1 actuelles — source reçue 756308, verdicts séparés
 
 Réception Studio supplémentaire : `fa92dfed` rouge causal (reprise autosave après correction bloquée), `1e2b6938` trois PASS/OS0 ; texte corrigé durable, dose appliquée inchangée. Full neuf des neuf modules réellement lancé sur `1e2b6938` à16:44:48UTC, sans filtre et avec compilation AndroidTest/Lint frais ; verdict en attente. Les sources ciblées antérieures restent distinctes, pas un Full composite.
