@@ -79,5 +79,5 @@ Base `6e7ebda5d`, toutes exécutions sous `TZ=UTC`, relances seules une fois cha
 | app-ui | BodyImageGenerationJourneyTest | anOldDrawFunctionCannotReport… | — | limite d'environnement connue (rendu) |
 | app-ui | DigitalBodyGeometryReadinessTest | actualSilhouetteAndKnownReadings… | — | limite d'environnement connue (rendu) |
 
-Totaux (nouvelle base, TZ=UTC) : domain/engine/data-local 3356/0 ; app-ui 4205 tests (Health 371, Outdoor 518, Planning+Training 109, Ambition 178, Assistant 459, Goal 148, Program 91, Reste 651+567+565+539), 15 échecs avant correctifs ; après correctifs : 13, dont 3 limites d'environnement, 6 attribués GLM, 3 instables, 1 dépendance au jour de la semaine.
+Totaux (nouvelle base, TZ=UTC) : domain/engine/data-local 3356/0 ; app-ui 4196 tests (Health 371, Outdoor 518, Planning+Training 109, Ambition 178, Assistant 459, Goal 148, Program 91, Reste 651+567+565+539), 15 échecs avant correctifs ; après correctifs : 13, dont 3 limites d'environnement, 6 attribués GLM, 3 instables, 1 dépendance au jour de la semaine.
 Hors périmètre P4/P6 : verts sur cette base (lot Health 371/0).
