@@ -5,7 +5,7 @@ Aucun fichier épinglé par `tools/v2/quality` touché (Ask2027, Brief2027, Chap
 Pas de modification du chiffrement, des schémas (tables, migrations, `SCHEMA_VERSION`, JSON exportés), des sauvegardes, des permissions ni de la signature.
 Uniquement des jeux de données SYNTHETIC existants.
 
-*Document en cours : il est complété au fil des étapes.*
+Statut : terminé. Tous les tests visés et les tests de non-régression sont verts (voir « Résultats »).
 
 ## État de la base (run du 2026-11-15, Europe/Paris)
 
@@ -51,7 +51,46 @@ Correctif, dans `HealthDataStore.prepareDashboardProjection`, chargeur local seu
 - Aucune page, aucun chunk, aucun index ni schéma n'est créé, et rien n'est chiffré ou déchiffré différemment.
 - Sans page ni vue compacte, `head()` échoue toujours fermé, comme avant.
 
-## Résultats
-Commande cible après `9f09cffad` + `2b46adcc2` : 25/25 verts (HealthDense* 20/20, HealthPlatformReadCostTest 2/2, ProgressLongitudinalReceptionTest 3/3).
+### 3. Arbitrage : une fenêtre d'un seul jour reste une preuve complète — commit `6f82b4169`
+Test régressé par le correctif 1, puis rétabli : HealthPlatformStoreTest#completePersistedIntervalsAndBoundedRawSearchKeepDifferentCompletenessProofs. Il vérifie 2001 intervalles de pas sur un même jour, avec une fenêtre d'un jour. Il était vert sur la base.
 
-Régressions (en cours) : voir la section suivante, mise à jour au fil des runs.
+Conflit entre les tests :
+- Ce test a été réécrit le 2026-11-08 (`bd1ea0c43`, « distinguish complete projections from bounded raw search »). Il exige qu'un jour de 2001 intervalles soit une lecture complète, issue de la projection, sans lecture brute.
+- À l'inverse, HealthDenseContinuityTest et ProgressLongitudinalReceptionTest (2026-11-01 à 03) exigent un refus en bloc pour 2001 enregistrements le même jour. Leurs fenêtres font 3, 31 et 90 jours.
+- Aucun critère de données ne les distingue : même type, même producteur, aucun chevauchement. Seule la taille de la fenêtre diffère.
+
+Correctif retenu :
+- Le jour isolé (`from==through`) est prouvé par sa propre ligne persistée : un seul payload borné, déjà sous le budget scalaire.
+- Seule une fenêtre de plusieurs jours qui contient un jour au-delà du plafond par jour garde le refus en bloc du lecteur borné.
+
+**Décision produit à confirmer.** Si la règle voulue est « tout jour de plus de 2000 enregistrements est refusé, même seul », alors HealthPlatformStoreTest est en contradiction avec cette règle. Il faudrait aussi revenir sur `bd1ea0c43`, ce qui veut dire modifier un test : c'est hors des règles de cette mission.
+
+## Résultats
+Toutes les exécutions se sont faites une par une, avec `--max-workers=2 -Dorg.gradle.jvmargs=-Xmx5g -Pkotlin.compiler.execution.strategy=in-process`.
+
+| Classe | Base `c8abc98b5` | Après (`6f82b4169`) |
+|---|---|---|
+| HealthDenseContinuityTest | 2/8 | 8/8 |
+| HealthDenseFirstOpenTest | 4/4 (vert dans ce run) | 4/4 |
+| HealthDenseContinuityBenchmarkTest | 1/1 (vert dans ce run) | 1/1 |
+| HealthDenseRescueBoundaryTest | 2/2 (vert dans ce run) | 2/2 |
+| HealthDenseRescueZoneReceptionTest | 1/1 (vert dans ce run) | 1/1 |
+| HealthDenseHistory2027Test / HealthDenseConvergenceBenchmarkTest | 3/3, 1/1 | 3/3, 1/1 |
+| HealthPlatformReadCostTest | 1/2 | 2/2 |
+| ProgressLongitudinalReceptionTest | 2/3 | 3/3 |
+| HealthPlatformStoreTest (non-régression) | 25/25 (attendu ; rouge 24/25 après le seul correctif 1) | 25/25 |
+| HealthMixedArchiveStressTest (non-régression) | — | 1/1 |
+| AssistantHealthEpisodeWindowTest (non-régression) | — | 2/2 |
+| HealthPlatformPerformanceTest (lit aussi la projection) | — | 5/5 |
+| HealthLongHistoryRecipeTest, samsungTest, `TZ=UTC` | 3/4 (anOverBudget… : 631 lectures d'archive) | 4/4 |
+| HealthDenseSearchJourneyTest, samsungTest, `TZ=UTC` | — | 2/2 |
+
+Pour lancer le source set samsungTest :
+
+    TZ=UTC ./gradlew -q :app-ui:testDebugUnitTest --tests '*HealthLongHistoryRecipeTest' -PsamsungSdkAar=/workspace/samsung-sdk/1.1.0/libs/samsung-health-data-api-1.1.0.aar --max-workers=2 -Dorg.gradle.jvmargs=-Xmx5g -Pkotlin.compiler.execution.strategy=in-process
+
+Sans `TZ=UTC` (machine en Europe/Paris), anOverBudget… échoue à la ligne 59, avant tout appel au produit. La cause est que le test suppose que la zone système est UTC. Ce n'est pas lié à ce correctif.
+
+Remarques :
+- Dans mon run, sur la base, FirstOpen, Benchmark, RescueBoundary et RescueZone étaient déjà verts. ProgressLongitudinalReceptionTest n'avait qu'un échec, pas deux. Ces tests sont restés verts.
+- Fichiers modifiés : `app-ui/.../HealthDashboardReading.kt`, `data-local/.../HealthDashboardProjection.kt`, `data-local/.../HealthDashboardProjectionStore.kt` et `data-local/.../HealthDataStore.kt`. Dans ce dernier, seul le chargeur local de `prepareDashboardProjection` change : pas de `CREATE`/`ALTER`, pas de changement de version de schéma, pas de clé ni de chiffrement.
