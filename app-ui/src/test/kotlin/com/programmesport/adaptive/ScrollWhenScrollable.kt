@@ -1,10 +1,10 @@
 package com.programmesport.adaptive
 
-import androidx.compose.ui.test.onAllNodesWithTag
-import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.performScrollTo as composePerformScrollTo
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performClick as composePerformClick
 
 /**
@@ -61,8 +61,8 @@ internal fun androidx.compose.ui.test.junit4.ComposeTestRule.openSyncReadDetails
 
 /** La création compacte présente directement le programme proposé ; l'onglet « Chemin » n'existe qu'en atelier détaillé. */
 internal fun androidx.compose.ui.test.junit4.ComposeTestRule.openAmbitionPathIfPresent() {
-    if (onAllNodesWithTag("ambition-step-path").fetchSemanticsNodes().isNotEmpty())
-        onNodeWithTag("ambition-step-path").performScrollTo().performClick()
+    if (onAllNodes(androidx.compose.ui.test.hasTestTag("ambition-step-path")).fetchSemanticsNodes().isNotEmpty())
+        onNode(androidx.compose.ui.test.hasTestTag("ambition-step-path")).performScrollTo().performClick()
 }
 
 /** An equipment card that the list marks as confirmed (checkbox + « Confirmé » state), by its displayed name. */
