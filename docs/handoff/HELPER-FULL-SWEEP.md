@@ -20,9 +20,9 @@ par `tools/v2/quality` ; données SYNTHETIC uniquement. Hors périmètre : P4 (H
 | Outdoor | fait (241 s) | 518 | 1 (limite d'environnement connue) |
 | Planning + Training (33 classes) | fait (301 s) | 109 | 4 (relance seule non encore faite) |
 | Training | inclus dans le lot Planning | | |
-| Ambition | à faire | | |
-| Assistant | à faire | | |
-| Goal | à faire | | |
+| Ambition (54 classes) | fait (242 s) | 178 | 2 |
+| Assistant (94 classes) | fait (346 s) | 459 | 4 |
+| Goal | en cours (session 2) | | |
 | Program | à faire | | |
 | Reste | à faire | | |
 
@@ -59,6 +59,10 @@ Note HealthPlatformStoreTest (historique) : entre `1f57d37e5` (health-dense, 25/
 
 ## Point d'arrêt (session 1, ~21:25 CET)
 Faits : core, Health, Outdoor, Planning+Training. Restent : Ambition (54 classes), Assistant (94), Goal (35), Program (24), Reste (565, à découper), relance seule des 4 échecs Planning. Aucun correctif produit à ce stade : tous les échecs stables relevés sont soit hors périmètre (P2/P4/P5 GLM, P1 Claude), soit d'environnement (fuseau, restauration atomique), soit déjà corrigés sur une branche non fusionnée.
+
+## Session 2 (21:02 CET →)
+Relances seules des 4 échecs Planning : 3 PlanningSourceReturn **instables** (verts seuls), PlanningCardOwnership#movingTheGoalToAHomonymousParent… **stable**.
+Nouveaux échecs Ambition/Assistant en cours de tri (relances seules et correctifs en préparation, voir tableau final).
 
 ## Tableau final
 _(en cours)_
