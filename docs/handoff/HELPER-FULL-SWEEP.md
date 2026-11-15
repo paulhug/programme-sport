@@ -35,10 +35,10 @@ Pistes relevées alors, à revérifier sur la nouvelle base :
 ## Échecs (nouvelle base)
 | Module | Classe | Test | Message | Relance seule | Statut |
 |---|---|---|---|---|---|
-| app-ui | OutdoorProviderContinuityJourneyTest | disabledProviderAndPermissionLossCutTheRealTrace… | NullPointerException | à faire | |
+| app-ui | OutdoorProviderContinuityJourneyTest | disabledProviderAndPermissionLossCutTheRealTrace… | NullPointerException (l. 91, position vide) | échoue | stable — **corrigé `504ffa4fe`** (position publiée avant le compteur d'échantillons ; course révélée par la voie IO dédiée de 318d56c32) |
 | app-ui | OutdoorTraceRestoreJourneyTest | restoredReceiptOpensTheExistingCanonicalActivity… | Restauration atomique non disponible sur cet hôte | — | limite d'environnement connue |
-| app-ui | AmbitionMeasuredMethodsApplicationJourneyTest | aDeclaredNonTechnicalRunningDescent…AfterReopening | assertion d'un nœud ambition-… | à faire | |
-| app-ui | AmbitionAssistantPhraseGuardTest | exactDraftAndInteractiveScopeGuard… | expected « Je veux faire 20 tractions » but was « » | à faire | piste : ordre de publication du contrôleur |
+| app-ui | AmbitionMeasuredMethodsApplicationJourneyTest | aDeclaredNonTechnicalRunningDescent…AfterReopening | assertion d'un nœud ambition-… | passe | instable (vert seul et dans le lot de voisins Outdoor+Ambition) |
+| app-ui | AmbitionAssistantPhraseGuardTest | exactDraftAndInteractiveScopeGuard… | expected « Je veux faire 20 tractions » but was « » | échoue | stable — **corrigé `4f000f801`** (scène restaurée publiée avant creationInputReady) |
 | app-ui | AssistantDurableIntentJourneyTest | moveReplaysTheRealPlanner… | « Cette proposition a déjà été confirmée ou retirée. » | — | attribué GLM (helper/glm-assistant) ; piste transmise : bombe de date, voir note |
 | app-ui | AssistantPlannedOccurrenceP4Test | moveReplaysTheRealPlanner… | idem | — | attribué GLM (helper/glm-assistant) ; piste transmise : bombe de date, voir note |
 | app-ui | AssistantPlannedOccurrenceP4Test | ownMoveReceiptAllowsFreshCancellation… | idem | — | attribué GLM (helper/glm-assistant) ; piste transmise : bombe de date, voir note |
@@ -47,9 +47,13 @@ Pistes relevées alors, à revérifier sur la nouvelle base :
 | app-ui | D37PlacementTransactionTest | realConditionsAndC7AdoptionReopenThenPlaceOneExactActivityAndUndo | IllegalStateException: connection pool has been closed | — | attribué GLM (helper/glm-assistant) |
 | app-ui | BodyImageGenerationJourneyTest | anOldDrawFunctionCannotReportIntoAnEqualButDistinctSource… | « current source software commit » faux après 15 s | — | limite d'environnement connue (rendu BodyImage) |
 | app-ui | DigitalBodyGeometryReadinessTest | actualSilhouetteAndKnownReadingsAreDrawnBeforeAtlasWork… | « raster really drawn while atlas work is held » faux après 20 s | — | limite d'environnement connue (rendu DigitalBody) |
-| app-ui | FirstGripReferenceApplicationJourneyTest | missingGripChoosesActualProtocolAndConditions… | performScrollTo : nœud ambition-… introuvable | à faire | |
-| app-ui | WeekReviewJourneyTest | sourceAndRecreationRetainReviewAndJournalCorrectionReplacesDisplayedFacts | open-week-review non affiché | à faire | |
-| app-ui | WeekReviewJourneyTest | copilotAdoptionOpensTheCanonicalPlannedActivityAndItsStartPreview | texte « Préparer la semaine … » introuvable | à faire | |
+| app-ui | FirstGripReferenceApplicationJourneyTest | missingGripChoosesActualProtocolAndConditions… | performScrollTo : nœud ambition-… introuvable | passe | instable (vert seul) |
+| app-ui | WeekReviewJourneyTest | sourceAndRecreationRetainReviewAndJournalCorrectionReplacesDisplayedFacts | open-week-review non affiché | passe | instable (vert seul) |
+| app-ui | WeekReviewJourneyTest | copilotAdoptionOpensTheCanonicalPlannedActivityAndItsStartPreview | texte « Préparer la semaine … » introuvable | échoue | stable — analyse en cours |
+
+## Correctifs et voisins
+- `4f000f801` fix(ambition) et `504ffa4fe` fix(outdoor) : cibles vertes (OutdoorProviderContinuity 1/1, AmbitionAssistantPhraseGuard 2/2) ; voisins = lots complets Outdoor + Ambition relancés sous TZ=UTC : 696 tests, 1 échec = OutdoorTraceRestore (limite d'environnement connue).
+- Relances seules des cas GLM (pour information) : AssistantDurableIntent, AssistantPlannedOccurrenceP4 ×2, AssistantEntityClarification, AssistantManualHandoff **stables** ; D37PlacementTransaction **instable** (vert seul).
 
 ## Tableau final
 _(en cours)_
