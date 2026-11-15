@@ -35,10 +35,20 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
         // this bounded batch. No global plaintext cache or larger page/record quota.
         data class CurrentPage(val id:String,val bytes:Int,val digest:String,val batch:ArchiveBatch)
         var currentPage:CurrentPage?=null
+        // An already indexed archive without its source page keeps its existing compact browse
+        // view: the same facts the streaming dashboard reader uses. No page, chunk or index is
+        // created; a revision with neither a page nor a browse row still fails closed in head().
+        fun indexedSummary(revision:String):VersionedHealthRecord? =
+            sql("SELECT payload,problem FROM browse_records WHERE revision=?",revision).use {c->
+                if(!c.moveToFirst() || c.isNull(0))null
+                else withRevisionInfo(listOf(VersionedHealthRecord(revision,json.decodeFromString(RawHealthRecord.serializer(),c.getString(0)),
+                    navigationSummary=true,navigationIssue=if(c.isNull(1))null else c.getString(1)))).single()
+            }
         fun load(revision:String):VersionedHealthRecord? = sql("SELECT pageId,item FROM revisions WHERE id=?",revision).use {row->
             if(!row.moveToFirst())null else {
                 val id=row.getString(0);val item=row.getInt(1)
-                val expected=sql("SELECT byteCount,digest FROM pages WHERE id=?",id).use {it.moveToFirst();it.getInt(0) to it.getString(1)}
+                val expected=sql("SELECT byteCount,digest FROM pages WHERE id=?",id).use {if(it.moveToFirst())it.getInt(0) to it.getString(1) else null}
+                if(expected==null)return@use indexedSummary(revision)
                 val retained=currentPage?.takeIf {it.id==id && it.bytes==expected.first && it.digest==expected.second}
                     ?: CurrentPage(id,expected.first,expected.second,page(id)).also {currentPage=it}
                 withRevisionInfo(listOf(VersionedHealthRecord(revision,retained.batch.upserts[item]))).single()

@@ -41,6 +41,14 @@ internal suspend fun readDashboard(data: HealthDataStore, from: LocalDate, throu
         // Mixed homes consume typed persisted event facts in HealthReading2027. Other
         // callers of this full-episode API retain its original bounded event reader.
         if(known.complete && known.events.isNotEmpty())return null
+        if(known.overBudget && known.overBudgetWithEvents)return null
+        // A civil day beyond the streaming reader's per-day ceiling is refused by that reader,
+        // in bloc, with its remembered verdict and its rescue facts. The projection never
+        // presents such a window as a complete scalar read.
+        if(known.denseDay)return null
+        // A scalar window over the whole-window fact budget is a deterministic refusal of the
+        // committed projection: it says "limited" without retrying the raw archive readers.
+        val overBudget=known.overBudget
         val cacheKey="dashboard:committed:${known.rule}:${known.generation}:$from:$through:${zone.id}"
         val cached=HealthReadCache.get(data,cacheKey) as? DashboardRead
         var day=through
@@ -49,13 +57,12 @@ internal suspend fun readDashboard(data: HealthDataStore, from: LocalDate, throu
         if(withContext(Dispatchers.IO) {data.dashboardProjectionGeneration()}!=known.generation)
             return DashboardRead(emptyList(),emptyList(),true)
         ensureActive()
+        if(overBudget)return DashboardRead(emptyList(),emptyList(),true)
         // Once the bounded migration has nothing left, an incomplete projection (days without rows) is read
         // directly below, with its own ceilings, instead of being reported as a dense refusal.
         // An incomplete projection first finishes its bounded migration (below), then is read directly
         // with its own ceilings: never reported as a dense refusal before either step ran.
-        // A whole-window budget refusal is persisted as an empty incomplete projection: it is a known,
-        // deterministic verdict once the migration ran, so the raw archive is never rescanned for it.
-        if(!known.complete)return if(known.overBudget) DashboardRead(emptyList(),emptyList(),true) else null
+        if(!known.complete)return null
         return cached ?: DashboardRead(known.values,emptyList(),false,known.descriptors,known.exclusions,
             known.intervalObservations,emptyList(),HealthMetricRange(start,until),known.exclusionsByDay)
             .also {HealthReadCache.put(data,cacheKey,it)}
