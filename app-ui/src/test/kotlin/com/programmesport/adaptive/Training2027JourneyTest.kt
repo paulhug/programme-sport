@@ -169,7 +169,8 @@ class Training2027JourneyTest {
                 MaterialTheme(colorScheme = sportColors(true), typography = SportTypography, shapes = SportShapes) {
                     val session = store.session
                     TrainingLive2027(LiveSessions.scene(LiveInputs(session, exercises, ProbeClock(store.wall, store.mono, BOOT))),
-                        store.timers, false, store::send, openExercise = {}, newId = { "set-${session.actual.size + 1}" }, now = { store.wall })
+                        store.timers, false, store::send, openExercise = {}, newId = { "set-${session.actual.size + 1}" }, now = { store.wall },
+                        inventory = listOf(Equipment("bar20", "Barre de démonstration", LoadKind.BAR_TOTAL, values = listOf(57.5, 60.0, 62.5), tare = 20.0, confirmed = true)))
                 }
             }
         }
