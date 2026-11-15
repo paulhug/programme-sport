@@ -154,11 +154,12 @@ class TrainingRecapInterruptionJourneyTest {
             compose.awaitOrDump("geste accepté avant la transaction", 30_000) { model.busy.value }
             compose.onNodeWithText("Fermer", substring = false).performScrollTo().performClick()
             tap("training-home-recent-${other.id}")
-            compose.onNodeWithText(other.plan.name, substring = false).assertExists()
+            // The other recap is open; its name is also on the home card behind it.
+            compose.onAllNodes(hasText(other.plan.name) and hasAnyAncestor(hasTestTag("training-recap"))).onFirst().assertExists()
         } finally { gate.unlock() }
         compose.awaitOrDump("ancienne suppression terminée", 30_000) { !model.busy.value && model.state.value.sessions.none { it.id == source.id } }
         compose.onNodeWithTag("training-recap").assertExists()
-        compose.onNodeWithText(other.plan.name, substring = false).assertExists()
+        compose.onAllNodes(hasText(other.plan.name) and hasAnyAncestor(hasTestTag("training-recap"))).onFirst().assertExists()
         assertEquals(other, model.state.value.sessions.single { it.id == other.id })
         assertTrue(other.actual.isEmpty())
         assertNull(model.state.value.live)

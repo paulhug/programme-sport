@@ -52,7 +52,9 @@ class TrainingRecapAssistantMainJourneyTest {
             vm.repo.start(source, Decision("SYNTHETIC-recap-start", clock.wall, plan.id, emptyList()))
         }
         compose.runOnUiThread { vm.activeSession.startFromVisibleUi(source.id) }
-        compose.openProductDestination("training")
+        // A started session may already fill the screen (no navigation bar): open Training only if it is not shown.
+        compose.waitForIdle()
+        if (!has("training-live") && !has("live-session-bar")) compose.openProductDestination("training")
         compose.awaitOrDump("guidage ouvert", 30_000) { has("training-live") || has("live-session-bar") }
         if (!has("training-live")) tap("live-session-bar")
         tap("training-validate")
