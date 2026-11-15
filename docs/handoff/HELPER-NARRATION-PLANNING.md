@@ -66,3 +66,41 @@ Commande (une seule exécution Gradle à la fois) :
   permanente dans `rememberScopedNarration` (réveil à chaque vsync, le défaut corrigé par `d457f431c`) : refusé.
   **Proposition à valider** : dans les deux tests, ajouter `compose.waitForIdle()` juste après `runOnIdle { facts = … }`
   (test 1) et après le `runOnIdle { policy = … r3 }` (test 2). Aucun assouplissement : mêmes assertions, même délai.
+
+## Cause commune des parties 2 et 3 : les fenêtres hors du « Calcul… »
+
+`SportPlanningScreen` et `ProgramsHost` calculent leur scène avec `computed()` sur `Dispatchers.Default`, puis font un
+**retour anticipé** (« Calcul du planning… », « Lecture de tes objectifs… ») tant que le résultat manque. Tout ce qui est
+composé après ce retour (fiches, éditeurs) **quitte la composition** à chaque nouveau calcul : après une recréation
+(première composition), après chaque écriture (nouvelle révision), et même au changement de minute (`now / 60_000`).
+Ce calcul de fond n'est observé par aucun signal d'inactivité de Compose : un test (ou une personne) peut agir pendant
+ce trou. Le résultat dépend donc du moment exact : c'est l'instabilité.
+
+## Partie 2 — instabilités après rotation (PlanningSourceReturn, PlanningCardOwnership) — `c818ed2b2`
+
+- **Correctif** : `retainedComputed()` (nouveau `RetainedComputed.kt`) garde en RAM, par `AppModel`, le dernier résultat
+  de chaque calcul nommé (une entrée par calcul, jamais dans un Bundle). Exactement les mêmes clés (époque des données,
+  révision, minute, fuseau, rafraîchissement, recalcul demandé) rendent exactement le même résultat dès la première
+  composition ; toute autre clé recalcule comme avant. `SportPlanningScreen` l'utilise pour la projection et la semaine :
+  après `emulateSavedInstanceStateRestore()` ou une rotation, les fiches (déplacement, confirmation d'annulation,
+  sélections de ligne ou d'objectif) sont composées dès la restauration, avec leurs `rememberSaveable` existants.
+- Résultats : voir le tableau des répétitions ci-dessous.
+
+## Partie 3 — instabilités CI (run 173)
+
+### PlanningJournalCourseJourneyTest#explicitCourseChoice… — CORRIGÉ (`c818ed2b2`)
+- **Cause** : l'éditeur d'activité était composé après le retour anticipé. L'écriture « Enregistrer » change la
+  révision : l'éditeur quittait la composition avant que son reçu (`LaunchedEffect(accepted)`) ne le ferme, perdait son
+  jeton de propriétaire (`rememberVolatileEditorOwner`) et revenait comme un formulaire vide avec `activityEditor=true` ;
+  `changeWeek` ignorait alors « Semaine suivante ». En CI 173, la même cause donne « Enregistrer … no longer in the tree »
+  (l. 111) : le changement de minute du temps réel relance le calcul pendant la saisie.
+- **Correctif** : l'éditeur (qui ne dépend que de l'instantané du journal) est composé avant le calcul.
+- Résultat : 2/2 (classe complète) sur la branche.
+
+### Programs2027PlatformJourneyTest#catalogSeedsTheRealGoal… — CORRIGÉ (`0d956341f`)
+- **Cause** (CI 173 : attente de 20 s dépassée l. 53, « Objectif par exercice » toujours affiché après
+  l'enregistrement) : même motif dans `ProgramsHost` : l'éditeur « Viser un objectif » (`aiming`) était composé après
+  le retour « Lecture de tes objectifs… ». Enregistrer l'objectif ajoute des entrées, donc un nouveau calcul ; si le
+  reçu arrive pendant le trou, l'éditeur revient vide au lieu de se fermer.
+- **Correctif** : l'éditeur est composé avant le calcul. Non reproduit en local (vert avant/après) ; la cause est
+  établie par lecture du code et par le même mécanisme que JournalCourse.
