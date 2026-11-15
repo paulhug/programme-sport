@@ -10,6 +10,12 @@ Constat de Claude, avec des traces System.err dans rememberScopedNarration (Scop
 PARTIE 2 — instabilités de planification après rotation
 PlanningSourceReturnJourneyTest et PlanningCardOwnershipJourneyTest échouent au hasard, un ou deux tests à chaque passage, y compris sur une base ancienne. Échecs typiques après restoration.emulateSavedInstanceStateRestore() : planning-move-time, planning-move-submit, planning-cancel-keep, planning-goal-selection-stale ou planning-selection-stale introuvables. Les fiches de SportPlanningScreen.kt s'ouvrent maintenant entièrement dépliées (skipPartiallyExpanded=true) : CardOwnership est passé à 5/5, et SourceReturn n'a plus qu'un échec par passage au lieu de deux. Rends la restauration de ces fiches déterministe côté produit (état rememberSaveable de move, moveSelection, la confirmation d'annulation et les sélections de ligne ou d'objectif, réapparition de la fiche après recréation). Valide en lançant chaque classe 3 fois de suite : 0 échec attendu.
 
+PARTIE 3 — autres instabilités relevées en CI (run 173)
+- PlanningJournalCourseJourneyTest#explicitCourseChoicePersistsThenCorrectionAndDeletionRestoreBothCourses : après « Enregistrer » une activité, le reçu garde activityEditor=true. changeWeek (SportPlanningScreen.kt) ignore alors en silence « Semaine suivante », et la semaine reste « Du 9 nov. au 15 nov. ». Le test passe ou échoue selon le moment où le reçu se ferme. Rends l'état déterministe côté produit.
+- PlanningMoveDraftOwnershipJourneyTest#aCompletedMoveCannotCloseTheNewerDateAndTimeDraft : rouge en CI, vert en local.
+- OutdoorTraceConsultationRaceTest#aNewRecordingStartedAfterHistoryIoBeforeItsMainCallbackCannotBeReplacedByThatHistorySelection : « Synthetic caller continuation was not dispatched », intermittent.
+- Programs2027PlatformJourneyTest#catalogSeedsTheRealGoalAndRequestsTheExactBenchmarkWithAContextualReturn : rouge en CI, vert en local.
+
 Commande, une seule exécution Gradle à la fois :
 ./gradlew -q :app-ui:testDebugUnitTest --tests '*NomDeLaClasse' --max-workers=2 -Dorg.gradle.jvmargs=-Xmx5g -Pkotlin.compiler.execution.strategy=in-process
 
