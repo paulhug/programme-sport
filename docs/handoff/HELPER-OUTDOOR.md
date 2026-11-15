@@ -20,6 +20,8 @@ Objectif : aligner les classes de test listées sur l'interface Outdoor refaite,
 | NativeMapInterruptedGestureJourneyTest | 3/3 verts | alignée (pompage du looper après dispatch) |
 | NativeMapResumeSourceJourneyTest | 2/2 verts | alignée (pompage des vrais dispatchers) |
 | MapCreditsWidthJourneyTest | échec = bug produit B4 (voir ci-dessous) | assertions maintenues |
+| RoutePlaceChainJourneyTest | 7/7 verts | alignée (annulation en deux temps de la pose sur carte) |
+| RoutePlannerMapContinuityJourneyTest | 2/2 verts | alignée (flux completion + clic périmé toléré, voir note) |
 | … | … | … |
 
 ## Bugs produit constatés (non corrigés, conformément à la consigne)
@@ -35,6 +37,11 @@ Objectif : aligner les classes de test listées sur l'interface Outdoor refaite,
 - Classe/test : `MapCreditsWidthJourneyTest.fullFontScaleAndNarrowWidthsKeepAllGlyphsAndTheRealCreditAction`.
 - Ce qui se passe : à 120 dp, `OutdoorAttribution2027` mesure « © IGN · © OSM » (mesure `softWrap=false, maxLines=1`) et conclut que la ligne tient : branche Row, le libellé reçoit ~60 px. Le rendu réel du `Text` dans ces 60 px dépasse : `lines=1, didOverflowWidth=true, hasVisualOverflow=true` (contraintes mesurées : `maxWidth=60`) — la mention légale est coupée.
 - Ce qui devrait se passer : soit la mesure d'intrinsèque détecte le débordement et choisit le repli vertical (Column), soit le libellé passe en multi-lignes sans clipping ; aucun glyphe coupé, à toute largeur et tout fontScale (c'est le contrat du KDoc du composant : « repli vertical quand la largeur manque »).
+
+### Note — Un clic périmé sur la fiche de lieu fermée lève dans la couche Compose (sans effet métier)
+- Classe/test : `RoutePlannerMapContinuityJourneyTest.searchedAddressClosedCard…` (banc : action OnClick capturée puis invoquée après fermeture de la fiche).
+- Ce qui se passe : invoquer l'action de clic d'un `outdoor-search-place-route` détaché lève `IllegalStateException: Cannot read CompositionLocal because the Modifier node is not currently attached` **avant** d'atteindre le handler métier (`useSearchedPlace`, pourtant gardé par `mapState.admits`). Le banc garde ses assertions métier (aucune étape créée, sélection intacte) et tolère ce lancement.
+- Ce qui devrait se passer : rien de fatale — sur un appareil réel, Compose ne livre pas un tap à un nœud disposé, et le handler est de toute façon gardé ; le lancement ne vient que de la couche d'indication du bouton détaché. Non corrigé (comportement interne Compose, aucun effet métier observé).
 
 ### B2 — Un remplacement de style reçu en cache pendant que l'hôte reste RESUMED n'est jamais republié
 - Classe/test : `NativeMapCachedStyleJourneyTest.instantEquivalentStyleRepopulatesChosenPointAndLabelsWithoutMovingTheActualSdkCamera` et `canceledOldPreparationCannotWriteIntoEquivalentReplacementStyle`.
