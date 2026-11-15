@@ -10,9 +10,9 @@
 
 | # | Classe | Test | État | Notes |
 | --- | --- | --- | --- | --- |
-| 1 | AssistantDurableIntentJourneyTest | moveReplaysTheRealPlanner… | à vérifier | piste GrokBot : `interpretAssistant` date avec `System.currentTimeMillis()` au lieu de l'horloge du Repository (bombe de date) |
-| 2 | AssistantPlannedOccurrenceP4Test | moveReplaysTheRealPlanner… | à vérifier | idem |
-| 3 | AssistantPlannedOccurrenceP4Test | ownMoveReceiptAllowsFreshCancellation… | à vérifier | idem |
+| 1 | AssistantDurableIntentJourneyTest | moveReplaysTheRealPlanner… | **corrigé** | 7/7 verts. Racine confirmée (piste GrokBot exacte) : `interpretAssistant` datait le tour avec `System.currentTimeMillis()` au lieu de l'horloge du Repository — une demande datée (« au 15 novembre à 18 h ») expirait dès que l'heure réelle la dépassait, alors que l'horloge injectée du banc (13/11) la gardait à venir. Correction : `Repository.nowMillis()` (accesseur public de l'horloge injectée) et `interpretAssistant` lit `repo.nowMillis()`. |
+| 2 | AssistantPlannedOccurrenceP4Test | moveReplaysTheRealPlanner… | **corrigé** | 3/3 verts (même correction). |
+| 3 | AssistantPlannedOccurrenceP4Test | ownMoveReceiptAllowsFreshCancellation… | **corrigé** | même correction. |
 | 4 | AssistantEntityClarificationMainJourneyTest | eachAmbiguousClauseNeedsItsOwnChoice… | à vérifier | action-card-prepared faux après 30 s |
 | 5 | AssistantManualHandoffJourneyTest | oldNavigationCannotCrossLifecycleAppLock… | à vérifier | AssertionError |
 | 6 | D37PlacementTransactionTest | realConditionsAndC7AdoptionReopenThenPlaceOneExactActivityAndUndo | à vérifier | « connection pool has been closed » (base fermée puis réutilisée) |
@@ -20,3 +20,4 @@
 ## Journal
 
 - Création de la branche et de ce document ; état des lieux en cours (une classe à la fois, TZ=UTC).
+- Cas 1-3 corrigés par une seule correction produit : `Repository.nowMillis()` expose l'horloge injectée, `interpretAssistant` date le tour avec (`AssistantSession.kt`). `AssistantPlannedOccurrenceP4Test` 3/3, `AssistantDurableIntentJourneyTest` 7/7. Revalidation des voisins Assistant* en cours.

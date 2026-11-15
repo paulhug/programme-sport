@@ -110,7 +110,10 @@ internal suspend fun interpretAssistant(
     var healthAccess = state.settings.assistantHealthAccess && !forbidHealth
     val commitLease = lease ?: repo.beginAssistantCommit(conversation)
     try {
-    val now = System.currentTimeMillis()
+    // A turn is dated by the repository clock, the same authority that timestamps journal
+    // rows: an injected frozen clock keeps proposals reviewable, the wall clock would make
+    // any dated request expire as soon as real time passes it.
+    val now = repo.nowMillis()
     val zone = ZoneId.of(state.settings.timeZoneId ?: ZoneId.systemDefault().id)
     val previous = repo.conversation(conversation, PREVIOUS_TURNS)
     val contributionsRequested = manualHandoff == null && AssistantSessionContributions.requested(text, selectedContext)
