@@ -26,4 +26,15 @@ Les classes en `@Config(sdk=[34,36])` comptent chaque test deux fois.
 
 ## 2. Causes et correctifs
 
-(en cours)
+### SessionRecoveryJourneyTest — « +30 s » sur un repos au temps inconnu — CORRIGÉ (`d3632ed74`)
+
+- **Constaté** : après le changement d'origine (BOOT_COUNT 41 → 42), la carte de reprise affiche
+  « Repos restant inconnu » mais le bouton `training-extend` (« +30 s ») reste proposé.
+- **Cause** : `Training2027Host.kt` mémorisait la scène sur `remember(s, restrictions)` avec une sonde
+  `ProbeClock(System.currentTimeMillis(), SystemClock.elapsedRealtime(), vm.boot())` lue au premier rendu.
+  Le redémarrage ne change pas la séance : la scène n'était pas recalculée et la garde de `577fbd4d0`
+  (`LiveSessions.scene`, extend seulement si le restant est connu) lisait l'ancienne origine 41, alors que
+  la carte de reprise lit `runtime.clock` sondé toutes les 250 ms (origine 42). Deux horloges pour un même écran.
+- **Correctif** : la sonde de la scène vient de `runtime.clock.now()` (la même horloge que la carte de reprise)
+  et la scène est recalculée quand `clock.boot` change (`remember(s, restrictions, probeOrigin)`). Aucun test modifié.
+- **Résultat** : SessionRecoveryJourneyTest 2/3 → **3/3**.
