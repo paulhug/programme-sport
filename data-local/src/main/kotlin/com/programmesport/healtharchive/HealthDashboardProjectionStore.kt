@@ -17,6 +17,8 @@ internal class HealthDashboardProjectionStore(private val db:SupportSQLiteDataba
         private val PENDING_RULE="$RULE/pending"
         private const val MAX_PLAIN=12*1024*1024
         private const val MAX_ENCODED=768*1024
+        /** The streaming dashboard reader refuses a civil day beyond this many records. */
+        const val DENSE_DAY_RECORDS=2000
     }
     private val dirty=linkedSetOf<Pair<String,LocalDate>>()
     private fun sql(s:String,vararg args:Any?)=db.query(SimpleSQLiteQuery(s,args))
@@ -242,16 +244,23 @@ internal class HealthDashboardProjectionStore(private val db:SupportSQLiteDataba
         if(pendingWindow(from,through,zone,z))return null
         val generation=sql("SELECT generation FROM health_home_meta WHERE id=0").use {if(it.moveToFirst())it.getLong(0) else return null}
         var headerCount=0
+        var retainedEvents=false
         val days=sql("SELECT payload FROM health_home_days WHERE zone=? AND day>=? AND day<=? AND rule=? ORDER BY day DESC",z,from.toString(),through.toString(),RULE).use {c->
             buildList {
                 while(c.moveToNext()) {
                     val day=HealthDashboardProjectionCodec.day(unpack(c.getBlob(0)))
                     // Refuse the whole scalar window before retaining more than the
                     // existing fact budget. Broad graphs have their streaming reader.
-                    if(day.values.size>20_000-headerCount)
+                    if(day.values.size>20_000-headerCount) {
+                        // Remaining days are decoded one at a time for their event presence only:
+                        // nothing beyond the budget is retained, and no archive table is opened.
+                        var events=retainedEvents || day.events.isNotEmpty()
+                        while(!events && c.moveToNext())events=HealthDashboardProjectionCodec.day(unpack(c.getBlob(0))).events.isNotEmpty()
                         return HealthDashboardProjection(from,through,zone,generation,RULE,false,
-                            emptyList(),emptyList(),emptyList(),emptyList())
+                            emptyList(),emptyList(),emptyList(),emptyList(),overBudget=true,overBudgetWithEvents=events)
+                    }
                     headerCount+=day.values.size
+                    retainedEvents=retainedEvents || day.events.isNotEmpty()
                     add(day)
                 }
             }
@@ -264,7 +273,40 @@ internal class HealthDashboardProjectionStore(private val db:SupportSQLiteDataba
             days.flatMap {it.days}.sortedBy {it.day},eventViews.values.sortedByDescending {it.start},
             days.flatMap {it.intervalObservations}.distinctBy {it.id},HealthExclusionCounts.from(observations,complete,HealthObservationScope.SCALAR_HEADERS),
             observations.groupBy {it.at.atZone(zone).toLocalDate()}.mapValues {(_,v)->HealthExclusionCounts.from(v,complete,HealthObservationScope.SCALAR_HEADERS)},
-            days.flatMap {it.timeIssues}.distinctBy {it.revision})
+            days.flatMap {it.timeIssues}.distinctBy {it.revision},denseDay=denseDay(from,through,zone))
+    }
+    /** Mirrors the bounded streaming dashboard reader's per-day page ceiling (more than
+     *  [DENSE_DAY_RECORDS] current dashboard records overlapping one civil day). Reads only this
+     *  projection's own record table, never archive heads, revisions, pages or browse rows. */
+    private fun denseDay(from:LocalDate,through:LocalDate,zone:ZoneId):Boolean {
+        val a=from.atStartOfDay(zone).toInstant();val b=through.plusDays(1).atStartOfDay(zone).toInstant()
+        val window=arrayOf<Any?>(b.epochSecond+1,a.epochSecond)
+        val total=sql("SELECT COUNT(*) FROM health_home_records WHERE active=1 AND startSecond<? AND endSecond>=?",*window)
+            .use {if(it.moveToFirst())it.getLong(0) else 0L}
+        if(total<=DENSE_DAY_RECORDS)return false
+        fun visit(each:(String,List<LocalDate>)->Unit)=sql("SELECT recordKey,startInstant,endInstant FROM health_home_records "+
+            "WHERE active=1 AND startSecond<? AND endSecond>=?",*window).use {c->
+            while(c.moveToNext()) {
+                val start=Instant.parse(c.getString(1));val end=Instant.parse(c.getString(2))
+                if(!(start<b && (if(start==end)start>=a else end>a)))continue
+                // Same exact civil-day membership as the streaming reader's daily pages.
+                val first=maxOf(start,a).atZone(zone).toLocalDate()
+                val last=(if(end>start)minOf(end,b).minusNanos(1) else start).atZone(zone).toLocalDate()
+                each(c.getString(0),generateSequence(first) {it.plusDays(1)}.takeWhile {it<=last}.toList())
+            }
+        }
+        // First pass: any type. Only days above the ceiling are then checked for dashboard types.
+        val any=hashMapOf<LocalDate,Int>()
+        visit {_,days->days.forEach {any.merge(it,1,Int::plus)}}
+        val candidates=any.filterValues {it>DENSE_DAY_RECORDS}.keys
+        if(candidates.isEmpty())return false
+        val typed=hashMapOf<LocalDate,Int>()
+        visit {key,days->
+            val hit=days.filter {it in candidates}
+            if(hit.isNotEmpty() && Json.decodeFromString(RecordKey.serializer(),key).type in HealthBrowseProjection.dashboardTypes)
+                hit.forEach {typed.merge(it,1,Int::plus)}
+        }
+        return typed.values.any {it>DENSE_DAY_RECORDS}
     }
     /** One decoded day at a time; graph observations stay in their persisted accumulators. */
     fun readAggregate(from:LocalDate,through:LocalDate,zone:ZoneId,series:HealthSeriesId,

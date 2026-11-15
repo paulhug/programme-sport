@@ -16,6 +16,15 @@ data class HealthDashboardProjection(
     val exclusions:HealthExclusionCounts = HealthExclusionCounts(emptyList(),false,HealthObservationScope.SCALAR_HEADERS),
     val exclusionsByDay:Map<LocalDate,HealthExclusionCounts> = emptyMap(),
     val timeIssues:List<HealthDashboardTimeIssue> = emptyList(),
+    /** The whole window exceeded the scalar fact budget: a deterministic refusal (complete=false,
+     *  no values), never a partial extract, and never a reason to rescan the raw archive. */
+    val overBudget:Boolean = false,
+    /** Over budget only: committed days of this window also carry event facts (sessions, nights),
+     *  which the full-episode dashboard reader still owns. */
+    val overBudgetWithEvents:Boolean = false,
+    /** One civil day holds more current dashboard records than the bounded streaming reader
+     *  accepts for a day (its per-day page ceiling): that reader owns the dense refusal. */
+    val denseDay:Boolean = false,
 ) { override fun toString()="HealthDashboardProjection(REDACTED)" }
 
 /** Existing time-audit refusals, scoped to their actual source and parent interval. */
