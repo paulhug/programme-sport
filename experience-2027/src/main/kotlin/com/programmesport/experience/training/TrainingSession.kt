@@ -224,7 +224,10 @@ object LiveSessions {
         }
 
         val actions = LiveActions(
-            ready = can(ActionKind.READY), extend = can(ActionKind.EXTEND),
+            // A rest whose remaining time is unknown is never prolonged: only the manual next action is offered.
+            ready = can(ActionKind.READY), extend = can(ActionKind.EXTEND) && s.timer?.let { t ->
+                com.programmesport.SessionTime.remaining(t, com.programmesport.BenchmarkClock(input.probe.wall, input.probe.mono, input.probe.boot)).millis != null
+            } != false,
             pause = can(ActionKind.PAUSE), resume = can(ActionKind.RESUME),
             occupied = can(ActionKind.OCCUPIED), skip = can(ActionKind.SKIP),
             startTimer = can(ActionKind.START_TIMER),
