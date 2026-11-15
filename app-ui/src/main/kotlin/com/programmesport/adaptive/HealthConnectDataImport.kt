@@ -267,7 +267,13 @@ class HealthConnectDataImport(private val data: HealthDataStore,private val tran
                     if(next.tasks.filter {it.spec["type"]?.jsonPrimitive?.content==type}.all {it.cursor?.complete==true && !it.failed})
                         onFamilyComplete(next,type)
                     progress(withContext(Dispatchers.IO) {requireNotNull(data.run(id))});yield()
-                } catch (failure: FamilyFailure) { progress(failFamily(id, type, failure.fault, task.id)); yield() }
+                } catch (failure: FamilyFailure) {
+                    // Automatic archive backfill: a transient connection loss during a page read is not a family
+                    // verdict. The run pauses at its persisted cursor and the next execution resumes that page.
+                    if (archiveOwner != null && failure.fault.reason == HealthFailureReason.SDK_CONNECTION &&
+                        failure.fault.stage == HealthImportStage.SDK_READ) throw java.io.IOException("HEALTH_SDK_CONNECTION")
+                    progress(failFamily(id, type, failure.fault, task.id)); yield()
+                }
                 catch (failure: HealthImportFailure) {
                     val fault = failure.fault
                     if (fault.stopImport || fault.result != HealthTaskResult.SOURCE_ERROR || fault.code !in setOf(
