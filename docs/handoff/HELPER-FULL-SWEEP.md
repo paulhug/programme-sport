@@ -18,8 +18,8 @@ par `tools/v2/quality` ; données SYNTHETIC uniquement. Hors périmètre : P4 (H
 | domain/engine/data-local | fait (262 s) | 3356 | 0 |
 | Health | fait (780 s) ; relance seule faite | 371 (3 ignorés par @Ignore existants) | 12, tous stables |
 | Outdoor | fait (241 s) | 518 | 1 (limite d'environnement connue) |
-| Planning | en cours (avec Training) | | |
-| Training | à faire | | |
+| Planning + Training (33 classes) | fait (301 s) | 109 | 4 (relance seule non encore faite) |
+| Training | inclus dans le lot Planning | | |
 | Ambition | à faire | | |
 | Assistant | à faire | | |
 | Goal | à faire | | |
@@ -50,7 +50,15 @@ La base `384978f84` **ne contient pas** `helper/narration-planning` (`e7bcefb33`
 **HealthPlatformStoreTest — cause trouvée (pas de régression produit).** `HealthDashboardProjectionStore.ensure()` enregistre la projection pour `ZoneId.systemDefault()` ; les tests lisent avec `ZoneId.of("UTC")`. Sur un hôte en Europe/Paris, aucune projection n'existe pour UTC → `dashboardProjection` renvoie null (« Required value was null ») ou la lecture repart dans l'archive brute (455 lectures). Relance `TZ=UTC` de `HealthPlatformStoreTest` + `HealthArchiveBackfillTest` : **25/25** et 4/5. En production, la zone lue est la zone système : pas de bug produit. Le 25/25 de health-dense avait été mesuré sous TZ=UTC. Aucun correctif (il faudrait changer le test ou forcer TZ dans la config Gradle, ce qui touche la config de test) → décision : faire tourner la suite app-ui en `TZ=UTC` (comme samsungTest) ou rendre le test indépendant du fuseau.
 HealthArchiveBackfillTest reste rouge sous UTC : P1 (attribué à Claude dans HELPER-HEALTH.md), non traité ici.
 
+| app-ui | PlanningSourceReturnJourneyTest | courseDateMoveUsesTheVenueWallTime…AfterRotation | planning-move-time introuvable | à faire | instabilité connue — corrigée par `c818ed2b2` sur helper/narration-planning, **non fusionné** dans la base |
+| app-ui | PlanningSourceReturnJourneyTest | cancellingOneOccurrenceHasOneExplicitConfirmation…SurvivesRotation | planning-cancel-keep introuvable | à faire | idem |
+| app-ui | PlanningSourceReturnJourneyTest | aChangedCourseCannotRebaseAnOpenMoveTargetOntoTheNewSource | planning-move-submit introuvable | à faire | idem |
+| app-ui | PlanningCardOwnershipJourneyTest | movingTheGoalToAHomonymousParent… | planning-goal-selection-stale introuvable | à faire | idem |
+
 Note HealthPlatformStoreTest (historique) : entre `1f57d37e5` (health-dense, 25/25) et la base, **aucun** fichier de `data-local`, ni `HealthDashboardReading.kt`, ni le test n'a changé (`git diff --stat 1f57d37e5 HEAD` : seul Santé touché = `HealthConnectDurableImport.kt`, constante sans effet à `false`). La régression ne vient donc pas d'une fusion de code ; piste à vérifier : dépendance à l'environnement ou à l'ordre/état partagé.
+
+## Point d'arrêt (session 1, ~21:25 CET)
+Faits : core, Health, Outdoor, Planning+Training. Restent : Ambition (54 classes), Assistant (94), Goal (35), Program (24), Reste (565, à découper), relance seule des 4 échecs Planning. Aucun correctif produit à ce stade : tous les échecs stables relevés sont soit hors périmètre (P2/P4/P5 GLM, P1 Claude), soit d'environnement (fuseau, restauration atomique), soit déjà corrigés sur une branche non fusionnée.
 
 ## Tableau final
 _(en cours)_
