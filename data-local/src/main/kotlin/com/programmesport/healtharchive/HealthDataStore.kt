@@ -762,7 +762,9 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
             // An explicit run confirmation publishes a partially read family too: at least one
             // complete task is publishable, refused tasks stay out of the receipt.
             .filterValues { tasks -> if (selectedFamilies==null)
-                tasks.any { it.cursor?.complete == true && !it.failed }
+                // Only refused history windows may be missing: a failed changes read keeps the family out.
+                tasks.any { it.cursor?.complete == true && !it.failed } &&
+                    tasks.none { it.failed && it.spec["mode"]?.jsonPrimitive?.content == "changes" }
                 else tasks.all { it.cursor?.complete == true && !it.failed } }.keys.filterNotNull()
             .filter {it !in receipts && (selectedFamilies==null || it in selectedFamilies)}.toSet()
         if (commit && hcEligibleTypes != null && hcEligibleTypes.isEmpty()) {
@@ -877,6 +879,10 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
         if(commit) {
             if(hcExpected!=null)hcExpected.keys.filter { it in requireNotNull(hcEligibleTypes) }.forEach { type->
                 val task=r.tasks.single { it.spec["type"]?.jsonPrimitive?.content==type && it.spec["mode"]?.jsonPrimitive?.content=="changes" }
+                // A partially read family published by an explicit run confirmation keeps its old
+                // checkpoint: its unread changes are read again next time. A whole-family publication
+                // still requires its complete changes cursor.
+                if(selectedFamilies==null && (task.cursor?.complete!=true || task.failed))return@forEach
                 check(task.cursor?.complete==true)
                 setting(hcCheckpointName(type),requireNotNull(task.cursor?.token))
             }
