@@ -250,7 +250,7 @@ internal class HealthDashboardProjectionStore(private val db:SupportSQLiteDataba
                     // existing fact budget. Broad graphs have their streaming reader.
                     if(day.values.size>20_000-headerCount)
                         return HealthDashboardProjection(from,through,zone,generation,RULE,false,
-                            emptyList(),emptyList(),emptyList(),emptyList())
+                            emptyList(),emptyList(),emptyList(),emptyList(),overBudget=true)
                     headerCount+=day.values.size
                     add(day)
                 }

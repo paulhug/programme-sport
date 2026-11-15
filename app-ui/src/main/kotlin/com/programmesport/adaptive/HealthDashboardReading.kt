@@ -55,9 +55,7 @@ internal suspend fun readDashboard(data: HealthDataStore, from: LocalDate, throu
         // with its own ceilings: never reported as a dense refusal before either step ran.
         // A whole-window budget refusal is persisted as an empty incomplete projection: it is a known,
         // deterministic verdict once the migration ran, so the raw archive is never rescanned for it.
-        if(!known.complete)return if(migrated && known.values.isEmpty() && known.days.isEmpty() &&
-            known.descriptors.isEmpty() && known.intervalObservations.isEmpty())
-            DashboardRead(emptyList(),emptyList(),true) else null
+        if(!known.complete)return if(known.overBudget) DashboardRead(emptyList(),emptyList(),true) else null
         return cached ?: DashboardRead(known.values,emptyList(),false,known.descriptors,known.exclusions,
             known.intervalObservations,emptyList(),HealthMetricRange(start,until),known.exclusionsByDay)
             .also {HealthReadCache.put(data,cacheKey,it)}

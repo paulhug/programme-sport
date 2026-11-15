@@ -16,6 +16,8 @@ data class HealthDashboardProjection(
     val exclusions:HealthExclusionCounts = HealthExclusionCounts(emptyList(),false,HealthObservationScope.SCALAR_HEADERS),
     val exclusionsByDay:Map<LocalDate,HealthExclusionCounts> = emptyMap(),
     val timeIssues:List<HealthDashboardTimeIssue> = emptyList(),
+    /** Not persisted: the whole scalar window exceeded the fact budget (deterministic refusal). */
+    val overBudget:Boolean = false,
 ) { override fun toString()="HealthDashboardProjection(REDACTED)" }
 
 /** Existing time-audit refusals, scoped to their actual source and parent interval. */
