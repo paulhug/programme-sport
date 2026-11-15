@@ -273,9 +273,12 @@ internal class HealthDashboardProjectionStore(private val db:SupportSQLiteDataba
             days.flatMap {it.days}.sortedBy {it.day},eventViews.values.sortedByDescending {it.start},
             days.flatMap {it.intervalObservations}.distinctBy {it.id},HealthExclusionCounts.from(observations,complete,HealthObservationScope.SCALAR_HEADERS),
             observations.groupBy {it.at.atZone(zone).toLocalDate()}.mapValues {(_,v)->HealthExclusionCounts.from(v,complete,HealthObservationScope.SCALAR_HEADERS)},
-            days.flatMap {it.timeIssues}.distinctBy {it.revision},denseDay=denseDay(from,through,zone))
+            days.flatMap {it.timeIssues}.distinctBy {it.revision},denseDay=from<through && denseDay(from,through,zone))
     }
-    /** Mirrors the bounded streaming dashboard reader's per-day page ceiling (more than
+    /** A single civil day is proven by its own committed row (one bounded payload, already under the
+     *  scalar budget): it stays a complete read. Only a multi-day window holding such a day keeps the
+     *  streaming reader's in-bloc refusal (HealthPlatformStoreTest vs HealthDenseContinuityTest).
+     *  Mirrors the bounded streaming dashboard reader's per-day page ceiling (more than
      *  [DENSE_DAY_RECORDS] current dashboard records overlapping one civil day). Reads only this
      *  projection's own record table, never archive heads, revisions, pages or browse rows. */
     private fun denseDay(from:LocalDate,through:LocalDate,zone:ZoneId):Boolean {
