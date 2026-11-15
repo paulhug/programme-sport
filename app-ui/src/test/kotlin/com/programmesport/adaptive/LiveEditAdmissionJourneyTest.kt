@@ -87,8 +87,14 @@ class LiveEditAdmissionJourneyTest {
         val fact = adapted.actual.single()
         val before = sports()
         compose.runOnIdle { oldReplace() }
-        compose.awaitOrDump("ancienne cible conservée sans réaffectation", 30_000) { has("live-edit-target-unavailable") && !vm().busy.value }
-        compose.onNodeWithTag("live-edit-check").assertIsNotEnabled()
+        // V1.1 rule (decided 15/11): a callback from before the adaptation is refused upstream; nothing opens or writes.
+        compose.waitForIdle()
+        assertFalse(has("live-edit-target-unavailable"))
+        assertEquals(before, sports())
+        // The person then adapts the remaining target from its current, freshly rendered button.
+        tap("training-rail-${replacement.id}")
+        tap("training-replace-${replacement.id}")
+        compose.awaitOrDump("éditeur ouvert sur la cible restante", 30_000) { has("live-edit-check") && !vm().busy.value }
         tap("choice-Étape à adapter")
         val historicLabel = "${initial.plan.steps.indexOf(old) + 1}. ${vm().pack.exercises.single { it.id == old.exercise }.fr}"
         compose.onNode(hasText(historicLabel, substring = true) and hasAnyAncestor(isPopup())).assertDoesNotExist()
