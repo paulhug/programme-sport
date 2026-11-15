@@ -72,3 +72,17 @@ Les classes en `@Config(sdk=[34,36])` comptent chaque test deux fois.
   clé positionnelle restaurée à la réouverture ne correspond peut-être plus à celle de l'éditeur, ou la valeur
   `editing` capturée est celle d'avant l'ouverture. Non tranché dans le budget de ~25 min par cas.
 - **Aucun changement produit** pour ce cas. À reprendre avec une trace des clés `editing` capturées/restaurées.
+
+### AmbitionDeclarationCreationApplicationJourneyTest (B5) — brouillon de déclaration non restauré — CORRIGÉ (`84a23a4ec`)
+
+- **Constaté** : après `scenario.recreate()`, la feuille revient à « 1 · AMBITION » (phrase) au lieu de
+  l'éditeur de déclaration : `ambition-declaration-prepare` absent (« source draft restored without its P4 review »).
+- **Cause** : `AmbitionAtelier2027` remet `detailedCreation = false` dans un `LaunchedEffect(compactCreation,
+  phraseEditable, currentStep, confirmed)`, relancé à CHAQUE nouvelle composition. Ce garde-fou (« une nouvelle
+  ouverture de Créer n'est pas redirigée par un ancien onglet avancé restauré ») s'appliquait aussi à la recréation
+  d'Activity de la même ouverture : la vue détaillée restaurée était refermée.
+- **Correctif** : `MainActivity` compte les ouvertures réelles (`ambitionOpening`, `ambitionOpenSeen` en
+  `rememberSaveable` : une recréation garde la même ouverture) et le passe en `openingId` ; l'atelier mémorise
+  l'ouverture et l'étape déjà traitées et ne remet la vue compacte que sur une nouvelle ouverture ou un vrai
+  changement d'étape. `openingId = null` (appelants de test directs) garde l'ancien comportement. Fichiers non épinglés.
+- **Résultat** : AmbitionDeclarationCreationApplicationJourneyTest 2/3 → **3/3**.
