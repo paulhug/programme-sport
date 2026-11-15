@@ -12,13 +12,13 @@ Chaque classe app-ui est affectée au premier préfixe qu'elle contient (Health,
 |---|---|---|---|
 | domain/engine/data-local | à refaire | | |
 | Health (91 classes) | fait (1392 s, recompilation complète) | 371 (3 @Ignore existants) | 0 |
-| Outdoor | en cours | | |
-| Planning + Training | à faire | | |
-| Ambition | à faire | | |
-| Assistant | à faire | | |
-| Goal | à faire | | |
-| Program | à faire | | |
-| Reste 00–03 | à faire | | |
+| Outdoor (122 classes) | fait (235 s) | 518 | 2 |
+| Planning + Training (33 classes) | fait (285 s) | 109 | 0 |
+| Ambition (54 classes) | fait (214 s) | 178 | 2 |
+| Assistant (94 classes) | fait (324 s) | 459 | 5 |
+| Goal (35 classes) | fait (249 s) | 148 | 0 |
+| Program (24 classes) | fait (171 s) | 91 | 0 |
+| Reste 00–03 | en cours | | |
 
 ## Défauts fuseau (non bloquants APK)
 - HealthPlatformStoreTest (6 tests, ancienne base) : `HealthDashboardProjectionStore.ensure()` enregistre la projection pour `ZoneId.systemDefault()`, le test lit en `ZoneId.of("UTC")`. Hors UTC : projection absente (« Required value was null », 455 lectures brutes). 25/25 sous `TZ=UTC`.
@@ -32,6 +32,15 @@ Pistes relevées alors, à revérifier sur la nouvelle base :
 ## Échecs (nouvelle base)
 | Module | Classe | Test | Message | Relance seule | Statut |
 |---|---|---|---|---|---|
+| app-ui | OutdoorProviderContinuityJourneyTest | disabledProviderAndPermissionLossCutTheRealTrace… | NullPointerException | à faire | |
+| app-ui | OutdoorTraceRestoreJourneyTest | restoredReceiptOpensTheExistingCanonicalActivity… | Restauration atomique non disponible sur cet hôte | — | limite d'environnement connue |
+| app-ui | AmbitionMeasuredMethodsApplicationJourneyTest | aDeclaredNonTechnicalRunningDescent…AfterReopening | assertion d'un nœud ambition-… | à faire | |
+| app-ui | AmbitionAssistantPhraseGuardTest | exactDraftAndInteractiveScopeGuard… | expected « Je veux faire 20 tractions » but was « » | à faire | piste : ordre de publication du contrôleur |
+| app-ui | AssistantDurableIntentJourneyTest | moveReplaysTheRealPlanner… | « Cette proposition a déjà été confirmée ou retirée. » | à faire | piste : bombe de date (horloge système) |
+| app-ui | AssistantPlannedOccurrenceP4Test | moveReplaysTheRealPlanner… | idem | à faire | idem |
+| app-ui | AssistantPlannedOccurrenceP4Test | ownMoveReceiptAllowsFreshCancellation… | idem | à faire | idem |
+| app-ui | AssistantEntityClarificationMainJourneyTest | eachAmbiguousClauseNeedsItsOwnChoice… | action-card-prepared faux après 30 s | à faire | |
+| app-ui | AssistantManualHandoffJourneyTest | oldNavigationCannotCrossLifecycleAppLock… | AssertionError | à faire | |
 
 ## Tableau final
 _(en cours)_
