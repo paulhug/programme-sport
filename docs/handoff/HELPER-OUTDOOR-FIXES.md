@@ -53,7 +53,7 @@ Tests concernés : `NativeMapGestureStyleCameraJourneyTest`, 3 tests, toujours e
 
 ## Non-régression (helper/outdoor-fixes, une classe à la fois)
 Classes : toutes les `Outdoor*`, `NativeMap*`, `Route*` et `Atlas*` de app-ui (162), plus `MapCreditsWidthJourneyTest`. Toute classe en échec est relancée sur la base c8abc98b5 (worktree séparé, rien n'est commité depuis la base).
-Avancement : 163/163 classes exécutées ; 158 OK ; 4 en échec préexistant ; 0 régression(s) à analyser ; 1 en attente de vérification sur la base.
+Avancement : 163/163 classes exécutées ; 159 OK ; 4 en échec préexistant ; 0 régression(s) à analyser ; 0 en attente de vérification sur la base.
 
 | Classe | Résultat sur la branche | Même classe sur la base | Classement |
 |---|---|---|---|
@@ -183,7 +183,7 @@ Avancement : 163/163 classes exécutées ; 158 OK ; 4 en échec préexistant ; 0
 | OutdoorRoute2027JourneyTest | OK 13/13 | | |
 | OutdoorRouteRepositoryTest | OK 1/1 | | |
 | OutdoorServiceConvergenceTest | OK 3/3 | | |
-| OutdoorSessionCommandOwnershipTest | tests OK 2/2 mais EXIT 1 (fork d'exécution Gradle injoignable après 120 s, machine chargée) | | infrastructure, relance prévue |
+| OutdoorSessionCommandOwnershipTest | OK 2/2 (1er passage : tests OK mais exécuteur Gradle injoignable, EXIT 1 ; relance OK) | | infrastructure |
 | OutdoorShell2027JourneyTest | OK 4/4 | | |
 | OutdoorStagesJourneyTest | OK 2/2 | | |
 | OutdoorStagesReceptionTest | OK 4/4 | | |
