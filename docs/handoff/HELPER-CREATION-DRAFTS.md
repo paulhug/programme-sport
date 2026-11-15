@@ -188,3 +188,14 @@ Fichiers produit modifiés depuis la base : `AmbitionAtelier2027.kt`, `MainActiv
 | CorrectionTimerLifecycleJourneyTest | 1/1 ✅ | — |
 | RetiredCorrectionDraftsMainJourneyTest | 1/1 ✅ | — |
 | TrainingRecapReadJourneyTest | 2/2 ✅ | — |
+
+#### Régression trouvée et corrigée : boucle de frames dans `VolatileUiStateHost` (`d457f431c`)
+- `CreationNavigation.createGoesDirectlyToThePhraseAndManualCompositionRemainsAnExplicitAdvancedGesture` :
+  AppNotIdle (« Compose did not get idle … 60 SECONDS »), **reproduit seul** sur la tête (`headCN`) ; vert seul sur la base
+  (section 1) → **régression** introduite par `42df2054f`.
+- Cause : la relecture « une frame après » incrémentait `structure`, lue par le même `snapshotFlow` ; comme
+  `performSave()` n'est jamais égal à lui-même (`mutableStateSaver` crée un nouveau `MutableState` à chaque
+  sauvegarde), chaque relecture réémettait : une frame à chaque vsync, sans fin.
+- Correctif : la relecture déclenchée par `structure` capture puis s'arrête (une seule relecture par changement réel).
+- Après correctif (`loopCN`) : CreationNavigation **6/7** (= base ; seul `threeSkippedQuestions`, décision produit) ;
+  GoalDraftFormsJourneyTest **8/8** (le correctif d'origine tient).
