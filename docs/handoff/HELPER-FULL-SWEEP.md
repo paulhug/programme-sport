@@ -20,7 +20,8 @@ Chaque classe app-ui est affectée au premier préfixe qu'elle contient (Health,
 | Program (24 classes) | fait (171 s) | 91 | 0 |
 | Reste 00 (145 classes) | fait (801 s) | 651 | 3 |
 | Reste 01 (140 classes) | fait (631 s) | 567 (7 @Ignore existants) | 1 |
-| Reste 02–03 | en cours (relancé 22:46 CET : le 1er essai a lancé par erreur toute la suite app-ui faute de fichier de lot, arrêté à 30 min sans résultat exploitable) | | |
+| Reste 02 (140 classes) | fait (624 s) | 565 | 0 |
+| Reste 03 | en cours (relancé 22:46 CET : le 1er essai a lancé par erreur toute la suite app-ui faute de fichier de lot, arrêté à 30 min sans résultat exploitable) | | |
 
 ## Défauts fuseau (non bloquants APK)
 - HealthPlatformStoreTest (6 tests, ancienne base) : `HealthDashboardProjectionStore.ensure()` enregistre la projection pour `ZoneId.systemDefault()`, le test lit en `ZoneId.of("UTC")`. Hors UTC : projection absente (« Required value was null », 455 lectures brutes). 25/25 sous `TZ=UTC`.
