@@ -1,0 +1,24 @@
+Mission suivante (repo paulhug/programme-sport), à faire après helper/creation-drafts.
+
+Pars de origin/claude/sharp-knuth-ox64hf (HEAD actuel) et crée la branche helper/narration-planning. Pousse régulièrement sur cette branche, et sur aucune autre. Tu corriges le code produit, jamais les tests : aucun test affaibli, ignoré, ralenti ou supprimé.
+
+PARTIE 1 — NarrationPayloadPrivacyTest (2 tests, B5)
+- withdrawingHealthRemovesAPublicSceneBodyNarrativeAndStillAllowsPublicBarbellFacts
+- aLateOldRequestCannotFillTheNewSlotAfterWithdrawalAndReopening
+Constat de Claude, avec des traces System.err dans rememberScopedNarration (ScopedNarrationHost.kt) : après le retrait Santé, le composant se recompose une fois (allowed=false). Ensuite, le changement de « facts » fait dans runOnIdle ne provoque plus AUCUNE recomposition : rememberScopedNarration n'est même plus appelé, et calls reste à 1. Trouve pourquoi la composition cesse de se recomposer. Pistes : lifecycle.currentStateFlow.collectAsState, LaunchedEffect(slot) qui se termine quand allowed=false, état de lecture dans CompositionLocalProvider. Suspect historique : 61e49f3ce (clés slot/lifecycle).
+
+PARTIE 2 — instabilités de planification après rotation
+PlanningSourceReturnJourneyTest et PlanningCardOwnershipJourneyTest échouent au hasard, un ou deux tests à chaque passage, y compris sur une base ancienne. Échecs typiques après restoration.emulateSavedInstanceStateRestore() : planning-move-time, planning-move-submit, planning-cancel-keep, planning-goal-selection-stale ou planning-selection-stale introuvables. Les fiches de SportPlanningScreen.kt s'ouvrent maintenant entièrement dépliées (skipPartiallyExpanded=true) : CardOwnership est passé à 5/5, et SourceReturn n'a plus qu'un échec par passage au lieu de deux. Rends la restauration de ces fiches déterministe côté produit (état rememberSaveable de move, moveSelection, la confirmation d'annulation et les sélections de ligne ou d'objectif, réapparition de la fiche après recréation). Valide en lançant chaque classe 3 fois de suite : 0 échec attendu.
+
+Commande, une seule exécution Gradle à la fois :
+./gradlew -q :app-ui:testDebugUnitTest --tests '*NomDeLaClasse' --max-workers=2 -Dorg.gradle.jvmargs=-Xmx5g -Pkotlin.compiler.execution.strategy=in-process
+
+Relance aussi PlanningUndoReceiptJourneyTest, PlanningJournalCourseJourneyTest et NarrationSettingsRevocationTest pour vérifier qu'ils restent verts. Documente dans docs/handoff/HELPER-NARRATION-PLANNING.md : la cause, le correctif, les tests relancés et le résultat.
+
+INTERDITS :
+- toucher au stockage chiffré, aux schémas, aux sauvegardes, aux permissions ou à la signature ;
+- modifier les fichiers épinglés par tools/v2/quality (Brief2027, Chapters2027, Health2027, Ask2027, Surfaces2027) ;
+- mettre des données de santé personnelles dans les sorties ;
+- pousser ailleurs que sur helper/narration-planning.
+
+Préviens quand c'est terminé.
