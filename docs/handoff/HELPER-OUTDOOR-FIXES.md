@@ -53,7 +53,7 @@ Tests concernés : `NativeMapGestureStyleCameraJourneyTest`, 3 tests, toujours e
 
 ## Non-régression (helper/outdoor-fixes, une classe à la fois)
 Classes : toutes les `Outdoor*`, `NativeMap*`, `Route*` et `Atlas*` de app-ui (162), plus `MapCreditsWidthJourneyTest`. Toute classe en échec est relancée sur la base c8abc98b5 (worktree séparé, rien n'est commité depuis la base).
-Avancement : 105/163 classes exécutées ; 101 OK ; 2 en échec préexistant ; 0 régression(s) à analyser ; 2 en attente de vérification sur la base.
+Avancement : 108/163 classes exécutées ; 104 OK ; 2 en échec préexistant ; 0 régression(s) à analyser ; 2 en attente de vérification sur la base.
 
 | Classe | Résultat sur la branche | Même classe sur la base | Classement |
 |---|---|---|---|
@@ -162,9 +162,9 @@ Avancement : 105/163 classes exécutées ; 101 OK ; 2 en échec préexistant ; 0
 | OutdoorQualitativePreviewJourneyTest | OK 1/1 | | |
 | OutdoorRasterReliabilityTest | OK 8/8 | | |
 | OutdoorRecordedPageBindingTest | OK 4/4 | | |
-| OutdoorRecordingAccessJourneyTest | (à venir) | | |
-| OutdoorRecordingAcquisitionEpochTest | (à venir) | | |
-| OutdoorRecordingBindingTest | (à venir) | | |
+| OutdoorRecordingAccessJourneyTest | OK 2/2 | | |
+| OutdoorRecordingAcquisitionEpochTest | OK 1/1 | | |
+| OutdoorRecordingBindingTest | OK 3/3 | | |
 | OutdoorRecordingCommandGuardTest | (à venir) | | |
 | OutdoorRecordingCommandTargetTest | (à venir) | | |
 | OutdoorRecordingDiagnosticSourceTest | (à venir) | | |
