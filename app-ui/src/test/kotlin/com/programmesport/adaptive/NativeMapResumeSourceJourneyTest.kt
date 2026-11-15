@@ -1,4 +1,4 @@
-﻿package com.programmesport.adaptive
+package com.programmesport.adaptive
 
 import android.os.Looper
 import androidx.compose.runtime.*

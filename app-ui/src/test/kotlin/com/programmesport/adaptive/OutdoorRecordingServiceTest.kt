@@ -1,4 +1,4 @@
-﻿package com.programmesport.adaptive
+package com.programmesport.adaptive
 
 import android.Manifest
 import android.content.Intent

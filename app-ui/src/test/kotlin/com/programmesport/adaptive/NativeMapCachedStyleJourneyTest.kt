@@ -1,4 +1,4 @@
-﻿package com.programmesport.adaptive
+package com.programmesport.adaptive
 
 import androidx.compose.runtime.*
 import androidx.compose.ui.test.junit4.createComposeRule
