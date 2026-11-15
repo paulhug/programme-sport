@@ -53,12 +53,12 @@ Tests concernés : `NativeMapGestureStyleCameraJourneyTest`, 3 tests, toujours e
 
 ## Non-régression (helper/outdoor-fixes, une classe à la fois)
 Classes : toutes les `Outdoor*`, `NativeMap*`, `Route*` et `Atlas*` de app-ui (162), plus `MapCreditsWidthJourneyTest`. Toute classe en échec est relancée sur la base c8abc98b5 (worktree séparé, rien n'est commité depuis la base).
-Avancement : 163/163 classes exécutées ; 155 OK ; 4 en échec préexistant ; 0 régression(s) à analyser ; 4 en attente de vérification sur la base.
+Avancement : 163/163 classes exécutées ; 156 OK ; 4 en échec préexistant ; 0 régression(s) à analyser ; 3 en attente de vérification sur la base.
 
 | Classe | Résultat sur la branche | Même classe sur la base | Classement |
 |---|---|---|---|
 | AtlasActivityJourneyTest | ÉCHEC 0/1 : `savedReliefOpensItsOwnRouteAndActivitySpecificAtlasWithoutWritingJournal` | base : 1 échec(s) | **préexistant** |
-| NativeMapCachedStyleJourneyTest | tests OK 4/4 mais EXIT 1 (fork d'exécution Gradle injoignable après 120 s, machine chargée) | | infrastructure, relance prévue |
+| NativeMapCachedStyleJourneyTest | OK 4/4 (1er passage : tests OK mais exécuteur Gradle injoignable, EXIT 1 ; relance OK) | | infrastructure |
 | NativeMapCameraCommandsTest | OK 1/1 | | |
 | NativeMapCameraPresentationTest | OK 3/3 | | |
 | NativeMapCreationProbeTest | OK 4/4 | | |
