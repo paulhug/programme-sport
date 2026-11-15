@@ -98,13 +98,22 @@ internal fun AmbitionAtelier2027(
     localReadState: AmbitionLocalReadState = AmbitionLocalReadState.IDLE,
     onRetryLocalRead: (() -> Unit)? = null,
     focusedRequirementId: String? = null,
+    /** Host count of real openings; null keeps the historical « every new composition is a new opening ». */
+    openingId: Int? = null,
 ) {
     var detailedCreation by rememberSaveable { mutableStateOf(compactCreation && scene.currentStep == AtelierStep.KNOWN) }
     var answeredCreationQuestions by rememberSaveable { mutableStateOf(emptyList<String>()) }
-    LaunchedEffect(compactCreation, phraseEditable, scene.currentStep, scene.understanding.confirmed) {
+    var handledOpening by rememberSaveable { mutableStateOf<Int?>(null) }
+    var handledStage by rememberSaveable { mutableStateOf<String?>(null) }
+    LaunchedEffect(compactCreation, phraseEditable, scene.currentStep, scene.understanding.confirmed, openingId) {
         // A new Create opening / explicit return to the phrase cannot be redirected by an older
         // restored advanced tab. Manually opening advanced conditions keeps its current owner.
-        if (compactCreation && phraseEditable && !scene.understanding.confirmed && scene.currentStep == AtelierStep.UNDERSTOOD)
+        // An Activity recreation of the SAME opening (same host opening, same stage) is neither:
+        // it keeps the restored detailed view and its unsubmitted drafts.
+        val stage = "$compactCreation|$phraseEditable|${scene.currentStep}|${scene.understanding.confirmed}"
+        val transition = openingId == null || handledOpening != openingId || handledStage != stage
+        handledOpening = openingId; handledStage = stage
+        if (transition && compactCreation && phraseEditable && !scene.understanding.confirmed && scene.currentStep == AtelierStep.UNDERSTOOD)
             detailedCreation = false
     }
     if (compactCreation && phraseEditable && !detailedCreation) {

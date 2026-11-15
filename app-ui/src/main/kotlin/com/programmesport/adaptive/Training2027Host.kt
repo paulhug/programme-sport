@@ -1,6 +1,5 @@
 package com.programmesport.adaptive
 
-import android.os.SystemClock
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -69,8 +68,13 @@ internal fun TrainingLiveHost(
         }
     }
     val restrictions = remember(s, state.pain) { trainingRestrictions(s, state.pain, vm.pack, System.currentTimeMillis()) }
-    val scene = remember(s, restrictions) {
-        LiveSessions.scene(LiveInputs(s, exercises, ProbeClock(System.currentTimeMillis(), SystemClock.elapsedRealtime(), vm.boot()), restrictions))
+    // The scene's action probes read the SAME session clock as the recovery card below. A changed time
+    // origin (reboot) recomputes it even when the session itself is unchanged, so an unknown rest is
+    // never offered « +30 s » from a probe frozen on the previous origin.
+    val probeOrigin = clock.boot
+    val scene = remember(s, restrictions, probeOrigin) {
+        val probe = runtime.clock.now()
+        LiveSessions.scene(LiveInputs(s, exercises, ProbeClock(probe.wall, probe.mono, probe.boot), restrictions))
     }
     // The click captures its reviewed source in the existing Activity RAM memory BEFORE the sheet mounts.
     // Only the opaque key is saveable. A restored key without RAM never blesses today's source.

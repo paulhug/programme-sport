@@ -607,6 +607,9 @@ fun SportApp(
     var librarySection by rememberSaveable { mutableStateOf("exercises") }
     var equipment by navigationMemory.equipmentDraft
     var equipmentFromCalibration by rememberSaveable { mutableStateOf(false) }
+    // Each equipment form opened from calibration is a new sub-step: its abandoned fields never
+    // restore into the next one, while the calibration modal memory itself is kept (B1).
+    var calibrationEquipmentOpening by rememberSaveable { mutableIntStateOf(0) }
     var editObjectIds by rememberSaveable { mutableStateOf<Map<String, String>>(emptyMap()) }
     var editObjectsRestored by remember { mutableStateOf(false) }
     LaunchedEffect(state.loaded) {
@@ -657,6 +660,14 @@ fun SportApp(
     // being one of two similarly-named destinations in "Plus".
     var programsHubOpen by rememberSaveable { mutableStateOf(false) }
     var ambitionOpen by rememberSaveable { mutableStateOf(false) }
+    // Counts real openings of the creation sheet. An Activity recreation restores ambitionOpenSeen and
+    // therefore keeps the same opening: the sheet's restored detailed view is not mistaken for a new one.
+    var ambitionOpening by rememberSaveable { mutableIntStateOf(0) }
+    var ambitionOpenSeen by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(ambitionOpen) {
+        if (ambitionOpen && !ambitionOpenSeen) ambitionOpening++
+        ambitionOpenSeen = ambitionOpen
+    }
     // Question identities, not answers: closing/reopening must not restart the three-question budget.
     var creationQuestionIds by rememberSaveable { mutableStateOf(emptyList<String>()) }
     var ambitionCatalogue by rememberSaveable { mutableStateOf(false) }
@@ -1312,6 +1323,7 @@ fun SportApp(
                 creationZoneId = civilClock.zone.id,
                 onAsk = { askScreenContext(null, "Aide-moi à préciser cette ambition : " + ambitionScene.phrase) },
                 compactCreation = ambitionEditingGoalId == null,
+                openingId = ambitionOpening,
                 phraseEditable = ambitionEditingGoalId == null,
                 prepareLabelFr = if (ambitionEditingGoalId == null) "Vérifier et créer mon programme" else "Revoir les conditions de cette ambition",
                 noticeFr = ambitionNotice,
@@ -2490,7 +2502,10 @@ fun SportApp(
             "equipment" -> equipment?.id
             else -> null
         }
-        "$kind:${id.orEmpty()}"
+        // Equipment opened from calibration belongs to that calibration: clearing here would bump
+        // the volatile revision, whose key enters every descendant rememberSaveable key, so the
+        // calibration fields saved by screenStates would no longer match on return (B1).
+        if (kind == "equipment" && equipmentFromCalibration) "calibration:" else "$kind:${id.orEmpty()}"
     }
     LaunchedEffect(modalOwner) {
         if (navigationMemory.modalOwner != modalOwner) {
@@ -2638,7 +2653,7 @@ fun SportApp(
             modal = "pain"
         }, { p -> pain = p; painSpotId = null; modal = "pain" })
         "equipment" ->
-            equipment?.let { e ->
+            equipment?.let { e -> key(if (equipmentFromCalibration) calibrationEquipmentOpening else -1) {
                 val returnFromEquipment = {
                     modal = if (equipmentFromCalibration) "calibration" else null
                     equipmentFromCalibration = false
@@ -2649,7 +2664,7 @@ fun SportApp(
                     current = state.equipment.singleOrNull { it.id == e.id }, dismiss = returnFromEquipment) { expected, value, failed, accepted ->
                     vm.saveEquipment(expected, value, onError = failed, onSaved = accepted)
                 }
-            }
+            } }
         "settings" ->
             SettingsForm(state.settings, { modal = null }) { s ->
                 vm.run {
@@ -2671,6 +2686,7 @@ fun SportApp(
                             return@equipmentCalibration
                         }
                         equipment = selected
+                        calibrationEquipmentOpening++
                         equipmentFromCalibration = true
                         modal = "equipment"
                     }

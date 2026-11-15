@@ -5,9 +5,11 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.currentCompositeKeyHash
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -44,6 +46,17 @@ internal fun VolatileUiStateHost(memory: VolatileUiStateMemory, content: @Compos
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val owner = memory.revision
     val registry = remember(memory, owner) { SaveableStateRegistry(memory.restored()) { true } }
+    // The enclosing save (Activity onSaveInstanceState, an outer VolatileUiStateHost, a restoration)
+    // first snapshots THIS registry while every descendant provider is still attached. The provider
+    // returns null, so nothing of the draft enters the enclosing registry or an Android Bundle.
+    // snapshotFlow alone misses providers registered later without a state read changing (e.g. a
+    // nested SaveableStateHolder child re-entering), and the disposal read may already be empty.
+    val parentRegistry = LocalSaveableStateRegistry.current
+    val captureKey = "volatile-ui-capture:" + currentCompositeKeyHash.toString(36)
+    DisposableEffect(parentRegistry, memory, registry, captureKey) {
+        val entry = parentRegistry?.registerProvider(captureKey) { memory.capture(registry, owner); null }
+        onDispose { entry?.unregister() }
+    }
     key(memory, owner) {
         CompositionLocalProvider(LocalSaveableStateRegistry provides registry, content = content)
     }
@@ -65,7 +78,21 @@ internal fun VolatileUiStateHost(memory: VolatileUiStateMemory, content: @Compos
     }
     // Follow every edit while mounted: on disposal the providers may already be released, so the
     // retained snapshot must already hold the latest unsubmitted values.
+    // A change read here may itself mount new saveable fields (an editor opening, a nested holder
+    // re-entering). They compose on the next frame, after this read: re-read once after that frame so
+    // the new fields are both captured and observed.
+    // performSave() is never equal to itself across reads (mutableStateSaver wraps each value in a new
+    // MutableState), so the re-read must not schedule another one: one re-read per change, never a
+    // frame loop (a loop keeps Compose busy forever: AppNotIdle, and a frame every vsync in production).
+    val structure = remember(memory, registry) { mutableIntStateOf(0) }
     LaunchedEffect(memory, registry, owner) {
-        snapshotFlow { registry.performSave() }.collect { memory.capture(registry, owner) }
+        var reread = -1
+        snapshotFlow { structure.intValue to registry.performSave() }.collect { (tick, _) ->
+            memory.capture(registry, owner)
+            if (tick == reread) { reread = -1; return@collect }
+            withFrameNanos { }
+            reread = tick + 1
+            structure.intValue = reread
+        }
     }
 }
