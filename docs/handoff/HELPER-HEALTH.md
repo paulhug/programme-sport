@@ -93,7 +93,11 @@ Toutes les autres pannes viennent de la logique d'import, de lecture ou de stock
 - Piste : remonter le remontage à l'intérieur du provider, ou ne pas faire varier la clé du groupe parent.
 - Suspect : `36b07d50c` (2026-11-14, « la navigation Santé survit au changement de fuseau »). Le correctif et le test arrivent ensemble, et le test est rouge.
 
-**P9 — ProgressLongitudinalJourneyTest** (4 tests)
+**P9 — ProgressLongitudinalJourneyTest** (4 tests) — cause exacte établie par Claude le 15/11 (traces) :
+- `HealthDashboardProjectionStore.read` renvoie 8 jours, TOUS complets, mais `complete=false` parce que `eventViews.ambiguous=true`.
+- Une nuit de sommeil qui traverse minuit est projetée dans les deux jours civils. Chaque jour la construit avec ses propres observations (`HealthEpisodes.build` par jour) : les deux vues partagent l'ancre de séance sans que l'une contienne l'autre, et `HealthEpisodeViews.singleViews` les déclare donc contradictoires.
+- Correctif à faire hors fichier épinglé : construire l'épisode d'une nuit avec toutes ses observations (quel que soit le jour de stockage), ou fusionner à la lecture les vues d'un même id dont les observations sont compatibles, avant `singleViews`.
+- Ancien diagnostic conservé ci-dessous.
 - Observé : avec 7 nuits et 4 mesures SYNTHETIC, Repos affiche « Période trop dense / Trop de nuits à lire d'un coup ». L'évolution corporelle affiche « Période trop dense » et ne lit que le journal (dernier point `8 nov. 2026 : 82,9 kg · import · Samsung Health` au lieu de 81,6 kg import Santé). Les attentes de 15 s expirent.
 - Attendu : nuits fusionnées/comptées, mesures Santé lues avec le journal.
 - Cause : `HealthReading2027.universe` (l. 127-130) renvoie `limited=true` dès que la projection est absente ou incomplète. `ed0ccf21c` n'a corrigé que `readDashboard`/`HealthFacts`.
