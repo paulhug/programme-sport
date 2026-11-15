@@ -39,15 +39,17 @@ Pistes relevées alors, à revérifier sur la nouvelle base :
 | app-ui | OutdoorTraceRestoreJourneyTest | restoredReceiptOpensTheExistingCanonicalActivity… | Restauration atomique non disponible sur cet hôte | — | limite d'environnement connue |
 | app-ui | AmbitionMeasuredMethodsApplicationJourneyTest | aDeclaredNonTechnicalRunningDescent…AfterReopening | assertion d'un nœud ambition-… | à faire | |
 | app-ui | AmbitionAssistantPhraseGuardTest | exactDraftAndInteractiveScopeGuard… | expected « Je veux faire 20 tractions » but was « » | à faire | piste : ordre de publication du contrôleur |
-| app-ui | AssistantDurableIntentJourneyTest | moveReplaysTheRealPlanner… | « Cette proposition a déjà été confirmée ou retirée. » | à faire | piste : bombe de date (horloge système) |
-| app-ui | AssistantPlannedOccurrenceP4Test | moveReplaysTheRealPlanner… | idem | à faire | idem |
-| app-ui | AssistantPlannedOccurrenceP4Test | ownMoveReceiptAllowsFreshCancellation… | idem | à faire | idem |
-| app-ui | AssistantEntityClarificationMainJourneyTest | eachAmbiguousClauseNeedsItsOwnChoice… | action-card-prepared faux après 30 s | à faire | |
-| app-ui | AssistantManualHandoffJourneyTest | oldNavigationCannotCrossLifecycleAppLock… | AssertionError | à faire | |
-| app-ui | D37PlacementTransactionTest | realConditionsAndC7AdoptionReopenThenPlaceOneExactActivityAndUndo | IllegalStateException: connection pool has been closed | à faire | |
+| app-ui | AssistantDurableIntentJourneyTest | moveReplaysTheRealPlanner… | « Cette proposition a déjà été confirmée ou retirée. » | — | attribué GLM (helper/glm-assistant) ; piste transmise : bombe de date, voir note |
+| app-ui | AssistantPlannedOccurrenceP4Test | moveReplaysTheRealPlanner… | idem | — | attribué GLM (helper/glm-assistant) ; piste transmise : bombe de date, voir note |
+| app-ui | AssistantPlannedOccurrenceP4Test | ownMoveReceiptAllowsFreshCancellation… | idem | — | attribué GLM (helper/glm-assistant) ; piste transmise : bombe de date, voir note |
+| app-ui | AssistantEntityClarificationMainJourneyTest | eachAmbiguousClauseNeedsItsOwnChoice… | action-card-prepared faux après 30 s | — | attribué GLM (helper/glm-assistant) |
+| app-ui | AssistantManualHandoffJourneyTest | oldNavigationCannotCrossLifecycleAppLock… | AssertionError | — | attribué GLM (helper/glm-assistant) |
+| app-ui | D37PlacementTransactionTest | realConditionsAndC7AdoptionReopenThenPlaceOneExactActivityAndUndo | IllegalStateException: connection pool has been closed | — | attribué GLM (helper/glm-assistant) |
 | app-ui | BodyImageGenerationJourneyTest | anOldDrawFunctionCannotReportIntoAnEqualButDistinctSource… | « current source software commit » faux après 15 s | — | limite d'environnement connue (rendu BodyImage) |
 | app-ui | DigitalBodyGeometryReadinessTest | actualSilhouetteAndKnownReadingsAreDrawnBeforeAtlasWork… | « raster really drawn while atlas work is held » faux après 20 s | — | limite d'environnement connue (rendu DigitalBody) |
 | app-ui | FirstGripReferenceApplicationJourneyTest | missingGripChoosesActualProtocolAndConditions… | performScrollTo : nœud ambition-… introuvable | à faire | |
+| app-ui | WeekReviewJourneyTest | sourceAndRecreationRetainReviewAndJournalCorrectionReplacesDisplayedFacts | open-week-review non affiché | à faire | |
+| app-ui | WeekReviewJourneyTest | copilotAdoptionOpensTheCanonicalPlannedActivityAndItsStartPreview | texte « Préparer la semaine … » introuvable | à faire | |
 
 ## Tableau final
 _(en cours)_
