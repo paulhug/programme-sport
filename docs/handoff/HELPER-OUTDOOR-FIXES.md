@@ -53,7 +53,7 @@ Tests concernés : `NativeMapGestureStyleCameraJourneyTest`, 3 tests, toujours e
 
 ## Non-régression (helper/outdoor-fixes, une classe à la fois)
 Classes : toutes les `Outdoor*`, `NativeMap*`, `Route*` et `Atlas*` de app-ui (162), plus `MapCreditsWidthJourneyTest`. Toute classe en échec est relancée sur la base c8abc98b5 (worktree séparé, rien n'est commité depuis la base).
-Avancement : 153/163 classes exécutées ; 146 OK ; 2 en échec préexistant ; 0 régression(s) à analyser ; 5 en attente de vérification sur la base.
+Avancement : 156/163 classes exécutées ; 148 OK ; 2 en échec préexistant ; 0 régression(s) à analyser ; 6 en attente de vérification sur la base.
 
 | Classe | Résultat sur la branche | Même classe sur la base | Classement |
 |---|---|---|---|
@@ -210,9 +210,9 @@ Avancement : 153/163 classes exécutées ; 146 OK ; 2 en échec préexistant ; 0
 | RouteFailureJourneyTest | OK 3/3 | | |
 | RouteItineraryJourneyTest | OK 1/1 | | |
 | RoutePlaceChainJourneyTest | OK 7/7 | | |
-| RoutePlannerAssistantDraftTest | (à venir) | | |
-| RoutePlannerMapContinuityJourneyTest | (à venir) | | |
-| RoutePlannerMapStateTest | (à venir) | | |
+| RoutePlannerAssistantDraftTest | OK 7/7 | | |
+| RoutePlannerMapContinuityJourneyTest | ÉCHEC 1/2 : `searchedAddressClosedCardExactMarkerZoomAndSelectedRouteSurviveRotationThenBecomeARealArrival` |  | base à vérifier |
+| RoutePlannerMapStateTest | OK 4/4 | | |
 | RoutePlannerOperationJourneyTest | (à venir) | | |
 | RoutePlannerPrivateDraftTest | (à venir) | | |
 | RouteProfileInspectionTest | (à venir) | | |
