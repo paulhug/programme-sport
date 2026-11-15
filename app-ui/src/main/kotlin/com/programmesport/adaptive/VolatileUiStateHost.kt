@@ -80,13 +80,19 @@ internal fun VolatileUiStateHost(memory: VolatileUiStateMemory, content: @Compos
     // retained snapshot must already hold the latest unsubmitted values.
     // A change read here may itself mount new saveable fields (an editor opening, a nested holder
     // re-entering). They compose on the next frame, after this read: re-read once after that frame so
-    // the new fields are both captured and observed. An unchanged re-read emits nothing.
+    // the new fields are both captured and observed.
+    // performSave() is never equal to itself across reads (mutableStateSaver wraps each value in a new
+    // MutableState), so the re-read must not schedule another one: one re-read per change, never a
+    // frame loop (a loop keeps Compose busy forever: AppNotIdle, and a frame every vsync in production).
     val structure = remember(memory, registry) { mutableIntStateOf(0) }
     LaunchedEffect(memory, registry, owner) {
-        snapshotFlow { structure.intValue; registry.performSave() }.collect {
+        var reread = -1
+        snapshotFlow { structure.intValue to registry.performSave() }.collect { (tick, _) ->
             memory.capture(registry, owner)
+            if (tick == reread) { reread = -1; return@collect }
             withFrameNanos { }
-            structure.intValue++
+            reread = tick + 1
+            structure.intValue = reread
         }
     }
 }
