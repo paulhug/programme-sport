@@ -177,6 +177,34 @@ private fun SportPlanningEditor(vm: AppModel, back: () -> Unit, preview: (Plan) 
         }
     }
     val zone = clock.zone.id
+    // The move sheet only needs the selected source, its draft and the clock: it stays composed while the planning is
+    // recalculated (after a write, an external change, a recreation or a new minute). Before, composed after the
+    // « Calcul… » early return, it vanished and came back during each recalculation, so a confirmation could hit
+    // nothing. While the current rows are not known yet, a confirmation is refused with the existing message and no write.
+    var moveRows: List<PlanningRow>? = null
+    var moveWrite: ((PlanningIntent, List<SportEngagement>) -> Unit)? = null
+    move?.let { row -> ModalBottomSheet(sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), onDismissRequest = { formOwner++; move = null }) { Column(Modifier.verticalScroll(rememberScrollState())) {
+        temporalError?.let { Text(it, color = MaterialTheme.colorScheme.error,
+            modifier = Modifier.testTag("planning-move-error").semantics { liveRegion = LiveRegionMode.Polite }) }
+        MoveForm2027(PlanningForm.TITLE_MOVE, row.titleFr, moveDraft, { moveDraft = it },
+            if (attempted) PlanningForm.checkMove(moveDraft, moveSelection?.expectedEngagements?.singleOrNull { it.id == row.engagementId }
+                ?.let { Instant.ofEpochMilli(nowMillis()).atZone(ZoneId.of(it.zoneId)).toLocalDate() } ?: clock.day) else null,
+            onSubmit = {
+                attempted = true
+                val source = moveSelection
+                val course = source?.expectedEngagements?.singleOrNull { it.id == row.engagementId }
+                val shownRows = moveRows
+                val send = moveWrite
+                if (source == null || course == null || shownRows == null || send == null ||
+                    !source.current(shownRows, current.revision, zone, clock.day))
+                    temporalError = "Ce cours ou son contexte civil a changé. Tes champs restent conservés ; ferme puis rouvre sa source avant de confirmer."
+                else PlanningForm.toMove(moveDraft, row, SportPlanningBinding.experience(course),
+                    Instant.ofEpochMilli(nowMillis()).atZone(ZoneId.of(course.zoneId)).toLocalDate()) { UUID.randomUUID().toString() }
+                    ?.let { send(it, source.expectedEngagements) }
+            },
+            onClose = { formOwner++; move = null; moveSelection = null },
+            zoneId = moveSelection?.expectedEngagements?.singleOrNull { it.id == row.engagementId }?.zoneId)
+    } } }
     // Recreation keeps the exact projection of the same revision, minute and zone (RAM, never a Bundle): restored
     // sheets, selections and confirmations are composed in the first frame instead of after a background read.
     val projection = retainedComputed(vm, "sport-planning-projection", epoch, current.revision, now / 60_000, zone, clock.refresh, recalculation) { SportPlanningBinding.input(vm.pack, current, now, zone) }
@@ -193,8 +221,14 @@ private fun SportPlanningEditor(vm: AppModel, back: () -> Unit, preview: (Plan) 
     val input = calendarRead.input
     val scene = remember(input, weekStart) { PlanningAgenda.scene(input, weekStart, 7) }
     val rows = scene.days.flatMap { it.rows }
+    moveRows = rows
     LaunchedEffect(completion?.id, lifecycleState, current.revision, rows) {
         if (completion != null && lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) {
+            // The receipt is published by the write itself, the new snapshot by the repository observer: either can
+            // arrive first. While this screen still shows the revision the write started from, the receipt waits
+            // (this effect is keyed on the revision) instead of being consumed against the old head, which used to
+            // drop the newer draft's continuation and refuse its explicit confirmation (CI only, under load).
+            if (completion.writtenRevision != current.revision && completion.baseRevision == current.revision) return@LaunchedEffect
             if (formOwner == completion.owner && rowSelection?.token == completion.selection) {
                 if (draft == completion.draft && moveDraft == completion.move) {
                     formOwner++; form = false; rowSelection = null; move = null; moveSelection = null; unresolvedMove = null; temporalError = null
@@ -288,7 +322,7 @@ private fun SportPlanningEditor(vm: AppModel, back: () -> Unit, preview: (Plan) 
             temporalError = "Ce cours ou le contexte de la semaine a changé. Relis sa source avant de confirmer."
             return
         }
-        val ticket = writeState.begin(formOwner, draft, moveDraft, rowSelection?.token) ?: return
+        val ticket = writeState.begin(formOwner, draft, moveDraft, rowSelection?.token, current.revision) ?: return
         val sourceEpoch = epoch
         val before = expected.map(SportPlanningBinding::experience)
         val requestedAt = nowMillis()
@@ -316,6 +350,7 @@ private fun SportPlanningEditor(vm: AppModel, back: () -> Unit, preview: (Plan) 
     fun write(intent: PlanningIntent, expected: List<SportEngagement> = current.engagements) {
         gestures.bind { performWrite(intent, expected) }.invoke()
     }
+    moveWrite = { intent, expected -> write(intent, expected) }
     BackHandler(onBack = gestures.bind { currentBack() })
     Page("Ma semaine", "Cours, séances prévues, propositions et séances réalisées") {
         val weekLabel = DateTimeFormatter.ofPattern("d MMM", Locale.FRENCH)
@@ -572,25 +607,6 @@ private fun SportPlanningEditor(vm: AppModel, back: () -> Unit, preview: (Plan) 
             }.invoke() })
         }
     }
-    move?.let { row -> ModalBottomSheet(sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), onDismissRequest = { formOwner++; move = null }) { Column(Modifier.verticalScroll(rememberScrollState())) {
-        temporalError?.let { Text(it, color = MaterialTheme.colorScheme.error,
-            modifier = Modifier.testTag("planning-move-error").semantics { liveRegion = LiveRegionMode.Polite }) }
-        MoveForm2027(PlanningForm.TITLE_MOVE, row.titleFr, moveDraft, { moveDraft = it },
-            if (attempted) PlanningForm.checkMove(moveDraft, moveSelection?.expectedEngagements?.singleOrNull { it.id == row.engagementId }
-                ?.let { Instant.ofEpochMilli(nowMillis()).atZone(ZoneId.of(it.zoneId)).toLocalDate() } ?: today) else null,
-            onSubmit = {
-                attempted = true
-                val source = moveSelection
-                val course = source?.expectedEngagements?.singleOrNull { it.id == row.engagementId }
-                if (source == null || course == null || !source.current(rows, current.revision, zone, today))
-                    temporalError = "Ce cours ou son contexte civil a changé. Tes champs restent conservés ; ferme puis rouvre sa source avant de confirmer."
-                else PlanningForm.toMove(moveDraft, row, SportPlanningBinding.experience(course),
-                    Instant.ofEpochMilli(nowMillis()).atZone(ZoneId.of(course.zoneId)).toLocalDate()) { UUID.randomUUID().toString() }
-                    ?.let { write(it, source.expectedEngagements) }
-            },
-            onClose = { formOwner++; move = null; moveSelection = null },
-            zoneId = moveSelection?.expectedEngagements?.singleOrNull { it.id == row.engagementId }?.zoneId)
-    } } }
     unresolvedMove?.let { issue -> ModalBottomSheet(sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), onDismissRequest = { formOwner++; unresolvedMove = null }) {
         val courseZone = ZoneId.of(issue.zoneId)
         val courseToday = Instant.ofEpochMilli(now).atZone(courseZone).toLocalDate()
