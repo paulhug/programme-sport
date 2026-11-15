@@ -23,8 +23,13 @@ object HealthEpisodeViews {
             val provedView = overlaps.any { index ->
                 val prior = kept[index]
                 val anchors = prior.observations + view.observations
-                view.observations.all { it in prior.observations } &&
-                    prior.identity?.unresolved.orEmpty().isEmpty() && view.identity?.unresolved.orEmpty().isEmpty() &&
+                // The same immutable object published by two days (same id, exactly the same
+                // observations) is always a proved redundancy, even when its identity is still
+                // unresolved against a sibling event: unresolved identity only blocks collapsing
+                // a PARTIAL view (strict observation subset, another id) of that event.
+                val sameObject = id(view.value)==id(prior.value) && view.observations==prior.observations
+                (sameObject || (view.observations.all { it in prior.observations } &&
+                    prior.identity?.unresolved.orEmpty().isEmpty() && view.identity?.unresolved.orEmpty().isEmpty())) &&
                     (prior.identity?.distinct.orEmpty() + view.identity?.distinct.orEmpty()).none { it.left in anchors && it.right in anchors }
             }
             // The same derived event published by several civil days (a night crossing midnight) is one
