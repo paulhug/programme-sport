@@ -199,3 +199,19 @@ Fichiers produit modifiés depuis la base : `AmbitionAtelier2027.kt`, `MainActiv
 - Correctif : la relecture déclenchée par `structure` capture puis s'arrête (une seule relecture par changement réel).
 - Après correctif (`loopCN`) : CreationNavigation **6/7** (= base ; seul `threeSkippedQuestions`, décision produit) ;
   GoalDraftFormsJourneyTest **8/8** (le correctif d'origine tient).
+
+### Tête finale `d457f431c` : les 7 cibles, chacune seule (`loopCN`, `fin`)
+
+| Classe | Base | Tête finale |
+|---|---|---|
+| SessionRecoveryJourneyTest | 2/3 | **3/3** ✅ |
+| GoalDraftFormsJourneyTest | 6/8 | **8/8** ✅ |
+| FinishedCorrectionJourneyTest (B6) | 2/3 | 2/3 (inchangé, non corrigé) |
+| AmbitionDeclarationCreationApplicationJourneyTest (B5) | 2/3 | **3/3** ✅ |
+| CreationNavigationApplicationJourneyTest | 6/7 | 6/7 (inchangé, décision produit) |
+| CalibrationJourneyTest (B1) | 2/3 | **3/3** ✅ |
+| RecapCorrectionRevisionTest (B7) | 0/2 | **1/2** (test 2 : décision) |
+
+### Classes voisines, chacune seule, tête finale
+| Classe | Résultat |
+|---|---|
