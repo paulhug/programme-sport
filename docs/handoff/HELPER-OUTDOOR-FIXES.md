@@ -53,7 +53,7 @@ Tests concernés : `NativeMapGestureStyleCameraJourneyTest`, 3 tests, toujours e
 
 ## Non-régression (helper/outdoor-fixes, une classe à la fois)
 Classes : toutes les `Outdoor*`, `NativeMap*`, `Route*` et `Atlas*` de app-ui (162), plus `MapCreditsWidthJourneyTest`. Toute classe en échec est relancée sur la base c8abc98b5 (worktree séparé, rien n'est commité depuis la base).
-Avancement : 70/163 classes exécutées ; 65 OK ; 1 en échec préexistant ; 0 régression(s) à analyser ; 4 en attente de vérification sur la base.
+Avancement : 83/163 classes exécutées ; 77 OK ; 1 en échec préexistant ; 0 régression(s) à analyser ; 5 en attente de vérification sur la base.
 
 | Classe | Résultat sur la branche | Même classe sur la base | Classement |
 |---|---|---|---|
@@ -127,19 +127,19 @@ Avancement : 70/163 classes exécutées ; 65 OK ; 1 en échec préexistant ; 0 r
 | OutdoorLocationUiTest | OK 26/26 | | |
 | OutdoorMap2027JourneyTest | OK 10/10 | | |
 | OutdoorMapControlsOwnershipTest | OK 1/1 | | |
-| OutdoorMapFirstHostTest | (à venir) | | |
-| OutdoorMapLocationTest | (à venir) | | |
-| OutdoorMeasuredFramingTest | (à venir) | | |
-| OutdoorMeasuredNavigationJourneyTest | (à venir) | | |
-| OutdoorMeasuredTraceContinuityTest | (à venir) | | |
-| OutdoorNotificationIdentityTest | (à venir) | | |
-| OutdoorNotificationPrivacyJourneyTest | (à venir) | | |
-| OutdoorNotificationReplacementJourneyTest | (à venir) | | |
-| OutdoorNotificationServiceTest | (à venir) | | |
-| OutdoorOfflineCoverage2027Test | (à venir) | | |
-| OutdoorOutingHost2027Test | (à venir) | | |
-| OutdoorOutingNavigationTest | (à venir) | | |
-| OutdoorPlanning2027JourneyTest | (à venir) | | |
+| OutdoorMapFirstHostTest | OK 1/1 | | |
+| OutdoorMapLocationTest | OK 8/8 | | |
+| OutdoorMeasuredFramingTest | OK 3/3 | | |
+| OutdoorMeasuredNavigationJourneyTest | ÉCHEC 0/1 : `explicitlyOpenedMeasuredTraceSurvivesRotationWithoutReopeningGpsOrInventingAPlannedTrace` |  | base à vérifier |
+| OutdoorMeasuredTraceContinuityTest | OK 3/3 | | |
+| OutdoorNotificationIdentityTest | OK 5/5 | | |
+| OutdoorNotificationPrivacyJourneyTest | OK 6/6 | | |
+| OutdoorNotificationReplacementJourneyTest | OK 1/1 | | |
+| OutdoorNotificationServiceTest | OK 8/8 | | |
+| OutdoorOfflineCoverage2027Test | OK 1/1 | | |
+| OutdoorOutingHost2027Test | OK 1/1 | | |
+| OutdoorOutingNavigationTest | OK 4/4 | | |
+| OutdoorPlanning2027JourneyTest | OK 12/12 | | |
 | OutdoorPlatformBoundaryTest | (à venir) | | |
 | OutdoorPositionDiagnosticGateTest | (à venir) | | |
 | OutdoorPositionDiagnosticTest | (à venir) | | |
