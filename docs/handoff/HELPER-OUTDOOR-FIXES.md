@@ -24,19 +24,48 @@
   - `subscribe()` refuse toute phase autre que RECORDING, donc un redémarrage différé (watch, fournisseur, demande ponctuelle) ne peut plus rien recréer.
 - Vérification : OutdoorRecordingServiceTest 8/8, OutdoorUserJourneyTest 1/1.
 
-## B3 : geste manuel contre caméra programmée (NON corrigé proprement, règle 5)
-Tests concernés : `NativeMapGestureStyleCameraJourneyTest`, 3 tests, toujours en échec, identiques à la base.
+## B3 : geste manuel contre caméra programmée (corrigé, autorisation humaine du 15/11 : `MapLibreRouteRenderer.kt` + harnais)
+Tests concernés : `NativeMapGestureStyleCameraJourneyTest` (3 tests). Base : 0/3. Après correction : **3/3**.
 
-### Ce que l'instrumentation a montré (journal temporaire, retiré)
-- Dans les trois tests, l'écouteur de geste du test (`OnCameraMoveStartedListener`, `REASON_API_GESTURE` qui appelle `commands.retire()`, `perspective.gesture()`, `target.freeCamera()`) **n'est jamais appelé**. Le diagnostic de HELPER-OUTDOOR.md (« le listener de geste appelle retire mais la requête n'est pas consommée ») part donc d'une prémisse fausse : aucun signal de geste n'atteint le produit.
-- Cause : le `CameraChangeDispatcher` réel de MapLibre 13.6.1 (vérifié au bytecode). `easeCamera` publie `onCameraMoveStarted(REASON_DEVELOPER_ANIMATION)`, ce qui passe `idle=false`. Ensuite, `executeOnCameraMoveStarted` n'appelle les écouteurs que si `idle==true` : le « started » du geste, émis pendant l'ease du produit, est avalé. L'ordre réel de `MapGestureDetector` (`cancelTransitions()` puis `onCameraMoveStarted(GESTURE)`) aboutit au même résultat, parce que `scheduleMessage(MOVE_STARTED)` fusionne le start avec l'IDLE encore en attente et le supprime. En production non plus, `MapLibreRouteRenderer` (qui détecte les gestes de la même manière) ne voit donc pas un geste qui interrompt une animation du produit.
-- Séquence observée : (1) l'idle émis par `cancelTransitions` arrive au test avec 22° et le centre exploré, mais la perspective est en `hold` de style et refuse : `idle()` renvoie false ; (2) le `onCancel` de l'ease arrive ensuite, `interrupted(22)` est refusé de la même façon ; (3) la recomposition réémet l'ease vers Paris à 50°, puisque la cible n'a jamais été libérée. L'idle explicite du test est ensuite avalé ou arrive trop tard.
+### Cause (confirmée au bytecode MapLibre 13.6.1, inchangée depuis l'analyse 672e9c876)
+- Le `CameraChangeDispatcher` réel n'appelle les `OnCameraMoveStartedListener` que si la caméra est à l'arrêt (`idle==true`). Un ease du produit (centrage GPS ou recherche, demande d'angle) publie `REASON_DEVELOPER_ANIMATION` et passe `idle=false`. Le départ `REASON_API_GESTURE` d'un geste qui interrompt cet ease est donc avalé ; en plus, `scheduleMessage(MOVE_STARTED)` le fusionne avec l'IDLE en attente émis par `cancelTransitions()`.
+- `MapLibreRouteRenderer` ne détectait les gestes que par ce canal. Il ne retirait donc jamais sa commande caméra, ne libérait pas l'angle demandé (la perspective restait en `hold`/`pending`) et la recomposition réémettait l'ease vers l'ancienne cible (Paris, 50°) par-dessus le viewport de la personne.
 
-### Pourquoi pas de correction propre dans le périmètre autorisé
-- Pour faire passer le test 1, il faudrait que l'idle d'annulation (le seul livré) soit accepté par `NativeMapPerspectiveCamera.idle()` alors que la perspective est en `hold`. Or `NativeMapPerspectiveContinuityTest.styleReplacementAndHiddenResumePreserveAngleUntilTheExactStyleIsAdmitted` exige exactement l'inverse pour la même séquence (`styleReady`, `idle(50)`, `hold()`, `idle(0)` doit renvoyer false), et `cancelledAnglesAreNeverCommittedAndAutomaticRetryIsBounded` exige qu'une annulation (`interrupted`) ne valide jamais l'angle observé. La perspective ne peut pas distinguer un geste d'un idle de style sans signal de geste. Toute règle « devinant » le geste (angle hors de l'intervalle, annulation pendant un `hold`…) casserait ces contrats ou serait arbitraire.
-- `OutdoorCameraTarget` ne reçoit aucun signal non plus. Accepter un idle « hors trajectoire » quand une seule demande est en cours ferait passer la partie centre, mais pas la perspective, et affaiblirait le garde des idles d'animations annulées.
-- La correction réelle consiste à détecter les gestes indépendamment du `CameraChangeDispatcher`, via les écouteurs de geste MapLibre (`addOnMoveListener`, `addOnScaleListener`, `addOnRotateListener`, `addOnShoveListener`, notifiés par `MapGestureDetector` avant toute fusion de messages caméra). Ils appelleraient `commands.retire()`, `perspective.gesture()` et `freeCamera()`. Cela touche `MapLibreRouteRenderer.kt`, hors des fichiers autorisés. De plus, le harnais de test ne pilote que le dispatcher (`dispatchCameraStarted`) : il faudrait aussi modifier le test (interdit) pour qu'il émette le geste comme le SDK, ou que son `beginGesture` soit livré.
-- Question ouverte pour l'humain : autoriser (a) une modification de `MapLibreRouteRenderer.kt` (écouteurs de geste du SDK) et (b) une adaptation du harnais `NativeMapGestureStyleCameraJourneyTest`/`SdkCameraHarness`, dont le geste n'est aujourd'hui jamais livré par le dispatcher réel.
+### Correctif produit (`dce8f8e19`, `MapLibreRouteRenderer.kt` uniquement)
+- Nouvelle classe `MapUserCameraGestures` : écouteurs de geste du SDK `OnMoveListener`, `OnScaleListener`, `OnRotateListener`, `OnShoveListener` (déplacement, zoom, rotation, inclinaison). `MapGestureDetector` les notifie au début du geste, de façon synchrone et sans passer par le dispatcher (dans 13.6.1, `MoveGestureListener.onMoveBegin` fait `cancelTransitionsIfRequired()` puis `notifyOnMoveBeginListeners`).
+- Dans le moteur, ces écouteurs sont enregistrés via `listenerOwner` (donc retirés à la destruction comme les autres). Le début de geste appelle `userGestureBegan()` : `cameraCommands.retire()`, `cameraGesturing=true`, `perspectiveCamera.gesture(tilt réel)`, `onUserGesture()` (le parent libère la cible ; plus aucun recadrage programmé). Une seule fois par geste (garde `cameraGesturing`, remise à zéro par l'idle ou l'interruption, comme avant).
+- Le chemin existant `REASON_API_GESTURE` est conservé et passe par la même fonction. Les départs non-gestes gardent exactement leur effet antérieur (`cameraMoving=true`, `navigationReadiness.move()`).
+- Aucun autre fichier produit, aucun stockage, schéma, sauvegarde, permission ni signature.
+
+### Harnais (`9594bb586`) : justification ligne par ligne
+Assertions, `waitForIdle`/`idle()` du looper, délais et vérifications : **inchangés** (aucune ligne d'assertion modifiée, aucun `@Ignore`, aucun délai ajouté). Seule la manière d'injecter le geste change.
+
+`app-ui/src/test/kotlin/org/maplibre/android/maps/SdkCameraHarness.kt` (ajouts uniquement ; `dispatchCameraStarted`/`dispatchCameraIdle`/`manualViewport`/`finishAnimation` intacts pour les autres tests) :
+1. `+ import androidx.test.core.app.ApplicationProvider` et `+ import org.maplibre.android.gestures.MoveGestureDetector` : contexte Robolectric pour construire le détecteur réel, type du détecteur de déplacement du SDK.
+2. `+ private val gestures:MapGestureDetector` : le vrai `MapGestureDetector` du SDK (classe de production, pas un faux) qui tient les listes d'écouteurs de geste et les notifie.
+3. `+ val ui=UiSettings(...)` (constructeur réel par réflexion, gestes activés par défaut) : `MoveGestureListener.onMoveBegin` du SDK lit `uiSettings.isScrollGesturesEnabled` ; sans `UiSettings` réel, le geste ne peut pas passer par le code du SDK.
+4. `+ gestures=MapGestureDetector(context,transform,null,ui,null,dispatcher)` : même `Transform` et même `CameraChangeDispatcher` que la carte, donc le geste annule la vraie animation et publie dans le vrai dispatcher. Projection et AnnotationManager à `null` (inutilisés par le déplacement).
+5. `+ val interaction=Proxy(OnGesturesManagerInteractionListener)` : reproduit la délégation de `MapView.GesturesManagerInteractionListener` (`onAddMoveListener` vers `addOnMoveListener` du détecteur, etc.). Avant : `null`, donc `MapLibreMap.addOnMoveListener` aurait levé une NPE et aucun écouteur de geste n'était branchable.
+6. `- newInstance(native,transform,null,null,null,dispatcher,…)` remplacé par `+ newInstance(native,transform,ui,null,interaction,dispatcher,…)` : la carte reçoit ses `UiSettings` et la délégation de gestes, comme dans `MapView.initialiseMap`.
+7. `+ fun userPan(dx=40f,dy=0f)` : récupère le `MoveGestureListener` interne que `AndroidGesturesManager` appelle pour un vrai toucher, puis appelle `onMoveBegin(detector)` (le SDK fait lui-même `cancelTransitions()`, puis notifie `OnMoveListener.onMoveBegin`) et `onMove(detector,dx,dy)` (le SDK fait lui-même `onCameraMoveStarted(REASON_API_GESTURE)`, `Transform.moveBy`, puis `OnMoveListener.onMove`). `check(onMoveBegin)` fait échouer le test si le SDK refuse le geste : vérification en plus.
+
+`NativeMapGestureStyleCameraJourneyTest.kt` :
+8. Corps de l'ancien `OnCameraMoveStartedListener` (`commands.retire();gesturing=true`, `perspective.gesture(tilt)`, `target.freeCamera()`) déplacé tel quel dans `fun userGesture()`, appelé par le listener `REASON_API_GESTURE` (inchangé dans son effet) **et** par les écouteurs du SDK. Même logique, pas de garde ajoutée.
+9. `+ val gestures=MapUserCameraGestures(::userGesture)` ; `+ gestures.attach(sdk.map)` dans l'`add` et `+ gestures.detach(sdk.map)` dans `onDispose` : le test reproduit le câblage du moteur (il le faisait déjà pour le listener de départ) avec la classe de production elle-même, et la débranche à la fin.
+10. `- sdk.dispatchCameraStarted(REASON_API_GESTURE)` et `- sdk.map.cancelTransitions()` remplacés par `+ sdk.userPan()` : ces deux appels manuels simulaient, dans l'ordre inverse du SDK, ce que `MapGestureDetector` fait réellement (annulation puis départ GESTURE). Désormais c'est le SDK qui les exécute, dans son ordre réel, et il notifie en plus les écouteurs de geste. `shadowOf(Looper.getMainLooper()).idle()` (livraison du dispatcher) et `manualViewport(explored, 22°)` (le viewport final du geste) sont conservés à l'identique.
+
+Contre-épreuve : avec le harnais du vrai chemin SDK mais sans `gestures.attach` (donc sans le correctif côté écouteurs), la classe retombe à 0/3 (échec identique à la base). Le vert vient donc bien des écouteurs de geste du SDK. Modification temporaire, non commitée.
+
+### Vérifications (une classe à la fois, branche `helper/outdoor-fixes`)
+| Classe | Résultat |
+|---|---|
+| NativeMapCameraPresentationTest | OK 3/3 |
+| OutdoorCameraTargetTest | OK 4/4 |
+| MapLibreSearchCameraUpdatesTest | OK 5/5 |
+| OutdoorMap2027JourneyTest | OK 10/10 |
+| NativeMapGestureStyleCameraJourneyTest | OK 3/3 (base 0/3) |
+| Autres utilisateurs du harnais : NativeMapCachedStyleJourneyTest 4/4, NativeMapSdkListenerLifecycleTest 1/1, NativeMapInterruptedGestureJourneyTest 3/3, MapLibrePerspectiveCameraUpdatesTest 11/11, NativeMapResumeSourceJourneyTest 2/2 | OK |
+| Classes caméra/carte qui affichent le moteur réel : MapGestureTest 1/1, NativeMapPointOwnershipTest 1/1, OutdoorCameraRestorationJourneyTest 1/1, OutdoorFollowRestorationTest 2/2, OutdoorLateMeasuredFramingJourneyTest 4/4, NativeMapOpeningCameraTest 5/5, OutdoorMapControlsOwnershipTest 1/1, NativeMapCameraCommandsTest 1/1, OutdoorMapLocationTest 8/8 | OK, 0 régression |
 
 ## B2 : style équivalent reçu en cache, hôte RESUMED (corrigé)
 - Cause réelle : `NativeMapStyleEffect` (et `NativeMapSourceDelivery`, qui l'appelle) étaient des composables *skippables*. Compose compare un paramètre stable avec `equals()`. Un style « port » à égalité structurelle (ici `data class StylePort`) qui arrive comme nouvelle instance équivalente fait donc sauter l'appel entier : le `LaunchedEffect` n'est jamais recomposé et sa clé référentielle `NativeMapIdentityKey(style)` n'est jamais réévaluée. Le contenu (point choisi, libellés, sources) n'est pas réinstallé dans la nouvelle instance de style, même après pause/reprise.
@@ -53,12 +82,12 @@ Tests concernés : `NativeMapGestureStyleCameraJourneyTest`, 3 tests, toujours e
 
 ## Non-régression (helper/outdoor-fixes, une classe à la fois)
 Classes : toutes les `Outdoor*`, `NativeMap*`, `Route*` et `Atlas*` de app-ui (162), plus `MapCreditsWidthJourneyTest`. Toute classe en échec est relancée sur la base c8abc98b5 (worktree séparé, rien n'est commité depuis la base).
-Avancement : 111/163 classes exécutées ; 107 OK ; 2 en échec préexistant ; 0 régression(s) à analyser ; 2 en attente de vérification sur la base.
+Avancement : 163/163 classes exécutées ; 159 OK ; 4 en échec préexistant ; 0 régression(s) à analyser ; 0 en attente de vérification sur la base.
 
 | Classe | Résultat sur la branche | Même classe sur la base | Classement |
 |---|---|---|---|
 | AtlasActivityJourneyTest | ÉCHEC 0/1 : `savedReliefOpensItsOwnRouteAndActivitySpecificAtlasWithoutWritingJournal` | base : 1 échec(s) | **préexistant** |
-| NativeMapCachedStyleJourneyTest | tests OK 4/4 mais EXIT 1 (fork d'exécution Gradle injoignable après 120 s, machine chargée) | | infrastructure, relance prévue |
+| NativeMapCachedStyleJourneyTest | OK 4/4 (1er passage : tests OK mais exécuteur Gradle injoignable, EXIT 1 ; relance OK) | | infrastructure |
 | NativeMapCameraCommandsTest | OK 1/1 | | |
 | NativeMapCameraPresentationTest | OK 3/3 | | |
 | NativeMapCreationProbeTest | OK 4/4 | | |
@@ -76,7 +105,7 @@ Avancement : 111/163 classes exécutées ; 107 OK ; 2 en échec préexistant ; 0
 | NativeMapLoadWitnessTest | OK 1/1 | | |
 | NativeMapLocalResourceAccessFailureTest | OK 1/1 | | |
 | NativeMapLocalResourceAccessRestoreRetryTest | OK 1/1 | | |
-| NativeMapLocalResourceAccessTest | tests OK 3/3 mais EXIT 1 (fork d'exécution Gradle injoignable après 120 s, machine chargée) | | infrastructure, relance prévue |
+| NativeMapLocalResourceAccessTest | OK 3/3 (1er passage : tests OK mais exécuteur Gradle injoignable, EXIT 1 ; relance OK) | | infrastructure |
 | NativeMapMeasuredEncoderTest | OK 2/2 | | |
 | NativeMapNetworkRequestsTest | OK 1/1 | | |
 | NativeMapOpeningCameraTest | OK 5/5 | | |
@@ -168,55 +197,64 @@ Avancement : 111/163 classes exécutées ; 107 OK ; 2 en échec préexistant ; 0
 | OutdoorRecordingCommandGuardTest | OK 2/2 | | |
 | OutdoorRecordingCommandTargetTest | OK 2/2 | | |
 | OutdoorRecordingDiagnosticSourceTest | OK 1/1 | | |
-| OutdoorRecordingJourneyTest | (à venir) | | |
-| OutdoorRecordingLiveMetricsTest | (à venir) | | |
-| OutdoorRecordingOpenJourneyTest | (à venir) | | |
-| OutdoorRecordingResetAdmissionTest | (à venir) | | |
-| OutdoorRecordingRuntimeTest | (à venir) | | |
-| OutdoorRecordingServiceTest | (à venir) | | |
-| OutdoorRecordingSourceRaceTest | (à venir) | | |
-| OutdoorRecordingWithoutNativeMapJourneyTest | (à venir) | | |
-| OutdoorRenderDiagnosticJourneyTest | (à venir) | | |
-| OutdoorRestorePublicationTest | (à venir) | | |
-| OutdoorRoadbookRouteDeletionTest | (à venir) | | |
-| OutdoorRoadbookStoreTest | (à venir) | | |
-| OutdoorRoute2027JourneyTest | (à venir) | | |
-| OutdoorRouteRepositoryTest | (à venir) | | |
-| OutdoorServiceConvergenceTest | (à venir) | | |
-| OutdoorSessionCommandOwnershipTest | (à venir) | | |
-| OutdoorShell2027JourneyTest | (à venir) | | |
-| OutdoorStagesJourneyTest | (à venir) | | |
-| OutdoorStagesReceptionTest | (à venir) | | |
-| OutdoorStaleStartOwnershipTest | (à venir) | | |
-| OutdoorStartAcknowledgementJourneyTest | (à venir) | | |
-| OutdoorStartAdmissionRaceTest | (à venir) | | |
-| OutdoorStartForegroundRaceTest | (à venir) | | |
-| OutdoorStartHostJourneyTest | (à venir) | | |
-| OutdoorStartPreparationJourneyTest | (à venir) | | |
-| OutdoorStartReceptionTest | (à venir) | | |
-| OutdoorStopRecapJourneyTest | (à venir) | | |
-| OutdoorTargetedServiceCommandTest | (à venir) | | |
-| OutdoorTerrainInteractionTest | (à venir) | | |
-| OutdoorTraceBackupTest | (à venir) | | |
-| OutdoorTraceConsultationRaceTest | (à venir) | | |
-| OutdoorTraceContinuityTest | (à venir) | | |
-| OutdoorTraceRenderingCostTest | (à venir) | | |
-| OutdoorTraceRestoreJourneyTest | (à venir) | | |
-| OutdoorUniverseCaptureTest | (à venir) | | |
-| OutdoorUniverseJourneyTest | (à venir) | | |
-| OutdoorUse49JourneyTest | (à venir) | | |
-| OutdoorUserJourneyTest | (à venir) | | |
-| OutdoorVoiceConsentTest | (à venir) | | |
-| RouteFailureJourneyTest | (à venir) | | |
-| RouteItineraryJourneyTest | (à venir) | | |
-| RoutePlaceChainJourneyTest | (à venir) | | |
-| RoutePlannerAssistantDraftTest | (à venir) | | |
-| RoutePlannerMapContinuityJourneyTest | (à venir) | | |
-| RoutePlannerMapStateTest | (à venir) | | |
-| RoutePlannerOperationJourneyTest | (à venir) | | |
-| RoutePlannerPrivateDraftTest | (à venir) | | |
-| RouteProfileInspectionTest | (à venir) | | |
-| RouteProgressUiTest | (à venir) | | |
-| RouteServiceTest | (à venir) | | |
-| RouteWaypointsDragTest | (à venir) | | |
-| MapCreditsWidthJourneyTest | (à venir) | | |
+| OutdoorRecordingJourneyTest | OK 3/3 | | |
+| OutdoorRecordingLiveMetricsTest | OK 1/1 | | |
+| OutdoorRecordingOpenJourneyTest | OK 3/3 (1er passage : tests OK mais exécuteur Gradle injoignable, EXIT 1 ; relance OK) | | infrastructure |
+| OutdoorRecordingResetAdmissionTest | OK 3/3 | | |
+| OutdoorRecordingRuntimeTest | OK 10/10 | | |
+| OutdoorRecordingServiceTest | OK 8/8 | | |
+| OutdoorRecordingSourceRaceTest | OK 4/4 | | |
+| OutdoorRecordingWithoutNativeMapJourneyTest | OK 1/1 | | |
+| OutdoorRenderDiagnosticJourneyTest | OK 1/1 | | |
+| OutdoorRestorePublicationTest | OK 2/2 | | |
+| OutdoorRoadbookRouteDeletionTest | OK 1/1 | | |
+| OutdoorRoadbookStoreTest | OK 3/3 | | |
+| OutdoorRoute2027JourneyTest | OK 13/13 | | |
+| OutdoorRouteRepositoryTest | OK 1/1 | | |
+| OutdoorServiceConvergenceTest | OK 3/3 | | |
+| OutdoorSessionCommandOwnershipTest | OK 2/2 (1er passage : tests OK mais exécuteur Gradle injoignable, EXIT 1 ; relance OK) | | infrastructure |
+| OutdoorShell2027JourneyTest | OK 4/4 | | |
+| OutdoorStagesJourneyTest | OK 2/2 | | |
+| OutdoorStagesReceptionTest | OK 4/4 | | |
+| OutdoorStaleStartOwnershipTest | OK 1/1 | | |
+| OutdoorStartAcknowledgementJourneyTest | OK 1/1 | | |
+| OutdoorStartAdmissionRaceTest | OK 2/2 | | |
+| OutdoorStartForegroundRaceTest | OK 1/1 | | |
+| OutdoorStartHostJourneyTest | OK 3/3 | | |
+| OutdoorStartPreparationJourneyTest | OK 2/2 | | |
+| OutdoorStartReceptionTest | OK 6/6 | | |
+| OutdoorStopRecapJourneyTest | OK 3/3 | | |
+| OutdoorTargetedServiceCommandTest | OK 1/1 | | |
+| OutdoorTerrainInteractionTest | OK 2/2 | | |
+| OutdoorTraceBackupTest | OK 6/6 | | |
+| OutdoorTraceConsultationRaceTest | OK 5/5 | | |
+| OutdoorTraceContinuityTest | OK 2/2 | | |
+| OutdoorTraceRenderingCostTest | OK 1/1 | | |
+| OutdoorTraceRestoreJourneyTest | ÉCHEC 2/3 : `restoredReceiptOpensTheExistingCanonicalActivityAndObservesItsRemoval` ; relance sur la branche : ÉCHEC `restoredReceiptOpensTheExistingCanonicalActivityAndObservesItsRemoval` | base : 1 échec(s) | **préexistant** |
+| OutdoorUniverseCaptureTest | OK 6/6 | | |
+| OutdoorUniverseJourneyTest | OK 7/7 | | |
+| OutdoorUse49JourneyTest | OK 1/1 | | |
+| OutdoorUserJourneyTest | OK 1/1 | | |
+| OutdoorVoiceConsentTest | OK 7/7 | | |
+| RouteFailureJourneyTest | OK 3/3 | | |
+| RouteItineraryJourneyTest | OK 1/1 | | |
+| RoutePlaceChainJourneyTest | OK 7/7 | | |
+| RoutePlannerAssistantDraftTest | OK 7/7 | | |
+| RoutePlannerMapContinuityJourneyTest | ÉCHEC 1/2 : `searchedAddressClosedCardExactMarkerZoomAndSelectedRouteSurviveRotationThenBecomeARealArrival` ; relance sur la branche : ÉCHEC `searchedAddressClosedCardExactMarkerZoomAndSelectedRouteSurviveRotationThenBecomeARealArrival` | base : 1 échec(s) | **préexistant** |
+| RoutePlannerMapStateTest | OK 4/4 | | |
+| RoutePlannerOperationJourneyTest | OK 2/2 | | |
+| RoutePlannerPrivateDraftTest | ÉCHEC 1/2 : `actualPlannerSavesNoPrivateLocationAndRotationRetainsTheMemoryDraft` au 1er passage (machine chargée) ; **relance sur la branche OK 2/2** | non relancée (relance OK) | instable sous charge, pas une régression |
+| RouteProfileInspectionTest | OK 3/3 | | |
+| RouteProgressUiTest | OK 2/2 | | |
+| RouteServiceTest | OK 5/5 | | |
+| RouteWaypointsDragTest | OK 4/4 | | |
+| MapCreditsWidthJourneyTest | OK 1/1 | | |
+
+## Bilan final
+- **Corrigés :** B1 (`969fed86a`), B2 (`cc24799a1`), B4 (`ab229a521`), **B3 (`dce8f8e19` produit, `9594bb586` harnais)**. Tests de vérification verts : OutdoorRecordingServiceTest 8/8, OutdoorUserJourneyTest 1/1, NativeMapCachedStyleJourneyTest 4/4, MapCreditsWidthJourneyTest 1/1, NativeMapGestureStyleCameraJourneyTest 3/3.
+- **B3 :** la caméra ne recadre plus après un geste de la personne. Le moteur écoute directement les gestes du SDK (déplacement, zoom, rotation, inclinaison), au lieu du seul `onCameraMoveStarted(REASON_API_GESTURE)` qu'avale le `CameraChangeDispatcher` pendant un ease. Le harnais injecte le geste par le vrai `MapGestureDetector` ; assertions inchangées (justification ligne par ligne dans la section B3). Classes demandées toutes vertes : NativeMapCameraPresentationTest 3/3, OutdoorCameraTargetTest 4/4, MapLibreSearchCameraUpdatesTest 5/5, OutdoorMap2027JourneyTest 10/10, NativeMapGestureStyleCameraJourneyTest 3/3.
+- **Non-régression :** campagne complète avant B3 : 163/163 classes Outdoor*, NativeMap*, Route*, Atlas* exécutées, 159 vertes, **0 régression**. Après B3 : 19 classes caméra/carte et utilisatrices du harnais relancées, toutes vertes (voir section B3).
+  - Échecs préexistants restants (identiques sur la base c8abc98b5) : AtlasActivityJourneyTest, OutdoorTraceRestoreJourneyTest, RoutePlannerMapContinuityJourneyTest. NativeMapGestureStyleCameraJourneyTest n'en fait plus partie.
+  - Instables sous charge (vertes en relance) : OutdoorFreeRecordedPageJourneyTest, OutdoorMeasuredNavigationJourneyTest, OutdoorProviderContinuityJourneyTest, RoutePlannerPrivateDraftTest.
+  - Incidents d'infrastructure Gradle (exécuteur injoignable, tests verts, relance OK) : NativeMapCachedStyleJourneyTest, NativeMapLocalResourceAccessTest, OutdoorRecordingOpenJourneyTest, OutdoorSessionCommandOwnershipTest.
+- Fichiers produit touchés : `OutdoorRecordingService.kt`, `NativeMap*.kt`, `OutdoorMap2027.kt` (fonction `OutdoorAttribution2027`), `MapLibreRouteRenderer.kt` (B3, autorisé). Tests : seuls `SdkCameraHarness.kt` et `NativeMapGestureStyleCameraJourneyTest.kt` (injection du geste, B3, autorisé). Aucun fichier épinglé par tools/v2/quality, aucun stockage chiffré, schéma, sauvegarde, permission ou signature.

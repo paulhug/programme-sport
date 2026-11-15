@@ -41,13 +41,16 @@ class NativeMapGestureStyleCameraJourneyTest {
         val presentation=NativeMapCameraPresentation().apply {frame(true,true)}
         compose.setContent {
             DisposableEffect(sdk) {
-                val started=MapLibreMap.OnCameraMoveStartedListener {reason ->
-                    if(reason==MapLibreMap.OnCameraMoveStartedListener.REASON_API_GESTURE) {
-                        commands.retire();gesturing=true
-                        perspective.gesture(sdk.map.cameraPosition.tilt)
-                        target.freeCamera()
-                    }
+                fun userGesture() {
+                    commands.retire();gesturing=true
+                    perspective.gesture(sdk.map.cameraPosition.tilt)
+                    target.freeCamera()
                 }
+                val started=MapLibreMap.OnCameraMoveStartedListener {reason ->
+                    if(reason==MapLibreMap.OnCameraMoveStartedListener.REASON_API_GESTURE)userGesture()
+                }
+                // Same SDK gesture-listener wiring as MapLibreRouteRenderer (B3).
+                val gestures=MapUserCameraGestures(::userGesture)
                 val idle=MapLibreMap.OnCameraIdleListener {
                     gesturing=false
                     val at=sdk.map.cameraPosition
@@ -55,8 +58,8 @@ class NativeMapGestureStyleCameraJourneyTest {
                         if(target.rendererIdle(GeoPoint(point.latitude,point.longitude),at.zoom,false){zoom=it})acceptedManual++
                     }
                 }
-                sdk.map.addOnCameraMoveStartedListener(started);sdk.map.addOnCameraIdleListener(idle)
-                onDispose {sdk.map.removeOnCameraMoveStartedListener(started);sdk.map.removeOnCameraIdleListener(idle)}
+                sdk.map.addOnCameraMoveStartedListener(started);sdk.map.addOnCameraIdleListener(idle);gestures.attach(sdk.map)
+                onDispose {sdk.map.removeOnCameraMoveStartedListener(started);sdk.map.removeOnCameraIdleListener(idle);gestures.detach(sdk.map)}
             }
             // This is the renderer's admission boundary: an admitted cached style can finish mid-gesture.
             LaunchedEffect(style,styleRevision,gesturing) {perspective.styleReady(style,gesturing)}
@@ -71,10 +74,10 @@ class NativeMapGestureStyleCameraJourneyTest {
         compose.runOnIdle {assertNotNull(sdk.pending)}
     }
     private fun beginGesture() {
-        sdk.dispatchCameraStarted(MapLibreMap.OnCameraMoveStartedListener.REASON_API_GESTURE)
+        // Vrai chemin SDK : MapGestureDetector (cancelTransitions, OnMoveListener, puis dispatcher GESTURE).
+        sdk.userPan()
         // Le CameraChangeDispatcher réel livre ses écouteurs via le looper principal.
         shadowOf(Looper.getMainLooper()).idle()
-        sdk.map.cancelTransitions()
         sdk.manualViewport(CameraPosition.Builder(sdk.actual).target(LatLng(explored.lat,explored.lon)).tilt(22.0).build())
     }
     private fun receiveStyle() {

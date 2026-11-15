@@ -58,6 +58,48 @@ import kotlin.math.*
 /** Per-view admission remains explicit; the official MapLibre HTTP implementation owns
  * scheduling, HTTP/2 and cancellation. Guards retain exact hosts, bounded bodies and no
  * redirects; native offline bulk downloads remain disabled on public OSM. */
+/**
+ * B3 — user camera gestures read straight from the SDK gesture detector (move, zoom, rotate, tilt).
+ *
+ * MapLibre's [org.maplibre.android.maps.CameraChangeDispatcher] forwards
+ * `onCameraMoveStarted` only while the camera is idle. A product ease (GPS/search centering,
+ * angle request) sets it to "moving", so the `REASON_API_GESTURE` start of a gesture that
+ * interrupts that ease is swallowed (and coalesced with the pending idle). The renderer then
+ * never retired its command and re-framed the camera over the person's viewport.
+ * `MapGestureDetector` notifies these listeners on gesture begin, synchronously and
+ * independently of the dispatcher, so the person's gesture always wins.
+ */
+internal class MapUserCameraGestures(private val began: () -> Unit) {
+    private val move = object : MapLibreMap.OnMoveListener {
+        override fun onMoveBegin(detector: org.maplibre.android.gestures.MoveGestureDetector) = began()
+        override fun onMove(detector: org.maplibre.android.gestures.MoveGestureDetector) = Unit
+        override fun onMoveEnd(detector: org.maplibre.android.gestures.MoveGestureDetector) = Unit
+    }
+    private val scale = object : MapLibreMap.OnScaleListener {
+        override fun onScaleBegin(detector: org.maplibre.android.gestures.StandardScaleGestureDetector) = began()
+        override fun onScale(detector: org.maplibre.android.gestures.StandardScaleGestureDetector) = Unit
+        override fun onScaleEnd(detector: org.maplibre.android.gestures.StandardScaleGestureDetector) = Unit
+    }
+    private val rotate = object : MapLibreMap.OnRotateListener {
+        override fun onRotateBegin(detector: org.maplibre.android.gestures.RotateGestureDetector) = began()
+        override fun onRotate(detector: org.maplibre.android.gestures.RotateGestureDetector) = Unit
+        override fun onRotateEnd(detector: org.maplibre.android.gestures.RotateGestureDetector) = Unit
+    }
+    private val shove = object : MapLibreMap.OnShoveListener {
+        override fun onShoveBegin(detector: org.maplibre.android.gestures.ShoveGestureDetector) = began()
+        override fun onShove(detector: org.maplibre.android.gestures.ShoveGestureDetector) = Unit
+        override fun onShoveEnd(detector: org.maplibre.android.gestures.ShoveGestureDetector) = Unit
+    }
+    fun attach(map: MapLibreMap) {
+        map.addOnMoveListener(move); map.addOnScaleListener(scale)
+        map.addOnRotateListener(rotate); map.addOnShoveListener(shove)
+    }
+    fun detach(map: MapLibreMap) {
+        map.removeOnMoveListener(move); map.removeOnScaleListener(scale)
+        map.removeOnRotateListener(rotate); map.removeOnShoveListener(shove)
+    }
+}
+
 internal object GuardedMapResources {
     /** Aggregate for local diagnostics only; it never authorises a request. */
     val online = AtomicBoolean(false)
@@ -725,18 +767,28 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
                 ready.setMaxPitchPreference(60.0)
                 ready.setPrefetchesTiles(true)
                 ready.setPrefetchZoomDelta(1)
+                // A person's gesture owns the camera: retire the programmed command and the
+                // requested angle, then let the parent free its target. Idempotent per gesture.
+                fun userGestureBegan() {
+                    if(!lifetime.acceptsCallbacks(owner.lifecycle.currentState))return
+                    cameraMoving = true
+                    if(cameraGesturing)return
+                    navigationReadiness=navigationReadiness.move()
+                    cameraCommands.retire()
+                    cameraGesturing = true
+                    perspectiveCamera.gesture(ready.cameraPosition.tilt)
+                    gesture.value()
+                }
                 val moveStarted = MapLibreMap.OnCameraMoveStartedListener { reason ->
                     if(!lifetime.acceptsCallbacks(owner.lifecycle.currentState))return@OnCameraMoveStartedListener
-                    cameraMoving = true
-                    navigationReadiness=navigationReadiness.move()
-                    if (reason == MapLibreMap.OnCameraMoveStartedListener.REASON_API_GESTURE) {
-                        cameraCommands.retire()
-                        cameraGesturing = true
-                        perspectiveCamera.gesture(ready.cameraPosition.tilt)
-                        gesture.value()
-                    }
+                    if (reason == MapLibreMap.OnCameraMoveStartedListener.REASON_API_GESTURE) userGestureBegan()
+                    else { cameraMoving = true; navigationReadiness=navigationReadiness.move() }
                 }
                 listenerOwner.register({ ready.addOnCameraMoveStartedListener(moveStarted) }, { ready.removeOnCameraMoveStartedListener(moveStarted) })
+                // B3: the dispatcher above swallows a gesture that interrupts a product ease.
+                // The SDK gesture detector reports it synchronously, before any camera message.
+                val gestures = MapUserCameraGestures(::userGestureBegan)
+                listenerOwner.register({ gestures.attach(ready) }, { gestures.detach(ready) })
                 val cameraMoved = MapLibreMap.OnCameraMoveListener {
                     if (lifetime.acceptsCallbacks(owner.lifecycle.currentState)) bearingCallback.value(ready.cameraPosition.bearing.toFloat())
                 }
