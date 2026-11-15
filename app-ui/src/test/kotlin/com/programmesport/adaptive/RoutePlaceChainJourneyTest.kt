@@ -165,7 +165,10 @@ class RoutePlaceChainJourneyTest {
         compose.onNodeWithTag("place-on-map").performScrollTo().performClick()
         compose.onNodeWithText("Touche la carte pour placer", substring = true).assertExists()
         compose.onNodeWithText("1. Lac Sainte-Anne", substring = true).assertDoesNotExist()
+        // Nouvelle interface : la pose sur carte ferme le panneau ; on annule d'abord la pose
+        // (bouton du bandeau), puis la recherche entière par son bouton réel.
         compose.onNodeWithText("Annuler", substring=false).performClick()
+        compose.onNodeWithTag("place-cancel").performScrollTo().performClick()
         compose.onNodeWithTag("place-cancel").assertDoesNotExist()
         compose.onNodeWithText("1. Lac Sainte-Anne", substring = true).assertDoesNotExist()
         assertTrue(runBlocking { app.repo.current() }.none { it.kind in setOf("route", "activity", "session") })
