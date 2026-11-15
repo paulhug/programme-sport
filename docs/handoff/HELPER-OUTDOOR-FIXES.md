@@ -53,7 +53,7 @@ Tests concernés : `NativeMapGestureStyleCameraJourneyTest`, 3 tests, toujours e
 
 ## Non-régression (helper/outdoor-fixes, une classe à la fois)
 Classes : toutes les `Outdoor*`, `NativeMap*`, `Route*` et `Atlas*` de app-ui (162), plus `MapCreditsWidthJourneyTest`. Toute classe en échec est relancée sur la base c8abc98b5 (worktree séparé, rien n'est commité depuis la base).
-Avancement : 163/163 classes exécutées ; 154 OK ; 3 en échec préexistant ; 0 régression(s) à analyser ; 6 en attente de vérification sur la base.
+Avancement : 163/163 classes exécutées ; 154 OK ; 4 en échec préexistant ; 0 régression(s) à analyser ; 5 en attente de vérification sur la base.
 
 | Classe | Résultat sur la branche | Même classe sur la base | Classement |
 |---|---|---|---|
@@ -201,7 +201,7 @@ Avancement : 163/163 classes exécutées ; 154 OK ; 3 en échec préexistant ; 0
 | OutdoorTraceConsultationRaceTest | OK 5/5 | | |
 | OutdoorTraceContinuityTest | OK 2/2 | | |
 | OutdoorTraceRenderingCostTest | OK 1/1 | | |
-| OutdoorTraceRestoreJourneyTest | ÉCHEC 2/3 ; relance : ÉCHEC `restoredReceiptOpensTheExistingCanonicalActivityAndObservesItsRemoval` : `restoredReceiptOpensTheExistingCanonicalActivityAndObservesItsRemoval` | base : 1 échec(s) | **préexistant** |
+| OutdoorTraceRestoreJourneyTest | ÉCHEC 2/3 : `restoredReceiptOpensTheExistingCanonicalActivityAndObservesItsRemoval` ; relance sur la branche : ÉCHEC `restoredReceiptOpensTheExistingCanonicalActivityAndObservesItsRemoval` | base : 1 échec(s) | **préexistant** |
 | OutdoorUniverseCaptureTest | OK 6/6 | | |
 | OutdoorUniverseJourneyTest | OK 7/7 | | |
 | OutdoorUse49JourneyTest | OK 1/1 | | |
@@ -211,7 +211,7 @@ Avancement : 163/163 classes exécutées ; 154 OK ; 3 en échec préexistant ; 0
 | RouteItineraryJourneyTest | OK 1/1 | | |
 | RoutePlaceChainJourneyTest | OK 7/7 | | |
 | RoutePlannerAssistantDraftTest | OK 7/7 | | |
-| RoutePlannerMapContinuityJourneyTest | ÉCHEC 1/2 : `searchedAddressClosedCardExactMarkerZoomAndSelectedRouteSurviveRotationThenBecomeARealArrival` |  | base à vérifier |
+| RoutePlannerMapContinuityJourneyTest | ÉCHEC 1/2 : `searchedAddressClosedCardExactMarkerZoomAndSelectedRouteSurviveRotationThenBecomeARealArrival` ; relance sur la branche : ÉCHEC `searchedAddressClosedCardExactMarkerZoomAndSelectedRouteSurviveRotationThenBecomeARealArrival` | base : 1 échec(s) | **préexistant** |
 | RoutePlannerMapStateTest | OK 4/4 | | |
 | RoutePlannerOperationJourneyTest | OK 2/2 | | |
 | RoutePlannerPrivateDraftTest | ÉCHEC 1/2 : `actualPlannerSavesNoPrivateLocationAndRotationRetainsTheMemoryDraft` |  | base à vérifier |
