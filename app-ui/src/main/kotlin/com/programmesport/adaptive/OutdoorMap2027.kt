@@ -450,9 +450,11 @@ private fun AttributionText(textFr: String, fullDensity: androidx.compose.ui.uni
     val measurer=androidx.compose.ui.text.rememberTextMeasurer()
     val measured=measurer.measure(compact,style=style,softWrap=false,maxLines=1)
     val rowWidth=with(LocalDensity.current) {measured.size.width.toDp()}+12.dp+48.dp
-    @Composable fun CreditLabel(modifier:Modifier=Modifier) {
+    @Composable fun CreditLabel(modifier:Modifier=Modifier,onLayout:(androidx.compose.ui.text.TextLayoutResult)->Unit={}) {
+        // onTextLayout : la décision et la sémantique portent sur la mise en page réellement rendue
+        // (sans lui, le nœud texte simple reconstruit sa sémantique à la largeur de contrainte).
         Text(compact,modifier.padding(horizontal=6.dp,vertical=2.dp).testTag("outdoor-attribution-label"),
-            style=style,color=foreground)
+            style=style,color=foreground,onTextLayout=onLayout)
     }
     @Composable fun Info(modifier:Modifier=Modifier) {
         TextButton({creditsOpen=true},modifier.sizeIn(minWidth=48.dp,minHeight=48.dp)
@@ -460,11 +462,17 @@ private fun AttributionText(textFr: String, fullDensity: androidx.compose.ui.uni
             contentPadding=PaddingValues(0.dp)) {Text("ⓘ",color=foreground)}
     }
     BoxWithConstraints(Modifier.clip(RoundedCornerShape(6.dp)).background(background).testTag("outdoor-attribution")) {
-        if(maxWidth<rowWidth) Column {
+        // La mesure préalable n'est qu'une estimation : si le libellé réellement rendu dans la rangée
+        // déborde ou passe à la ligne, repli vertical (mention légale jamais coupée).
+        val fontScale=LocalDensity.current.fontScale
+        var rowOverflow by remember(compact,maxWidth,fontScale,style) {mutableStateOf(false)}
+        if(rowOverflow || maxWidth<rowWidth) Column {
             CreditLabel(Modifier.fillMaxWidth())
             Info(Modifier.align(Alignment.End))
         } else Row(verticalAlignment=Alignment.CenterVertically) {
-            CreditLabel(Modifier.weight(1f,fill=false))
+            CreditLabel(Modifier.weight(1f,fill=false)) {layout ->
+                if(layout.hasVisualOverflow || layout.lineCount>1)rowOverflow=true
+            }
             Info()
         }
     }
