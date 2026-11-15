@@ -17,8 +17,8 @@ par `tools/v2/quality` ; données SYNTHETIC uniquement. Hors périmètre : P4 (H
 |---|---|---|---|
 | domain/engine/data-local | fait (262 s) | 3356 | 0 |
 | Health | fait (780 s) ; relance seule faite | 371 (3 ignorés par @Ignore existants) | 12, tous stables |
-| Outdoor | en cours | | |
-| Planning | à faire | | |
+| Outdoor | fait (241 s) | 518 | 1 (limite d'environnement connue) |
+| Planning | en cours (avec Training) | | |
 | Training | à faire | | |
 | Ambition | à faire | | |
 | Assistant | à faire | | |
@@ -34,18 +34,23 @@ La base `384978f84` **ne contient pas** `helper/narration-planning` (`e7bcefb33`
 |---|---|---|---|---|---|
 | app-ui | HealthBackfillV2PersistenceTest | aConfirmedPartialImportStillDoesNotClaimItsWholePeriod | IllegalStateException: HEALTH_IMPORT_NO_COMPLETE_FAMILY | échoue | stable — P2, confié à GLM (helper/glm-health), non traité |
 | app-ui | HealthArchiveBackfillTest | interruptedPageResumesItsPersistedCursorInsteadOfRepeatingThePeriod | expected:<PAUSED> but was:<REVIEW> | échoue | stable — P1 (HELPER-HEALTH.md), en cours d'analyse |
-| app-ui | HealthPlatformStoreTest | unchangedHeadsKeepTheirProjectionButUncachedLegacyHeadsStillBuild | IllegalArgumentException: Required value was null (dashboardProjection null) | échoue | stable — en cours d'analyse |
-| app-ui | HealthPlatformStoreTest | importedUpdatesAndPersonalCorrectionsRebuildOnlyTheirKnownDay | Required value was null | échoue | stable — idem |
-| app-ui | HealthPlatformStoreTest | committedFineSamplesRetainTheirDiscoverableMetricSourceAndDateAfterReopen | Required value was null | échoue | stable — idem |
-| app-ui | HealthPlatformStoreTest | oldCompactSleepIsRebuiltOnceAndWarmReadUsesNoRawChunks | expected:<1> but was:<2> | échoue | stable — idem |
-| app-ui | HealthPlatformStoreTest | anIncoherentSessionCannotPublishAFineGraphRejectedByTheExistingTimeAudit | Required value was null | échoue | stable — idem |
-| app-ui | HealthPlatformStoreTest | completePersistedIntervalsAndBoundedRawSearchKeepDifferentCompletenessProofs | expected:<0> but was:<455> (lectures brutes) | échoue | stable — idem |
+| app-ui | HealthPlatformStoreTest | unchangedHeadsKeepTheirProjectionButUncachedLegacyHeadsStillBuild | IllegalArgumentException: Required value was null (dashboardProjection null) | échoue | stable sous TZ=Europe/Paris — **environnement (fuseau)**, 25/25 avec TZ=UTC |
+| app-ui | HealthPlatformStoreTest | importedUpdatesAndPersonalCorrectionsRebuildOnlyTheirKnownDay | Required value was null | échoue | idem, environnement (fuseau) |
+| app-ui | HealthPlatformStoreTest | committedFineSamplesRetainTheirDiscoverableMetricSourceAndDateAfterReopen | Required value was null | échoue | idem, environnement (fuseau) |
+| app-ui | HealthPlatformStoreTest | oldCompactSleepIsRebuiltOnceAndWarmReadUsesNoRawChunks | expected:<1> but was:<2> | échoue | idem, environnement (fuseau) |
+| app-ui | HealthPlatformStoreTest | anIncoherentSessionCannotPublishAFineGraphRejectedByTheExistingTimeAudit | Required value was null | échoue | idem, environnement (fuseau) |
+| app-ui | HealthPlatformStoreTest | completePersistedIntervalsAndBoundedRawSearchKeepDifferentCompletenessProofs | expected:<0> but was:<455> (lectures brutes) | échoue | idem, environnement (fuseau) |
 | app-ui | HealthFactsReadingTest | nineDaysTwoProducersSleepWeightStepsStayExact | AssertionError | échoue | stable — P4, hors périmètre (GLM) |
 | app-ui | HealthFactsReadingTest | excludedWeightStaysVisibleAndNeverLatest | NullPointerException | échoue | stable — P4, hors périmètre |
 | app-ui | HealthFactsReadingTest | overlappingSameProducerStepsInvalidateDayTotalHonestly | NullPointerException | échoue | stable — P4, hors périmètre |
 | app-ui | HealthHistoryCatchUpJourneyTest | manualPreparationNeverReplaysTheOldAutomaticChoiceOrActiveTicket | « deux familles manuelles lues sans confirmation » faux après 30 s (relance : SQLiteDatabase already-closed) | échoue | stable — P5, confié à GLM, non traité |
 
-Note HealthPlatformStoreTest : entre `1f57d37e5` (health-dense, 25/25) et la base, **aucun** fichier de `data-local`, ni `HealthDashboardReading.kt`, ni le test n'a changé (`git diff --stat 1f57d37e5 HEAD` : seul Santé touché = `HealthConnectDurableImport.kt`, constante sans effet à `false`). La régression ne vient donc pas d'une fusion de code ; piste à vérifier : dépendance à l'environnement ou à l'ordre/état partagé.
+| app-ui | OutdoorTraceRestoreJourneyTest | restoredReceiptOpensTheExistingCanonicalActivityAndObservesItsRemoval | IllegalStateException: Restauration atomique non disponible sur cet hôte. | — | limite d'environnement connue, non traitée |
+
+**HealthPlatformStoreTest — cause trouvée (pas de régression produit).** `HealthDashboardProjectionStore.ensure()` enregistre la projection pour `ZoneId.systemDefault()` ; les tests lisent avec `ZoneId.of("UTC")`. Sur un hôte en Europe/Paris, aucune projection n'existe pour UTC → `dashboardProjection` renvoie null (« Required value was null ») ou la lecture repart dans l'archive brute (455 lectures). Relance `TZ=UTC` de `HealthPlatformStoreTest` + `HealthArchiveBackfillTest` : **25/25** et 4/5. En production, la zone lue est la zone système : pas de bug produit. Le 25/25 de health-dense avait été mesuré sous TZ=UTC. Aucun correctif (il faudrait changer le test ou forcer TZ dans la config Gradle, ce qui touche la config de test) → décision : faire tourner la suite app-ui en `TZ=UTC` (comme samsungTest) ou rendre le test indépendant du fuseau.
+HealthArchiveBackfillTest reste rouge sous UTC : P1 (attribué à Claude dans HELPER-HEALTH.md), non traité ici.
+
+Note HealthPlatformStoreTest (historique) : entre `1f57d37e5` (health-dense, 25/25) et la base, **aucun** fichier de `data-local`, ni `HealthDashboardReading.kt`, ni le test n'a changé (`git diff --stat 1f57d37e5 HEAD` : seul Santé touché = `HealthConnectDurableImport.kt`, constante sans effet à `false`). La régression ne vient donc pas d'une fusion de code ; piste à vérifier : dépendance à l'environnement ou à l'ordre/état partagé.
 
 ## Tableau final
 _(en cours)_
