@@ -38,3 +38,22 @@ Les classes en `@Config(sdk=[34,36])` comptent chaque test deux fois.
 - **Correctif** : la sonde de la scène vient de `runtime.clock.now()` (la même horloge que la carte de reprise)
   et la scène est recalculée quand `clock.boot` change (`remember(s, restrictions, probeOrigin)`). Aucun test modifié.
 - **Résultat** : SessionRecoveryJourneyTest 2/3 → **3/3**.
+
+### GoalDraftFormsJourneyTest — nom de l'objectif perdu après restauration — CORRIGÉ (`42df2054f`)
+
+- **Constaté** (traces temporaires, retirées) : avant la restauration, `RunningGoalEditor` tient bien
+  « Course personnelle » / « 40:00 » ; après `emulateSavedInstanceStateRestore()`, l'étape 2 repart de zéro
+  (`name = Course libre · 8 km`, cible vide). L'instantané RAM de `session.fields` restauré contenait la distance
+  (8 km) mais pas l'entrée du `rememberSaveableStateHolder` « custom-running-target ».
+- **Cause** : `VolatileUiStateHost` capture via `snapshotFlow { registry.performSave() }`. Le changement `chosen`
+  relance la lecture AVANT la composition de l'enfant du holder ; l'enfant revient ensuite sans qu'aucun état
+  lu ne change, donc aucune nouvelle capture, et la lecture faite à la destruction est déjà vide (`{}`), donc ignorée.
+  L'instantané gardait la version antérieure, sans l'étape 2.
+- **Correctif** (`VolatileUiStateHost.kt`, aucun test modifié) :
+  1. après chaque émission, attente d'une frame puis relecture unique (compteur interne) : les champs montés par
+     ce changement sont capturés et désormais observés ; une relecture identique n'émet rien (pas de boucle) ;
+  2. un fournisseur dans le registre englobant capture ce registre au moment de la sauvegarde englobante
+     (Activity, hôte volatil parent, StateRestorationTester), quand les champs sont encore attachés. Il renvoie
+     `null` : aucune valeur n'entre dans le registre parent ni dans un Bundle (contrat « RAM uniquement » conservé).
+- **Résultat** : GoalDraftFormsJourneyTest 6/8 → **8/8** (SDK 34 et 36). Une exécution intermédiaire (fournisseur
+  seul) avait eu un `AppNotIdleException` isolé sur SDK 34 d'un autre test ; non reproduit avec le correctif final.
