@@ -217,7 +217,9 @@ object CapabilityCatalog {
             is CapabilityRequest.PauseGoal -> {
                 val goal=world.goals.singleOrNull {it.id==request.id} ?: return fail(CapabilityError.NOT_FOUND,"Cet objectif n’existe plus.")
                 if(goal.status !in setOf(GoalStatus.ACTIVE,GoalStatus.MAINTAIN))return fail(CapabilityError.UNAVAILABLE,"Cet objectif n’est pas actif ; aucune pause à préparer.")
-                val bindingContext=if(context.caller==CapabilityCaller.INTERFACE) context.copy(userText="Mets en pause l’objectif ${goal.name}") else context
+                // An interface gesture names the goal by its exact id: a homonym never makes it ambiguous.
+                val bindingContext=if(context.caller==CapabilityCaller.INTERFACE) context.copy(userText="Mets en pause l’objectif ${goal.name}",
+                    world=context.world.copy(goals=context.world.goals.filter { it.id==goal.id || it.name!=goal.name })) else context
                 val bound=bind("pause_goal",buildJsonObject {put("id",request.id)},bindingContext)
                 if(bound.proposal.intents.singleOrNull() !is AssistantIntent.GoalIdUpdate || bound.proposal.issues.isNotEmpty())
                     return fail(CapabilityError.AMBIGUOUS,"Précise l'objectif à mettre en pause. Rien n'est modifié.")
