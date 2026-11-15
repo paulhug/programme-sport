@@ -86,3 +86,24 @@ Les classes en `@Config(sdk=[34,36])` comptent chaque test deux fois.
   l'ouverture et l'étape déjà traitées et ne remet la vue compacte que sur une nouvelle ouverture ou un vrai
   changement d'étape. `openingId = null` (appelants de test directs) garde l'ancien comportement. Fichiers non épinglés.
 - **Résultat** : AmbitionDeclarationCreationApplicationJourneyTest 2/3 → **3/3**.
+
+### CreationNavigationApplicationJourneyTest — `threeSkippedQuestions` — ARRÊTÉ : décision produit requise
+
+- **Constaté** : avec la phrase SYNTHETIC du test « Je veux faire 20 tractions, courir 10 km en 45 minutes et perdre 5 kg »,
+  le test clique trois fois « Passer cette question » ; la 3ᵉ question n'existe pas (l. 141, aucun nœud).
+- **Cause** (lecture du code, `engine-core` `ProgramSheet.parse` / `CatalogMatch` / `ProgramReferences.questions`) :
+  1. les questions proposées sont : expérience (phrase sans niveau) → `start-pullup` (20 tractions sans départ) →
+     rien d'autre. « perdre 5 kg » donne un objectif Poids sans cible (le motif n'accepte que 2–3 chiffres), donc
+     sans question ;
+  2. l'objectif course est perdu : « courir 10 km en 45 minutes » n'a pas d'allure « /km » (seul cas `PACE`), et
+     `CatalogMatch` ne relie pas « courir » à l'exercice `run` (« Course facile » : « course » est dans `VAGUE`,
+     les autres clés sont `run`/`easy run`). En plus, « … et perdre 5 kg » n'est pas découpé (seules les virgules
+     devant un verbe le sont) : si `run` était trouvé, « 5 kg » ferait de la course un objectif `LIFT` en kg ;
+  3. même lue comme `DISTANCE`/`TIME` (exercice `run`), la course ne produit aucune question : `ProgramReferences.questions`
+     n'en pose que pour `LIFT`, `REPS`, `PACE` et `BODY_WEIGHT` avec cible.
+- **Pourquoi arrêté** : faire passer le test impose de décider comment l'app lit « courir D km en T min » : objectif
+  d'allure (`PACE`, cible T/D = 4:30/km, question « Course : quelle est ton allure habituelle ? »), ou objectif
+  distance/temps avec une NOUVELLE question de départ. C'est un choix de lecture et de libellé (moteur `engine-core`,
+  corpus `ProgramSheetCorpusTest`), pas une restauration de brouillon. Aucun changement produit fait pour ce cas.
+- **Proposition** à valider : (a) découper aussi « et <verbe d'objectif> » ; (b) lire « courir/course D km en T » comme
+  `PACE` sans départ, cible T/D, `exercise = run` ; la question `start-run` existante s'applique alors.
