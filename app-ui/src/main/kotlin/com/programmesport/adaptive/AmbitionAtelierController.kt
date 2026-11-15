@@ -565,10 +565,12 @@ internal class AmbitionAtelierController(
             protocolNames = pack.tests.associate { it.id to it.name }, preparation = current)
     }
     private fun publish() {
-        publishCreationInputReady()
+        // The scene is published BEFORE readiness: an observer released by creationInputReady
+        // (another thread) must read the restored phrase, never the previous empty scene.
         val current = scene()
         mutableScene.value = current
         mutableClarifications.value = AmbitionProtocolScenes.read(pack, current, questions, requestedEdit = editingGoalId.value != null)
+        publishCreationInputReady()
     }
     private fun persist() {
         if (adoptedGoalId.value != null || editingGoalId.value != null) return
