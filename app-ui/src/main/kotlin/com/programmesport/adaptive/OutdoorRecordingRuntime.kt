@@ -34,6 +34,7 @@ data class OutdoorRecordedView(
 /** Application-owned runtime; the foreground service owns acquisition, the UI only issues explicit actions. */
 class OutdoorRecordingRuntime(val store: OutingStore, private val now: () -> Instant = Instant::now) {
     private val lock=Mutex()
+    private val recordingIo=Dispatchers.IO.limitedParallelism(1)
     private var session: OutdoorUse.Session?=null
     private var metadata: OutingMetadata?=null
     private var marks=mutableListOf<OutingMark>()
@@ -197,7 +198,10 @@ class OutdoorRecordingRuntime(val store: OutingStore, private val now: () -> Ins
         if(!matchesServiceScope(owner,scope))return@io false
         interruptLocked(reason);true
     }
-    private suspend fun <T> io(block: () -> T): T = withContext(Dispatchers.IO) {lock.withLock {block()}}
+    // The recording journal has its own view of the IO pool: a view created by limitedParallelism is not counted in
+    // the 64 shared IO threads, so unrelated blocked IO (imports, other screens) can never starve a recording or a
+    // history read. Its single lane matches the existing lock: commands stay serialized in the same order.
+    private suspend fun <T> io(block: () -> T): T = withContext(recordingIo) {lock.withLock {block()}}
     suspend fun refresh() = io {refreshLocked()}
     // A stopped recording never becomes active again: remember it (RAM only) instead of decrypting it on every refresh.
     private val knownStopped=HashSet<String>()
