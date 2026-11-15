@@ -33,13 +33,16 @@ class AtlasActivityJourneyTest {
             }
             val selected=mutableStateOf(routes.first().id)
             compose.setContent {MaterialTheme {RoutePlannerScreen(vm,snapshot,null,"Retour",{},openSavedRouteId=selected.value)}}
+            // Entrer dans le panneau réel : agrandissement poignée + section avancée
+            // « Circuit ou aller-retour », où vivent le ruban de terrain et l'analyse Atlas.
+            openOutdoorPlannerForTest(compose)
             routes.forEach { route ->
                 compose.runOnIdle {selected.value=route.id}
-                compose.awaitOrDump("itinéraire sélectionné") {compose.onAllNodesWithText(route.name).fetchSemanticsNodes().isNotEmpty()}
-                repeat(2) { compose.runOnIdle {
-                    compose.onNodeWithTag("outdoor-sheet-handle").fetchSemanticsNode().config[SemanticsActions.CustomActions]
-                        .firstOrNull {it.label=="Agrandir le panneau"}?.action?.invoke()
-                } }
+                // Le nom du parcours sélectionné n'est rendu que par le ruban de terrain du
+                // panneau avancé (« ATLAS · … », en majuscules) : l'attendre là.
+                compose.awaitOrDump("itinéraire sélectionné") {
+                    compose.onAllNodesWithText(route.name.uppercase(java.util.Locale.FRENCH), substring = true).fetchSemanticsNodes().isNotEmpty()
+                }
                 val label="Analyse Atlas · ${when(route.travel) {TravelMode.RUN->"course";TravelMode.WALK->"marche";TravelMode.BIKE->"vélo"}}"
                 compose.awaitOrDump("Atlas ${route.travel}") {compose.onAllNodesWithText(label).fetchSemanticsNodes().isNotEmpty()}
                 compose.onNodeWithText(label).performScrollTo().assertIsDisplayed()

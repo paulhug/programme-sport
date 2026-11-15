@@ -16,15 +16,34 @@ Objectif : aligner les classes de test listées sur l'interface Outdoor refaite,
 | OutdoorStopRecapJourneyTest | 3/3 verts | alignée (commandes de la page de sortie) |
 | OutdoorUserJourneyTest | échec au bloc pause = bug produit B1 | navigation alignée (stabilisation ATLAS avant réouverture du panneau ; page sortie restaurée après recreate ; listeners continus) |
 | NativeMapCachedStyleJourneyTest | 2/4 verts, 2 échecs = bug produit B2 (voir ci-dessous) | alignée (pompage des vrais dispatchers) |
+| NativeMapCreditSourcesJourneyTest | 2/2 verts | alignée (`fontScale` réel par la configuration de l'application) |
 | NativeMapGestureStyleCameraJourneyTest | 0/3 : les trois échouent sur le bug produit B3 (voir ci-dessous) | alignée (livraison du looper après dispatch, pattern des bancs verts) |
 | NativeMapInterruptedGestureJourneyTest | 3/3 verts | alignée (pompage du looper après dispatch) |
 | NativeMapResumeSourceJourneyTest | 2/2 verts | alignée (pompage des vrais dispatchers) |
 | MapCreditsWidthJourneyTest | échec = bug produit B4 (voir ci-dessous) | assertions maintenues |
 | RoutePlaceChainJourneyTest | 7/7 verts | alignée (annulation en deux temps de la pose sur carte) |
 | RoutePlannerMapContinuityJourneyTest | 2/2 verts | alignée (flux completion + clic périmé toléré, voir note) |
-| … | … | … |
+| AtlasActivityJourneyTest | 1/1 vert | alignée (entrée par le panneau avancé réel ; nom attendu dans le bandeau ATLAS du ruban) |
+
+## Bilan
+
+- **12 classes entièrement vertes** : OutdoorFreeRecordedPageJourneyTest (4), OutdoorJournalReviewOwnershipJourneyTest (2), OutdoorMapFirstHostTest (1), OutdoorOutingHost2027Test (1), OutdoorRecordingOpenJourneyTest (3), OutdoorStopRecapJourneyTest (3), NativeMapCreditSourcesJourneyTest (2), NativeMapInterruptedGestureJourneyTest (3), NativeMapResumeSourceJourneyTest (2), RoutePlaceChainJourneyTest (7), RoutePlannerMapContinuityJourneyTest (2), AtlasActivityJourneyTest (1).
+- **5 classes conservent des échecs dus à des bugs produit documentés** (aucune assertion affaiblie) : OutdoorRecordingServiceTest (6/8, B1), OutdoorUserJourneyTest (échec au bloc pause, B1), NativeMapCachedStyleJourneyTest (2/4, B2), NativeMapGestureStyleCameraJourneyTest (0/3, B3), MapCreditsWidthJourneyTest (B4).
+- Défauts de banc corrigés (jamais exécutés avant) : pompage des vrais dispatchers (`Dispatchers.Default` → `Main.immediate`) que `waitUntil` seul ne vide pas ; livraison du `CameraChangeDispatcher` réel via le looper principal après chaque dispatch ; `fontScale` réel par la configuration de l'application pour les fenêtres `AlertDialog` ; flux de recherche réel (complétion IGN pour la loupe carte, libellés et boutons réels, entrée par le panneau avancé).
 
 ## Bugs produit constatés (non corrigés, conformément à la consigne)
+
+### B1 — Un abonnement GPS continu réapparaît après une pause qui a suivi des demandes ponctuelles
+- Classes/tests touchés : `OutdoorRecordingServiceTest.realAndroidProviderFeedsServicePauseRemovesItAndStopDuringPauseKeepsOnlyMeasuredDistance` (les deux SDK 34 et 36) et `OutdoorUserJourneyTest.preparedRouteRecordingSurvivesBackgroundRecreationAndRevocationThenPublishesOneMeasuredOuting` (bloc pause, SDK 34).
+- Ce qui se passe : après un flux où la « recherche de position actuelle » (`getCurrentLocation`, dite par le `watch` après >15 s sans fix) a été active, la commande PAUSE met bien la phase à `PAUSED`, mais un abonnement **continu** du service (`OutdoorRecordingService.listener`) est de nouveau enregistré auprès du `LocationManager` juste après (`getLocationUpdateListeners(GPS)` contient un listener identique au champ `listener`, champ non nul).
+- Ce qui devrait se passer : après `PAUSE`, aucun abonnement GPS continu ne doit rester (le cas sans demande ponctuelle active se comporte correctement : listeners vides, champ nul). Piste : un `restartAcquisition` (watch ou requête ponctuelle arrivant pendant la pause) re-souscrit via le canal `commands` sans vérifier la phase ; `OutdoorRecordingService.subscribe` ne vérifie pas la phase au moment de s'exécuter.
+- Reproduction minimale : voir l'historique de la branche (test `diagnosticPauseRemovesListener` retiré après diagnostic) — start, `idleFor` suffisant pour armer une `getCurrentLocation`, PAUSE, puis lecture du champ `listener`.
+
+### B2 — Un remplacement de style reçu en cache pendant que l'hôte reste RESUMED n'est jamais republié
+- Classe/test : `NativeMapCachedStyleJourneyTest.instantEquivalentStyleRepopulatesChosenPointAndLabelsWithoutMovingTheActualSdkCamera` et `canceledOldPreparationCannotWriteIntoEquivalentReplacementStyle`.
+- Ce qui se passe : la composition re-comporte bien le nouveau style (`admitted` vrai, `NativeMapStyleSession.admits` vrai, instance différente), mais l'effet (`NativeMapStyleEffect`) n'est **jamais réexécuté** pour lui : ni les décorations ni les sources ne sont republiées. Même une relance forcée du premier plan (pause → resume, `generation++`) ne republie rien pour ce style. Diagnostic : la recomposition affiche le nouveau style, aucun passage d'effet ne le voit.
+- Ce qui devrait se passer : un style équivalent reçu en cache entre deux frames doit réinstaller son contenu (c'est le contrat écrit dans le KDoc de `NativeMapStyleEffect` : « Reinstall style-local content even if a cached style completed between two Compose frames »).
+- Note : ces tests ont été écrits dans le commit b133fade7 avec la mention « nouveaux tests Android écrits, non exécutés » — ce défaut n'a donc probablement jamais été observé. Piste : dans `Host.replace`, `loaded` repasse à `true` avant tout rendu du `false` ; les clés `LaunchedEffect(foreground, NativeMapIdentityKey(style), admitted, …)` devraient relancer l'effet quand l'instance change, mais aucune réexécution n'est observée sous Robolectric ; à distinguer d'un artefact du banc avant correction produit.
 
 ### B3 — Une commande caméra vers la recherche précédente est réémise après un geste manuel et écrase le viewport de la personne
 - Classe/test : `NativeMapGestureStyleCameraJourneyTest` (les trois tests).
@@ -42,18 +61,6 @@ Objectif : aligner les classes de test listées sur l'interface Outdoor refaite,
 - Classe/test : `RoutePlannerMapContinuityJourneyTest.searchedAddressClosedCard…` (banc : action OnClick capturée puis invoquée après fermeture de la fiche).
 - Ce qui se passe : invoquer l'action de clic d'un `outdoor-search-place-route` détaché lève `IllegalStateException: Cannot read CompositionLocal because the Modifier node is not currently attached` **avant** d'atteindre le handler métier (`useSearchedPlace`, pourtant gardé par `mapState.admits`). Le banc garde ses assertions métier (aucune étape créée, sélection intacte) et tolère ce lancement.
 - Ce qui devrait se passer : rien de fatale — sur un appareil réel, Compose ne livre pas un tap à un nœud disposé, et le handler est de toute façon gardé ; le lancement ne vient que de la couche d'indication du bouton détaché. Non corrigé (comportement interne Compose, aucun effet métier observé).
-
-### B2 — Un remplacement de style reçu en cache pendant que l'hôte reste RESUMED n'est jamais republié
-- Classe/test : `NativeMapCachedStyleJourneyTest.instantEquivalentStyleRepopulatesChosenPointAndLabelsWithoutMovingTheActualSdkCamera` et `canceledOldPreparationCannotWriteIntoEquivalentReplacementStyle`.
-- Ce qui se passe : la composition re-comporte bien le nouveau style (`admitted` vrai, `NativeMapStyleSession.admits` vrai, instance différente), mais l'effet (`NativeMapStyleEffect`) n'est **jamais réexécuté** pour lui : ni les décorations ni les sources ne sont republiées. Même une relance forcée du premier plan (pause → resume, `generation++`) ne republie rien pour ce style. Diagnostic : la recomposition affiche le nouveau style, aucun passage d'effet ne le voit.
-- Ce qui devrait se passer : un style équivalent reçu en cache entre deux frames doit réinstaller son contenu (c'est le contrat écrit dans le KDoc de `NativeMapStyleEffect` : « Reinstall style-local content even if a cached style completed between two Compose frames »).
-- Note : ces tests ont été écrits dans le commit b133fade7 avec la mention « nouveaux tests Android écrits, non exécutés » — ce défaut n'a donc probablement jamais été observé. Piste : dans `Host.replace`, `loaded` repasse à `true` avant tout rendu du `false` ; les clés `LaunchedEffect(foreground, NativeMapIdentityKey(style), admitted, …)` devraient relancer l'effet quand l'instance change, mais aucune réexécution n'est observée sous Robolectric ; à distinguer d'un artefact du banc avant correction produit.
-
-### B1 — Un abonnement GPS continu réapparaît après une pause qui a suivi des demandes ponctuelles
-- Classes/tests touchés : `OutdoorRecordingServiceTest.realAndroidProviderFeedsServicePauseRemovesItAndStopDuringPauseKeepsOnlyMeasuredDistance` (les deux SDK 34 et 36) et `OutdoorUserJourneyTest.preparedRouteRecordingSurvivesBackgroundRecreationAndRevocationThenPublishesOneMeasuredOuting` (bloc pause, SDK 34).
-- Ce qui se passe : après un flux où la « recherche de position actuelle » (`getCurrentLocation`, dite par le `watch` après >15 s sans fix) a été active, la commande PAUSE met bien la phase à `PAUSED`, mais un abonnement **continu** du service (`OutdoorRecordingService.listener`) est de nouveau enregistré auprès du `LocationManager` juste après (`getLocationUpdateListeners(GPS)` contient un listener identique au champ `listener`, champ non nul).
-- Ce qui devrait se passer : après `PAUSE`, aucun abonnement GPS continu ne doit rester (le cas sans demande ponctuelle active se comporte correctement : listeners vides, champ nul). Piste : un `restartAcquisition` (watch ou requête ponctuelle arrivant pendant la pause) re-souscrit via le canal `commands` sans vérifier la phase ; `OutdoorRecordingService.subscribe` ne vérifie pas la phase au moment de s'exécuter.
-- Reproduction minimale : voir l'historique de la branche (test `diagnosticPauseRemovesListener` retiré après diagnostic) — start, `idleFor` suffisant pour armer une `getCurrentLocation`, PAUSE, puis lecture du champ `listener`.
 
 ## Points d'environnement (Windows) — sans changement produit
 
