@@ -27,7 +27,18 @@ object HealthEpisodeViews {
                     prior.identity?.unresolved.orEmpty().isEmpty() && view.identity?.unresolved.orEmpty().isEmpty() &&
                     (prior.identity?.distinct.orEmpty() + view.identity?.distinct.orEmpty()).none { it.left in anchors && it.right in anchors }
             }
-            if (provedView) continue
+            // The same derived event published by several civil days (a night crossing midnight) is one
+            // view repeated, not a contradiction: same event ID, same observations and the same identity
+            // decisions, including any still-unresolved candidate pair, which stays visible on the kept view.
+            val repeatedView = view.identity != null && overlaps.any { index ->
+                val prior = kept[index]
+                id(prior.value) == id(view.value) && prior.observations == view.observations &&
+                    prior.identity?.eventId == view.identity.eventId &&
+                    prior.identity?.grouped.orEmpty().toSet() == view.identity.grouped.toSet() &&
+                    prior.identity?.unresolved.orEmpty().toSet() == view.identity.unresolved.toSet() &&
+                    prior.identity?.distinct.orEmpty().toSet() == view.identity.distinct.toSet()
+            }
+            if (provedView || repeatedView) continue
             if (overlaps.isNotEmpty()) ambiguous = true
             // A contradictory same-ID projection cannot yield a valid count. Preserve the
             // fullest view for navigation; report the whole calculation as unresolved.
