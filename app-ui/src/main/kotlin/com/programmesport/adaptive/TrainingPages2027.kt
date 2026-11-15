@@ -385,7 +385,8 @@ internal fun TrainingRecap2027(
                                 askSet?.let { action -> TextButton({ readAction(resultId = set.resultId) { action(set.resultId) } }, enabled = !busy,
                                     modifier = Modifier.testTag("training-recap-explain-set-${set.resultId}")) { Text("Expliquer cette série enregistrée") } }
                                 if (editing == set.resultId) CorrectionEditor(correction?.invoke(set.resultId), busy, inventory,
-                                    { editing = null }, committed = { editing = null }) {
+                                    { editing = null }, committed = { editing = null },
+                                    refuseStale = saveCorrection?.let { sc -> { result -> sc(result) { } } }) {
                                     if (saveCorrection != null) saveCorrection(it) { /* Le journal rendu constate l'effet exact. */ }
                                     else send(TrainingCommand.Correct(it))
                                 }
@@ -582,7 +583,8 @@ private fun RecapFigure(value: String, label: String, ink: Color, muted: Color) 
 
 @Composable
 internal fun CorrectionEditor(seed: SetDraft?, busy: Boolean, inventory: List<Equipment>, cancel: () -> Unit,
-    committed: () -> Unit = {}, save: (com.programmesport.SetResult) -> Unit) {
+    committed: () -> Unit = {}, refuseStale: ((com.programmesport.SetResult) -> Unit)? = null,
+    save: (com.programmesport.SetResult) -> Unit) {
     val gestureCurrent = trainingGestureCurrent()
     val session = LocalTrainingSource.current
     val sessionCurrent = LocalTrainingSourceCurrent.current
@@ -720,6 +722,10 @@ internal fun CorrectionEditor(seed: SetDraft?, busy: Boolean, inventory: List<Eq
         val saveAction: @Composable (Modifier) -> Unit = { modifier ->
             Button({ if (editable() && !latestConflict && SetCorrection.isCurrent(seed, draft, latestSeed, d, latestBusy)) {
                 prepared?.let { result -> submitted = result.toString(); save(result) }
+            } else if (refuseStale != null && attached[0] && gestureCurrent() && !latestBusy && !latestConflict &&
+                session != null && !sessionCurrent(session)) {
+                // The rendered source is older than the journal: never write, but say so instead of a silent no-op.
+                prepared?.let(refuseStale)
             } }, modifier.testTag("training-correct-save"), enabled = !busy && !conflict && prepared != null && seed?.let { draft.sameValues(it) } != true) { Text("Enregistrer") }
         }
         if (largeText()) Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
