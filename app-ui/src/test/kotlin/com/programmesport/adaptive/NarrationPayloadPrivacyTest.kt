@@ -38,6 +38,7 @@ class NarrationPayloadPrivacyTest {
         compose.runOnIdle {policy=policy.copy(health=false,revision="SYNTHETIC-r2",privateScenesSeen=setOf(FactNarrator.Scene.PROGRAM))}
         compose.onAllNodesWithText("SYNTHETIC_NARRATED_REPLY").assertCountEquals(0)
         compose.runOnIdle {facts=listOf("Développé couché : objectif 140 kg")}
+        compose.waitForIdle() // waitUntil only advances frames: deliver the snapshot write to the Recomposer
         compose.waitUntil(5_000) {calls==2}
         compose.onNodeWithText("SYNTHETIC_NARRATED_REPLY").assertExists()
     }
@@ -54,6 +55,7 @@ class NarrationPayloadPrivacyTest {
         compose.waitUntil(5_000) {calls==1}
         compose.runOnIdle {policy=policy.copy(health=false,revision="SYNTHETIC-r2")}
         compose.runOnIdle {policy=policy.copy(health=true,revision="SYNTHETIC-r3")}
+        compose.waitForIdle()
         compose.waitUntil(5_000) {calls==2}
         compose.runOnIdle {old.complete("SYNTHETIC_OLD_PRIVATE_REPLY")}
         compose.onAllNodesWithText("SYNTHETIC_OLD_PRIVATE_REPLY").assertCountEquals(0)
