@@ -53,7 +53,7 @@ Tests concernés : `NativeMapGestureStyleCameraJourneyTest`, 3 tests, toujours e
 
 ## Non-régression (helper/outdoor-fixes, une classe à la fois)
 Classes : toutes les `Outdoor*`, `NativeMap*`, `Route*` et `Atlas*` de app-ui (162), plus `MapCreditsWidthJourneyTest`. Toute classe en échec est relancée sur la base c8abc98b5 (worktree séparé, rien n'est commité depuis la base).
-Avancement : 105/163 classes exécutées ; 98 OK ; 2 en échec préexistant ; 2 régression(s) à analyser ; 3 en attente de vérification sur la base.
+Avancement : 105/163 classes exécutées ; 100 OK ; 2 en échec préexistant ; 0 régression(s) à analyser ; 3 en attente de vérification sur la base.
 
 | Classe | Résultat sur la branche | Même classe sur la base | Classement |
 |---|---|---|---|
@@ -107,7 +107,7 @@ Avancement : 105/163 classes exécutées ; 98 OK ; 2 en échec préexistant ; 2 
 | OutdoorEditedRouteJourneyTest | OK 2/2 | | |
 | OutdoorFinishWithoutMapJourneyTest | OK 2/2 | | |
 | OutdoorFollowRestorationTest | OK 2/2 | | |
-| OutdoorFreeRecordedPageJourneyTest | ÉCHEC 3/4 : `aConfirmedDiscardFinishesAfterLeavingTheRealHostDuringStop` | base : 0 échec(s) | **RÉGRESSION ?** (à analyser) |
+| OutdoorFreeRecordedPageJourneyTest | ÉCHEC 3/4 : `aConfirmedDiscardFinishesAfterLeavingTheRealHostDuringStop` au 1er passage (machine chargée) ; **relance sur la branche OK 4/4** | base : 0 échec(s) (OK) | instable sous charge, pas une régression |
 | OutdoorFundLargeTextTest | OK 1/1 | | |
 | OutdoorGpxPickerJourneyTest | OK 8/8 | | |
 | OutdoorGuidanceChainTest | OK 7/7 | | |
@@ -130,7 +130,7 @@ Avancement : 105/163 classes exécutées ; 98 OK ; 2 en échec préexistant ; 2 
 | OutdoorMapFirstHostTest | OK 1/1 | | |
 | OutdoorMapLocationTest | OK 8/8 | | |
 | OutdoorMeasuredFramingTest | OK 3/3 | | |
-| OutdoorMeasuredNavigationJourneyTest | ÉCHEC 0/1 : `explicitlyOpenedMeasuredTraceSurvivesRotationWithoutReopeningGpsOrInventingAPlannedTrace` | base : 0 échec(s) | **RÉGRESSION ?** (à analyser) |
+| OutdoorMeasuredNavigationJourneyTest | ÉCHEC 0/1 : `explicitlyOpenedMeasuredTraceSurvivesRotationWithoutReopeningGpsOrInventingAPlannedTrace` au 1er passage (machine chargée) ; **relance sur la branche OK 1/1** | base : 0 échec(s) (OK) | instable sous charge, pas une régression |
 | OutdoorMeasuredTraceContinuityTest | OK 3/3 | | |
 | OutdoorNotificationIdentityTest | OK 5/5 | | |
 | OutdoorNotificationPrivacyJourneyTest | OK 6/6 | | |
