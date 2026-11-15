@@ -53,7 +53,7 @@ Tests concernés : `NativeMapGestureStyleCameraJourneyTest`, 3 tests, toujours e
 
 ## Non-régression (helper/outdoor-fixes, une classe à la fois)
 Classes : toutes les `Outdoor*`, `NativeMap*`, `Route*` et `Atlas*` de app-ui (162), plus `MapCreditsWidthJourneyTest`. Toute classe en échec est relancée sur la base c8abc98b5 (worktree séparé, rien n'est commité depuis la base).
-Avancement : 105/163 classes exécutées ; 100 OK ; 2 en échec préexistant ; 0 régression(s) à analyser ; 3 en attente de vérification sur la base.
+Avancement : 105/163 classes exécutées ; 101 OK ; 2 en échec préexistant ; 0 régression(s) à analyser ; 2 en attente de vérification sur la base.
 
 | Classe | Résultat sur la branche | Même classe sur la base | Classement |
 |---|---|---|---|
@@ -157,7 +157,7 @@ Avancement : 105/163 classes exécutées ; 100 OK ; 2 en échec préexistant ; 0
 | OutdoorProgrammeGuidanceChainTest | OK 5/5 | | |
 | OutdoorProgrammeOutputJourneyTest | OK 1/1 | | |
 | OutdoorProgrammeOutputLeaseTest | OK 2/2 | | |
-| OutdoorProviderContinuityJourneyTest | ÉCHEC 0/1 : `disabledProviderAndPermissionLossCutTheRealTraceWhileOldCallbacksCannotReachTheNextOuting` |  | base à vérifier |
+| OutdoorProviderContinuityJourneyTest | ÉCHEC 0/1 : `disabledProviderAndPermissionLossCutTheRealTraceWhileOldCallbacksCannotReachTheNextOuting` au 1er passage (machine chargée) ; **relance sur la branche OK 1/1** | base : 0 échec(s) (OK) | instable sous charge, pas une régression |
 | OutdoorQualitativePrescriptionTest | OK 3/3 | | |
 | OutdoorQualitativePreviewJourneyTest | OK 1/1 | | |
 | OutdoorRasterReliabilityTest | OK 8/8 | | |
