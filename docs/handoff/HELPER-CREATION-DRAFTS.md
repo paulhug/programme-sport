@@ -107,3 +107,22 @@ Les classes en `@Config(sdk=[34,36])` comptent chaque test deux fois.
   corpus `ProgramSheetCorpusTest`), pas une restauration de brouillon. Aucun changement produit fait pour ce cas.
 - **Proposition** à valider : (a) découper aussi « et <verbe d'objectif> » ; (b) lire « courir/course D km en T » comme
   `PACE` sans départ, cible T/D, `exercise = run` ; la question `start-run` existante s'applique alors.
+
+### CalibrationJourneyTest (B1) — charges disponibles perdues après « Modifier les charges disponibles » — CORRIGÉ (`70376e4ad`)
+
+- **Constaté** (traces temporaires, retirées) : les charges saisies (60 kg / 20 kg) sont bien dans le formulaire ;
+  après l'aller-retour vers le matériel, `CalibrationForm` est recomposé avec un état neuf (autre identifiant
+  `rememberSaveable`, exercice par défaut, charges vides). Le retour depuis la fiche d'exercice, lui, fonctionne.
+- **Cause** : le matériel ouvert depuis la calibration change le propriétaire modal (`calibration:` → `equipment:bar20`).
+  `LaunchedEffect(modalOwner)` appelle alors `modalUiState.clear()`, qui incrémente la révision de `VolatileUiStateHost`.
+  Cette révision est dans `key(memory, owner)`, donc dans la clé de hachage composite de **chaque** `rememberSaveable`
+  descendant. L'enfant `screenStates.SaveableStateProvider("calibration")` avait bien sauvegardé ses champs, mais sous
+  les clés de l'ancienne révision : au retour, plus rien ne correspond et le formulaire repart vide. Le chemin
+  « fiche d'exercice » ne change pas de propriétaire, donc pas de révision, donc pas de perte.
+- **Correctif** (`MainActivity.kt`, non épinglé ; pas de nouvel hôte autour de la calibration) : le matériel ouvert
+  depuis la calibration garde le propriétaire `calibration:` (pas de `clear()` à l'aller ni au retour) ; chaque
+  ouverture de ce sous-formulaire est enveloppée dans `key(calibrationEquipmentOpening)` (compteur incrémenté à chaque
+  ouverture) pour qu'une saisie de matériel abandonnée ne soit jamais restaurée dans l'ouverture suivante. Fermer
+  la calibration change toujours de propriétaire et efface tout. Un premier essai qui ne sautait que le `clear()` du
+  retour restait rouge (la révision avait déjà changé à l'aller), ce qui confirme la cause.
+- **Résultat** : CalibrationJourneyTest 2/3 → **3/3**.
