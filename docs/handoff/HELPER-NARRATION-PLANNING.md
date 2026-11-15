@@ -39,3 +39,30 @@ Commande (une seule exécution Gradle à la fois) :
   `VolatileUiStateHost` n'est pas modifié (le correctif de boucle de frames `d457f431c` reste intact).
 - **Résultats** : FinishedCorrectionJourneyTest 2/3 → **3/3** ; RecapCorrectionRevisionTest 1/2 → **2/2** ;
   voisins TrainingRecapReadJourneyTest 2/2, RetiredCorrectionDraftsMainJourneyTest 1/1, CorrectionTimerLifecycleJourneyTest 1/1.
+
+## Partie 1 — NarrationPayloadPrivacyTest (B5, 2 tests) — ARRÊTÉ : le test doit changer (aucun correctif produit propre)
+
+- **État** : 2/4 sur la base et sur cette branche (les deux tests visés, `ComposeTimeoutException` après 5000 ms).
+- **Constat** (traces temporaires dans `rememberScopedNarration`, retirées) : identique à Claude. Test 1 : une
+  recomposition après le retrait Santé (`allowed=false`, rev r2), puis plus aucune après `facts = …`. Test 2 : r2 est
+  composé, r3 jamais.
+- **Cause : le harnais, pas la composition.** `compose.waitUntil` (ui-test 1.12.1, vérifié au `javap` de
+  `AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil`) ne fait que `mainClock.advanceTimeByFrame()`
+  puis `Thread.sleep(10)` en boucle : il ne vide ni la file principale Robolectric (mode PAUSED) ni les notifications
+  d'application du snapshot global. Une écriture faite depuis le fil du test (`runOnIdle { facts = … }`) n'est donc
+  signalée au Recomposer que par le prochain `waitForIdle` (ou la prochaine reprise d'une continuation sur le
+  répartiteur de test). Après le retrait, plus rien n'attend de frame : la recomposition n'arrive jamais pendant le
+  `waitUntil`. La première écriture passe parce que l'appel suivant (`assertCountEquals`, ou le `runOnIdle` suivant
+  dans le test 2) attend l'inactivité avant de s'exécuter — exactement le motif « une recomposition, puis plus rien ».
+  Le test « pause » passe, lui, parce que son changement arrive par un `StateFlow` dont la continuation reprend sur le
+  répartiteur de test (qui envoie alors les notifications).
+- **Preuve** (classe de sonde temporaire, jamais commitée, supprimée) : une copie mot pour mot du test 1, et une du
+  test 2, passent dès qu'on ajoute un seul `compose.waitForIdle()` après l'écriture d'état ; toutes les assertions
+  restent identiques (l'ancienne réponse reste bien confinée à son ancien emplacement, la nouvelle s'affiche).
+  Les pistes `collectAsState`, fin du `LaunchedEffect(slot)`, lecture dans `CompositionLocalProvider` et `61e49f3ce`
+  (qui a ajouté test et code ensemble) sont écartées : le code produit se recompose correctement dès que la
+  notification est envoyée. Sur appareil (fil principal réel), le test passerait tel quel.
+- **Pourquoi arrêté** : la seule façon produit de faire passer le test serait une boucle de frames ou de sondage
+  permanente dans `rememberScopedNarration` (réveil à chaque vsync, le défaut corrigé par `d457f431c`) : refusé.
+  **Proposition à valider** : dans les deux tests, ajouter `compose.waitForIdle()` juste après `runOnIdle { facts = … }`
+  (test 1) et après le `runOnIdle { policy = … r3 }` (test 2). Aucun assouplissement : mêmes assertions, même délai.
