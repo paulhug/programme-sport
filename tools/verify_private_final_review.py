@@ -3612,7 +3612,7 @@ D58_FIX = {'files': {'app-ui/build.gradle.kts': {'mode': '100644',
            'app-ui/src/test/kotlin/com/programmesport/adaptive/RunningProgramsJourneyTest.kt': {'mode': '100644',
                                                                                                 'sha256': '4ab29f1db9673edc108b6d03d59a812f447d7f3b94ecd8e769e65f8ea804d10f'},
            'app-ui/src/test/kotlin/com/programmesport/adaptive/ScrollWhenScrollable.kt': {'mode': '100644',
-                                                                                          'sha256': 'd6367d9a43e605a5afd6288a4c6f2759b1cdb28ecef58c6d2cf99960221bc4e2'},
+                                                                                          'sha256': 'f27d544b17dc82cf7a02d3f03cbf90e1f03b3690b3b68382cbc89c1962dc4a94'},
            'app-ui/src/test/kotlin/com/programmesport/adaptive/SearchPlaceNoticeOwnershipTest.kt': {'mode': '100644',
                                                                                                     'sha256': '50bb6657b3977094697012ed83b3bbdb78e596293ec8ddc526caeab364e3d754'},
            'app-ui/src/test/kotlin/com/programmesport/adaptive/SecondaryFormsJourneyTest.kt': {'mode': '100644',
@@ -4775,7 +4775,7 @@ D58_FIX = {'files': {'app-ui/build.gradle.kts': {'mode': '100644',
                                                         'sha256': '157a810fa89c759091f80de84d6f79d53cb5875d4e1f9afc7c934da3fce408b9'},
            'tools/v2/compose-check/hoststubs/AppModelStub.kt': {'mode': '100644',
                                                                 'sha256': '4d6b29c9013a2cb100de53e241b60e3b0d8fbe3eea43373f8b3a02f9a2a48168'}},
- 'source': '234112aa4461bf8cef945bb745d81416ef717fa9'}
+ 'source': '6296dd5856068deac285ec9e5be5c7bf4cc41264'}
 D57_CAPTURE_PATHS = frozenset({
     'docs/evidence/d57-readable/synthetic-jvm-d57-current-light.png',
     'docs/evidence/d57-readable/synthetic-jvm-d57-current-dark.png',
