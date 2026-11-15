@@ -53,11 +53,11 @@ Tests concernés : `NativeMapGestureStyleCameraJourneyTest`, 3 tests, toujours e
 
 ## Non-régression (helper/outdoor-fixes, une classe à la fois)
 Classes : toutes les `Outdoor*`, `NativeMap*`, `Route*` et `Atlas*` de app-ui (162), plus `MapCreditsWidthJourneyTest`. Toute classe en échec est relancée sur la base c8abc98b5 (worktree séparé, rien n'est commité depuis la base).
-Avancement : 83/163 classes exécutées ; 77 OK ; 1 en échec préexistant ; 0 régression(s) à analyser ; 5 en attente de vérification sur la base.
+Avancement : 111/163 classes exécutées ; 107 OK ; 2 en échec préexistant ; 0 régression(s) à analyser ; 2 en attente de vérification sur la base.
 
 | Classe | Résultat sur la branche | Même classe sur la base | Classement |
 |---|---|---|---|
-| AtlasActivityJourneyTest | ÉCHEC 0/1 : `savedReliefOpensItsOwnRouteAndActivitySpecificAtlasWithoutWritingJournal` |  | base à vérifier |
+| AtlasActivityJourneyTest | ÉCHEC 0/1 : `savedReliefOpensItsOwnRouteAndActivitySpecificAtlasWithoutWritingJournal` | base : 1 échec(s) | **préexistant** |
 | NativeMapCachedStyleJourneyTest | tests OK 4/4 mais EXIT 1 (fork d'exécution Gradle injoignable après 120 s, machine chargée) | | infrastructure, relance prévue |
 | NativeMapCameraCommandsTest | OK 1/1 | | |
 | NativeMapCameraPresentationTest | OK 3/3 | | |
@@ -107,7 +107,7 @@ Avancement : 83/163 classes exécutées ; 77 OK ; 1 en échec préexistant ; 0 r
 | OutdoorEditedRouteJourneyTest | OK 2/2 | | |
 | OutdoorFinishWithoutMapJourneyTest | OK 2/2 | | |
 | OutdoorFollowRestorationTest | OK 2/2 | | |
-| OutdoorFreeRecordedPageJourneyTest | ÉCHEC 3/4 : `aConfirmedDiscardFinishesAfterLeavingTheRealHostDuringStop` |  | base à vérifier |
+| OutdoorFreeRecordedPageJourneyTest | ÉCHEC 3/4 : `aConfirmedDiscardFinishesAfterLeavingTheRealHostDuringStop` au 1er passage (machine chargée) ; **relance sur la branche OK 4/4** | base : 0 échec(s) (OK) | instable sous charge, pas une régression |
 | OutdoorFundLargeTextTest | OK 1/1 | | |
 | OutdoorGpxPickerJourneyTest | OK 8/8 | | |
 | OutdoorGuidanceChainTest | OK 7/7 | | |
@@ -130,7 +130,7 @@ Avancement : 83/163 classes exécutées ; 77 OK ; 1 en échec préexistant ; 0 r
 | OutdoorMapFirstHostTest | OK 1/1 | | |
 | OutdoorMapLocationTest | OK 8/8 | | |
 | OutdoorMeasuredFramingTest | OK 3/3 | | |
-| OutdoorMeasuredNavigationJourneyTest | ÉCHEC 0/1 : `explicitlyOpenedMeasuredTraceSurvivesRotationWithoutReopeningGpsOrInventingAPlannedTrace` |  | base à vérifier |
+| OutdoorMeasuredNavigationJourneyTest | ÉCHEC 0/1 : `explicitlyOpenedMeasuredTraceSurvivesRotationWithoutReopeningGpsOrInventingAPlannedTrace` au 1er passage (machine chargée) ; **relance sur la branche OK 1/1** | base : 0 échec(s) (OK) | instable sous charge, pas une régression |
 | OutdoorMeasuredTraceContinuityTest | OK 3/3 | | |
 | OutdoorNotificationIdentityTest | OK 5/5 | | |
 | OutdoorNotificationPrivacyJourneyTest | OK 6/6 | | |
@@ -140,34 +140,34 @@ Avancement : 83/163 classes exécutées ; 77 OK ; 1 en échec préexistant ; 0 r
 | OutdoorOutingHost2027Test | OK 1/1 | | |
 | OutdoorOutingNavigationTest | OK 4/4 | | |
 | OutdoorPlanning2027JourneyTest | OK 12/12 | | |
-| OutdoorPlatformBoundaryTest | (à venir) | | |
-| OutdoorPositionDiagnosticGateTest | (à venir) | | |
-| OutdoorPositionDiagnosticTest | (à venir) | | |
-| OutdoorPositionHonesty2027Test | (à venir) | | |
-| OutdoorPresentationTest | (à venir) | | |
-| OutdoorProgramControlOwnerJourneyTest | (à venir) | | |
-| OutdoorProgramFixFrontierTest | (à venir) | | |
-| OutdoorProgramPaceTest | (à venir) | | |
-| OutdoorProgramRevisionJourneyTest | (à venir) | | |
-| OutdoorProgramRevisionTest | (à venir) | | |
-| OutdoorProgramRuntimeTemporalTest | (à venir) | | |
-| OutdoorProgramTemporalContinuityTest | (à venir) | | |
-| OutdoorProgrammeAmbitionsTest | (à venir) | | |
-| OutdoorProgrammeEvidenceJourneyTest | (à venir) | | |
-| OutdoorProgrammeGuidanceChainTest | (à venir) | | |
-| OutdoorProgrammeOutputJourneyTest | (à venir) | | |
-| OutdoorProgrammeOutputLeaseTest | (à venir) | | |
-| OutdoorProviderContinuityJourneyTest | (à venir) | | |
-| OutdoorQualitativePrescriptionTest | (à venir) | | |
-| OutdoorQualitativePreviewJourneyTest | (à venir) | | |
-| OutdoorRasterReliabilityTest | (à venir) | | |
-| OutdoorRecordedPageBindingTest | (à venir) | | |
-| OutdoorRecordingAccessJourneyTest | (à venir) | | |
-| OutdoorRecordingAcquisitionEpochTest | (à venir) | | |
-| OutdoorRecordingBindingTest | (à venir) | | |
-| OutdoorRecordingCommandGuardTest | (à venir) | | |
-| OutdoorRecordingCommandTargetTest | (à venir) | | |
-| OutdoorRecordingDiagnosticSourceTest | (à venir) | | |
+| OutdoorPlatformBoundaryTest | OK 4/4 | | |
+| OutdoorPositionDiagnosticGateTest | OK 1/1 | | |
+| OutdoorPositionDiagnosticTest | OK 3/3 | | |
+| OutdoorPositionHonesty2027Test | OK 2/2 | | |
+| OutdoorPresentationTest | OK 2/2 | | |
+| OutdoorProgramControlOwnerJourneyTest | OK 1/1 | | |
+| OutdoorProgramFixFrontierTest | OK 2/2 | | |
+| OutdoorProgramPaceTest | OK 12/12 | | |
+| OutdoorProgramRevisionJourneyTest | OK 1/1 | | |
+| OutdoorProgramRevisionTest | OK 5/5 | | |
+| OutdoorProgramRuntimeTemporalTest | OK 3/3 | | |
+| OutdoorProgramTemporalContinuityTest | OK 6/6 | | |
+| OutdoorProgrammeAmbitionsTest | OK 2/2 | | |
+| OutdoorProgrammeEvidenceJourneyTest | OK 4/4 | | |
+| OutdoorProgrammeGuidanceChainTest | OK 5/5 | | |
+| OutdoorProgrammeOutputJourneyTest | OK 1/1 | | |
+| OutdoorProgrammeOutputLeaseTest | OK 2/2 | | |
+| OutdoorProviderContinuityJourneyTest | ÉCHEC 0/1 : `disabledProviderAndPermissionLossCutTheRealTraceWhileOldCallbacksCannotReachTheNextOuting` au 1er passage (machine chargée) ; **relance sur la branche OK 1/1** | base : 0 échec(s) (OK) | instable sous charge, pas une régression |
+| OutdoorQualitativePrescriptionTest | OK 3/3 | | |
+| OutdoorQualitativePreviewJourneyTest | OK 1/1 | | |
+| OutdoorRasterReliabilityTest | OK 8/8 | | |
+| OutdoorRecordedPageBindingTest | OK 4/4 | | |
+| OutdoorRecordingAccessJourneyTest | OK 2/2 | | |
+| OutdoorRecordingAcquisitionEpochTest | OK 1/1 | | |
+| OutdoorRecordingBindingTest | OK 3/3 | | |
+| OutdoorRecordingCommandGuardTest | OK 2/2 | | |
+| OutdoorRecordingCommandTargetTest | OK 2/2 | | |
+| OutdoorRecordingDiagnosticSourceTest | OK 1/1 | | |
 | OutdoorRecordingJourneyTest | (à venir) | | |
 | OutdoorRecordingLiveMetricsTest | (à venir) | | |
 | OutdoorRecordingOpenJourneyTest | (à venir) | | |
