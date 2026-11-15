@@ -162,14 +162,30 @@ private fun SportPlanningEditor(vm: AppModel, back: () -> Unit, preview: (Plan) 
     }
     val current = snapshot
     if (current == null) { Page("Planning") { Secondary("Retour", back); Text("Lecture du journal…") }; return }
+    // The activity editor depends only on the journal snapshot. It is composed before the planning calculation:
+    // each write changes the revision and the screen passes through « Calcul du planning… » ; composed after that
+    // early return, the open editor left the composition at that moment, lost its owner token and its receipt, then
+    // came back as a fresh form with activityEditor still true (and « Semaine suivante » silently ignored).
+    if (activityEditor) {
+        val source = activitySource
+        val latest = source?.let { expected -> SportPlanningBinding.canonicalActivities(current).singleOrNull { it.id == expected.id } }
+            ?.takeIf { it.state == ActivityState.COMPLETED || it.state == ActivityState.PARTIAL }
+        ActivityFormWithReceipt(source, latest, current.input.activities, dismiss = { activityEditor = false },
+            canonicalSource = source, courseOptions = vm::activityCourseChoices,
+            remove = source?.let { saved -> { vm.deleteWorkout(saved.id) { activityEditor = false } } }) { expected, value, failed, accepted ->
+            vm.saveActivity(expected, value, onError = failed, onSaved = accepted)
+        }
+    }
     val zone = clock.zone.id
-    val projection = computed(current.revision, now / 60_000, zone, clock.refresh, recalculation) { SportPlanningBinding.input(vm.pack, current, now, zone) }
+    // Recreation keeps the exact projection of the same revision, minute and zone (RAM, never a Bundle): restored
+    // sheets, selections and confirmations are composed in the first frame instead of after a background read.
+    val projection = retainedComputed(vm, "sport-planning-projection", epoch, current.revision, now / 60_000, zone, clock.refresh, recalculation) { SportPlanningBinding.input(vm.pack, current, now, zone) }
     val ready = projection.value
     if (ready == null) { Page("Planning") { Secondary("Retour", back); Text(projection.error ?: "Calcul du planning…") }; return }
     val today = clock.day
     val currentMonday = today.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
     val weekStart = weekStartText?.let { runCatching { LocalDate.parse(it) }.getOrNull() } ?: currentMonday
-    val calendar = computed(current.revision, ready.first, weekStart, zone, clock.refresh) {
+    val calendar = retainedComputed(vm, "sport-planning-calendar", epoch, current.revision, ready.first, weekStart, zone, clock.refresh) {
         SportPlanningBinding.calendarInput(vm.pack, current, ready.first, weekStart, 7)
     }
     val calendarRead = calendar.value
@@ -440,16 +456,6 @@ private fun SportPlanningEditor(vm: AppModel, back: () -> Unit, preview: (Plan) 
                 PlannedWorkoutMoveSheet(moving, now, busy || budgetSaving || workoutReview.pending != null, { if (workoutReview.pending == null) { workoutMove = it; workoutMoveError = null } },
                     { at -> reviewWorkout(moving, at) }, { workoutMove = null; workoutMoveError = null })
             }
-        }
-    }
-    if (activityEditor) {
-        val source = activitySource
-        val latest = source?.let { expected -> SportPlanningBinding.canonicalActivities(current).singleOrNull { it.id == expected.id } }
-            ?.takeIf { it.state == ActivityState.COMPLETED || it.state == ActivityState.PARTIAL }
-        ActivityFormWithReceipt(source, latest, current.input.activities, dismiss = { activityEditor = false },
-            canonicalSource = source, courseOptions = vm::activityCourseChoices,
-            remove = source?.let { saved -> { vm.deleteWorkout(saved.id) { activityEditor = false } } }) { expected, value, failed, accepted ->
-            vm.saveActivity(expected, value, onError = failed, onSaved = accepted)
         }
     }
     // D-824-01 : le formulaire dépasse la hauteur de la feuille développée (« Fermer » hors écran en 411×891 dp ;
