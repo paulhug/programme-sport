@@ -413,6 +413,14 @@ private fun AssistantScreenWithSwitch(
     // perform (its own live checks still apply). Input/IME callbacks keep their per-render tickets.
     val performLatest = remember { arrayOfNulls<(AssistantAction, AssistantTurn) -> Unit>(1) }
     val stablePerform: (AssistantAction, AssistantTurn) -> Unit = remember { { a, t -> performLatest[0]?.invoke(a, t) } }
+    // A row that skipped recomposition may legitimately keep a callback from the same lifecycle
+    // epoch; it must not outlive a lifecycle event (stop/resume/destroy). Anchoring the emitting
+    // epoch here rejects a queued click replayed after that event, before any consent screen
+    // can be opened by a callback the person can no longer see the origin of.
+    val actionRowPerform: (AssistantAction, AssistantTurn) -> Unit = remember(inputLifecycleEpoch) {
+        val emittedLifecycleEpoch = inputLifecycleEpoch
+        { a, t -> if (inputLifecycleEpoch == emittedLifecycleEpoch) stablePerform(a, t) }
+    }
     fun currentInputOwner() = AssistantInputOwnership.Owner(vm.assistantConversation.value, vm.assistantPresentationEpoch,
         vm.dataEpoch.value, rootContextRequest?.invoke() ?: contextRequestId, handledContextRequest, contextJson,
         inputLifecycleEpoch, vm.assistantStopAction, inputSurfaceActive(), vm.cloudPreferences.changes.value)
@@ -734,7 +742,7 @@ private fun AssistantScreenWithSwitch(
                     if (privateAssistantScreenContext(renderedFailedContext, state) || privateQuestion(renderedFailedText)) privateMessageSent = true
                 }
             },
-            onAction = stablePerform.also { performLatest[0] = ::perform },
+            onAction = actionRowPerform.also { performLatest[0] = ::perform },
             onWhy = { whyTurn = AssistantPanelItem(it) },
             onDiagnostic = { diagnosticTurn = AssistantPanelItem(it) },
             onSuggestion = { send(it) },
