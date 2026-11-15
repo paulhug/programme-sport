@@ -50,6 +50,26 @@ internal fun ProgramsHost(
             resting = scene.resting + unavailable.filter { card -> !goals.single { it.id == card.id }.let(Coach::active) })
     }
     var aiming by rememberSaveable { mutableStateOf<String?>(null) }
+    // The goal editor depends only on the snapshot. Composed after the « Lecture… » early return, saving a goal
+    // (new journal entries, so a fresh calculation) removed the open editor before its receipt could close it:
+    // it came back as a fresh form with `aiming` still set. It is now composed before the calculation.
+    aiming?.let { id ->
+        val protocol = vm.pack.tests.firstOrNull { it.id == id }
+        GoalEditorWithReceipt(null, null, "programs-aim:$id", { aiming = null }, state.goalPrograms,
+            save = { expected, parent, value, failed, accepted ->
+                vm.saveGoal(expected, value, expectedProgram = parent, onError = failed, onSaved = accepted)
+            }) { source, close, submit ->
+            if (protocol?.guided?.mode?.isRun == true) RunningGoalForm(source, protocol, close, submit)
+            else {
+                // Même exercice, même mesure, même fenêtre que le test : ses résultats alimenteront l'objectif (GoalProgress).
+                val seed = protocol?.guided?.let { g ->
+                    ExerciseGoalSpec(g.exercise, if (g.mode == BenchmarkMode.HOLD) GoalMeasure.SECONDS else GoalMeasure.REPS,
+                        windowSeconds = g.capSeconds.takeIf { g.mode == BenchmarkMode.FIXED_REPS })
+                }
+                ExerciseGoalForm(source, seed, vm.pack, state.equipment, close, submit)
+            }
+        }
+    }
     val scene = calculation.value
     if (scene == null) {
         Page("Programmes") {
@@ -72,23 +92,6 @@ internal fun ProgramsHost(
             batteries.value?.let { inputs -> BatteriesSection2027(com.programmesport.experience.programs.Batteries.section(inputs),
                 { openTests("battery:$it") }, { openTests("compose-battery") }) }
         })
-    aiming?.let { id ->
-        val protocol = vm.pack.tests.firstOrNull { it.id == id }
-        GoalEditorWithReceipt(null, null, "programs-aim:$id", { aiming = null }, state.goalPrograms,
-            save = { expected, parent, value, failed, accepted ->
-                vm.saveGoal(expected, value, expectedProgram = parent, onError = failed, onSaved = accepted)
-            }) { source, close, submit ->
-            if (protocol?.guided?.mode?.isRun == true) RunningGoalForm(source, protocol, close, submit)
-            else {
-                // Même exercice, même mesure, même fenêtre que le test : ses résultats alimenteront l'objectif (GoalProgress).
-                val seed = protocol?.guided?.let { g ->
-                    ExerciseGoalSpec(g.exercise, if (g.mode == BenchmarkMode.HOLD) GoalMeasure.SECONDS else GoalMeasure.REPS,
-                        windowSeconds = g.capSeconds.takeIf { g.mode == BenchmarkMode.FIXED_REPS })
-                }
-                ExerciseGoalForm(source, seed, vm.pack, state.equipment, close, submit)
-            }
-        }
-    }
 }
 
 /**
