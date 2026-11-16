@@ -74,6 +74,11 @@ règle objective disponible, et elle est écrite ici pour qu'on puisse la discut
 | `reverse_crunch` | 0 | core | fait (lot 10) |
 | `single_bridge` | 0 | strength | fait (lot 10) |
 | `scap_pushup` | 0 | strength | fait (lot 10) |
+| `db_bench` | 0 | strength | fait (lot 11) |
+| `hollow_tuck` | 0 | core | fait (lot 11) |
+| `mountain_climber` | 0 | core | fait (lot 11) |
+| `calf_seated` | 0 | strength | fait (lot 11) |
+| `db_row` | 0 | strength | fait (lot 11) |
 
 ### Choix du lot 10 (2026-11-16)
 
@@ -85,6 +90,16 @@ fessiers et par la pompe scapulaire.
 `wrist_rocks` était pressenti pour ce lot : il n'a **aucune entrée d'anatomie** dans le catalogue
 (`ExerciseAnatomy.kt`), il est donc écarté — un guide sans muscles ni articulations ne peut pas
 être complet. Il reste dans la liste des « à faire » pour un lot où l'anatomie existe.
+
+### Choix du lot 11 (2026-11-16)
+
+Cinq exercices de profil : `db_bench` (développé couché aux haltères), `hollow_tuck` (gainage creux
+groupé), `mountain_climber` (montées de genoux en planche), `calf_seated` (mollets assis) et
+`db_row` (tirage d'un haltère avec appui).
+
+`shrug` était pressenti : il est **écarté**, son geste n'est pas représentable dans un profil
+segmenté (les épaules ne peuvent pas monter, l'épaule est fixée au tronc) — voir
+`QUESTIONS.md` § 19. Il reste « à faire » pour un jour où le rig pourra le dessiner.
 
 ## Hors champ — ne se dessine pas de profil avec le personnage
 

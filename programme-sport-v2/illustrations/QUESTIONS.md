@@ -301,3 +301,52 @@ mesure maintenant la cheville (237,2 mm), c'est-à-dire ce que le dessin montre 
 
 **Décision : une consigne de guide se calibre sur le rendu, et se formule sur le repère que le
 dessin montre — pas sur l'idée qu'on se fait de l'exercice.**
+
+## 19. Lot 11 : un geste qu'on ne sait pas dessiner, et un banc qu'il faut garder dans le cadre
+
+### `shrug` : les épaules ne peuvent pas monter
+
+Le haussement d'épaules est un geste simple et le catalogue le décrit bien (« Montez les épaules
+verticalement puis abaissez-les lentement, sans faire de cercle »). Mais dans ce rig, **l'épaule
+est un point fixe du tronc** : `shoulder = hip + dir(trunc) × 262`. Le tronc ne pivote qu'autour de
+la hanche, donc une rotation de 6,6° (ce qu'il faut pour monter les épaules) déplace l'épaule de
+30 u **sur le côté** et de 1,7 u en hauteur. Les épaules ne peuvent pas monter vers les oreilles.
+
+Les trois portes possibles étaient toutes fermées : monter le bassin (les jambes sont déjà
+tendues, la hanche ne peut pas monter), allonger le tronc (la longueur est fixe), ou desserrer la
+borne (interdit). **Le geste n'est pas représentable dans un profil segmenté.**
+
+**Décision : `shrug` quitte le lot 11 et est remplacé par `calf_seated`**, où le mouvement est une
+**plantarflexion** (le talon se soulève, le pied pivote sur les orteils) — exactement ce que le
+rig sait dessiner, et le catalogue le décrit de la même façon (« Levez les talons puis descendez
+dans une amplitude contrôlée sans rebond »).
+
+### Le tirage d'haltère avec appui : le buste descend, la main d'appui est devant
+
+Le premier modèle de `db_row` avait le tronc à -32° : l'épaule se retrouvait **au-dessus** du
+bassin (la position « downward dog »), et la main d'appui ne pouvait pas atteindre un banc placé
+sous le corps. Le bon tracé est celui du catalogue (« buste incliné **depuis les hanches** ») : le
+tronc descend de 20° **sous** l'horizontale, l'épaule est à 0,61 m du sol (le bras chargé pend
+juste au-dessus du sol, tendu), et la main d'appui est **en avant** de l'épaule, sur le banc.
+
+Le repère a été vérifié au millimètre : la distance épaule–main d'appui vaut celle du bras tendu
+(300 u), le buste garde son angle pendant tout le tirage (57,6° de la verticale), et le bassin ne
+monte pas (785 mm du sol).
+
+### Le matériel qui dépasse du corps sort du cadre
+
+Le banc du développé couché, le siège et le repose-pieds du mollet assis, le banc d'appui du
+tirage : ces props sont dessinés par le `setting()` mais **le cadre est calculé sur le corps
+seul** (`ExerciseVisual2027.viewBox`), donc la planche les coupait. Le crochet `extraBounds()`
+(déjà utilisé pour la barre du développé strict) les remet dans le cadre.
+
+### La symétrie 3D se déclare par articulation
+
+Le tirage et la montée de genou sont **unilatéraux** : un bras tire pendant que l'autre s'appuie,
+une jambe avance pendant que l'autre reste tendue. Le `mirrored` par défaut étant « toutes les
+articulations », le contrôle de symétrie échouait (316 mm d'écart sur le tirage). Les
+articulations réellement asymétriques sont retirées de la liste ; les autres restent symétriques et
+vérifiées.
+
+**Décision : un exercice unilatéral déclare explicitement ce qui est symétrique ; un geste qui
+n'est pas représentable est remplacé, pas dessiné de travers.**

@@ -361,11 +361,55 @@ Cinq exercices **livrés** : `hollow_hold`, `hollow_rock`, `reverse_crunch`, `si
   cheville a été relevée (100 u du sol au lieu de 62) et le pied passé à 110° : la flexion
   dorsale reste entre -13,7° et +19,9° sur tout le cycle.
 
+## Lot 11 (L-CL-56) — état au 2026-11-16
+
+Cinq exercices **livrés** : `db_bench`, `hollow_tuck`, `mountain_climber`, `calf_seated`, `db_row`.
+Suite complète : **OK (168 tests)**.
+
+| Exercice | Cinématique 2D / 3D | Vignette |
+|---|---|---|
+| `db_bench` | `Lcl56GuideMotions.DbBench` / `rig3d.Lcl56Motions3D.DbBench3D` | 0,7 « Bas » |
+| `hollow_tuck` | `Lcl56GuideMotions.HollowTuck` / `rig3d.Lcl56Motions3D.HollowTuck3D` | 0,45 « Décollage » |
+| `mountain_climber` | `Lcl56GuideMotions.MountainClimber` / `rig3d.Lcl56Motions3D.MountainClimber3D` | 0,75 « Haut » |
+| `calf_seated` | `Lcl56GuideMotions.CalfSeated` / `rig3d.Lcl56Motions3D.CalfSeated3D` | 0,75 « Haut » |
+| `db_row` | `Lcl56GuideMotions.DbRow` / `rig3d.Lcl56Motions3D.DbRow3D` | 0,75 « Haut » |
+
+### Ce que le lot a corrigé
+
+- **`shrug` a été écarté du lot** (`QUESTIONS.md` § 19) : dans ce rig, l'épaule est **solidairement** liée
+  au tronc, et le tronc pivote autour de la hanche — **les épaules ne peuvent pas monter** vers les
+  oreilles (une rotation de 6,6° ne les fait monter que de 1,7 u). Le geste n'est pas
+  représentable : l'exercice a été remplacé par `calf_seated`, où le mouvement est une
+  **plantarflexion** (le talon se soulève), que le rig sait dessiner.
+- **`db_row` était bancré** : le buste montait au lieu de descendre (le tronc était à -32°, donc
+  l'épaule au-dessus du bassin : la position « downward dog »). Le buste est maintenant incliné de
+  20° **sous** l'horizontale, la main d'appui est **en avant** de l'épaule, sur le banc, et le
+  bras chargé pend juste au-dessus du sol (coude à 179,7°).
+- **La montagne de genoux** : les mains plantées et le bras tendu obligent l'épaule à rester sur le
+  cercle du bras ; le pied de la jambe qui monte **glisse donc vers l'avant** sur le tapis, c'est la
+  seule façon de ramener le genou sous le buste dans une posture segmentée.
+- **`calf_seated`** : le talon est un point **suivi** qui pivote avec le pied (le point fixe ne
+  mesurait rien) ; le mollet est une **plantarflexion** de 30°, dans la plage de flexion dorsale.
+- **Bornes recalibrées sur le rendu** : `cue-trunk` du développé couché (89,6° de la verticale, pas
+  0..14°), `cue-hips` du développé (553,4 mm, les fesses sur un banc à 431 mm), `cue-knee` de la
+  montagne (65,6 mm), `cue-shoulder` de la montagne (562,0 mm : la distance épaule–poignet est la
+  longueur du bras), `cue-lumbar` et `cue-knee` du gainage groupé.
+- **Symétrie 3D** : le tirage et la montée de genou sont **unilatéraux** (un bras tire, l'autre
+  s'appuie ; une jambe avance, l'autre reste tendue). Les articulations asymétriques sont retirées
+  de `mirrored` — les autres restent symétriques et vérifiées.
+
+### Ce que le lot confirme sur le moteur
+
+- Un exercice dont le geste **n'est pas représentable** se remplace, il ne se dessine pas de
+  travers : `shrug` → `calf_seated`.
+- Le **cadrage** se corrige par `extraBounds()` : le banc, le siège et le repose-pieds sont du
+  matériel qui dépasse le corps, sans cela la planche les coupe.
+
 ## Suite de tests
 
 ```
 $ ONLY=exercise-visual-2027 tools/v2/harness.sh test
-OK (163 tests)
+OK (168 tests)
 ```
 
 ## PR
