@@ -371,6 +371,19 @@ tendu) centré sur l'épaule fait passer le bras **derrière** le tronc : +52,2�
 avant), et le coude pointe **vers le bas** — la règle « bras le long du corps » (des lots 10 et 11)
 envoie le coude vers l'arrière, ce qui suffit à faire sortir le bras derrière le tronc.
 
+### La pompe sur les genoux : c'est le genou qui est le pivot
+
+La première version portait le genou par la cinématique inverse (le pôle choisit une branche,
+pas une position) : le genou flottait à 168 u du sol avec un pôle, et **passait sous le tapis**
+(y = 961) avec l'autre, dès que le buste descendait — parce que la hanche descendait pendant que
+la cheville restait au sol, et que la jambe ne peut pas se replier indéfiniment.
+
+La bonne construction est celle de la vraie pompe : **le genou est le pivot**, au sol ; la hanche
+monte un peu ; le tronc se redresse (de -10° à +2°) ; la poitrine descend entre les mains et le
+coude part **en arrière** (124,9 mm derrière l'épaule). Le genou ne bouge plus (127 → 126 mm du
+tapis) et le bas du dos ne force plus.
+
 **Décision : quand une contrainte de posture et une borne 3D se contredisent, on change la
 construction du geste (ici : un plus petit cercle, plus haut dans le catalogue) ; on ne touche
-jamais à la borne.**
+jamais à la borne. Et une posture portée par la cinématique inverse doit être vérifiée sur tout
+le cycle, pas seulement à une phase : le défaut n'apparaissait qu'à 0,6 et 0,7.**

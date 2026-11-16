@@ -420,10 +420,12 @@ Suite complète : **OK (173 tests)**.
 
 ### Ce que le lot a corrigé
 
-- **Le genou de la pompe sur les genoux ne touchait pas le tapis** : le pôle de cinématique inverse
-  (« le genou le plus en avant ») mettait le genou **168 u au-dessus** du sol. Le pôle est
-  maintenant « le genou le plus **bas** » : le genou est au sol (121 mm du tapis, la hauteur de la
-  cheville) et le tibia traîne derrière ✓.
+- **La pompe sur les genoux ne tenait pas son appui** : avec le genou porté par la cinématique
+  inverse, il flottait (168 u au-dessus du sol avec un pôle, **sous le tapis** — y = 961 — avec
+  l'autre, quand le buste descendait). La figure est reconstruite **sur le bon pivot** : le
+  **genou est fixe** au sol (126 mm du tapis pendant tout le cycle), la hanche monte de 12 u, le
+  tronc se redresse de -10° à +2° et la poitrine descend entre les mains pendant que le coude
+  part en arrière de 124,9 mm. C'est la cinématique d'une vraie pompe sur les genoux.
 - **Les cercles de bras passaient derrière le tronc** (+52,2° pour une limite à +50°) : le cercle
   était centré sur l'épaule et son rayon (250 u) était celui d'un bras tendu. Le cercle est
   désormais **petit (70 u) et centré devant l'épaule** (150 u en avant), comme le demande le
