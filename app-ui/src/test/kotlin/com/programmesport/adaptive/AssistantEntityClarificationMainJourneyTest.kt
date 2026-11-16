@@ -72,7 +72,9 @@ class AssistantEntityClarificationMainJourneyTest {
         compose.awaitOrDump("complete sequence offered") {compose.onAllNodesWithText("Voir les actions séparées").fetchSemanticsNodes().isNotEmpty()}
         compose.repositoryFixture {assertEquals(setOf(a,b),Snapshot(vm.repo.current(),true).goals.toSet())}
         compose.onNodeWithText("Voir les actions séparées").performScrollTo().performClick()
-        tap("assistant-queue-prepare");tap("assistant-action-review");await("action-card-prepared")
+        tap("assistant-queue-prepare")
+        compose.awaitOrDump("own step proposal rendered") {compose.onAllNodesWithText("Vérifier la nouvelle cible").fetchSemanticsNodes().isNotEmpty()}
+        tap("assistant-action-review");await("action-card-prepared")
         assertEquals(a.id,vm.actionDraft.value!!.entity)
         tap("action-confirm")
         compose.awaitOrDump("first own receipt") {vm.actionReceipt.value?.entity==a.id}
@@ -83,7 +85,9 @@ class AssistantEntityClarificationMainJourneyTest {
             assertEquals(11000.0,goals.single {it.id==a.id}.target!!,0.0)
             assertEquals(b,goals.single {it.id==b.id})
         }
-        tap("assistant-queue-prepare");tap("assistant-action-review");await("action-card-prepared")
+        tap("assistant-queue-prepare")
+        compose.awaitOrDump("own step proposal rendered") {compose.onAllNodesWithText("Vérifier la nouvelle cible").fetchSemanticsNodes().isNotEmpty()}
+        tap("assistant-action-review");await("action-card-prepared")
         assertEquals(b.id,vm.actionDraft.value!!.entity)
         tap("action-confirm")
         compose.awaitOrDump("second own receipt") {vm.actionReceipt.value?.entity==b.id}
