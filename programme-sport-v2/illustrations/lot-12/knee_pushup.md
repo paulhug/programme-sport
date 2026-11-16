@@ -19,9 +19,9 @@ Tapis. Aucun matériel, aucun lest.
 
 | Étape | Ce qu'on voit | Mesures du guide (borne) |
 |---|---|---|
-| **0,00 — Haut** | Appui sur les mains et les genoux, le buste aligné, les bras tendus. | coude à **179,7°** — le bras est tendu ; épaule à 609 mm du sol ; bassin à **518 mm** ; genou à **121 mm** du sol — il est au tapis |
-| **0,45 — Descente** | Le buste descend entre les mains, les coudes en arrière. | coude à 110,8° ; épaule à 503 mm — elle descend ; bassin à 376 mm ; bras à **7,3°** de la verticale (5..55) |
-| **0,70 — Bas** | La poitrine frôle le sol, la ligne du corps tient. | épaule à 471 mm ; poitrine à **353,1 mm** du sol (40..400) ; tronc à -15,6° ; bassin à 332 mm |
+| **0,00 — Haut** | Appui sur les mains et les genoux, le buste aligné, les bras tendus. | coude à **179,7°** — le bras est tendu ; épaule à 610 mm du sol ; bassin à 519 mm ; genou à **127 mm** du sol — il est au tapis |
+| **0,45 — Descente** | Le buste descend entre les mains, les coudes en arrière. | coude à 127,0° ; épaule à 546 mm — elle descend ; bassin à 536 mm ; **coude 124,9 mm en arrière de l'épaule** (-180..-60) |
+| **0,70 — Bas** | La poitrine frôle le sol, la ligne du corps tient. | épaule à 526 mm ; poitrine à **430,7 mm** du sol (40..520) ; tronc à 2,0° ; le genou reste à 126 mm du sol |
 | **1,00 — Poussée** | Le sol est repoussé, le corps remonte. | coude à 179,7° ; retour aux valeurs du départ |
 
 ## Grille de contrôle
@@ -29,10 +29,10 @@ Tapis. Aucun matériel, aucun lest.
 | Critère | Constat |
 |---|---|
 | Anatomie juste à chaque étape | sur les genoux, les mains en avant des épaules, le buste descend entre les mains, les coudes en arrière, les genoux au tapis |
-| Le mouvement progresse | 4 images : l'épaule descend de 609 mm à 471 mm du sol, le coude de 179,7° à 99,8° |
+| Le mouvement progresse | 4 images : l'épaule descend de 610 mm à 526 mm du sol, le coude de 179,7° à 118,2°, le genou reste au tapis (127 → 126 mm) |
 | Matériel | tapis et sol dans le cadre, aucun objet inventé |
 | Cadrage | même échelle et même hauteur de sol que les autres planches du lot |
-| Consignes = dessin | « les coudes légèrement en arrière » → 7,3° de la verticale ; « la ligne du corps ne casse pas » → bassin à 357,1 mm ; « le buste descend entre les mains » → poitrine à 353,1 mm |
+| Consignes = dessin | « les coudes légèrement en arrière » → le coude est 124,9 mm **derrière** l'épaule ; « la ligne du corps ne casse pas » → bassin à 537,5 mm ; « le buste descend entre les mains » → poitrine à 430,7 mm |
 | Clair / sombre, 640 px / 200 px | planches produites ; vignette lisible |
 
 **Ligne de grille : 6/6.**

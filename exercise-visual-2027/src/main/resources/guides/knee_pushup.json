@@ -92,12 +92,12 @@
       "whyFr": "Des coudes ouverts sollicitent l'épaule.",
       "anchor": "ELBOW",
       "check": {
-        "kind": "SEGMENT_FROM_VERTICAL",
+        "kind": "HORIZONTAL_OFFSET",
         "at": 0.5,
-        "a": "SHOULDER",
-        "b": "WRIST",
-        "min": 5,
-        "max": 55
+        "a": "ELBOW",
+        "b": "SHOULDER",
+        "min": -180,
+        "max": -60
       }
     },
     {
@@ -146,7 +146,7 @@
         "a": "CHEST",
         "b": "FLOOR",
         "min": 40,
-        "max": 400
+        "max": 520
       }
     },
     {

@@ -62,8 +62,18 @@ object KneePushup : ExerciseMotion {
     private val arm = Bones.UPPER_ARM + Bones.FOREARM
     /** Descente de l'épaule : le buste descend entre les mains. */
     private const val DROP = 78f
-    /** Genoux au sol. */
-    private const val KNEE_Y = L57_FLOOR - 62f
+    /** Genoux au sol : c'est le **pivot** du mouvement. */
+    private const val KNEE_Y = L57_FLOOR - 64f
+    private const val KNEE_X = 585f
+    /** Angle de la cuisse au départ (hanche en haut et en arrière du genou). */
+    private const val THIGH_START = -118.7f
+    /** Angle de la cuisse au bas de la poussée : la hanche monte un peu. */
+    private const val THIGH_END = -112f
+    /** Tronc au départ et au bas : le buste se redresse quand la poitrine descend. */
+    private const val TRUNK_START = -10f
+    private const val TRUNK_END = 3f
+    /** Talon : le tibia traîne à plat derrière le genou. */
+    private const val ANKLE_X = KNEE_X - 180f
 
     override val phases = listOf(
         Phase(0f, "Haut", "Bras tendus, ligne genoux–hanches–tête."),
@@ -72,30 +82,23 @@ object KneePushup : ExerciseMotion {
         Phase(1f, "Poussée", "Le sol est repoussé, le corps remonte."),
     )
 
-    /** Cheville cible : le genou est **au sol**, le tibia traîne derrière. */
-    private fun ankleFor(hip: Vec): Vec {
-        val drop = KNEE_Y - hip.y
-        val horiz = sqrt(max(Bones.THIGH * Bones.THIGH - drop * drop, 0f))
-        return Vec(hip.x + horiz - 180f, L57_FLOOR - 35f)
-    }
-
     private fun solve(phase: Float, drop: Float = Float.NaN): Pose {
         val p = phase.coerceIn(0f, 1f)
         val t = if (p <= 0.7f) ease(p / 0.7f) else ease((1f - p) / 0.3f)
-        val d = if (drop.isNaN()) DROP * t else drop
-        // L'épaule descend à la verticale de la main : le bras se replie.
-        val shoulder = Vec(wrist.x - 30f, wrist.y - (arm - d))
-        // Le tronc suit : les hanches restent au-dessus des genoux.
-        val trunk = deg(-10f - 6f * (d / DROP))
-        val hip = shoulder - Vec.dir(trunk) * Bones.SHOULDER.y
-        val ankle = ankleFor(hip)
+        // Le **genou est le pivot** : la hanche monte un peu, le tronc se redresse, la poitrine
+        // descend entre les mains et le bras se replie. C'est la cinématique d'une vraie pompe.
+        val thigh = deg(THIGH_START + (THIGH_END - THIGH_START) * t)
+        val trunk = deg(TRUNK_START + (TRUNK_END - TRUNK_START) * t)
+        val knee = Vec(KNEE_X, KNEE_Y)
+        val hip = knee + Vec.dir(thigh) * Bones.THIGH
+        val ankle = Vec(ANKLE_X, KNEE_Y + 8f)
         return solveSplitPose(
             hip = hip, trunk = trunk, neck = deg(-4f), head = deg(4f),
             ankleNear = ankle, ankleFar = ankle + FAR,
-            footNear = deg(120f), footFar = deg(120f),
-            // Genou : le plus **bas** — il doit rester au sol. L'autre pôle mettait le genou à
-            // 168 u au-dessus du tapis (le genou de la jambe de terre).
-            knee = { it.y },
+            // Pied à 100° : le tibia est presque horizontal, le pied à plat sur le tapis.
+            footNear = deg(100f), footFar = deg(100f),
+            // Genou : il reste en avant de la hanche, sur son appui.
+            knee = { it.x },
             wristNear = wrist, wristFar = wrist + FAR,
             handNear = deg(90f), elbow = { it.y },
             farOffset = FAR,
