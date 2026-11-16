@@ -35,6 +35,8 @@ class AmbitionRevisionApplicationJourneyTest {
         val bounds = body.fetchSemanticsNode().boundsInRoot
         if (button.fetchSemanticsNode().boundsInRoot.center.y > bounds.top + bounds.height * .65f)
             body.performTouchInput { swipeUp(startY = height * .65f, endY = height * .4f, durationMillis = 600) }
+        compose.waitForIdle()
+        if (button.fetchSemanticsNode().boundsInRoot.height <= 0f) button.performScrollTo()
         button.assertIsDisplayed().performClick()
         compose.awaitOrDump("actual revision comparison", 20_000) {
             !vm.ambitionRevision.busy.value && compose.onAllNodesWithTag("ambition-revision").fetchSemanticsNodes().isNotEmpty()

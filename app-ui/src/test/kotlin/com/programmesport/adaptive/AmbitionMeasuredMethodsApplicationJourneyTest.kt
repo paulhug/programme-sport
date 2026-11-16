@@ -76,6 +76,9 @@ class AmbitionMeasuredMethodsApplicationJourneyTest {
         val bounds = detail.fetchSemanticsNode().boundsInRoot
         if (clarify.fetchSemanticsNode().boundsInRoot.center.y > bounds.top + bounds.height * .65f)
             detail.performTouchInput { swipeUp(startY = height * .65f, endY = height * .4f, durationMillis = 600) }
+        compose.waitForIdle()
+        // The longer detail (sources now shown) can carry the row past the lazy window: bring it back, never skip it.
+        if (clarify.fetchSemanticsNode().boundsInRoot.height <= 0f) clarify.performScrollTo()
         clarify.assertIsDisplayed().performClick()
         compose.awaitOrDump("same saved conditions in actual editor", 20_000) {
             !vm.ambitionAtelier.busy.value && vm.ambitionAtelier.clarifications.value.questions.any { it.requirementId == id && it.selected?.conditions == fields }
