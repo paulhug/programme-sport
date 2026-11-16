@@ -1,0 +1,548 @@
+{
+  "schema": 1,
+  "exerciseId": "calf_seated",
+  "nameFr": "Mollets assis à la machine",
+  "summaryFr": "Mollets assis à la machine : assis sur le siège, les avant-pieds sur le support, les genoux fléchis, on lève les talons puis on descend dans une amplitude contrôlée sans rebond.",
+  "levelFr": "Débutant",
+  "equipmentFr": [
+    "Machine à mollets",
+    "Siège et repose-pieds",
+    "Poids du corps — aucun lest inventé"
+  ],
+  "provenance": {
+    "kind": "SYNTHESIS_UNREVIEWED",
+    "noteFr": "Synthèse Programme Sport de repères d'entraînement usuels, non relue par un professionnel. La prescription de la séance (répétitions, tempo, repos, réserve) prime."
+  },
+  "setup": [
+    {
+      "id": "setup-seat",
+      "topic": "PLACEMENT",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Assis sur le siège",
+      "detailFr": "Le bassin est posé sur le siège, le buste droit, les pieds sur le support.",
+      "whyFr": "Un siège instable fait perdre l'équilibre.",
+      "anchor": "BENCH"
+    },
+    {
+      "id": "setup-feet",
+      "topic": "FEET",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Avant-pieds sur le support",
+      "detailFr": "Seuls les avant-pieds touchent le support, les talons sont libres.",
+      "whyFr": "Les talons posés au sol enlèvent la charge aux mollets.",
+      "anchor": "FOOT"
+    },
+    {
+      "id": "setup-knees",
+      "topic": "PLACEMENT",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Genoux fléchis",
+      "detailFr": "Les genoux sont fléchis, à peu près à angle droit, le coussin sous les cuisses.",
+      "whyFr": "Des genoux tendus reportent la charge sur les Lombaires.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "setup-butt",
+      "topic": "PELVIS",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Bassin stable",
+      "detailFr": "Le bassin reste posé, il ne se soulève pas pendant la montée.",
+      "whyFr": "Un bassin qui monte transforme l'exercice en fauchée.",
+      "anchor": "PELVIS"
+    },
+    {
+      "id": "setup-hands",
+      "topic": "HANDS",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Mains sur les cuisses ou le guidon",
+      "detailFr": "Les mains se posent sur les cuisses ou la poignée, sans tirer.",
+      "whyFr": "Tirer sur la poignée fait bouger le bassin.",
+      "anchor": "HAND"
+    },
+    {
+      "id": "setup-breathe",
+      "topic": "BREATHING",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Respiration continue",
+      "detailFr": "Tu souffles pendant la montée des talons.",
+      "whyFr": "L'apnée fait monter la tension dans le bas du dos.",
+      "anchor": "ABDOMEN"
+    }
+  ],
+  "cues": [
+    {
+      "id": "cue-heel",
+      "topic": "FEET",
+      "stages": [
+        "CONCENTRIC"
+      ],
+      "shortFr": "Les talons se soulèvent",
+      "detailFr": "Les talons se décollent du support, la plante du pied reste en appui.",
+      "whyFr": "Des talons qui ne montent pas ne sollicitent pas les mollets.",
+      "anchor": "HEEL",
+      "check": {
+        "kind": "HEIGHT_ABOVE",
+        "at": 0.5,
+        "a": "HEEL",
+        "b": "FLOOR",
+        "min": 20,
+        "max": 200
+      }
+    },
+    {
+      "id": "cue-foot",
+      "topic": "FEET",
+      "stages": [
+        "ECCENTRIC"
+      ],
+      "shortFr": "Le pied reste à plat sur le support",
+      "detailFr": "L'avant-pied ne décolle pas du support pendant la montée.",
+      "whyFr": "Le pied qui décolle transforme l'exercice en autre mouvement.",
+      "anchor": "FOOT"
+    },
+    {
+      "id": "cue-amplitude",
+      "topic": "AMPLITUDE",
+      "stages": [
+        "ECCENTRIC"
+      ],
+      "shortFr": "Descente contrôlée",
+      "detailFr": "Les talons redescendent lentement jusqu'au support, sans rebond.",
+      "whyFr": "Un rebond enlève du travail aux mollets.",
+      "anchor": "HEEL"
+    },
+    {
+      "id": "cue-trunk",
+      "topic": "BACK",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Le buste reste droit",
+      "detailFr": "Le buste ne se couche pas en arrière pour passer plus de poids.",
+      "whyFr": "Se coucher en arrière reporte la charge sur les lombaires.",
+      "anchor": "PELVIS",
+      "check": {
+        "kind": "SEGMENT_FROM_VERTICAL",
+        "at": 0.5,
+        "a": "PELVIS",
+        "b": "SHOULDER",
+        "min": 0,
+        "max": 12
+      }
+    },
+    {
+      "id": "cue-hips",
+      "topic": "PELVIS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Le bassin reste posé",
+      "detailFr": "Le bassin reste sur le siège pendant toute la répétition.",
+      "whyFr": "Un bassin qui monte fait travailler les hanches.",
+      "anchor": "PELVIS"
+    },
+    {
+      "id": "cue-knee",
+      "topic": "PLACEMENT",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Les genoux restent fléchis",
+      "detailFr": "Les genoux gardent leur angle, ils ne se tendent pas à chaque montée.",
+      "whyFr": "Des genoux qui se tendent diminuent l'amplitude utile.",
+      "anchor": "KNEE",
+      "check": {
+        "kind": "SEGMENT_FROM_VERTICAL",
+        "at": 0.5,
+        "a": "PELVIS",
+        "b": "KNEE",
+        "min": 70,
+        "max": 95
+      }
+    },
+    {
+      "id": "cfs-gaze",
+      "topic": "GAZE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Regard stable",
+      "detailFr": "Le regard reste devant, loin du sol.",
+      "whyFr": "Lever le menton tend la nuque.",
+      "anchor": "EYES"
+    },
+    {
+      "id": "cfs-breathing",
+      "topic": "BREATHING",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Respirer",
+      "detailFr": "Inspire et souffle sans bloquer.",
+      "whyFr": "Pas d'apnée pendant l'effort.",
+      "anchor": "ABDOMEN"
+    },
+    {
+      "id": "cfs-bracing",
+      "topic": "BRACING",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Ventre gainé",
+      "detailFr": "Le ventre reste serré pendant la répétition.",
+      "whyFr": "Le gainage tient le tronc.",
+      "anchor": "ABDOMEN"
+    },
+    {
+      "id": "cfs-shoulders",
+      "topic": "SHOULDERS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Épaules basses",
+      "detailFr": "Les épaules restent loin des oreilles.",
+      "whyFr": "Des épaules haussées enlèvent de la place aux bras.",
+      "anchor": "SHOULDER"
+    },
+    {
+      "id": "cfs-scapulae",
+      "topic": "SCAPULAE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Omoplates stables",
+      "detailFr": "Les omoplates ne s'ouvrent pas vers le plafond.",
+      "whyFr": "Le scapula qui part creuse le haut du dos.",
+      "anchor": "SCAPULA"
+    },
+    {
+      "id": "cfs-wrists",
+      "topic": "WRISTS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Poignets dans l'axe",
+      "detailFr": "Les poignets restent droits, dans l'axe des avant-bras.",
+      "whyFr": "Un poignet cassé fatigue la main.",
+      "anchor": "WRIST"
+    },
+    {
+      "id": "cfs-elbows",
+      "topic": "ELBOWS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Coudes guidés",
+      "detailFr": "Les coudes suivent la trajectoire prévue, sans écart excessif.",
+      "whyFr": "Protège l'articulation.",
+      "anchor": "ELBOW"
+    },
+    {
+      "id": "cfs-amplitude",
+      "topic": "AMPLITUDE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Amplitude constante",
+      "detailFr": "La même amplitude à chaque répétition.",
+      "whyFr": "Rend les séances comparables.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "cfs-rhythm",
+      "topic": "RHYTHM",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Tempo régulier",
+      "detailFr": "Descente et remontée de même durée, sans à-coup.",
+      "whyFr": "Un tempo propre garde la tension.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "cfs-tempo",
+      "topic": "TEMPO",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Tempo d'apprentissage",
+      "detailFr": "Repère d'apprentissage : quand la séance prescrit un tempo, c'est lui qui s'applique.",
+      "whyFr": "La séance prime.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "cfs-eccentric",
+      "topic": "ECCENTRIC",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Phase descendante contrôlée",
+      "detailFr": "La descente est maîtrisée, on ne laisse rien tomber.",
+      "whyFr": "La phase descendante compte autant que la remontée.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "cfs-concentric",
+      "topic": "CONCENTRIC",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Remontée franche",
+      "detailFr": "La remontée se fait sans rebondir ni compenser.",
+      "whyFr": "Finition propre.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "cfs-lockout",
+      "topic": "LOCKOUT",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Fin de répétition propre",
+      "detailFr": "La position de fin est tenue une seconde, sans secousse.",
+      "whyFr": "Le verrouillage protège l'articulation.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "cfs-pause",
+      "topic": "PAUSE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Pas de rebond",
+      "detailFr": "On ne rebondit pas en fin de répétition.",
+      "whyFr": "Le rebond enlève du travail.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "cfs-corrections",
+      "topic": "CORRECTIONS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Corriger avant de continuer",
+      "detailFr": "Si la posture part, tu arrêtes la répétition et tu reprends.",
+      "whyFr": "Continuer sur une position cassée n'apprend rien.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "cfs-stop_signal",
+      "topic": "STOP_SIGNAL",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Arrêt si douleur",
+      "detailFr": "Tu arrêtes la série si une douleur vive apparaît.",
+      "whyFr": "Forcer sur une douleur vive peut aggraver une lésion.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "cover-trajectory",
+      "topic": "TRAJECTORY",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "La charge suit sa ligne",
+      "detailFr": "La charge descend puis remonte sur la même trajectoire, sans dévier.",
+      "whyFr": "Une trajectoire oblique met l'articulation en torsion.",
+      "anchor": "HAND"
+    },
+    {
+      "id": "cover-grip",
+      "topic": "GRIP",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Prise fermée",
+      "detailFr": "La main enlace la charge sans serrer à l'excès, le poignet droit.",
+      "whyFr": "Une prise desserrée fait glisser la charge.",
+      "anchor": "HAND"
+    }
+  ],
+  "phases": [
+    {
+      "id": "ph-setup",
+      "stage": "SETUP",
+      "labelFr": "Installation",
+      "cueFr": "Assis sur le siège, avant-pieds sur le support."
+    },
+    {
+      "id": "ph-start",
+      "stage": "START",
+      "labelFr": "Départ",
+      "cueFr": "Talons au support, buste droit, appui stable.",
+      "rigAt": 0.0,
+      "breathing": "FREE"
+    },
+    {
+      "id": "ph-up",
+      "stage": "CONCENTRIC",
+      "labelFr": "Montée",
+      "cueFr": "Les talons se soulèvent lentement.",
+      "rigAt": 0.45,
+      "breathing": "EXHALE",
+      "durationHintFr": "≈ 1 s"
+    },
+    {
+      "id": "ph-top",
+      "stage": "BOTTOM",
+      "labelFr": "Haut",
+      "cueFr": "Les mollets sont contractés, l'amplitude est tenue.",
+      "rigAt": 0.7,
+      "breathing": "FREE",
+      "durationHintFr": "0 à 1 s"
+    },
+    {
+      "id": "ph-down",
+      "stage": "ECCENTRIC",
+      "labelFr": "Descente",
+      "cueFr": "Les talons redescendent jusqu'au support.",
+      "rigAt": 1.0,
+      "breathing": "INHALE",
+      "durationHintFr": "≈ 2 s"
+    }
+  ],
+  "tempo": {
+    "eccentricS": [
+      2.0,
+      2.0
+    ],
+    "bottomPauseS": [
+      0.0,
+      0.5
+    ],
+    "concentricFr": "Montée des talons",
+    "topPauseS": [
+      0.0,
+      0.5
+    ],
+    "noteFr": "Repère d'apprentissage. Quand la séance prescrit un tempo, c'est lui qui s'applique."
+  },
+  "errors": [
+    {
+      "id": "err-bounce",
+      "titleFr": "Rebond à la descente",
+      "region": "ANKLE",
+      "stages": [
+        "ECCENTRIC"
+      ],
+      "seeFr": "Les talons retombent d'un coup sur le support.",
+      "riskFr": "Le choc reporte la charge sur les articulations.",
+      "fixFr": "Descends lentement, talon au contact.",
+      "severity": "CORRECT",
+      "fault": "KIPPING"
+    },
+    {
+      "id": "err-lean",
+      "titleFr": "Buste couché en arrière",
+      "region": "LOWER_BACK",
+      "stages": [
+        "ALL"
+      ],
+      "seeFr": "Le buste se couche en arrière pour passer plus de poids dans les mollets.",
+      "riskFr": "La charge part alors dans les lombaires.",
+      "fixFr": "Garde le buste droit, pousse dans les pieds.",
+      "severity": "CORRECT",
+      "fault": "TORSO_COLLAPSE"
+    },
+    {
+      "id": "err-heel",
+      "titleFr": "Talons décollés du support",
+      "region": "ANKLE",
+      "stages": [
+        "ALL"
+      ],
+      "seeFr": "Les talons quittent le support et la plante du pied se soulève.",
+      "riskFr": "L'appui change : l'exercice ne travaille plus les mollets.",
+      "fixFr": "Laisse les talons sur le support, pousse sur les orteils.",
+      "severity": "CORRECT",
+      "fault": "HEELS_UP"
+    },
+    {
+      "id": "err-pain",
+      "titleFr": "Douleur vive",
+      "region": "KNEE",
+      "stages": [
+        "ALL"
+      ],
+      "seeFr": "Douleur nette au mollet, au genou ou au bas du dos.",
+      "riskFr": "Forcer sur une douleur vive peut aggraver une lésion.",
+      "fixFr": "Arrête la série. Consulter si la douleur persiste.",
+      "severity": "STOP"
+    }
+  ],
+  "sensations": {
+    "expectedFr": [
+      "Mollets.",
+      "Effort localisé.",
+      "Respiration."
+    ],
+    "mustNotHurtFr": [
+      "Mollet.",
+      "Genou.",
+      "Bas du dos."
+    ]
+  },
+  "muscleRolesFr": {
+    "muscle:soleus": "Moteur principal : soleus.",
+    "muscle:gastrocnemius": "Aident le mouvement : gastrocnemius."
+  },
+  "joints": [
+    {
+      "code": "ankle",
+      "labelFr": "Cheville",
+      "attentionFr": "Le talon se soulève, le pied reste à plat.",
+      "anchor": "ANKLE"
+    },
+    {
+      "code": "knee",
+      "labelFr": "Genou",
+      "attentionFr": "Il reste fléchi pendant la montée.",
+      "anchor": "KNEE"
+    }
+  ],
+  "safety": {
+    "setupFr": [
+      "Une machine à mollets réglée, ou un siège et un repose-pieds stable.",
+      "Des chaussures fermées."
+    ],
+    "aloneFr": [
+      "Personne ne te retient les jambes : l'appui est sur les avant-pieds."
+    ],
+    "failureFr": [
+      "Tu reposes les talons, tu souffles, tu reprends."
+    ]
+  },
+  "variants": [
+    {
+      "kind": "EASIER",
+      "nameFr": "Mollets debout",
+      "whyFr": "Le même mollet, debout, sans machine. Hors catalogue de l'application.",
+      "catalogId": null
+    },
+    {
+      "kind": "BODYWEIGHT",
+      "nameFr": "Mollets assis au sol",
+      "whyFr": "La même position, sans machine. Hors catalogue de l'application.",
+      "catalogId": null
+    },
+    {
+      "kind": "ALTERNATIVE",
+      "nameFr": "Pont sur les pointes",
+      "whyFr": "Les mollets travaillent aussi dans le pont. Hors catalogue de l'application.",
+      "catalogId": null
+    }
+  ]
+}
