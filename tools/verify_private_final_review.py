@@ -4841,7 +4841,7 @@ D58_FIX = {'files': {'KNOWN_ISSUES.md': {'mode': '100644',
                                                         'sha256': '157a810fa89c759091f80de84d6f79d53cb5875d4e1f9afc7c934da3fce408b9'},
            'tools/v2/compose-check/hoststubs/AppModelStub.kt': {'mode': '100644',
                                                                 'sha256': '4d6b29c9013a2cb100de53e241b60e3b0d8fbe3eea43373f8b3a02f9a2a48168'}},
- 'source': 'a368f7e91b8bf5e40a2fe3e45a9f3bb31bea849e'}
+ 'source': '49fd8ac3a9252be04910e6f46592e4f1366735c1'}
 D57_CAPTURE_PATHS = frozenset({
     'docs/evidence/d57-readable/synthetic-jvm-d57-current-light.png',
     'docs/evidence/d57-readable/synthetic-jvm-d57-current-dark.png',

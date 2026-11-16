@@ -159,6 +159,7 @@
     "16/11 : témoin logiciel du corps explicite sous Robolectric (fenêtre déclarée accélérée mais jamais dessinée) ; production inchangée.",
     "16/11 : délai de la tâche de tests app-ui porté à 70 min (cohorte V1.1 de 2 248 tests coupée à 40 min sur runner).",
     "16/11 : parcours Ambition, bouton du détail allongé ramené à l'écran après le geste (aucune assertion retirée).",
-    "16/11 : rejeu isolé à une JVM par classe (Dispatchers.IO partagé affamé par une suite échouée) ; revue de semaine atteinte une fois stabilisée."
+    "16/11 : rejeu isolé à une JVM par classe (Dispatchers.IO partagé affamé par une suite échouée) ; revue de semaine atteinte une fois stabilisée.",
+    "16/11 : delta Samsung, suites en échec rejouées une fois seules (une JVM par classe, au plus 12) ; premier passage conservé dans samsung-delta-first-attempt."
   ]
 }
