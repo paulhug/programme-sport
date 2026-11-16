@@ -20,6 +20,10 @@ private class BodyImageCommit {
     val delivered = AtomicBoolean(false)
 }
 
+/** Tests only: Robolectric reports a hardware-accelerated view but never delivers frame commits,
+ * so a test of the software witness must say so explicitly instead of waiting forever. */
+internal val LocalBodyImageSoftwareWitness = staticCompositionLocalOf { false }
+
 @Composable
 internal fun rememberBodyImageCommit(key: Any?, enabled: Boolean, silhouette: Boolean,
     detailsComposed: Boolean, committed: (BodyImageFrame) -> Unit): (Long, Long) -> Unit {
@@ -27,7 +31,7 @@ internal fun rememberBodyImageCommit(key: Any?, enabled: Boolean, silhouette: Bo
     val observer by rememberUpdatedState(committed)
     val detailsAtDraw by rememberUpdatedState(detailsComposed)
     val gate = remember(view, key, enabled, silhouette) { BodyImageCommit() }
-    val hardware = view.isHardwareAccelerated
+    val hardware = view.isHardwareAccelerated && !LocalBodyImageSoftwareWitness.current
     val callback = remember(gate, hardware) { Runnable {
         val draw = gate.drawing.get()
         if (gate.active.get() && draw != null && gate.delivered.compareAndSet(false, true))

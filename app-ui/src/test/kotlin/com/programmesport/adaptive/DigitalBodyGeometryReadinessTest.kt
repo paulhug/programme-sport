@@ -5,6 +5,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.*
@@ -72,10 +74,13 @@ class DigitalBodyGeometryReadinessTest {
             compileBodyFigureGeometry(taxonomy, bounds)
         }
         try {
-            compose.setContent { MaterialTheme { Box(Modifier.size(360.dp, 760.dp)) {
+            compose.setContent { CompositionLocalProvider(LocalBodyImageSoftwareWitness provides true) { MaterialTheme { Box(Modifier.size(360.dp, 760.dp)) {
                 DigitalBody2027(world, region.value, { opened += it; region.value = it }, {},
                     prepareGeometry = prepare, onFirstImage = { firstImage.compareAndSet(null, it) }, openPlan = {})
-            } } }
+            } } } }
+            // Robolectric reports a hardware window yet never draws it: draw the real view tree once in software.
+            compose.awaitOrDump("silhouette composed while atlas work is held", 20_000) { entered.count == 0L && has("body-silhouette") }
+            compose.onNodeWithTag("digital-body-figure").captureToImage()
             compose.awaitOrDump("raster really drawn while atlas work is held", 20_000) {
                 entered.count == 0L && firstImage.get() != null && has("body-silhouette") && has("body-summary")
             }

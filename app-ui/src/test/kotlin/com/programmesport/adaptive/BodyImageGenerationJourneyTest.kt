@@ -24,11 +24,11 @@ class BodyImageGenerationJourneyTest {
         var epoch by mutableIntStateOf(0)
         val draw=AtomicReference<(Long,Long)->Unit>()
         val frames=CopyOnWriteArrayList<Pair<SelfWorld,BodyImageFrame>>()
-        compose.setContent {key(epoch) {
+        compose.setContent {CompositionLocalProvider(LocalBodyImageSoftwareWitness provides true) {key(epoch) {
             val captured=source
             val callback=rememberBodyImageCommit(BodySourceOwner(captured),true,true,false) {frames+=captured to it}
             SideEffect {draw.set(callback)}
-        }}
+        }}}
         compose.waitForIdle()
         val retired=draw.get();val next=first.copy()
         assertEquals(first,next);assertNotSame(first,next)
