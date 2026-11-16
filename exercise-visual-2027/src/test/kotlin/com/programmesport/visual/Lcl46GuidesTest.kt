@@ -44,6 +44,12 @@ class Lcl46GuidesTest {
         "hollow_hold", "hollow_rock", "reverse_crunch", "single_bridge", "scap_pushup",
         // Lot L-CL-56 : lot 11, cinq exercices sans guide.
         "db_bench", "hollow_tuck", "mountain_climber", "calf_seated", "db_row",
+        // Lot L-CL-57 : lot 12, cinq exercices sans guide.
+        "knee_pushup", "arm_circle", "pullover", "double_calf", "knee_march",
+        // Lot L-CL-57 : lot 12, cinq exercices sans guide.
+        "knee_pushup", "arm_circle", "pullover", "double_calf", "knee_march",
+        // Lot L-CL-57 : lot 12, cinq exercices sans guide.
+        "knee_pushup", "arm_circle", "pullover", "double_calf", "knee_march",
     )
 
     private fun loadGuide(id: String): ExerciseGuide2027 {

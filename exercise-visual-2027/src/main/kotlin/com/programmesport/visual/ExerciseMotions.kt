@@ -740,6 +740,9 @@ object ExerciseMotions {
         // Lot L-CL-55 : lot 10, cinq exercices au sol sans guide.
         HollowHold, HollowRock, ReverseCrunch, SingleBridge, ScapPushup,
         DbBench, HollowTuck, MountainClimber, CalfSeated, DbRow,
+        KneePushup, ArmCircle, Pullover, DoubleCalf, KneeMarch,
+        KneePushup, ArmCircle, Pullover, DoubleCalf, KneeMarch,
+        KneePushup, ArmCircle, Pullover, DoubleCalf, KneeMarch,
     )
     /**
      * Ancien parking L-CL-42 « 2D only » : vide depuis L-CL-43 (bulgarian_split / db_step_up

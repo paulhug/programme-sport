@@ -679,6 +679,9 @@ object Motions3D {
         // Lot L-CL-55 : lot 10, cinq exercices au sol sans guide.
         HollowHold3D, HollowRock3D, ReverseCrunch3D, SingleBridge3D, ScapPushup3D,
         DbBench3D, HollowTuck3D, MountainClimber3D, CalfSeated3D, DbRow3D,
+        KneePushup3D, ArmCircle3D, Pullover3D, DoubleCalf3D, KneeMarch3D,
+        KneePushup3D, ArmCircle3D, Pullover3D, DoubleCalf3D, KneeMarch3D,
+        KneePushup3D, ArmCircle3D, Pullover3D, DoubleCalf3D, KneeMarch3D,
     )
     /**
      * Ancien parking L-CL-42 « études » : vide depuis L-CL-43 (bulgarian_split / db_step_up
