@@ -1,0 +1,566 @@
+{
+  "schema": 1,
+  "exerciseId": "single_bridge",
+  "nameFr": "Pont fessier sur une jambe",
+  "summaryFr": "Pont fessier sur une jambe : sur le dos, un pied à plat près des fesses et l'autre hanche fléchie, on monte les hanches jusqu'à aligner la cuisse porteuse et le tronc, puis on redescend.",
+  "levelFr": "Intermédiaire",
+  "equipmentFr": [
+    "Tapis",
+    "Poids du corps — aucun lest inventé"
+  ],
+  "provenance": {
+    "kind": "SYNTHESIS_UNREVIEWED",
+    "noteFr": "Synthèse Programme Sport de repères d'entraînement usuels, non relue par un professionnel. La prescription de la séance (répétitions, tempo, repos, réserve) prime."
+  },
+  "setup": [
+    {
+      "id": "setup-lying",
+      "topic": "PLACEMENT",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Sur le dos, un pied à plat",
+      "detailFr": "Allongé sur le dos, un pied à plat près des fesses, l'autre genou fléchi.",
+      "whyFr": "Les deux pieds au sol feraient un pont classique, pas un pont sur une jambe.",
+      "anchor": "CHEST"
+    },
+    {
+      "id": "setup-hip",
+      "topic": "PELVIS",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Bassin horizontal au départ",
+      "detailFr": "Le bassin repose à plat, sans creuser les lombaires.",
+      "whyFr": "Un bassin déjà cambré au départ surcharge le bas du dos.",
+      "anchor": "LOWER_BACK"
+    },
+    {
+      "id": "setup-neck",
+      "topic": "GAZE",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Regard vers le plafond",
+      "detailFr": "La tête reste posée, le regard vers le plafond.",
+      "whyFr": "Tourner la tête à chaque répétition fatigue le cou.",
+      "anchor": "CHIN"
+    },
+    {
+      "id": "setup-breathe",
+      "topic": "BREATHING",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Respiration continue",
+      "detailFr": "Tu souffles en poussant dans le pied, tu ne bloques pas.",
+      "whyFr": "L'apnée pendant la poussée fait monter la tension.",
+      "anchor": "ABDOMEN"
+    },
+    {
+      "id": "setup-push",
+      "topic": "FEET",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Poussée dans le pied",
+      "detailFr": "Tu pousses dans le pied à plat, pas dans les orteils.",
+      "whyFr": "Pousser dans les orteils fait glisser le bassin.",
+      "anchor": "FOOT"
+    },
+    {
+      "id": "setup-hands",
+      "topic": "HANDS",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Mains le long du corps",
+      "detailFr": "Les bras sont allongés le long du corps, les paumes vers le ciel.",
+      "whyFr": "Des bras qui cherchent un appui enlèvent la stabilité du bassin.",
+      "anchor": "HAND"
+    },
+    {
+      "id": "setup-grip",
+      "topic": "GRIP",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Rien à saisir",
+      "detailFr": "Les mains ne tiennent rien, elles sont simplement posées.",
+      "whyFr": "Une prise serrée garde une tension dans les épaules.",
+      "anchor": "HAND"
+    },
+    {
+      "id": "setup-side",
+      "topic": "PELVIS",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Bassins de niveau",
+      "detailFr": "Le bassin reste de niveau, il ne bascule pas sur le côté.",
+      "whyFr": "Un bassin qui tourne fait travailler le dos en torsion.",
+      "anchor": "PELVIS"
+    }
+  ],
+  "cues": [
+    {
+      "id": "cue-hip-line",
+      "topic": "PELVIS",
+      "stages": [
+        "CONCENTRIC"
+      ],
+      "shortFr": "Cuisse porteuse et tronc alignés",
+      "detailFr": "Au sommet, la cuisse qui porte et le tronc forment une ligne droite.",
+      "whyFr": "Une cambrure au sommet transfère la charge sur les lombaires.",
+      "anchor": "PELVIS",
+      "check": {
+        "kind": "SEGMENT_FROM_VERTICAL",
+        "at": 0.5,
+        "a": "PELVIS",
+        "b": "KNEE",
+        "min": 45,
+        "max": 85
+      }
+    },
+    {
+      "id": "cue-trunk",
+      "topic": "BACK",
+      "stages": [
+        "CONCENTRIC"
+      ],
+      "shortFr": "Le tronc reste dans l'axe",
+      "detailFr": "Le tronc monte droit avec le bassin, sans partir de côté.",
+      "whyFr": "Un tronc de travers fait travailler le dos en torsion.",
+      "anchor": "SHOULDER",
+      "check": {
+        "kind": "SEGMENT_FROM_VERTICAL",
+        "at": 0.5,
+        "a": "PELVIS",
+        "b": "SHOULDER",
+        "min": 20,
+        "max": 85.0
+      }
+    },
+    {
+      "id": "cue-knee",
+      "topic": "PELVIS",
+      "stages": [
+        "CONCENTRIC"
+      ],
+      "shortFr": "Le genou de la jambe libre reste fléchi",
+      "detailFr": "Le genou de la jambe qui ne porte rien reste plié vers le ventre.",
+      "whyFr": "Déplier cette jambe fait perdre l'équilibre et surcharge la hanche.",
+      "anchor": "KNEE",
+      "check": {
+        "kind": "HEIGHT_ABOVE",
+        "at": 0.5,
+        "a": "ANKLE",
+        "b": "FLOOR",
+        "min": 40,
+        "max": 220
+      }
+    },
+    {
+      "id": "cue-lumbar",
+      "topic": "BACK",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Le bas du dos ne cambre pas",
+      "detailFr": "Le bas du dos reste neutre, il ne se creuse pas au sommet.",
+      "whyFr": "La cambrure accentue la lordose et comprime le bas du dos.",
+      "anchor": "LOWER_BACK",
+      "check": {
+        "kind": "HEIGHT_ABOVE",
+        "at": 0.5,
+        "a": "LOWER_BACK",
+        "b": "FLOOR",
+        "min": 0,
+        "max": 120
+      }
+    },
+    {
+      "id": "cue-path",
+      "topic": "TRAJECTORY",
+      "stages": [
+        "CONCENTRIC"
+      ],
+      "shortFr": "La montée est droite",
+      "detailFr": "Le bassin monte à la verticale, sans partir de côté.",
+      "whyFr": "Un départ de côté fait travailler le dos en torsion.",
+      "anchor": "PELVIS"
+    },
+    {
+      "id": "cue-push",
+      "topic": "FEET",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Tu pousses dans le pied",
+      "detailFr": "La poussée part du pied à plat, le bassin monte droit.",
+      "whyFr": "Pousser dans les orteils fait glisser le bassin en avant.",
+      "anchor": "FOOT"
+    },
+    {
+      "id": "sb-gaze",
+      "topic": "GAZE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Regard stable",
+      "detailFr": "Le regard reste devant, loin du sol.",
+      "whyFr": "Lever le menton tend la nuque.",
+      "anchor": "EYES"
+    },
+    {
+      "id": "sb-breathing",
+      "topic": "BREATHING",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Respirer",
+      "detailFr": "Inspire et souffle sans bloquer.",
+      "whyFr": "Pas d'apnée pendant l'effort.",
+      "anchor": "ABDOMEN"
+    },
+    {
+      "id": "sb-bracing",
+      "topic": "BRACING",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Ventre gainé",
+      "detailFr": "Le ventre reste serré pendant la répétition.",
+      "whyFr": "Le gainage tient le tronc.",
+      "anchor": "ABDOMEN"
+    },
+    {
+      "id": "sb-shoulders",
+      "topic": "SHOULDERS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Épaules basses",
+      "detailFr": "Les épaules restent loin des oreilles.",
+      "whyFr": "Des épaules haussées enlèvent de la place aux bras.",
+      "anchor": "SHOULDER"
+    },
+    {
+      "id": "sb-scapulae",
+      "topic": "SCAPULAE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Omoplates stables",
+      "detailFr": "Les omoplates ne s'ouvrent pas vers le plafond.",
+      "whyFr": "Le scapula qui part creuse le haut du dos.",
+      "anchor": "SCAPULA"
+    },
+    {
+      "id": "sb-wrists",
+      "topic": "WRISTS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Poignets dans l'axe",
+      "detailFr": "Les poignets restent droits, dans l'axe des avant-bras.",
+      "whyFr": "Un poignet cassé fatigue la main.",
+      "anchor": "WRIST"
+    },
+    {
+      "id": "sb-elbows",
+      "topic": "ELBOWS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Coudes guidés",
+      "detailFr": "Les coudes suivent la trajectoire prévue, sans écart excessif.",
+      "whyFr": "Protège l'articulation.",
+      "anchor": "ELBOW"
+    },
+    {
+      "id": "sb-amplitude",
+      "topic": "AMPLITUDE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Amplitude constante",
+      "detailFr": "La même amplitude à chaque répétition.",
+      "whyFr": "Rend les séances comparables.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "sb-rhythm",
+      "topic": "RHYTHM",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Tempo régulier",
+      "detailFr": "Descente et remontée de même durée, sans à-coup.",
+      "whyFr": "Un tempo propre garde la tension.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "sb-tempo",
+      "topic": "TEMPO",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Tempo d'apprentissage",
+      "detailFr": "Repère d'apprentissage : quand la séance prescrit un tempo, c'est lui qui s'applique.",
+      "whyFr": "La séance prime.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "sb-eccentric",
+      "topic": "ECCENTRIC",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Phase descendante contrôlée",
+      "detailFr": "La descente est maîtrisée, on ne laisse rien tomber.",
+      "whyFr": "La phase descendante compte autant que la remontée.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "sb-concentric",
+      "topic": "CONCENTRIC",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Remontée franche",
+      "detailFr": "La remontée se fait sans rebondir ni compenser.",
+      "whyFr": "Finition propre.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "sb-lockout",
+      "topic": "LOCKOUT",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Fin de répétition propre",
+      "detailFr": "La position de fin est tenue une seconde, sans secousse.",
+      "whyFr": "Le verrouillage protège l'articulation.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "sb-pause",
+      "topic": "PAUSE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Pas de rebond",
+      "detailFr": "On ne rebondit pas en fin de répétition.",
+      "whyFr": "Le rebond enlève du travail.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "sb-corrections",
+      "topic": "CORRECTIONS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Corriger avant de continuer",
+      "detailFr": "Si la posture part, tu arrêtes la répétition et tu reprends.",
+      "whyFr": "Continuer sur une position cassée n'apprend rien.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "sb-stop_signal",
+      "topic": "STOP_SIGNAL",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Arrêt si douleur",
+      "detailFr": "Tu arrêtes la série si une douleur vive apparaît.",
+      "whyFr": "Forcer sur une douleur vive peut aggraver une lésion.",
+      "anchor": "KNEE"
+    }
+  ],
+  "phases": [
+    {
+      "id": "ph-setup",
+      "stage": "SETUP",
+      "labelFr": "Installation",
+      "cueFr": "Sur le dos, un pied à plat, l'autre jambe fléchie."
+    },
+    {
+      "id": "ph-start",
+      "stage": "START",
+      "labelFr": "Départ",
+      "cueFr": "Le bassin est au sol, la tête posée."
+    },
+    {
+      "id": "ph-up",
+      "stage": "CONCENTRIC",
+      "labelFr": "Montée",
+      "cueFr": "Tu pousses dans le pied, le bassin monte.",
+      "rigAt": 0.45,
+      "breathing": "EXHALE",
+      "durationHintFr": "≈ 2 s"
+    },
+    {
+      "id": "ph-hold",
+      "stage": "TOP_PAUSE",
+      "labelFr": "Haut",
+      "cueFr": "Cuisse et tronc alignés, tu tiens.",
+      "rigAt": 0.75,
+      "breathing": "FREE",
+      "durationHintFr": "1 à 2 s"
+    },
+    {
+      "id": "ph-down",
+      "stage": "ECCENTRIC",
+      "labelFr": "Descente",
+      "cueFr": "Tu redescends doucement, le bassin se repose.",
+      "rigAt": 0.25,
+      "breathing": "INHALE",
+      "durationHintFr": "≈ 3 s"
+    },
+    {
+      "id": "ph-end",
+      "stage": "RACK",
+      "labelFr": "Fin",
+      "cueFr": "Tu souffles, tu relâches."
+    }
+  ],
+  "tempo": {
+    "eccentricS": [
+      2.0,
+      3.0
+    ],
+    "bottomPauseS": [
+      1.0,
+      2.0
+    ],
+    "concentricFr": "Montée contrôlée",
+    "topPauseS": [
+      1.0,
+      2.0
+    ],
+    "noteFr": "Repère d'apprentissage : 8 à 12 répétitions par côté, en soufflant à la montée."
+  },
+  "errors": [
+    {
+      "id": "err-arch",
+      "titleFr": "Bas du dos cambré",
+      "region": "LOWER_BACK",
+      "stages": [
+        "ALL"
+      ],
+      "seeFr": "Le tronc cambre au sommet, la tête part en arrière.",
+      "riskFr": "La cambrure accentue la lordose et comprime le bas du dos.",
+      "fixFr": "Pousse dans le pied, aligne cuisse et tronc.",
+      "severity": "CORRECT",
+      "fault": "ROUNDED_BACK"
+    },
+    {
+      "id": "err-twist",
+      "titleFr": "Bassin qui tourne",
+      "region": "PELVIS",
+      "stages": [
+        "ALL"
+      ],
+      "seeFr": "Le bassin bascule d'un côté pendant la montée.",
+      "riskFr": "La torsion travaille le dos dans le mauvais plan et déséquilibre la poussée.",
+      "fixFr": "Pousse dans les deux pieds à plat.",
+      "severity": "CORRECT",
+      "fault": "TORSO_COLLAPSE"
+    },
+    {
+      "id": "err-extend",
+      "titleFr": "Jambe libre déliée",
+      "region": "PELVIS",
+      "stages": [
+        "ALL"
+      ],
+      "seeFr": "La jambe qui ne porte rien se tend vers le plafond.",
+      "riskFr": "Une jambe tendue prend une part de la charge et fait basculer le bassin.",
+      "fixFr": "Garde le genou fléchi vers le ventre.",
+      "severity": "CORRECT",
+      "fault": "PIKED_HIPS"
+    },
+    {
+      "id": "err-pain",
+      "titleFr": "Douleur vive",
+      "region": "LOWER_BACK",
+      "stages": [
+        "ALL"
+      ],
+      "seeFr": "Douleur nette au bas du dos, aux hanches ou aux genoux.",
+      "riskFr": "Forcer sur une douleur vive peut aggraver une lésion.",
+      "fixFr": "Arrête la série. Consulter si la douleur persiste.",
+      "severity": "STOP"
+    }
+  ],
+  "sensations": {
+    "expectedFr": [
+      "Fessiers.",
+      "Effort contenu.",
+      "Respiration."
+    ],
+    "mustNotHurtFr": [
+      "Bas du dos.",
+      "Genou.",
+      "Hanche."
+    ]
+  },
+  "muscleRolesFr": {
+    "muscle:gluteus_maximus": "Moteur principal : gluteus maximus.",
+    "muscle:hamstrings": "Moteur principal : hamstrings.",
+    "muscle:gluteus_medius": "Aident le mouvement : gluteus medius.",
+    "muscle:erector_spinae": "Aident le mouvement : erector spinae.",
+    "muscle:rectus_abdominis": "Stabilise : rectus abdominis.",
+    "muscle:external_oblique": "Stabilise : external oblique."
+  },
+  "joints": [
+    {
+      "code": "hip",
+      "labelFr": "Hanche",
+      "attentionFr": "Le bassin monte droit, sans tourner.",
+      "anchor": "PELVIS"
+    },
+    {
+      "code": "lumbar_spine",
+      "labelFr": "Bas du dos",
+      "attentionFr": "Reste neutre, sans cambrure.",
+      "anchor": "LOWER_BACK"
+    }
+  ],
+  "safety": {
+    "setupFr": [
+      "Un tapis, au sol.",
+      "Un appui stable pour le pied qui porte."
+    ],
+    "aloneFr": [
+      "Personne ne te tire par les jambes : la poussée part de ton pied au sol."
+    ],
+    "failureFr": [
+      "Tu reposes le bassin, tu souffles, tu reprends."
+    ]
+  },
+  "variants": [
+    {
+      "kind": "EASIER",
+      "nameFr": "Pont deux jambes",
+      "whyFr": "Les deux pieds au sol. Hors catalogue de l'application.",
+      "catalogId": null
+    },
+    {
+      "kind": "BODYWEIGHT",
+      "nameFr": "Pont fessier",
+      "whyFr": "La même famille, sur deux jambes.",
+      "catalogId": "bridge"
+    },
+    {
+      "kind": "ALTERNATIVE",
+      "nameFr": "Maintien en creux",
+      "whyFr": "Le même tronc, en isométrie.",
+      "catalogId": "hollow_hold"
+    }
+  ],
+  "notApplicable": {
+    "EQUIPMENT_VARIANTS": "Pas de machine : un tapis suffit."
+  }
+}
