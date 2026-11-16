@@ -79,6 +79,11 @@ règle objective disponible, et elle est écrite ici pour qu'on puisse la discut
 | `mountain_climber` | 0 | core | fait (lot 11) |
 | `calf_seated` | 0 | strength | fait (lot 11) |
 | `db_row` | 0 | strength | fait (lot 11) |
+| `knee_pushup` | 0 | strength | fait (lot 12) |
+| `arm_circle` | 0 | mobility | fait (lot 12) |
+| `pullover` | 0 | strength | fait (lot 12) |
+| `double_calf` | 0 | strength | fait (lot 12) |
+| `knee_march` | 0 | core | fait (lot 12) |
 
 ### Choix du lot 10 (2026-11-16)
 
@@ -100,6 +105,16 @@ groupé), `mountain_climber` (montées de genoux en planche), `calf_seated` (mol
 `shrug` était pressenti : il est **écarté**, son geste n'est pas représentable dans un profil
 segmenté (les épaules ne peuvent pas monter, l'épaule est fixée au tronc) — voir
 `QUESTIONS.md` § 19. Il reste « à faire » pour un jour où le rig pourra le dessiner.
+
+### Choix du lot 12 (2026-11-16)
+
+Cinq exercices de profil : `knee_pushup` (pompes sur les genoux), `arm_circle` (cercles de
+bras), `pullover` (pull-over avec haltère), `double_calf` (mollets debout) et `knee_march`
+(marche à genou levée).
+
+`chest_row` (tirage sur banc incliné) était pressenti : le banc du rig est **horizontal**, le
+catalogue demande un banc **incliné** — il est écarté pour l'instant. `shrug` reste écarté
+(lot 11, `QUESTIONS.md` § 19).
 
 ## Hors champ — ne se dessine pas de profil avec le personnage
 

@@ -405,11 +405,49 @@ Suite complète : **OK (168 tests)**.
 - Le **cadrage** se corrige par `extraBounds()` : le banc, le siège et le repose-pieds sont du
   matériel qui dépasse le corps, sans cela la planche les coupe.
 
+## Lot 12 (L-CL-57) — état au 2026-11-16
+
+Cinq exercices **livrés** : `knee_pushup`, `arm_circle`, `pullover`, `double_calf`, `knee_march`.
+Suite complète : **OK (173 tests)**.
+
+| Exercice | Cinématique 2D / 3D | Vignette |
+|---|---|---|
+| `knee_pushup` | `Lcl57GuideMotions.KneePushup` / `rig3d.Lcl57Motions3D.KneePushup3D` | 0,7 « Bas » |
+| `arm_circle` | `Lcl57GuideMotions.ArmCircle` / `rig3d.Lcl57Motions3D.ArmCircle3D` | 0,5 « Cercles » |
+| `pullover` | `Lcl57GuideMotions.Pullover` / `rig3d.Lcl57Motions3D.Pullover3D` | 0,4 « Derrière la tête » |
+| `double_calf` | `Lcl57GuideMotions.DoubleCalf` / `rig3d.Lcl57Motions3D.DoubleCalf3D` | 0,75 « Haut » |
+| `knee_march` | `Lcl57GuideMotions.KneeMarch` / `rig3d.Lcl57Motions3D.KneeMarch3D` | 0,5 « Montée » |
+
+### Ce que le lot a corrigé
+
+- **Le genou de la pompe sur les genoux ne touchait pas le tapis** : le pôle de cinématique inverse
+  (« le genou le plus en avant ») mettait le genou **168 u au-dessus** du sol. Le pôle est
+  maintenant « le genou le plus **bas** » : le genou est au sol (121 mm du tapis, la hauteur de la
+  cheville) et le tibia traîne derrière ✓.
+- **Les cercles de bras passaient derrière le tronc** (+52,2° pour une limite à +50°) : le cercle
+  était centré sur l'épaule et son rayon (250 u) était celui d'un bras tendu. Le cercle est
+  désormais **petit (70 u) et centré devant l'épaule** (150 u en avant), comme le demande le
+  catalogue (« de petits cercles réguliers »), et le coude pointe **vers le bas** (une règle de
+  cinématique inverse dédiée : la règle « bras le long du corps » envoie le coude vers l'arrière).
+- **Le tirage d'haltère du lot 11 sortait de la plage en 3D** (flexion de hanche 149,0° pour une
+  limite à 140°) : la cheville était en avant du bassin. Elle est passée **en arrière** (274 u),
+  le tibia est presque vertical et la cuisse descend franchement vers l'avant.
+- **Le pull-over** : les bras passent derrière la tête en gardant le bas du dos posé (553,4 mm) ;
+  la faute « la tête se décolle » devait déplacer plus de 12 unités — elle déplace maintenant la
+  tête **et** le haut du dos.
+
+### Ce que le lot confirme sur le moteur
+
+- Le **pôle de cinématique inverse** du genou est un choix de posture, pas un détail : « le genou
+  en avant » et « le genou en bas » ne donnent pas la même figure.
+- Un **cercle de bras** dans le plan de profil est en conflit avec la borne « bras derrière le
+  tronc » : il faut un cercle **petit et devant**, pas un grand cercle centré sur l'épaule.
+
 ## Suite de tests
 
 ```
 $ ONLY=exercise-visual-2027 tools/v2/harness.sh test
-OK (168 tests)
+OK (173 tests)
 ```
 
 ## PR

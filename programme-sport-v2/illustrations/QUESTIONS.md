@@ -350,3 +350,27 @@ vérifiées.
 
 **Décision : un exercice unilatéral déclare explicitement ce qui est symétrique ; un geste qui
 n'est pas représentable est remplacé, pas dessiné de travers.**
+
+## 20. Lot 12 : le pôle du genou, et les cercles de bras
+
+### Le genou : le pôle de cinématique inverse décide de la posture
+
+Sur la pompe sur les genoux, le premier rendu mettait le genou **168 u au-dessus** du tapis : la
+figure était à genoux *en l'air*. La cause n'était pas la géométrie mais le **pôle** passé à la
+cinématique inverse : « le genou le plus en avant » (le score est l'abscisse du genou) choisit
+l'autre branche de la solution. Le pôle « le genou le plus **bas** » donne la branche d'appui ✓.
+
+C'est un rappel des lots 8 et 10 : dans ce rig, `knee = { … }` ne sert pas à poser le genou, il
+serve à **choisir la branche** de la cinématique inverse.
+
+### Les cercles de bras : un grand cercle passe derrière le tronc
+
+Le catalogue demande « de petits cercles réguliers ». Un cercle de bras de rayon 250 u (un bras
+tendu) centré sur l'épaule fait passer le bras **derrière** le tronc : +52,2° pour une limite à
++50°. Deux corrections : le cercle est **petit (70 u) et centré devant l'épaule** (150 u en
+avant), et le coude pointe **vers le bas** — la règle « bras le long du corps » (des lots 10 et 11)
+envoie le coude vers l'arrière, ce qui suffit à faire sortir le bras derrière le tronc.
+
+**Décision : quand une contrainte de posture et une borne 3D se contredisent, on change la
+construction du geste (ici : un plus petit cercle, plus haut dans le catalogue) ; on ne touche
+jamais à la borne.**
