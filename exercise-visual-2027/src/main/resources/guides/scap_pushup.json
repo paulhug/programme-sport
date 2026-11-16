@@ -1,0 +1,571 @@
+{
+  "schema": 1,
+  "exerciseId": "scap_pushup",
+  "nameFr": "Pompes d'omoplates sur les genoux",
+  "summaryFr": "Pompes d'omoplates sur les genoux : appui sur les mains sous les épaules et les genoux au sol, on laisse le thorax descendre très légèrement entre les épaules sans plier les bras, puis on repousse pour écarter les omoplates.",
+  "levelFr": "Débutant",
+  "equipmentFr": [
+    "Tapis",
+    "Poids du corps — aucun lest inventé"
+  ],
+  "provenance": {
+    "kind": "SYNTHESIS_UNREVIEWED",
+    "noteFr": "Synthèse Programme Sport de repères d'entraînement usuels, non relue par un professionnel. La prescription de la séance (répétitions, tempo, repos, réserve) prime."
+  },
+  "setup": [
+    {
+      "id": "setup-hands",
+      "topic": "HANDS",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Mains sous les épaules",
+      "detailFr": "Appui sur les mains, légèrement plus larges que les épaules.",
+      "whyFr": "Des mains trop en avant surchargent les poignets.",
+      "anchor": "HAND"
+    },
+    {
+      "id": "setup-knees",
+      "topic": "PLACEMENT",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Genoux au sol",
+      "detailFr": "Les genoux sont posés sur le tapis, un peu en arrière des mains.",
+      "whyFr": "Des pieds au sol changent l'exercice en pompe classique.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "setup-body",
+      "topic": "BACK",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Ligne tête–épaules–hanches",
+      "detailFr": "La tête, les épaules et les hanches sont alignées.",
+      "whyFr": "Un bassin affaissé fait porter la charge sur le bas du dos.",
+      "anchor": "LOWER_BACK"
+    },
+    {
+      "id": "setup-feet",
+      "topic": "FEET",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Pieds libres derrière",
+      "detailFr": "Les pieds restent en arrière, ils ne portent pas le corps.",
+      "whyFr": "Des pieds au sol changent l'exercice en pompe classique.",
+      "anchor": "FOOT"
+    },
+    {
+      "id": "setup-grip",
+      "topic": "GRIP",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Paumes à plat, doigts écartés",
+      "detailFr": "Les paumes sont à plat sur le tapis, les doigts écartés vers l'avant.",
+      "whyFr": "Une prise sur les doigts reporte la charge sur les poignets.",
+      "anchor": "HAND"
+    },
+    {
+      "id": "setup-pelvis",
+      "topic": "PELVIS",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Bassin dans l'axe des épaules",
+      "detailFr": "Le bassin est dans l'axe des épaules, ni trop haut ni trop bas.",
+      "whyFr": "Un bassin trop bas affaisse le bas du dos.",
+      "anchor": "PELVIS"
+    },
+    {
+      "id": "setup-elbow",
+      "topic": "ELBOWS",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Coudes tendus",
+      "detailFr": "Les coudes restent tendus, sans être bloqués violemment.",
+      "whyFr": "Verrouiller les coudes charge l'articulation du coude.",
+      "anchor": "ELBOW"
+    },
+    {
+      "id": "setup-neck",
+      "topic": "GAZE",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Regard entre les mains",
+      "detailFr": "Le regard reste entre les mains, la nuque dans l'axe.",
+      "whyFr": "Lever le menton tend la nuque et enlève du travail au dos.",
+      "anchor": "CHIN"
+    },
+    {
+      "id": "setup-breathe",
+      "topic": "BREATHING",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Respiration continue",
+      "detailFr": "Tu expires en repoussant le sol, tu ne bloques pas l'air.",
+      "whyFr": "L'apnée fait monter la tension dans les épaules.",
+      "anchor": "ABDOMEN"
+    }
+  ],
+  "cues": [
+    {
+      "id": "cue-elbow",
+      "topic": "ELBOWS",
+      "stages": [
+        "CONCENTRIC"
+      ],
+      "shortFr": "Les bras ne plient pas",
+      "detailFr": "Les coudes restent tendus pendant tout le mouvement.",
+      "whyFr": "Des coudes qui plient font une pompe, pas un travail d'omoplates.",
+      "anchor": "ELBOW",
+      "check": {
+        "kind": "SEGMENT_FROM_VERTICAL",
+        "at": 0.5,
+        "a": "SHOULDER",
+        "b": "WRIST",
+        "min": 5,
+        "max": 45
+      }
+    },
+    {
+      "id": "cue-chest",
+      "topic": "SHOULDERS",
+      "stages": [
+        "CONCENTRIC"
+      ],
+      "shortFr": "Le thorax descend à peine",
+      "detailFr": "Le thorax descend très légèrement entre les épaules, quelques centimètres.",
+      "whyFr": "Descendre plus bas transforme l'exercice en pompe.",
+      "anchor": "CHEST",
+      "check": {
+        "kind": "HEIGHT_ABOVE",
+        "at": 0.5,
+        "a": "CHEST",
+        "b": "FLOOR",
+        "min": 420,
+        "max": 700
+      }
+    },
+    {
+      "id": "cue-knee",
+      "topic": "PLACEMENT",
+      "stages": [
+        "SETUP",
+        "CONCENTRIC"
+      ],
+      "shortFr": "Les genoux restent au sol",
+      "detailFr": "Les genoux ne décollent pas du tapis pendant tout le mouvement.",
+      "whyFr": "Des genoux qui décollent transforment l'exercice en pompe classique.",
+      "anchor": "KNEE",
+      "check": {
+        "kind": "HEIGHT_ABOVE",
+        "at": 0.5,
+        "a": "KNEE",
+        "b": "FLOOR",
+        "min": 20,
+        "max": 140
+      }
+    },
+    {
+      "id": "cue-scapula",
+      "topic": "SCAPULAE",
+      "stages": [
+        "CONCENTRIC"
+      ],
+      "shortFr": "Les omoplates s'écartent",
+      "detailFr": "En repoussant le sol, les omoplates s'écartent l'une de l'autre.",
+      "whyFr": "Des omoplates qui ne s'écartent pas, le dos ne travaille pas.",
+      "anchor": "SCAPULA"
+    },
+    {
+      "id": "cue-line",
+      "topic": "BACK",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Le corps reste aligné",
+      "detailFr": "La tête, les épaules et les hanches restent sur une même ligne.",
+      "whyFr": "Un bassin qui s'affaisse fait porter la charge sur le bas du dos.",
+      "anchor": "LOWER_BACK"
+    },
+    {
+      "id": "cue-path",
+      "topic": "TRAJECTORY",
+      "stages": [
+        "CONCENTRIC"
+      ],
+      "shortFr": "Le corps descend d'un bloc",
+      "detailFr": "La poitrine descend entre les bras, le corps reste aligné.",
+      "whyFr": "Un corps qui se casse fait travailler le bas du dos.",
+      "anchor": "LOWER_BACK"
+    },
+    {
+      "id": "cue-wrist",
+      "topic": "WRISTS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Les poignets restent dans l'axe",
+      "detailFr": "Les poignets restent droits, dans l'axe des avant-bras.",
+      "whyFr": "Un poignet cassé fatigue la main et le coude.",
+      "anchor": "WRIST"
+    },
+    {
+      "id": "sp-gaze",
+      "topic": "GAZE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Regard stable",
+      "detailFr": "Le regard reste devant, loin du sol.",
+      "whyFr": "Lever le menton tend la nuque.",
+      "anchor": "EYES"
+    },
+    {
+      "id": "sp-breathing",
+      "topic": "BREATHING",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Respirer",
+      "detailFr": "Inspire et souffle sans bloquer.",
+      "whyFr": "Pas d'apnée pendant l'effort.",
+      "anchor": "ABDOMEN"
+    },
+    {
+      "id": "sp-bracing",
+      "topic": "BRACING",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Ventre gainé",
+      "detailFr": "Le ventre reste serré pendant la répétition.",
+      "whyFr": "Le gainage tient le tronc.",
+      "anchor": "ABDOMEN"
+    },
+    {
+      "id": "sp-shoulders",
+      "topic": "SHOULDERS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Épaules basses",
+      "detailFr": "Les épaules restent loin des oreilles.",
+      "whyFr": "Des épaules haussées enlèvent de la place aux bras.",
+      "anchor": "SHOULDER"
+    },
+    {
+      "id": "sp-scapulae",
+      "topic": "SCAPULAE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Omoplates stables",
+      "detailFr": "Les omoplates ne s'ouvrent pas vers le plafond.",
+      "whyFr": "Le scapula qui part creuse le haut du dos.",
+      "anchor": "SCAPULA"
+    },
+    {
+      "id": "sp-wrists",
+      "topic": "WRISTS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Poignets dans l'axe",
+      "detailFr": "Les poignets restent droits, dans l'axe des avant-bras.",
+      "whyFr": "Un poignet cassé fatigue la main.",
+      "anchor": "WRIST"
+    },
+    {
+      "id": "sp-elbows",
+      "topic": "ELBOWS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Coudes guidés",
+      "detailFr": "Les coudes suivent la trajectoire prévue, sans écart excessif.",
+      "whyFr": "Protège l'articulation.",
+      "anchor": "ELBOW"
+    },
+    {
+      "id": "sp-amplitude",
+      "topic": "AMPLITUDE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Amplitude constante",
+      "detailFr": "La même amplitude à chaque répétition.",
+      "whyFr": "Rend les séances comparables.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "sp-rhythm",
+      "topic": "RHYTHM",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Tempo régulier",
+      "detailFr": "Descente et remontée de même durée, sans à-coup.",
+      "whyFr": "Un tempo propre garde la tension.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "sp-tempo",
+      "topic": "TEMPO",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Tempo d'apprentissage",
+      "detailFr": "Repère d'apprentissage : quand la séance prescrit un tempo, c'est lui qui s'applique.",
+      "whyFr": "La séance prime.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "sp-eccentric",
+      "topic": "ECCENTRIC",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Phase descendante contrôlée",
+      "detailFr": "La descente est maîtrisée, on ne laisse rien tomber.",
+      "whyFr": "La phase descendante compte autant que la remontée.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "sp-concentric",
+      "topic": "CONCENTRIC",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Remontée franche",
+      "detailFr": "La remontée se fait sans rebondir ni compenser.",
+      "whyFr": "Finition propre.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "sp-lockout",
+      "topic": "LOCKOUT",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Fin de répétition propre",
+      "detailFr": "La position de fin est tenue une seconde, sans secousse.",
+      "whyFr": "Le verrouillage protège l'articulation.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "sp-pause",
+      "topic": "PAUSE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Pas de rebond",
+      "detailFr": "On ne rebondit pas en fin de répétition.",
+      "whyFr": "Le rebond enlève du travail.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "sp-corrections",
+      "topic": "CORRECTIONS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Corriger avant de continuer",
+      "detailFr": "Si la posture part, tu arrêtes la répétition et tu reprends.",
+      "whyFr": "Continuer sur une position cassée n'apprend rien.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "sp-stop_signal",
+      "topic": "STOP_SIGNAL",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Arrêt si douleur",
+      "detailFr": "Tu arrêtes la série si une douleur vive apparaît.",
+      "whyFr": "Forcer sur une douleur vive peut aggraver une lésion.",
+      "anchor": "KNEE"
+    }
+  ],
+  "phases": [
+    {
+      "id": "ph-setup",
+      "stage": "SETUP",
+      "labelFr": "Installation",
+      "cueFr": "Mains sous les épaules, genoux au sol."
+    },
+    {
+      "id": "ph-start",
+      "stage": "START",
+      "labelFr": "Départ",
+      "cueFr": "Bras tendus, corps aligné."
+    },
+    {
+      "id": "ph-down",
+      "stage": "ECCENTRIC",
+      "labelFr": "Descente",
+      "cueFr": "Le thorax descend à peine, les bras restent tendus.",
+      "rigAt": 0.45,
+      "breathing": "INHALE",
+      "durationHintFr": "≈ 2 s"
+    },
+    {
+      "id": "ph-push",
+      "stage": "CONCENTRIC",
+      "labelFr": "Poussée",
+      "cueFr": "Tu repousses le sol, les omoplates s'écartent.",
+      "rigAt": 0.75,
+      "breathing": "EXHALE",
+      "durationHintFr": "≈ 2 s"
+    },
+    {
+      "id": "ph-end",
+      "stage": "RACK",
+      "labelFr": "Fin",
+      "cueFr": "Tu souffles, tu relâches."
+    }
+  ],
+  "tempo": {
+    "eccentricS": [
+      2.0,
+      3.0
+    ],
+    "bottomPauseS": [
+      0.5,
+      1.0
+    ],
+    "concentricFr": "Poussée contrôlée",
+    "topPauseS": [
+      0.5,
+      1.0
+    ],
+    "noteFr": "Repère d'apprentissage : 10 à 15 répétitions, sur une descente très courte."
+  },
+  "errors": [
+    {
+      "id": "err-push",
+      "titleFr": "On fait une pompe",
+      "region": "ELBOW",
+      "stages": [
+        "ALL"
+      ],
+      "seeFr": "Les coudes plient et le corps descend en bloc.",
+      "riskFr": "On travaille alors les pectoraux et les triceps au lieu du haut du dos.",
+      "fixFr": "Garde les coudes tendus, descends à peine.",
+      "severity": "CORRECT",
+      "fault": "ROUNDED_BACK"
+    },
+    {
+      "id": "err-sag",
+      "titleFr": "Bassins affaissés",
+      "region": "LOWER_BACK",
+      "stages": [
+        "ALL"
+      ],
+      "seeFr": "Le bassin s'affaisse entre les mains et les genoux.",
+      "riskFr": "Le bas du dos prend la charge et le travail d'omoplates disparaît.",
+      "fixFr": "Remonte le bassin, aligne le corps.",
+      "severity": "CORRECT",
+      "fault": "SAGGING_HIPS"
+    },
+    {
+      "id": "err-neck",
+      "titleFr": "Menton qui part",
+      "region": "NECK",
+      "stages": [
+        "ALL"
+      ],
+      "seeFr": "La tête se soulève pour regarder devant.",
+      "riskFr": "Lever le menton tend la nuque et enlève du travail au dos.",
+      "fixFr": "Garde le regard entre les mains, la nuque longue.",
+      "severity": "CORRECT",
+      "fault": "HEAD_FORWARD_CHIN"
+    },
+    {
+      "id": "err-pain",
+      "titleFr": "Douleur vive",
+      "region": "SHOULDER",
+      "stages": [
+        "ALL"
+      ],
+      "seeFr": "Douleur nette à l'épaule, au poignet ou au bas du dos.",
+      "riskFr": "Forcer sur une douleur vive peut aggraver une lésion.",
+      "fixFr": "Arrête la série. Consulter si la douleur persiste.",
+      "severity": "STOP"
+    }
+  ],
+  "sensations": {
+    "expectedFr": [
+      "Haut du dos.",
+      "Omoplates.",
+      "Effort contenu."
+    ],
+    "mustNotHurtFr": [
+      "Poignet.",
+      "Coude.",
+      "Bas du dos."
+    ]
+  },
+  "muscleRolesFr": {
+    "muscle:serratus_anterior": "Moteur principal : serratus anterior.",
+    "muscle:pectoralis_major_sternal": "Aident le mouvement : pectoralis major sternal.",
+    "muscle:rectus_abdominis": "Stabilise : rectus abdominis.",
+    "muscle:transversus_abdominis": "Stabilise : transversus abdominis.",
+    "muscle:triceps_brachii": "Stabilise : triceps brachii."
+  },
+  "joints": [
+    {
+      "code": "scapulothoracic",
+      "labelFr": "Omoplates",
+      "attentionFr": "Elles s'écartent en poussant.",
+      "anchor": "SCAPULA"
+    },
+    {
+      "code": "wrist",
+      "labelFr": "Poignet",
+      "attentionFr": "Reste dans l'axe de l'avant-bras.",
+      "anchor": "WRIST"
+    }
+  ],
+  "safety": {
+    "setupFr": [
+      "Un tapis, au sol.",
+      "Espace dégagé devant pour les bras."
+    ],
+    "aloneFr": [
+      "Personne ne te tire par les bras : la poussée part de tes mains au sol."
+    ],
+    "failureFr": [
+      "Tu poses les mains, tu souffles, tu reprends."
+    ]
+  },
+  "variants": [
+    {
+      "kind": "EASIER",
+      "nameFr": "Glissement d'omoplates au sol",
+      "whyFr": "Sans lever le corps. Hors catalogue de l'application.",
+      "catalogId": null
+    },
+    {
+      "kind": "BODYWEIGHT",
+      "nameFr": "Pompe",
+      "whyFr": "La même famille, avec flexion des coudes.",
+      "catalogId": "pushup"
+    },
+    {
+      "kind": "ALTERNATIVE",
+      "nameFr": "Chat-vache",
+      "whyFr": "La même mobilité du dos, en mouvement.",
+      "catalogId": "cat_cow"
+    }
+  ],
+  "notApplicable": {
+    "EQUIPMENT_VARIANTS": "Pas de machine : un tapis suffit."
+  }
+}
