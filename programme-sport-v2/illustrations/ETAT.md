@@ -342,7 +342,7 @@ Cinq exercices **livrés** : `hollow_hold`, `hollow_rock`, `reverse_crunch`, `si
   poignet est passé à 630 u (à plat à côté des fesses) et les jambes s'allongent (genou de
   103,0° à 163,3°) : le creux du catalogue est enfin lisible.
 - **La consigne « les jambes s'éloignent du sol »** mesurait la hauteur du **genou**, qui
-  **descend** quand la jambe s'allonge : elle mesure maintenant la **cheville** (164,4 mm), ce que
+  **descend** quand la jambe s'allonge : elle mesure maintenant la **cheville** (237,2 mm), ce que
   le dessin montre vraiment.
 - **Fautes manquantes** : les cinq exercices du lot dessinent maintenant chacune de leurs fautes
   déclarées, avec une posture qui déplace un repère suivi de plus de 12 unités (de 13,9 u pour
@@ -355,7 +355,11 @@ Cinq exercices **livrés** : `hollow_hold`, `hollow_rock`, `reverse_crunch`, `si
   est satisfaite en faisant pivoter le corps autour des mains, pas en pliant le coude.
 - La **borne de la consigne** doit venir du rendu : la borne du tronc du `single_bridge` a été
   élargie à 85° après mesure (74,7°), et celle de la cheville du `hollow_hold` recalée sur la
-  cheville (164,4 mm) et non sur le genou.
+  cheville (237,2 mm) et non sur le genou.
+- Une jambe **allongée** change l'angle du tibia, donc la **flexion dorsale de cheville** : les
+  jambes du `hollow_hold` allongées sortaient de la plage (+46,4° pour une limite à +45°). La
+  cheville a été relevée (100 u du sol au lieu de 62) et le pied passé à 110° : la flexion
+  dorsale reste entre -13,7° et +19,9° sur tout le cycle.
 
 ## Suite de tests
 

@@ -297,7 +297,7 @@ poignet est passé à 630 u (à plat à côté des fesses) : le bras est tendu l
 
 Le même réglage a dû être **recalé après mesure** : la consigne « les jambes s'éloignent du sol »
 mesurait la hauteur du genou, qui **descend** quand la jambe s'allonge (351 mm → 197 mm). Elle
-mesure maintenant la cheville (164,4 mm), c'est-à-dire ce que le dessin montre vraiment.
+mesure maintenant la cheville (237,2 mm), c'est-à-dire ce que le dessin montre vraiment.
 
 **Décision : une consigne de guide se calibre sur le rendu, et se formule sur le repère que le
 dessin montre — pas sur l'idée qu'on se fait de l'exercice.**
