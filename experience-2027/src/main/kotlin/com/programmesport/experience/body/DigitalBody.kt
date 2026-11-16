@@ -306,6 +306,8 @@ object DigitalBody {
             add("La pratique de mobilité ne permet pas de connaître l'amplitude de cette région.")
             if (w.future.none { it.nature == Nature.PLANNED } && upcoming.isEmpty()) add("Aucune séance à venir connue ne la sollicite.")
         }
-        return RegionStory(regionId, name, exposure, exercises, catalogEx, sessions.take(8), restrictions, goals, upcoming, unknown)
+        // Cerveau de coaching : la récupération estimée de la région, seulement si le journal réalisé la porte.
+        val recovery = RegionCoaching.state(w, regionId)?.let { " · " + RegionCoaching.lineFr(it) }.orEmpty()
+        return RegionStory(regionId, name, exposure + recovery, exercises, catalogEx, sessions.take(8), restrictions, goals, upcoming, unknown)
     }
 }

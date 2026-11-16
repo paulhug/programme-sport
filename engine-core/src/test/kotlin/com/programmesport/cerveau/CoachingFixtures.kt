@@ -31,10 +31,12 @@ object CoachingFixtures {
             "run" to mapOf("calf" to 1.0, "thigh_front" to 0.5, "thigh_back" to 0.5, "glute" to 0.5),
         ),
         painZones = mapOf(
-            "genou" to setOf("thigh_front", "thigh_back", "calf"),
+            "genou" to setOf("knee"),
+            "coude" to setOf("elbow"),
             "epaule" to setOf("shoulder"),
             "dos" to setOf("upper_back", "lower_back"),
         ),
+        joints = mapOf("squat" to setOf("knee", "hip"), "run" to setOf("knee"), "bench" to setOf("elbow")),
         names = mapOf("thigh_front" to "Avant de cuisse", "glute" to "Fessiers", "chest" to "Poitrine"),
     )
 

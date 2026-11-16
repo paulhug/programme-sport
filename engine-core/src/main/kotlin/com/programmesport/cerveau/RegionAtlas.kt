@@ -19,6 +19,13 @@ interface RegionAtlas {
     fun shares(exerciseId: String): Map<String, Double>?
 
     /**
+     * Régions qu'un exercice met en jeu au sens de la douleur : celles de ses muscles et celles
+     * des articulations qu'il charge. Une douleur de genou concerne un squat même si aucun muscle
+     * « du genou » n'existe. `null` : exercice inconnu.
+     */
+    fun touches(exerciseId: String): Set<String>? = shares(exerciseId)?.keys
+
+    /**
      * Régions rattachées à une zone de douleur déclarée. `null` : zone non reconnue — le
      * cerveau tient alors toutes les régions pour douloureuses.
      */
@@ -33,6 +40,8 @@ class MapRegionAtlas(
     private val painZones: Map<String, Set<String>> = emptyMap(),
     private val names: Map<String, String> = emptyMap(),
     extraRegions: Collection<String> = emptyList(),
+    /** Régions des articulations chargées par un exercice, en plus de celles de ses muscles. */
+    private val joints: Map<String, Set<String>> = emptyMap(),
 ) : RegionAtlas {
     init {
         exerciseShares.forEach { (exercise, shares) ->
@@ -41,9 +50,11 @@ class MapRegionAtlas(
     }
 
     override val regions: List<String> =
-        (exerciseShares.values.flatMap { it.keys } + painZones.values.flatten() + extraRegions).distinct().sorted()
+        (exerciseShares.values.flatMap { it.keys } + painZones.values.flatten() + joints.values.flatten() + extraRegions).distinct().sorted()
 
     override fun shares(exerciseId: String): Map<String, Double>? = exerciseShares[exerciseId]
+
+    override fun touches(exerciseId: String): Set<String>? = exerciseShares[exerciseId]?.let { it.keys + joints[exerciseId].orEmpty() }
 
     override fun painRegions(zone: String): Set<String>? = painZones[zone]
 

@@ -130,8 +130,8 @@ class CoachingInvariantsPropertyTest {
         if (open.any { it.redFlag }) return@forAll
         val painful = ATLAS.regions.filter { r -> open.any { ATLAS.painRegions(it.zone)?.contains(r) ?: true } }.toSet()
         p.decisions.forEach { d ->
-            val shares = ATLAS.shares(d.exercise)
-            val exposed = if (shares == null) open.isNotEmpty() else shares.keys.any { it in painful }
+            val touched = ATLAS.touches(d.exercise)
+            val exposed = if (touched == null) open.isNotEmpty() else touched.any { it in painful }
             val adjusted = d.adjusted
             if (adjusted != null) {
                 val exercise = pack.exercises.firstOrNull { it.id == adjusted.exercise }

@@ -248,14 +248,15 @@ object CoachingBrain {
         work.flatten().forEach { w ->
             val exercise = pack.exercises.firstOrNull { it.id == w.step.exercise }
             val ruled = open.filter { RestrictionGate.matching(w.step, exercise, it, now).isNotEmpty() }
-            val near = (if (w.shares == null) open else w.shares.keys.sorted().flatMap { painByRegion[it].orEmpty() }).distinct()
+            val touched = atlas.touches(w.step.exercise)?.sorted()
+            val near = (if (touched == null) open else touched.flatMap { painByRegion[it].orEmpty() }).distinct()
             if (ruled.isNotEmpty()) {
                 w.retired = true
                 w.add(CoachingReason(CoachingRule.PAIN_RULE, Verdict.RETIREE, null, emptyList(), pains(ruled), EvidenceStatus.CONSTAT,
                     "Ta restriction en cours écarte cet exercice. Rien ne le remplace d'office."))
             } else if (near.isNotEmpty()) {
                 w.capped = true
-                val region = w.shares?.keys?.sorted()?.firstOrNull { painByRegion[it].orEmpty().isNotEmpty() }
+                val region = touched?.firstOrNull { painByRegion[it].orEmpty().isNotEmpty() }
                 w.add(CoachingReason(CoachingRule.PAIN_REGION, Verdict.INTENSITE_PLAFONNEE, region, emptyList(), pains(near), EvidenceStatus.CONSTAT,
                     if (region != null) "Douleur déclarée : ${name(region)}. Pas d'intensité ni de progression ici."
                     else "Douleur déclarée, exercice non localisé. Pas d'intensité ni de progression."))
