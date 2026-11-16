@@ -154,7 +154,7 @@ def result_dir(output, task):
     return Path(output) / 'junit' / task.strip(':').replace(':', '/')
 
 
-def init_script(tasks, output):
+def init_script(tasks, output, isolated=False):
     # Exact Gradle filter per task; no global --tests leakage between modules.
     spec = {task: {'classes': names, 'xml': str(result_dir(output, task).resolve())}
             for task, names in tasks.items() if names}
@@ -173,11 +173,13 @@ gradle.projectsEvaluated {
         reports.html.outputLocation.set(new File(selected.xml + '-html'))
         binaryResultsDirectory.set(new File(selected.xml + '-binary'))
         outputs.upToDateWhen { false }
-      }
+%s      }
     }
   }
 }
-''' % base64.b64encode(json.dumps(spec).encode()).decode()
+''' % (base64.b64encode(json.dumps(spec).encode()).decode(),
+       # Isolated replay: one JVM per class, so a suite left blocked by another cannot starve it.
+       '        forkEvery = 1L\n' if isolated else '')
 
 
 ISOLATED_RETRY_LIMIT = 12  # Beyond this, a red run is systemic breakage, never runner load.
@@ -304,7 +306,7 @@ def main(argv=None):
                 receipt.write_text(json.dumps(report, indent=2) + '\n')
                 again = output / 'isolated-retry'
                 again.mkdir()
-                (again / 'selection.gradle').write_text(init_script(retry, again))
+                (again / 'selection.gradle').write_text(init_script(retry, again, isolated=True))
                 replay = [str(again / 'observer') if part == str(output / 'observer') else
                           str(again / 'selection.gradle') if part == str(script) else part for part in command]
                 replay[replay.index('--') + 2:replay.index('--') + 2 + len(remaining)] = list(retry)

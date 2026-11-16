@@ -213,6 +213,8 @@ class DriverTests(unittest.TestCase):
             output = Path(temporary) / 'new'
             def again(command, calls):
                 self.assertIn(str(output / 'isolated-retry' / 'selection.gradle'), command)
+                self.assertIn('forkEvery = 1L', (output / 'isolated-retry' / 'selection.gradle').read_text())
+                self.assertNotIn('forkEvery', (output / 'selection.gradle').read_text())
                 xml(ci.result_dir(output / 'isolated-retry', ':engine-core:test'))
                 return ci.subprocess.CompletedProcess(command, 0)
             code, calls = self.run_with(output, again)

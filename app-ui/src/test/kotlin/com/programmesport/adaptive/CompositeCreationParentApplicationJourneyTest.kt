@@ -183,7 +183,11 @@ class CompositeCreationParentApplicationJourneyTest {
         // Les sections sont des boutons verticaux avec une action de clic ordinaire (WeekReview2027) : on atteint
         // « Proposition », on l'active, puis on exige qu'elle soit réellement ouverte.
         ready("week-review-section-2") { has("week-review-section-2") }
-        compose.onNodeWithTag("week-review-section-2").performScrollTo().assertIsDisplayed().performSemanticsAction(SemanticsActions.OnClick)
+        // The review keeps composing its later sections: scroll again until the row has really settled on screen.
+        ready("week-review-section-2 settled on screen") {
+            runCatching { compose.onNodeWithTag("week-review-section-2").performScrollTo().assertIsDisplayed() }.isSuccess
+        }
+        compose.onNodeWithTag("week-review-section-2").assertIsDisplayed().performSemanticsAction(SemanticsActions.OnClick)
         ready("proposal section open") { compose.onAllNodesWithText("Proposition · ouvert").fetchSemanticsNodes().isNotEmpty() }
         click("Examiner le planning et les disponibilités")
         ready("actual week planning") { has("sport-planning-live") }
