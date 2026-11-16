@@ -255,3 +255,49 @@ leur borne.
 
 **Décision : les seuils du moteur sont inchangés ; ce sont les bornes des guides et les postures
 qui ont été reprises sur le rendu réel.**
+
+## 18. Lot 10 : une contrainte impossible, et ce qu'on fait des bras repliés
+
+### `scap_pushup` : mains plantées, bras tendus, thorax qui descend — les trois à la fois
+
+Le catalogue est exigeant : « Prenez appui sur les mains, sous les épaules, et les genoux au
+sol », « Laissez le thorax descendre très légèrement entre les épaules **sans plier les bras** ».
+
+Dans ce rig, l'épaule est déduite de la hanche et du tronc, la main est une cible posée au sol,
+et le coude est résolu par cinématique inverse. Si la main ne bouge pas et que l'épaule descend,
+la distance épaule–main diminue : le bras de 300 u doit alors se casser. Une descente de 22 u
+(42 mm) fait passer le coude de 0° à environ 40° de flexion — exactement le « on fait une pompe »
+que le catalogue interdit. **Les trois contraintes ne sont pas simultanées** dans une posture
+segmentée comme celle-ci.
+
+**Décision : le corps pivote autour des mains.** La main est le pivot, l'épaule se déplace **sur le
+cercle du bras** (la longueur de bras reste constante, le coude reste à 179,7°), le bassin suit,
+et les genoux comme les tibias **glissent sur le tapis** pour rester au sol. Le thorax descend de
+42 mm, les bras ne plient jamais, les quatre appuis restent au sol. La planche montre donc un
+corps qui bascule en arrière autour des mains, et non un buste qui s'affaisse.
+
+C'est le même arbitrage que sur `arch_hold` au lot 9 : quand le catalogue et le rig se
+contredisent, on change la construction du dessin, **pas** la borne du moteur.
+
+### `single_bridge` : le talon trop près des fesses rendait le genou droit
+
+Le catalogue demande « un pied à plat **près des fesses** ». EnCollant le talon aux fesses, la
+distance hanche–cheville tombe sous 60 u : le genou se retrouve en **hyperextension** (170,9° pour
+une limite à 155°). Le talon est donc à 170 u (≈ 32 cm) au départ et 140 u au sommet — la même
+convention que le pont fessier à deux jambes déjà livré au lot 8 — et la cuisse porteuse est
+dans le prolongement du tronc au sommet, comme le demande le texte (« jusqu'à aligner cuisse
+porteuse et tronc »).
+
+### Bras repliés : le défaut invisible des figures allongées
+
+Sur `hollow_hold` et `hollow_rock`, le poignet était placé à la taille. La distance
+épaule–poignet tombait alors à 240 u pour un bras de 300 u : le coude sortait du corps et le
+bras se lisait **replié**, alors que le catalogue dit « bras **allongés** le long du corps ». Le
+poignet est passé à 630 u (à plat à côté des fesses) : le bras est tendu le long du tronc.
+
+Le même réglage a dû être **recalé après mesure** : la consigne « les jambes s'éloignent du sol »
+mesurait la hauteur du genou, qui **descend** quand la jambe s'allonge (351 mm → 197 mm). Elle
+mesure maintenant la cheville (164,4 mm), c'est-à-dire ce que le dessin montre vraiment.
+
+**Décision : une consigne de guide se calibre sur le rendu, et se formule sur le repère que le
+dessin montre — pas sur l'idée qu'on se fait de l'exercice.**

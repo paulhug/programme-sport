@@ -17,35 +17,35 @@ règle objective disponible, et elle est écrite ici pour qu'on puisse la discut
 
 | # | Exercice | Occurrences dans les modèles | Type | Statut |
 |---|---|---|---|---|
-| 1 | `walk` | 12 | walk | à faire |
-| 2 | `ankle` | 6 | mobility | à faire |
-| 3 | `breathing` | 5 | recovery | à faire |
-| 4 | `dead_bug` | 4 | core | à faire |
-| 5 | `wall_slide` | 4 | mobility | à faire |
-| 6 | `bridge` | 2 | strength | à faire |
-| 7 | `squat` | 2 | strength | à faire |
-| 8 | `thoracic` | 2 | mobility | à faire |
-| 9 | `calf` | 1 | strength | à faire |
-| 10 | `hip90` | 1 | mobility | à faire |
-| 11 | `hip_stretch` | 1 | mobility | à faire |
-| 12 | `scap_pull` | 1 | strength | à faire |
+| 1 | `walk` | 12 | walk | fait |
+| 2 | `ankle` | 6 | mobility | fait |
+| 3 | `breathing` | 5 | recovery | fait |
+| 4 | `dead_bug` | 4 | core | fait |
+| 5 | `wall_slide` | 4 | mobility | fait |
+| 6 | `bridge` | 2 | strength | fait |
+| 7 | `squat` | 2 | strength | fait |
+| 8 | `thoracic` | 2 | mobility | remplacé (lot 8) |
+| 9 | `calf` | 1 | strength | fait |
+| 10 | `hip90` | 1 | mobility | remplacé par leg_swing (lot 7) |
+| 11 | `hip_stretch` | 1 | mobility | fait |
+| 12 | `scap_pull` | 1 | strength | fait |
 | 13 | `side_plank` | 1 | core | à faire |
 | 14 | `wall_pushup` | 1 | strength | à faire |
 | 15 | `adductor_straddle_stretch` | 0 | mobility | à faire |
-| 16 | `arch_hold` | 0 | core | à faire |
+| 16 | `arch_hold` | 0 | core | fait |
 | 17 | `arm_circle` | 0 | mobility | à faire |
 | 18 | `arnold_press` | 0 | strength | à faire |
 | 19 | `back_extension` | 0 | strength | à faire |
-| 20 | `bar_curl` | 0 | strength | à faire |
+| 20 | `bar_curl` | 0 | strength | fait |
 | 21 | `bar_muscleup` | 0 | strength | à faire |
 | 22 | `battle_rope` | 0 | strength | à faire |
-| 23 | `biceps_curl` | 0 | strength | à faire |
-| 24 | `bird_dog` | 0 | core | à faire |
-| 25 | `box_squat` | 0 | strength | à faire |
-| 26 | `broad_jump` | 0 | strength | à faire |
+| 23 | `biceps_curl` | 0 | strength | fait |
+| 24 | `bird_dog` | 0 | core | fait |
+| 25 | `box_squat` | 0 | strength | fait |
+| 26 | `broad_jump` | 0 | strength | fait |
 | 27 | `burpee_bar` | 0 | strength | à faire |
 | 28 | `burpee_box` | 0 | strength | à faire |
-| 29 | `burpee_step` | 0 | strength | à faire |
+| 29 | `burpee_step` | 0 | strength | fait |
 | 30 | `butterfly_pullup` | 0 | strength | à faire |
 | 31 | `cable_crunch` | 0 | core | à faire |
 | 32 | `cable_curl` | 0 | strength | à faire |
@@ -53,12 +53,38 @@ règle objective disponible, et elle est écrite ici pour qu'on puisse la discut
 | 34 | `cable_kickback` | 0 | strength | à faire |
 | 35 | `cable_lateral` | 0 | strength | à faire |
 | 36 | `calf_seated` | 0 | strength | à faire |
-| 37 | `cat_cow` | 0 | mobility | à faire |
-| 38 | `chest_bar` | 0 | strength | à faire |
-| 39 | `chest_press` | 0 | strength | à faire |
+| 37 | `cat_cow` | 0 | mobility | fait |
+| 38 | `chest_bar` | 0 | strength | fait |
+| 39 | `chest_press` | 0 | strength | remplacé (lot 8) |
 | 40 | `chest_row` | 0 | strength | à faire |
 
 … suite alphabétique pour les 132 restants (mêmes caractéristiques : occurrence 0).
+
+## Lots 9 et 10 (suite de la liste, hors tableau)
+
+| Exercice | Occurrences | Type | Statut |
+|---|---|---|---|
+| `arch_hold` | 0 | core | fait (lot 9) |
+| `broad_jump` | 0 | strength | fait (lot 9) |
+| `burpee_step` | 0 | strength | fait (lot 9) |
+| `chest_bar` | 0 | strength | fait (lot 9) |
+| `crunch` | 0 | core | fait (lot 9) |
+| `hollow_hold` | 0 | core | fait (lot 10) |
+| `hollow_rock` | 0 | core | fait (lot 10) |
+| `reverse_crunch` | 0 | core | fait (lot 10) |
+| `single_bridge` | 0 | strength | fait (lot 10) |
+| `scap_pushup` | 0 | strength | fait (lot 10) |
+
+### Choix du lot 10 (2026-11-16)
+
+Cinq exercices **au sol**, tous lisibles de profil et décrits par le catalogue dans une posture
+que le rig sait dessiner : `hollow_hold`, `hollow_rock`, `reverse_crunch`, `single_bridge` et
+`scap_pushup`. Ils complètent les gains du lot 9 (maintien et crunch au sol) par deux gains de
+fessiers et par la pompe scapulaire.
+
+`wrist_rocks` était pressenti pour ce lot : il n'a **aucune entrée d'anatomie** dans le catalogue
+(`ExerciseAnatomy.kt`), il est donc écarté — un guide sans muscles ni articulations ne peut pas
+être complet. Il reste dans la liste des « à faire » pour un lot où l'anatomie existe.
 
 ## Hors champ — ne se dessine pas de profil avec le personnage
 

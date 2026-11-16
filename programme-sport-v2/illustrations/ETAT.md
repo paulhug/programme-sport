@@ -311,6 +311,52 @@ Suite complète : **OK (163 tests)**.
 - Une faute doit déplacer un **repère suivi** de plus de 12 unités : `HEAD_FORWARD_CHIN` sur
   `chest_bar` ne déplaçait rien de visible (10,4 u) tant que le menton ne partait pas franchement.
 
+## Lot 10 (L-CL-55) — état au 2026-11-16
+
+Cinq exercices **livrés** : `hollow_hold`, `hollow_rock`, `reverse_crunch`, `single_bridge`,
+`scap_pushup`. Suite complète : **OK (163 tests)**.
+
+| Exercice | Cinématique 2D / 3D | Vignette |
+|---|---|---|
+| `hollow_hold` | `Lcl55GuideMotions.HollowHold` / `rig3d.Lcl55Motions3D.HollowHold3D` | 0,75 « Maintien » |
+| `hollow_rock` | `Lcl55GuideMotions.HollowRock` / `rig3d.Lcl55Motions3D.HollowRock3D` | 0,45 « Balancement » |
+| `reverse_crunch` | `Lcl55GuideMotions.ReverseCrunch` / `rig3d.Lcl55Motions3D.ReverseCrunch3D` | 0,75 « Haut » |
+| `single_bridge` | `Lcl55GuideMotions.SingleBridge` / `rig3d.Lcl55Motions3D.SingleBridge3D` | 0,75 « Haut » |
+| `scap_pushup` | `Lcl55GuideMotions.ScapPushup` / `rig3d.Lcl55Motions3D.ScapPushup3D` | 0,75 « Poussée » |
+
+### Ce que le lot a corrigé
+
+- **`scap_pushup` était géométriquement impossible** dans la première version (`QUESTIONS.md` § 18).
+  Le catalogue demande « de laisser le thorax descendre très légèrement entre les épaules **sans
+  plier les bras** », avec les mains plantées : dans ce rig, une épaule qui descend et une main
+  qui ne bouge pas obligent le coude à plier. La figure **pivote donc autour des mains** : le
+  corps bascule, l'épaule descend **le long du cercle du bras** (coude mesuré à 179,7° sur tout
+  le cycle), les genoux et les tibias **glissent sur le tapis** et le thorax descend de 42 mm.
+- **`single_bridge` avait le talon à 52 cm des fesses** et la cuisse porteuse en
+  **hyperextension** (170,9°, hors de la limite à 155°). Le talon est maintenant à 170 u au
+  départ et 140 u au sommet, et la cuisse porteuse est **dans le prolongement du tronc** au
+  sommet (tronc à 160,0°, cuisse à 58,5° de la verticale) : c'est l'alignement demandé par le
+  catalogue.
+- **`hollow_hold` et `hollow_rock` avaient les bras repliés** (le poignet était à la taille, le
+  coude sortait du corps) alors que le catalogue dit « bras **allongés** le long du corps ». Le
+  poignet est passé à 630 u (à plat à côté des fesses) et les jambes s'allongent (genou de
+  103,0° à 163,3°) : le creux du catalogue est enfin lisible.
+- **La consigne « les jambes s'éloignent du sol »** mesurait la hauteur du **genou**, qui
+  **descend** quand la jambe s'allonge : elle mesure maintenant la **cheville** (164,4 mm), ce que
+  le dessin montre vraiment.
+- **Fautes manquantes** : les cinq exercices du lot dessinent maintenant chacune de leurs fautes
+  déclarées, avec une posture qui déplace un repère suivi de plus de 12 unités (de 13,9 u pour
+  `HEAD_FORWARD_CHIN` sur `reverse_crunch` à 324,5 u pour le dos cambré du `single_bridge`).
+
+### Ce que le lot confirme sur le moteur
+
+- Une **contrainte impossible** se traite en changeant la construction, pas en relâchant la
+  borne : sur `scap_pushup`, la contrainte « mains plantées + bras tendus + thorax qui descend »
+  est satisfaite en faisant pivoter le corps autour des mains, pas en pliant le coude.
+- La **borne de la consigne** doit venir du rendu : la borne du tronc du `single_bridge` a été
+  élargie à 85° après mesure (74,7°), et celle de la cheville du `hollow_hold` recalée sur la
+  cheville (164,4 mm) et non sur le genou.
+
 ## Suite de tests
 
 ```
