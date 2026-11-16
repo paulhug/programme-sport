@@ -1,0 +1,553 @@
+{
+  "schema": 1,
+  "exerciseId": "hollow_tuck",
+  "nameFr": "Gainage creux groupé",
+  "summaryFr": "Gainage creux groupé : allongé sur le dos, les genoux ramenés vers le ventre, on décolle légèrement les épaules bras dirigés vers les pieds sans tirer sur la nuque, on maintient en respirant, puis on repose les épaules et les pieds.",
+  "levelFr": "Intermédiaire",
+  "equipmentFr": [
+    "Tapis",
+    "Poids du corps — aucun lest inventé"
+  ],
+  "provenance": {
+    "kind": "SYNTHESIS_UNREVIEWED",
+    "noteFr": "Synthèse Programme Sport de repères d'entraînement usuels, non relue par un professionnel. La prescription de la séance (répétitions, tempo, repos, réserve) prime."
+  },
+  "setup": [
+    {
+      "id": "setup-lying",
+      "topic": "PLACEMENT",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Sur le dos",
+      "detailFr": "Allongé sur le dos sur le tapis, les genoux ramenés vers le ventre.",
+      "whyFr": "Un départ debout ou sur le ventre n'est pas le même exercice.",
+      "anchor": "CHEST"
+    },
+    {
+      "id": "setup-lumbar",
+      "topic": "BACK",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Bas du dos au sol",
+      "detailFr": "Le bas du dos reste en contact avec le tapis, sans creuser les lombaires.",
+      "whyFr": "Creuser les lombaires fait porter la charge sur le bas du dos.",
+      "anchor": "LOWER_BACK"
+    },
+    {
+      "id": "setup-arms",
+      "topic": "HANDS",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Bras dirigés vers les pieds",
+      "detailFr": "Les bras sont le long du corps, dirigés vers les pieds.",
+      "whyFr": "Des bras vers la tête tirent sur la nuque.",
+      "anchor": "HAND"
+    },
+    {
+      "id": "setup-neck",
+      "topic": "GAZE",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Nuque neutre",
+      "detailFr": "La tête reste au sol, le menton légèrement rentré.",
+      "whyFr": "Lever le menton prend le relais des abdominaux.",
+      "anchor": "CHIN"
+    },
+    {
+      "id": "setup-knees",
+      "topic": "PLACEMENT",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Genoux au-dessus des hanches",
+      "detailFr": "Les genoux sont ramenés au-dessus des hanches, les cuisses contre le ventre.",
+      "whyFr": "Des genoux trop écartés étirent la région lombaire.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "setup-breathe",
+      "topic": "BREATHING",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Respiration continue",
+      "detailFr": "Tu souffles en positionnant les membres, puis tu respires normalement.",
+      "whyFr": "L'apnée fait monter la tension dans le dos.",
+      "anchor": "ABDOMEN"
+    }
+  ],
+  "cues": [
+    {
+      "id": "cue-shoulder",
+      "topic": "SHOULDERS",
+      "stages": [
+        "CONCENTRIC"
+      ],
+      "shortFr": "Les épaules décollent à peine",
+      "detailFr": "Les épaules quittent le sol de quelques centimètres, pas plus.",
+      "whyFr": "Décoller les épaules à fond prend le relais sur les bras.",
+      "anchor": "SHOULDER",
+      "check": {
+        "kind": "HEIGHT_ABOVE",
+        "at": 0.5,
+        "a": "SHOULDER",
+        "b": "FLOOR",
+        "min": 40,
+        "max": 260
+      }
+    },
+    {
+      "id": "cue-lumbar",
+      "topic": "BACK",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Le bas du dos reste au sol",
+      "detailFr": "Le bas du dos ne se creuse pas, il reste en contact avec le tapis.",
+      "whyFr": "Creuser les lombaires fait porter la charge sur le bas du dos.",
+      "anchor": "LOWER_BACK",
+      "check": {
+        "kind": "HEIGHT_ABOVE",
+        "at": 0.5,
+        "a": "LOWER_BACK",
+        "b": "FLOOR",
+        "min": 0,
+        "max": 100
+      }
+    },
+    {
+      "id": "cue-knee",
+      "topic": "PLACEMENT",
+      "stages": [
+        "CONCENTRIC"
+      ],
+      "shortFr": "Les genoux restent groupés",
+      "detailFr": "Les genoux restent au-dessus des hanches, serrés vers le ventre.",
+      "whyFr": "Écarter les genoux étire la région lombaire.",
+      "anchor": "KNEE",
+      "check": {
+        "kind": "HEIGHT_ABOVE",
+        "at": 0.5,
+        "a": "KNEE",
+        "b": "FLOOR",
+        "min": 200,
+        "max": 620
+      }
+    },
+    {
+      "id": "cue-head",
+      "topic": "GAZE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "La tête ne part pas",
+      "detailFr": "La tête reste posée, le menton rentré, sans être projetée vers l'avant.",
+      "whyFr": "Projeter la tête prend le relais sur les abdominaux.",
+      "anchor": "CHIN"
+    },
+    {
+      "id": "cue-arms",
+      "topic": "HANDS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Les bras ne partent pas seuls",
+      "detailFr": "Les bras restent dirigés vers les pieds, sans monter vers la tête.",
+      "whyFr": "Des bras qui montent tirent sur la nuque.",
+      "anchor": "HAND"
+    },
+    {
+      "id": "cue-breath",
+      "topic": "BREATHING",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Tu respires pendant le maintien",
+      "detailFr": "Tu maintiens la position en respirant normalement.",
+      "whyFr": "Bloquer l'air fait perdre le gainage.",
+      "anchor": "ABDOMEN"
+    },
+    {
+      "id": "htk-gaze",
+      "topic": "GAZE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Regard stable",
+      "detailFr": "Le regard reste devant, loin du sol.",
+      "whyFr": "Lever le menton tend la nuque.",
+      "anchor": "EYES"
+    },
+    {
+      "id": "htk-breathing",
+      "topic": "BREATHING",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Respirer",
+      "detailFr": "Inspire et souffle sans bloquer.",
+      "whyFr": "Pas d'apnée pendant l'effort.",
+      "anchor": "ABDOMEN"
+    },
+    {
+      "id": "htk-bracing",
+      "topic": "BRACING",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Ventre gainé",
+      "detailFr": "Le ventre reste serré pendant la répétition.",
+      "whyFr": "Le gainage tient le tronc.",
+      "anchor": "ABDOMEN"
+    },
+    {
+      "id": "htk-shoulders",
+      "topic": "SHOULDERS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Épaules basses",
+      "detailFr": "Les épaules restent loin des oreilles.",
+      "whyFr": "Des épaules haussées enlèvent de la place aux bras.",
+      "anchor": "SHOULDER"
+    },
+    {
+      "id": "htk-scapulae",
+      "topic": "SCAPULAE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Omoplates stables",
+      "detailFr": "Les omoplates ne s'ouvrent pas vers le plafond.",
+      "whyFr": "Le scapula qui part creuse le haut du dos.",
+      "anchor": "SCAPULA"
+    },
+    {
+      "id": "htk-wrists",
+      "topic": "WRISTS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Poignets dans l'axe",
+      "detailFr": "Les poignets restent droits, dans l'axe des avant-bras.",
+      "whyFr": "Un poignet cassé fatigue la main.",
+      "anchor": "WRIST"
+    },
+    {
+      "id": "htk-elbows",
+      "topic": "ELBOWS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Coudes guidés",
+      "detailFr": "Les coudes suivent la trajectoire prévue, sans écart excessif.",
+      "whyFr": "Protège l'articulation.",
+      "anchor": "ELBOW"
+    },
+    {
+      "id": "htk-amplitude",
+      "topic": "AMPLITUDE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Amplitude constante",
+      "detailFr": "La même amplitude à chaque répétition.",
+      "whyFr": "Rend les séances comparables.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "htk-rhythm",
+      "topic": "RHYTHM",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Tempo régulier",
+      "detailFr": "Descente et remontée de même durée, sans à-coup.",
+      "whyFr": "Un tempo propre garde la tension.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "htk-tempo",
+      "topic": "TEMPO",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Tempo d'apprentissage",
+      "detailFr": "Repère d'apprentissage : quand la séance prescrit un tempo, c'est lui qui s'applique.",
+      "whyFr": "La séance prime.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "htk-eccentric",
+      "topic": "ECCENTRIC",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Phase descendante contrôlée",
+      "detailFr": "La descente est maîtrisée, on ne laisse rien tomber.",
+      "whyFr": "La phase descendante compte autant que la remontée.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "htk-concentric",
+      "topic": "CONCENTRIC",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Remontée franche",
+      "detailFr": "La remontée se fait sans rebondir ni compenser.",
+      "whyFr": "Finition propre.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "htk-lockout",
+      "topic": "LOCKOUT",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Fin de répétition propre",
+      "detailFr": "La position de fin est tenue une seconde, sans secousse.",
+      "whyFr": "Le verrouillage protège l'articulation.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "htk-pause",
+      "topic": "PAUSE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Pas de rebond",
+      "detailFr": "On ne rebondit pas en fin de répétition.",
+      "whyFr": "Le rebond enlève du travail.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "htk-corrections",
+      "topic": "CORRECTIONS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Corriger avant de continuer",
+      "detailFr": "Si la posture part, tu arrêtes la répétition et tu reprends.",
+      "whyFr": "Continuer sur une position cassée n'apprend rien.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "htk-stop_signal",
+      "topic": "STOP_SIGNAL",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Arrêt si douleur",
+      "detailFr": "Tu arrêtes la série si une douleur vive apparaît.",
+      "whyFr": "Forcer sur une douleur vive peut aggraver une lésion.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "cover-trajectory",
+      "topic": "TRAJECTORY",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "La charge suit sa ligne",
+      "detailFr": "La charge descend puis remonte sur la même trajectoire, sans dévier.",
+      "whyFr": "Une trajectoire oblique met l'articulation en torsion.",
+      "anchor": "HAND"
+    },
+    {
+      "id": "cover-grip",
+      "topic": "GRIP",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Prise fermée",
+      "detailFr": "La main enlace la charge sans serrer à l'excès, le poignet droit.",
+      "whyFr": "Une prise desserrée fait glisser la charge.",
+      "anchor": "HAND"
+    },
+    {
+      "id": "cover-feet",
+      "topic": "FEET",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Pieds stables",
+      "detailFr": "Les pieds sont à plat, écartés à largeur de bassin.",
+      "whyFr": "Un appui instable fait perdre la posture.",
+      "anchor": "FOOT"
+    },
+    {
+      "id": "cover-pelvis",
+      "topic": "PELVIS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Bassin neutre",
+      "detailFr": "Le bassin ne part ni en avant ni en arrière.",
+      "whyFr": "Un bassin qui part transfère la charge au bas du dos.",
+      "anchor": "PELVIS"
+    }
+  ],
+  "phases": [
+    {
+      "id": "ph-setup",
+      "stage": "SETUP",
+      "labelFr": "Installation",
+      "cueFr": "Sur le dos, genoux ramenés vers le ventre, bas du dos au sol."
+    },
+    {
+      "id": "ph-start",
+      "stage": "START",
+      "labelFr": "Départ",
+      "cueFr": "Tout est au sol, la respiration est normale.",
+      "rigAt": 0.0,
+      "breathing": "FREE"
+    },
+    {
+      "id": "ph-lift",
+      "stage": "CONCENTRIC",
+      "labelFr": "Décollage",
+      "cueFr": "Les épaules décollent à peine, bras vers les pieds.",
+      "rigAt": 0.5,
+      "breathing": "EXHALE",
+      "durationHintFr": "≈ 1 s"
+    },
+    {
+      "id": "ph-hold",
+      "stage": "BOTTOM",
+      "labelFr": "Maintien",
+      "cueFr": "La forme tient, tu respires.",
+      "rigAt": 0.7,
+      "breathing": "FREE"
+    },
+    {
+      "id": "ph-end",
+      "stage": "RACK",
+      "labelFr": "Fin",
+      "cueFr": "Tu reposes les épaules et les pieds."
+    }
+  ],
+  "tempo": {
+    "eccentricS": [
+      1.5,
+      1.5
+    ],
+    "bottomPauseS": [
+      2.0,
+      5.0
+    ],
+    "concentricFr": "Décollage court",
+    "topPauseS": [
+      2.0,
+      5.0
+    ],
+    "noteFr": "Repère d'apprentissage. Quand la séance prescrit un tempo, c'est lui qui s'applique."
+  },
+  "errors": [
+    {
+      "id": "err-hollow",
+      "titleFr": "Bas du dos creusé",
+      "region": "LOWER_BACK",
+      "stages": [
+        "ALL"
+      ],
+      "seeFr": "Le bas du dos se décolle du tapis pendant le maintien.",
+      "riskFr": "La charge passe alors dans les lombaires.",
+      "fixFr": "Réduis l'amplitude et garde le bassin au sol.",
+      "severity": "CORRECT",
+      "fault": "ROUNDED_BACK"
+    },
+    {
+      "id": "err-head",
+      "titleFr": "Tête projetée",
+      "region": "NECK",
+      "stages": [
+        "ALL"
+      ],
+      "seeFr": "La tête est projetée vers l'avant pour décoller les épaules.",
+      "riskFr": "C'est le cou qui travaille, plus les abdominaux.",
+      "fixFr": "Garde la tête au sol, décolle les épaules.",
+      "severity": "CORRECT",
+      "fault": "HEAD_FORWARD_CHIN"
+    },
+    {
+      "id": "err-pain",
+      "titleFr": "Douleur vive",
+      "region": "LOWER_BACK",
+      "stages": [
+        "ALL"
+      ],
+      "seeFr": "Douleur nette au bas du dos ou à la nuque.",
+      "riskFr": "Forcer sur une douleur vive peut aggraver une lésion.",
+      "fixFr": "Arrête la série. Consulter si la douleur persiste.",
+      "severity": "STOP"
+    }
+  ],
+  "sensations": {
+    "expectedFr": [
+      "Abdominaux.",
+      "Tension contenue.",
+      "Respiration."
+    ],
+    "mustNotHurtFr": [
+      "Bas du dos.",
+      "Nuque."
+    ]
+  },
+  "muscleRolesFr": {
+    "muscle:rectus_abdominis": "Moteur principal : rectus abdominis.",
+    "muscle:transversus_abdominis": "Moteur principal : transversus abdominis.",
+    "muscle:external_oblique": "Aident le mouvement : external oblique.",
+    "muscle:iliopsoas": "Aident le mouvement : iliopsoas."
+  },
+  "joints": [
+    {
+      "code": "lumbar_spine",
+      "labelFr": "Bas du dos",
+      "attentionFr": "Reste au sol, il ne se creuse pas.",
+      "anchor": "LOWER_BACK"
+    },
+    {
+      "code": "hip",
+      "labelFr": "Hanche",
+      "attentionFr": "Les genoux restent groupés au-dessus.",
+      "anchor": "PELVIS"
+    }
+  ],
+  "safety": {
+    "setupFr": [
+      "Un tapis, au sol.",
+      "Espace dégagé au-dessus de la tête."
+    ],
+    "aloneFr": [
+      "Personne ne te soulève les épaules : le décollage se fait avec ton propre tronc."
+    ],
+    "failureFr": [
+      "Tu reposes les épaules et les pieds, tu souffles, tu reprends."
+    ]
+  },
+  "variants": [
+    {
+      "kind": "EASIER",
+      "nameFr": "Maintien en creux jambes allongées",
+      "whyFr": "Les jambes sont allongées, la charge est plus forte. Hors catalogue de l'application.",
+      "catalogId": null
+    },
+    {
+      "kind": "BODYWEIGHT",
+      "nameFr": "Gainage en creux",
+      "whyFr": "La même position, jambes allongées.",
+      "catalogId": "hollow_hold"
+    },
+    {
+      "kind": "ALTERNATIVE",
+      "nameFr": "Crunch",
+      "whyFr": "La même famille, en mouvement.",
+      "catalogId": "crunch"
+    }
+  ]
+}
