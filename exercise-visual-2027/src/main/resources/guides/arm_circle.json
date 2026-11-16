@@ -1,0 +1,538 @@
+{
+  "schema": 1,
+  "exerciseId": "arm_circle",
+  "nameFr": "Cercles d'épaules et de bras",
+  "summaryFr": "Cercles d'épaules et de bras : debout, les pieds stables, on lève les bras à une hauteur confortable, puis on dessine de petits cercles réguliers sans bloquer la respiration, avant de reposer les bras et de recommencer dans l'autre sens.",
+  "levelFr": "Débutant",
+  "equipmentFr": [
+    "Sol dégagé",
+    "Poids du corps — aucun lest inventé"
+  ],
+  "provenance": {
+    "kind": "SYNTHESIS_UNREVIEWED",
+    "noteFr": "Synthèse Programme Sport de repères d'entraînement usuels, non relue par un professionnel. La prescription de la séance (répétitions, tempo, repos, réserve) prime."
+  },
+  "setup": [
+    {
+      "id": "setup-stand",
+      "topic": "PLACEMENT",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Debout, pieds stables",
+      "detailFr": "Debout, les pieds à largeur de bassin, le poids réparti sur les deux pieds.",
+      "whyFr": "Un appui décentré fait perdre le cercle.",
+      "anchor": "FOOT"
+    },
+    {
+      "id": "setup-knees",
+      "topic": "PLACEMENT",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Genoux souples",
+      "detailFr": "Les genoux restent légèrement fléchis, sans se verrouiller.",
+      "whyFr": "Des genoux verrouillés transmettent le choc du bras.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "setup-arms",
+      "topic": "HANDS",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Bras à hauteur confortable",
+      "detailFr": "Les bras sont levés à une hauteur confortable, jusqu'à sous les épaules si besoin.",
+      "whyFr": "Bras trop hauts fatiguent les épaules.",
+      "anchor": "SHOULDER"
+    },
+    {
+      "id": "setup-trunk",
+      "topic": "BACK",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Buste droit",
+      "detailFr": "Le buste reste vertical, le couloir des épaules ne se bloque pas.",
+      "whyFr": "Un buste penché fait tourner les cercles.",
+      "anchor": "PELVIS"
+    },
+    {
+      "id": "setup-breathe",
+      "topic": "BREATHING",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Respiration continue",
+      "detailFr": "Tu respires normalement pendant les cercles.",
+      "whyFr": "Bloquer l'air fait monter la tension dans le haut du dos.",
+      "anchor": "ABDOMEN"
+    },
+    {
+      "id": "setup-space",
+      "topic": "PLACEMENT",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Espace autour de toi",
+      "detailFr": "Rien à portée des bras pendant les cercles.",
+      "whyFr": "Un objet heurté par le bras est une blessure.",
+      "anchor": "HEAD"
+    }
+  ],
+  "cues": [
+    {
+      "id": "cue-circle",
+      "topic": "TRAJECTORY",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Des cercles réguliers",
+      "detailFr": "Les bras décrivent de petits cercles réguliers, de même amplitude.",
+      "whyFr": "Des cercles irréguliers sollicitent l'épaule en torsion.",
+      "anchor": "HAND",
+      "check": {
+        "kind": "HEIGHT_ABOVE",
+        "at": 0.5,
+        "a": "HAND",
+        "b": "FLOOR",
+        "min": 1100,
+        "max": 1700
+      }
+    },
+    {
+      "id": "cue-trunk",
+      "topic": "BACK",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Le buste ne bouge pas",
+      "detailFr": "Le buste reste vertical pendant tout le mouvement.",
+      "whyFr": "Un buste qui penche transforme le cercle en fauchée.",
+      "anchor": "PELVIS",
+      "check": {
+        "kind": "SEGMENT_FROM_VERTICAL",
+        "at": 0.5,
+        "a": "PELVIS",
+        "b": "SHOULDER",
+        "min": 0,
+        "max": 12
+      }
+    },
+    {
+      "id": "cue-shoulder",
+      "topic": "SHOULDERS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Les épaules restent basses",
+      "detailFr": "Les épaules restent basses, loin des oreilles.",
+      "whyFr": "Des épaules haussées prennent le relais des cercles.",
+      "anchor": "SHOULDER",
+      "check": {
+        "kind": "HEIGHT_ABOVE",
+        "at": 0.5,
+        "a": "SHOULDER",
+        "b": "FLOOR",
+        "min": 1250,
+        "max": 1600
+      }
+    },
+    {
+      "id": "cue-amplitude",
+      "topic": "AMPLITUDE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "De petits cercles",
+      "detailFr": "Les cercles restent petits, sans aller chercher les amplitudes extrêmes.",
+      "whyFr": "Les amplitudes extrêmes n'apportent rien et fatiguent l'épaule.",
+      "anchor": "HAND"
+    },
+    {
+      "id": "cue-breathe",
+      "topic": "BREATHING",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Tu respires",
+      "detailFr": "La respiration ne se bloque pas pendant les cercles.",
+      "whyFr": "L'apnée tend le cou et le haut du dos.",
+      "anchor": "ABDOMEN"
+    },
+    {
+      "id": "cue-feet",
+      "topic": "FEET",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Les pieds ne bougent pas",
+      "detailFr": "Les pieds restent au sol pendant les cercles.",
+      "whyFr": "Un appui qui saute fait perdre le contrôle de l'épaule.",
+      "anchor": "FOOT"
+    },
+    {
+      "id": "arc-gaze",
+      "topic": "GAZE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Regard stable",
+      "detailFr": "Le regard reste devant, loin du sol.",
+      "whyFr": "Lever le menton tend la nuque.",
+      "anchor": "EYES"
+    },
+    {
+      "id": "arc-breathing",
+      "topic": "BREATHING",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Respirer",
+      "detailFr": "Inspire et souffle sans bloquer.",
+      "whyFr": "Pas d'apnée pendant l'effort.",
+      "anchor": "ABDOMEN"
+    },
+    {
+      "id": "arc-bracing",
+      "topic": "BRACING",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Ventre gainé",
+      "detailFr": "Le ventre reste serré pendant la répétition.",
+      "whyFr": "Le gainage tient le tronc.",
+      "anchor": "ABDOMEN"
+    },
+    {
+      "id": "arc-shoulders",
+      "topic": "SHOULDERS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Épaules basses",
+      "detailFr": "Les épaules restent loin des oreilles.",
+      "whyFr": "Des épaules haussées enlèvent de la place aux bras.",
+      "anchor": "SHOULDER"
+    },
+    {
+      "id": "arc-scapulae",
+      "topic": "SCAPULAE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Omoplates stables",
+      "detailFr": "Les omoplates ne s'ouvrent pas vers le plafond.",
+      "whyFr": "Le scapula qui part creuse le haut du dos.",
+      "anchor": "SCAPULA"
+    },
+    {
+      "id": "arc-wrists",
+      "topic": "WRISTS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Poignets dans l'axe",
+      "detailFr": "Les poignets restent droits, dans l'axe des avant-bras.",
+      "whyFr": "Un poignet cassé fatigue la main.",
+      "anchor": "WRIST"
+    },
+    {
+      "id": "arc-elbows",
+      "topic": "ELBOWS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Coudes guidés",
+      "detailFr": "Les coudes suivent la trajectoire prévue, sans écart excessif.",
+      "whyFr": "Protège l'articulation.",
+      "anchor": "ELBOW"
+    },
+    {
+      "id": "arc-amplitude",
+      "topic": "AMPLITUDE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Amplitude constante",
+      "detailFr": "La même amplitude à chaque répétition.",
+      "whyFr": "Rend les séances comparables.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "arc-rhythm",
+      "topic": "RHYTHM",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Tempo régulier",
+      "detailFr": "Descente et remontée de même durée, sans à-coup.",
+      "whyFr": "Un tempo propre garde la tension.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "arc-tempo",
+      "topic": "TEMPO",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Tempo d'apprentissage",
+      "detailFr": "Repère d'apprentissage : quand la séance prescrit un tempo, c'est lui qui s'applique.",
+      "whyFr": "La séance prime.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "arc-eccentric",
+      "topic": "ECCENTRIC",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Phase descendante contrôlée",
+      "detailFr": "La descente est maîtrisée, on ne laisse rien tomber.",
+      "whyFr": "La phase descendante compte autant que la remontée.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "arc-concentric",
+      "topic": "CONCENTRIC",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Remontée franche",
+      "detailFr": "La remontée se fait sans rebondir ni compenser.",
+      "whyFr": "Finition propre.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "arc-lockout",
+      "topic": "LOCKOUT",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Fin de répétition propre",
+      "detailFr": "La position de fin est tenue une seconde, sans secousse.",
+      "whyFr": "Le verrouillage protège l'articulation.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "arc-pause",
+      "topic": "PAUSE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Pas de rebond",
+      "detailFr": "On ne rebondit pas en fin de répétition.",
+      "whyFr": "Le rebond enlève du travail.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "arc-corrections",
+      "topic": "CORRECTIONS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Corriger avant de continuer",
+      "detailFr": "Si la posture part, tu arrêtes la répétition et tu reprends.",
+      "whyFr": "Continuer sur une position cassée n'apprend rien.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "arc-stop_signal",
+      "topic": "STOP_SIGNAL",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Arrêt si douleur",
+      "detailFr": "Tu arrêtes la série si une douleur vive apparaît.",
+      "whyFr": "Forcer sur une douleur vive peut aggraver une lésion.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "cover-grip",
+      "topic": "GRIP",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Prise fermée",
+      "detailFr": "La main enlace la charge sans serrer à l'excès, le poignet droit.",
+      "whyFr": "Une prise desserrée fait glisser la charge.",
+      "anchor": "HAND"
+    },
+    {
+      "id": "cover-pelvis",
+      "topic": "PELVIS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Bassin neutre",
+      "detailFr": "Le bassin ne part ni en avant ni en arrière.",
+      "whyFr": "Un bassin qui part transfère la charge au bas du dos.",
+      "anchor": "PELVIS"
+    }
+  ],
+  "phases": [
+    {
+      "id": "ph-setup",
+      "stage": "SETUP",
+      "labelFr": "Installation",
+      "cueFr": "Debout, pieds stables, bras levés."
+    },
+    {
+      "id": "ph-start",
+      "stage": "START",
+      "labelFr": "Départ",
+      "cueFr": "Bras levés, buste droit, respiration normale.",
+      "rigAt": 0.0,
+      "breathing": "FREE"
+    },
+    {
+      "id": "ph-circle",
+      "stage": "CONCENTRIC",
+      "labelFr": "Cercles",
+      "cueFr": "Les bras décrivent de petits cercles réguliers.",
+      "rigAt": 0.5,
+      "breathing": "FREE",
+      "durationHintFr": "≈ 10 s"
+    },
+    {
+      "id": "ph-end",
+      "stage": "RACK",
+      "labelFr": "Fin",
+      "cueFr": "Tu reposes les bras et tu souffles."
+    }
+  ],
+  "tempo": {
+    "eccentricS": [
+      0.0,
+      0.0
+    ],
+    "bottomPauseS": [
+      0.0,
+      0.0
+    ],
+    "concentricFr": "Cercles réguliers",
+    "topPauseS": [
+      0.0,
+      0.0
+    ],
+    "noteFr": "Repère d'apprentissage. Quand la séance prescrit un tempo, c'est lui qui s'applique."
+  },
+  "errors": [
+    {
+      "id": "err-lean",
+      "titleFr": "Buste qui penche",
+      "region": "UPPER_BACK",
+      "stages": [
+        "ALL"
+      ],
+      "seeFr": "Le buste part sur le côté pendant les cercles.",
+      "riskFr": "L'épaule travaille en torsion au lieu de tourner.",
+      "fixFr": "Garde le buste droit, réduis l'amplitude.",
+      "severity": "CORRECT",
+      "fault": "TORSO_COLLAPSE"
+    },
+    {
+      "id": "err-ankle",
+      "titleFr": "Appui qui saute",
+      "region": "ANKLE",
+      "stages": [
+        "ALL"
+      ],
+      "seeFr": "Les pieds décollent ou glissent pendant les cercles.",
+      "riskFr": "L'équilibre est perdu, l'épaule compense.",
+      "fixFr": "Garde les pieds au sol, serre le ventre.",
+      "severity": "CORRECT",
+      "fault": "FEET_UNSTABLE"
+    },
+    {
+      "id": "err-head",
+      "titleFr": "Tête qui part",
+      "region": "NECK",
+      "stages": [
+        "ALL"
+      ],
+      "seeFr": "La tête s'incline et part vers l'avant.",
+      "riskFr": "Le cou compense le mouvement des épaules.",
+      "fixFr": "Garde la tête dans l'axe du buste.",
+      "severity": "CORRECT",
+      "fault": "HEAD_LIFTED"
+    },
+    {
+      "id": "err-pain",
+      "titleFr": "Douleur vive",
+      "region": "SHOULDER",
+      "stages": [
+        "ALL"
+      ],
+      "seeFr": "Douleur nette à l'épaule ou au cou.",
+      "riskFr": "Forcer sur une douleur vive peut aggraver une lésion.",
+      "fixFr": "Arrête la série. Consulter si la douleur persiste.",
+      "severity": "STOP"
+    }
+  ],
+  "sensations": {
+    "expectedFr": [
+      "Épaules.",
+      "Mobilité.",
+      "Respiration."
+    ],
+    "mustNotHurtFr": [
+      "Épaule.",
+      "Cou."
+    ]
+  },
+  "muscleRolesFr": {
+    "muscle:deltoid_lateral": "Moteur principal : deltoid lateral.",
+    "muscle:deltoid_anterior": "Moteur principal : deltoid anterior.",
+    "muscle:deltoid_posterior": "Moteur principal : deltoid posterior.",
+    "muscle:rotator_cuff": "Moteur principal : rotator cuff.",
+    "muscle:trapezius_upper": "Aident le mouvement : trapezius upper.",
+    "muscle:serratus_anterior": "Aident le mouvement : serratus anterior."
+  },
+  "joints": [
+    {
+      "code": "shoulder",
+      "labelFr": "Épaule",
+      "attentionFr": "Les cercles restent petits et réguliers.",
+      "anchor": "SHOULDER"
+    },
+    {
+      "code": "scapulothoracic",
+      "labelFr": "Omoplates",
+      "attentionFr": "Elles glissent sans se bloquer.",
+      "anchor": "SCAPULA"
+    }
+  ],
+  "safety": {
+    "setupFr": [
+      "Un sol dégagé autour de toi.",
+      "De l'espace libre devant et derrière."
+    ],
+    "aloneFr": [
+      "Personne ne t'aide à placer les bras : tu choisis l'amplitude toi-même."
+    ],
+    "failureFr": [
+      "Tu poses les bras, tu souffles, tu reprends plus lentement."
+    ]
+  },
+  "variants": [
+    {
+      "kind": "EASIER",
+      "nameFr": "Cercles de bras tendus",
+      "whyFr": "Les bras restent le long du corps. Hors catalogue de l'application.",
+      "catalogId": null
+    },
+    {
+      "kind": "BODYWEIGHT",
+      "nameFr": "Élévations latérales",
+      "whyFr": "La même charge d'épaules, en haltères.",
+      "catalogId": "lateral_raise"
+    },
+    {
+      "kind": "ALTERNATIVE",
+      "nameFr": "Rotation des bras",
+      "whyFr": "Le même travail d'épaules, sur un axe unique.",
+      "catalogId": "arm_circle"
+    }
+  ]
+}
