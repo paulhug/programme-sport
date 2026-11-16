@@ -1,0 +1,722 @@
+{
+  "schema": 1,
+  "exerciseId": "burpee_step",
+  "nameFr": "Burpee marché sans saut ni pompe",
+  "summaryFr": "Burpee marché sans saut ni pompe : tu recules les pieds un par un jusqu'à une planche stable sur les mains. Tu ramènes les pieds un par un près des mains sans laisser le ventre tomber. Tu te redresses sans sauter, puis tu recommences à rythme contrôlé.",
+  "levelFr": "Intermédiaire",
+  "equipmentFr": [
+    "Sol non glissant",
+    "Poids du corps — aucun lest inventé"
+  ],
+  "provenance": {
+    "kind": "SYNTHESIS_UNREVIEWED",
+    "noteFr": "Synthèse Programme Sport de repères d'entraînement usuels, non relue par un professionnel. La prescription de la séance (répétitions, tempo, repos, réserve) prime."
+  },
+  "setup": [
+    {
+      "id": "setup-place",
+      "topic": "PLACEMENT",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Sol dégagé",
+      "detailFr": "Sol non glissant et dégagé devant toi.",
+      "whyFr": "Un sol glissant fait glisser les mains en planche.",
+      "anchor": "FLOOR"
+    },
+    {
+      "id": "setup-stance",
+      "topic": "FEET",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Pieds assez écartés",
+      "detailFr": "Debout, pieds assez écartés pour poser les mains au sol en fléchissant les jambes.",
+      "whyFr": "Des pieds trop serrés obligent à écarter les jambes en planche.",
+      "anchor": "FOOT",
+      "check": {
+        "kind": "HEIGHT_ABOVE",
+        "at": 0.0,
+        "a": "HEEL",
+        "b": "FLOOR",
+        "min": -5,
+        "max": 25
+      }
+    },
+    {
+      "id": "setup-hands",
+      "topic": "HANDS",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Mains à plat",
+      "detailFr": "Tes mains se posent à plat, doigts écartés, en avant de tes pieds.",
+      "whyFr": "Des mains sur la pointe des doigts chargent les poignets.",
+      "anchor": "HAND"
+    },
+    {
+      "id": "setup-grip",
+      "topic": "GRIP",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Paumes sur le sol",
+      "detailFr": "Tu ne saisis rien : la paume appuie sur le sol, les doigts restent ouverts.",
+      "whyFr": "Une main crispée glisse en planche.",
+      "anchor": "HAND"
+    },
+    {
+      "id": "setup-safety",
+      "topic": "SAFETY",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "De la place devant et derrière",
+      "detailFr": "Il y a de la place devant tes mains et derrière tes pieds.",
+      "whyFr": "Sans place, tu te cognes en reculant les pieds.",
+      "anchor": "FLOOR"
+    },
+    {
+      "id": "setup-alone",
+      "topic": "TRAINING_ALONE",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Tu n'as besoin de personne",
+      "detailFr": "Personne ne te stabilise en planche : le gainage tient tout seul.",
+      "whyFr": "Une planche tenue sans aide reste possible quand le tronc sature.",
+      "anchor": "ABDOMEN"
+    },
+    {
+      "id": "setup-easier",
+      "topic": "EASIER_VARIANT",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Version plus facile",
+      "detailFr": "Poser les mains sur un banc stable et réduire l'amplitude.",
+      "whyFr": "Tu gardes le même geste sans charger les poignets.",
+      "anchor": "HAND"
+    },
+    {
+      "id": "setup-equipment",
+      "topic": "EQUIPMENT_VARIANTS",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Aucun matériel",
+      "detailFr": "Pas de machine et pas de charge : un sol non glissant suffit.",
+      "whyFr": "Ajouter une charge ne fait pas partie de cet exercice.",
+      "anchor": "FLOOR"
+    }
+  ],
+  "cues": [
+    {
+      "id": "cue-plank",
+      "topic": "BACK",
+      "stages": [
+        "ECCENTRIC"
+      ],
+      "shortFr": "Ligne planche",
+      "detailFr": "En planche, le corps forme une ligne droite des talons à la tête et le ventre ne tombe pas.",
+      "whyFr": "Un ventre qui tombe reporte le travail sur le bas du dos.",
+      "anchor": "LOWER_BACK",
+      "check": {
+        "kind": "SEGMENT_FROM_VERTICAL",
+        "at": 0.4,
+        "a": "PELVIS",
+        "b": "SHOULDER",
+        "min": 60,
+        "max": 95
+      }
+    },
+    {
+      "id": "cue-hips",
+      "topic": "PELVIS",
+      "stages": [
+        "ECCENTRIC"
+      ],
+      "shortFr": "Bassin à mi-hauteur",
+      "detailFr": "Le bassin reste à mi-hauteur entre les mains et les talons, ni monté ni tombé.",
+      "whyFr": "Un bassin monté charge les épaules, un bassin tombé étire le bas du dos.",
+      "anchor": "PELVIS",
+      "check": {
+        "kind": "HEIGHT_ABOVE",
+        "at": 0.4,
+        "a": "PELVIS",
+        "b": "FLOOR",
+        "min": 370,
+        "max": 490
+      }
+    },
+    {
+      "id": "cue-back-steps",
+      "topic": "TRAJECTORY",
+      "stages": [
+        "ECCENTRIC"
+      ],
+      "shortFr": "Les pieds reculent un par un",
+      "detailFr": "Tu recules les pieds un par un jusqu'à une planche stable sur les mains.",
+      "whyFr": "Reculer les deux pieds d'un coup fait perdre la ligne du corps.",
+      "anchor": "FOOT"
+    },
+    {
+      "id": "cue-return",
+      "topic": "CONCENTRIC",
+      "stages": [
+        "CONCENTRIC"
+      ],
+      "shortFr": "Les pieds reviennent un par un",
+      "detailFr": "Tu ramènes les pieds un par un près des mains sans laisser le ventre tomber.",
+      "whyFr": "Un ventre qui tombe pendant le retour transforme l'exercice en extension du dos.",
+      "anchor": "FOOT"
+    },
+    {
+      "id": "cue-up",
+      "topic": "LOCKOUT",
+      "stages": [
+        "LOCKOUT"
+      ],
+      "shortFr": "Tu te redresses sans sauter",
+      "detailFr": "Tu te redresses sans sauter, puis tu recommences à rythme contrôlé.",
+      "whyFr": "Un saut à la fin enlève le contrôle de la réception.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "cue-brace",
+      "topic": "BRACING",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Ventre gainé en planche",
+      "detailFr": "Le ventre reste gainé pendant toute la planche et pendant le retour des pieds.",
+      "whyFr": "Sans gainage, le bassin s'affaisse et le dos prend le relais.",
+      "anchor": "ABDOMEN"
+    },
+    {
+      "id": "cue-wrist",
+      "topic": "WRISTS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Poignets sous les épaules",
+      "detailFr": "Les poignets restent droits, dans l'axe des avant-bras, les mains sous les épaules.",
+      "whyFr": "Un poignet cassé reporte la charge sur l'épaule.",
+      "anchor": "WRIST"
+    },
+    {
+      "id": "cue-scapula",
+      "topic": "SCAPULAE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Omoplates stables",
+      "detailFr": "Les omoplates ne s'ouvrent pas vers le plafond et les épaules restent basses.",
+      "whyFr": "Des épaules haussées enlèvent de la place aux bras.",
+      "anchor": "SCAPULA"
+    },
+    {
+      "id": "cue-gaze",
+      "topic": "GAZE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Regard entre les mains",
+      "detailFr": "Tu regardes entre tes mains, le menton reste libre.",
+      "whyFr": "Lever la tête charge la nuque et fait tomber la ligne du corps.",
+      "anchor": "CHIN"
+    },
+    {
+      "id": "cue-muscles",
+      "topic": "MUSCLES",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Ce qui travaille",
+      "detailFr": "Les cuisses et les fessiers remettent le corps debout, le tronc tient la planche.",
+      "whyFr": "Si les cuisses ne travaillent pas, le gainage prend le relais.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "cue-joints",
+      "topic": "CRITICAL_JOINTS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Hanches, genoux, épaules, poignets",
+      "detailFr": "Hanches et genoux plient et se tendent, les épaules portent les bras, les poignets restent neutres.",
+      "whyFr": "Une articulation raide prend la charge à sa place.",
+      "anchor": "WRIST"
+    },
+    {
+      "id": "cue-errors",
+      "topic": "COMMON_ERRORS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Les fautes à éviter",
+      "detailFr": "Tu ne sautes pas, tu ne fais pas de pompe, tu ne laisses pas tomber le ventre, tu ne recules pas les deux pieds d'un coup.",
+      "whyFr": "Ces fautes transforment le burpee marché en un autre exercice.",
+      "anchor": "FOOT"
+    },
+    {
+      "id": "cue-feel",
+      "topic": "EXPECTED_SENSATIONS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Ce que tu dois sentir",
+      "detailFr": "Tu dois sentir les cuisses, les fessiers et le ventre travailler, et sentir le souffle court.",
+      "whyFr": "Si rien ne travaille, la technique est mauvaise ou l'effort est trop faible.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "cue-work",
+      "topic": "WHAT_SHOULD_WORK",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Ce qui doit marcher",
+      "detailFr": "Les mains se posent d'abord, les pieds reculent, la planche tient, les pieds reviennent, tu te redresses.",
+      "whyFr": "C'est l'ordre du geste qui fait la différence.",
+      "anchor": "FOOT"
+    },
+    {
+      "id": "cue-nohurt",
+      "topic": "MUST_NOT_HURT",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Ce qui ne doit pas faire mal",
+      "detailFr": "Les poignets, les épaules et le bas du dos ne doivent pas faire mal.",
+      "whyFr": "Une douleur vive signale un appui ou une amplitude à revoir.",
+      "anchor": "WRIST"
+    },
+    {
+      "id": "bs-gaze",
+      "topic": "GAZE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Regard stable",
+      "detailFr": "Le regard reste devant, loin du sol.",
+      "whyFr": "Lever le menton tend la nuque.",
+      "anchor": "EYES"
+    },
+    {
+      "id": "bs-breathing",
+      "topic": "BREATHING",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Respirer",
+      "detailFr": "Inspire et souffle sans bloquer.",
+      "whyFr": "Pas d'apnée pendant l'effort.",
+      "anchor": "ABDOMEN"
+    },
+    {
+      "id": "bs-bracing",
+      "topic": "BRACING",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Ventre gainé",
+      "detailFr": "Le ventre reste serré pendant la répétition.",
+      "whyFr": "Le gainage tient le tronc.",
+      "anchor": "ABDOMEN"
+    },
+    {
+      "id": "bs-shoulders",
+      "topic": "SHOULDERS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Épaules basses",
+      "detailFr": "Les épaules restent loin des oreilles.",
+      "whyFr": "Des épaules haussées enlèvent de la place aux bras.",
+      "anchor": "SHOULDER"
+    },
+    {
+      "id": "bs-scapulae",
+      "topic": "SCAPULAE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Omoplates stables",
+      "detailFr": "Les omoplates ne s'ouvrent pas vers le plafond.",
+      "whyFr": "Le scapula qui part creuse le haut du dos.",
+      "anchor": "SCAPULA"
+    },
+    {
+      "id": "bs-wrists",
+      "topic": "WRISTS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Poignets dans l'axe",
+      "detailFr": "Les poignets restent droits, dans l'axe des avant-bras.",
+      "whyFr": "Un poignet cassé fatigue la main.",
+      "anchor": "WRIST"
+    },
+    {
+      "id": "bs-elbows",
+      "topic": "ELBOWS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Coudes guidés",
+      "detailFr": "Les coudes suivent la trajectoire prévue, sans écart excessif.",
+      "whyFr": "Protège l'articulation.",
+      "anchor": "ELBOW"
+    },
+    {
+      "id": "bs-amplitude",
+      "topic": "AMPLITUDE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Amplitude constante",
+      "detailFr": "La même amplitude à chaque répétition.",
+      "whyFr": "Rend les séances comparables.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "bs-rhythm",
+      "topic": "RHYTHM",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Tempo régulier",
+      "detailFr": "Descente et remontée de même durée, sans à-coup.",
+      "whyFr": "Un tempo propre garde la tension.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "bs-tempo",
+      "topic": "TEMPO",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Tempo d'apprentissage",
+      "detailFr": "Repère d'apprentissage : quand la séance prescrit un tempo, c'est lui qui s'applique.",
+      "whyFr": "La séance prime.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "bs-eccentric",
+      "topic": "ECCENTRIC",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Phase descendante contrôlée",
+      "detailFr": "La descente est maîtrisée, on ne laisse rien tomber.",
+      "whyFr": "La phase descendante compte autant que la remontée.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "bs-concentric",
+      "topic": "CONCENTRIC",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Remontée franche",
+      "detailFr": "La remontée se fait sans rebondir ni compenser.",
+      "whyFr": "Finition propre.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "bs-lockout",
+      "topic": "LOCKOUT",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Fin de répétition propre",
+      "detailFr": "La position de fin est tenue une seconde, sans secousse.",
+      "whyFr": "Le verrouillage protège l'articulation.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "bs-pause",
+      "topic": "PAUSE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Pas de rebond",
+      "detailFr": "On ne rebondit pas en fin de répétition.",
+      "whyFr": "Le rebond enlève du travail.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "bs-corrections",
+      "topic": "CORRECTIONS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Corriger avant de continuer",
+      "detailFr": "Si la posture part, tu arrêtes la répétition et tu reprends.",
+      "whyFr": "Continuer sur une position cassée n'apprend rien.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "bs-stop_signal",
+      "topic": "STOP_SIGNAL",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Arrêt si douleur",
+      "detailFr": "Tu arrêtes la série si une douleur vive apparaît.",
+      "whyFr": "Forcer sur une douleur vive peut aggraver une lésion.",
+      "anchor": "KNEE"
+    }
+  ],
+  "phases": [
+    {
+      "id": "ph-setup",
+      "stage": "SETUP",
+      "labelFr": "Installation",
+      "cueFr": "Debout, pieds assez écartés pour poser les mains au sol en fléchissant les jambes."
+    },
+    {
+      "id": "ph-start",
+      "stage": "START",
+      "labelFr": "Départ",
+      "cueFr": "Debout, le souffle part, les mains sont devant toi.",
+      "rigAt": 0.0,
+      "breathing": "FREE"
+    },
+    {
+      "id": "ph-hands",
+      "stage": "ECCENTRIC",
+      "labelFr": "Mains au sol",
+      "cueFr": "Tu fléchis les jambes et tu poses les mains à plat.",
+      "rigAt": 0.2,
+      "breathing": "INHALE",
+      "durationHintFr": "≈ 1 s"
+    },
+    {
+      "id": "ph-plank",
+      "stage": "ECCENTRIC",
+      "labelFr": "Planche",
+      "cueFr": "Tu recules les pieds un par un jusqu'à une planche stable sur les mains.",
+      "rigAt": 0.4,
+      "breathing": "FREE",
+      "durationHintFr": "1 à 2 s"
+    },
+    {
+      "id": "ph-return",
+      "stage": "CONCENTRIC",
+      "labelFr": "Retour des pieds",
+      "cueFr": "Tu ramènes les pieds un par un près des mains sans laisser le ventre tomber.",
+      "rigAt": 0.6,
+      "breathing": "EXHALE",
+      "durationHintFr": "≈ 2 s"
+    },
+    {
+      "id": "ph-up",
+      "stage": "LOCKOUT",
+      "labelFr": "Redressement",
+      "cueFr": "Tu te redresses sans sauter, puis tu recommences à rythme contrôlé.",
+      "rigAt": 0.8,
+      "breathing": "FREE"
+    },
+    {
+      "id": "ph-end",
+      "stage": "RACK",
+      "labelFr": "Fin",
+      "cueFr": "Tu souffles, tu reprends à rythme contrôlé.",
+      "rigAt": 1.0,
+      "breathing": "FREE"
+    }
+  ],
+  "tempo": {
+    "eccentricS": [
+      1.0,
+      2.0
+    ],
+    "bottomPauseS": [
+      0.5,
+      1.0
+    ],
+    "concentricFr": "Retour des pieds puis redressement",
+    "topPauseS": [
+      0.0,
+      0.0
+    ],
+    "noteFr": "Repère d'apprentissage : 8 à 12 répétitions par série. Quand la séance prescrit un tempo, c'est lui qui s'applique."
+  },
+  "errors": [
+    {
+      "id": "err-sag",
+      "titleFr": "Le ventre tombe en planche",
+      "region": "LOWER_BACK",
+      "stages": [
+        "ECCENTRIC"
+      ],
+      "seeFr": "Le bas du dos s'affaisse et le ventre pend vers le sol.",
+      "riskFr": "Le travail se fait au rachis au lieu du tronc.",
+      "fixFr": "Gaine le ventre, pousse sur les mains, garde le bassin à mi-hauteur.",
+      "severity": "CORRECT",
+      "fault": "SAGGING_HIPS"
+    },
+    {
+      "id": "err-pike",
+      "titleFr": "Le dos se creuse en V",
+      "region": "PELVIS",
+      "stages": [
+        "ECCENTRIC"
+      ],
+      "seeFr": "Le bassin est plus haut que les épaules et le dos forme un V.",
+      "riskFr": "La charge part sur les épaules et sur les poignets.",
+      "fixFr": "Repousse le bassin en arrière et allonge le corps de la tête aux talons.",
+      "severity": "CORRECT",
+      "fault": "PIKED_HIPS"
+    },
+    {
+      "id": "err-impulse",
+      "titleFr": "Tu sautes en te redressant",
+      "region": "FOOT",
+      "stages": [
+        "LOCKOUT"
+      ],
+      "seeFr": "Tu décolles du sol quand tu te redresses, avec un petit saut.",
+      "riskFr": "La réception se refait à chaque fois, les genoux encaissent le choc.",
+      "fixFr": "Redresse-toi en posant les pieds un par un, sans décoller du sol.",
+      "severity": "CORRECT",
+      "fault": "KIPPING"
+    },
+    {
+      "id": "err-collapse",
+      "titleFr": "Le buste s'effondre sur les mains",
+      "region": "CHEST",
+      "stages": [
+        "ECCENTRIC"
+      ],
+      "seeFr": "Les épaules avancent vers les mains et le buste s'affaisse.",
+      "riskFr": "Le poids passe dans les poignets et dans les épaules.",
+      "fixFr": "Recule les mains sous les épaules et garde le corps en ligne droite.",
+      "severity": "CORRECT",
+      "fault": "TORSO_COLLAPSE"
+    },
+    {
+      "id": "err-head",
+      "titleFr": "La tête part vers le sol",
+      "region": "HEAD",
+      "stages": [
+        "ECCENTRIC"
+      ],
+      "seeFr": "Tu baisses la tête et le menton pointe le sol.",
+      "riskFr": "La nuque se charge et la ligne du corps se casse.",
+      "fixFr": "Regarde entre tes mains, cou long, menton libre.",
+      "severity": "CORRECT",
+      "fault": "HEAD_DROPPED"
+    },
+    {
+      "id": "err-pain",
+      "titleFr": "Douleur vive",
+      "region": "LOWER_BACK",
+      "stages": [
+        "ALL"
+      ],
+      "seeFr": "Douleur nette au bas du dos, aux poignets ou aux épaules pendant le mouvement.",
+      "riskFr": "Forcer sur une douleur vive peut aggraver une lésion.",
+      "fixFr": "Arrête la série. Consulter si la douleur persiste.",
+      "severity": "STOP"
+    }
+  ],
+  "sensations": {
+    "expectedFr": [
+      "Cuisses et fessiers.",
+      "Ventre et épaules.",
+      "Souffle court en fin de série."
+    ],
+    "mustNotHurtFr": [
+      "Bas du dos.",
+      "Poignets.",
+      "Épaules."
+    ]
+  },
+  "muscleRolesFr": {
+    "muscle:quadriceps": "Moteur principal : quadriceps.",
+    "muscle:gluteus_maximus": "Moteur principal : gluteus maximus.",
+    "muscle:pectoralis_major_sternal": "Moteur principal : pectoralis major sternal.",
+    "muscle:triceps_brachii": "Aident le mouvement : triceps brachii.",
+    "muscle:deltoid_anterior": "Aident le mouvement : deltoid anterior.",
+    "muscle:rectus_abdominis": "Aident le mouvement : rectus abdominis.",
+    "muscle:transversus_abdominis": "Stabilise : transversus abdominis.",
+    "muscle:erector_spinae": "Stabilise : erector spinae."
+  },
+  "joints": [
+    {
+      "code": "hip",
+      "labelFr": "Hanche",
+      "attentionFr": "Elle plie et se tend sans à-coup.",
+      "anchor": "PELVIS"
+    },
+    {
+      "code": "knee",
+      "labelFr": "Genou",
+      "attentionFr": "Il reste dans l'axe du pied.",
+      "anchor": "KNEE"
+    },
+    {
+      "code": "lumbar_spine",
+      "labelFr": "Bas du dos",
+      "attentionFr": "Il reste neutre en planche.",
+      "anchor": "LOWER_BACK"
+    },
+    {
+      "code": "shoulder",
+      "labelFr": "Épaule",
+      "attentionFr": "Elle pousse le sol, loin des oreilles.",
+      "anchor": "SHOULDER"
+    },
+    {
+      "code": "elbow",
+      "labelFr": "Coude",
+      "attentionFr": "Il reste légèrement fléchi, sans pompier.",
+      "anchor": "ELBOW"
+    },
+    {
+      "code": "wrist",
+      "labelFr": "Poignet",
+      "attentionFr": "Il reste droit, dans l'axe.",
+      "anchor": "WRIST"
+    }
+  ],
+  "safety": {
+    "setupFr": [
+      "Sol non glissant, sans gravier.",
+      "De la place devant les mains et derrière les pieds.",
+      "Pas d'objet bas dans l'axe de la planche."
+    ],
+    "aloneFr": [
+      "Personne ne te stabilise en planche : le gainage tient tout seul, alors garde la posture."
+    ],
+    "failureFr": [
+      "Tu poses les mains, tu souffles, tu reprends la position debout."
+    ]
+  },
+  "variants": [
+    {
+      "kind": "EASIER",
+      "nameFr": "Mains sur un banc stable",
+      "whyFr": "Poser les mains sur un banc stable et réduire l'amplitude. Hors catalogue de l'application.",
+      "catalogId": null
+    },
+    {
+      "kind": "BODYWEIGHT",
+      "nameFr": "Montées de genoux en planche",
+      "whyFr": "La même tenue de planche au poids du corps, en plus court.",
+      "catalogId": "mountain_climber"
+    },
+    {
+      "kind": "HARDER",
+      "nameFr": "Burpee complet",
+      "whyFr": "Le même geste avec pompe et saut final, plus exigeant pour les appuis.",
+      "catalogId": "burpee"
+    }
+  ],
+  "notApplicable": {
+    "EQUIPMENT_VARIANTS": "Pas de machine : un sol non glissant suffit."
+  }
+}
