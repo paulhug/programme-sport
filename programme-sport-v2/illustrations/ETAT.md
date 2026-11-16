@@ -370,9 +370,10 @@ OK (163 tests)
 
 ## PR
 
-La PR **#361** (`v2/illustrations-minimax` → `v2/programme-sport-v2`) couvre les lots 1 à 8. Son
-corps n'a pas pu être mis à jour pour les lots 7 et 8 : l'outil `update_pull_request` du connecteur
-GitHub échoue (`Connector tool execution failed (latency_ms=0)`) et `create_issue_comment` n'existe
-pas dans ce connecteur. **Les commits sont bien dans la branche** (12 commits, un par exercice,
-plus deux commits de suivi) ; c'est le texte de la PR qui est resté sur le lot 1. Il sera repris
-dès que l'outil répondra — le contenu à y mettre est dans `QUESTIONS.md` § 15 et § 16.
+La PR **#361** (`v2/illustrations-minimax` → `v2/programme-sport-v2`) couvre les lots 1 à 10. Son
+corps n'a pas pu être mis à jour depuis le lot 1 : l'outil `update_pull_request` du connecteur
+GitHub échoue toujours (`Connector tool execution failed (latency_ms=0)`, retesté après le lot 10)
+et `create_issue_comment` n'existe pas dans ce connecteur. **Les commits sont bien dans la
+branche** (un par exercice, plus les commits de suivi) ; c'est le texte de la PR qui est resté
+sur le lot 1. Il sera repris dès que l'outil répondra — le contenu à y mettre est dans
+`QUESTIONS.md` § 15 à § 18.
