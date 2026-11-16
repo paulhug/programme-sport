@@ -56,3 +56,21 @@ Aucune classe nommée WeekActions* ni SundayChapter* n'existe ; les classes de l
 
 ### Résultat
 Corrigé. Aucun test modifié.
+
+## Lots optionnels (TZ=UTC, lundi 16/11 entre 04:47 et 05:13 Paris, horloge réelle, branche avec les deux correctifs)
+Filtre `--tests '*.<Préfixe>*'` (classes dont le nom commence par le préfixe), un lot Gradle à la fois.
+| Lot | Classes | Tests | Échecs |
+|---|---|---|---|
+| Ambition* | 47 | 151 | 0 |
+| Planning* | 18 | 53 | 0 (dont PlanningJournalCourseJourneyTest 2/2, non traité ici) |
+| Week* | 8 | 35 | 0 |
+| Today* | 3 | 5 | 0 |
+| Coach* | 14 | 51 | 0 |
+Aucun échec, donc aucune relance seule ni correctif supplémentaire.
+
+## Tableau final
+| Classe | Test | Stable/instable | Corrigé ou cause |
+|---|---|---|---|
+| WeekReviewJourneyTest | copilotAdoptionOpensTheCanonicalPlannedActivityAndItsStartPreview | stable (tout le dimanche, jour civil Europe/Paris) | Corrigé : `b6bceaa7a` (orchestrateur : la période revue garde les actions de la revue) ; `77a4ee252` (préparation sur la semaine suivante quand la semaine en cours n'a plus de jour planifiable) |
+
+Terminé.
