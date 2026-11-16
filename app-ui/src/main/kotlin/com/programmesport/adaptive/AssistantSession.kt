@@ -116,6 +116,10 @@ internal suspend fun interpretAssistant(
     val now = repo.nowMillis()
     val zone = ZoneId.of(state.settings.timeZoneId ?: ZoneId.systemDefault().id)
     val previous = repo.conversation(conversation, PREVIOUS_TURNS)
+    // Thread order and "before me" filters rely on strictly increasing turn timestamps,
+    // never on the wall clock: a frozen test clock still orders every turn after the last
+    // one already published in this thread.
+    val turnAt = maxOf(now, (previous.maxOfOrNull { it.at } ?: Long.MIN_VALUE) + 1)
     val contributionsRequested = manualHandoff == null && AssistantSessionContributions.requested(text, selectedContext)
     // Health follows the current device civil zone; sporting plans keep their declared zone.
     val healthZone = ZoneId.systemDefault()
@@ -263,7 +267,7 @@ internal suspend fun interpretAssistant(
     val turn = AssistantTurn(
         id = UUID.randomUUID().toString(),
         conversation = conversation,
-        at = now,
+        at = turnAt,
         userText = persistedText ?: requestText,
         answer = outcome.answer,
         model = model,
