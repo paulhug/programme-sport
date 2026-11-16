@@ -1,0 +1,533 @@
+{
+  "schema": 1,
+  "exerciseId": "reverse_crunch",
+  "nameFr": "Roulement du bassin sur le dos",
+  "summaryFr": "Roulement du bassin sur le dos : allongé sur le dos, genoux fléchis au-dessus des hanches, on roule légèrement le bassin vers le thorax en décollant à peine le sacrum, puis on déroule.",
+  "levelFr": "Intermédiaire",
+  "equipmentFr": [
+    "Tapis",
+    "Poids du corps — aucun lest inventé"
+  ],
+  "provenance": {
+    "kind": "SYNTHESIS_UNREVIEWED",
+    "noteFr": "Synthèse Programme Sport de repères d'entraînement usuels, non relue par un professionnel. La prescription de la séance (répétitions, tempo, repos, réserve) prime."
+  },
+  "setup": [
+    {
+      "id": "setup-lying",
+      "topic": "PLACEMENT",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Sur le dos, genoux levés",
+      "detailFr": "Allongé sur le dos, genoux fléchis au-dessus des hanches, bras le long du corps.",
+      "whyFr": "Des pieds au sol changent l'exercice en crunch.",
+      "anchor": "CHEST"
+    },
+    {
+      "id": "setup-arms",
+      "topic": "HANDS",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Bras au sol",
+      "detailFr": "Les bras sont allongés au sol, les paumes vers le ciel.",
+      "whyFr": "Des bras qui partent coûtent la stability du bassin.",
+      "anchor": "HAND"
+    },
+    {
+      "id": "setup-neck",
+      "topic": "GAZE",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Tête au sol",
+      "detailFr": "La tête et la nuque restent posées, le regard vers le plafond.",
+      "whyFr": "Lever la tête pour regarder le bassin comprime la nuque.",
+      "anchor": "CHIN"
+    },
+    {
+      "id": "setup-breathe",
+      "topic": "BREATHING",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Souffle au roulement",
+      "detailFr": "Tu souffles en roulant le bassin vers le thorax.",
+      "whyFr": "Bloquer l'air pendant le roulement enlève le travail du tronc.",
+      "anchor": "ABDOMEN"
+    },
+    {
+      "id": "setup-feet",
+      "topic": "FEET",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Pieds hors sol",
+      "detailFr": "Les pieds sont au-dessus des hanches, ils ne touchent pas le sol.",
+      "whyFr": "Des pieds au sol changent l'exercice en crunch.",
+      "anchor": "FOOT"
+    },
+    {
+      "id": "setup-grip",
+      "topic": "GRIP",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Bras au sol, rien à saisir",
+      "detailFr": "Les mains sont posées sur le tapis, paumes vers le ciel.",
+      "whyFr": "Chercher une prise enlève la stabilité du bassin.",
+      "anchor": "HAND"
+    },
+    {
+      "id": "setup-range",
+      "topic": "AMPLITUDE",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Roulement court",
+      "detailFr": "Le sacrum se décolle à peine, de quelques centimètres.",
+      "whyFr": "Un roulement large fait balancier le corps entier.",
+      "anchor": "PELVIS"
+    }
+  ],
+  "cues": [
+    {
+      "id": "cue-sacrum",
+      "topic": "PELVIS",
+      "stages": [
+        "CONCENTRIC"
+      ],
+      "shortFr": "Le sacrum décolle à peine",
+      "detailFr": "Le bassin roule vers le thorax, le sacrum quitte le sol de quelques centimètres.",
+      "whyFr": "Un bassin qui décolle beaucoup projette les jambes.",
+      "anchor": "PELVIS",
+      "check": {
+        "kind": "HEIGHT_ABOVE",
+        "at": 0.5,
+        "a": "PELVIS",
+        "b": "FLOOR",
+        "min": 30,
+        "max": 220
+      }
+    },
+    {
+      "id": "cue-lumbar",
+      "topic": "BACK",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Le bas du dos reste posé",
+      "detailFr": "Le bas du dos reste en contact avec le tapis pendant le roulement.",
+      "whyFr": "Le tronc qui s'arrache reporte la charge sur les lombaires.",
+      "anchor": "LOWER_BACK",
+      "check": {
+        "kind": "HEIGHT_ABOVE",
+        "at": 0.5,
+        "a": "LOWER_BACK",
+        "b": "FLOOR",
+        "min": 0,
+        "max": 90
+      }
+    },
+    {
+      "id": "cue-knees",
+      "topic": "PELVIS",
+      "stages": [
+        "CONCENTRIC"
+      ],
+      "shortFr": "Les genoux ne sont pas lancés",
+      "detailFr": "Les genoux restent pliés au-dessus des hanches, ils ne sont pas lancés vers le plafond.",
+      "whyFr": "Lancer les jambes fait la plupart du travail sur les fléchisseurs de hanche.",
+      "anchor": "KNEE",
+      "check": {
+        "kind": "SEGMENT_FROM_VERTICAL",
+        "at": 0.5,
+        "a": "PELVIS",
+        "b": "KNEE",
+        "min": 40,
+        "max": 150
+      }
+    },
+    {
+      "id": "cue-path",
+      "topic": "TRAJECTORY",
+      "stages": [
+        "CONCENTRIC"
+      ],
+      "shortFr": "C'est le bassin qui roule",
+      "detailFr": "Le mouvement part du bassin, le buste suit sans se soulever.",
+      "whyFr": "Un buste qui monte change l'exercice en crunch.",
+      "anchor": "PELVIS"
+    },
+    {
+      "id": "cue-slow",
+      "topic": "AMPLITUDE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Roulement maîtrisé",
+      "detailFr": "Le roulement est lent, on ne laisse pas le bassin retomber.",
+      "whyFr": "La phase descendante compte autant que la remontée.",
+      "anchor": "PELVIS"
+    },
+    {
+      "id": "rc-gaze",
+      "topic": "GAZE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Regard stable",
+      "detailFr": "Le regard reste devant, loin du sol.",
+      "whyFr": "Lever le menton tend la nuque.",
+      "anchor": "EYES"
+    },
+    {
+      "id": "rc-breathing",
+      "topic": "BREATHING",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Respirer",
+      "detailFr": "Inspire et souffle sans bloquer.",
+      "whyFr": "Pas d'apnée pendant l'effort.",
+      "anchor": "ABDOMEN"
+    },
+    {
+      "id": "rc-bracing",
+      "topic": "BRACING",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Ventre gainé",
+      "detailFr": "Le ventre reste serré pendant la répétition.",
+      "whyFr": "Le gainage tient le tronc.",
+      "anchor": "ABDOMEN"
+    },
+    {
+      "id": "rc-shoulders",
+      "topic": "SHOULDERS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Épaules basses",
+      "detailFr": "Les épaules restent loin des oreilles.",
+      "whyFr": "Des épaules haussées enlèvent de la place aux bras.",
+      "anchor": "SHOULDER"
+    },
+    {
+      "id": "rc-scapulae",
+      "topic": "SCAPULAE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Omoplates stables",
+      "detailFr": "Les omoplates ne s'ouvrent pas vers le plafond.",
+      "whyFr": "Le scapula qui part creuse le haut du dos.",
+      "anchor": "SCAPULA"
+    },
+    {
+      "id": "rc-wrists",
+      "topic": "WRISTS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Poignets dans l'axe",
+      "detailFr": "Les poignets restent droits, dans l'axe des avant-bras.",
+      "whyFr": "Un poignet cassé fatigue la main.",
+      "anchor": "WRIST"
+    },
+    {
+      "id": "rc-elbows",
+      "topic": "ELBOWS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Coudes guidés",
+      "detailFr": "Les coudes suivent la trajectoire prévue, sans écart excessif.",
+      "whyFr": "Protège l'articulation.",
+      "anchor": "ELBOW"
+    },
+    {
+      "id": "rc-amplitude",
+      "topic": "AMPLITUDE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Amplitude constante",
+      "detailFr": "La même amplitude à chaque répétition.",
+      "whyFr": "Rend les séances comparables.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "rc-rhythm",
+      "topic": "RHYTHM",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Tempo régulier",
+      "detailFr": "Descente et remontée de même durée, sans à-coup.",
+      "whyFr": "Un tempo propre garde la tension.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "rc-tempo",
+      "topic": "TEMPO",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Tempo d'apprentissage",
+      "detailFr": "Repère d'apprentissage : quand la séance prescrit un tempo, c'est lui qui s'applique.",
+      "whyFr": "La séance prime.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "rc-eccentric",
+      "topic": "ECCENTRIC",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Phase descendante contrôlée",
+      "detailFr": "La descente est maîtrisée, on ne laisse rien tomber.",
+      "whyFr": "La phase descendante compte autant que la remontée.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "rc-concentric",
+      "topic": "CONCENTRIC",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Remontée franche",
+      "detailFr": "La remontée se fait sans rebondir ni compenser.",
+      "whyFr": "Finition propre.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "rc-lockout",
+      "topic": "LOCKOUT",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Fin de répétition propre",
+      "detailFr": "La position de fin est tenue une seconde, sans secousse.",
+      "whyFr": "Le verrouillage protège l'articulation.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "rc-pause",
+      "topic": "PAUSE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Pas de rebond",
+      "detailFr": "On ne rebondit pas en fin de répétition.",
+      "whyFr": "Le rebond enlève du travail.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "rc-corrections",
+      "topic": "CORRECTIONS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Corriger avant de continuer",
+      "detailFr": "Si la posture part, tu arrêtes la répétition et tu reprends.",
+      "whyFr": "Continuer sur une position cassée n'apprend rien.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "rc-stop_signal",
+      "topic": "STOP_SIGNAL",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Arrêt si douleur",
+      "detailFr": "Tu arrêtes la série si une douleur vive apparaît.",
+      "whyFr": "Forcer sur une douleur vive peut aggraver une lésion.",
+      "anchor": "KNEE"
+    }
+  ],
+  "phases": [
+    {
+      "id": "ph-setup",
+      "stage": "SETUP",
+      "labelFr": "Installation",
+      "cueFr": "Sur le dos, genoux levés, bras au sol."
+    },
+    {
+      "id": "ph-start",
+      "stage": "START",
+      "labelFr": "Départ",
+      "cueFr": "Le bassin est posé, le souffle est calme."
+    },
+    {
+      "id": "ph-roll",
+      "stage": "CONCENTRIC",
+      "labelFr": "Roulement",
+      "cueFr": "Tu roules le bassin vers le thorax, en soufflant.",
+      "rigAt": 0.45,
+      "breathing": "EXHALE",
+      "durationHintFr": "≈ 2 s"
+    },
+    {
+      "id": "ph-hold",
+      "stage": "TOP_PAUSE",
+      "labelFr": "Haut",
+      "cueFr": "Tu tiens le roulement, sans lancer les jambes.",
+      "rigAt": 0.75,
+      "breathing": "FREE",
+      "durationHintFr": "1 à 2 s"
+    },
+    {
+      "id": "ph-down",
+      "stage": "ECCENTRIC",
+      "labelFr": "Descente",
+      "cueFr": "Tu dereules lentement, le bassin se repose.",
+      "rigAt": 0.25,
+      "breathing": "INHALE",
+      "durationHintFr": "≈ 3 s"
+    },
+    {
+      "id": "ph-end",
+      "stage": "RACK",
+      "labelFr": "Fin",
+      "cueFr": "Tu souffles, tu relâches."
+    }
+  ],
+  "tempo": {
+    "eccentricS": [
+      2.0,
+      3.0
+    ],
+    "bottomPauseS": [
+      1.0,
+      2.0
+    ],
+    "concentricFr": "Roulement lent et maîtrisé",
+    "topPauseS": [
+      1.0,
+      2.0
+    ],
+    "noteFr": "Repère d'apprentissage : 8 à 12 répétitions, en soufflant à chaque roulement."
+  },
+  "errors": [
+    {
+      "id": "err-kick",
+      "titleFr": "Jambes lancées",
+      "region": "PELVIS",
+      "stages": [
+        "ALL"
+      ],
+      "seeFr": "Les jambes partent vers le plafond en même temps que le bassin.",
+      "riskFr": "Les fléchisseurs de hanche prennent le relais et le bas du dos se surcharge.",
+      "fixFr": "Garde les genoux pliés, roule seulement le bassin.",
+      "severity": "CORRECT",
+      "fault": "KIPPING"
+    },
+    {
+      "id": "err-lumbar",
+      "titleFr": "Bas du dos creusé",
+      "region": "LOWER_BACK",
+      "stages": [
+        "ALL"
+      ],
+      "seeFr": "Le tronc s'arrache du sol pendant le roulement.",
+      "riskFr": "La crevasse lombaire reporte la charge sur le disque et comprime les nerfs.",
+      "fixFr": "Gaine le ventre, garde le bas du dos au sol.",
+      "severity": "CORRECT",
+      "fault": "ROUNDED_BACK"
+    },
+    {
+      "id": "err-neck",
+      "titleFr": "On tire sur la tête",
+      "region": "NECK",
+      "stages": [
+        "ALL"
+      ],
+      "seeFr": "La tête se décolle pour aider le roulement.",
+      "riskFr": "La traction sur la tête comprime la nuque.",
+      "fixFr": "Garde la tête au sol, roule avec le bassin.",
+      "severity": "CORRECT",
+      "fault": "HEAD_FORWARD_CHIN"
+    },
+    {
+      "id": "err-pain",
+      "titleFr": "Douleur vive",
+      "region": "ABDOMEN",
+      "stages": [
+        "ALL"
+      ],
+      "seeFr": "Douleur nette à l'abdomen, au bas du dos ou à la nuque.",
+      "riskFr": "Forcer sur une douleur vive peut aggraver une lésion.",
+      "fixFr": "Arrête la série. Consulter si la douleur persiste.",
+      "severity": "STOP"
+    }
+  ],
+  "sensations": {
+    "expectedFr": [
+      "Abdominaux.",
+      "Contrôle du bassin.",
+      "Respiration."
+    ],
+    "mustNotHurtFr": [
+      "Bas du dos.",
+      "Nuque.",
+      "Abdomen."
+    ]
+  },
+  "muscleRolesFr": {
+    "muscle:rectus_abdominis": "Moteur principal : rectus abdominis.",
+    "muscle:iliopsoas": "Aident le mouvement : iliopsoas.",
+    "muscle:external_oblique": "Aident le mouvement : external oblique."
+  },
+  "joints": [
+    {
+      "code": "lumbar_spine",
+      "labelFr": "Bas du dos",
+      "attentionFr": "Reste posé, il ne se creuse pas.",
+      "anchor": "LOWER_BACK"
+    },
+    {
+      "code": "hip",
+      "labelFr": "Hanche",
+      "attentionFr": "Le bassin roule, les jambes ne sont pas lancées.",
+      "anchor": "PELVIS"
+    }
+  ],
+  "safety": {
+    "setupFr": [
+      "Un tapis, au sol.",
+      "Espace libre au-dessus du bassin pour les genoux."
+    ],
+    "aloneFr": [
+      "Personne ne te soulève le bassin : le roulement se fait avec ton ventre."
+    ],
+    "failureFr": [
+      "Tu reposes le bassin, tu souffles, tu reprends."
+    ]
+  },
+  "variants": [
+    {
+      "kind": "EASIER",
+      "nameFr": "Roulement sans décollage",
+      "whyFr": "Le bassin roule sans quitter le sol. Hors catalogue de l'application.",
+      "catalogId": null
+    },
+    {
+      "kind": "BODYWEIGHT",
+      "nameFr": "Crunch",
+      "whyFr": "La même famille, mais ce sont les épaules qui montent.",
+      "catalogId": "crunch"
+    },
+    {
+      "kind": "ALTERNATIVE",
+      "nameFr": "Maintien en creux",
+      "whyFr": "La même position, tenue sans mouvement.",
+      "catalogId": "hollow_hold"
+    }
+  ],
+  "notApplicable": {
+    "EQUIPMENT_VARIANTS": "Pas de machine : un tapis suffit."
+  }
+}
