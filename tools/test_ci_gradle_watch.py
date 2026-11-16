@@ -35,7 +35,7 @@ class WatchTests(unittest.TestCase):
         with patch.object(sys,'argv',['watch','--mode','targeted','--output','SYNTHETIC','--','synthetic']), \
                 patch.object(ci_gradle_watch,'monitor',return_value=0) as monitored:
             self.assertEqual(0,ci_gradle_watch.main())
-            self.assertEqual(3600,monitored.call_args.kwargs['budget'])
+            self.assertEqual(5400,monitored.call_args.kwargs['budget'])
             self.assertEqual(300,monitored.call_args.kwargs['stall'])
         self.assertIn("'targeted'",(ROOT/'tools/ci-test-observer.gradle').read_text())
 

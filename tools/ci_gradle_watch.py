@@ -184,7 +184,7 @@ def main():
     if not command:
         parser.error('Missing Gradle command')
     return monitor(command, args.output, args.mode,
-                   budget=720 if args.mode == 'diagnostic' else 3600 if args.mode in ('full', 'samsung-delta', 'targeted') else 2880,
+                   budget=720 if args.mode == 'diagnostic' else 5400 if args.mode == 'targeted' else 3600 if args.mode in ('full', 'samsung-delta') else 2880,
                    stall=120 if args.mode == 'diagnostic' else 300)
 
 

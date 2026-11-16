@@ -52,9 +52,10 @@ tasks.withType<Test>().configureEach {
   exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
  }
  // Un blocage doit echouer, pas consommer les six heures du job par defaut. Le gate complet
- // tient en une quinzaine de minutes ; quarante laissent de la marge a un runner lent sans
- // laisser un interblocage tourner jusqu'au soir.
- timeout.set(Duration.ofMinutes(40))
+ // tient en une quinzaine de minutes en local ; la cohorte V1.1 ciblee (plus de 2 200 tests) a
+ // atteint 40 minutes sur runner GitHub le 16/11. Soixante-dix gardent de la marge sans laisser
+ // un interblocage tourner jusqu'au soir (le blocage d'un test reste coupe a 5 minutes).
+ timeout.set(Duration.ofMinutes(70))
  providers.environmentVariable("SPORT_TEST_JAVA_HOME").orNull?.let { executable = "$it/bin/java" }
  // 366 Robolectric tests x 2 SDK configs (34, 36) in NATIVE graphics mode in a single fork;
  // Gradle's small default heap risks enough GC pressure under CI load to stall the Compose
