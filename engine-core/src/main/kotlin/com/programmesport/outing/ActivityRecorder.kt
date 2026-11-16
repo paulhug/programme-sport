@@ -63,6 +63,50 @@ data class RecordingMetrics(
 enum class RecorderPhase { IDLE, RECORDING, PAUSED, STOPPED }
 
 /**
+ * Règle unique de comptage du mouvement, partagée par l'enregistreur et par toute relecture de ses
+ * échantillons étiquetés (reprise, commentaire de trace, adversaire).
+ *
+ * Le déplacement se mesure depuis une ancre, pas depuis le point précédent : à 1 ou 2 s de cadence, une
+ * marche ou un footing avance de moins de [MIN_STEP_M] entre deux points, et comparer chaque pas isolé
+ * à ce seuil effaçait toute la distance. Un point à moins de [MIN_STEP_M] de l'ancre reste STILL et
+ * laisse l'ancre en place pendant [REST_WINDOW_MS] : le déplacement réel s'accumule, la dérive sur
+ * place ne dépasse jamais le seuil. Au-delà de cette fenêtre (vitesse nette sous [MIN_SPEED_MPS]),
+ * l'ancre suit le point : la dérive lente n'est pas comptée.
+ */
+class MovementAnchor {
+    var anchor: GpsSample? = null
+        private set
+    fun clear() { anchor = null }
+    fun start(sample: GpsSample) { anchor = sample }
+
+    /** Vrai si ce point, mesuré depuis l'ancre, est un déplacement réel. Sans ancre : premier point d'un tronçon. */
+    fun moving(point: GeoPoint, timeMs: Long): Boolean {
+        val from = anchor ?: return true
+        val seconds = (timeMs - from.timeMs) / 1000.0
+        val step = RouteMath.distance(GeoPoint(from.lat, from.lon), GeoPoint(point.lat, point.lon))
+        return step >= MIN_STEP_M && seconds > 0 && step / seconds >= MIN_SPEED_MPS
+    }
+
+    /** Avance avec un échantillon retenu. Rend l'origine de l'intervalle compté pour un ACCEPTED, sinon null. */
+    fun advance(sample: GpsSample): GpsSample? {
+        val from = anchor
+        if (from == null) { anchor = sample; return null }
+        if (sample.use == SampleUse.ACCEPTED) { anchor = sample; return from }
+        val elapsed = sample.timeMs - from.timeMs
+        val step = RouteMath.distance(GeoPoint(from.lat, from.lon), GeoPoint(sample.lat, sample.lon))
+        if (step >= MIN_STEP_M || elapsed !in 0..REST_WINDOW_MS) anchor = sample
+        return null
+    }
+
+    companion object {
+        const val MIN_STEP_M = 3.0
+        const val MIN_SPEED_MPS = 0.4
+        /** MIN_STEP_M / MIN_SPEED_MPS : au-delà, la vitesse nette est sous le seuil de mouvement. */
+        const val REST_WINDOW_MS = 7_500L
+    }
+}
+
+/**
  * Enregistrement volontaire. Aucune position n'est demandée tant que [start] n'a pas été appelé.
  * Les échantillons refusés restent dans la trace brute. Ils ne comptent pas dans la distance.
  * Les heures sont des instants : un changement de fuseau ne change pas la durée.
@@ -82,7 +126,10 @@ class ActivityRecorder(val id: String, val kind: OutdoorKind) {
     private var descent = 0.0
     private var climbPairs = 0
     private var missingClimb = 0
+    /** Dernier échantillon retenu : ordre, doublon, trou et saut se lisent d'un point au suivant. */
     private var lastAccepted: GpsSample? = null
+    /** Origine du prochain intervalle compté ; voir [MovementAnchor]. */
+    private val movement = MovementAnchor()
     private var lastInstantSpeed: Double? = null
     private var startedMs: Long? = null
     private var stoppedMs: Long? = null
@@ -109,13 +156,14 @@ class ActivityRecorder(val id: String, val kind: OutdoorKind) {
         pauseOpenedAt = null
         phase = RecorderPhase.RECORDING
         lastAccepted = null
+        movement.clear()
         breakAnchor = true
     }
 
     /** A measured-source interruption is not a user pause. The next real fix can only anchor a new leg. */
     fun breakContinuity() {
         check(phase==RecorderPhase.RECORDING)
-        lastAccepted=null;breakAnchor=true;lastInstantSpeed=null
+        lastAccepted=null;movement.clear();breakAnchor=true;lastInstantSpeed=null
     }
 
     fun stop(at: Instant): RecordingSummary {
@@ -140,6 +188,7 @@ class ActivityRecorder(val id: String, val kind: OutdoorKind) {
             SampleUse.ACCEPTED, SampleUse.STILL -> {
                 if (breakAnchor) {
                     lastAccepted = sample
+                    movement.start(sample)
                     breakAnchor = false
                     lastInstantSpeed = null
                 } else apply(sample, use)
@@ -200,6 +249,7 @@ class ActivityRecorder(val id: String, val kind: OutdoorKind) {
                 SampleUse.ACCEPTED, SampleUse.STILL -> {
                     if (breakAnchor || lastAccepted == null) {
                         lastAccepted = sample
+                        movement.start(sample)
                         breakAnchor = false
                         lastInstantSpeed = null
                     } else apply(sample, sample.use)
@@ -229,13 +279,13 @@ class ActivityRecorder(val id: String, val kind: OutdoorKind) {
         if (dt <= 2.0 && step < 1.0) return SampleUse.DUPLICATE
         if (dt > 30.0) return SampleUse.GAP
         if (dt > 0 && step / dt > capMps(kind)) return SampleUse.JUMP
-        if (step < 3.0 || dt == 0.0 || step / dt < 0.4) return SampleUse.STILL
-        return SampleUse.ACCEPTED
+        // Le mouvement se juge depuis l'ancre, pas sur ce seul pas : voir MovementAnchor.
+        return if (movement.moving(point, timeMs)) SampleUse.ACCEPTED else SampleUse.STILL
     }
 
     private fun apply(sample: GpsSample, use: SampleUse) {
-        val previous = lastAccepted
         lastAccepted = sample
+        val previous = movement.advance(sample)
         if (previous == null || use == SampleUse.STILL) {
             lastInstantSpeed = null
             return

@@ -53,10 +53,13 @@ object TraceCommentary {
         var admittedIntervals = 0
         for (leg in legs) {
             leg.mapNotNull { it.elevationM }.takeIf { it.size >= 2 }?.let { ascentTotal = (ascentTotal ?: 0.0) + (ascent(it) ?: 0.0) }
-            for ((a, b) in leg.zipWithNext()) {
+            val movement = MovementAnchor()
+            for (b in leg) {
                 // STILL is retained for drawing, but the recorder does not count its drift
                 // or duration as movement. A rejected sample already broke this leg.
-                if (b.use != SampleUse.ACCEPTED || b.timeMs <= a.timeMs) continue
+                // Same anchor rule as the recorder: an ACCEPTED sample counts from the anchor.
+                val a = movement.advance(b) ?: continue
+                if (b.timeMs <= a.timeMs) continue
                 val dtMs = b.timeMs - a.timeMs
                 if (dtMs <= 0L || movingMs > Long.MAX_VALUE - dtMs) continue
                 val d = RouteMath.distance(GeoPoint(a.lat, a.lon), GeoPoint(b.lat, b.lon))
