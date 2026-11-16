@@ -1732,7 +1732,7 @@ D58_PATHS = frozenset(['KNOWN_ISSUES.md',
 D58_FIX = {'files': {'KNOWN_ISSUES.md': {'mode': '100644',
                                'sha256': '0b99ba8e04ea962d6cf6759f6d7a7e854ba817e7c3f74ce38e3c384f5d9115bb'},
            'app-ui/build.gradle.kts': {'mode': '100644',
-                                       'sha256': 'b4713ebd6a59aa9f1357bdf5e3c1e561ba6a03ec256bb1a07d1ee1f6856fa80d'},
+                                       'sha256': '72daf619914820c15ac66a4be1746cbce5fe250e125fad9010ee24dbf8525c65'},
            'app-ui/gradle.lockfile': {'mode': '100644',
                                       'sha256': '06a38de37e013192a18d0e85a340a9e43201024e30686aafeb8f1e61e625a4b2'},
            'app-ui/src/androidTest/kotlin/com/programmesport/adaptive/BodyC14PhaseClockTest.kt': {'mode': '100644',
@@ -4841,7 +4841,7 @@ D58_FIX = {'files': {'KNOWN_ISSUES.md': {'mode': '100644',
                                                         'sha256': '157a810fa89c759091f80de84d6f79d53cb5875d4e1f9afc7c934da3fce408b9'},
            'tools/v2/compose-check/hoststubs/AppModelStub.kt': {'mode': '100644',
                                                                 'sha256': '4d6b29c9013a2cb100de53e241b60e3b0d8fbe3eea43373f8b3a02f9a2a48168'}},
- 'source': '55aebf0cf08210c1ea8bc956811f1bdbd5434212'}
+ 'source': '159259b65b1d718637702e4e066294bbcd6d2817'}
 D57_CAPTURE_PATHS = frozenset({
     'docs/evidence/d57-readable/synthetic-jvm-d57-current-light.png',
     'docs/evidence/d57-readable/synthetic-jvm-d57-current-dark.png',
