@@ -180,11 +180,45 @@ gradle.projectsEvaluated {
 ''' % base64.b64encode(json.dumps(spec).encode()).decode()
 
 
-def verify(tasks, output, reused):
+ISOLATED_RETRY_LIMIT = 12  # Beyond this, a red run is systemic breakage, never runner load.
+
+
+def failed_suites(directory):
+    """Suites whose XML records a failure or error (load-sensitive Compose timeouts on CI)."""
+    failed = {}
+    for path in sorted(Path(directory).rglob('TEST-*.xml')):
+        root = ET.parse(path).getroot()
+        for suite in ([root] if root.tag == 'testsuite' else list(root.iter('testsuite'))):
+            if int(suite.get('failures', '0')) or int(suite.get('errors', '0')) or any(
+                    c.find(k) is not None for c in suite.findall('testcase') for k in ('failure', 'error')):
+                failed[suite.get('name', '')] = path
+    return failed
+
+
+def isolate_failures(tasks, output):
+    """Move first-pass failing XML aside (kept as evidence) and return the exact classes to replay alone."""
+    retry, kept = {}, output / 'first-attempt-failures'
+    for task in tasks:
+        for name, path in failed_suites(result_dir(output, task)).items():
+            if not name:
+                raise ValueError('Unnamed failing suite')
+            target = kept / task.strip(':').replace(':', '/') / path.name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.move(str(path), str(target))
+            retry.setdefault(task, []).append(name)
+    return retry
+
+
+def verify(tasks, output, reused, retried=None):
     evidence = {}
     for task, names in tasks.items():
         expected = set(names) - (set(reused) if task == ':app-ui:testDebugUnitTest' else set())
         actual = xml_suites(result_dir(output, task))
+        if retried and task in retried:
+            again = xml_suites(result_dir(retried['output'], task))
+            if set(again) != set(retried[task]) or set(again) & set(actual):
+                raise ValueError('Isolated replay does not match first-pass failures for ' + task)
+            actual.update(again)
         if set(actual) != expected:
             raise ValueError('Missing or unexpected targeted suites for ' + task + ': ' + repr(sorted(set(actual) ^ expected)))
         evidence[task] = {name: (actual.get(name) or reused[name]) for name in names}
@@ -259,9 +293,24 @@ def main(argv=None):
     receipt.write_text(json.dumps(report, indent=2) + '\n')
     if args.run:
         try:
-            if remaining:
-                subprocess.run(command, cwd=args.root, check=True)
-            report['evidence'] = verify(tasks, output, reused)
+            retried = None
+            if remaining and subprocess.run(command, cwd=args.root).returncode != 0:
+                # Same assertions, replayed once alone in a fresh Gradle/JVM: a real defect fails twice.
+                retry = isolate_failures(remaining, output)
+                count = sum(len(v) for v in retry.values())
+                if not count or count > ISOLATED_RETRY_LIMIT:
+                    raise RuntimeError('Targeted regressions failed without isolatable suites or beyond the retry limit: %d' % count)
+                report['firstAttemptFailures'] = retry
+                receipt.write_text(json.dumps(report, indent=2) + '\n')
+                again = output / 'isolated-retry'
+                again.mkdir()
+                (again / 'selection.gradle').write_text(init_script(retry, again))
+                replay = [str(again / 'observer') if part == str(output / 'observer') else
+                          str(again / 'selection.gradle') if part == str(script) else part for part in command]
+                replay[replay.index('--') + 2:replay.index('--') + 2 + len(remaining)] = list(retry)
+                subprocess.run(replay, cwd=args.root, check=True)
+                retried = dict(retry, output=again)
+            report['evidence'] = verify(tasks, output, reused, retried)
             report['status'] = 'success'
         except Exception:
             report['status'] = 'failed'

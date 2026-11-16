@@ -173,6 +173,7 @@ class DriverTests(unittest.TestCase):
                     self.assertIn('--dependency-verification=strict', command)
                     self.assertNotIn('--tests', command)  # Selection is task-local in init.
                     xml(ci.result_dir(output, ':engine-core:test'))
+                return ci.subprocess.CompletedProcess(command, 0)
             with patch.object(ci, 'git', side_effect=self.fake_git), patch.object(ci.subprocess, 'run', side_effect=run), patch.dict(os.environ, {}, clear=True):
                 self.assertEqual(0, ci.main(['--base', 'a' * 40, '--output', str(output), '--run']))
             report = json.loads((output / 'result.json').read_text())
@@ -184,12 +185,51 @@ class DriverTests(unittest.TestCase):
     def test_zero_gradle_exit_without_xml_is_failed_and_stale_output_refused(self):
         with tempfile.TemporaryDirectory() as temporary:
             output = Path(temporary) / 'new'
-            with patch.object(ci, 'git', side_effect=self.fake_git), patch.object(ci.subprocess, 'run'), patch.dict(os.environ, {}, clear=True):
+            with patch.object(ci, 'git', side_effect=self.fake_git), patch.object(ci.subprocess, 'run', return_value=ci.subprocess.CompletedProcess([], 0)), patch.dict(os.environ, {}, clear=True):
                 with self.assertRaisesRegex(ValueError, 'Missing'):
                     ci.main(['--base', 'a' * 40, '--output', str(output), '--run'])
                 self.assertEqual('failed', json.loads((output / 'result.json').read_text())['status'])
                 with self.assertRaises(FileExistsError):
                     ci.main(['--base', 'a' * 40, '--output', str(output)])
+
+    FAILED = '<failure message="ComposeTimeoutException"/>'
+
+    def run_with(self, output, second_pass):
+        calls = []
+        def run(command, **kwargs):
+            if '--mode' not in command:  # git merge-base ancestry check
+                return ci.subprocess.CompletedProcess(command, 0)
+            calls.append(command)
+            if len(calls) == 1:
+                path = xml(ci.result_dir(output, ':engine-core:test'), extra=self.FAILED)
+                path.write_text(path.read_text().replace('failures="0"', 'failures="1"'))
+                return ci.subprocess.CompletedProcess(command, 1)
+            return second_pass(command, calls)
+        with patch.object(ci, 'git', side_effect=self.fake_git), patch.object(ci.subprocess, 'run', side_effect=run), patch.dict(os.environ, {}, clear=True):
+            return ci.main(['--base', 'a' * 40, '--output', str(output), '--run']), calls
+
+    def test_load_failure_is_replayed_once_alone_and_must_pass_with_first_failure_kept(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            output = Path(temporary) / 'new'
+            def again(command, calls):
+                self.assertIn(str(output / 'isolated-retry' / 'selection.gradle'), command)
+                xml(ci.result_dir(output / 'isolated-retry', ':engine-core:test'))
+                return ci.subprocess.CompletedProcess(command, 0)
+            code, calls = self.run_with(output, again)
+            self.assertEqual((0, 2), (code, len(calls)))
+            report = json.loads((output / 'result.json').read_text())
+            self.assertEqual('success', report['status'])
+            self.assertEqual({':engine-core:test': ['synthetic.Regression']}, report['firstAttemptFailures'])
+            self.assertTrue(list((output / 'first-attempt-failures').rglob('TEST-*.xml')))
+
+    def test_a_real_defect_failing_twice_stays_red(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            output = Path(temporary) / 'new'
+            def again(command, calls):
+                raise ci.subprocess.CalledProcessError(1, command)
+            with self.assertRaises(ci.subprocess.CalledProcessError):
+                self.run_with(output, again)
+            self.assertEqual('failed', json.loads((output / 'result.json').read_text())['status'])
 
     def test_branch_name_base_rejected_before_any_git(self):
         with patch.object(ci, 'git') as git, self.assertRaises(SystemExit):

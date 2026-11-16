@@ -154,6 +154,7 @@
     }
   ],
   "notes": [
-    "16/11 : empreinte des repères alignée sur l'état affiché ; attente de la proposition d'étape dans le test de clarification."
+    "16/11 : empreinte des repères alignée sur l'état affiché ; attente de la proposition d'étape dans le test de clarification.",
+    "16/11 : les suites V1.1 en échec sont rejouées une fois, seules, dans un Gradle neuf ; elles doivent passer (au plus 12), et les échecs de la première passe restent consignés."
   ]
 }
