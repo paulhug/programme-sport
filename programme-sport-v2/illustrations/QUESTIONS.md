@@ -198,3 +198,60 @@ mur (dessiné derrière lui) ; les avant-bras montent le long du mur ; le guide 
 « Dos au mur » partout. Le kit de matériel n'ayant pas de « mur », le panneau est dessiné par le
 mouvement lui-même.
 
+
+## 17. Lot 9 : deux exercices que le catalogue décrit mieux que le premier rendu
+
+Deux des cinq exercices du lot 9 (L-CL-54) sont revenus parce que **la planche ne disait pas
+l'exercice du catalogue**. Les tests passaient dans les deux cas : ils vérifient les invariants du
+gréement et la cohérence interne des consignes, pas la fidélité au texte de l'exercice.
+
+### `arch_hold` : sur le ventre, membres allongés
+
+Le catalogue dit « Sur le ventre, bras devant et jambes allongées, nuque dans l'axe ». Le premier
+rendu montrait une personne **sur le dos**, les **jambes pliées** — c'est-à-dire un autre
+exercice, et non une posture de départ approximative.
+
+La correction porte sur deux points du modèle :
+
+- **l'orientation** : `facing = -1` place le ventral (le ventre) vers le tapis, le dos vers le
+  plafond. C'est le même paramètre qui sert aux figures allongées sur le dos, en sens inverse ;
+- **les membres** : la cheville est à la longueur du membre dans l'axe du corps (genou à 178°) et
+  le poignet à 294 u de l'épaule, dans l'axe de la tête.
+
+Un réglage a dû suivre : le pied passe de 8° à **28°** de l'axe du tibia. En dessous, la flexion
+dorsale de cheville sortait de sa plage (-72,5°, puis -63,3° pour une limite à -60°). Le seuil du
+moteur n'a pas été relâché.
+
+### `chest_bar` : une traction à la barre est un problème de géométrie, pas de dessin
+
+Les mains sont **sur** la barre et les bras sont **tendus** en suspension. Ces deux faits
+contraignent le modèle :
+
+- l'épaule en suspension est à la **longueur exacte des deux os** sous la prise, et l'écart
+  latéral main–épaule doit être **nul** : un écart latéral soit allonge l'os au-delà de sa
+  longueur, soit casse le coude de 36 mm au lieu de le tendre ;
+- le point suivi est le **haut du sternum** (le même repère que la traction admise), et non un
+  point arbitraire sous l'épaule : le sternum arrive à **61 mm** de la barre, contre 736 mm en
+  dessous dans le premier modèle.
+
+La course est une **répétition complète** (suspension → poitrine à la barre → retour en
+suspension), pas une montée qui finit en haut : les repères du guide (départ 0,0 ; tirage 0,4 ;
+haut 0,65 ; descente 0,85 ; suspension 1,0) tombent tous sur cette course.
+
+### Les fautes déclarées sans posture
+
+`broad_jump`, `burpee_step` et `chest_bar` déclaraient dans leurs guides des erreurs « avec faute »
+pour lesquelles **aucune posture n'était dessinée** : `HIPS_SHOOT_UP` pour le premier, cinq
+fautes pour le deuxième, trois pour le troisième. Elles sont maintenant dessinées, chacune
+déplaçant un repère suivi de plus de 12 unités (de 23,4 u pour la tête qui tombe à 334,9 u pour le
+buste qui s'effondre).
+
+### Une consigne doit mesurer ce que le dessin montre
+
+Sur `arch_hold`, la consigne « le buste décolle légèrement » ne mesurait plus rien une fois la
+figure remise sur le ventre : le ventre est **au sol**, par construction. La consigne mesure
+désormais la hauteur du **poignet** (les bras qui décollent), le bassin et la tête ont chacun
+leur borne.
+
+**Décision : les seuils du moteur sont inchangés ; ce sont les bornes des guides et les postures
+qui ont été reprises sur le rendu réel.**

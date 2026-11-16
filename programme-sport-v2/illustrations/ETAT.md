@@ -268,6 +268,49 @@ Suite complète : **OK (123 tests)**.
   (`SEGMENT_FROM_VERTICAL`) : les bornes des guides se calibrent sur ces valeurs, mesurées sur le
   rendu réel et non sur l'intention.
 
+## Lot 9 (L-CL-54) — état au 2026-11-15
+
+Cinq exercices **livrés** : `arch_hold`, `broad_jump`, `burpee_step`, `chest_bar`, `crunch`.
+Suite complète : **OK (163 tests)**.
+
+| Exercice | Cinématique 2D / 3D | Vignette |
+|---|---|---|
+| `arch_hold` | `Lcl54GuideMotions.ArchHold` / `rig3d.Lcl54Motions3D.ArchHold3D` | 0,75 « Maintien » |
+| `broad_jump` | `Lcl54GuideMotions.BroadJump` / `rig3d.Lcl54Motions3D.BroadJump3D` | 0,5 « Vol » |
+| `burpee_step` | `Lcl54GuideMotions.BurpeeStep` / `rig3d.Lcl54Motions3D.BurpeeStep3D` | 0,5 « Planche » |
+| `chest_bar` | `Lcl54GuideMotions.ChestBar` / `rig3d.Lcl54Motions3D.ChestBar3D` | 0,75 « Poitrine à la barre » |
+| `crunch` | `Lcl54GuideMotions.Crunch` / `rig3d.Lcl54Motions3D.Crunch3D` | 0,75 « Haut » |
+
+### Ce que le lot a corrigé
+
+- **`arch_hold` était sur le dos, jambes pliées** (`QUESTIONS.md` § 17). Le catalogue dit « sur le
+  ventre, bras devant et jambes allongées » : la figure est maintenant **ventrale vers le tapis**
+  (`facing = -1`) et les membres sont **allongés** (genou à 178°). Le pied a dû passer de 8° à 28°
+  de l'axe du tibia : en dessous, la flexion dorsale sortait de sa plage (-72,5°, puis -63,3° pour
+  une limite à -60°).
+- **`chest_bar` ne pouvait pas être dessiné tel quel** (`QUESTIONS.md` § 17). Les mains sont **sur**
+  la barre et les bras sont **tendus** en suspension : l'épaule est donc à la longueur exacte des
+  deux os sous la prise, et l'écart latéral main–épaule doit être **nul** (sinon l'os est alongé
+  ou le coude cassé de 36 mm). La poitrine est suivie par le **haut du sternum** : elle arrive à
+  61 mm de la barre, au lieu de 736 mm en dessous.
+- **`crunch` s'enroulait du mauvais côté** : le tronc pivotait vers 180° − 26° et les épaules
+  descendaient **sous le sol** (y = 927 pour un sol à 930). Le signe est + 26°, et le coude est
+  passé de 45° (bras repliés contre le corps) à 78° (mains souples devant la poitrine).
+- **`burpee_step`** : la borne du bassin était trop serrée (420 mm pour un bassin mesuré à 430 mm).
+  Elle est calée sur le rendu (370..490 mm) et écarte les deux fautes de hauteur de bassin.
+- **Fautes manquantes** : `HIPS_SHOOT_UP` pour `broad_jump`, et cinq pour `burpee_step`
+  (`SAGGING_HIPS`, `PIKED_HIPS`, `KIPPING`, `TORSO_COLLAPSE`, `HEAD_DROPPED`) et trois pour
+  `chest_bar` (`KIPPING`, `HALF_REP_PULL`, `HIPS_SHOOT_UP`). Elles étaient déclarées dans les
+  guides mais n'avaient pas de posture dessinable.
+
+### Ce que le lot confirme sur le moteur
+
+- Une consigne de guide doit mesurer **ce que le dessin montre** : sur `arch_hold`, « le buste
+  décolle » ne se mesurait plus (le ventre est au sol) ; la consigne mesure désormais la hauteur
+  du poignet, et le bassin et la tête ont leur propre borne.
+- Une faute doit déplacer un **repère suivi** de plus de 12 unités : `HEAD_FORWARD_CHIN` sur
+  `chest_bar` ne déplaçait rien de visible (10,4 u) tant que le menton ne partait pas franchement.
+
 ## Suite de tests
 
 ```
