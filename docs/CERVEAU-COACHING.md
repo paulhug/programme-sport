@@ -310,7 +310,7 @@ TZ=UTC ./gradlew -q :experience-2027:test --tests '*AnatomyRegionAtlasTest' --ma
 
 Vérifications complémentaires :
 
-- **Les invariants mordent.** Quatre mutations volontaires du gouverneur (borne de rampe à +30 %, garde de douleur régionale retirée, séance arrêtée comptée comme confirmation de reprise) font échouer I1, I2, I6 et I8. Les mutations ont été retirées.
+- **Les invariants mordent.** Trois mutations volontaires du gouverneur (borne de rampe à +30 %, garde de douleur régionale retirée, séance arrêtée comptée comme confirmation de reprise) font échouer I1, I2, I6 et I8. Les mutations ont été retirées.
 - **Couverture du catalogue.** Les exercices du pack réel `base-fr.json` ont tous une région dans la taxonomie ; les 18 zones de douleur déclarables rejoignent une région ; « autre » reste non localisée.
 - **Non-régression.** Tests existants du Corps numérique relancés et verts (`DigitalBodyTest`, `DigitalBodyCancellationTest`, `BodyAmbitionSceneTest`, `BodyVoyageCountingTest`). Contrôles `check_duplicate_types`, `check_sealed_when`, `check_internal_exposure` verts.
 - **Rien d'interdit n'est touché.** Aucun fichier existant d'`engine-core` ou de `domain-model` n'est modifié ; aucun schéma, stockage, sauvegarde, permission ni signature ; aucun fichier épinglé par `tools/v2/quality` ; rien sous `v2/` ; aucun test existant modifié.
