@@ -263,7 +263,9 @@ internal suspend fun interpretAssistant(
     val turn = AssistantTurn(
         id = UUID.randomUUID().toString(),
         conversation = conversation,
-        at = now,
+        // A frozen or coarse repository clock must not tie two turns of one conversation:
+        // the newest turn always sorts after the one it answers.
+        at = maxOf(now, (previous.maxOfOrNull { it.at } ?: Long.MIN_VALUE) + 1),
         userText = persistedText ?: requestText,
         answer = outcome.answer,
         model = model,
