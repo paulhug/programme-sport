@@ -1,0 +1,567 @@
+{
+  "schema": 1,
+  "exerciseId": "hollow_rock",
+  "nameFr": "Balancement en creux",
+  "summaryFr": "Balancement en creux : depuis une forme de creux maîtrisée, on balance tout le corps d'un bloc, le tronc reste stable et le bas du dos ne décolle pas.",
+  "levelFr": "Intermédiaire",
+  "equipmentFr": [
+    "Tapis",
+    "Poids du corps — aucun lest inventé"
+  ],
+  "provenance": {
+    "kind": "SYNTHESIS_UNREVIEWED",
+    "noteFr": "Synthèse Programme Sport de repères d'entraînement usuels, non relue par un professionnel. La prescription de la séance (répétitions, tempo, repos, réserve) prime."
+  },
+  "setup": [
+    {
+      "id": "setup-hold",
+      "topic": "PLACEMENT",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Depuis le creux",
+      "detailFr": "Tu pars d'un maintien en creux maîtrisé, bas du dos stable.",
+      "whyFr": "Partir d'une position debout n'est pas le même exercice.",
+      "anchor": "LOWER_BACK"
+    },
+    {
+      "id": "setup-shape",
+      "topic": "BACK",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Forme de cuillère",
+      "detailFr": "Le corps garde la forme de cuillère : bras et jambes allongés.",
+      "whyFr": "Une forme cassée fait travailler le bas du dos.",
+      "anchor": "LOWER_BACK"
+    },
+    {
+      "id": "setup-amplitude",
+      "topic": "AMPLITUDE",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Balancement court",
+      "detailFr": "Le balancement est court, sur une amplitude que tu contrôles.",
+      "whyFr": "Un grand balancement Projectionne la charge sur le bas du dos.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "setup-breathe",
+      "topic": "BREATHING",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Respiration continue",
+      "detailFr": "Tu souffles et tu inspires sans bloquer l'air.",
+      "whyFr": "L'apnée fait monter la pression sur la colonne.",
+      "anchor": "ABDOMEN"
+    },
+    {
+      "id": "setup-neck",
+      "topic": "GAZE",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Nuque au sol",
+      "detailFr": "La tête reste alignée dans l'axe du corps.",
+      "whyFr": "Lever la tête pour regarder le sol tire sur la nuque.",
+      "anchor": "CHIN"
+    },
+    {
+      "id": "setup-space",
+      "topic": "PLACEMENT",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Espace dégagé",
+      "detailFr": "Tu as de la place devant et derrière pour basculer.",
+      "whyFr": "Frapper un mur en balançant blesse le dos.",
+      "anchor": "HEAD"
+    },
+    {
+      "id": "setup-feet",
+      "topic": "FEET",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Pieds au sol au départ",
+      "detailFr": "Au départ, les pieds sont posés au sol, les genoux repliés.",
+      "whyFr": "Des pieds déjà en l'air retirent le travail du tronc.",
+      "anchor": "FOOT"
+    },
+    {
+      "id": "setup-hands",
+      "topic": "HANDS",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Bras allongés au sol",
+      "detailFr": "Les bras sont allongés le long du corps, les paumes vers le ciel.",
+      "whyFr": "Des bras plissés vers le haut changent l'équilibre du tronc.",
+      "anchor": "HAND"
+    },
+    {
+      "id": "setup-grip",
+      "topic": "GRIP",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Rien à saisir",
+      "detailFr": "Les mains ne tiennent rien, elles sont simplement posées.",
+      "whyFr": "Chercher une prise contracte les épaules.",
+      "anchor": "HAND"
+    }
+  ],
+  "cues": [
+    {
+      "id": "cue-lumbar",
+      "topic": "BACK",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Le bas du dos reste au sol",
+      "detailFr": "Pendant tout le balancement, le bas du dos ne décolle pas du tapis.",
+      "whyFr": "Un tronc qui s'arrache reporte la charge sur les lombaires.",
+      "anchor": "LOWER_BACK",
+      "check": {
+        "kind": "HEIGHT_ABOVE",
+        "at": 0.5,
+        "a": "LOWER_BACK",
+        "b": "FLOOR",
+        "min": 0,
+        "max": 90
+      }
+    },
+    {
+      "id": "cue-rock",
+      "topic": "TRAJECTORY",
+      "stages": [
+        "CONCENTRIC"
+      ],
+      "shortFr": "Un bloc, sans coup de jambes",
+      "detailFr": "Tout le corps bascule ensemble, les jambes ne partent pas seules.",
+      "whyFr": "Des coups de jambes isolés retirent le travail du tronc.",
+      "anchor": "KNEE",
+      "check": {
+        "kind": "HEIGHT_ABOVE",
+        "at": 0.5,
+        "a": "KNEE",
+        "b": "FLOOR",
+        "min": 60,
+        "max": 400
+      }
+    },
+    {
+      "id": "cue-shoulder",
+      "topic": "SHOULDERS",
+      "stages": [
+        "CONCENTRIC"
+      ],
+      "shortFr": "Les épaules restent basses",
+      "detailFr": "Les épaules ne décollent pas plus que dans le maintien.",
+      "whyFr": "Un décollage excessif des épaules prend le relais.",
+      "anchor": "SHOULDER",
+      "check": {
+        "kind": "HEIGHT_ABOVE",
+        "at": 0.5,
+        "a": "SHOULDER",
+        "b": "FLOOR",
+        "min": 40,
+        "max": 260
+      }
+    },
+    {
+      "id": "cue-pelvis",
+      "topic": "PELVIS",
+      "stages": [
+        "CONCENTRIC"
+      ],
+      "shortFr": "Le bassin suit le mouvement",
+      "detailFr": "Le bassin bascule avec le buste, il ne reste pas fixe.",
+      "whyFr": "Un bassin immobile fait que le balancement ne se fait que par les jambes.",
+      "anchor": "PELVIS"
+    },
+    {
+      "id": "cue-path",
+      "topic": "TRAJECTORY",
+      "stages": [
+        "CONCENTRIC"
+      ],
+      "shortFr": "Un arc court et régulier",
+      "detailFr": "Le corps décrit un arc court et régulier, d'un bloc.",
+      "whyFr": "Un balancement ample comprime le bas du dos et le cou.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "cue-stop",
+      "topic": "AMPLITUDE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Tu arrêtes avant de relâcher",
+      "detailFr": "Tu termines le balancement avant de reposer le corps au sol.",
+      "whyFr": "Relâcher en mouvement Rebondit sur le tapis.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "hr-gaze",
+      "topic": "GAZE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Regard stable",
+      "detailFr": "Le regard reste devant, loin du sol.",
+      "whyFr": "Lever le menton tend la nuque.",
+      "anchor": "EYES"
+    },
+    {
+      "id": "hr-breathing",
+      "topic": "BREATHING",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Respirer",
+      "detailFr": "Inspire et souffle sans bloquer.",
+      "whyFr": "Pas d'apnée pendant l'effort.",
+      "anchor": "ABDOMEN"
+    },
+    {
+      "id": "hr-bracing",
+      "topic": "BRACING",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Ventre gainé",
+      "detailFr": "Le ventre reste serré pendant la répétition.",
+      "whyFr": "Le gainage tient le tronc.",
+      "anchor": "ABDOMEN"
+    },
+    {
+      "id": "hr-shoulders",
+      "topic": "SHOULDERS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Épaules basses",
+      "detailFr": "Les épaules restent loin des oreilles.",
+      "whyFr": "Des épaules haussées enlèvent de la place aux bras.",
+      "anchor": "SHOULDER"
+    },
+    {
+      "id": "hr-scapulae",
+      "topic": "SCAPULAE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Omoplates stables",
+      "detailFr": "Les omoplates ne s'ouvrent pas vers le plafond.",
+      "whyFr": "Le scapula qui part creuse le haut du dos.",
+      "anchor": "SCAPULA"
+    },
+    {
+      "id": "hr-wrists",
+      "topic": "WRISTS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Poignets dans l'axe",
+      "detailFr": "Les poignets restent droits, dans l'axe des avant-bras.",
+      "whyFr": "Un poignet cassé fatigue la main.",
+      "anchor": "WRIST"
+    },
+    {
+      "id": "hr-elbows",
+      "topic": "ELBOWS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Coudes guidés",
+      "detailFr": "Les coudes suivent la trajectoire prévue, sans écart excessif.",
+      "whyFr": "Protège l'articulation.",
+      "anchor": "ELBOW"
+    },
+    {
+      "id": "hr-amplitude",
+      "topic": "AMPLITUDE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Amplitude constante",
+      "detailFr": "La même amplitude à chaque répétition.",
+      "whyFr": "Rend les séances comparables.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "hr-rhythm",
+      "topic": "RHYTHM",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Tempo régulier",
+      "detailFr": "Descente et remontée de même durée, sans à-coup.",
+      "whyFr": "Un tempo propre garde la tension.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "hr-tempo",
+      "topic": "TEMPO",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Tempo d'apprentissage",
+      "detailFr": "Repère d'apprentissage : quand la séance prescrit un tempo, c'est lui qui s'applique.",
+      "whyFr": "La séance prime.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "hr-eccentric",
+      "topic": "ECCENTRIC",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Phase descendante contrôlée",
+      "detailFr": "La descente est maîtrisée, on ne laisse rien tomber.",
+      "whyFr": "La phase descendante compte autant que la remontée.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "hr-concentric",
+      "topic": "CONCENTRIC",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Remontée franche",
+      "detailFr": "La remontée se fait sans rebondir ni compenser.",
+      "whyFr": "Finition propre.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "hr-lockout",
+      "topic": "LOCKOUT",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Fin de répétition propre",
+      "detailFr": "La position de fin est tenue une seconde, sans secousse.",
+      "whyFr": "Le verrouillage protège l'articulation.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "hr-pause",
+      "topic": "PAUSE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Pas de rebond",
+      "detailFr": "On ne rebondit pas en fin de répétition.",
+      "whyFr": "Le rebond enlève du travail.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "hr-corrections",
+      "topic": "CORRECTIONS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Corriger avant de continuer",
+      "detailFr": "Si la posture part, tu arrêtes la répétition et tu reprends.",
+      "whyFr": "Continuer sur une position cassée n'apprend rien.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "hr-stop_signal",
+      "topic": "STOP_SIGNAL",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Arrêt si douleur",
+      "detailFr": "Tu arrêtes la série si une douleur vive apparaît.",
+      "whyFr": "Forcer sur une douleur vive peut aggraver une lésion.",
+      "anchor": "KNEE"
+    }
+  ],
+  "phases": [
+    {
+      "id": "ph-setup",
+      "stage": "SETUP",
+      "labelFr": "Installation",
+      "cueFr": "Tu prends la forme de creux et tu tiens."
+    },
+    {
+      "id": "ph-start",
+      "stage": "START",
+      "labelFr": "Départ",
+      "cueFr": "Le corps est immobile, le souffle est calme."
+    },
+    {
+      "id": "ph-rock",
+      "stage": "CONCENTRIC",
+      "labelFr": "Balancement",
+      "cueFr": "Tu bascules tout le corps, le tronc reste stable.",
+      "rigAt": 0.45,
+      "breathing": "EXHALE",
+      "durationHintFr": "≈ 1 s"
+    },
+    {
+      "id": "ph-hold",
+      "stage": "TOP_PAUSE",
+      "labelFr": "Fin du balancement",
+      "cueFr": "Tu arrêtes, la forme tient encore.",
+      "rigAt": 0.75,
+      "breathing": "FREE",
+      "durationHintFr": "1 à 2 s"
+    },
+    {
+      "id": "ph-down",
+      "stage": "ECCENTRIC",
+      "labelFr": "Retour",
+      "cueFr": "Tu repasses par le creux puis tu poses.",
+      "rigAt": 0.25,
+      "breathing": "INHALE",
+      "durationHintFr": "≈ 2 s"
+    },
+    {
+      "id": "ph-end",
+      "stage": "RACK",
+      "labelFr": "Fin",
+      "cueFr": "Tu souffles, tu relâches la tension."
+    }
+  ],
+  "tempo": {
+    "eccentricS": [
+      2.0,
+      3.0
+    ],
+    "bottomPauseS": [
+      1.0,
+      2.0
+    ],
+    "concentricFr": "Balancement court et maîtrisé",
+    "topPauseS": [
+      1.0,
+      2.0
+    ],
+    "noteFr": "Repère d'apprentissage : 8 à 12 balancements, sur une amplitude courte."
+  },
+  "errors": [
+    {
+      "id": "err-lumbar",
+      "titleFr": "Bas du dos creusé",
+      "region": "LOWER_BACK",
+      "stages": [
+        "ALL"
+      ],
+      "seeFr": "Le tronc s'arrache du sol à chaque balancement.",
+      "riskFr": "La crevasse lombaire reporte la charge sur le disque et comprime les nerfs.",
+      "fixFr": "Gaine le ventre, garde le bas du dos au sol.",
+      "severity": "CORRECT"
+    },
+    {
+      "id": "err-kick",
+      "titleFr": "Coup de jambes",
+      "region": "PELVIS",
+      "stages": [
+        "ALL"
+      ],
+      "seeFr": "Les jambes partent seules, le buste ne suit pas.",
+      "riskFr": "Le mouvement se fait alors par les hanches, pas par le tronc.",
+      "fixFr": "Balance tout le corps d'un bloc.",
+      "severity": "CORRECT",
+      "fault": "FEET_UNSTABLE"
+    },
+    {
+      "id": "err-fast",
+      "titleFr": "Balancement trop ample",
+      "region": "LOWER_BACK",
+      "stages": [
+        "ALL"
+      ],
+      "seeFr": "On balance de plus en plus haut, de plus en plus vite.",
+      "riskFr": "L'amplitude incontrôlée comprime le bas du dos et le cou.",
+      "fixFr": "Reste sur une amplitude courte et régulière.",
+      "severity": "CORRECT"
+    },
+    {
+      "id": "err-pain",
+      "titleFr": "Douleur vive",
+      "region": "LOWER_BACK",
+      "stages": [
+        "ALL"
+      ],
+      "seeFr": "Douleur nette au bas du dos, aux épaules ou à la nuque.",
+      "riskFr": "Forcer sur une douleur vive peut aggraver une lésion.",
+      "fixFr": "Arrête la série. Consulter si la douleur persiste.",
+      "severity": "STOP"
+    }
+  ],
+  "sensations": {
+    "expectedFr": [
+      "Abdominaux.",
+      "Tempo régulier.",
+      "Respiration."
+    ],
+    "mustNotHurtFr": [
+      "Bas du dos.",
+      "Nuque.",
+      "Épaules."
+    ]
+  },
+  "muscleRolesFr": {
+    "muscle:rectus_abdominis": "Moteur principal : rectus abdominis.",
+    "muscle:transversus_abdominis": "Moteur principal : transversus abdominis.",
+    "muscle:iliopsoas": "Aident le mouvement : iliopsoas.",
+    "muscle:external_oblique": "Aident le mouvement : external oblique.",
+    "muscle:rectus_femoris": "Aident le mouvement : rectus femoris.",
+    "muscle:serratus_anterior": "Stabilise : serratus anterior."
+  },
+  "joints": [
+    {
+      "code": "lumbar_spine",
+      "labelFr": "Bas du dos",
+      "attentionFr": "Reste au sol, il ne se creuse pas.",
+      "anchor": "LOWER_BACK"
+    },
+    {
+      "code": "hip",
+      "labelFr": "Hanche",
+      "attentionFr": "Les jambes bougent avec le buste, pas seules.",
+      "anchor": "PELVIS"
+    }
+  ],
+  "safety": {
+    "setupFr": [
+      "Un tapis, au sol.",
+      "Espace dégagé devant et derrière pour basculer."
+    ],
+    "aloneFr": [
+      "Personne ne te balance : c'est ton tronc qui fait le mouvement."
+    ],
+    "failureFr": [
+      "Tu poses le corps, tu souffles, tu reprends."
+    ]
+  },
+  "variants": [
+    {
+      "kind": "EASIER",
+      "nameFr": "Balancement sans déplacement",
+      "whyFr": "Le buste bouge seul, les jambes restent au sol. Hors catalogue de l'application.",
+      "catalogId": null
+    },
+    {
+      "kind": "BODYWEIGHT",
+      "nameFr": "Maintien en creux",
+      "whyFr": "La même position tenue sans balancement.",
+      "catalogId": "hollow_hold"
+    },
+    {
+      "kind": "ALTERNATIVE",
+      "nameFr": "Roullement du bassin",
+      "whyFr": "La même famille, en mouvement.",
+      "catalogId": "reverse_crunch"
+    }
+  ],
+  "notApplicable": {
+    "EQUIPMENT_VARIANTS": "Pas de machine : un tapis suffit."
+  }
+}
