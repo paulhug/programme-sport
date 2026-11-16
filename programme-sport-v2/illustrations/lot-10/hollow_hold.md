@@ -19,9 +19,9 @@ Tapis. Aucun matériel, aucun lest.
 
 | Étape | Ce qu'on voit | Mesures du guide (borne) |
 |---|---|---|
-| **0,00 — Départ** | Sur le dos, genoux repliés, pieds au sol, bras le long du corps. | bas du dos à **19,1 mm** du sol (0..90) — il ne creuse pas ; épaule à **84,3 mm** (40..260) ; cheville à **119 mm** du sol |
-| **0,45 — Éloignement** | Les bras et les jambes s'écartent du sol, le tronc ne bouge pas. | cheville à **164,4 mm** du sol (60..300) — les pieds décollent ; coude à 134,3° ; genou de 103,0° à 132,8° — la jambe s'allonge |
-| **0,75 — Maintien** | La forme de creux tient, le bas du dos reste au sol. | tronc à 180,0° (le buste ne se redresse pas) ; coude à 126,6° ; genou à 163,3° — la jambe est allongée ; cheville à 180 mm du sol |
+| **0,00 — Départ** | Sur le dos, genoux repliés, pieds au sol, bras le long du corps. | bas du dos à **19,1 mm** du sol (0..90) — il ne creuse pas ; épaule à **84,3 mm** (40..260) ; cheville à **192 mm** du sol |
+| **0,45 — Éloignement** | Les bras et les jambes s'écartent du sol, le tronc ne bouge pas. | cheville à **237,2 mm** du sol (60..300) — les pieds décollent ; coude à 134,3° ; genou de 104,9° à 132,5° — la jambe s'allonge |
+| **0,75 — Maintien** | La forme de creux tient, le bas du dos reste au sol. | tronc à 180,0° (le buste ne se redresse pas) ; coude à 126,6° ; genou à 158,4° — la jambe est allongée ; cheville à 253 mm du sol |
 | **1,00 — Retour** | On repose les membres. | retour aux valeurs du départ |
 
 ## Grille de contrôle
@@ -29,10 +29,10 @@ Tapis. Aucun matériel, aucun lest.
 | Critère | Constat |
 |---|---|
 | Anatomie juste à chaque étape | allongé sur le dos, genoux repliés au départ puis jambes allongées, bras le long du corps, bas du dos posé pendant tout le mouvement |
-| Le mouvement progresse | 4 images : les pieds décollent de 61 mm, le genou passe de 103,0° à 163,3°, le tronc ne bouge pas d'un degré |
+| Le mouvement progresse | 4 images : les pieds décollent de 61 mm, le genou passe de 104,9° à 158,4°, le tronc ne bouge pas d'un degré |
 | Matériel | tapis et sol dans le cadre, aucun objet inventé |
 | Cadrage | même échelle et même hauteur de sol que les autres planches du lot |
-| Consignes = dessin | « le bas du dos reste au sol » → 19,1 mm ; « les bras s'éloignent du sol » → poignet à 80,3 mm ; « les jambes s'éloignent du sol » → cheville à 164,4 mm ; « les épaules décollent à peine » → 84,3 mm |
+| Consignes = dessin | « le bas du dos reste au sol » → 19,1 mm ; « les bras s'éloignent du sol » → poignet à 80,3 mm ; « les jambes s'éloignent du sol » → cheville à 237,2 mm ; « les épaules décollent à peine » → 84,3 mm |
 | Clair / sombre, 640 px / 200 px | planches produites ; vignette lisible |
 
 **Ligne de grille : 6/6.**

@@ -47,8 +47,11 @@ object HollowHold : ExerciseMotion {
     private val hip = Vec(560f, L55_FLOOR - 46f)
     /** Genoux repliés au départ, au-dessus des hanches. */
     private val kneeRest = Vec(750f, L55_FLOOR - 250f)
-    /** Pieds posés au sol au départ. */
-    private val ankleRest = Vec(890f, L55_FLOOR - 62f)
+    /**
+     * Pieds au départ : posés au sol, les orteils juste au-dessus du tapis (cheville à 100 u du
+     * sol, pied à 110° — les orteils ne doivent pas traverser le tapis).
+     */
+    private val ankleRest = Vec(890f, L55_FLOOR - 100f)
     /**
      * Bras le long du corps, mains à plat sur le tapis **à côté des fesses** : le poignet est à
      * 630 u, soit 292 u de l'épaule (338 u) — le bras est tendu le long du tronc, pas replié.
@@ -80,12 +83,16 @@ object HollowHold : ExerciseMotion {
         // Le pied reste en plantarflexion (orteils vers l'extérieur) : au-delà de 150° d'écart au
         // tibia, la flexion dorsale de cheville sortait de sa plage (mesuré +45,7° pour une limite
         // à +45° ; le balayage donne 150° → max +39,9°).
-        val ankle = ankleRest + Vec(e * 1.8f, -e * 0.7f)
+        val ankle = ankleRest + Vec(e * 1.6f, -e * 0.7f)
         val knee = kneeRest + Vec(e * 0.6f, -e * 0.3f)
         return solveSplitPose(
             hip = hip, trunk = trunk, neck = trunk, head = trunk,
             ankleNear = ankle, ankleFar = ankle + FAR,
-            footNear = deg(150f), footFar = deg(150f),
+            // Pied en plantarflexion, orteils vers le tapis : la jambe s'allongeant, le tibia
+            // devient horizontal et l'angle de 150° faisait sortir la flexion dorsale de sa plage
+            // (mesuré +46,4° pour une limite à +45°). À 110° la cheville relevée, la flexion
+            // dorsale reste entre -8° et +32° sur tout le cycle.
+            footNear = deg(110f), footFar = deg(110f),
             // Genou : il reste fléchi (le mouvement est au tronc, pas à la hanche).
             knee = { -it.y },
             wristNear = wrist, wristFar = wrist + FAR,
