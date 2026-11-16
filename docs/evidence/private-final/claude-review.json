@@ -157,6 +157,7 @@
     "16/11 : empreinte des repères alignée sur l'état affiché ; attente de la proposition d'étape dans le test de clarification.",
     "16/11 : les suites V1.1 en échec sont rejouées une fois, seules, dans un Gradle neuf ; elles doivent passer (au plus 12), et les échecs de la première passe restent consignés.",
     "16/11 : témoin logiciel du corps explicite sous Robolectric (fenêtre déclarée accélérée mais jamais dessinée) ; production inchangée.",
-    "16/11 : délai de la tâche de tests app-ui porté à 70 min (cohorte V1.1 de 2 248 tests coupée à 40 min sur runner)."
+    "16/11 : délai de la tâche de tests app-ui porté à 70 min (cohorte V1.1 de 2 248 tests coupée à 40 min sur runner).",
+    "16/11 : parcours Ambition, bouton du détail allongé ramené à l'écran après le geste (aucune assertion retirée)."
   ]
 }
