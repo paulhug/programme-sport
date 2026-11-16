@@ -58,6 +58,8 @@ class Lcl37GuideMotionsTest {
         "arch_hold", "broad_jump", "burpee_step", "chest_bar", "crunch",
         // Lot L-CL-55 : lot 10, cinq exercices au sol sans guide.
         "hollow_hold", "hollow_rock", "reverse_crunch", "single_bridge", "scap_pushup",
+        // Lot L-CL-56 : lot 11, cinq exercices sans guide.
+        "db_bench", "hollow_tuck", "mountain_climber", "calf_seated", "db_row",
             ).filterNot { it in receivedLcl46 },
             ExerciseMotions.CANDIDATE_IDS,
         )

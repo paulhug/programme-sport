@@ -678,6 +678,7 @@ object Motions3D {
         ArchHold3D, BroadJump3D, BurpeeStep3D, ChestBar3D, Crunch3D,
         // Lot L-CL-55 : lot 10, cinq exercices au sol sans guide.
         HollowHold3D, HollowRock3D, ReverseCrunch3D, SingleBridge3D, ScapPushup3D,
+        DbBench3D, HollowTuck3D, MountainClimber3D, CalfSeated3D, DbRow3D,
     )
     /**
      * Ancien parking L-CL-42 « études » : vide depuis L-CL-43 (bulgarian_split / db_step_up
