@@ -18,3 +18,6 @@ Code produit uniquement, aucun test modifié, mêmes interdits que d'habitude :
 - uniquement des données SYNTHETIC.
 
 Préviens quand c'est terminé.
+
+AJOUT (16/11, 1 h 30 UTC) — même famille, la frontière de semaine :
+PlanningJournalCourseJourneyTest#explicitCourseChoicePersistsThenCorrectionAndDeletionRestoreBothCourses échoue lundi 16/11 juste après minuit (vert dimanche soir) : « planning-row-done-<id> » introuvable via performScrollTo. Le test crée une activité à 00 h 05 du jour local (Europe/Paris), alors que l'hôte est en TZ=UTC. Vérifie que la semaine affichée, la date de l'activité et le jour courant sont tous calculés dans le fuseau de la personne (Settings.timeZoneId), et non dans le fuseau système. Corrige le produit, pas le test. Relance aussi la CI-like : TZ=UTC et TZ=Europe/Paris.
