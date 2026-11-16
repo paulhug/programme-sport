@@ -353,7 +353,7 @@ object CoachingBrain {
                 val reason = CoachingReason(CoachingRule.AMBITIONS_SHARE, Verdict.VOLUME_REDUIT, r,
                     rampValues(r, ramp, done) + value("partage.attribue", allotted.getValue(d.id), "UA", null) + value("partage.demande", d.amount, "UA", null),
                     (ramp.sources + ordered.flatMap { it.goalIds }.distinct().sorted().map { SourceRef("goal", it, null, null) }).distinct(), states.getValue(r).status,
-                    "${cap(name(r))} : tes objectifs se partagent ${number(round1(budget))} UA cette semaine, selon leur priorité.",
+                    "${cap(name(r))} : tes objectifs se partagent l'équivalent de ${number(round1(budget))} séries dures cette semaine, selon leur priorité.",
                     journalEmpty = ramp.sources.isEmpty())
                 while (members.sumOf { dose(it, r) } > allotted.getValue(d.id) + EPS) {
                     val target = members.flatMap { work[it] }.filter { dose(it, r) > EPS }
@@ -379,9 +379,13 @@ object CoachingBrain {
             val done = realized(worst.region, worst.day)
             removeSet(target, CoachingReason(CoachingRule.RAMP_WEEKLY, Verdict.VOLUME_REDUIT, worst.region, rampValues(worst.region, ramp, done),
                 ramp.sources, states.getValue(worst.region).status,
-                "${cap(name(worst.region))} : pas plus de ${number(round1(ramp.cap))} UA sur 7 jours" +
-                    (if (ramp.cap <= FLOOR_UA + EPS) ", le plancher de départ." else ", ${percent(delta)} % au-dessus de ta meilleure semaine récente au plus."),
-                listOf("Une UA vaut environ une série dure sur un muscle principal."), journalEmpty = ramp.sources.isEmpty()))
+                "${cap(name(worst.region))} : pas plus de l'équivalent de ${number(round1(ramp.cap))} séries dures sur 7 jours" +
+                    (when {
+                        ramp.cap <= FLOOR_UA + EPS -> ", le volume de départ."
+                        ramp.returnFactor * ramp.typicalWeek > (1 + delta) * ramp.bestOfThree -> ", ${percent(ramp.returnFactor)} % de ta semaine habituelle."
+                        else -> ", ${percent(delta)} % de plus que ta meilleure semaine récente."
+                    }),
+                listOf("Une série dure sur un muscle principal compte pour 1 ; une série facile ou secondaire, pour moins."), journalEmpty = ramp.sources.isEmpty()))
         }
 
         // Une étape dont le prérequis est retiré ne peut pas être lancée : elle part avec lui.
@@ -421,7 +425,10 @@ object CoachingBrain {
                         used.map { states.getValue(it).status }.maxByOrNull { it.ordinal } ?: EvidenceStatus.INSUFFISANT,
                         if (w.counted) "Région disponible, charge habituelle : une progression est possible." else "Étape gardée telle quelle."))
                 }
-                CoachingDecision(c.plan.id, w.step.id, w.step.exercise, verdict, w.step, adjusted, w.reasons.toList())
+                // Ordre de la cascade ; pour une même règle, la région la plus sollicitée d'abord.
+                val stage = w.reasons.map { it.rule }.distinct()
+                val reasons = w.reasons.sortedWith(compareBy<CoachingReason>({ stage.indexOf(it.rule) }, { -(it.region?.let { r -> w.shares?.get(r) } ?: 1.0) }, { it.region.orEmpty() }))
+                CoachingDecision(c.plan.id, w.step.id, w.step.exercise, verdict, w.step, adjusted, reasons)
             }
             AdaptedSession(c, c.plan.copy(steps = decisions.mapNotNull { it.adjusted }), decisions)
         }
