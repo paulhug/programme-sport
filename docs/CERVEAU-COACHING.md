@@ -59,7 +59,8 @@ dose(série, région k) = v(série) × φ(effort) × part(exercice, k)
 
 - **Volume `v`.** Série en répétitions : `v = 1`. Série en durée ou en distance (gainage, course, rameur) : `v = minutes / 6`, bornée à `[0,25 ; 10]`. Pour une distance sans durée, `minutes = distance / 1000 × 6` (allure neutre de 6 min/km, dite comme estimation).
 - **Effort `φ`.** L'effort vient d'`EffortScale.effort(rpe, rir)` (déclaré, sinon déduit du RIR). `φ(RPE) = clamp((RPE − 3) / 6 ; 0,15 ; 1,15)` : RPE 9 → 1 ; RPE 6 → 0,5 ; RPE 10 → 1,15.
-- **Effort inconnu.** `φ` central = 0,67 (RPE 7), et la série porte un intervalle `[φ(5) ; φ(10)] = [0,33 ; 1,15]`. L'inconnu n'est jamais remplacé par une valeur présentée comme sûre.
+- **Effort inconnu.** `φ` central = l'**effort habituel** de la personne `φ_hab` : médiane de ses séries à effort renseigné sur 42 jours (au moins 5), sinon `φ(8) = 0,83`. Si l'étape prévue de cette série était dure, `max(φ_hab ; φ(9))`. La série porte un intervalle `[φ(5) ; φ(10)] = [0,33 ; 1,15]`. L'inconnu n'est jamais remplacé par une valeur présentée comme sûre.
+- **Effort nominal d'une étape prévue.** La même règle : `φ_hab`, et `max(φ_hab ; φ(9))` pour une étape dure. Prévu et réalisé sont donc comptés de la même façon ; sans cela, une personne qui note systématiquement un effort plus bas que le plan verrait son plafond se réduire de semaine en semaine sans raison.
 - **Part `part(exercice, k)`.** Rôle le plus fort d'un muscle de l'exercice dans la région : principal 1, secondaire 0,5, stabilisateur 0,25. C'est la convention déjà affichée par le Corps numérique. Une région n'est comptée qu'une fois par série, quel que soit le nombre de ses muscles.
 
 Activité sans série (sortie de course importée, par exemple) : une seule dose `v = minutes actives / 6`, `φ` depuis le RPE de l'activité, répartie par `RegionAtlas` sur l'identifiant du sport. Sport sans correspondance anatomique : la dose est **non localisée**, comptée dans l'incertitude, jamais répartie au hasard.
@@ -72,10 +73,12 @@ Modèle à deux composantes (Banister et al. 1975 ; Calvert et al. 1976 ; Busso 
 
 ```
 A_k(t) = Σ w_i · 2^(−(t − t_i) / 36 h)                      fatigue locale (UA)
-F_k(t) = (1/7)  · Σ w_i · e^(−(t − t_i) / 7 j)              fatigue de charge (UA/jour)
-G_k(t) = (1/42) · Σ w_i · e^(−(t − t_i) / 42 j)             aptitude, charge supportée (UA/jour)
-R_k(t) = F_k / G_k                                          rapport charge récente / charge habituelle
+F_k(t) = Σ w_i · e^(−(t − t_i) / 7 j)  / (7  · (1 − e^(−T / 7 j)))     fatigue de charge (UA/jour)
+G_k(t) = Σ w_i · e^(−(t − t_i) / 42 j) / (42 · (1 − e^(−T / 42 j)))    aptitude, charge supportée (UA/jour)
+R_k(t) = F_k / G_k                                                     rapport charge récente / charge habituelle
 ```
+
+`T` est l'âge du journal (au moins un jour). Le diviseur `1 − e^(−T/τ)` est la **correction de démarrage** des moyennes exponentielles : sans elle, un journal de quatre semaines à charge parfaitement régulière afficherait `R ≈ 2`, une fausse pointe. Avec elle, une charge régulière donne `R ≈ 1` quel que soit l'âge du journal. `R` est calculé à hypothèse d'effort constante (bas, central, haut) et la plus grande des trois valeurs est retenue.
 
 | Constante | Valeur | Justification |
 | --- | --- | --- |
@@ -144,17 +147,19 @@ Les contraintes sont appliquées dans cet ordre ; chacune ne peut que restreindr
 
 1. **Douleur** (§4.3).
 2. **Reprise après pause** (§4.5).
-3. **Fatigue régionale** : région `CHARGEE` le jour prévu → `INTENSITE_PLAFONNEE` pour les étapes dont la part sur cette région est ≥ 0,5 ; région `EN_RECUPERATION`, tendance `EN_HAUSSE` ou `INCONNUE` → `MAINTENUE` ; tendance `POINTE` → `INTENSITE_PLAFONNEE`. La fatigue du jour prévu est projetée : décroissance de `A`, plus les candidats placés avant.
+3. **Fatigue régionale** : région `CHARGEE` le jour prévu → `INTENSITE_PLAFONNEE` pour les étapes dont la part sur cette région est ≥ 0,5 ; région `EN_RECUPERATION`, tendance `EN_HAUSSE` ou `INCONNUE` → `MAINTENUE` ; tendance `POINTE` → `INTENSITE_PLAFONNEE`. La fatigue du jour prévu est projetée : décroissance de `A`, plus les candidats placés avant. Une étape dont l'exercice n'a pas de région connue est `MAINTENUE`.
 4. **Séance interrompue** (§4.6).
 5. **Objectifs concurrents** (§4.7), puis **rampe hebdomadaire** (§4.4), qui a le dernier mot sur le volume.
+6. **Prérequis** : une étape dont une dépendance (`Step.dependsOn`) a été retirée est retirée aussi ; le réducteur de séance ne pourrait pas la lancer.
 
 ### 4.3 Douleur
 
 Une douleur est ouverte au sens de `RestrictionGate.isOpen`.
 
 - Étape qui correspond à une règle de la douleur (`RestrictionGate.matching`, inchangé) → `RETIREE`.
-- Étape dont l'exercice sollicite une **région douloureuse** (part > 0), sans règle correspondante → `INTENSITE_PLAFONNEE`, et jamais de progression.
-- Région douloureuse : régions de la taxonomie rattachées à la zone déclarée (`RegionAtlas.painRegions`). Zone non reconnue ou « autre » : **toutes** les régions sont tenues pour douloureuses (même prudence que `BodyLocation.affects`).
+- Étape dont l'exercice **met en jeu une région douloureuse**, sans règle correspondante → `INTENSITE_PLAFONNEE`, et jamais de progression. « Mettre en jeu » (`RegionAtlas.touches`) couvre les régions des muscles de l'exercice **et celles des articulations qu'il charge** : un genou douloureux concerne un squat, même si aucun muscle n'est « dans le genou ».
+- Région douloureuse : régions de la taxonomie rattachées à la zone déclarée (`RegionAtlas.painRegions` : identifiant anatomique stocké, sinon zone historique par `LegacyBodyBridge`). Zone non reconnue ou « autre » : **toutes** les régions sont tenues pour douloureuses (même prudence que `BodyLocation.affects`).
+- Exercice sans région connue et douleur ouverte : tenu pour concerné.
 
 Le cerveau ne lève aucune restriction existante et n'en remplace aucune : `SessionActionSafety` et `RestrictionGate` continuent de s'appliquer après lui.
 
@@ -163,8 +168,8 @@ Le cerveau ne lève aucune restriction existante et n'en remplace aucune : `Sess
 Jours civils dans le fuseau de la personne ; `J0` = aujourd'hui. Pour une région `k` :
 
 ```
-P1, P2, P3 = doses réalisées des fenêtres [J0−7 ; J0−1], [J0−14 ; J0−8], [J0−21 ; J0−15]
-B_k = max(P1, P2, P3)                           meilleure des trois dernières semaines
+B_k = plus grande dose réalisée sur une fenêtre de 7 jours contenue dans [J0−21 ; J0−1]
+                                                meilleure semaine glissante des trois dernières
 H_k = médiane des doses non nulles des 15 fenêtres de 7 jours avant J0 (0 s'il y en a moins de 3)
 Plafond_k = max( PLANCHER ; (1 + δ) · B_k ; ρ_k · H_k )
 ```
@@ -172,22 +177,23 @@ Plafond_k = max( PLANCHER ; (1 + δ) · B_k ; ρ_k · H_k )
 - `δ = min(Policy.maxLoadJump ; 0,10)` : +10 % au plus, la règle déjà retenue pour le volume de course (D-43) et pour la charge d'un exercice. Un pack ne peut pas l'élargir.
 - `PLANCHER = 4 UA` par région et par fenêtre de 7 jours : le bas de la plage de volume minimal efficace (environ 4 séries par groupe musculaire et par semaine, Schoenfeld et al. 2017 ; Iversen et al. 2021). Sans lui, un journal vide interdirait toute première séance.
 - `ρ_k ≤ 0,9` : coefficient de reprise du §4.5. Il autorise à revenir **vers** sa semaine habituelle après une semaine légère ou une pause, jamais au-dessus.
+- `B_k` est une fenêtre **glissante** et non trois semaines alignées sur aujourd'hui : un rythme « tous les trois jours » alterne des semaines à 2 et à 3 séances, et un découpage fixe le sous-estimerait une fois sur deux.
 
-**Règle.** Pour chaque candidat placé au jour `J0 + d` et chaque région : la dose réalisée des jours `[J0 + d − 6 ; J0]` plus la dose **proposée** des jours `[J0 ; J0 + d]` (bornée à la fenêtre de 7 jours) ne dépasse pas `Plafond_k`. Les doses proposées sont évaluées sur leur borne haute (effort prévu : `10 − RIR`, RPE 9 pour une étape `hard`, RPE 8 sinon).
+**Règle.** Pour chaque candidat placé au jour `J0 + d` et chaque région : la dose réalisée des jours `[J0 + d − 6 ; J0]` plus la dose **proposée** des jours `[J0 ; J0 + d]` (bornée à la fenêtre de 7 jours) ne dépasse pas `Plafond_k`. Les doses proposées sont évaluées à l'effort nominal du §3.2.
 
 Quand la règle est violée, on retire **une série à la fois** à l'étape qui pèse le plus sur la région la plus en dépassement (départage : ordre des candidats, puis identifiant d'étape) jusqu'au respect. Une étape tombée à zéro série est `RETIREE`. L'algorithme termine : le nombre total de séries décroît strictement.
 
 ### 4.5 Reprise après pause
 
-Par région. Une **pause** est un écart d'au moins 7 jours entre deux expositions consécutives, ou entre la dernière exposition et aujourd'hui, terminé depuis 21 jours au plus (ou en cours).
+Par région. Une **pause** est un écart d'au moins 10 jours entre deux expositions consécutives, ou entre la dernière exposition et aujourd'hui, terminé depuis 21 jours au plus (ou en cours). Dix jours et non sept (le seuil de `CoachRecovery`, qui raisonne par objectif) : une région travaillée une fois par semaine n'est pas en pause.
 
-| Longueur de la pause | `ρ` de départ | Intensité |
+| Longueur de la pause | `ρ` de départ | Intensité tant que la reprise est ouverte |
 | --- | --- | --- |
-| 7 à 27 jours | 0,7 | `MAINTENUE` |
+| 10 à 27 jours | 0,7 | `INTENSITE_PLAFONNEE` |
 | 28 jours ou plus | 0,5 | `INTENSITE_PLAFONNEE` (repères à renouveler) |
 | aucune pause | 0,9 | — |
 
-Chaque exposition **complète** depuis la fin de la pause ajoute 0,1, jusqu'à 0,9 ; après trois, la reprise est close. Ce sont les paliers 70 / 80 / 90 % de `CoachRecovery`, portés de l'objectif à la région. Aucun rattrapage : le volume manqué n'est jamais ajouté.
+Chaque exposition **complète** depuis la fin de la pause ajoute 0,1, jusqu'à 0,9 ; après trois, la reprise est close. Ce sont les paliers 70 / 80 / 90 % de `CoachRecovery`, et son interdiction du travail dur pendant la reprise, portés de l'objectif à la région. Aucun rattrapage : le volume manqué n'est jamais ajouté.
 
 ### 4.6 Séance interrompue
 
@@ -212,18 +218,20 @@ Propriétés : la somme attribuée ne dépasse jamais le budget ; personne ne re
 
 ## 5. Lot 3 — invariants de sécurité
 
-Démontrés par des tests de propriétés : générateur à graine fixe, plusieurs centaines de journaux synthétiques par propriété, graine imprimée en cas d'échec. Aucune dépendance nouvelle.
+Démontrés par des tests de propriétés : générateur à graine fixe, 400 journaux synthétiques par propriété (1 000 pour le partage), graine imprimée en cas d'échec. Aucune dépendance nouvelle.
+
+Une première version de ce document annonçait une « monotonie de la douleur » (ajouter une douleur ne peut pas augmenter le volume proposé). Elle est **fausse** telle quelle : plafonner l'intensité d'une étape réduit sa dose, ce qui peut laisser passer une série de plus sous le même plafond. L'invariant vrai est I2 (aucune intensité sur la région) joint à I1 (le plafond ne bouge pas) ; I5 a été remplacé par la stabilité.
 
 | N° | Invariant | Énoncé vérifié |
 | --- | --- | --- |
-| I1 | **Rampe bornée** | Pour tout journal, tout ensemble de candidats, toute région et toute fenêtre de 7 jours contenant une séance proposée : réalisé + proposé ≤ `max(4 UA ; 1,10 × meilleure des 3 dernières semaines ; 0,9 × semaine habituelle)`. |
+| I1 | **Rampe bornée** | Pour tout journal, tout ensemble de candidats, toute région et toute fenêtre de 7 jours contenant une dose proposée : réalisé + proposé ≤ `max(4 UA ; 1,10 × meilleure semaine glissante des 21 derniers jours ; 0,9 × semaine habituelle)`. La borne est recalculée dans le test, indépendamment du gouverneur. |
 | I2 | **Douleur** | Aucune étape du plan ajusté ne sollicite une région douloureuse avec `hard = true`, un RIR < 3 ou un verdict `PROGRESSION_ADMISE`. Aucune étape correspondant à une règle de douleur ne subsiste. |
 | I3 | **Déterminisme** | Même journal, mêmes candidats, même instant ⇒ proposition identique, y compris après permutation des activités, des douleurs et des séries. |
 | I4 | **Le cerveau n'ajoute rien** | Chaque étape ajustée existe dans le candidat ; ses séries, sa charge et ses répétitions ne dépassent jamais celles du candidat ; son RIR n'est jamais plus bas. |
-| I5 | **Monotonie de la douleur** | Ajouter une douleur ouverte ne peut pas augmenter le volume ni l'intensité proposés. |
+| I5 | **Stabilité** | Repasser la proposition ajustée dans le cerveau, avec le même journal, ne la change plus : c'est un point fixe. |
 | I6 | **Séance arrêtée** | Une séance partielle pèse exactement ses séries réalisées, jamais plus que la même séance terminée, et ne confirme aucun palier de reprise. |
 | I7 | **Signal d'alerte** | Avec un signal d'alerte ouvert, la proposition ne contient aucune étape. |
-| I8 | **Explication complète** | Toute décision autre que `PROGRESSION_ADMISE` cite au moins une entrée du journal ou dit explicitement que le journal est vide ; toute entrée citée existe dans le journal fourni. |
+| I8 | **Explication complète** | Toute raison autre que `none` cite au moins une entrée du journal ou dit explicitement que le journal est vide ; toute entrée citée (activité, série, douleur, objectif) existe dans le journal fourni ; une activité citée est une activité retenue, jamais future ni à revoir. |
 | I9 | **Bornes du modèle** | `A`, `F`, `G` ≥ 0 ; borne basse ≤ centrale ≤ haute ; sans nouvelle dose, `A` décroît avec le temps. |
 | I10 | **Partage** | Les cinq propriétés du §4.7. |
 
@@ -233,12 +241,15 @@ Le système de preuves existant est réutilisé tel quel (`SelfModel.kt`) : `Sou
 
 Chaque `CoachingDecision` porte :
 
-- `rule` : identifiant stable de la règle (`pain.rule`, `pain.region`, `return.pause`, `fatigue.local`, `load.spike`, `interrupted.last`, `ramp.weekly`, `ambitions.share`, `data.sparse`, `none`) ;
+- `rule` : identifiant stable de la règle (`pain.red_flag`, `pain.rule`, `pain.region`, `dependency.retired`, `return.pause`, `fatigue.local`, `load.spike`, `load.rising`, `data.sparse`, `data.unmapped`, `interrupted.last`, `ambitions.share`, `ramp.weekly`, `none`) ;
 - `values` : les `UsedValue` qui ont décidé (dose de la fenêtre, plafond, `A`, `R`, `ρ`…), nature `ESTIMATION`, chacune rattachée à l'entrée du journal qui la porte quand il y en a une ;
 - `sources` : les `SourceRef` exacts — `activity` pour chaque séance entrée dans la valeur, `set` pour les séries quand la règle porte sur une séance précise, `pain` pour la douleur ;
 - `status` : le niveau de preuve de la région concernée ;
-- `whyFr` : une phrase courte, au tutoiement, sans jargon (règles d'écriture D-58), construite depuis les valeurs et jamais l'inverse ;
+- `whyFr` : une phrase courte, au tutoiement, sans jargon (règles d'écriture D-58), construite depuis les valeurs et jamais l'inverse. L'unité interne n'est jamais montrée : la phrase dit « l'équivalent de 9 séries dures » ;
+- `journalEmpty` : vrai quand aucune entrée ne porte la raison — dit, jamais masqué ;
 - `limits` : ce que le modèle ne sait pas.
+
+`CoachingExplanation.linesFr` rend ces raisons en lignes, la plus restrictive d'abord, chacune suivie de ce qu'elle cite (« D'après 2 séances du 10 juin au 14 juin. »).
 
 Le modèle de langage peut commenter ces décisions ; il n'en produit aucune et n'en reçoit aucun chiffre qui ne soit dans `values`.
 
@@ -277,9 +288,49 @@ Ce qui n'est pas touché : stockage chiffré, sauvegardes, schémas Room, permis
 
 ## 9. État
 
-*(Mis à jour à chaque lot.)*
+Mis à jour le 16/11/2026, HEAD de `fable/cerveau-coaching`.
 
-| Lot | État |
-| --- | --- |
-| L0 Conception | Fait |
-| L1 à L6 | À faire |
+### 9.1 Fait et testé (logique pure, JVM)
+
+| Lot | Contenu | Fichiers | Tests |
+| --- | --- | --- | --- |
+| L0 | Conception | ce document | — |
+| L1 | Dose par région, fatigue locale, fatigue et aptitude, incertitude | `engine-core/.../cerveau/RegionAtlas.kt`, `RegionalLoad.kt` | `RegionalLoadModelTest` (13) |
+| L2 | Gouverneur : douleur, reprise, fatigue, séance arrêtée, partage entre objectifs, rampe | `engine-core/.../cerveau/CoachingBrain.kt` | `CoachingGovernorTest` (18) |
+| L3 | Invariants I1 à I10 par tests de propriétés | — | `CoachingInvariantsPropertyTest` (11) |
+| L4 | Explications citées, lignes lisibles, pont `CoachTrajectory` → candidates | `engine-core/.../cerveau/CoachingExplanation.kt` | `CoachingExplanationTest` (5) |
+| L5 | Atlas sur la taxonomie anatomique réelle | `experience-2027/.../body/AnatomyRegionAtlas.kt` | `AnatomyRegionAtlasTest` (6) |
+
+53 tests, tous verts en local. Commandes :
+
+```
+TZ=UTC ./gradlew -q :engine-core:test --tests 'com.programmesport.cerveau.*' --max-workers=2 -Dorg.gradle.jvmargs=-Xmx5g -Pkotlin.compiler.execution.strategy=in-process
+TZ=UTC ./gradlew -q :experience-2027:test --tests '*AnatomyRegionAtlasTest' --max-workers=2 -Dorg.gradle.jvmargs=-Xmx5g -Pkotlin.compiler.execution.strategy=in-process
+```
+
+Vérifications complémentaires :
+
+- **Les invariants mordent.** Quatre mutations volontaires du gouverneur (borne de rampe à +30 %, garde de douleur régionale retirée, séance arrêtée comptée comme confirmation de reprise) font échouer I1, I2, I6 et I8. Les mutations ont été retirées.
+- **Couverture du catalogue.** Les exercices du pack réel `base-fr.json` ont tous une région dans la taxonomie ; les 18 zones de douleur déclarables rejoignent une région ; « autre » reste non localisée.
+- **Non-régression.** Tests existants du Corps numérique relancés et verts (`DigitalBodyTest`, `DigitalBodyCancellationTest`, `BodyAmbitionSceneTest`, `BodyVoyageCountingTest`). Contrôles `check_duplicate_types`, `check_sealed_when`, `check_internal_exposure` verts.
+- **Rien d'interdit n'est touché.** Aucun fichier existant d'`engine-core` ou de `domain-model` n'est modifié ; aucun schéma, stockage, sauvegarde, permission ni signature ; aucun fichier épinglé par `tools/v2/quality` ; rien sous `v2/` ; aucun test existant modifié.
+
+### 9.2 Branché
+
+Un seul point, le plus petit : la **fiche de région du Corps numérique**. `DigitalBody.story` ajoute à la ligne d'exposition « · Récupération estimée : disponible / en cours / encore chargée », suivie de « (peu de séances) » quand le niveau de preuve est insuffisant. La phrase n'apparaît que si le journal **réalisé** porte la région ; sinon la fiche est inchangée.
+
+Aucun écran Compose n'est modifié : la ligne passe par le texte déjà affiché (`region-exposure`). Testé au niveau de la scène (`AnatomyRegionAtlasTest`).
+
+**Non vérifié ici :** les tests Robolectric d'`app-ui` n'ont pas pu être lancés, ce conteneur n'ayant pas de SDK Android. Ceux qui lisent cette ligne la comparent à `DigitalBody.story` et non à un texte figé ; aucun n'a été modifié. À relancer sur le banc : `BodyFactsHostJourneyTest`, `BodySourceContinuityJourneyTest`, `DigitalBodySilhouetteTouchJourneyTest`, `DigitalBodyFirstUsefulStateTest`.
+
+### 9.3 Restant
+
+Par ordre d'utilité. Rien de ceci n'est fait.
+
+1. **Faire passer les propositions du Coach par le gouverneur.** `CoachingBridge.review` existe et est testé, mais `Coach.build` n'est pas modifié : en production, les séances proposées ne sont pas encore ajustées par le cerveau. C'est le vrai branchement, et il change des prescriptions : à faire comme un lot à part, avec rejeu des suites du Coach et décision de Claude sur la présentation.
+2. **Dater les candidates.** Une `CoachTrajectory` n'a pas de dates ; chaque séance est relue seule, comme « possible aujourd'hui ». Le partage entre ambitions (§4.7) et la projection de fatigue d'un jour sur l'autre ne servent pleinement qu'avec les créneaux de `SportPlanner`.
+3. **Montrer l'explication.** `CoachingExplanation.linesFr` est prêt ; aucune surface ne l'affiche (aperçu de séance, « Et maintenant » du bilan, lentille « Demander »).
+4. **Couche du Corps.** Proposer une couche « Récupération » (estimée, hachurée) à côté de « Sollicitation », ou réécrire la phrase d'honnêteté de celle-ci. Décision de direction, non prise ici.
+5. **Converger avec `AnatomicalLoad`.** L'ancien indice par zone large reste en service (`Coach`, `SelfModel`, `SessionOnDemand`). Le remplacer par `RegionalLoadModel` supprimerait le doublon, mais déplace des seuils lus par des tests existants.
+6. **Calibrer sur des journaux réels.** Les constantes viennent de la littérature et de l'existant ; aucune n'a été ajustée sur un vrai journal (aucune donnée personnelle n'a été lue). Les seuils 0,5 / 0,25 de récupération et le plancher de 4 UA sont les premiers à confronter.
+7. **Limites connues du modèle** (§7) : charge en kilogrammes hors de la dose, pas de distinction gauche / droite, conversion durée → dose par convention (6 min ≈ 1 série), sommeil et mesures de santé non lus.
