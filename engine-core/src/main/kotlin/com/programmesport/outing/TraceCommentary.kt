@@ -7,7 +7,7 @@ import kotlin.math.roundToLong
 
 /**
  * IA-6 — le commentaire d'une sortie enregistrée, à partir de la trace mesurée seule. Les coupures (pause, reprise,
- * interruption, trou GPS) sont celles de [MeasuredTrace.legs] : aucune distance ni aucun temps ne les franchit.
+ * interruption, trou GPS) sont celles de [MeasuredTrace.movementLegs], donc de l'enregistreur : aucune distance ni aucun temps ne les franchit.
  * Les faits produits ici sont la seule matière que l'IA peut commenter. Aucune écriture.
  */
 object TraceCommentary {
@@ -43,7 +43,7 @@ object TraceCommentary {
     }
 
     fun facts(samples: List<GpsSample>, marks: List<OutingMark>, plannedM: Double?): Facts? {
-        val legs = MeasuredTrace.legs(samples, marks).filter { it.size >= 2 }
+        val legs = MeasuredTrace.movementLegs(samples, marks).filter { it.size >= 2 }
         if (legs.isEmpty()) return null
         val splits = mutableListOf<Split>()
         var distance = 0.0; var movingMs = 0L

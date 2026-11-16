@@ -45,7 +45,16 @@ object MeasuredTrace {
     )
 
     /** Même découpage que l'export GPX enregistré. Un segment d'un seul point reste une coupure, pas une ligne. */
-    fun legs(samples: List<GpsSample>, marks: List<OutingMark>): List<List<GpsSample>> {
+    fun legs(samples: List<GpsSample>, marks: List<OutingMark>): List<List<GpsSample>> = legs(samples, marks, drawn = true)
+
+    /**
+     * Tronçons de COMPTAGE, tels que l'enregistreur les relit : seuls une pause, une interruption, un trou
+     * de mesure ou un point pris en pause coupent. Un point écarté isolé (doublon, précision faible, saut)
+     * ne coupe pas : l'enregistreur compte le déplacement jusqu'au point retenu suivant.
+     */
+    fun movementLegs(samples: List<GpsSample>, marks: List<OutingMark>): List<List<GpsSample>> = legs(samples, marks, drawn = false)
+
+    private fun legs(samples: List<GpsSample>, marks: List<OutingMark>, drawn: Boolean): List<List<GpsSample>> {
         val breakIndex = HashSet<Int>(marks.size)
         val timed = ArrayList<Long>(4)
         for (mark in marks) {
@@ -61,7 +70,7 @@ object MeasuredTrace {
             if (index in breakIndex || timedHits(timed, previousTime, s.timeMs)) current = null
             previousTime = s.timeMs
             if (s.use !in setOf(SampleUse.ACCEPTED, SampleUse.STILL)) {
-                current = null
+                if (drawn || s.use == SampleUse.GAP || s.use == SampleUse.PAUSED) current = null
                 continue
             }
             val leg = current ?: mutableListOf<GpsSample>().also { segments += it; current = it }
