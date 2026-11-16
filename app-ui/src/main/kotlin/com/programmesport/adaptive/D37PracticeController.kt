@@ -40,9 +40,15 @@ internal class D37PracticeController(private val scope: CoroutineScope, private 
     private var generation = 0L
     private var closed = false
     private val watcher = scope.launch {
-        repo.objectSearchRevisions(Journal.kinds).collect { ids ->
-            val old = prepared?.source ?: loaded
-            if (!writing() && old != null && old.identities != ids.sorted()) invalidate("Le journal a changé : relis la sortie et ses conditions.")
+        try {
+            repo.objectSearchRevisions(Journal.kinds).collect { ids ->
+                val old = prepared?.source ?: loaded
+                if (!writing() && old != null && old.identities != ids.sorted()) invalidate("Le journal a changé : relis la sortie et ses conditions.")
+            }
+        } catch (stopped: Exception) {
+            // Same rule as the placement watcher: an in-flight Room emission may deliver
+            // after the owner closed the database — the watch stops with its owner.
+            if (stopped is CancellationException) throw stopped
         }
     }
     private fun writing() = state.value.action?.phase == ActionPhase.WRITING

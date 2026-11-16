@@ -59,16 +59,23 @@ internal class AmbitionPlacementController(
     private var closed = false
     private fun writing() = state.value.action?.phase == ActionPhase.WRITING
     private val watcher = scope.launch {
-        repo.objectSearchRevisions(Journal.kinds).collect { revisions ->
-            latestIds = revisions.sorted()
-            val source = prepared?.loaded ?: loaded
-            if (!writing() && source != null && latestIds != source.allIds) {
-                prepared = null; loaded = null
-                val refused = rejected(PathPlacement.Code.STALE_SNAPSHOT, "Le journal a changé : relire l’ambition et choisir à nouveau son créneau.")
-                mutableState.update { it.copy(reviewCurrent = false, result = refused,
-                    action = it.action?.let { view -> ActionPresentation.refused(view, refused.reasonsFr.single()) },
-                    errorFr = refused.reasonsFr.single(), practiceAvailable = false) }
+        try {
+            repo.objectSearchRevisions(Journal.kinds).collect { revisions ->
+                latestIds = revisions.sorted()
+                val source = prepared?.loaded ?: loaded
+                if (!writing() && source != null && latestIds != source.allIds) {
+                    prepared = null; loaded = null
+                    val refused = rejected(PathPlacement.Code.STALE_SNAPSHOT, "Le journal a changé : relire l’ambition et choisir à nouveau son créneau.")
+                    mutableState.update { it.copy(reviewCurrent = false, result = refused,
+                        action = it.action?.let { view -> ActionPresentation.refused(view, refused.reasonsFr.single()) },
+                        errorFr = refused.reasonsFr.single(), practiceAvailable = false) }
+                }
             }
+        } catch (stopped: Exception) {
+            // This watch is a best-effort staleness guard for its owner. An in-flight Room
+            // emission may still deliver after the owner closed the database: the watch
+            // stops with its owner instead of failing the owner's scope.
+            if (stopped is CancellationException) throw stopped
         }
     }
 
