@@ -25,8 +25,15 @@ object WeekActions {
         require(!world.input.live && world.input.sessions.none { it.finished == null }) { "Termine la séance active avant de modifier la semaine." }
         val chapter = review(world)
         val zone = java.time.ZoneId.of(chapter.zoneId)
-        val start = maxOf(world.now, chapter.proposal.periodFrom)
-        val end = chapter.proposal.periodUntil
+        var start = maxOf(world.now, chapter.proposal.periodFrom)
+        var end = chapter.proposal.periodUntil
+        // The proposed week is the current one (Monday to Saturday) but it has no plannable day
+        // left: prepare the next civil week, Monday to Sunday in the declared zone. The rest of
+        // the current week is never filled retroactively (start never precedes now).
+        if (chapter.proposal.periodFrom <= world.now && !hasPlannableDay(world.input.settings, zone, start, end)) {
+            val nextEnd = CivilInstant.startOfDay(java.time.Instant.ofEpochMilli(end).atZone(zone).toLocalDate().plusDays(7), zone)
+            if (hasPlannableDay(world.input.settings, zone, end, nextEnd)) { start = end; end = nextEnd }
+        }
         // The reviewed week is a future interval, not a future observation clock. Keep
         // today's rest and the admission of realized facts anchored to the actual snapshot.
         val today = java.time.Instant.ofEpochMilli(world.now).atZone(zone).toLocalDate()
@@ -66,6 +73,32 @@ object WeekActions {
         }.distinctBy { it.id }
         require(activities.isNotEmpty()) { "Aucune proposition datée et compatible n’est disponible pour cette semaine." }
         return WeekAdoption.issued(activities, world.journalRevisions, start, end, reasons.distinct())
+    }
+
+    /**
+     * A civil day of [from, until) still offers a 30-minute start inside the declared window,
+     * on a day the declared weekly budget keeps (no budget = every day), at or after [from].
+     */
+    internal fun hasPlannableDay(settings: Settings, zone: java.time.ZoneId, from: Long, until: Long): Boolean {
+        if (from >= until || settings.windows.size < 2) return false
+        fun minutes(value: String) = runCatching { java.time.LocalTime.parse(value).let { it.hour * 60 + it.minute } }.getOrNull()
+        val open = minutes(settings.windows.first()) ?: return false
+        val close = minutes(settings.windows.last()) ?: return false
+        val budget = WeeklyBudgets.availability(settings)
+        var day = java.time.Instant.ofEpochMilli(from).atZone(zone).toLocalDate()
+        val last = java.time.Instant.ofEpochMilli(until - 1).atZone(zone).toLocalDate()
+        while (!day.isAfter(last)) {
+            if (budget == null || budget.minutesByDay.containsKey(day.dayOfWeek.value)) {
+                var minute = open
+                while (minute + 30 <= close) {
+                    val at = CivilInstant.exactOrNull(day, minute, zone)
+                    if (at != null && at >= from && at < until) return true
+                    minute += 30
+                }
+            }
+            day = day.plusDays(1)
+        }
+        return false
     }
 
     fun adoptedPlan(activity: Activity): Plan {

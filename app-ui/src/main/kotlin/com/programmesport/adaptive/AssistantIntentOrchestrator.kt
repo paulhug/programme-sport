@@ -133,7 +133,7 @@ internal object AssistantIntentOrchestrator {
         val currentPeriod = selected?.kind == "period" && selected.from == currentWeek.from && selected.until == currentWeek.until
         if ((selected == null || currentPeriod) && week && (opening || word(clean, "bilan|revue|resume|resumer")) && !preparing &&
             !word(clean, "derniere|passee|precedente") && datePattern.find(text) == null)
-            return capability(CapabilityRequest.WeekReview, world, text, "Lire le bilan de ma semaine")
+            return capability(CapabilityRequest.WeekReview, world, text, "Lire le bilan de ma semaine", selected)
         if (selected == null && week && preparing && !word(clean, "derniere|passee|precedente") && datePattern.find(text) == null)
             return capability(CapabilityRequest.AdoptWeek, world, text, "Vérifier les séances proposées")
 
@@ -174,7 +174,8 @@ internal object AssistantIntentOrchestrator {
         return if (word(clean, "demain")) Instant.ofEpochMilli(world.now).atZone(world.zone).toLocalDate().plusDays(1) else null
     }
 
-    private fun capability(request: CapabilityRequest, world: AssistantWorld, text: String, label: String): AssistantIntentResolution {
+    private fun capability(request: CapabilityRequest, world: AssistantWorld, text: String, label: String,
+        selected: AssistantContextSelection? = null): AssistantIntentResolution {
         val result = CapabilityCatalog.execute(request, CapabilityContext(world, CapabilityCaller.INTERFACE, text))
         val readScope = if (request == CapabilityRequest.WeekReview) {
             val period = requireNotNull(AssistantScreenQuestions.week(Instant.ofEpochMilli(world.now).atZone(world.zone).toLocalDate(), world.zone).selection)
@@ -182,7 +183,15 @@ internal object AssistantIntentOrchestrator {
         } else null
         val intent = if (result.succeeded)
             AssistantExecutableIntent.Capability(request, readScope) else null
+        // The selected period is exactly the reviewed week (the review's own Copilot handoff; on
+        // Sunday evening it is also the current calendar week): the answer is that review, so it
+        // keeps the review's own follow-ups, « Préparer la semaine proposée » first. Any other
+        // scope keeps the single reading action.
+        val review = (result.value as? CapabilityValue.WeekReview)?.report?.facts
+        val reviewedWeek = intent != null && review != null && selected?.kind == "period" &&
+            selected.from == review.periodFrom && selected.until == review.periodUntil - 1
         return AssistantIntentResolution(intent, result.message,
-            result.plan(text).facts, label.takeIf { intent != null })
+            result.plan(text).facts, label.takeIf { intent != null },
+            if (reviewedWeek) result.actions else emptyList())
     }
 }
