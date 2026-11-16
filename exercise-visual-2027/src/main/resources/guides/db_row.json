@@ -1,0 +1,563 @@
+{
+  "schema": 1,
+  "exerciseId": "db_row",
+  "nameFr": "Tirage d'un haltère avec appui",
+  "summaryFr": "Tirage d'un haltère avec appui : une main en appui sur un banc stable, les pieds au sol écartés, le buste incliné depuis les hanches, on laisse le bras chargé s'allonger vers le sol, on tire le coude vers la hanche pour amener l'haltère près des côtes, puis on redescend lentement.",
+  "levelFr": "Intermédiaire",
+  "equipmentFr": [
+    "Un haltère",
+    "Banc stable pour l'appui",
+    "Poids du corps — aucun lest inventé"
+  ],
+  "provenance": {
+    "kind": "SYNTHESIS_UNREVIEWED",
+    "noteFr": "Synthèse Programme Sport de repères d'entraînement usuels, non relue par un professionnel. La prescription de la séance (répétitions, tempo, repos, réserve) prime."
+  },
+  "setup": [
+    {
+      "id": "setup-bench",
+      "topic": "PLACEMENT",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Main en appui sur le banc",
+      "detailFr": "Une main posée à plat sur le banc, l'épaule au-dessus de la main.",
+      "whyFr": "Un appui instable fait tourner le buste.",
+      "anchor": "BENCH"
+    },
+    {
+      "id": "setup-feet",
+      "topic": "FEET",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Pieds au sol écartés",
+      "detailFr": "Les pieds sont au sol, écartés à largeur de bassin, le buste incliné depuis les hanches.",
+      "whyFr": "Des pieds serrés ou décollés font perdre l'équilibre.",
+      "anchor": "FOOT"
+    },
+    {
+      "id": "setup-back",
+      "topic": "BACK",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Dos plat, bassin stable",
+      "detailFr": "Le dos est plat, le bassin ne tourne pas.",
+      "whyFr": "Un dos qui tourne transforme le tirage en rotation.",
+      "anchor": "LOWER_BACK"
+    },
+    {
+      "id": "setup-db",
+      "topic": "HANDS",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Haltère dans la main libre",
+      "detailFr": "L'autre main tient l'haltère, le bras le long du corps, bras tendu.",
+      "whyFr": "Un bras fléchi au départ enlève de l'amplitude au tirage.",
+      "anchor": "HAND"
+    },
+    {
+      "id": "setup-neck",
+      "topic": "GAZE",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Regard vers le sol",
+      "detailFr": "Le regard suit le sol, la nuque dans l'axe du dos.",
+      "whyFr": "Lever la tête tend la nuque.",
+      "anchor": "CHIN"
+    },
+    {
+      "id": "setup-grip",
+      "topic": "GRIP",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Prise fermée",
+      "detailFr": "La main enlace l'haltère, le poignet droit.",
+      "whyFr": "Une prise desserrée fait glisser l'haltère.",
+      "anchor": "HAND"
+    }
+  ],
+  "cues": [
+    {
+      "id": "cue-elbow",
+      "topic": "ELBOWS",
+      "stages": [
+        "CONCENTRIC"
+      ],
+      "shortFr": "Le coude va vers la hanche",
+      "detailFr": "Le coude se tire vers la hanche, l'haltère arrive près des côtes.",
+      "whyFr": "Un coude qui part vers l'extérieur travaille le dos rond.",
+      "anchor": "ELBOW",
+      "check": {
+        "kind": "HEIGHT_ABOVE",
+        "at": 0.5,
+        "a": "ELBOW",
+        "b": "FLOOR",
+        "min": 300,
+        "max": 760
+      }
+    },
+    {
+      "id": "cue-db",
+      "topic": "HANDS",
+      "stages": [
+        "CONCENTRIC"
+      ],
+      "shortFr": "L'haltère remonte aux côtes",
+      "detailFr": "L'haltère arrive au niveau des côtes, pas plus haut.",
+      "whyFr": "Monter plus haut fait davantage solliciter le dos.",
+      "anchor": "HAND",
+      "check": {
+        "kind": "HEIGHT_ABOVE",
+        "at": 0.5,
+        "a": "HAND",
+        "b": "FLOOR",
+        "min": 300,
+        "max": 700
+      }
+    },
+    {
+      "id": "cue-trunk",
+      "topic": "BACK",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Le buste ne tourne pas",
+      "detailFr": "Le buste reste dans le même plan pendant tout le tirage.",
+      "whyFr": "Un buste qui tourne travaille les obliques, pas le dos.",
+      "anchor": "PELVIS",
+      "check": {
+        "kind": "SEGMENT_FROM_VERTICAL",
+        "at": 0.5,
+        "a": "PELVIS",
+        "b": "SHOULDER",
+        "min": 25,
+        "max": 80
+      }
+    },
+    {
+      "id": "cue-arm",
+      "topic": "ELBOWS",
+      "stages": [
+        "ECCENTRIC"
+      ],
+      "shortFr": "Le bras s'allonge complètement",
+      "detailFr": "À la descente, le bras chargé s'allonge vers le sol, bras tendu.",
+      "whyFr": "Des coudes qui plient enlèvent de l'amplitude au tirage.",
+      "anchor": "ELBOW"
+    },
+    {
+      "id": "cue-hips",
+      "topic": "PELVIS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Le bassin ne monte pas",
+      "detailFr": "Le bassin reste bas et stable pendant le tirage.",
+      "whyFr": "Un bassin qui monte transforme le tirage en fauchée.",
+      "anchor": "PELVIS"
+    },
+    {
+      "id": "cue-neck",
+      "topic": "GAZE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "La nuque reste neutre",
+      "detailFr": "La nuque prolonge le dos, le menton ne part pas.",
+      "whyFr": "Lever le menton tend la nuque.",
+      "anchor": "CHIN"
+    },
+    {
+      "id": "dbr-gaze",
+      "topic": "GAZE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Regard stable",
+      "detailFr": "Le regard reste devant, loin du sol.",
+      "whyFr": "Lever le menton tend la nuque.",
+      "anchor": "EYES"
+    },
+    {
+      "id": "dbr-breathing",
+      "topic": "BREATHING",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Respirer",
+      "detailFr": "Inspire et souffle sans bloquer.",
+      "whyFr": "Pas d'apnée pendant l'effort.",
+      "anchor": "ABDOMEN"
+    },
+    {
+      "id": "dbr-bracing",
+      "topic": "BRACING",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Ventre gainé",
+      "detailFr": "Le ventre reste serré pendant la répétition.",
+      "whyFr": "Le gainage tient le tronc.",
+      "anchor": "ABDOMEN"
+    },
+    {
+      "id": "dbr-shoulders",
+      "topic": "SHOULDERS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Épaules basses",
+      "detailFr": "Les épaules restent loin des oreilles.",
+      "whyFr": "Des épaules haussées enlèvent de la place aux bras.",
+      "anchor": "SHOULDER"
+    },
+    {
+      "id": "dbr-scapulae",
+      "topic": "SCAPULAE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Omoplates stables",
+      "detailFr": "Les omoplates ne s'ouvrent pas vers le plafond.",
+      "whyFr": "Le scapula qui part creuse le haut du dos.",
+      "anchor": "SCAPULA"
+    },
+    {
+      "id": "dbr-wrists",
+      "topic": "WRISTS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Poignets dans l'axe",
+      "detailFr": "Les poignets restent droits, dans l'axe des avant-bras.",
+      "whyFr": "Un poignet cassé fatigue la main.",
+      "anchor": "WRIST"
+    },
+    {
+      "id": "dbr-elbows",
+      "topic": "ELBOWS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Coudes guidés",
+      "detailFr": "Les coudes suivent la trajectoire prévue, sans écart excessif.",
+      "whyFr": "Protège l'articulation.",
+      "anchor": "ELBOW"
+    },
+    {
+      "id": "dbr-amplitude",
+      "topic": "AMPLITUDE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Amplitude constante",
+      "detailFr": "La même amplitude à chaque répétition.",
+      "whyFr": "Rend les séances comparables.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "dbr-rhythm",
+      "topic": "RHYTHM",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Tempo régulier",
+      "detailFr": "Descente et remontée de même durée, sans à-coup.",
+      "whyFr": "Un tempo propre garde la tension.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "dbr-tempo",
+      "topic": "TEMPO",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Tempo d'apprentissage",
+      "detailFr": "Repère d'apprentissage : quand la séance prescrit un tempo, c'est lui qui s'applique.",
+      "whyFr": "La séance prime.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "dbr-eccentric",
+      "topic": "ECCENTRIC",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Phase descendante contrôlée",
+      "detailFr": "La descente est maîtrisée, on ne laisse rien tomber.",
+      "whyFr": "La phase descendante compte autant que la remontée.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "dbr-concentric",
+      "topic": "CONCENTRIC",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Remontée franche",
+      "detailFr": "La remontée se fait sans rebondir ni compenser.",
+      "whyFr": "Finition propre.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "dbr-lockout",
+      "topic": "LOCKOUT",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Fin de répétition propre",
+      "detailFr": "La position de fin est tenue une seconde, sans secousse.",
+      "whyFr": "Le verrouillage protège l'articulation.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "dbr-pause",
+      "topic": "PAUSE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Pas de rebond",
+      "detailFr": "On ne rebondit pas en fin de répétition.",
+      "whyFr": "Le rebond enlève du travail.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "dbr-corrections",
+      "topic": "CORRECTIONS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Corriger avant de continuer",
+      "detailFr": "Si la posture part, tu arrêtes la répétition et tu reprends.",
+      "whyFr": "Continuer sur une position cassée n'apprend rien.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "dbr-stop_signal",
+      "topic": "STOP_SIGNAL",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Arrêt si douleur",
+      "detailFr": "Tu arrêtes la série si une douleur vive apparaît.",
+      "whyFr": "Forcer sur une douleur vive peut aggraver une lésion.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "cover-trajectory",
+      "topic": "TRAJECTORY",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "La charge suit sa ligne",
+      "detailFr": "La charge descend puis remonte sur la même trajectoire, sans dévier.",
+      "whyFr": "Une trajectoire oblique met l'articulation en torsion.",
+      "anchor": "HAND"
+    }
+  ],
+  "phases": [
+    {
+      "id": "ph-setup",
+      "stage": "SETUP",
+      "labelFr": "Installation",
+      "cueFr": "Main en appui sur le banc, haltère dans l'autre main."
+    },
+    {
+      "id": "ph-start",
+      "stage": "START",
+      "labelFr": "Départ",
+      "cueFr": "Bras allongé vers le sol, dos plat.",
+      "rigAt": 0.0,
+      "breathing": "FREE"
+    },
+    {
+      "id": "ph-pull",
+      "stage": "CONCENTRIC",
+      "labelFr": "Tirage",
+      "cueFr": "Le coude part vers la hanche, l'haltère monte aux côtes.",
+      "rigAt": 0.5,
+      "breathing": "EXHALE",
+      "durationHintFr": "≈ 1 s"
+    },
+    {
+      "id": "ph-top",
+      "stage": "BOTTOM",
+      "labelFr": "Haut",
+      "cueFr": "L'haltère est aux côtes, le buste n'a pas tourné.",
+      "rigAt": 0.7,
+      "breathing": "FREE",
+      "durationHintFr": "0 à 1 s"
+    },
+    {
+      "id": "ph-down",
+      "stage": "ECCENTRIC",
+      "labelFr": "Descente",
+      "cueFr": "Le bras s'allonge lentement vers le sol.",
+      "rigAt": 1.0,
+      "breathing": "INHALE",
+      "durationHintFr": "≈ 2 s"
+    }
+  ],
+  "tempo": {
+    "eccentricS": [
+      2.0,
+      2.0
+    ],
+    "bottomPauseS": [
+      0.0,
+      0.5
+    ],
+    "concentricFr": "Tirage coude vers la hanche",
+    "topPauseS": [
+      0.0,
+      0.5
+    ],
+    "noteFr": "Repère d'apprentissage. Quand la séance prescrit un tempo, c'est lui qui s'applique."
+  },
+  "errors": [
+    {
+      "id": "err-twist",
+      "titleFr": "Buste qui tourne",
+      "region": "LOWER_BACK",
+      "stages": [
+        "ALL"
+      ],
+      "seeFr": "Le buste pivote vers le côté tiré pendant la remontée.",
+      "riskFr": "Le mouvement travaille les obliques, pas le dos.",
+      "fixFr": "Garde le buste dans le même plan, allège la charge.",
+      "severity": "CORRECT",
+      "fault": "TORSO_COLLAPSE"
+    },
+    {
+      "id": "err-hips",
+      "titleFr": "Bassin qui monte",
+      "region": "PELVIS",
+      "stages": [
+        "ALL"
+      ],
+      "seeFr": "Le bassin se soulève quand l'haltère arrive aux côtes.",
+      "riskFr": "La poussée vient alors des jambes, pas du dos.",
+      "fixFr": "Garde le bassin bas et stable.",
+      "severity": "CORRECT",
+      "fault": "HIPS_SHOOT_UP"
+    },
+    {
+      "id": "err-half",
+      "titleFr": "Demi-tirage",
+      "region": "ELBOW",
+      "stages": [
+        "ALL"
+      ],
+      "seeFr": "L'haltère s'arrête à mi-course, sous la poitrine.",
+      "riskFr": "La moitié de l'amplitude du tirage ne construit pas le dos.",
+      "fixFr": "Amène l'haltère jusqu'aux côtes.",
+      "severity": "CORRECT",
+      "fault": "HALF_REP_PULL"
+    },
+    {
+      "id": "err-pain",
+      "titleFr": "Douleur vive",
+      "region": "SHOULDER",
+      "stages": [
+        "ALL"
+      ],
+      "seeFr": "Douleur nette à l'épaule ou au bas du dos.",
+      "riskFr": "Forcer sur une douleur vive peut aggraver une lésion.",
+      "fixFr": "Arrête la série. Consulter si la douleur persiste.",
+      "severity": "STOP"
+    }
+  ],
+  "sensations": {
+    "expectedFr": [
+      "Dos.",
+      "Biceps.",
+      "Concentration."
+    ],
+    "mustNotHurtFr": [
+      "Bas du dos.",
+      "Épaule."
+    ]
+  },
+  "muscleRolesFr": {
+    "muscle:latissimus_dorsi": "Moteur principal : latissimus dorsi.",
+    "muscle:rhomboids": "Moteur principal : rhomboids.",
+    "muscle:trapezius_middle": "Moteur principal : trapezius middle.",
+    "muscle:teres_major": "Aident le mouvement : teres major.",
+    "muscle:deltoid_posterior": "Aident le mouvement : deltoid posterior.",
+    "muscle:biceps_brachii": "Aident le mouvement : biceps brachii.",
+    "muscle:brachialis": "Aident le mouvement : brachialis.",
+    "muscle:erector_spinae": "Stabilise : erector spinae.",
+    "muscle:external_oblique": "Stabilise : external oblique.",
+    "muscle:forearm_flexors": "Stabilise : forearm flexors."
+  },
+  "joints": [
+    {
+      "code": "shoulder",
+      "labelFr": "Épaule",
+      "attentionFr": "Le tirage s'arrête sous l'épaule, pas plus haut.",
+      "anchor": "SHOULDER"
+    },
+    {
+      "code": "scapulothoracic",
+      "labelFr": "Omoplates",
+      "attentionFr": "Elles se rapprochent en fin de tirage.",
+      "anchor": "SCAPULA"
+    },
+    {
+      "code": "elbow",
+      "labelFr": "Coude",
+      "attentionFr": "Il part vers la hanche.",
+      "anchor": "ELBOW"
+    },
+    {
+      "code": "lumbar_spine",
+      "labelFr": "Bas du dos",
+      "attentionFr": "Il reste plat.",
+      "anchor": "LOWER_BACK"
+    },
+    {
+      "code": "wrist",
+      "labelFr": "Poignet",
+      "attentionFr": "Il reste dans l'axe de l'avant-bras.",
+      "anchor": "WRIST"
+    }
+  ],
+  "safety": {
+    "setupFr": [
+      "Un banc stable, calé au sol.",
+      "Un haltère de poids maîtrisé.",
+      "Des pieds à plat, écartés."
+    ],
+    "aloneFr": [
+      "Personne ne te stabilise le buste : l'appui de la main tient le tronc."
+    ],
+    "failureFr": [
+      "Tu poses l'haltère, tu souffles, tu reprends de l'autre côté."
+    ]
+  },
+  "variants": [
+    {
+      "kind": "EASIER",
+      "nameFr": "Tirage penché aux deux mains",
+      "whyFr": "Les deux mains sur la barre, le buste plus haut. Hors catalogue de l'application.",
+      "catalogId": null
+    },
+    {
+      "kind": "BODYWEIGHT",
+      "nameFr": "Tirage horizontal",
+      "whyFr": "Le même dos, en tirer au sol. Hors catalogue de l'application.",
+      "catalogId": null
+    },
+    {
+      "kind": "ALTERNATIVE",
+      "nameFr": "Tirage à la barre penché",
+      "whyFr": "Le même mouvement, à la barre.",
+      "catalogId": "bar_row"
+    }
+  ]
+}
