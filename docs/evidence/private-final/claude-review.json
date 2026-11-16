@@ -152,5 +152,8 @@
       "condition": "owner_preview_acceptance_20_minutes",
       "status": "PENDING"
     }
+  ],
+  "notes": [
+    "16/11 : empreinte des repères alignée sur l'état affiché ; attente de la proposition d'étape dans le test de clarification."
   ]
 }
