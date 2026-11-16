@@ -38,6 +38,8 @@ class Lcl46GuidesTest {
         "ankle", "breathing", "wall_slide", "leg_swing", "cat_cow",
         // Lot L-CL-53 : lot 8, cinq exercices sans guide.
         "hip_stretch", "dead_bug", "bridge", "sit_stand", "kb_swing",
+        // Lot L-CL-54 : lot 9, cinq exercices sans guide.
+        "arch_hold", "broad_jump", "burpee_step", "chest_bar", "crunch",
     )
 
     private fun loadGuide(id: String): ExerciseGuide2027 {

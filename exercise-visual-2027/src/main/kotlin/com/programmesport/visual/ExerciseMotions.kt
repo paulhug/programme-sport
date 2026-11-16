@@ -729,12 +729,14 @@ object ExerciseMotions {
         DbPress, GoodMorning, TricepsPushdown,
         // Lot L-CL-52 : lot 7, cinq mobilités sans guide.
         // (`hip90` — rotations de hanche assises — sort du lot : le geste est dans le plan frontal,
-        //  illisible de profil ; cf. QUESTIONS.md §13.)
+        //  illisible de profil ; cf. QUESTIONS.md §15.)
         Ankle, Breathing, WallSlide, LegSwing, CatCow,
         // Lot L-CL-53 : lot 8, cinq exercices sans guide.
         // (`thoracic` — rotation couchée sur le côté — et `chest_press` — développé à la machine —
-        //  sortent du lot : plan transverse et machine assise, hors profil ; cf. QUESTIONS.md §13.)
+        //  sortent du lot : plan transverse et machine assise, hors profil ; cf. QUESTIONS.md §15.)
         HipStretch, DeadBug, Bridge, SitStand, KbSwing,
+        // Lot L-CL-54 : lot 9, cinq exercices sans guide.
+        ArchHold, BroadJump, BurpeeStep, ChestBar, Crunch,
     )
     /**
      * Ancien parking L-CL-42 « 2D only » : vide depuis L-CL-43 (bulgarian_split / db_step_up

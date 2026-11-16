@@ -674,6 +674,8 @@ object Motions3D {
         Ankle3D, Breathing3D, WallSlide3D, LegSwing3D, CatCow3D,
         // Lot L-CL-53 : lot 8, cinq exercices sans guide.
         KbSwing3D, HipStretch3D, DeadBug3D, Bridge3D, SitStand3D,
+        // Lot L-CL-54 : lot 9, cinq exercices sans guide.
+        ArchHold3D, BroadJump3D, BurpeeStep3D, ChestBar3D, Crunch3D,
     )
     /**
      * Ancien parking L-CL-42 « études » : vide depuis L-CL-43 (bulgarian_split / db_step_up
