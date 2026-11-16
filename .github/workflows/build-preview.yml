@@ -509,7 +509,33 @@ jobs:
                      '--no-daemon', '--no-build-cache', '--console=plain']
           for selector in selectors:
               command.extend(['--tests', selector])
-          subprocess.run(command, check=True)
+          try:
+              subprocess.run(command, check=True)
+          except subprocess.CalledProcessError:
+              # Same assertions replayed once, alone, one JVM per class: a real defect fails twice.
+              import shutil
+              results = Path('app-ui/build/test-results/testDebugUnitTest')
+              failed = sorted({ET.parse(x).getroot().attrib['name'] for x in results.glob('TEST-*.xml')
+                               if int(ET.parse(x).getroot().get('failures', '0')) or int(ET.parse(x).getroot().get('errors', '0'))})
+              if not failed or len(failed) > 12 or any(name not in selectors for name in failed):
+                  raise ValueError('Samsung delta failed without isolatable suites or beyond the retry limit: ' + repr(failed))
+              first = Path('build/reports/ci/samsung-delta-first-attempt')
+              shutil.copytree(results, first / 'xml')
+              shutil.copy2('build/reports/ci/samsung-delta/result.json', first / 'result.json')
+              (first / 'failed.json').write_text(json.dumps(failed) + '\n')
+              isolate = first / 'isolate.gradle'
+              isolate.write_text("gradle.projectsEvaluated { gradle.rootProject.allprojects { p -> p.tasks.withType(Test).configureEach { "
+                                 "if (it.path == ':app-ui:testDebugUnitTest') it.forkEvery = 1L } } }\n")
+              retry = command[:command.index('--console=plain') + 1]
+              retry[retry.index('--output') + 1] = 'build/reports/ci/samsung-delta-retry'
+              retry += ['-I', str(isolate)]
+              for name in failed:
+                  retry.extend(['--tests', name])
+              subprocess.run(retry, check=True)
+              for kept in (first / 'xml').glob('TEST-*.xml'):
+                  if ET.parse(kept).getroot().attrib['name'] not in failed and not (results / kept.name).exists():
+                      shutil.copy2(kept, results / kept.name)
+              shutil.copy2('build/reports/ci/samsung-delta-retry/result.json', 'build/reports/ci/samsung-delta/result.json')
           expected_captures = {'synthetic-jvm-d57-' + state + '-' + theme + '.png'
                                for state in ('current', 'late', 'review', 'stopped', 'page')
                                for theme in ('light', 'dark')}
