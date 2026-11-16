@@ -1,0 +1,557 @@
+{
+  "schema": 1,
+  "exerciseId": "mountain_climber",
+  "nameFr": "Montées de genoux en planche",
+  "summaryFr": "Montées de genoux en planche : en appui sur les mains, les épaules au-dessus des poignets, on ramène un genou vers l'avant sans laisser le bassin tourner, on repose le pied puis on change de côté, en gardant l'alignement du tronc.",
+  "levelFr": "Intermédiaire",
+  "equipmentFr": [
+    "Tapis",
+    "Poids du corps — aucun lest inventé"
+  ],
+  "provenance": {
+    "kind": "SYNTHESIS_UNREVIEWED",
+    "noteFr": "Synthèse Programme Sport de repères d'entraînement usuels, non relue par un professionnel. La prescription de la séance (répétitions, tempo, repos, réserve) prime."
+  },
+  "setup": [
+    {
+      "id": "setup-plank",
+      "topic": "PLACEMENT",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Planche sur les mains",
+      "detailFr": "En appui sur les mains, les épaules au-dessus des poignets, le corps tendu.",
+      "whyFr": "Sans l'alignement du tronc, l'exercice travaille autre chose.",
+      "anchor": "CHEST"
+    },
+    {
+      "id": "setup-hands",
+      "topic": "HANDS",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Mains à plat, sous les épaules",
+      "detailFr": "Les mains sont à plat sur le tapis, légèrement plus larges que les épaules.",
+      "whyFr": "Des mains trop en avant surchargent les poignets.",
+      "anchor": "HAND"
+    },
+    {
+      "id": "setup-feet",
+      "topic": "FEET",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Pieds derrière",
+      "detailFr": "Les pieds sont posés derrière, la charge est sur les mains et les orteils.",
+      "whyFr": "Les appuis changent l'exercice : ce n'est plus une planche.",
+      "anchor": "FOOT"
+    },
+    {
+      "id": "setup-wrists",
+      "topic": "WRISTS",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Poignets dans l'axe",
+      "detailFr": "Les poignets restent dans l'axe des avant-bras.",
+      "whyFr": "Un poignet cassé fatigue la main.",
+      "anchor": "WRIST"
+    },
+    {
+      "id": "setup-core",
+      "topic": "BRACING",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Ventre gainé",
+      "detailFr": "Le ventre est gainé, le bassin ne part pas en avant.",
+      "whyFr": "Sans gainage, le bassin s'affaisse à chaque montée de genou.",
+      "anchor": "ABDOMEN"
+    },
+    {
+      "id": "setup-breathe",
+      "topic": "BREATHING",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Respiration continue",
+      "detailFr": "Tu souffles à chaque montée de genou, tu ne bloques pas l'air.",
+      "whyFr": "L'apnée fait perdre la posture.",
+      "anchor": "ABDOMEN"
+    }
+  ],
+  "cues": [
+    {
+      "id": "cue-knee",
+      "topic": "TRAJECTORY",
+      "stages": [
+        "CONCENTRIC"
+      ],
+      "shortFr": "Le genou vient vers l'avant",
+      "detailFr": "Le genou se rapproche de la poitrine, la cheville reste sous la fesse.",
+      "whyFr": "Un genou qui ne vient pas ne sollicite pas la hanche.",
+      "anchor": "KNEE",
+      "check": {
+        "kind": "HEIGHT_ABOVE",
+        "at": 0.5,
+        "a": "KNEE",
+        "b": "FLOOR",
+        "min": 20,
+        "max": 300
+      }
+    },
+    {
+      "id": "cue-trunk",
+      "topic": "BACK",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Le tronc reste aligné",
+      "detailFr": "La ligne tête–épaules–hanches ne se casse pas pendant la montée.",
+      "whyFr": "Un tronc cassé fait travailler le bas du dos.",
+      "anchor": "LOWER_BACK"
+    },
+    {
+      "id": "cue-shoulder",
+      "topic": "SHOULDERS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Épaules au-dessus des poignets",
+      "detailFr": "Les épaules restent au-dessus des mains, le coude tendu.",
+      "whyFr": "Les épaules qui s'éloignent des mains allongent le corps.",
+      "anchor": "SHOULDER",
+      "check": {
+        "kind": "HEIGHT_ABOVE",
+        "at": 0.5,
+        "a": "SHOULDER",
+        "b": "WRIST",
+        "min": 450,
+        "max": 700
+      }
+    },
+    {
+      "id": "cue-hips",
+      "topic": "PELVIS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Le bassin ne tourne pas",
+      "detailFr": "Le bassin reste à plat, il ne pivote pas d'un côté à l'autre.",
+      "whyFr": "Un bassin qui tourne travaille les obliques, pas la hanche.",
+      "anchor": "PELVIS",
+      "check": {
+        "kind": "HEIGHT_ABOVE",
+        "at": 0.5,
+        "a": "PELVIS",
+        "b": "FLOOR",
+        "min": 380,
+        "max": 760
+      }
+    },
+    {
+      "id": "cue-wrist",
+      "topic": "WRISTS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Poignets droits",
+      "detailFr": "Les poignets restent dans l'axe des avant-bras pendant tout l'appui.",
+      "whyFr": "Un poignet cassé fatigue la main.",
+      "anchor": "WRIST"
+    },
+    {
+      "id": "cue-rhythm",
+      "topic": "RHYTHM",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Un rythme qui tient",
+      "detailFr": "Tu alternes les jambes à un rythme que tu peux tenir sans perdre la posture.",
+      "whyFr": "Accélérer fait perdre l'alignement du tronc.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "mcl-gaze",
+      "topic": "GAZE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Regard stable",
+      "detailFr": "Le regard reste devant, loin du sol.",
+      "whyFr": "Lever le menton tend la nuque.",
+      "anchor": "EYES"
+    },
+    {
+      "id": "mcl-breathing",
+      "topic": "BREATHING",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Respirer",
+      "detailFr": "Inspire et souffle sans bloquer.",
+      "whyFr": "Pas d'apnée pendant l'effort.",
+      "anchor": "ABDOMEN"
+    },
+    {
+      "id": "mcl-bracing",
+      "topic": "BRACING",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Ventre gainé",
+      "detailFr": "Le ventre reste serré pendant la répétition.",
+      "whyFr": "Le gainage tient le tronc.",
+      "anchor": "ABDOMEN"
+    },
+    {
+      "id": "mcl-shoulders",
+      "topic": "SHOULDERS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Épaules basses",
+      "detailFr": "Les épaules restent loin des oreilles.",
+      "whyFr": "Des épaules haussées enlèvent de la place aux bras.",
+      "anchor": "SHOULDER"
+    },
+    {
+      "id": "mcl-scapulae",
+      "topic": "SCAPULAE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Omoplates stables",
+      "detailFr": "Les omoplates ne s'ouvrent pas vers le plafond.",
+      "whyFr": "Le scapula qui part creuse le haut du dos.",
+      "anchor": "SCAPULA"
+    },
+    {
+      "id": "mcl-wrists",
+      "topic": "WRISTS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Poignets dans l'axe",
+      "detailFr": "Les poignets restent droits, dans l'axe des avant-bras.",
+      "whyFr": "Un poignet cassé fatigue la main.",
+      "anchor": "WRIST"
+    },
+    {
+      "id": "mcl-elbows",
+      "topic": "ELBOWS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Coudes guidés",
+      "detailFr": "Les coudes suivent la trajectoire prévue, sans écart excessif.",
+      "whyFr": "Protège l'articulation.",
+      "anchor": "ELBOW"
+    },
+    {
+      "id": "mcl-amplitude",
+      "topic": "AMPLITUDE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Amplitude constante",
+      "detailFr": "La même amplitude à chaque répétition.",
+      "whyFr": "Rend les séances comparables.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "mcl-rhythm",
+      "topic": "RHYTHM",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Tempo régulier",
+      "detailFr": "Descente et remontée de même durée, sans à-coup.",
+      "whyFr": "Un tempo propre garde la tension.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "mcl-tempo",
+      "topic": "TEMPO",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Tempo d'apprentissage",
+      "detailFr": "Repère d'apprentissage : quand la séance prescrit un tempo, c'est lui qui s'applique.",
+      "whyFr": "La séance prime.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "mcl-eccentric",
+      "topic": "ECCENTRIC",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Phase descendante contrôlée",
+      "detailFr": "La descente est maîtrisée, on ne laisse rien tomber.",
+      "whyFr": "La phase descendante compte autant que la remontée.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "mcl-concentric",
+      "topic": "CONCENTRIC",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Remontée franche",
+      "detailFr": "La remontée se fait sans rebondir ni compenser.",
+      "whyFr": "Finition propre.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "mcl-lockout",
+      "topic": "LOCKOUT",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Fin de répétition propre",
+      "detailFr": "La position de fin est tenue une seconde, sans secousse.",
+      "whyFr": "Le verrouillage protège l'articulation.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "mcl-pause",
+      "topic": "PAUSE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Pas de rebond",
+      "detailFr": "On ne rebondit pas en fin de répétition.",
+      "whyFr": "Le rebond enlève du travail.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "mcl-corrections",
+      "topic": "CORRECTIONS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Corriger avant de continuer",
+      "detailFr": "Si la posture part, tu arrêtes la répétition et tu reprends.",
+      "whyFr": "Continuer sur une position cassée n'apprend rien.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "mcl-stop_signal",
+      "topic": "STOP_SIGNAL",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Arrêt si douleur",
+      "detailFr": "Tu arrêtes la série si une douleur vive apparaît.",
+      "whyFr": "Forcer sur une douleur vive peut aggraver une lésion.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "cover-grip",
+      "topic": "GRIP",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Prise fermée",
+      "detailFr": "La main enlace la charge sans serrer à l'excès, le poignet droit.",
+      "whyFr": "Une prise desserrée fait glisser la charge.",
+      "anchor": "HAND"
+    }
+  ],
+  "phases": [
+    {
+      "id": "ph-setup",
+      "stage": "SETUP",
+      "labelFr": "Installation",
+      "cueFr": "En planche sur les mains, le corps tendu."
+    },
+    {
+      "id": "ph-start",
+      "stage": "START",
+      "labelFr": "Départ",
+      "cueFr": "Planche stable, gainage, respiration.",
+      "rigAt": 0.0,
+      "breathing": "FREE"
+    },
+    {
+      "id": "ph-knee",
+      "stage": "CONCENTRIC",
+      "labelFr": "Montée de genou",
+      "cueFr": "Un genou vient vers l'avant, le bassin reste à plat.",
+      "rigAt": 0.45,
+      "breathing": "EXHALE",
+      "durationHintFr": "≈ 1 s"
+    },
+    {
+      "id": "ph-back",
+      "stage": "ECCENTRIC",
+      "labelFr": "Retour",
+      "cueFr": "Le pied repose, tu changes de côté.",
+      "rigAt": 0.75,
+      "breathing": "INHALE",
+      "durationHintFr": "≈ 1 s"
+    },
+    {
+      "id": "ph-end",
+      "stage": "RACK",
+      "labelFr": "Fin",
+      "cueFr": "Tuposes les genoux, tu souffles."
+    }
+  ],
+  "tempo": {
+    "eccentricS": [
+      1.0,
+      1.0
+    ],
+    "bottomPauseS": [
+      0.0,
+      0.2
+    ],
+    "concentricFr": "Montée de genou contrôlée",
+    "topPauseS": [
+      0.0,
+      0.2
+    ],
+    "noteFr": "Repère d'apprentissage. Quand la séance prescrit un tempo, c'est lui qui s'applique."
+  },
+  "errors": [
+    {
+      "id": "err-hips",
+      "titleFr": "Bassins trop hauts",
+      "region": "PELVIS",
+      "stages": [
+        "ALL"
+      ],
+      "seeFr": "Le bassin monte à chaque montée de genou, le corps se replie.",
+      "riskFr": "Le mouvement ne sollicite plus la hanche mais les épaules.",
+      "fixFr": "Descends le bassin, garde la ligne du corps.",
+      "severity": "CORRECT",
+      "fault": "HIPS_SHOOT_UP"
+    },
+    {
+      "id": "err-sag",
+      "titleFr": "Bassins affaissés",
+      "region": "LOWER_BACK",
+      "stages": [
+        "ALL"
+      ],
+      "seeFr": "Le bassin s'affaisse entre les mains et les pieds.",
+      "riskFr": "Le bas du dos prend le relais des abdominaux.",
+      "fixFr": "Remonte le bassin, gainage serré.",
+      "severity": "CORRECT",
+      "fault": "TORSO_COLLAPSE"
+    },
+    {
+      "id": "err-kick",
+      "titleFr": "Montée en élan",
+      "region": "KNEE",
+      "stages": [
+        "ALL"
+      ],
+      "seeFr": "La jambe part d'un coup, l'appui saute.",
+      "riskFr": "L'élan enlève le travail du tronc et blesse la cheville.",
+      "fixFr": "Pose le pied entre deux montées, sans élan.",
+      "severity": "CORRECT",
+      "fault": "KIPPING"
+    },
+    {
+      "id": "err-pain",
+      "titleFr": "Douleur vive",
+      "region": "WRIST",
+      "stages": [
+        "ALL"
+      ],
+      "seeFr": "Douleur nette au poignet ou à l'épaule.",
+      "riskFr": "Forcer sur une douleur vive peut aggraver une lésion.",
+      "fixFr": "Arrête la série. Consulter si la douleur persiste.",
+      "severity": "STOP"
+    }
+  ],
+  "sensations": {
+    "expectedFr": [
+      "Abdominaux.",
+      "Épaules.",
+      "Respiration."
+    ],
+    "mustNotHurtFr": [
+      "Poignet.",
+      "Bas du dos.",
+      "Épaule."
+    ]
+  },
+  "muscleRolesFr": {
+    "muscle:iliopsoas": "Moteur principal : iliopsoas.",
+    "muscle:rectus_abdominis": "Moteur principal : rectus abdominis.",
+    "muscle:deltoid_anterior": "Aident le mouvement : deltoid anterior.",
+    "muscle:pectoralis_major_sternal": "Aident le mouvement : pectoralis major sternal.",
+    "muscle:rectus_femoris": "Aident le mouvement : rectus femoris.",
+    "muscle:transversus_abdominis": "Stabilise : transversus abdominis.",
+    "muscle:external_oblique": "Stabilise : external oblique.",
+    "muscle:triceps_brachii": "Stabilise : triceps brachii."
+  },
+  "joints": [
+    {
+      "code": "hip",
+      "labelFr": "Hanche",
+      "attentionFr": "Le genou vient vers l'avant, le bassin ne tourne pas.",
+      "anchor": "PELVIS"
+    },
+    {
+      "code": "knee",
+      "labelFr": "Genou",
+      "attentionFr": "Il se replie sans se lancer.",
+      "anchor": "KNEE"
+    },
+    {
+      "code": "shoulder",
+      "labelFr": "Épaule",
+      "attentionFr": "Au-dessus des mains, le coude tendu.",
+      "anchor": "SHOULDER"
+    },
+    {
+      "code": "wrist",
+      "labelFr": "Poignet",
+      "attentionFr": "Dans l'axe de l'avant-bras.",
+      "anchor": "WRIST"
+    },
+    {
+      "code": "lumbar_spine",
+      "labelFr": "Bas du dos",
+      "attentionFr": "Il ne s'affaisse pas.",
+      "anchor": "LOWER_BACK"
+    }
+  ],
+  "safety": {
+    "setupFr": [
+      "Un tapis, au sol.",
+      "De l'espace devant pour les appuis."
+    ],
+    "aloneFr": [
+      "Personne ne te stabilise le bassin : la planche se tient seule."
+    ],
+    "failureFr": [
+      "Tu poses les genoux, tu souffles, tu reprends à un rythme plus lent."
+    ]
+  },
+  "variants": [
+    {
+      "kind": "EASIER",
+      "nameFr": "Planche statique",
+      "whyFr": "Les appuis restent, sans les montées de genou. Hors catalogue de l'application.",
+      "catalogId": null
+    },
+    {
+      "kind": "BODYWEIGHT",
+      "nameFr": "Pompes",
+      "whyFr": "Même appui sur les mains, avec une poussée.",
+      "catalogId": "pushup"
+    },
+    {
+      "kind": "ALTERNATIVE",
+      "nameFr": "Gainage ventral",
+      "whyFr": "La même charge sur le tronc, sans les jambes.",
+      "catalogId": "front_plank"
+    }
+  ]
+}
