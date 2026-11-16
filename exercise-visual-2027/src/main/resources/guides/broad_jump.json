@@ -1,0 +1,684 @@
+{
+  "schema": 1,
+  "exerciseId": "broad_jump",
+  "nameFr": "Saut en longueur sans élan",
+  "summaryFr": "Saut en longueur sans élan : tu fléchis jambes et hanches puis tu te projettes vers l'avant. Tu réceptionnes sur les deux pieds en amortissant avec hanches et genoux. Tu stabilises complètement avant le saut suivant.",
+  "levelFr": "Intermédiaire à avancé",
+  "equipmentFr": [
+    "Sol régulier et non glissant",
+    "Zone de réception dégagée",
+    "Poids du corps — aucun lest inventé"
+  ],
+  "provenance": {
+    "kind": "SYNTHESIS_UNREVIEWED",
+    "noteFr": "Synthèse Programme Sport de repères d'entraînement usuels, non relue par un professionnel. La prescription de la séance (répétitions, tempo, repos, réserve) prime."
+  },
+  "setup": [
+    {
+      "id": "setup-place",
+      "topic": "PLACEMENT",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Sol régulier, zone dégagée",
+      "detailFr": "Sol régulier et zone de réception dégagée.",
+      "whyFr": "Un sol irrégulier ou un objet dans la zone de réception fait tomber à l'atterrissage.",
+      "anchor": "FLOOR"
+    },
+    {
+      "id": "setup-feet",
+      "topic": "FEET",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Pieds à largeur de bassin",
+      "detailFr": "Les deux pieds sont à largeur de bassin, parallèles, les pieds tournés vers l'avant.",
+      "whyFr": "Un appui trop étroit ou décollé fait perdre l'équilibre à la réception.",
+      "anchor": "FOOT",
+      "check": {
+        "kind": "HEIGHT_ABOVE",
+        "at": 0.0,
+        "a": "HEEL",
+        "b": "FLOOR",
+        "min": -5,
+        "max": 25
+      }
+    },
+    {
+      "id": "setup-hands",
+      "topic": "HANDS",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Mains libres",
+      "detailFr": "Les bras restent le long du corps, les mains ouvertes, tu ne saisis rien.",
+      "whyFr": "Des bras tendus à l'avance ralentissent le départ.",
+      "anchor": "HAND"
+    },
+    {
+      "id": "setup-grip",
+      "topic": "GRIP",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Doigts souples",
+      "detailFr": "Les doigts ne serrent rien et les épaules restent basses.",
+      "whyFr": "Tendre les mains avant le départ enlève de la place au bras.",
+      "anchor": "HAND"
+    },
+    {
+      "id": "setup-safety",
+      "topic": "SAFETY",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Sol sec, rien devant",
+      "detailFr": "Le sol est sec et non glissant, la zone devant toi est vide.",
+      "whyFr": "Un sol glissant ou un meuble dans l'axe fait tomber.",
+      "anchor": "FLOOR"
+    },
+    {
+      "id": "setup-alone",
+      "topic": "TRAINING_ALONE",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Tu n'as besoin de personne",
+      "detailFr": "Personne ne te lance et personne ne te rattrape : tu choisis un sol dégagé et tu gardes la maîtrise de la réception.",
+      "whyFr": "Sans témoin, une mauvaise réception n'est rattrapée par personne.",
+      "anchor": "FLOOR"
+    },
+    {
+      "id": "setup-easier",
+      "topic": "EASIER_VARIANT",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Version plus facile",
+      "detailFr": "Petit saut vertical ou assis-debout rapide, sans envol.",
+      "whyFr": "Tu travailles la même coordination sans l'impact de la projection.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "setup-equipment",
+      "topic": "EQUIPMENT_VARIANTS",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Aucun matériel",
+      "detailFr": "Pas de machine et pas de charge : le sol et ton poids suffisent.",
+      "whyFr": "Ajouter une charge ne fait pas partie de cet exercice.",
+      "anchor": "FLOOR"
+    }
+  ],
+  "cues": [
+    {
+      "id": "cue-load",
+      "topic": "TRAJECTORY",
+      "stages": [
+        "ECCENTRIC"
+      ],
+      "shortFr": "Jambes et hanches fléchies",
+      "detailFr": "Tu fléchis les jambes et les hanches, le buste penche en avant, le regard reste devant.",
+      "whyFr": "Sans flexion, le corps n'a pas d'impulsion et le saut reste court.",
+      "anchor": "KNEE",
+      "check": {
+        "kind": "SEGMENT_FROM_VERTICAL",
+        "at": 0.25,
+        "a": "PELVIS",
+        "b": "KNEE",
+        "min": 15,
+        "max": 70
+      }
+    },
+    {
+      "id": "cue-trunk",
+      "topic": "BACK",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Dos neutre",
+      "detailFr": "Le dos reste plat du départ à la réception, sans cambrure.",
+      "whyFr": "Un dos cambré au départ enlève la puissance des jambes.",
+      "anchor": "LOWER_BACK",
+      "check": {
+        "kind": "SEGMENT_FROM_VERTICAL",
+        "at": 0.0,
+        "a": "PELVIS",
+        "b": "SHOULDER",
+        "min": 0,
+        "max": 20
+      }
+    },
+    {
+      "id": "cue-push",
+      "topic": "CONCENTRIC",
+      "stages": [
+        "CONCENTRIC"
+      ],
+      "shortFr": "Tu pousses dans le sol",
+      "detailFr": "Tu pousses fort dans le sol avec les deux pieds, les bras viennent devant.",
+      "whyFr": "Une poussée faible laisse le corps au sol et raccourcit le saut.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "cue-land",
+      "topic": "FEET",
+      "stages": [
+        "LOCKOUT"
+      ],
+      "shortFr": "Réception sur les deux pieds",
+      "detailFr": "Les deux pieds touchent le sol ensemble, les genoux amortissent, les hanches plient.",
+      "whyFr": "Une réception sur un seul pied fait perdre l'équilibre.",
+      "anchor": "FOOT",
+      "check": {
+        "kind": "HEIGHT_ABOVE",
+        "at": 0.8,
+        "a": "HEEL",
+        "b": "FLOOR",
+        "min": -5,
+        "max": 30
+      }
+    },
+    {
+      "id": "cue-hips",
+      "topic": "PELVIS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Bassin au-dessus des pieds",
+      "detailFr": "Le bassin reste au-dessus de la plante des pieds pendant la charge et le vol.",
+      "whyFr": "Un bassin qui part en avant fait glisser les pieds au départ.",
+      "anchor": "PELVIS"
+    },
+    {
+      "id": "cue-stable",
+      "topic": "AMPLITUDE",
+      "stages": [
+        "TOP_PAUSE"
+      ],
+      "shortFr": "Stable avant le suivant",
+      "detailFr": "Tu attends d'être complètement stable avant de repartir.",
+      "whyFr": "Enchaîner trop vite fait perdre la posture de départ.",
+      "anchor": "FOOT"
+    },
+    {
+      "id": "cue-gaze",
+      "topic": "GAZE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Regard devant toi",
+      "detailFr": "Tu regardes devant toi, à hauteur d'horizon, pendant tout le saut.",
+      "whyFr": "Regarder ses pieds fait perdre la trajectoire du corps.",
+      "anchor": "EYES"
+    },
+    {
+      "id": "cue-muscles",
+      "topic": "MUSCLES",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Les cuisses et les fessiers",
+      "detailFr": "Les cuisses et les fessiers donnent l'impulsion, les mollets font le dernier appui.",
+      "whyFr": "Sans pousser avec les jambes, le saut reste court.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "cue-joints",
+      "topic": "CRITICAL_JOINTS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Hanches, genoux, chevilles",
+      "detailFr": "Les trois articulations s'enchaînent : la hanche pousse, le genou amortit, la cheville se raidit.",
+      "whyFr": "Une articulation raide prend le choc à sa place.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "cue-errors",
+      "topic": "COMMON_ERRORS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Les fautes à éviter",
+      "detailFr": "Tu ne réceptionnes pas sur un seul pied, tu ne tombes pas en avant, tu n'enchaînes pas avant d'être stable.",
+      "whyFr": "Ces trois fautes expliquent la plupart des chutes.",
+      "anchor": "FOOT"
+    },
+    {
+      "id": "cue-feel",
+      "topic": "EXPECTED_SENSATIONS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Ce que tu dois sentir",
+      "detailFr": "Tu dois sentir les cuisses et les fessiers travailler, et sentir la réception absorber par les jambes.",
+      "whyFr": "Si rien ne travaille, la technique est mauvaise ou l'effort est trop faible.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "cue-work",
+      "topic": "WHAT_SHOULD_WORK",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Ce qui doit marcher",
+      "detailFr": "Le corps part vers l'avant, tu voles droit, tu réceptionnes sur deux pieds.",
+      "whyFr": "C'est ce qui distingue le saut en longueur d'un saut sur place.",
+      "anchor": "FOOT"
+    },
+    {
+      "id": "cue-nohurt",
+      "topic": "MUST_NOT_HURT",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Ce qui ne doit pas faire mal",
+      "detailFr": "La réception ne doit pas faire mal aux genoux, aux chevilles ni au bas du dos.",
+      "whyFr": "Une douleur vive à la réception signale un appui ou une amplitude à revoir.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "bj-gaze",
+      "topic": "GAZE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Regard stable",
+      "detailFr": "Le regard reste devant, loin du sol.",
+      "whyFr": "Lever le menton tend la nuque.",
+      "anchor": "EYES"
+    },
+    {
+      "id": "bj-breathing",
+      "topic": "BREATHING",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Respirer",
+      "detailFr": "Inspire et souffle sans bloquer.",
+      "whyFr": "Pas d'apnée pendant l'effort.",
+      "anchor": "ABDOMEN"
+    },
+    {
+      "id": "bj-bracing",
+      "topic": "BRACING",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Ventre gainé",
+      "detailFr": "Le ventre reste serré pendant la répétition.",
+      "whyFr": "Le gainage tient le tronc.",
+      "anchor": "ABDOMEN"
+    },
+    {
+      "id": "bj-shoulders",
+      "topic": "SHOULDERS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Épaules basses",
+      "detailFr": "Les épaules restent loin des oreilles.",
+      "whyFr": "Des épaules haussées enlèvent de la place aux bras.",
+      "anchor": "SHOULDER"
+    },
+    {
+      "id": "bj-scapulae",
+      "topic": "SCAPULAE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Omoplates stables",
+      "detailFr": "Les omoplates ne s'ouvrent pas vers le plafond.",
+      "whyFr": "Le scapula qui part creuse le haut du dos.",
+      "anchor": "SCAPULA"
+    },
+    {
+      "id": "bj-wrists",
+      "topic": "WRISTS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Poignets dans l'axe",
+      "detailFr": "Les poignets restent droits, dans l'axe des avant-bras.",
+      "whyFr": "Un poignet cassé fatigue la main.",
+      "anchor": "WRIST"
+    },
+    {
+      "id": "bj-elbows",
+      "topic": "ELBOWS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Coudes guidés",
+      "detailFr": "Les coudes suivent la trajectoire prévue, sans écart excessif.",
+      "whyFr": "Protège l'articulation.",
+      "anchor": "ELBOW"
+    },
+    {
+      "id": "bj-amplitude",
+      "topic": "AMPLITUDE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Amplitude constante",
+      "detailFr": "La même amplitude à chaque répétition.",
+      "whyFr": "Rend les séances comparables.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "bj-rhythm",
+      "topic": "RHYTHM",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Tempo régulier",
+      "detailFr": "Descente et remontée de même durée, sans à-coup.",
+      "whyFr": "Un tempo propre garde la tension.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "bj-tempo",
+      "topic": "TEMPO",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Tempo d'apprentissage",
+      "detailFr": "Repère d'apprentissage : quand la séance prescrit un tempo, c'est lui qui s'applique.",
+      "whyFr": "La séance prime.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "bj-eccentric",
+      "topic": "ECCENTRIC",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Phase descendante contrôlée",
+      "detailFr": "La descente est maîtrisée, on ne laisse rien tomber.",
+      "whyFr": "La phase descendante compte autant que la remontée.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "bj-concentric",
+      "topic": "CONCENTRIC",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Remontée franche",
+      "detailFr": "La remontée se fait sans rebondir ni compenser.",
+      "whyFr": "Finition propre.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "bj-lockout",
+      "topic": "LOCKOUT",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Fin de répétition propre",
+      "detailFr": "La position de fin est tenue une seconde, sans secousse.",
+      "whyFr": "Le verrouillage protège l'articulation.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "bj-pause",
+      "topic": "PAUSE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Pas de rebond",
+      "detailFr": "On ne rebondit pas en fin de répétition.",
+      "whyFr": "Le rebond enlève du travail.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "bj-corrections",
+      "topic": "CORRECTIONS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Corriger avant de continuer",
+      "detailFr": "Si la posture part, tu arrêtes la répétition et tu reprends.",
+      "whyFr": "Continuer sur une position cassée n'apprend rien.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "bj-stop_signal",
+      "topic": "STOP_SIGNAL",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Arrêt si douleur",
+      "detailFr": "Tu arrêtes la série si une douleur vive apparaît.",
+      "whyFr": "Forcer sur une douleur vive peut aggraver une lésion.",
+      "anchor": "KNEE"
+    }
+  ],
+  "phases": [
+    {
+      "id": "ph-setup",
+      "stage": "SETUP",
+      "labelFr": "Installation",
+      "cueFr": "Sol régulier, zone de réception dégagée."
+    },
+    {
+      "id": "ph-start",
+      "stage": "START",
+      "labelFr": "Départ",
+      "cueFr": "Debout, pieds à largeur de bassin, regard devant toi.",
+      "rigAt": 0.0,
+      "breathing": "FREE"
+    },
+    {
+      "id": "ph-load",
+      "stage": "ECCENTRIC",
+      "labelFr": "Charge",
+      "cueFr": "Tu fléchis jambes et hanches, le buste penche en avant.",
+      "rigAt": 0.25,
+      "breathing": "INHALE",
+      "durationHintFr": "≈ 1 s"
+    },
+    {
+      "id": "ph-push",
+      "stage": "CONCENTRIC",
+      "labelFr": "Projection",
+      "cueFr": "Tu te projettes vers l'avant, les bras viennent devant.",
+      "rigAt": 0.45,
+      "breathing": "EXHALE",
+      "durationHintFr": "≈ 1 s"
+    },
+    {
+      "id": "ph-land",
+      "stage": "LOCKOUT",
+      "labelFr": "Réception",
+      "cueFr": "Tu réceptionnes sur les deux pieds en amortissant avec hanches et genoux.",
+      "rigAt": 0.8,
+      "breathing": "FREE"
+    },
+    {
+      "id": "ph-stable",
+      "stage": "TOP_PAUSE",
+      "labelFr": "Stabilisation",
+      "cueFr": "Tu stabilises complètement avant le saut suivant.",
+      "rigAt": 1.0,
+      "breathing": "FREE"
+    },
+    {
+      "id": "ph-end",
+      "stage": "RACK",
+      "labelFr": "Fin",
+      "cueFr": "Tu souffles, tu reprends au même point de départ."
+    }
+  ],
+  "tempo": {
+    "eccentricS": [
+      0.5,
+      1.0
+    ],
+    "bottomPauseS": [
+      0.0,
+      0.0
+    ],
+    "concentricFr": "Projection explosive",
+    "topPauseS": [
+      0.5,
+      1.0
+    ],
+    "noteFr": "Repère d'apprentissage : 5 à 8 sauts par série, avec une stabilisation complète entre deux sauts. Quand la séance prescrit un tempo, c'est lui qui s'applique."
+  },
+  "errors": [
+    {
+      "id": "err-one-foot",
+      "titleFr": "Réception sur un seul pied",
+      "region": "FOOT",
+      "stages": [
+        "LOCKOUT"
+      ],
+      "seeFr": "Un seul pied touche le sol, l'autre arrive en retard.",
+      "riskFr": "Le corps part de travers et tu tombes sur le côté.",
+      "fixFr": "Réceptionne sur les deux pieds, en amortissant avec les genoux.",
+      "severity": "CORRECT",
+      "fault": "FEET_UNSTABLE"
+    },
+    {
+      "id": "err-hips-high",
+      "titleFr": "Bassin qui monte à la charge",
+      "region": "PELVIS",
+      "stages": [
+        "ECCENTRIC"
+      ],
+      "seeFr": "Tu redresses les hanches avant de pousser, le buste se couche.",
+      "riskFr": "La poussée part du dos au lieu des jambes, le saut devient court.",
+      "fixFr": "Fléchis hanches et genoux, garde le buste au-dessus des hanches.",
+      "severity": "CORRECT",
+      "fault": "HIPS_SHOOT_UP"
+    },
+    {
+      "id": "err-stiff",
+      "titleFr": "Réception raide",
+      "region": "KNEE",
+      "stages": [
+        "LOCKOUT"
+      ],
+      "seeFr": "Tu arrives au sol avec les jambes tendues, sans plier les genoux.",
+      "riskFr": "Le choc passe dans les genoux et dans le bas du dos.",
+      "fixFr": "Plie les genoux et les hanches à la réception, comme un ressort.",
+      "severity": "CORRECT"
+    },
+    {
+      "id": "err-fold",
+      "titleFr": "Tu tombes en avant",
+      "region": "CHEST",
+      "stages": [
+        "LOCKOUT"
+      ],
+      "seeFr": "Le buste part très loin devant les pieds à la réception.",
+      "riskFr": "Tu mets les mains au sol pour te rattraper et tu te cognes les poignets.",
+      "fixFr": "Recule le bassin avant la réception et garde le regard devant.",
+      "severity": "CORRECT",
+      "fault": "TORSO_COLLAPSE"
+    },
+    {
+      "id": "err-rush",
+      "titleFr": "Saut suivant lancé trop tôt",
+      "region": "FOOT",
+      "stages": [
+        "TOP_PAUSE"
+      ],
+      "seeFr": "Tu repars avant d'avoir retrouvé l'équilibre.",
+      "riskFr": "La réception suivante se fait en retard, sur un seul pied.",
+      "fixFr": "Attends d'être stable, le regard sur la zone d'atterrissage.",
+      "severity": "CORRECT"
+    },
+    {
+      "id": "err-pain",
+      "titleFr": "Douleur vive",
+      "region": "KNEE",
+      "stages": [
+        "ALL"
+      ],
+      "seeFr": "Douleur nette au genou, à la cheville ou au bas du dos pendant la réception.",
+      "riskFr": "Forcer sur une douleur vive peut aggraver une lésion.",
+      "fixFr": "Arrête la série. Consulter si la douleur persiste.",
+      "severity": "STOP"
+    }
+  ],
+  "sensations": {
+    "expectedFr": [
+      "Cuisses et fessiers.",
+      "Mollets à la poussée.",
+      "Souffle court en fin de série."
+    ],
+    "mustNotHurtFr": [
+      "Genoux.",
+      "Chevilles.",
+      "Bas du dos."
+    ]
+  },
+  "muscleRolesFr": {
+    "muscle:gluteus_maximus": "Moteur principal : gluteus maximus.",
+    "muscle:quadriceps": "Moteur principal : quadriceps.",
+    "muscle:hamstrings": "Moteur principal : hamstrings.",
+    "muscle:gastrocnemius": "Moteur principal : gastrocnemius.",
+    "muscle:soleus": "Aident le mouvement : soleus.",
+    "muscle:deltoid_anterior": "Aident le mouvement : deltoid anterior."
+  },
+  "joints": [
+    {
+      "code": "hip",
+      "labelFr": "Hanche",
+      "attentionFr": "Elle pousse, puis elle amortit.",
+      "anchor": "PELVIS"
+    },
+    {
+      "code": "knee",
+      "labelFr": "Genou",
+      "attentionFr": "Il fléchit à la réception.",
+      "anchor": "KNEE"
+    },
+    {
+      "code": "ankle",
+      "labelFr": "Cheville",
+      "attentionFr": "Elle reste solide au sol.",
+      "anchor": "ANKLE"
+    }
+  ],
+  "safety": {
+    "setupFr": [
+      "Sol sec, non glissant, sans gravier.",
+      "Zone de réception dégagée devant toi.",
+      "Rien à hauteur du buste dans l'axe du saut."
+    ],
+    "aloneFr": [
+      "Personne ne te lance ni te rattrape : reste sur un sol dégagé et garde la maîtrise de la réception."
+    ],
+    "failureFr": [
+      "Tu poses les pieds, tu souffles, tu attends d'être stable avant le saut suivant."
+    ]
+  },
+  "variants": [
+    {
+      "kind": "EASIER",
+      "nameFr": "Petit saut vertical",
+      "whyFr": "Petit saut vertical ou assis-debout rapide, sans envol. Hors catalogue de l'application.",
+      "catalogId": null
+    },
+    {
+      "kind": "BODYWEIGHT",
+      "nameFr": "Saut sur box",
+      "whyFr": "La même impulsion au poids du corps, sur une hauteur maîtrisée.",
+      "catalogId": "box_jump"
+    },
+    {
+      "kind": "ALTERNATIVE",
+      "nameFr": "Squat au poids du corps",
+      "whyFr": "Le même travail des jambes et des hanches, sans projection.",
+      "catalogId": "squat"
+    }
+  ],
+  "notApplicable": {
+    "EQUIPMENT_VARIANTS": "Pas de machine : le sol suffit."
+  }
+}
