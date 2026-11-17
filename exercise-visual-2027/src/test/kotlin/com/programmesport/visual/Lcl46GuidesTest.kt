@@ -46,10 +46,28 @@ class Lcl46GuidesTest {
         "db_bench", "hollow_tuck", "mountain_climber", "calf_seated", "db_row",
         // Lot L-CL-57 : lot 12, cinq exercices sans guide.
         "knee_pushup", "arm_circle", "pullover", "double_calf", "knee_march",
+        // Lot L-CL-58 : lot 13, cinq exercices sans guide.
+        "incline_pushup", "couch_stretch", "shoulder_tap", "front_squat", "step_up",
+        // Lot L-CL-58 : lot 13, cinq exercices sans guide.
+        "incline_pushup", "couch_stretch", "shoulder_tap", "front_squat", "step_up",
+        // Lot L-CL-58 : lot 13, cinq exercices sans guide.
+        "incline_pushup", "couch_stretch", "shoulder_tap", "front_squat", "step_up",
         // Lot L-CL-57 : lot 12, cinq exercices sans guide.
         "knee_pushup", "arm_circle", "pullover", "double_calf", "knee_march",
+        // Lot L-CL-58 : lot 13, cinq exercices sans guide.
+        "incline_pushup", "couch_stretch", "shoulder_tap", "front_squat", "step_up",
+        // Lot L-CL-58 : lot 13, cinq exercices sans guide.
+        "incline_pushup", "couch_stretch", "shoulder_tap", "front_squat", "step_up",
+        // Lot L-CL-58 : lot 13, cinq exercices sans guide.
+        "incline_pushup", "couch_stretch", "shoulder_tap", "front_squat", "step_up",
         // Lot L-CL-57 : lot 12, cinq exercices sans guide.
         "knee_pushup", "arm_circle", "pullover", "double_calf", "knee_march",
+        // Lot L-CL-58 : lot 13, cinq exercices sans guide.
+        "incline_pushup", "couch_stretch", "shoulder_tap", "front_squat", "step_up",
+        // Lot L-CL-58 : lot 13, cinq exercices sans guide.
+        "incline_pushup", "couch_stretch", "shoulder_tap", "front_squat", "step_up",
+        // Lot L-CL-58 : lot 13, cinq exercices sans guide.
+        "incline_pushup", "couch_stretch", "shoulder_tap", "front_squat", "step_up",
     )
 
     private fun loadGuide(id: String): ExerciseGuide2027 {

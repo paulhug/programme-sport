@@ -741,8 +741,17 @@ object ExerciseMotions {
         HollowHold, HollowRock, ReverseCrunch, SingleBridge, ScapPushup,
         DbBench, HollowTuck, MountainClimber, CalfSeated, DbRow,
         KneePushup, ArmCircle, Pullover, DoubleCalf, KneeMarch,
+        InclinePushup, CouchStretch, ShoulderTap, FrontSquat, StepUp,
+        InclinePushup, CouchStretch, ShoulderTap, FrontSquat, StepUp,
+        InclinePushup, CouchStretch, ShoulderTap, FrontSquat, StepUp,
         KneePushup, ArmCircle, Pullover, DoubleCalf, KneeMarch,
+        InclinePushup, CouchStretch, ShoulderTap, FrontSquat, StepUp,
+        InclinePushup, CouchStretch, ShoulderTap, FrontSquat, StepUp,
+        InclinePushup, CouchStretch, ShoulderTap, FrontSquat, StepUp,
         KneePushup, ArmCircle, Pullover, DoubleCalf, KneeMarch,
+        InclinePushup, CouchStretch, ShoulderTap, FrontSquat, StepUp,
+        InclinePushup, CouchStretch, ShoulderTap, FrontSquat, StepUp,
+        InclinePushup, CouchStretch, ShoulderTap, FrontSquat, StepUp,
     )
     /**
      * Ancien parking L-CL-42 « 2D only » : vide depuis L-CL-43 (bulgarian_split / db_step_up
