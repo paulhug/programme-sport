@@ -98,14 +98,15 @@ internal fun BodyAmbition2027(state: BodyAmbitionState, navigation: BodyAmbition
 
 @Composable
 internal fun BodyAmbitionRegion(state: BodyAmbitionState, region: String, goalId: String?, openGoal: (String) -> Unit) {
+    // Rien à dire pour cette région : la section disparaît au lieu d'expliquer pourquoi elle est vide.
+    if (state is BodyAmbitionState.Read && state.scene.inRegion(region, goalId).isEmpty()) return
     Column(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.testTag("body-region-ambitions")) {
-        Text("Ce que tes ambitions lui demandent", style = MaterialTheme.typography.titleMedium)
+        Text("Pour tes objectifs", style = MaterialTheme.typography.titleMedium)
         when (state) {
             BodyAmbitionState.Reading -> Text("Lecture des exigences…")
             BodyAmbitionState.Unavailable -> Text("Exigences indisponibles pour le moment.")
             is BodyAmbitionState.Read -> {
                 val rows = state.scene.inRegion(region, goalId)
-                if (rows.isEmpty()) Text("Rien à situer ici pour ces ambitions. Tout est dans la liste Exigences.")
                 rows.forEach { (goal, demand) ->
                     BodyAmbitionProof(goal, demand, state.scene.zoneId)
                     TextButton({ openGoal(goal.id) }, Modifier.heightIn(min = 48.dp)) { Text("Voir cette ambition") }

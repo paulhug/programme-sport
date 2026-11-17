@@ -125,6 +125,11 @@ internal fun DigitalBody2027(world: SelfWorld?, region: String?, openRegion: (St
     // The host intentionally exposes no old world during its minute/revision refresh.
     // Keep only navigation/control state across that gap; readings remain snapshot-scoped.
     val bodyNavigation = navigation ?: rememberBodyAmbitionNavigation()
+    // Recette 17/11 : fermer la fiche garde la région choisie (sa surbrillance reste) ; un nouveau geste la rouvre.
+    var closedFor by remember { mutableStateOf<String?>(null) }
+    val chooseRegion = openRegion
+    @Suppress("NAME_SHADOWING") val openRegion: (String?) -> Unit = { id -> closedFor = null; chooseRegion(id) }
+    val closeSheet: () -> Unit = { closedFor = region }
     val sceneReader = LocalBodySceneReader.current
     val geometryScope = rememberCoroutineScope()
     val geometryMemory = remember(geometryScope, prepareGeometry) { BodyFigureGeometryMemory(geometryScope, prepareGeometry) }
@@ -175,7 +180,7 @@ internal fun DigitalBody2027(world: SelfWorld?, region: String?, openRegion: (St
             if (taxonomy != null) BodyAmbition2027(ambitions, bodyNavigation, taxonomy, openRegion, openAmbition)
             else Text("La carte du corps n'est pas encore prête.")
         }
-        region?.let { id -> RegionStoryHost(world, qualifiedStoryWorld, id, regionStories, readRegion, { openRegion(null) }, act, openPlan,
+        region?.takeIf { it != closedFor }?.let { id -> RegionStoryHost(world, qualifiedStoryWorld, id, regionStories, readRegion, closeSheet, act, openPlan,
             ambitions, bodyNavigation.goalId, openAmbition) }
         return
     }
@@ -479,8 +484,8 @@ internal fun DigitalBody2027(world: SelfWorld?, region: String?, openRegion: (St
             BodyShareSheet(shareText,figure,shareTitle) {sharing=false}
         }
     }
-    if (details && interactionReady && windowReady) region?.let { id ->
-        RegionStoryHost(world, qualifiedStoryWorld, id, regionStories, readRegion, { openRegion(null) }, act, openPlan,
+    if (details && interactionReady && windowReady) region?.takeIf { it != closedFor }?.let { id ->
+        RegionStoryHost(world, qualifiedStoryWorld, id, regionStories, readRegion, closeSheet, act, openPlan,
             ambitions, bodyNavigation.goalId, openAmbition, opacity = { detailsOpacity.value })
     }
 }
@@ -783,7 +788,8 @@ private fun RegionSheet(story: RegionStory?, knownName: String, error: String?, 
     futureReady: Boolean = true) {
     val colors = MaterialTheme.colorScheme
     val ask = LocalAsk.current
-    ModalBottomSheet(onDismissRequest = dismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), modifier = Modifier.graphicsLayer { alpha = opacity() }.testTag("region-sheet")) {
+    // À mi-hauteur : la silhouette et sa surbrillance restent visibles ; on tire vers le haut pour tout lire.
+    ModalBottomSheet(onDismissRequest = dismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = false), modifier = Modifier.graphicsLayer { alpha = opacity() }.testTag("region-sheet")) {
         // Keep the opening anchor stable while background history arrives.
         LazyColumn(Modifier.fillMaxWidth().fillMaxHeight().testTag("region-history"),
             contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 28.dp),

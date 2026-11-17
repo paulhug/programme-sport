@@ -580,7 +580,9 @@ fun Builder(vm: AppModel, state: Snapshot, dismiss: () -> Unit, course: () -> Un
             if (!(tab == StudioTab.COMPOSE && addKind == StudioAddKind.MOVEMENT)) (error ?: saveError)?.let {
                 Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("studio-error"))
             }
-            if (waiting != null) StudioWaiting(waiting)
+            // Recette 17/11 : an exercise already chosen but not yet added must say the one gesture left.
+            if (waiting != null) StudioWaiting(if (steps.isEmpty() && tab == StudioTab.COMPOSE && addKind == StudioAddKind.MOVEMENT)
+                "Touche « Ajouter cet exercice » sous le réglage de la dose." else waiting)
             else required.filterNot(::confirmed).takeIf { it.isNotEmpty() }?.let { missing ->
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(if (largeText()) (if (missing.size > 1) "${missing.size} confirmations à donner" else "1 confirmation à donner") + " avant l’aperçu."
@@ -807,17 +809,13 @@ fun Builder(vm: AppModel, state: Snapshot, dismiss: () -> Unit, course: () -> Un
                             }
                         val equipment = items.find { it.id == loadId }
                         StudioPanel("Matériel et charge", SportIcons.Settings) {
-                            Choose(
-                                "Convention de charge",
-                                loadId,
-                                (if (!loaded) mapOf("body" to "Poids du corps") else emptyMap()) +
-                                    items.associate { it.id to it.name },
-                            ) {
-                                loadId = it
-                            }
+                            val loadOptions = (if (!loaded) mapOf("body" to "Poids du corps") else emptyMap()) +
+                                items.associate { it.id to it.name }
+                            // No usable choice: say what to do instead of showing an empty or raw selector.
+                            if (loadOptions.isNotEmpty()) Choose("Matériel", loadId, loadOptions) { loadId = it }
                             if (loaded && items.isEmpty())
                                 Empty(
-                                    "Confirme le matériel et ses charges dans Exercices → Matériel avant de composer cet exercice chargé."
+                                    "Ajoute d’abord ton matériel (barre, disques) dans Exercices → Matériel."
                                 )
                             if (equipment != null) EquipmentLoadField("Charge disponible", kg, equipment) { kg = it }
                         }
