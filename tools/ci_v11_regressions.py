@@ -73,6 +73,15 @@ def kotlin_classes(source, inherited=(), include_abstract=False):
     return sorted(set(classes))
 
 
+def opt_in_capture_tool(path, text):
+    """Screen-tour capture tools run only on demand (env opt-in); every case would be skipped, so they are not regressions."""
+    if not path.endswith('TourCaptureTest.kt'):
+        return False
+    tests = len(re.findall(r'@Test\b', text))
+    guards = re.findall(r'assumeTrue\(System\.getenv\("[A-Z_]+"\) == "1"\)', text)
+    return tests > 0 and bool(guards)
+
+
 def task_for(path, read):
     parts = Path(path).parts
     if path.startswith('tools/native-durability/shared/'):
@@ -106,7 +115,7 @@ def discover(paths, read, universe=None):
     tasks = {}
     sources = {}
     for path in sorted(paths):
-        if not path.endswith('.kt'):
+        if not path.endswith('.kt') or opt_in_capture_tool(path, texts.get(path) or read(path)):
             continue
         task = task_for(path, read)
         if not task:

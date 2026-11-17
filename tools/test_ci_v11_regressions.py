@@ -30,6 +30,16 @@ class SelectionTests(unittest.TestCase):
                          ci.discover(selected, files.__getitem__, list(files)))
         self.assertEqual([path], ci.include_required_sources([path], [path], list(files), files.__getitem__))
 
+    def test_an_env_opt_in_screen_tour_is_not_a_regression_but_a_normal_test_still_is(self):
+        tour = 'app-ui/src/test/kotlin/GridTourCaptureTest.kt'
+        plain = 'app-ui/src/test/kotlin/OtherCaptureTest.kt'
+        body = ('package synthetic\nimport org.junit.Test\nclass %s {\n'
+                '  @Test fun light() { assumeTrue(System.getenv("GRID_TOUR") == "1") }\n}\n')
+        files = {tour: body % 'GridTourCaptureTest', plain: body % 'OtherCaptureTest',
+                 'app-ui/build.gradle.kts': 'id("com.android.application")'}
+        self.assertEqual({':app-ui:testDebugUnitTest': ['synthetic.OtherCaptureTest']},
+                         ci.discover([tour, plain], files.__getitem__, list(files)))
+
     def test_required_source_rejects_missing_untracked_and_non_test_paths(self):
         for path in ('domain-model/src/test/kotlin/Missing.kt', '../outside.kt', '/outside.kt',
                      'domain-model/src/main/kotlin/Production.kt'):
