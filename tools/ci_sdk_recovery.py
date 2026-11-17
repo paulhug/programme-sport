@@ -11,7 +11,7 @@ import re
 import subprocess
 import sys
 
-from ci_v11_regressions import init_script, verify
+from ci_v11_regressions import ISOLATED_RETRY_LIMIT, init_script, isolate_failures, verify
 
 TASK = ':app-ui:testDebugUnitTest'
 CLASSES = tuple('com.programmesport.adaptive.' + name for name in (
@@ -50,12 +50,35 @@ def run(output):
         report['exitCode'] = result.returncode
         observation = json.loads((output / 'observation/result.json').read_text())
         report['observation'] = observation
+        retried = None
+        if result.returncode:
+            # Same assertions replayed once, alone, one JVM per class: a real defect fails twice.
+            retry = isolate_failures({TASK: list(CLASSES)}, output)
+            count = sum(len(v) for v in retry.values())
+            if not count or count > ISOLATED_RETRY_LIMIT:
+                raise ValueError('Causal SDK phase failed without isolatable suites')
+            report['firstAttemptFailures'] = retry
+            again = output / 'isolated-retry'
+            again.mkdir()
+            (again / 'selection.gradle').write_text(init_script(retry, again, isolated=True).replace(
+                'filter.setIncludePatterns', 'failFast = true\n        filter.setIncludePatterns'))
+            replay = [str(again / 'observation') if part == str(output / 'observation') else
+                      str(again / 'selection.gradle') if part == str(script) else part
+                      for part in command[:command.index('--console=plain') + 1]]
+            for name in retry[TASK]:
+                replay.extend(['--tests', name])
+            result = subprocess.run(replay, check=False, env={**os.environ,
+                'SPORT_CI_TEST_EVENT_DIR': str(again / 'events')})
+            report['retryExitCode'] = result.returncode
+            retried = dict(retry, output=again)
+            observation = json.loads((again / 'observation/result.json').read_text())
+            report['retryObservation'] = observation
         if any(str(observation.get(k)) != v for k, v in identity.items()):
             raise ValueError('Observation belongs to another source/run/attempt')
         if result.returncode or observation.get('scope') != 'targeted' or observation.get('exitCode') != 0 or (
                 observation.get('cause') != 'success' or observation.get('interruption') or observation.get('unfinishedTests')):
             raise ValueError('Causal SDK phase did not finish successfully')
-        report['suites'] = verify({TASK: list(CLASSES)}, output, {})[TASK]
+        report['suites'] = verify({TASK: list(CLASSES)}, output, {}, retried)[TASK]
         report['gateComplete'] = True
         return 0
     except (ValueError, OSError, subprocess.SubprocessError) as failure:

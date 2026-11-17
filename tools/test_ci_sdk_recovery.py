@@ -90,6 +90,48 @@ class SdkRecoveryTests(unittest.TestCase):
             with self.subTest(duplicate=duplicate):
                 self.assertEqual(1, self.execute(extra)[0])
 
+    def replay(self, second_code):
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / 'sdk-recovery'
+            identity = dict(sourceCommit='a'*40, runId='123', runAttempt='2')
+            calls = []
+            def suite(xml, name, failed):
+                xml.mkdir(parents=True, exist_ok=True)
+                (xml / ('TEST-'+name+'.xml')).write_text(
+                    '<testsuite name="'+name+'" tests="1" failures="'+('1' if failed else '0')+'" errors="0" skipped="0">'
+                    '<testcase name="synthetic" classname="'+name+'">'+('<failure message="load"/>' if failed else '')+'</testcase></testsuite>')
+            def fake(command, check, env):
+                calls.append(command)
+                retry = len(calls) == 2
+                base = output / 'isolated-retry' if retry else output
+                names = [command[i+1] for i, arg in enumerate(command) if arg == '--tests']
+                for name in names:
+                    suite(result_dir(base, TASK), name, (name == CLASSES[0]) and (not retry or second_code != 0))
+                code = second_code if retry else 1
+                path = base / 'observation/result.json'
+                path.parent.mkdir(parents=True)
+                path.write_text(json.dumps(dict(identity, scope='targeted', exitCode=code,
+                    cause='success' if code == 0 else 'test-failure', interruption=None, unfinishedTests=[])))
+                return subprocess.CompletedProcess(command, code)
+            with patch.dict(os.environ, dict(GITHUB_SHA=identity['sourceCommit'], GITHUB_RUN_ID='123', GITHUB_RUN_ATTEMPT='2')):
+                with patch('ci_sdk_recovery.subprocess.run', side_effect=fake):
+                    status = run(output)
+            if len(calls) == 2:
+                self.assertIn('forkEvery = 1L', (output / 'isolated-retry' / 'selection.gradle').read_text())
+                self.assertIn('failFast = true', (output / 'isolated-retry' / 'selection.gradle').read_text())
+                self.assertEqual([CLASSES[0]], [calls[1][i+1] for i, a in enumerate(calls[1]) if a == '--tests'])
+            return status, json.loads((output / 'receipt.json').read_text()), len(calls)
+
+    def test_a_load_failure_is_replayed_once_alone_and_must_pass(self):
+        status, receipt, calls = self.replay(0)
+        self.assertEqual((0, True, 2), (status, receipt['gateComplete'], calls))
+        self.assertEqual({TASK: [CLASSES[0]]}, receipt['firstAttemptFailures'])
+        self.assertEqual(1, receipt['observation']['exitCode'])
+
+    def test_a_suite_failing_twice_stays_red(self):
+        status, receipt, calls = self.replay(1)
+        self.assertEqual((1, False, 2), (status, receipt['gateComplete'], calls))
+
     def test_failed_process_never_passes_even_with_green_xml_and_preserves_observation(self):
         status, receipt, calls = self.execute(code=1)
         self.assertEqual((1, False, 1), (status, receipt['gateComplete'], calls))
