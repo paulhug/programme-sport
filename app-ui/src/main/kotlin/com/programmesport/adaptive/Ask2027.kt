@@ -180,7 +180,7 @@ private fun AskContent(scene: AskScene, stack: List<SelfNode>, world: SelfWorld?
             scene.situationFr?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant, modifier = Modifier.testTag("ask-situation")) }
         }
         if (scene.known.isNotEmpty()) Column(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.testTag("ask-known")) {
-            Text("Tes repères", style = SportType.overline, color = colors.onSurfaceVariant)
+            Text("TES REPÈRES", style = SportType.overline, color = colors.onSurfaceVariant)
             scene.known.forEach { k ->
                 Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).then(if (k.ref != null && k.ref != scene.node) Modifier.askOpen { push(k.ref!!) } else Modifier)
                     .padding(vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -193,7 +193,7 @@ private fun AskContent(scene: AskScene, stack: List<SelfNode>, world: SelfWorld?
             }
         }
         if (scene.unknown.isNotEmpty() && calculationUnknown.isEmpty()) Column(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.testTag("ask-unknown")) {
-            Text("À compléter", style = SportType.overline, color = colors.onSurfaceVariant)
+            Text("À COMPLÉTER", style = SportType.overline, color = colors.onSurfaceVariant)
             scene.unknown.forEach { u ->
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     Box(Modifier.padding(top = 6.dp).size(8.dp).clip(CircleShape).drawBehind { drawCircle(colors.outline, style = Stroke(1.5.dp.toPx())) })
@@ -230,7 +230,7 @@ private fun AskContent(scene: AskScene, stack: List<SelfNode>, world: SelfWorld?
             }
         }
         if (scene.neighbours.isNotEmpty()) Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Lié à", style = SportType.overline, color = colors.onSurfaceVariant)
+            Text("LIÉ À", style = SportType.overline, color = colors.onSurfaceVariant)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 scene.neighbours.forEach { nb ->
                     AssistChip({ push(nb.node) }, { Text(nb.labelFr) }, Modifier.testTag("ask-neighbour-${nb.node.key}"))

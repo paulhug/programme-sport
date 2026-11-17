@@ -183,7 +183,7 @@ private fun Book2027(book: ChapterBook, act: (AskAction) -> Unit, open: (String)
         verticalArrangement = Arrangement.spacedBy(16.dp)) {
         item {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text("Ton histoire", style = SportType.overline, color = MaterialTheme.colorScheme.primary)
+                Text("TON HISTOIRE", style = SportType.overline, color = MaterialTheme.colorScheme.primary)
                 Text(book.firstDay?.let { "Depuis le ${DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.FRENCH).format(it)}" } ?: "Le premier chapitre t'attend",
                     style = MaterialTheme.typography.headlineMedium, modifier = Modifier.semantics { heading() })
                 Text("Tirée de ton journal. Un record bat tout ce qui le précède.",
@@ -366,7 +366,7 @@ private fun ChapterPage2027(
         val firsts = c.moments.filter { it.kind == MomentKind.FIRST }
         if (shown.isNotEmpty() || firsts.isNotEmpty()) item {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.testTag("chapter-moments")) {
-                Text("Ce qui s'est passé", style = SportType.overline, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("CE QUI S'EST PASSÉ", style = SportType.overline, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 shown.forEach { m -> MomentLine(m, dark = false, onClick = m.node?.let { n -> { act(AskAction.Open(n)) } }) }
                 if (firsts.isNotEmpty()) Text("Premières fois : " + firsts.joinToString(", ") { it.titleFr }, style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp).testTag("chapter-firsts"))
@@ -374,7 +374,7 @@ private fun ChapterPage2027(
         }
         if (c.periods.isNotEmpty()) item {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.testTag("chapter-periods")) {
-                Text("Périodes", style = SportType.overline, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("PÉRIODES", style = SportType.overline, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 c.periods.forEach { p ->
                     Surface(shape = RoundedCornerShape(18.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh, modifier = Modifier.fillMaxWidth()) {
                         Column(Modifier.padding(14.dp)) {
@@ -434,7 +434,7 @@ private fun ChapterBody(c: Chapter) {
     }
     Surface(shape = RoundedCornerShape(28.dp), color = Ink, contentColor = Color.White, modifier = Modifier.fillMaxWidth().testTag("chapter-body")) {
         Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text("Le corps de ce chapitre · estimation", style = SportType.overline, color = Color.White.copy(alpha = .7f))
+            Text("LE CORPS DE CE CHAPITRE · ESTIMATION", style = SportType.overline, color = Color.White.copy(alpha = .7f))
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(width = 150.dp, height = 170.dp), contentAlignment = Alignment.Center) {
                     ops?.let { o -> Canvas(Modifier.fillMaxSize()) {
@@ -540,7 +540,7 @@ private fun RecordsWall2027(d: StoryData, act: (AskAction) -> Unit, openRecap: (
         verticalArrangement = Arrangement.spacedBy(14.dp)) {
         item {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text("Mur des records", style = SportType.overline, color = MaterialTheme.colorScheme.primary)
+                Text("MUR DES RECORDS", style = SportType.overline, color = MaterialTheme.colorScheme.primary)
                 Text(if (wall.records.isEmpty()) "Aucun record pour l'instant" else "${wall.records.size} record${if (wall.records.size > 1) "s" else ""}, chacun prouvé par ton journal",
                     style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
                 Text(wall.ruleFr, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("records-rule"))
@@ -657,7 +657,7 @@ private fun Gallery2027(d: StoryData, openRecap: (String) -> Unit, onlyRecords: 
         horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         item(span = { GridItemSpan(maxLineSpan) }) {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text("Galerie des signatures", style = SportType.overline, color = MaterialTheme.colorScheme.primary)
+                Text("GALERIE DES SIGNATURES", style = SportType.overline, color = MaterialTheme.colorScheme.primary)
                 Text(if (d.reports.isEmpty()) "Ta galerie se remplira avec tes séances."
                     else "${d.reports.size} œuvre${if (d.reports.size > 1) "s" else ""}, chacune dessinée par une séance réelle", style = MaterialTheme.typography.titleMedium,
                     modifier = Modifier.semantics { heading() })
@@ -781,7 +781,7 @@ private fun GlanceWide(g: GlanceSnapshot, ops: NativeDrawOps?) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 val l = g.live
                 if (l != null) {
-                    Text("En cours", style = SportType.overline, color = Ember)
+                    Text("EN COURS", style = SportType.overline, color = Ember)
                     Text(l.titleFr, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, maxLines = 2)
                     l.currentFr?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = Color.White.copy(alpha = .75f)) }
                     LinearProgressIndicator({ if (l.planned == 0) 0f else l.done.toFloat() / l.planned }, Modifier.fillMaxWidth().testTag("glance-live-progress"), color = Ember, trackColor = Color.White.copy(alpha = .15f))
@@ -791,7 +791,7 @@ private fun GlanceWide(g: GlanceSnapshot, ops: NativeDrawOps?) {
                     Text(g.next!!.titleFr, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, maxLines = 2, modifier = Modifier.testTag("glance-next"))
                     Text(g.next!!.whenFr, style = MaterialTheme.typography.bodySmall, color = Color.White.copy(alpha = .75f))
                 } else {
-                    Text("Rien de prévu", style = SportType.overline, color = Violet)
+                    Text("RIEN DE PRÉVU", style = SportType.overline, color = Violet)
                     Text("Aucune séance au planning", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, modifier = Modifier.testTag("glance-nothing"))
                 }
                 Text(g.weekFr, style = MaterialTheme.typography.labelSmall, color = Color.White.copy(alpha = .7f))
@@ -805,7 +805,7 @@ private fun GlanceWide(g: GlanceSnapshot, ops: NativeDrawOps?) {
 @Composable
 private fun LiveNotice(l: GlanceLive) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text("Notification de séance en cours", style = SportType.overline, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text("NOTIFICATION DE SÉANCE EN COURS", style = SportType.overline, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surfaceContainerHighest, modifier = Modifier.fillMaxWidth().testTag("glance-notification")) {
             Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text("Programme Sport", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
