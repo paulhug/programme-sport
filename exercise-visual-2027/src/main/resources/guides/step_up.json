@@ -1,0 +1,546 @@
+{
+  "schema": 1,
+  "exerciseId": "step_up",
+  "nameFr": "Montée sur marche basse",
+  "summaryFr": "Montée sur marche basse : on pose tout un pied sur une marche basse stable et antidérapante, on transfère le poids sur ce pied et on pousse pour monter, on amène l'autre pied sur la marche sans bondir depuis le sol, puis on redescend doucement avec la jambe libre.",
+  "levelFr": "Débutant",
+  "equipmentFr": [
+    "Une marche basse, stable et antidérapante",
+    "Poids du corps — aucun lest inventé"
+  ],
+  "provenance": {
+    "kind": "SYNTHESIS_UNREVIEWED",
+    "noteFr": "Synthèse Programme Sport de repères d'entraînement usuels, non relue par un professionnel. La prescription de la séance (répétitions, tempo, repos, réserve) prime."
+  },
+  "setup": [
+    {
+      "id": "setup-box",
+      "topic": "PLACEMENT",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Marche basse et stable",
+      "detailFr": "La marche est basse, stable et antidérapante, elle ne bouge pas.",
+      "whyFr": "Une marche instable fait perdre l'équilibre.",
+      "anchor": "BENCH"
+    },
+    {
+      "id": "setup-foot",
+      "topic": "FEET",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Tout un pied sur la marche",
+      "detailFr": "Un pied entier repose sur la marche, pas seulement la pointe.",
+      "whyFr": "Une pose sur la pointe travaille le mollet, pas la fesse.",
+      "anchor": "FOOT"
+    },
+    {
+      "id": "setup-stand",
+      "topic": "PLACEMENT",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Debout, buste droit",
+      "detailFr": "Debout à côté de la marche, le buste vertical, le regard devant.",
+      "whyFr": "Un buste penché fait passer la charge dans le bas du dos.",
+      "anchor": "PELVIS"
+    },
+    {
+      "id": "setup-knee",
+      "topic": "PLACEMENT",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Genou de la jambe porteuse libre",
+      "detailFr": "Le genou de la jambe qui monte reste libre, il ne s'écrase pas vers l'intérieur.",
+      "whyFr": "Un genou qui s'effondre vers l'intérieur blesse le genou.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "setup-arms",
+      "topic": "HANDS",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Bras libres",
+      "detailFr": "Les bras restent libres, ils n'aident pas à la poussée.",
+      "whyFr": "S'aider des bras enlève du travail à la jambe porteuse.",
+      "anchor": "HAND"
+    },
+    {
+      "id": "setup-breathe",
+      "topic": "BREATHING",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Respiration continue",
+      "detailFr": "Tu souffles pendant la montée.",
+      "whyFr": "L'apnée raidit le haut du dos.",
+      "anchor": "ABDOMEN"
+    }
+  ],
+  "cues": [
+    {
+      "id": "cue-up",
+      "topic": "TRAJECTORY",
+      "stages": [
+        "CONCENTRIC"
+      ],
+      "shortFr": "La jambe porteuse pousse",
+      "detailFr": "Le genou de la jambe qui monte s'ouvre naturellement, la poussée vient du talon.",
+      "whyFr": "Un genou qui s'écrase vers l'intérieur charge les ligaments.",
+      "anchor": "KNEE",
+      "check": {
+        "kind": "HEIGHT_ABOVE",
+        "at": 0.5,
+        "a": "KNEE",
+        "b": "FLOOR",
+        "min": 60,
+        "max": 720
+      }
+    },
+    {
+      "id": "cue-trunk",
+      "topic": "BACK",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Le buste reste droit",
+      "detailFr": "Le buste reste vertical pendant la montée et la descente.",
+      "whyFr": "Se pencher en avant reporte la charge sur le bas du dos.",
+      "anchor": "PELVIS",
+      "check": {
+        "kind": "SEGMENT_FROM_VERTICAL",
+        "at": 0.5,
+        "a": "PELVIS",
+        "b": "SHOULDER",
+        "min": 0,
+        "max": 12
+      }
+    },
+    {
+      "id": "cue-hip",
+      "topic": "PELVIS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Le bassin monte à hauteur",
+      "detailFr": "Le bassin arrive à la hauteur de la marche, pas plus haut.",
+      "whyFr": "Se hisser au-delà de la charge travaille les lombaires.",
+      "anchor": "PELVIS",
+      "check": {
+        "kind": "HEIGHT_ABOVE",
+        "at": 0.5,
+        "a": "PELVIS",
+        "b": "FLOOR",
+        "min": 380,
+        "max": 1050
+      }
+    },
+    {
+      "id": "cue-heel",
+      "topic": "FEET",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Le talon reste sur la marche",
+      "detailFr": "Le talon de la jambe porteuse reste posé sur la marche.",
+      "whyFr": "Un talon qui décolle fait perdre la poussée.",
+      "anchor": "FOOT"
+    },
+    {
+      "id": "cue-free",
+      "topic": "RHYTHM",
+      "stages": [
+        "ECCENTRIC"
+      ],
+      "shortFr": "Descente contrôlée",
+      "detailFr": "La jambe libre redescend doucement, on ne saute pas.",
+      "whyFr": "Un saut à la descente charge le genou de la jambe porteuse.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "cue-breathe",
+      "topic": "BREATHING",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Tu souffles",
+      "detailFr": "La respiration ne se bloque pas pendant la montée.",
+      "whyFr": "L'apnée raidit le haut du dos.",
+      "anchor": "ABDOMEN"
+    },
+    {
+      "id": "stu-gaze",
+      "topic": "GAZE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Regard stable",
+      "detailFr": "Le regard reste devant, loin du sol.",
+      "whyFr": "Lever le menton tend la nuque.",
+      "anchor": "EYES"
+    },
+    {
+      "id": "stu-breathing",
+      "topic": "BREATHING",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Respirer",
+      "detailFr": "Inspire et souffle sans bloquer.",
+      "whyFr": "Pas d'apnée pendant l'effort.",
+      "anchor": "ABDOMEN"
+    },
+    {
+      "id": "stu-bracing",
+      "topic": "BRACING",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Ventre gainé",
+      "detailFr": "Le ventre reste serré pendant la répétition.",
+      "whyFr": "Le gainage tient le tronc.",
+      "anchor": "ABDOMEN"
+    },
+    {
+      "id": "stu-shoulders",
+      "topic": "SHOULDERS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Épaules basses",
+      "detailFr": "Les épaules restent loin des oreilles.",
+      "whyFr": "Des épaules haussées enlèvent de la place aux bras.",
+      "anchor": "SHOULDER"
+    },
+    {
+      "id": "stu-scapulae",
+      "topic": "SCAPULAE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Omoplates stables",
+      "detailFr": "Les omoplates ne s'ouvrent pas vers le plafond.",
+      "whyFr": "Le scapula qui part creuse le haut du dos.",
+      "anchor": "SCAPULA"
+    },
+    {
+      "id": "stu-wrists",
+      "topic": "WRISTS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Poignets dans l'axe",
+      "detailFr": "Les poignets restent droits, dans l'axe des avant-bras.",
+      "whyFr": "Un poignet cassé fatigue la main.",
+      "anchor": "WRIST"
+    },
+    {
+      "id": "stu-elbows",
+      "topic": "ELBOWS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Coudes guidés",
+      "detailFr": "Les coudes suivent la trajectoire prévue, sans écart excessif.",
+      "whyFr": "Protège l'articulation.",
+      "anchor": "ELBOW"
+    },
+    {
+      "id": "stu-amplitude",
+      "topic": "AMPLITUDE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Amplitude constante",
+      "detailFr": "La même amplitude à chaque répétition.",
+      "whyFr": "Rend les séances comparables.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "stu-rhythm",
+      "topic": "RHYTHM",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Tempo régulier",
+      "detailFr": "Descente et remontée de même durée, sans à-coup.",
+      "whyFr": "Un tempo propre garde la tension.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "stu-tempo",
+      "topic": "TEMPO",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Tempo d'apprentissage",
+      "detailFr": "Repère d'apprentissage : quand la séance prescrit un tempo, c'est lui qui s'applique.",
+      "whyFr": "La séance prime.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "stu-eccentric",
+      "topic": "ECCENTRIC",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Phase descendante contrôlée",
+      "detailFr": "La descente est maîtrisée, on ne laisse rien tomber.",
+      "whyFr": "La phase descendante compte autant que la remontée.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "stu-concentric",
+      "topic": "CONCENTRIC",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Remontée franche",
+      "detailFr": "La remontée se fait sans rebondir ni compenser.",
+      "whyFr": "Finition propre.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "stu-lockout",
+      "topic": "LOCKOUT",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Fin de répétition propre",
+      "detailFr": "La position de fin est tenue une seconde, sans secousse.",
+      "whyFr": "Le verrouillage protège l'articulation.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "stu-pause",
+      "topic": "PAUSE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Pas de rebond",
+      "detailFr": "On ne rebondit pas en fin de répétition.",
+      "whyFr": "Le rebond enlève du travail.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "stu-corrections",
+      "topic": "CORRECTIONS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Corriger avant de continuer",
+      "detailFr": "Si la posture part, tu arrêtes la répétition et tu reprends.",
+      "whyFr": "Continuer sur une position cassée n'apprend rien.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "stu-stop_signal",
+      "topic": "STOP_SIGNAL",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Arrêt si douleur",
+      "detailFr": "Tu arrêtes la série si une douleur vive apparaît.",
+      "whyFr": "Forcer sur une douleur vive peut aggraver une lésion.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "cover-grip",
+      "topic": "GRIP",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Prise fermée",
+      "detailFr": "La main enlace la charge sans serrer à l'excès, le poignet droit.",
+      "whyFr": "Une prise desserrée fait glisser la charge.",
+      "anchor": "HAND"
+    }
+  ],
+  "phases": [
+    {
+      "id": "ph-setup",
+      "stage": "SETUP",
+      "labelFr": "Installation",
+      "cueFr": "Un pied sur la marche, buste droit."
+    },
+    {
+      "id": "ph-start",
+      "stage": "START",
+      "labelFr": "Départ",
+      "cueFr": "Poids réparti, respiration normale.",
+      "rigAt": 0.0,
+      "breathing": "FREE"
+    },
+    {
+      "id": "ph-up",
+      "stage": "CONCENTRIC",
+      "labelFr": "Montée",
+      "cueFr": "Le poids passe sur la jambe porteuse, on monte.",
+      "rigAt": 0.5,
+      "breathing": "EXHALE",
+      "durationHintFr": "≈ 1 s"
+    },
+    {
+      "id": "ph-top",
+      "stage": "BOTTOM",
+      "labelFr": "En haut",
+      "cueFr": "Le bassin est à hauteur de la marche.",
+      "rigAt": 0.75,
+      "breathing": "FREE",
+      "durationHintFr": "0 à 1 s"
+    },
+    {
+      "id": "ph-down",
+      "stage": "ECCENTRIC",
+      "labelFr": "Descente",
+      "cueFr": "La jambe libre redescend doucement.",
+      "rigAt": 1.0,
+      "breathing": "INHALE",
+      "durationHintFr": "≈ 2 s"
+    }
+  ],
+  "tempo": {
+    "eccentricS": [
+      2.0,
+      2.0
+    ],
+    "bottomPauseS": [
+      0.0,
+      0.5
+    ],
+    "concentricFr": "Montée poussée",
+    "topPauseS": [
+      0.0,
+      0.5
+    ],
+    "noteFr": "Repère d'apprentissage. Quand la séance prescrit un tempo, c'est lui qui s'applique."
+  },
+  "errors": [
+    {
+      "id": "err-lean",
+      "titleFr": "Buste qui penche",
+      "region": "LOWER_BACK",
+      "stages": [
+        "ALL"
+      ],
+      "seeFr": "Le buste se couche en avant pour monter plus vite.",
+      "riskFr": "La charge part dans les lombaires.",
+      "fixFr": "Garde le buste droit, pousse par le talon.",
+      "severity": "CORRECT",
+      "fault": "TORSO_COLLAPSE"
+    },
+    {
+      "id": "err-hop",
+      "titleFr": "Montée en bond",
+      "region": "KNEE",
+      "stages": [
+        "ECCENTRIC"
+      ],
+      "seeFr": "On saute depuis le sol pour monter sur la marche.",
+      "riskFr": "L'impact part dans le genou de la jambe porteuse.",
+      "fixFr": "Monte lentement, sans bondir depuis le sol.",
+      "severity": "CORRECT",
+      "fault": "KIPPING"
+    },
+    {
+      "id": "err-knee",
+      "titleFr": "Genou vers l'intérieur",
+      "region": "KNEE",
+      "stages": [
+        "ALL"
+      ],
+      "seeFr": "Le genou de la jambe porteuse s'écrase vers l'intérieur.",
+      "riskFr": "Les ligaments du genou prennent la charge.",
+      "fixFr": "Pousse par le talon, le genou dans l'axe du pied.",
+      "severity": "CORRECT",
+      "fault": "PIKED_HIPS"
+    },
+    {
+      "id": "err-pain",
+      "titleFr": "Douleur vive",
+      "region": "KNEE",
+      "stages": [
+        "ALL"
+      ],
+      "seeFr": "Douleur nette au genou ou au bas du dos.",
+      "riskFr": "Forcer sur une douleur vive peut aggraver une lésion.",
+      "fixFr": "Arrête la série. Consulter si la douleur persiste.",
+      "severity": "STOP"
+    }
+  ],
+  "sensations": {
+    "expectedFr": [
+      "Fesse de la jambe porteuse.",
+      "Quadriceps.",
+      "Équilibre."
+    ],
+    "mustNotHurtFr": [
+      "Genou.",
+      "Bas du dos."
+    ]
+  },
+  "muscleRolesFr": {
+    "muscle:quadriceps": "Moteur principal : quadriceps.",
+    "muscle:gluteus_maximus": "Moteur principal : gluteus maximus.",
+    "muscle:gluteus_medius": "Aident le mouvement : gluteus medius.",
+    "muscle:hamstrings": "Aident le mouvement : hamstrings.",
+    "muscle:soleus": "Stabilise : soleus.",
+    "muscle:gastrocnemius": "Stabilise : gastrocnemius."
+  },
+  "joints": [
+    {
+      "code": "hip",
+      "labelFr": "Hanche",
+      "attentionFr": "Le bassin monte à hauteur de la marche.",
+      "anchor": "PELVIS"
+    },
+    {
+      "code": "knee",
+      "labelFr": "Genou",
+      "attentionFr": "Il reste dans l'axe, il ne s'écrase pas.",
+      "anchor": "KNEE"
+    },
+    {
+      "code": "ankle",
+      "labelFr": "Cheville",
+      "attentionFr": "Le talon reste sur la marche.",
+      "anchor": "ANKLE"
+    }
+  ],
+  "safety": {
+    "setupFr": [
+      "Une marche basse (20 à 40 cm), stable et antidérapante.",
+      "Des chaussures ferme.",
+      "Un sol dégagé autour."
+    ],
+    "aloneFr": [
+      "Personne ne te stabilise : l'équilibre vient du pied d'appui et du buste droit."
+    ],
+    "failureFr": [
+      "Tu redescends, tu souffles, tu reprends sur l'autre jambe."
+    ]
+  },
+  "variants": [
+    {
+      "kind": "EASIER",
+      "nameFr": "Montée sur marche très basse",
+      "whyFr": "La même charge, avec une marche plus basse. Hors catalogue de l'application.",
+      "catalogId": null
+    },
+    {
+      "kind": "BODYWEIGHT",
+      "nameFr": "Fente arrière",
+      "whyFr": "Le même travail de fesse, sans marche. Hors catalogue de l'application.",
+      "catalogId": null
+    },
+    {
+      "kind": "ALTERNATIVE",
+      "nameFr": "Squat sur une marche",
+      "whyFr": "La même charge, en squat sur la marche.",
+      "catalogId": "box_squat"
+    }
+  ]
+}
