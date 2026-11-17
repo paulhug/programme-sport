@@ -98,16 +98,15 @@ object Spacing {
  * most: a figure meant to be read across a room, and a label meant to disappear.
  */
 /**
- * Identité 2027 : Space Grotesk porte les titres et les actions (géométrique, technique, reconnaissable),
- * Barlow Condensed les chiffres (étroite, haute, lisible de loin comme un tableau de bord sportif).
- * Le texte courant reste dans la police système, faite pour lire longtemps. Polices OFL, fichiers dans
- * `res/font`, licences dans `docs/licenses/fonts`.
+ * Peau 2026-11 : une seule famille ronde et humaine, Figtree, pour les titres, les chiffres et le texte.
+ * Les chiffres en tabulaire gardent les colonnes alignées. Police OFL, fichiers dans `res/font`,
+ * licence dans `docs/licenses/fonts`.
  */
-val Display2027 = FontFamily(Font(R.font.space_grotesk_500, FontWeight.Medium), Font(R.font.space_grotesk_700, FontWeight.SemiBold),
-    Font(R.font.space_grotesk_700, FontWeight.Bold), Font(R.font.space_grotesk_700, FontWeight.ExtraBold), Font(R.font.space_grotesk_500, FontWeight.Normal))
-val Numerals2027 = FontFamily(Font(R.font.barlow_condensed_600, FontWeight.Medium), Font(R.font.barlow_condensed_600, FontWeight.SemiBold),
-    Font(R.font.barlow_condensed_700, FontWeight.Bold), Font(R.font.barlow_condensed_800, FontWeight.ExtraBold), Font(R.font.barlow_condensed_800, FontWeight.Black),
-    Font(R.font.barlow_condensed_600, FontWeight.Normal))
+val Figtree = FontFamily(Font(R.font.figtree_400, FontWeight.Normal), Font(R.font.figtree_400, FontWeight.Medium),
+    Font(R.font.figtree_600, FontWeight.SemiBold), Font(R.font.figtree_700, FontWeight.Bold),
+    Font(R.font.figtree_800, FontWeight.ExtraBold), Font(R.font.figtree_800, FontWeight.Black))
+val Display2027 = Figtree
+val Numerals2027 = Figtree
 
 object SportType {
     /** A pace, a distance, a chrono: the reason the screen exists. */
@@ -124,6 +123,7 @@ object SportType {
 
     /** Demoted unit set beside a [metric], so "4:34" reads first and "/km" second. */
     val metricUnit = TextStyle(
+        fontFamily = Figtree,
         fontWeight = FontWeight.Medium,
         fontSize = 14.sp,
         lineHeight = 18.sp,
@@ -161,13 +161,13 @@ val SportTypography = Typography(
 
     // Body is set for reading: Material's defaults are tighter than a paragraph of explanation
     // deserves, and this application explains a great deal.
-    bodyLarge = TextStyle(fontWeight = FontWeight.Normal, fontSize = 16.sp, lineHeight = 24.sp, letterSpacing = 0.1.sp),
-    bodyMedium = TextStyle(fontWeight = FontWeight.Normal, fontSize = 14.sp, lineHeight = 21.sp, letterSpacing = 0.1.sp),
-    bodySmall = TextStyle(fontWeight = FontWeight.Normal, fontSize = 13.sp, lineHeight = 19.sp, letterSpacing = 0.1.sp),
+    bodyLarge = TextStyle(fontFamily = Figtree, fontWeight = FontWeight.Normal, fontSize = 16.sp, lineHeight = 24.sp, letterSpacing = 0.1.sp),
+    bodyMedium = TextStyle(fontFamily = Figtree, fontWeight = FontWeight.Normal, fontSize = 14.sp, lineHeight = 21.sp, letterSpacing = 0.1.sp),
+    bodySmall = TextStyle(fontFamily = Figtree, fontWeight = FontWeight.Normal, fontSize = 13.sp, lineHeight = 19.sp, letterSpacing = 0.1.sp),
 
     labelLarge = TextStyle(fontFamily = Display2027, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, lineHeight = 18.sp, letterSpacing = 0.2.sp),
-    labelMedium = TextStyle(fontWeight = FontWeight.Medium, fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.4.sp),
-    labelSmall = TextStyle(fontWeight = FontWeight.Medium, fontSize = 11.sp, lineHeight = 15.sp, letterSpacing = 0.5.sp),
+    labelMedium = TextStyle(fontFamily = Figtree, fontWeight = FontWeight.Medium, fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.4.sp),
+    labelSmall = TextStyle(fontFamily = Figtree, fontWeight = FontWeight.Medium, fontSize = 11.sp, lineHeight = 15.sp, letterSpacing = 0.5.sp),
 )
 
 /** Softer, more consistent corners than the Material defaults, matching [Spacing.panelCorner]. */

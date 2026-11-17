@@ -86,7 +86,7 @@ internal object ChapterShareImage {
     /** La plus grande taille où tout le texte tient : aucune ligne n'est coupée ni cachée. */
     private fun fit(context: Context, text: String, color: Int, maxHeight: Float = HEIGHT - 2 * PAD): StaticLayout {
         val width = (WIDTH - 2 * PAD).toInt()
-        val body = runCatching { context.resources.getFont(R.font.space_grotesk_500) }.getOrDefault(Typeface.SANS_SERIF)
+        val body = runCatching { context.resources.getFont(R.font.figtree_600) }.getOrDefault(Typeface.SANS_SERIF)
         var size = 52f
         while (true) {
             val titleEnd = text.indexOf('\n').takeIf { it > 0 } ?: text.length
