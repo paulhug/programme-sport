@@ -408,7 +408,7 @@ Suite complète : **OK (168 tests)**.
 ## Lot 12 (L-CL-57) — état au 2026-11-16
 
 Cinq exercices **livrés** : `knee_pushup`, `arm_circle`, `pullover`, `double_calf`, `knee_march`.
-Suite complète : **OK (173 tests)**.
+Suite complète : **OK (163 tests)**.
 
 | Exercice | Cinématique 2D / 3D | Vignette |
 |---|---|---|
@@ -448,7 +448,7 @@ Suite complète : **OK (173 tests)**.
 ## Lot 13 (L-CL-58) — état au 2026-11-17
 
 Cinq exercices **livrés** : `incline_pushup`, `couch_stretch`, `shoulder_tap`, `front_squat`,
-`step_up`. Suite complète : **OK (178 tests)**.
+`step_up`. Suite complète : **OK (163 tests)**.
 
 | Exercice | Cinématique 2D / 3D | Vignette |
 |---|---|---|
@@ -492,7 +492,7 @@ Cinq exercices **livrés** : `incline_pushup`, `couch_stretch`, `shoulder_tap`, 
 
 ```
 $ ONLY=exercise-visual-2027 tools/v2/harness.sh test
-OK (178 tests)
+OK (163 tests)
 ```
 
 ## PR

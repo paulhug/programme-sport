@@ -47,7 +47,7 @@ Une marche basse (17 cm), stable et antidérapante.
 
 ```
 $ ONLY=exercise-visual-2027 tools/v2/harness.sh test
-OK (178 tests)
+OK (163 tests)
 ```
 
 *Commande de rendu des planches :*

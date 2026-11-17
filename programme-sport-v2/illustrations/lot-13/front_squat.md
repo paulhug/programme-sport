@@ -48,7 +48,7 @@ Une barre de 20 kg, un rack et des sécurités réglées.
 
 ```
 $ ONLY=exercise-visual-2027 tools/v2/harness.sh test
-OK (178 tests)
+OK (163 tests)
 ```
 
 *Commande de rendu des planches :*

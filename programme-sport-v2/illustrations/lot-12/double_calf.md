@@ -47,7 +47,7 @@ Un appui stable à portée de main. Aucun lest.
 
 ```
 $ ONLY=exercise-visual-2027 tools/v2/harness.sh test
-OK (173 tests)
+OK (163 tests)
 ```
 
 *Commande de rendu des planches :*
