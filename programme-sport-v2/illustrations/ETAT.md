@@ -445,11 +445,54 @@ Suite complète : **OK (173 tests)**.
 - Un **cercle de bras** dans le plan de profil est en conflit avec la borne « bras derrière le
   tronc » : il faut un cercle **petit et devant**, pas un grand cercle centré sur l'épaule.
 
+## Lot 13 (L-CL-58) — état au 2026-11-17
+
+Cinq exercices **livrés** : `incline_pushup`, `couch_stretch`, `shoulder_tap`, `front_squat`,
+`step_up`. Suite complète : **OK (178 tests)**.
+
+| Exercice | Cinématique 2D / 3D | Vignette |
+|---|---|---|
+| `incline_pushup` | `Lcl58GuideMotions.InclinePushup` / `rig3d.Lcl58Motions3D.InclinePushup3D` | 0,7 « Bas » |
+| `couch_stretch` | `Lcl58GuideMotions.CouchStretch` / `rig3d.Lcl58Motions3D.CouchStretch3D` | 0,75 « Maintien » |
+| `shoulder_tap` | `Lcl58GuideMotions.ShoulderTap` / `rig3d.Lcl58Motions3D.ShoulderTap3D` | 0,5 « Touche » |
+| `front_squat` | `Lcl58GuideMotions.FrontSquat` / `rig3d.Lcl58Motions3D.FrontSquat3D` | 0,75 « Bas » |
+| `step_up` | `Lcl58GuideMotions.StepUp` / `rig3d.Lcl58Motions3D.StepUp3D` | 0,75 « En haut » |
+
+### Ce que le lot a corrigé
+
+- **Les radians et les degrés mélangés** (`QUESTIONS.md` § 21) : `asin` rend des radians et `Vec.dir`
+  attend des radians — la pompe inclinée partait du mauvais côté et la figure sortait du cadre
+  (chevilles à y = −280 pour un sol à 930). L'angle du corps est désormais manipulé en radians du
+  début à la fin.
+- **La marche de la montée sur marche** : le bassin **descendait** au lieu de monter (le plateau de
+  la marche était plus haut que le sol, la formule prenait le bassin « à hauteur de marche » sans
+  dire que le corps *monte dessus*). La marche est passée à 17 cm (une « marche basse » comme le
+  catalogue le demande) et le bassin monte de 747 mm à 977 mm du sol.
+- **Le genou de la jambe d'appui de l'étirement** descendait sous le tapis : la jambe d'appui est
+  maintenant la jambe **proche** (c'est elle que le guide suit) et son pied est **replié** (orteils
+  sous le talon, le tibia à plat), sinon la flexion dorsale sortait de sa plage (+78,7° pour une
+  limite à +45°).
+- **Les mains du squat avant** étaient trop près des épaules (60 u) : le coude s'hyperextendait
+  (+167,3° pour une limite à +150°). Les mains sont à 116 u devant et un peu plus bas, la barre
+  est donc dessinée à leur hauteur.
+- **La touche d'épaule** : la main qui touche était à 106 u de l'épaule (coude en
+  hyperextension, +153,9°). Elle vient maintenant au niveau de l'épaule opposée (180 u), l'écart
+  horizontal mesuré servant de consigne.
+
+### Ce que le lot confirme sur le moteur
+
+- Les **angles du rig sont en radians** : `asin`, `Vec.dir`, `deg` et `PI.toFloat()` ne se
+  mélangent pas. C'est la source d'erreur la plus discrète du moteur (aucune erreur de
+  compilation, une posture absurde).
+- Un **pôle de cinématique inverse est un choix de branche** : la jambe d'appui et la jambe libre
+  d'un même mouvement n'obtiennent pas toujours la même branche avec un pôle partagé (le genou de
+  la jambe libre de la montée sur marche touchait le sol : y = 927 pour un sol à 930).
+
 ## Suite de tests
 
 ```
 $ ONLY=exercise-visual-2027 tools/v2/harness.sh test
-OK (173 tests)
+OK (178 tests)
 ```
 
 ## PR

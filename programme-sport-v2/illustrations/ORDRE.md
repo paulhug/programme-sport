@@ -84,6 +84,11 @@ règle objective disponible, et elle est écrite ici pour qu'on puisse la discut
 | `pullover` | 0 | strength | fait (lot 12) |
 | `double_calf` | 0 | strength | fait (lot 12) |
 | `knee_march` | 0 | core | fait (lot 12) |
+| `incline_pushup` | 0 | strength | fait (lot 13) |
+| `couch_stretch` | 0 | mobility | fait (lot 13) |
+| `shoulder_tap` | 0 | core | fait (lot 13) |
+| `front_squat` | 0 | strength | fait (lot 13) |
+| `step_up` | 0 | strength | fait (lot 13) |
 
 ### Choix du lot 10 (2026-11-16)
 
@@ -115,6 +120,12 @@ bras), `pullover` (pull-over avec haltère), `double_calf` (mollets debout) et `
 `chest_row` (tirage sur banc incliné) était pressenti : le banc du rig est **horizontal**, le
 catalogue demande un banc **incliné** — il est écarté pour l'instant. `shrug` reste écarté
 (lot 11, `QUESTIONS.md` § 19).
+
+### Choix du lot 13 (2026-11-17)
+
+Cinq exercices de profil : `incline_pushup` (pompes sur banc), `couch_stretch` (étirement au mur),
+`shoulder_tap` (touches d'épaules en appui), `front_squat` (squat avant à la barre) et `step_up`
+(montée sur marche basse).
 
 ## Hors champ — ne se dessine pas de profil avec le personnage
 

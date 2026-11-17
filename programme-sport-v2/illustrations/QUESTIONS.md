@@ -387,3 +387,34 @@ tapis) et le bas du dos ne force plus.
 construction du geste (ici : un plus petit cercle, plus haut dans le catalogue) ; on ne touche
 jamais à la borne. Et une posture portée par la cinématique inverse doit être vérifiée sur tout
 le cycle, pas seulement à une phase : le défaut n'apparaissait qu'à 0,6 et 0,7.**
+
+## 21. Lot 13 : radians, degrés, et le pôle partagé
+
+### `asin` rend des radians — et `Vec.dir` attend des radians
+
+La pompe inclinée est partie du mauvais côté du cadre : la cheville se retrouvait à y = −280 pour
+un sol à 930. La cause n'était pas la géométrie mais une **conversion oubliée** : `asin(...)`
+rend un angle en **radians**, alors que j'écrivais `Vec.dir(180f - a)` en supposant des degrés.
+Le rig stocke tous ses angles en radians (`trunk = PI.toFloat()`, `Vec.dir(trunk)`) ; il n'y a
+qu'une seule conversion à faire, `deg()`, et encore faut-il ne pas mélanger les deux.
+
+**Décision : dans un mouvement, l'angle du corps est calculé et manipulé en radians du début à la
+fin ; `deg()` n'intervient que pour l'affichage.**
+
+### Un pôle de cinématique inverse est un choix de branche, pas une position
+
+Sur la montée sur marche, les deux jambes n'obtiennent pas la même branche avec le pôle partagé
+(`knee = { it.x }` : « le genou le plus en avant »). La jambe qui monte veut la branche avant, la
+jambe libre veut l'autre : son genou tombait **sous le tapis** (y = 927 pour un sol à 930). La
+géométrie a été reprise (le pied libre sous la hanche, la marche à 17 cm) pour que les deux
+branches restent au-dessus du sol, plutôt que d'ajouter un pôle par jambe — que le rig n'a pas.
+
+### Les mains trop près des épaules
+
+Le squat avant plaçait les mains à 60 u de l'épaule : le coude ne pouvait pas être droit (il
+s'hyperextendait, +167,3° pour une limite à +150°) et la barre aurait dû être dans le cou. Les
+mains sont désormais à 116 u devant l'épaule, la barre est dessinée à leur hauteur.
+
+**Décision : quand une borne 3D est franchie par une posture que le catalogue impose, on regarde
+d'abord si la construction est complète (ici : la barre, les mains, la distance main–épaule)
+avant de considérer la posture comme fautive.**
