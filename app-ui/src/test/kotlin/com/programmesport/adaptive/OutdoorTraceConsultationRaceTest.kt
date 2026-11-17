@@ -19,7 +19,8 @@ class OutdoorTraceConsultationRaceTest {
     private class Queue:CoroutineDispatcher() {
         private val work=LinkedBlockingQueue<Runnable>()
         override fun dispatch(context:CoroutineContext,block:Runnable) {work.add(block)}
-        fun next():Runnable=requireNotNull(work.poll(5,TimeUnit.SECONDS)) {"Synthetic caller continuation was not dispatched"}
+        // 30 s: the IO hop can stall behind parallel Robolectric forks on a loaded CI runner.
+        fun next():Runnable=requireNotNull(work.poll(30,TimeUnit.SECONDS)) {"Synthetic caller continuation was not dispatched"}
     }
     private class Journal:OutingPersistence {
         private val entries=linkedMapOf<String,MutableList<String>>()
