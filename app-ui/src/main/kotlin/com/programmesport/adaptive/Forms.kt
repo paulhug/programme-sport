@@ -107,13 +107,13 @@ fun Choose(label: String, value: String, options: Map<String, String>, onChange:
         OutlinedButton(
             { clearInput(); expanded = true },
             Modifier.fillMaxWidth().heightIn(min = 56.dp).semantics {
-                contentDescription = "$label : ${options[value] ?: "à choisir"}"
+                contentDescription = "$label : ${options[value] ?: value.ifBlank { "à choisir" }}"
                 stateDescription = if (expanded) "Options ouvertes" else "Options fermées"
             }.testTag("choice-$label"),
             shape = RoundedCornerShape(18.dp),
         ) {
             // Never surface an internal key: an unknown value reads as a choice still to make.
-            Text(options[value] ?: "À choisir", Modifier.weight(1f))
+            Text(options[value] ?: value.ifBlank { "À choisir" }, Modifier.weight(1f))
             Icon(SportIcons.ChevronDown, null, Modifier.size(20.dp).rotate(if (expanded) 180f else 0f))
         }
         DropdownMenu(expanded, { expanded = false }) {

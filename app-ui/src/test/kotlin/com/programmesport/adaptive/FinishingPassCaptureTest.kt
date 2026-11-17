@@ -53,8 +53,8 @@ class FinishingPassCaptureTest {
         capture("$prefix-04-programmes-fiche")
         // Sous-onglet de l'espace Entraîner : le retour système ferme le hub (plus de bouton « Retour »).
         compose.runOnIdle {compose.activity.onBackPressedDispatcher.onBackPressed()}
-        compose.awaitOrDump("entraînement", 20_000) { compose.onAllNodesWithText("OUTILS").fetchSemanticsNodes().isNotEmpty() }
-        compose.onNodeWithText("OUTILS").performScrollTo()
+        compose.awaitOrDump("entraînement", 20_000) { compose.onAllNodesWithText("Outils").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithText("Outils").performScrollTo()
         capture("$prefix-05-entrainement-acces")
         compose.onNodeWithText("Douleurs et restrictions").performScrollTo()
         capture("$prefix-06-entrainement-familles")

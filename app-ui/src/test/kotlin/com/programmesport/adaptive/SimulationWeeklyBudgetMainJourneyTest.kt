@@ -39,7 +39,11 @@ class SimulationWeeklyBudgetMainJourneyTest {
             tap("creation-welcome-later")
             compose.awaitOrDump("welcome closed",30000) {compose.onAllNodesWithTag("creation-welcome").fetchSemanticsNodes().isEmpty()}
         }
-        tap("nav-today");tap("open-week-review");tap("week-review-section-2")
+        tap("nav-today");tap("open-week-review")
+        // La section se dépose avant le geste, puis son contenu doit exister avant qu'on le touche.
+        compose.awaitOrDump("section 2 posée",30000) {runCatching {compose.onNodeWithTag("week-review-section-2").performScrollTo().assertIsDisplayed()}.isSuccess}
+        tap("week-review-section-2")
+        compose.awaitOrDump("planning proposé",30000) {compose.onAllNodesWithText("Examiner le planning et les disponibilités").fetchSemanticsNodes().isNotEmpty()}
         compose.onNodeWithText("Examiner le planning et les disponibilités").performScrollTo().assertIsDisplayed().performClick()
         compose.awaitOrDump("real planning source subscribed",30000) {
             compose.onAllNodesWithTag("simulation-open").fetchSemanticsNodes().isNotEmpty() && vm.sportState.value!=null

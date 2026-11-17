@@ -115,7 +115,7 @@ internal object GlanceWidgetViews {
             val n = g.next
             when {
                 l != null -> {
-                    setTextViewText(R.id.widget_overline, "EN COURS")
+                    setTextViewText(R.id.widget_overline, "En cours")
                     setTextColor(R.id.widget_overline, EMBER)
                     setTextViewText(R.id.widget_title, l.titleFr)
                     text(this, R.id.widget_detail, l.currentFr)

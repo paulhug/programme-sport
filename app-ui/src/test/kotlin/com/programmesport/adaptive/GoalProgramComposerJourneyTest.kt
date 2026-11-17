@@ -137,7 +137,7 @@ class GoalProgramComposerJourneyTest {
         compose.onNodeWithText("Rattacher · Objectif 22").performScrollTo().assertExists()
         field("Rechercher un objectif à rattacher","Objectif 22")
         click("Rattacher · Objectif 22")
-        compose.onNodeWithText("AVANT LE RATTACHEMENT").performScrollTo().assertExists()
+        compose.onNodeWithText("Avant le rattachement").performScrollTo().assertExists()
         assertNull(saved)
         assertEquals(22,state.goals.size)
         assertTrue(state.goals.all {it.programId==null})

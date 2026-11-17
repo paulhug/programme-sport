@@ -41,12 +41,12 @@ fun OutlinedButton(
     interactionSource: MutableInteractionSource? = null,
     content: @Composable RowScope.() -> Unit,
 ) = androidx.compose.material3.FilledTonalButton(
-    onClick, modifier, enabled, shape,
-    colors ?: ButtonDefaults.filledTonalButtonColors(
+    onClick = onClick, modifier = modifier, enabled = enabled, shape = shape,
+    colors = colors ?: ButtonDefaults.filledTonalButtonColors(
         containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
         contentColor = MaterialTheme.colorScheme.onSurface,
     ),
-    elevation, null, contentPadding, interactionSource, content,
+    elevation = elevation, border = null, contentPadding = contentPadding, interactionSource = interactionSource, content = content,
 )
 
 @Composable
@@ -88,10 +88,21 @@ fun OutlinedTextField(
     interactionSource: MutableInteractionSource? = null,
     shape: Shape = SkinFieldShape,
     colors: TextFieldColors? = null,
-) = androidx.compose.material3.TextField(
-    value, onValueChange, modifier, enabled, readOnly, textStyle, label, placeholder, leadingIcon, trailingIcon,
-    prefix, suffix, supportingText, isError, visualTransformation, keyboardOptions, keyboardActions, singleLine,
-    maxLines, minLines, interactionSource, shape, colors ?: skinFieldColors(),
+) = if (androidx.compose.ui.platform.LocalDensity.current.fontScale >= 1.5f) androidx.compose.material3.OutlinedTextField(
+    // Très grand texte : le libellé flottant d'un champ plein serait rogné ; le contour laisse place à plusieurs lignes.
+    value = value, onValueChange = onValueChange, modifier = modifier, enabled = enabled, readOnly = readOnly,
+    textStyle = textStyle, label = label, placeholder = placeholder, leadingIcon = leadingIcon, trailingIcon = trailingIcon,
+    prefix = prefix, suffix = suffix, supportingText = supportingText, isError = isError,
+    visualTransformation = visualTransformation, keyboardOptions = keyboardOptions, keyboardActions = keyboardActions,
+    singleLine = singleLine, maxLines = maxLines, minLines = minLines, interactionSource = interactionSource,
+    shape = shape, colors = colors ?: androidx.compose.material3.OutlinedTextFieldDefaults.colors(),
+) else androidx.compose.material3.TextField(
+    value = value, onValueChange = onValueChange, modifier = modifier, enabled = enabled, readOnly = readOnly,
+    textStyle = textStyle, label = label, placeholder = placeholder, leadingIcon = leadingIcon, trailingIcon = trailingIcon,
+    prefix = prefix, suffix = suffix, supportingText = supportingText, isError = isError,
+    visualTransformation = visualTransformation, keyboardOptions = keyboardOptions, keyboardActions = keyboardActions,
+    singleLine = singleLine, maxLines = maxLines, minLines = minLines, interactionSource = interactionSource,
+    shape = shape, colors = colors ?: skinFieldColors(),
 )
 
 @Composable
@@ -119,8 +130,19 @@ fun OutlinedTextField(
     interactionSource: MutableInteractionSource? = null,
     shape: Shape = SkinFieldShape,
     colors: TextFieldColors? = null,
-) = androidx.compose.material3.TextField(
-    value, onValueChange, modifier, enabled, readOnly, textStyle, label, placeholder, leadingIcon, trailingIcon,
-    prefix, suffix, supportingText, isError, visualTransformation, keyboardOptions, keyboardActions, singleLine,
-    maxLines, minLines, interactionSource, shape, colors ?: skinFieldColors(),
+) = if (androidx.compose.ui.platform.LocalDensity.current.fontScale >= 1.5f) androidx.compose.material3.OutlinedTextField(
+    // Très grand texte : le libellé flottant d'un champ plein serait rogné ; le contour laisse place à plusieurs lignes.
+    value = value, onValueChange = onValueChange, modifier = modifier, enabled = enabled, readOnly = readOnly,
+    textStyle = textStyle, label = label, placeholder = placeholder, leadingIcon = leadingIcon, trailingIcon = trailingIcon,
+    prefix = prefix, suffix = suffix, supportingText = supportingText, isError = isError,
+    visualTransformation = visualTransformation, keyboardOptions = keyboardOptions, keyboardActions = keyboardActions,
+    singleLine = singleLine, maxLines = maxLines, minLines = minLines, interactionSource = interactionSource,
+    shape = shape, colors = colors ?: androidx.compose.material3.OutlinedTextFieldDefaults.colors(),
+) else androidx.compose.material3.TextField(
+    value = value, onValueChange = onValueChange, modifier = modifier, enabled = enabled, readOnly = readOnly,
+    textStyle = textStyle, label = label, placeholder = placeholder, leadingIcon = leadingIcon, trailingIcon = trailingIcon,
+    prefix = prefix, suffix = suffix, supportingText = supportingText, isError = isError,
+    visualTransformation = visualTransformation, keyboardOptions = keyboardOptions, keyboardActions = keyboardActions,
+    singleLine = singleLine, maxLines = maxLines, minLines = minLines, interactionSource = interactionSource,
+    shape = shape, colors = colors ?: skinFieldColors(),
 )

@@ -1,7 +1,8 @@
 package com.programmesport.adaptive
 
 import androidx.compose.foundation.layout.*
-import androidx.compose.material3.FilterChip
+import androidx.compose.material3.*
+import androidx.compose.ui.Alignment
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -19,18 +20,12 @@ internal fun PushupSubmaxFields2027(context: ManualProtocolConditions, enabled: 
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text("Décris les conditions réellement utilisées. Ce relevé ne donne pas ton maximum.")
         Text("Choisis la fiche utilisée, ou décris tes autres conditions. Les autres variantes restent des repères personnels.")
-        FilterChip(context.variant == D35PushupSubmax.COACH_VARIANT,
-            { onChange(context.copy(variant = D35PushupSubmax.COACH_VARIANT)) },
-            { Text("Pompes au sol, sans lest") }, enabled = enabled,
-            modifier = Modifier.heightIn(min = 48.dp).testTag("manual-pushup-variant-pushup"))
+        WrappingChoice2027(context.variant == D35PushupSubmax.COACH_VARIANT, "Pompes au sol, sans lest", enabled, Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("manual-pushup-variant-pushup")) { onChange(context.copy(variant = D35PushupSubmax.COACH_VARIANT)) }
         PushupConditionField2027(context.variant.takeUnless { it == D35PushupSubmax.COACH_VARIANT }.orEmpty(),
             "Autre variante utilisée", "manual-pushup-variant", enabled) {
             onChange(context.copy(variant = it.takeIf(String::isNotBlank)))
         }
-        FilterChip(context.amplitude == D35PushupSubmax.COACH_AMPLITUDE,
-            { onChange(context.copy(amplitude = D35PushupSubmax.COACH_AMPLITUDE)) },
-            { Text("Amplitude de la fiche des pompes au sol") }, enabled = enabled,
-            modifier = Modifier.heightIn(min = 48.dp).testTag("manual-pushup-amplitude-catalogue"))
+        WrappingChoice2027(context.amplitude == D35PushupSubmax.COACH_AMPLITUDE, "Amplitude de la fiche des pompes au sol", enabled, Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("manual-pushup-amplitude-catalogue")) { onChange(context.copy(amplitude = D35PushupSubmax.COACH_AMPLITUDE)) }
         PushupConditionField2027(context.amplitude.takeUnless { it == D35PushupSubmax.COACH_AMPLITUDE }.orEmpty(),
             "Autre amplitude et repère utilisés", "manual-pushup-amplitude", enabled) {
             onChange(context.copy(amplitude = it.takeIf(String::isNotBlank)))
@@ -49,5 +44,18 @@ private fun PushupConditionField2027(value: String, label: String, tag: String, 
         Text(label, Modifier.fillMaxWidth())
         OutlinedTextField(value, onChange, Modifier.fillMaxWidth().testTag(tag)
             .semantics { contentDescription = label }, enabled = enabled, singleLine = true)
+    }
+}
+
+/** Une puce de choix dont le libellé passe à la ligne : lisible à 200 %, même sémantique sélectionnable qu'une puce. */
+@Composable
+private fun WrappingChoice2027(selected: Boolean, label: String, enabled: Boolean, modifier: Modifier, onClick: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    Surface(selected = selected, onClick = onClick, enabled = enabled, modifier = modifier,
+        shape = MaterialTheme.shapes.medium, color = if (selected) colors.secondaryContainer else colors.surfaceContainerHigh) {
+        Row(Modifier.padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(label, Modifier.weight(1f), style = MaterialTheme.typography.labelLarge)
+        }
     }
 }

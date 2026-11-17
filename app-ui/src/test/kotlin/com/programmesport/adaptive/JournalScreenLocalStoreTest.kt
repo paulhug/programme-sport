@@ -135,7 +135,7 @@ class JournalScreenLocalStoreTest {
             assertEquals("Réalisée · corrigée", compose.onNodeWithTag("activity-history-state-corrected").fetchText())
             compose.onNodeWithTag("activity-history-detail-partial").performScrollTo().performClick()
             compose.onNodeWithTag("activity-record-details").assertExists()
-            compose.onNodeWithText("ACTIVITÉ PARTIELLEMENT RÉALISÉE", substring = true).assertExists()
+            compose.onNodeWithText("Activité partiellement réalisée", substring = true).assertExists()
         } finally {
             reopened.close()
             context.deleteDatabase(name)
