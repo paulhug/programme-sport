@@ -134,9 +134,9 @@ object SportType {
     val overline = TextStyle(
         fontFamily = Display2027,
         fontWeight = FontWeight.SemiBold,
-        fontSize = 11.sp,
-        lineHeight = 14.sp,
-        letterSpacing = 1.0.sp,
+        fontSize = 13.sp,
+        lineHeight = 17.sp,
+        letterSpacing = 0.sp,
     )
 }
 
@@ -190,8 +190,9 @@ val SportShapes = Shapes(
  */
 @Composable
 fun Overline(text: String, modifier: Modifier = Modifier) {
+    // Peau 2026-11 : plus de capitales espacées ; un libellé discret en casse normale.
     Text(
-        text.uppercase(),
+        text,
         modifier = modifier,
         style = SportType.overline,
         color = MaterialTheme.colorScheme.onSurfaceVariant,

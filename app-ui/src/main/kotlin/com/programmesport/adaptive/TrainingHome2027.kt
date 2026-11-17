@@ -242,7 +242,7 @@ private fun TrainingNextHero(hero: TrainingHero.Next, why: Boolean, toggleWhy: (
             outlineVariant = u.onHero.copy(alpha = .30f), outline = u.onHero.copy(alpha = .55f))) {
             CompositionLocalProvider(LocalContentColor provides u.onHero) {
                 Column(Modifier.padding(22.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text("PROCHAINE SÉANCE", style = SportType.overline, color = u.onHeroMuted)
+                    Text("Prochaine séance", style = SportType.overline, color = u.onHeroMuted)
                     FitText(hero.nameFr, MaterialTheme.typography.headlineLarge, Modifier.semantics { heading() }, fontWeight = FontWeight.Bold)
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp),
                         modifier = Modifier.semantics(mergeDescendants = true) { contentDescription = hero.metaFr }) {
@@ -358,7 +358,7 @@ private fun TrajectoryDeck(items: List<TrajectoryItem>, preview: (String) -> Uni
                                 Text("${item.rank}", style = SportType.hero.copy(fontSize = if (large) 48.sp else 64.sp, lineHeight = if (large) 48.sp else 60.sp),
                                     color = if (isTop) u.onHero else u.onTint.copy(alpha = .5f))
                                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                                    if (isTop) Text("ENSUITE", style = SportType.overline, color = u.onHeroMuted)
+                                    if (isTop) Text("Ensuite", style = SportType.overline, color = u.onHeroMuted)
                                     Text(item.nameFr, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
                                     Text(item.metaFr, style = MaterialTheme.typography.bodySmall, color = if (isTop) u.onHeroMuted else u.onTint.copy(alpha = .75f))
                                     // Chantier F — la justification du Coach, mot pour mot : on sait ce qui est

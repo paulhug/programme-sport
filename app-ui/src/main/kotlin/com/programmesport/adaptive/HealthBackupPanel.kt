@@ -30,7 +30,7 @@ internal fun healthBackupFailure(t:Throwable):String=when(t.message) {
 
 @Composable internal fun HealthBackupReview(report:HealthRestoreReport,busy:Boolean,confirm:()->Unit,cancel:()->Unit) {
     SignatureSurface(SignatureTone.CALM) {
-        Overline("AVANT DE RESTAURER")
+        Overline("Avant de restaurer")
         Text("Sauvegarde vérifiée",style=MaterialTheme.typography.headlineSmall)
         Text("Ajouts : ${report.addedRevisions} versions, ${report.addedHeads} nouveaux éléments, ${report.addedCorrections} corrections.",style=MaterialTheme.typography.bodyLarge)
         Text("Confirme les ajouts pour restaurer ta sauvegarde.",style=MaterialTheme.typography.bodyMedium)
@@ -190,7 +190,7 @@ internal fun healthBackupFailure(t:Throwable):String=when(t.message) {
     SignatureSurface(SignatureTone.CALM,Modifier.testTag("health-backup-open").clickable(enabled=enabled && !busy,role=Role.Button) {
         if(open) { authentication.cancel();discard() };open=!open
     }) {
-        Overline("SAUVEGARDE SANTÉ")
+        Overline("Sauvegarde santé")
         Text("Sauvegarder ou restaurer mes données santé",style=MaterialTheme.typography.titleLarge)
         Text(if(open)"Fermer ce parcours ↑" else "Créer ou ouvrir une sauvegarde →",style=MaterialTheme.typography.bodyMedium)
     }

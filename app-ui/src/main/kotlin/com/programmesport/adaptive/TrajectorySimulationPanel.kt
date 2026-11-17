@@ -49,7 +49,7 @@ import java.util.Locale
             FuturesCompare2027(arms ?: current.arms,chosenId=state.selectedId,onChoose=controller::choose,comparisons=current.comparisons)
             val selected=current.report.arms.firstOrNull {it.hypothesisId==state.selectedId}
             selected?.let {arm->
-                Text("ÉCHÉANCES ET LIMITES",style=SportType.overline)
+                Text("Échéances et limites",style=SportType.overline)
                 arm.horizonReading.deadlines.forEach {d->Text("${d.name} · ${d.day}${if(!d.insideCalculable)" · au-delà de la fenêtre calculable" else ""}. Échéance déclarée, aucune réussite garantie.")}
                 arm.notes.forEach {Text(it,style=MaterialTheme.typography.bodySmall)}
                 current.report.causes.firstOrNull {it.afterId==arm.hypothesisId}?.effects?.forEach {effect->

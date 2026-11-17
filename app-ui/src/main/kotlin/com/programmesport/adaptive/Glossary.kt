@@ -30,7 +30,7 @@ fun GlossaryScreen(pack: Pack, openExercise: (Exercise) -> Unit) {
     val uri = LocalUriHandler.current
     Page("Lexique des sports", "${pack.glossary.size} termes expliqués · consultables hors ligne") {
         SignatureSurface(SignatureTone.CALM) {
-            Overline("COMPRENDRE LE LANGAGE DU GESTE")
+            Overline("Comprendre le langage du geste")
             Text("Les mots pour progresser.", style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold)
             Text("Un terme, une explication claire, un exemple et le geste associé.", style = MaterialTheme.typography.bodyLarge)
         }
@@ -72,7 +72,7 @@ fun GlossaryScreen(pack: Pack, openExercise: (Exercise) -> Unit) {
                 Text(term.definition, style = MaterialTheme.typography.bodyLarge)
                 Surface(shape = RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.surfaceContainerLow, modifier = Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text("EN PRATIQUE", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                        Text("En pratique", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
                         Text("Exemple : ${term.example}", style = MaterialTheme.typography.bodyMedium)
                     }
                 }

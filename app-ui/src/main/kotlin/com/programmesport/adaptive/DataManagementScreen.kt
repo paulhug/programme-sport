@@ -68,7 +68,7 @@ internal fun DataManagementScreen(
         Secondary("Retour", back)
 
         SignatureSurface(SignatureTone.CALM) {
-            Overline("JOURNAL SPORTIF")
+            Overline("Journal sportif")
             Text(total.toString(), style = MaterialTheme.typography.displayMedium, fontWeight = FontWeight.Bold)
             Text("entrées actuelles du journal", style = MaterialTheme.typography.titleMedium)
             Text("Tes réglages, intégrations et préférences ne sont jamais effacés par catégorie.", style = MaterialTheme.typography.bodyMedium)

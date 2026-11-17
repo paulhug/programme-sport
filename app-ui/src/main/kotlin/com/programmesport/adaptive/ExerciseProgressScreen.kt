@@ -165,7 +165,7 @@ fun ExerciseProgressScreen(
                 chosen = it
             }
             SignatureSurface(SignatureTone.CALM) {
-                Overline("REPÈRES PAR EXERCICE")
+                Overline("Repères par exercice")
                 Text(exercise.fr, style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold)
                 Text("Retrouve tes séances, compare tes résultats et relis la technique du geste.", style = MaterialTheme.typography.bodyLarge)
                 ExerciseDetailsTag { openExercise(exercise) }

@@ -579,7 +579,7 @@ private fun BodyVoyageControls(periods: List<VoyagePeriod>, unit: VoyageUnit?, c
     }
     LaunchedEffect(unit) { if (unit == null) playing = false }
     Column(Modifier.fillMaxWidth().testTag("body-voyage"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text("À TRAVERS LE TEMPS", style = SportType.overline, color = Color.White.copy(alpha = .72f))
+        Text("À travers le temps", style = SportType.overline, color = Color.White.copy(alpha = .72f))
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             val chip = FilterChipDefaults.filterChipColors(labelColor = Color.White.copy(alpha = .8f), selectedContainerColor = Color.White.copy(alpha = .18f), selectedLabelColor = Color.White)
             FilterChip(unit == null, { chooseUnit(null) }, { Text("Fenêtre glissante") }, Modifier.testTag("body-voyage-off"), colors = chip)
@@ -796,7 +796,7 @@ private fun RegionSheet(story: RegionStory?, knownName: String, error: String?, 
             verticalArrangement = Arrangement.spacedBy(14.dp)) {
             item(key = "title") {
                 Column(Modifier.semantics(mergeDescendants = true) { heading() }) {
-                    Text("RÉGION", style = SportType.overline, color = colors.onSurfaceVariant)
+                    Text("Région", style = SportType.overline, color = colors.onSurfaceVariant)
                     Text(story?.nameFr ?: knownName, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.testTag("region-title"))
                     if (story != null) Text(story.exposureFr, style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant, modifier = Modifier.testTag("region-exposure"))
                 }

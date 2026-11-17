@@ -142,7 +142,7 @@ fun CoachScreen(vm: AppModel, state: Snapshot, back: () -> Unit, preview: (Plan)
                     Text(if(detailed) "Fermer les détails" else "Détails")
                 }
                 SignatureSurface(SignatureTone.AURORA) {
-                    Overline("OBJECTIFS SUIVIS ENSEMBLE", Modifier.bringIntoViewRequester(goalSelectionFocus).testTag("coach-goal-selector"))
+                    Overline("Objectifs suivis ensemble", Modifier.bringIntoViewRequester(goalSelectionFocus).testTag("coach-goal-selector"))
                     Text(if (activeGoals.isEmpty()) "Choisir ton cap." else "${activeGoals.size} objectifs. Une trajectoire.",
                         style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold)
                     if(activeGoals.isEmpty()) Empty("Aucun objectif actif. Le Coach peut seulement proposer un entretien compatible avec les données disponibles.")
@@ -377,7 +377,7 @@ fun CoachScreen(vm: AppModel, state: Snapshot, back: () -> Unit, preview: (Plan)
 @Composable
 internal fun CoachSessionSurface(index: Int, title: String, content: @Composable ColumnScope.() -> Unit) {
     if (index == 0) SignatureSurface(SignatureTone.WARM) {
-        Overline("PROCHAINE SÉANCE")
+        Overline("Prochaine séance")
         Text(title, style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold)
         content()
     } else Surface(shape = RoundedCornerShape(28.dp), color = MaterialTheme.colorScheme.surfaceContainerLow,
@@ -467,7 +467,7 @@ private fun GeneralGoalEditor(old: Goal?, pack: Pack, dismiss: () -> Unit, save:
         }
     }) {
         SignatureSurface(SignatureTone.WARM) {
-            Overline("UNE QUALITÉ À DÉVELOPPER")
+            Overline("Une qualité à développer")
             Text(name.ifBlank { "Qu’est-ce qui compte pour toi ?" }, style = MaterialTheme.typography.headlineSmall)
             Text(pack.qualities.find { it.id == quality }?.name ?: quality, style = MaterialTheme.typography.titleMedium)
             Text("Objectif qualitatif · aucune cible chiffrée", style = MaterialTheme.typography.bodyMedium)

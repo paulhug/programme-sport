@@ -25,7 +25,7 @@ fun KnowledgeScreen(dismiss:()->Unit) {
         Page(document.title, "${document.domain} · pack ${pack.version}") {
             Secondary("Revenir aux fiches") { opened = null }
             SignatureSurface(SignatureTone.CALM) {
-                Overline("CONNAISSANCE DOCUMENTÉE")
+                Overline("Connaissance documentée")
                 Text(document.title, style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold)
                 Text("Revue ${pack.reviewed} · disponible hors ligne", style = MaterialTheme.typography.bodyMedium)
             }
@@ -48,7 +48,7 @@ fun KnowledgeScreen(dismiss:()->Unit) {
     Page("Connaissances et sources", "Pack ${pack.version} · revue ${pack.reviewed} · disponible hors ligne") {
         Secondary("Retour",dismiss)
         SignatureSurface(SignatureTone.CALM) {
-            Overline("COMPRENDRE · EXPLORER · APPRENDRE")
+            Overline("Comprendre · explorer · apprendre")
             Text("Une base pour réfléchir.", style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold)
             Text("${pack.documents.size} fiches documentaires et repères sourcés. Leur lecture ne change pas les règles ni une séance en cours.",
                 style = MaterialTheme.typography.bodyLarge)

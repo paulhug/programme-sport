@@ -79,7 +79,7 @@ internal fun HealthHistory2027(
         Row(verticalAlignment = Alignment.CenterVertically) {
             TextButton(onBack, Modifier.testTag("health-history-back")) { Text("← Retour") }
         }
-        Text("HISTORIQUE", style = SportType.overline, color = colors.onSurfaceVariant)
+        Text("Historique", style = SportType.overline, color = colors.onSurfaceVariant)
         FitText(scene.titleFr, MaterialTheme.typography.headlineMedium, Modifier.semantics { heading() }, fontWeight = FontWeight.SemiBold)
         // Fil d'Ariane : tout l'historique › 2024 › mars 2024.
         FlowRow(verticalArrangement = Arrangement.Center, horizontalArrangement = Arrangement.spacedBy(2.dp), modifier = Modifier.testTag("health-history-crumbs")) {

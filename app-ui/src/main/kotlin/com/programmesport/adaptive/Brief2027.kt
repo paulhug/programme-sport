@@ -88,7 +88,7 @@ internal fun MorningBrief2027(motion: Boolean) {
     Surface(shape = RoundedCornerShape(28.dp), color = colors.surfaceContainerLow, modifier = Modifier.fillMaxWidth().testTag("brief")) {
         Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("CE MATIN", style = SportType.overline, color = colors.onSurfaceVariant, modifier = Modifier.weight(1f))
+                Text("Ce matin", style = SportType.overline, color = colors.onSurfaceVariant, modifier = Modifier.weight(1f))
                 if (brief.moreCount > 0) Text("+${brief.moreCount} autre${if (brief.moreCount > 1) "s" else ""}", style = MaterialTheme.typography.labelSmall,
                     color = colors.onSurfaceVariant, modifier = Modifier.testTag("brief-more"))
             }
@@ -152,7 +152,7 @@ private fun BriefRow(item: BriefItem, motion: Boolean, act: (AskAction) -> Unit)
         }
         AnimatedVisibility(why) {
             Column(Modifier.padding(start = 50.dp, end = 12.dp, bottom = 10.dp).testTag("brief-why-${item.id}"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text("POURQUOI", style = SportType.overline, color = colors.onSurfaceVariant)
+                Text("Pourquoi", style = SportType.overline, color = colors.onSurfaceVariant)
                 item.why.forEach { k ->
                     Column {
                         Text(k.textFr, style = MaterialTheme.typography.bodySmall)

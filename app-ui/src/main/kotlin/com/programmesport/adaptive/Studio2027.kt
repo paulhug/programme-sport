@@ -100,7 +100,7 @@ internal fun StudioFrame(
 internal fun StudioSummaryCard(summary: StudioSummary2027, nameField: @Composable () -> Unit, intention: @Composable () -> Unit) {
     Surface(shape = RoundedCornerShape(28.dp), color = MaterialTheme.colorScheme.secondaryContainer, modifier = Modifier.fillMaxWidth().testTag("studio-summary")) {
         Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text("TA SÉANCE", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSecondaryContainer, fontWeight = FontWeight.SemiBold)
+            Text("Ta séance", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSecondaryContainer, fontWeight = FontWeight.SemiBold)
             nameField()
             if (summary.empty) Text("Rien n’est encore composé. Ajoute un mouvement du catalogue ou une phase guidée.",
                 style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSecondaryContainer)

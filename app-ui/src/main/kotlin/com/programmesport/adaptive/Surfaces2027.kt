@@ -192,7 +192,7 @@ internal fun FuturesCompare2027(arms: List<FutureArm>, modifier: Modifier = Modi
         val top = (s.base.weeks + s.alt.weeks).maxOfOrNull { it.totalSeconds }?.coerceAtLeast(1) ?: 1
         ArmRiver("Tel qu'il est", s.base, weeks, top, ghost = false)
         ArmRiver("Sous hypothèse · ${s.alt.arm.labelFr}", s.alt, weeks, top, ghost = true)
-        Text("POURQUOI ELLES DIVERGENT", style = SportType.overline, color = colors.onSurfaceVariant)
+        Text("Pourquoi elles divergent", style = SportType.overline, color = colors.onSurfaceVariant)
         if (s.identical) Text("Aucun écart : l'hypothèse ne change rien à ce qui est prévu ni proposé.", style = MaterialTheme.typography.bodyMedium,
             modifier = Modifier.testTag("futures-identical"))
         var page by rememberSaveable(base.id,alt?.id,s.divergences.size) {mutableIntStateOf(0)}
@@ -376,7 +376,7 @@ internal fun TerrainRibbon2027(reading: AtlasReading, modifier: Modifier = Modif
             }
         }
         if (reading.notesFr.isNotEmpty()) {
-            Text("CE QUE LA TRACE NE PROUVE PAS", style = SportType.overline, color = colors.onSurfaceVariant)
+            Text("Ce que la trace ne prouve pas", style = SportType.overline, color = colors.onSurfaceVariant)
             reading.notesFr.take(5).forEach { Text("○ $it", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant) }
         }
     }

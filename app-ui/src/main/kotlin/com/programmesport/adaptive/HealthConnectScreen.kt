@@ -219,7 +219,7 @@ fun HealthConnectContent(
     var visibleCount by remember(state.review) { mutableIntStateOf(30) }
     FormDialog("Health Connect", dismiss) {
         SignatureSurface(SignatureTone.CALM) {
-            Overline("IMPORT MANUEL FACULTATIF")
+            Overline("Import manuel facultatif")
             Text(if (state.review == null) "Retrouve tes données Santé" else "Tes données sont prêtes", style = MaterialTheme.typography.headlineSmall)
             Text("Choisis les données à ajouter à ton journal.", style = MaterialTheme.typography.bodyMedium)
             Text(

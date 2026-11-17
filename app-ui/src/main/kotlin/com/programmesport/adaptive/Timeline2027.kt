@@ -212,7 +212,7 @@ private fun ThreadHeader(summary: TimelineSummary, u: UniversePalette) {
         .semantics(mergeDescendants = true) {}.testTag("timeline-header")) {
         HeroBackground(u) {
             Column(Modifier.padding(22.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text("LE FIL DU TEMPS", style = SportType.overline, color = u.onHeroMuted)
+                Text("Le fil du temps", style = SportType.overline, color = u.onHeroMuted)
                 val years = summary.yearsFr
                 if (years != null) {
                     val n = years.substringBefore(" ")
@@ -451,7 +451,7 @@ private fun Lens(scene: LifeTimelineScene, b: Bucket, planningReadable: Boolean,
             shown.forEach { EventCard(it, open) }
             if (conditions.isNotEmpty() && (b.temporal == Temporal.NOW || b.temporal == Temporal.KNOWN_FUTURE)) Column(
                 Modifier.testTag("timeline-lens-conditions"), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text("SOUS CONDITIONS", style = SportType.overline, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("Sous conditions", style = SportType.overline, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 conditions.forEach { c ->
                     Text(c.titleFr, style = MaterialTheme.typography.titleSmall)
                     Text(c.whyFr, style = MaterialTheme.typography.bodySmall)
@@ -525,7 +525,7 @@ private fun Futures(scene: LifeTimelineScene, conditions: List<ConditionalLine>,
     fun minutes(l: List<TimelineEvent>) = l.mapNotNull { it.seconds }.sum()
     Surface(shape = RoundedCornerShape(28.dp), color = colors.surfaceContainerLow, modifier = Modifier.padding(horizontal = 16.dp).fillMaxWidth().testTag("timeline-futures")) {
         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text("AVENIRS", style = SportType.overline, color = colors.onSurfaceVariant)
+            Text("Avenirs", style = SportType.overline, color = colors.onSurfaceVariant)
             Text("Tel qu'il est, jusqu'au ${java.time.format.DateTimeFormatter.ofPattern("d MMMM", java.util.Locale.FRENCH).format(scene.horizon)}",
                 style = MaterialTheme.typography.titleMedium)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp),

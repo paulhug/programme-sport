@@ -158,7 +158,7 @@ fun HistoryScreen(
     Page("Journal", "Ton histoire sportive, activité par activité.") {
         Secondary("Revenir à la progression", back)
         SignatureSurface(SignatureTone.CALM) {
-            Overline("LE JOURNAL SPORTIF")
+            Overline("Le journal sportif")
             Text("${state.activities.size}", style = MaterialTheme.typography.displayMedium, fontWeight = FontWeight.Bold)
             Text("activités enregistrées", style = MaterialTheme.typography.titleMedium)
             Text("Recherche une séance, retrouve ses résultats, corrige tes repères.", style = MaterialTheme.typography.bodyMedium)
@@ -336,7 +336,7 @@ fun EquipmentScreen(vm: AppModel, state: Snapshot, edit: (Equipment) -> Unit) {
     val equipment = state.input(vm.pack).equipment
     Page("Matériel disponible", "Ton terrain de jeu, tes réglages, tes charges.") {
         SignatureSurface(SignatureTone.CALM) {
-            Overline("TON MATÉRIEL")
+            Overline("Ton matériel")
             Text("${equipment.count { it.confirmed }}", style = MaterialTheme.typography.displayMedium, fontWeight = FontWeight.Bold)
             Text("matériels confirmés sur ${equipment.size}", style = MaterialTheme.typography.titleMedium)
             Text("Ouvre une fiche pour vérifier les charges et les réglages disponibles.", style = MaterialTheme.typography.bodyMedium)
@@ -440,7 +440,7 @@ private fun ExerciseCatalogueScreen(
                         modifier = Modifier.width(220.dp).pressScale()) {
                         HeroBackground(u) {
                             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                                Text("SÉANCE", style = SportType.overline, color = u.onHeroMuted)
+                                Text("Séance", style = SportType.overline, color = u.onHeroMuted)
                                 Text(suggested.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = u.onHero, maxLines = 2)
                                 Text("Échauffement, exercices et retour au calme", style = MaterialTheme.typography.bodySmall, color = u.onHeroMuted)
                             }

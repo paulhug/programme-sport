@@ -61,7 +61,7 @@ internal fun NextSportSession2027(
         modifier = modifier.fillMaxWidth().testTag("next-sport-session"),
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Overline("MA PROCHAINE SÉANCE")
+            Overline("Ma prochaine séance")
             scene.doneSummaryFr?.let {
                 Text(it, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("next-sport-session-done"))
             }
@@ -103,7 +103,7 @@ internal fun NextSportSession2027(
             }
             val changes = variant?.changes.orEmpty()
             if (changes.isNotEmpty()) {
-                Overline("RÉALISÉ ET PROPOSÉ")
+                Overline("Réalisé et proposé")
                 Column(Modifier.testTag("next-sport-session-changes"), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     changes.forEach { c ->
                         Text("${c.exerciseFr} : ${c.beforeFr} → ${c.afterFr}", style = MaterialTheme.typography.bodyMedium)
@@ -120,12 +120,12 @@ internal fun NextSportSession2027(
                     modifier = Modifier.testTag("next-sport-session-unchanged"))
             }
             variant?.preview?.let { preview ->
-                Overline("LE CONTENU")
+                Overline("Le contenu")
                 NextSportSessionBlocks(preview)
             }
             val reasons = variant?.reasons.orEmpty()
             if (reasons.isNotEmpty()) {
-                Overline("POURQUOI")
+                Overline("Pourquoi")
                 Column(Modifier.testTag("next-sport-session-reasons"), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     reasons.forEach { Text("• $it", style = MaterialTheme.typography.bodyMedium) }
                 }

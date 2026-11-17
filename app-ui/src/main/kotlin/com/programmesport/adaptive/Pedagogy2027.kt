@@ -100,7 +100,7 @@ private fun Fact(label: String, text: String, tag: String? = null) {
 internal fun SessionDose2027(d: SessionDose) {
     Surface(color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = .55f), shape = RoundedCornerShape(20.dp), modifier = Modifier.fillMaxWidth().testTag("exercise-dose")) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Overline("DANS TA SÉANCE")
+            Overline("Dans ta séance")
             Text(d.doseFr, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
             Fact("Charge", d.loadFr, "exercise-dose-load")
             d.paceFr?.let { Fact("Allure", it, "exercise-dose-pace") }
@@ -139,7 +139,7 @@ internal fun ExerciseFacts2027(f: ExerciseFacts) {
 internal fun LearningStage2027(l: LearningStageScene, choose: (LearningStage) -> Unit) {
     Surface(color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = .5f), shape = RoundedCornerShape(20.dp), modifier = Modifier.fillMaxWidth().testTag("learning-stage")) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Overline("TON ÉTAPE AVEC CE GESTE")
+            Overline("Ton étape avec ce geste")
             Text(l.stage.labelFr, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.semantics { heading() }.testTag("learning-stage-label"))
             Text(l.stage.focusFr, style = MaterialTheme.typography.bodyMedium)

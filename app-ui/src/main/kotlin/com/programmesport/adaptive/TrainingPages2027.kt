@@ -445,7 +445,7 @@ private fun SessionReview2027(report: SessionReport) {
     Surface(shape = RoundedCornerShape(Spacing.panelCorner), color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = .45f),
         modifier = Modifier.fillMaxWidth().testTag("training-recap-reading")) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Overline("TON BILAN")
+            Overline("Ton bilan")
             Text(reading.leadFr, style = MaterialTheme.typography.titleMedium)
             summary?.let {
                 Text(it, modifier = Modifier.testTag("training-recap-immediate-narration"))
@@ -477,7 +477,7 @@ private fun RecapNext(next: com.programmesport.experience.training.NextAfterSess
     Surface(shape = RoundedCornerShape(Spacing.panelCorner), color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = .45f),
         modifier = Modifier.fillMaxWidth().testTag("training-recap-next")) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Overline("ET MAINTENANT")
+            Overline("Et maintenant")
             if (next == null) {
                 Text(unavailableFr ?: "Calcul de la suite…", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("training-recap-change"))
                 return@Column
@@ -503,7 +503,7 @@ private fun RecapNext(next: com.programmesport.experience.training.NextAfterSess
             }
             Text(next.changeFr, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("training-recap-change"))
             Column(Modifier.testTag("training-recap-learned"), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text("CE QUE J'APPRENDS", style = SportType.overline, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("Ce que j'apprends", style = SportType.overline, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 next.learned.forEach { l ->
                     Text(l.textFr, style = MaterialTheme.typography.bodyMedium)
                     l.natureFr.removePrefix("déduit").trimStart(' ', '·').takeIf {it.isNotBlank()}?.let {

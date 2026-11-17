@@ -14,7 +14,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -63,7 +62,7 @@ internal fun SelfKnowledge2027(
         Surface(shape = RoundedCornerShape(32.dp), color = androidx.compose.ui.graphics.Color.Transparent, modifier = Modifier.fillMaxWidth()) {
             HeroBackground(palette) {
                 Column(Modifier.padding(22.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("CE QUE JE SAIS", style = SportType.overline, color = palette.onHeroMuted)
+                    Text("Ce que je sais", style = SportType.overline, color = palette.onHeroMuted)
                     Text(
                         "Ce que je sais de toi",
                         style = MaterialTheme.typography.displaySmall.readable(),
@@ -170,7 +169,7 @@ private fun BeliefCard(
                     Text("Confiance : ${belief.confidence.labelFr}", style = MaterialTheme.typography.labelLarge)
                 }
                 Text("Revue le $reviewed", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("self-belief-reviewed-${belief.id}"))
-                Text("PREUVES", style = SportType.overline, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("Preuves", style = SportType.overline, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 belief.evidence.forEachIndexed { index, proof ->
                     ProofLink(proof.labelFr, proof.node, act, "self-proof-${belief.id}-$index")
                 }

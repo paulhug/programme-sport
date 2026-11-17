@@ -128,7 +128,7 @@ fun AdaptiveRoadmapScreen(
 @Composable
 private fun TrajectoryCard(roadmap: AdaptiveRoadmap, onAdvanceMilestone: (() -> Unit)?) {
     SignatureSurface(SignatureTone.AURORA) {
-        Overline("TA TRAJECTOIRE")
+        Overline("Ta trajectoire")
         Text(roadmap.trajectoryAppreciation.label, style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold)
         roadmap.deadline?.let { Text("Échéance : ${GoalDates.display(it)}", style = MaterialTheme.typography.titleMedium) }
         Text(roadmap.trajectoryExplanation, style = MaterialTheme.typography.bodyLarge)

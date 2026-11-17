@@ -55,7 +55,7 @@ class Wave2PerformanceTest {
         try {
             val opened = System.nanoTime()
             compose.setContent { MaterialTheme { if (visible) CoachScreen(vm, state, {}, {}, {}, {}, {}, {}, state.goals.first().id) } }
-            compose.waitUntil(60_000) { compose.onAllNodesWithText("TA TRAJECTOIRE").fetchSemanticsNodes().isNotEmpty() }
+            compose.waitUntil(60_000) { compose.onAllNodesWithText("Ta trajectoire").fetchSemanticsNodes().isNotEmpty() }
             println("WAVE2_TIMING path=goal_roadmap activities=1000 goals=12 ready_ms=${(System.nanoTime() - opened) / 1_000_000}")
             compose.onNodeWithText("Cible visée").assertExists()
         } finally { compose.runOnIdle { visible = false; store.clear() } }

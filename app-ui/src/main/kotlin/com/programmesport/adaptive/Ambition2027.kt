@@ -34,7 +34,7 @@ internal fun Ambition2027(
         Surface(shape = RoundedCornerShape(32.dp), color = androidx.compose.ui.graphics.Color.Transparent) {
             HeroBackground(palette) {
                 Column(Modifier.fillMaxWidth().padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text("ENTRAÎNER", style = SportType.overline, color = palette.onHeroMuted)
+                    Text("Entraîner", style = SportType.overline, color = palette.onHeroMuted)
                     FitText("Tes ambitions", MaterialTheme.typography.headlineLarge, color = palette.onHero)
                     Text("Choisis une ambition pour retrouver ton programme et ta prochaine séance.", color = palette.onHero,
                         style = MaterialTheme.typography.bodyLarge)

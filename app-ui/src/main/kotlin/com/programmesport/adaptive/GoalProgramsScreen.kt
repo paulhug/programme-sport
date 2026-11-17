@@ -90,7 +90,7 @@ private fun GoalProgramsScreenContent(vm: AppModel, state: Snapshot, dismiss: ()
     Page("Programmes d’objectifs", "Plusieurs objectifs. Une destination commune.") {
         Secondary("Retour", dismiss)
         SignatureSurface(SignatureTone.AURORA) {
-            Overline("TES TRAJECTOIRES")
+            Overline("Tes trajectoires")
             Text("Dessiner ton cap.", style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold)
             Text("Rassemble les performances et les capacités qui comptent pour toi. Chaque objectif garde ses propres repères.",
                 style = MaterialTheme.typography.bodyLarge)
@@ -312,7 +312,7 @@ internal fun GoalProgramForm(old:GoalProgram?,dismiss:()->Unit,reviewOnly:Boolea
         }
     }) {
         SignatureSurface(SignatureTone.CALM) {
-            Overline("TA DESTINATION COMMUNE")
+            Overline("Ta destination commune")
             Text(title.ifBlank { "Rassembler tes objectifs." }, style = MaterialTheme.typography.headlineSmall)
             Text(programStatus(GoalProgramStatus.valueOf(status)), style = MaterialTheme.typography.titleMedium)
             Text("Priorité commune : ${priorityChoices[priority] ?: "aucune"}", style = MaterialTheme.typography.bodyMedium)

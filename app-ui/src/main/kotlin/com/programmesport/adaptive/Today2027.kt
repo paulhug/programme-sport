@@ -370,7 +370,7 @@ internal fun Today2027(
                         if (programCard.isNotEmpty()) Card(onClick = { navigate("programs") }, shape = RoundedCornerShape(20.dp),
                             modifier = Modifier.fillMaxWidth().testTag("today-program")) {
                             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                Text("TON PROGRAMME", style = MaterialTheme.typography.labelMedium)
+                                Text("Ton programme", style = MaterialTheme.typography.labelMedium)
                                 programCard.forEach { Text("• $it", style = MaterialTheme.typography.bodyMedium) }
                             }
                         }
@@ -687,19 +687,19 @@ private fun HeroObject(hero: Hero, ui: TodayUi, anatomy: TodayAnatomy?, busy: Bo
                 when (hero) {
                     is Hero.Session -> SessionHeroContent(hero, ui, anatomy, d, busy, motion, dispatch)
                     is Hero.Rest -> {
-                        Text("AUJOURD'HUI", style = SportType.overline, color = d.muted)
+                        Text("Aujourd'hui", style = SportType.overline, color = d.muted)
                         Text(hero.titleFr, style = MaterialTheme.typography.displaySmall.copy(fontWeight = FontWeight.ExtraBold))
                         Text(hero.bodyFr, style = MaterialTheme.typography.bodyMedium, color = d.muted)
                         hero.next?.let { TeaserCard(it) { dispatch(TodayEvent.OpenTeaser(it.planId)) } }
                     }
                     is Hero.Start -> {
-                        Text("POUR COMMENCER", style = SportType.overline, color = d.muted)
+                        Text("Pour commencer", style = SportType.overline, color = d.muted)
                         Text(hero.titleFr, style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.ExtraBold))
                         Text(hero.bodyFr, style = MaterialTheme.typography.bodyMedium, color = d.muted)
                         Button({ dispatch(TodayEvent.TapHero) }, colors = ButtonDefaults.buttonColors(containerColor = d.ink, contentColor = d.colors.first())) { Text(hero.actionFr) }
                     }
                     is Hero.Computing -> {
-                        Text("PROCHAINE SÉANCE", style = SportType.overline, color = d.muted)
+                        Text("Prochaine séance", style = SportType.overline, color = d.muted)
                         Text(hero.messageFr, style = MaterialTheme.typography.titleLarge)
                         LinearProgressIndicator(Modifier.fillMaxWidth())
                     }
@@ -837,7 +837,7 @@ private fun MuscleWords(focus: MuscleFocus, d: Dawn, modifier: Modifier) {
     var open by rememberSaveable(focus.primaryFr, focus.secondaryFr) { mutableStateOf(false) }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Column(Modifier.testTag("today-muscles").clearAndSetSemantics { contentDescription = view.spokenFr }, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text("FAIT TRAVAILLER", style = SportType.overline, color = d.muted)
+            Text("Fait travailler", style = SportType.overline, color = d.muted)
             Text(view.shownFr.joinToString(", "), style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold))
             if (open && view.morePrimaryFr.isNotEmpty()) Text("Principaux aussi : ${view.morePrimaryFr.joinToString(", ")}",
                 style = MaterialTheme.typography.bodySmall, color = d.ink, modifier = Modifier.testTag("today-muscles-more-primary"))

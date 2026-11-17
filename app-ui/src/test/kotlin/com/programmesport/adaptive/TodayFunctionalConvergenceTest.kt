@@ -110,7 +110,7 @@ class TodayFunctionalConvergenceTest {
         compose.onNodeWithText(exercise.fr).assertExists()
         compose.runOnIdle {compose.activity.onBackPressedDispatcher.onBackPressed()};waitTag("today-2027")
         compose.onNodeWithTag("today-goal-${goal.id}").performScrollTo().performClick()
-        compose.awaitOrDump("trajectoire canonique") {compose.onAllNodesWithText("TA TRAJECTOIRE").fetchSemanticsNodes().isNotEmpty()}
+        compose.awaitOrDump("trajectoire canonique") {compose.onAllNodesWithText("Ta trajectoire").fetchSemanticsNodes().isNotEmpty()}
         compose.onNodeWithText(goal.name,substring=true).assertExists()
         compose.runOnIdle {compose.activity.onBackPressedDispatcher.onBackPressed()};waitTag("today-goal-${goal.id}")
         compose.repositoryFixture {vm.repo.setGoalProgramStatus(program.id,GoalProgramStatus.PAUSED)}

@@ -744,7 +744,7 @@ private fun GoalFormEditor(old: Goal?, pack: Pack, dismiss: () -> Unit, save: (G
         }
     }) {
         SignatureSurface(SignatureTone.CALM) {
-            Overline("TON REPÈRE")
+            Overline("Ton repère")
             Text(name.ifBlank { "Une mesure, un cap." }, style = MaterialTheme.typography.headlineSmall)
             Text(metrics[metric]?.first ?: metric, style = MaterialTheme.typography.titleMedium)
             Text(if (target.isBlank()) "Cible chiffrée non renseignée" else "Cible saisie : $target $unit",
@@ -1006,7 +1006,7 @@ private fun EquipmentFormEditor(old: Equipment, dismiss: () -> Unit, save: (Equi
         }
     }) {
         SignatureSurface(SignatureTone.WARM) {
-            Overline("TON MATÉRIEL")
+            Overline("Ton matériel")
             Text(old.name, style = MaterialTheme.typography.headlineSmall)
             Text(if (draft.confirmed) "Vérification sur place confirmée" else "À vérifier sur place",
                 Modifier.testTag("equipment-verification-state"), style = MaterialTheme.typography.titleMedium)
@@ -1108,7 +1108,7 @@ fun SettingsForm(old: Settings, dismiss: () -> Unit, save: (Settings) -> Unit) {
         }
     }) {
         SignatureSurface(SignatureTone.CALM) {
-            Overline("À TA MESURE")
+            Overline("À ta mesure")
             Text("Ta façon de pratiquer.", style = MaterialTheme.typography.headlineSmall)
             Text("${mapOf("simple" to "Simple", "advanced" to "Avancé", "expert" to "Expert")[interfaceLevel] ?: interfaceLevel} · ${mapOf("system" to "Système", "light" to "Clair", "dark" to "Sombre")[theme] ?: theme}",
                 style = MaterialTheme.typography.titleMedium)

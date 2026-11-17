@@ -199,7 +199,7 @@ private fun SettingsHero() {
         modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}.testTag("settings-hero")) {
         HeroBackground(u) {
             Column(Modifier.padding(22.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text("TON PROGRAMME SPORT", style = SportType.overline, color = u.onHeroMuted)
+                Text("Ton programme sport", style = SportType.overline, color = u.onHeroMuted)
                 Text("À ta façon.", style = MaterialTheme.typography.headlineMedium, color = u.onHero)
                 Text("Une application personnelle, sur ton téléphone. Tout ce qui te concerne y reste.",
                     style = MaterialTheme.typography.bodyMedium, color = u.onHeroMuted)
