@@ -71,7 +71,7 @@ private fun phaseColor(stage: String)=when(stage) {
     val series=prepared?.series.orEmpty()
     FormDialog(episode.title,dismiss) {
         SignatureSurface(SignatureTone.CALM) {
-            Overline(if (episode.kind == HealthEpisodeKind.SLEEP) "Ta nuit" else "Événement observé")
+            Overline(if (episode.kind == HealthEpisodeKind.SLEEP) "Sommeil" else "Événement observé")
             Metric(TrustedHealthDisplay.duration(HealthEpisodes.seconds(episode.start,episode.end)), label = "Du début à la fin")
             Text(confidenceLabel(episode.confidence),style=MaterialTheme.typography.labelLarge)
             Text(TrustedHealthDisplay.localTime(episode.start.toString(),zone))
