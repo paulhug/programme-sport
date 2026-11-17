@@ -3474,7 +3474,7 @@ D58_FIX = {'files': {'KNOWN_ISSUES.md': {'mode': '100644',
            'app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorTargetedServiceCommandTest.kt': {'mode': '100644',
                                                                                                        'sha256': '75ca3329bb25e8f54dcdc98ff9adfa62d3ba91ef63ef21ccfb2b07c990773d91'},
            'app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorTraceConsultationRaceTest.kt': {'mode': '100644',
-                                                                                                      'sha256': '68ff06dca1460a6e788f2ae7ba1293aadb02837798f36f3af6b7919e76fdb385'},
+                                                                                                      'sha256': 'e634b57393c281da6c4e25a2918d58f52999b2c296ce449988d864f9ce475483'},
            'app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorUserJourneyTest.kt': {'mode': '100644',
                                                                                             'sha256': 'f11d37eb6626f2738348a7d83c0ef7853eeacfa7256fb34fb077dcb2132a8a1d'},
            'app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorVoiceConsentTest.kt': {'mode': '100644',
@@ -4841,7 +4841,7 @@ D58_FIX = {'files': {'KNOWN_ISSUES.md': {'mode': '100644',
                                                         'sha256': '157a810fa89c759091f80de84d6f79d53cb5875d4e1f9afc7c934da3fce408b9'},
            'tools/v2/compose-check/hoststubs/AppModelStub.kt': {'mode': '100644',
                                                                 'sha256': '4d6b29c9013a2cb100de53e241b60e3b0d8fbe3eea43373f8b3a02f9a2a48168'}},
- 'source': '119eddbbce10da6c7af92417a75cd83c7fe2019c'}
+ 'source': 'd13840310f5f6ed1e85b8afea63ee9aea3c4f132'}
 D57_CAPTURE_PATHS = frozenset({
     'docs/evidence/d57-readable/synthetic-jvm-d57-current-light.png',
     'docs/evidence/d57-readable/synthetic-jvm-d57-current-dark.png',
