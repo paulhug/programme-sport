@@ -162,6 +162,7 @@
     "16/11 : rejeu isolé à une JVM par classe (Dispatchers.IO partagé affamé par une suite échouée) ; revue de semaine atteinte une fois stabilisée.",
     "16/11 : delta Samsung, suites en échec rejouées une fois seules (une JVM par classe, au plus 12) ; premier passage conservé dans samsung-delta-first-attempt.",
     "17/11 : six régressions SDK causales, suite en échec rejouée une fois seule (une JVM par classe, failFast conservé).",
-    "Run 187: OutdoorTraceConsultationRaceTest synthetic queue waited 5 s for the real Dispatchers.IO hop; raised to 30 s on loaded runners, no assertion changed."
+    "Run 187: OutdoorTraceConsultationRaceTest synthetic queue waited 5 s for the real Dispatchers.IO hop; raised to 30 s on loaded runners, no assertion changed.",
+    "Run 188: isolated replay healed six load failures; V1.1 discovery now leaves out env-opt-in *TourCaptureTest review tools (all cases skipped), skip-only XML still refused."
   ]
 }
