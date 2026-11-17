@@ -20,14 +20,17 @@ internal object AssistantOutdoorModelScope {
     }
     suspend fun read(repo: Repository, state: Snapshot, text: String, selection: AssistantContextSelection?,
         lease: AssistantCommitLease): List<RunningRoute> {
-        val ids = authorizedIds(text, selection, state.routes)
+        // The dashboard Snapshot sent by the screen never carries route heads (EventDao.observeDashboard):
+        // read the current ones, otherwise no saved route could ever be listed or selected.
+        val known = state.entries.filter { it.kind == "route" }.ifEmpty { withContext(Dispatchers.IO) { repo.currentKinds(setOf("route")) } }
+        val ids = authorizedIds(text, selection, Snapshot(known, true).routes)
         if (selection?.kind == "route") require(selection.id in ids) { "Le parcours choisi n’existe plus." }
         if (ids.isEmpty()) return emptyList()
         fun current() = repo.assistantCommitCurrent(lease)
         if (!current()) throw CancellationException("ASSISTANT_COMMIT_INVALIDATED")
         val rows = withContext(Dispatchers.IO) { repo.current() }
         if (!current()) throw CancellationException("ASSISTANT_COMMIT_INVALIDATED")
-        val before = state.entries.filter { it.kind == "route" && it.entity in ids }.associateBy { it.entity }
+        val before = known.filter { it.entity in ids }.associateBy { it.entity }
         val after = rows.filter { it.kind == "route" && it.entity in ids }.associateBy { it.entity }
         require(before.keys == ids && before == after && before.values.none { it.deleted }) {
             "Le parcours choisi a changé ; relis sa source avant de l’expliquer."
