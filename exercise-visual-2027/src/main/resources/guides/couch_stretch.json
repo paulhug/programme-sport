@@ -1,0 +1,560 @@
+{
+  "schema": 1,
+  "exerciseId": "couch_stretch",
+  "nameFr": "Étirement des fléchisseurs de hanche, genou au mur",
+  "summaryFr": "Étirement des fléchisseurs de hanche, genou au mur : un genou posé sur un support confortable près du mur, le pied derrière, l'autre pied posé devant ; on redresse doucement le buste, bassin contrôlé, et on se rapproche du mur seulement si la position reste confortable.",
+  "levelFr": "Débutant",
+  "equipmentFr": [
+    "Un support confortable (coussin, banc bas)",
+    "Un mur",
+    "Poids du corps — aucun lest inventé"
+  ],
+  "provenance": {
+    "kind": "SYNTHESIS_UNREVIEWED",
+    "noteFr": "Synthèse Programme Sport de repères d'entraînement usuels, non relue par un professionnel. La prescription de la séance (répétitions, tempo, repos, réserve) prime."
+  },
+  "setup": [
+    {
+      "id": "setup-knee",
+      "topic": "PLACEMENT",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Un genou sur le support",
+      "detailFr": "Un genou repose sur un support confortable, près du mur, le pied derrière.",
+      "whyFr": "Un support trop dur blesse le genou.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "setup-foot",
+      "topic": "FEET",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "L'autre pied devant",
+      "detailFr": "L'autre pied est posé au sol devant, le genou de cette jambe est fléchi.",
+      "whyFr": "Sans appui devant, l'équilibre n'est pas tenu.",
+      "anchor": "FOOT"
+    },
+    {
+      "id": "setup-hip",
+      "topic": "PELVIS",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Bassin contrôlé",
+      "detailFr": "Le bassin reste可控, il ne se creuse pas en arrière.",
+      "whyFr": "Un bassin qui part creuse le bas du dos.",
+      "anchor": "PELVIS"
+    },
+    {
+      "id": "setup-trunk",
+      "topic": "BACK",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Buste redressé",
+      "detailFr": "Le buste est redressé, la nuque dans l'axe.",
+      "whyFr": "Un buste arrondi transforme l'étirement en charge lombaire.",
+      "anchor": "LOWER_BACK"
+    },
+    {
+      "id": "setup-walls",
+      "topic": "PLACEMENT",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Mur à portée",
+      "detailFr": "Le mur est à portée, on s'en rapproche seulement si la position reste confortable.",
+      "whyFr": "Forcer la position creates une douleur au genou.",
+      "anchor": "HEAD"
+    },
+    {
+      "id": "setup-breathe",
+      "topic": "BREATHING",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Respiration continue",
+      "detailFr": "Tu respires doucement pendant l'étirement.",
+      "whyFr": "Bloquer l'air raidit le bas du dos.",
+      "anchor": "ABDOMEN"
+    }
+  ],
+  "cues": [
+    {
+      "id": "cue-knee",
+      "topic": "PLACEMENT",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Le genou reste sur le support",
+      "detailFr": "Le genou reste posé sur le support, il ne se soulève pas.",
+      "whyFr": "Un genou qui décolle annule l'étirement.",
+      "anchor": "KNEE",
+      "check": {
+        "kind": "HEIGHT_ABOVE",
+        "at": 0.5,
+        "a": "KNEE",
+        "b": "FLOOR",
+        "min": 0,
+        "max": 140
+      }
+    },
+    {
+      "id": "cue-trunk",
+      "topic": "BACK",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Le buste reste redressé",
+      "detailFr": "Le buste reste redressé pendant tout le mouvement.",
+      "whyFr": "S'arrondir fait travailler le bas du dos.",
+      "anchor": "LOWER_BACK",
+      "check": {
+        "kind": "SEGMENT_FROM_VERTICAL",
+        "at": 0.5,
+        "a": "PELVIS",
+        "b": "SHOULDER",
+        "min": 0,
+        "max": 20
+      }
+    },
+    {
+      "id": "cue-hip",
+      "topic": "PELVIS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "La cuisse d'appui s'allonge",
+      "detailFr": "Le bassin avance loin du genou, la cuisse de la jambe d'appui s'allonge.",
+      "whyFr": "Un bassin creusé annule l'étirement et charge les lombaires.",
+      "anchor": "PELVIS",
+      "check": {
+        "kind": "HORIZONTAL_OFFSET",
+        "at": 0.5,
+        "a": "PELVIS",
+        "b": "KNEE",
+        "min": 0,
+        "max": 260
+      }
+    },
+    {
+      "id": "cue-comfort",
+      "topic": "AMPLITUDE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "On s'arrête avant la douleur",
+      "detailFr": "On s'arrête quand la tension est forte mais jamais douloureuse.",
+      "whyFr": "Forcer l'amplitude blesse le genou ou le bas du dos.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "cue-foot",
+      "topic": "FEET",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Le pied d'avant est à plat",
+      "detailFr": "Le pied de devant reste à plat au sol, il ne se soulève pas.",
+      "whyFr": "Un avant-pied qui décolle fait perdre l'équilibre.",
+      "anchor": "FOOT"
+    },
+    {
+      "id": "cue-breathe",
+      "topic": "BREATHING",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Tu respires",
+      "detailFr": "La respiration ne se bloque pas pendant l'étirement.",
+      "whyFr": "L'apnée raidit le bas du dos.",
+      "anchor": "ABDOMEN"
+    },
+    {
+      "id": "cst-gaze",
+      "topic": "GAZE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Regard stable",
+      "detailFr": "Le regard reste devant, loin du sol.",
+      "whyFr": "Lever le menton tend la nuque.",
+      "anchor": "EYES"
+    },
+    {
+      "id": "cst-breathing",
+      "topic": "BREATHING",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Respirer",
+      "detailFr": "Inspire et souffle sans bloquer.",
+      "whyFr": "Pas d'apnée pendant l'effort.",
+      "anchor": "ABDOMEN"
+    },
+    {
+      "id": "cst-bracing",
+      "topic": "BRACING",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Ventre gainé",
+      "detailFr": "Le ventre reste serré pendant la répétition.",
+      "whyFr": "Le gainage tient le tronc.",
+      "anchor": "ABDOMEN"
+    },
+    {
+      "id": "cst-shoulders",
+      "topic": "SHOULDERS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Épaules basses",
+      "detailFr": "Les épaules restent loin des oreilles.",
+      "whyFr": "Des épaules haussées enlèvent de la place aux bras.",
+      "anchor": "SHOULDER"
+    },
+    {
+      "id": "cst-scapulae",
+      "topic": "SCAPULAE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Omoplates stables",
+      "detailFr": "Les omoplates ne s'ouvrent pas vers le plafond.",
+      "whyFr": "Le scapula qui part creuse le haut du dos.",
+      "anchor": "SCAPULA"
+    },
+    {
+      "id": "cst-wrists",
+      "topic": "WRISTS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Poignets dans l'axe",
+      "detailFr": "Les poignets restent droits, dans l'axe des avant-bras.",
+      "whyFr": "Un poignet cassé fatigue la main.",
+      "anchor": "WRIST"
+    },
+    {
+      "id": "cst-elbows",
+      "topic": "ELBOWS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Coudes guidés",
+      "detailFr": "Les coudes suivent la trajectoire prévue, sans écart excessif.",
+      "whyFr": "Protège l'articulation.",
+      "anchor": "ELBOW"
+    },
+    {
+      "id": "cst-amplitude",
+      "topic": "AMPLITUDE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Amplitude constante",
+      "detailFr": "La même amplitude à chaque répétition.",
+      "whyFr": "Rend les séances comparables.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "cst-rhythm",
+      "topic": "RHYTHM",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Tempo régulier",
+      "detailFr": "Descente et remontée de même durée, sans à-coup.",
+      "whyFr": "Un tempo propre garde la tension.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "cst-tempo",
+      "topic": "TEMPO",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Tempo d'apprentissage",
+      "detailFr": "Repère d'apprentissage : quand la séance prescrit un tempo, c'est lui qui s'applique.",
+      "whyFr": "La séance prime.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "cst-eccentric",
+      "topic": "ECCENTRIC",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Phase descendante contrôlée",
+      "detailFr": "La descente est maîtrisée, on ne laisse rien tomber.",
+      "whyFr": "La phase descendante compte autant que la remontée.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "cst-concentric",
+      "topic": "CONCENTRIC",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Remontée franche",
+      "detailFr": "La remontée se fait sans rebondir ni compenser.",
+      "whyFr": "Finition propre.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "cst-lockout",
+      "topic": "LOCKOUT",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Fin de répétition propre",
+      "detailFr": "La position de fin est tenue une seconde, sans secousse.",
+      "whyFr": "Le verrouillage protège l'articulation.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "cst-pause",
+      "topic": "PAUSE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Pas de rebond",
+      "detailFr": "On ne rebondit pas en fin de répétition.",
+      "whyFr": "Le rebond enlève du travail.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "cst-corrections",
+      "topic": "CORRECTIONS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Corriger avant de continuer",
+      "detailFr": "Si la posture part, tu arrêtes la répétition et tu reprends.",
+      "whyFr": "Continuer sur une position cassée n'apprend rien.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "cst-stop_signal",
+      "topic": "STOP_SIGNAL",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Arrêt si douleur",
+      "detailFr": "Tu arrêtes la série si une douleur vive apparaît.",
+      "whyFr": "Forcer sur une douleur vive peut aggraver une lésion.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "cover-trajectory",
+      "topic": "TRAJECTORY",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "La charge suit sa ligne",
+      "detailFr": "La charge descend puis remonte sur la même trajectoire, sans dévier.",
+      "whyFr": "Une trajectoire oblique met l'articulation en torsion.",
+      "anchor": "HAND"
+    },
+    {
+      "id": "cover-grip",
+      "topic": "GRIP",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Prise fermée",
+      "detailFr": "La main enlace la charge sans serrer à l'excès, le poignet droit.",
+      "whyFr": "Une prise desserrée fait glisser la charge.",
+      "anchor": "HAND"
+    },
+    {
+      "id": "cover-hands",
+      "topic": "HANDS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Mains stables",
+      "detailFr": "Les mains restent à plat, dans l'axe des avant-bras.",
+      "whyFr": "Une main posée de travers fatigue le poignet.",
+      "anchor": "HAND"
+    }
+  ],
+  "phases": [
+    {
+      "id": "ph-setup",
+      "stage": "SETUP",
+      "labelFr": "Installation",
+      "cueFr": "Un genou sur le support, l'autre pied devant."
+    },
+    {
+      "id": "ph-start",
+      "stage": "START",
+      "labelFr": "Départ",
+      "cueFr": "Buste redressé, bassin contrôlé, respiration calme.",
+      "rigAt": 0.0,
+      "breathing": "FREE"
+    },
+    {
+      "id": "ph-move",
+      "stage": "CONCENTRIC",
+      "labelFr": "Rapprochement",
+      "cueFr": "Le buste se redresse, le bassin avance doucement.",
+      "rigAt": 0.5,
+      "breathing": "EXHALE",
+      "durationHintFr": "≈ 5 s"
+    },
+    {
+      "id": "ph-hold",
+      "stage": "BOTTOM",
+      "labelFr": "Maintien",
+      "cueFr": "La tension est tenue, on respire.",
+      "rigAt": 0.75,
+      "breathing": "FREE",
+      "durationHintFr": "≈ 15 s"
+    },
+    {
+      "id": "ph-back",
+      "stage": "ECCENTRIC",
+      "labelFr": "Retour",
+      "cueFr": "On revient doucement à la position de départ.",
+      "rigAt": 1.0,
+      "breathing": "INHALE",
+      "durationHintFr": "≈ 5 s"
+    }
+  ],
+  "tempo": {
+    "eccentricS": [
+      5.0,
+      5.0
+    ],
+    "bottomPauseS": [
+      15.0,
+      30.0
+    ],
+    "concentricFr": "Redressement lent",
+    "topPauseS": [
+      15.0,
+      30.0
+    ],
+    "noteFr": "Repère d'apprentissage. Quand la séance prescrit un tempo, c'est lui qui s'applique."
+  },
+  "errors": [
+    {
+      "id": "err-arch",
+      "titleFr": "Bas du dos creusé",
+      "region": "LOWER_BACK",
+      "stages": [
+        "ALL"
+      ],
+      "seeFr": "Le bassin part en arrière et le bas du dos se creuse.",
+      "riskFr": "L'étirement devient une charge lombaire.",
+      "fixFr": "Garde le bassin neutre, redresse le buste.",
+      "severity": "CORRECT",
+      "fault": "ROUNDED_BACK"
+    },
+    {
+      "id": "err-knee",
+      "titleFr": "Genou qui décolle",
+      "region": "KNEE",
+      "stages": [
+        "ALL"
+      ],
+      "seeFr": "Le genou quitte le support pendant la manœuvre.",
+      "riskFr": "L'étirement est annulé et le genou travaille en appui.",
+      "fixFr": "Garde le genou posé, avance le bassin.",
+      "severity": "CORRECT",
+      "fault": "HEELS_UP"
+    },
+    {
+      "id": "err-foot",
+      "titleFr": "Avant-pied qui décolle",
+      "region": "ANKLE",
+      "stages": [
+        "ALL"
+      ],
+      "seeFr": "Le pied de devant se soulève, l'équilibre se fait sur la jambe tendue.",
+      "riskFr": "La charge part dans le genou de la jambe d'appui.",
+      "fixFr": "Garde l'avant-pied à plat au sol.",
+      "severity": "CORRECT",
+      "fault": "FEET_UNSTABLE"
+    },
+    {
+      "id": "err-pain",
+      "titleFr": "Douleur vive",
+      "region": "KNEE",
+      "stages": [
+        "ALL"
+      ],
+      "seeFr": "Douleur vive au genou ou au bas du dos.",
+      "riskFr": "Forcer sur une douleur vive peut aggraver une lésion.",
+      "fixFr": "Arrête l'étirement. Consulter si la douleur persiste.",
+      "severity": "STOP"
+    }
+  ],
+  "sensations": {
+    "expectedFr": [
+      "Tension dans la cuisse.",
+      "Souplesse.",
+      "Respiration."
+    ],
+    "mustNotHurtFr": [
+      "Genou.",
+      "Bas du dos."
+    ]
+  },
+  "muscleRolesFr": {
+    "muscle:iliopsoas": "Moteur principal : iliopsoas.",
+    "muscle:rectus_femoris": "Moteur principal : rectus femoris.",
+    "muscle:tensor_fasciae_latae": "Aident le mouvement : tensor fasciae latae."
+  },
+  "joints": [
+    {
+      "code": "hip",
+      "labelFr": "Hanche",
+      "attentionFr": "La cuisse s'allonge, le bassin reste neutre.",
+      "anchor": "PELVIS"
+    },
+    {
+      "code": "knee",
+      "labelFr": "Genou",
+      "attentionFr": "Il reste posé sur le support.",
+      "anchor": "KNEE"
+    }
+  ],
+  "safety": {
+    "setupFr": [
+      "Un support confortable (coussin ou banc bas).",
+      "Un mur ou une cloison.",
+      "Une paire de chaussures."
+    ],
+    "aloneFr": [
+      "Personne ne te tire vers le mur : l'amplitude se règle à la sensation."
+    ],
+    "failureFr": [
+      "Tu reviens à la position de départ, tu souffles, tu attends."
+    ]
+  },
+  "variants": [
+    {
+      "kind": "EASIER",
+      "nameFr": "Étirement au sol sur le dos",
+      "whyFr": "La même chaîne muscles, allongé sur le dos. Hors catalogue de l'application.",
+      "catalogId": null
+    },
+    {
+      "kind": "BODYWEIGHT",
+      "nameFr": "Mobilité de hanche",
+      "whyFr": "La même mobilité, debout. Hors catalogue de l'application.",
+      "catalogId": null
+    },
+    {
+      "kind": "ALTERNATIVE",
+      "nameFr": "Fente basse",
+      "whyFr": "La même position, en fente. Hors catalogue de l'application.",
+      "catalogId": null
+    }
+  ]
+}
