@@ -731,7 +731,8 @@ private fun AssistantScreenWithSwitch(
             history = history,
             pendingUserText = pendingUserText,
             generating = generating,
-            streamed = remember(streamedState) { { streamedState.value } },
+            streamed = "",
+            streamedText = remember(streamedState) { { streamedState.value } },
             failedText = failedText,
             moreOlderAvailable = moreOlderAvailable,
             diagnostics = settings.developerDiagnosticsEnabled,
@@ -1156,7 +1157,7 @@ internal fun ChatThread(
     history: List<AssistantTurn>,
     pendingUserText: String?,
     generating: Boolean,
-    streamed: () -> String,
+    streamed: String,
     failedText: String?,
     moreOlderAvailable: Boolean,
     diagnostics: Boolean,
@@ -1183,6 +1184,8 @@ internal fun ChatThread(
      * l'attente muette : jamais une bulle vide sans recours pendant que le modèle prépare.
      */
     onStop: (() -> Unit)? = null,
+    /** Lecture paresseuse du texte en cours : seule la bulle de rédaction se recompose à chaque fragment. */
+    streamedText: (() -> String)? = null,
 ) {
     if (history.isEmpty() && !generating && pendingUserText == null && failedText == null) {
         Column(
@@ -1301,7 +1304,8 @@ internal fun ChatThread(
         }
     }
     val imeBottom = WindowInsets.ime.getBottom(LocalDensity.current)
-    val streamedChunk by remember(streamed) { derivedStateOf { streamed().length / 40 } }
+    val readStreamed: () -> String = streamedText ?: { streamed }
+    val streamedChunk by remember(streamedText, streamed) { derivedStateOf { readStreamed().length / 40 } }
     LaunchedEffect(total, streamedChunk, imeBottom, listState.layoutInfo.viewportSize) {
         if (positionInitialized && followLatest && !dragged && !listState.isScrollInProgress) latest()
     }
@@ -1354,7 +1358,7 @@ internal fun ChatThread(
             }
         }
         if (pendingUserText != null) item(key = "pending-user") { UserBubble(pendingUserText) }
-        if (generating) item(key = "generating") { StreamingBubble(streamed(), onStop) }
+        if (generating) item(key = "generating") { StreamingBubble(readStreamed(), onStop) }
         if (failedText != null) item(key = "failed") {
             Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 UserBubble(failedText)
