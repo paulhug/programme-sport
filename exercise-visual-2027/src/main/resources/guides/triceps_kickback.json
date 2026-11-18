@@ -1,0 +1,558 @@
+{
+  "schema": 1,
+  "exerciseId": "triceps_kickback",
+  "nameFr": "Extension triceps buste incliné",
+  "summaryFr": "Extension triceps buste incliné : une main en appui sur un banc, le buste incliné, le bras chargé le long du tronc et le coude fléchi ; on allonge l'avant-bras derrière sans déplacer le bras, puis on revient, et on repose la charge avec contrôle avant de changer de côté.",
+  "levelFr": "Intermédiaire",
+  "equipmentFr": [
+    "Un haltère",
+    "Un banc stable",
+    "Poids du corps — aucun lest inventé"
+  ],
+  "provenance": {
+    "kind": "SYNTHESIS_UNREVIEWED",
+    "noteFr": "Synthèse Programme Sport de repères d'entraînement usuels, non relue par un professionnel. La prescription de la séance (répétitions, tempo, repos, réserve) prime."
+  },
+  "setup": [
+    {
+      "id": "setup-bench",
+      "topic": "PLACEMENT",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Main en appui sur le banc",
+      "detailFr": "Une main posée à plat sur le banc, le buste incliné, l'appui stable.",
+      "whyFr": "Un appui instable fait tourner le buste.",
+      "anchor": "BENCH"
+    },
+    {
+      "id": "setup-arm",
+      "topic": "HANDS",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Bras le long du tronc",
+      "detailFr": "Le bras chargé est le long du tronc, coude fléchi, épaule fixe.",
+      "whyFr": "Un bras qui bouge transforme l'exercice en traction.",
+      "anchor": "HAND"
+    },
+    {
+      "id": "setup-trunk",
+      "topic": "BACK",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Buste incliné et immobile",
+      "detailFr": "Le buste reste incliné dans la même ligne pendant tout le mouvement.",
+      "whyFr": "Un buste qui tourne envoie la charge dans le dos.",
+      "anchor": "LOWER_BACK"
+    },
+    {
+      "id": "setup-grip",
+      "topic": "GRIP",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Prise fermée",
+      "detailFr": "La main enlace l'haltère, le poignet droit.",
+      "whyFr": "Une prise desserrée fait glisser la charge.",
+      "anchor": "HAND"
+    },
+    {
+      "id": "setup-scap",
+      "topic": "SHOULDERS",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Épaule immobile",
+      "detailFr": "L'épaule ne se soulève pas pendant l'extension.",
+      "whyFr": "Une épaule qui monte prend le relais.",
+      "anchor": "SHOULDER"
+    },
+    {
+      "id": "setup-breathe",
+      "topic": "BREATHING",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Respiration continue",
+      "detailFr": "Tu souffles pendant l'extension, tu ne bloques pas l'air.",
+      "whyFr": "L'apnée raidit le haut du dos.",
+      "anchor": "ABDOMEN"
+    }
+  ],
+  "cues": [
+    {
+      "id": "cue-elbow",
+      "topic": "ELBOWS",
+      "stages": [
+        "CONCENTRIC"
+      ],
+      "shortFr": "Seul l'avant-bras bouge",
+      "detailFr": "Seul l'avant-bras s'allonge derrière, le bras reste collé au tronc.",
+      "whyFr": "Si le bras se déplace, c'est une等級 traction et non une extension.",
+      "anchor": "ELBOW",
+      "check": {
+        "kind": "HEIGHT_ABOVE",
+        "at": 0.5,
+        "a": "ELBOW",
+        "b": "FLOOR",
+        "min": 120,
+        "max": 700
+      }
+    },
+    {
+      "id": "cue-shoulder",
+      "topic": "SHOULDERS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "L'épaule ne monte pas",
+      "detailFr": "L'épaule reste basse, elle ne se soulève pas avec la charge.",
+      "whyFr": "Une épaule qui monte prend le relais de l'extension.",
+      "anchor": "SHOULDER",
+      "check": {
+        "kind": "HEIGHT_ABOVE",
+        "at": 0.5,
+        "a": "SHOULDER",
+        "b": "FLOOR",
+        "min": 400,
+        "max": 800
+      }
+    },
+    {
+      "id": "cue-trunk",
+      "topic": "BACK",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Le buste ne tourne pas",
+      "detailFr": "Le buste reste dans la même ligne pendant toute l'extension.",
+      "whyFr": "Un buste qui tourne envoie la charge dans le dos.",
+      "anchor": "LOWER_BACK",
+      "check": {
+        "kind": "SEGMENT_FROM_VERTICAL",
+        "at": 0.5,
+        "a": "PELVIS",
+        "b": "SHOULDER",
+        "min": 20,
+        "max": 80
+      }
+    },
+    {
+      "id": "cue-control",
+      "topic": "AMPLITUDE",
+      "stages": [
+        "ECCENTRIC"
+      ],
+      "shortFr": "Retour contrôlé",
+      "detailFr": "L'avant-bras revient lentement, la charge ne retombe pas.",
+      "whyFr": "Un retour brutal sollicite le coude dans l'hyperextension.",
+      "anchor": "ELBOW"
+    },
+    {
+      "id": "cue-wrist",
+      "topic": "WRISTS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Poignet droit",
+      "detailFr": "Le poignet reste dans l'axe de l'avant-bras.",
+      "whyFr": "Un poignet cassé fatigue la main.",
+      "anchor": "WRIST"
+    },
+    {
+      "id": "cue-breathe",
+      "topic": "BREATHING",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Tu souffles",
+      "detailFr": "La respiration ne se bloque pas pendant l'extension.",
+      "whyFr": "L'apnée raidit le haut du dos.",
+      "anchor": "ABDOMEN"
+    },
+    {
+      "id": "tkb-gaze",
+      "topic": "GAZE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Regard stable",
+      "detailFr": "Le regard reste devant, loin du sol.",
+      "whyFr": "Lever le menton tend la nuque.",
+      "anchor": "EYES"
+    },
+    {
+      "id": "tkb-breathing",
+      "topic": "BREATHING",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Respirer",
+      "detailFr": "Inspire et souffle sans bloquer.",
+      "whyFr": "Pas d'apnée pendant l'effort.",
+      "anchor": "ABDOMEN"
+    },
+    {
+      "id": "tkb-bracing",
+      "topic": "BRACING",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Ventre gainé",
+      "detailFr": "Le ventre reste serré pendant la répétition.",
+      "whyFr": "Le gainage tient le tronc.",
+      "anchor": "ABDOMEN"
+    },
+    {
+      "id": "tkb-shoulders",
+      "topic": "SHOULDERS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Épaules basses",
+      "detailFr": "Les épaules restent loin des oreilles.",
+      "whyFr": "Des épaules haussées enlèvent de la place aux bras.",
+      "anchor": "SHOULDER"
+    },
+    {
+      "id": "tkb-scapulae",
+      "topic": "SCAPULAE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Omoplates stables",
+      "detailFr": "Les omoplates ne s'ouvrent pas vers le plafond.",
+      "whyFr": "Le scapula qui part creuse le haut du dos.",
+      "anchor": "SCAPULA"
+    },
+    {
+      "id": "tkb-wrists",
+      "topic": "WRISTS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Poignets dans l'axe",
+      "detailFr": "Les poignets restent droits, dans l'axe des avant-bras.",
+      "whyFr": "Un poignet cassé fatigue la main.",
+      "anchor": "WRIST"
+    },
+    {
+      "id": "tkb-elbows",
+      "topic": "ELBOWS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Coudes guidés",
+      "detailFr": "Les coudes suivent la trajectoire prévue, sans écart excessif.",
+      "whyFr": "Protège l'articulation.",
+      "anchor": "ELBOW"
+    },
+    {
+      "id": "tkb-amplitude",
+      "topic": "AMPLITUDE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Amplitude constante",
+      "detailFr": "La même amplitude à chaque répétition.",
+      "whyFr": "Rend les séances comparables.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "tkb-rhythm",
+      "topic": "RHYTHM",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Tempo régulier",
+      "detailFr": "Descente et remontée de même durée, sans à-coup.",
+      "whyFr": "Un tempo propre garde la tension.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "tkb-tempo",
+      "topic": "TEMPO",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Tempo d'apprentissage",
+      "detailFr": "Repère d'apprentissage : quand la séance prescrit un tempo, c'est lui qui s'applique.",
+      "whyFr": "La séance prime.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "tkb-eccentric",
+      "topic": "ECCENTRIC",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Phase descendante contrôlée",
+      "detailFr": "La descente est maîtrisée, on ne laisse rien tomber.",
+      "whyFr": "La phase descendante compte autant que la remontée.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "tkb-concentric",
+      "topic": "CONCENTRIC",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Remontée franche",
+      "detailFr": "La remontée se fait sans rebondir ni compenser.",
+      "whyFr": "Finition propre.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "tkb-lockout",
+      "topic": "LOCKOUT",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Fin de répétition propre",
+      "detailFr": "La position de fin est tenue une seconde, sans secousse.",
+      "whyFr": "Le verrouillage protège l'articulation.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "tkb-pause",
+      "topic": "PAUSE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Pas de rebond",
+      "detailFr": "On ne rebondit pas en fin de répétition.",
+      "whyFr": "Le rebond enlève du travail.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "tkb-corrections",
+      "topic": "CORRECTIONS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Corriger avant de continuer",
+      "detailFr": "Si la posture part, tu arrêtes la répétition et tu reprends.",
+      "whyFr": "Continuer sur une position cassée n'apprend rien.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "tkb-stop_signal",
+      "topic": "STOP_SIGNAL",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Arrêt si douleur",
+      "detailFr": "Tu arrêtes la série si une douleur vive apparaît.",
+      "whyFr": "Forcer sur une douleur vive peut aggraver une lésion.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "cover-trajectory",
+      "topic": "TRAJECTORY",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "La charge suit sa ligne",
+      "detailFr": "La charge descend puis remonte sur la même trajectoire, sans dévier.",
+      "whyFr": "Une trajectoire oblique met l'articulation en torsion.",
+      "anchor": "HAND"
+    },
+    {
+      "id": "cover-feet",
+      "topic": "FEET",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Pieds stables",
+      "detailFr": "Les pieds sont à plat, écartés à largeur de bassin.",
+      "whyFr": "Un appui instable fait perdre la posture.",
+      "anchor": "FOOT"
+    },
+    {
+      "id": "cover-pelvis",
+      "topic": "PELVIS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Bassin neutre",
+      "detailFr": "Le bassin ne part ni en avant ni en arrière.",
+      "whyFr": "Un bassin qui part transfère la charge au bas du dos.",
+      "anchor": "PELVIS"
+    }
+  ],
+  "phases": [
+    {
+      "id": "ph-setup",
+      "stage": "SETUP",
+      "labelFr": "Installation",
+      "cueFr": "Main en appui sur le banc, bras chargé le long du tronc."
+    },
+    {
+      "id": "ph-start",
+      "stage": "START",
+      "labelFr": "Départ",
+      "cueFr": "Coude fléchi, buste immobile.",
+      "rigAt": 0.0,
+      "breathing": "FREE"
+    },
+    {
+      "id": "ph-up",
+      "stage": "CONCENTRIC",
+      "labelFr": "Extension",
+      "cueFr": "L'avant-bras s'allonge derrière, le bras ne bouge pas.",
+      "rigAt": 0.5,
+      "breathing": "EXHALE",
+      "durationHintFr": "≈ 1 s"
+    },
+    {
+      "id": "ph-down",
+      "stage": "ECCENTRIC",
+      "labelFr": "Retour",
+      "cueFr": "L'avant-bras revient lentement.",
+      "rigAt": 1.0,
+      "breathing": "INHALE",
+      "durationHintFr": "≈ 2 s"
+    },
+    {
+      "id": "ph-end",
+      "stage": "RACK",
+      "labelFr": "Fin",
+      "cueFr": "Tu poses la charge, tu souffles."
+    }
+  ],
+  "tempo": {
+    "eccentricS": [
+      2.0,
+      2.0
+    ],
+    "bottomPauseS": [
+      0.0,
+      0.5
+    ],
+    "concentricFr": "Extension contrôlée",
+    "topPauseS": [
+      0.0,
+      0.5
+    ],
+    "noteFr": "Repère d'apprentissage. Quand la séance prescrit un tempo, c'est lui qui s'applique."
+  },
+  "errors": [
+    {
+      "id": "err-lift",
+      "titleFr": "Épaule qui monte",
+      "region": "SHOULDER",
+      "stages": [
+        "CONCENTRIC"
+      ],
+      "seeFr": "L'épaule se soulève avec la charge.",
+      "riskFr": "Le haut du dos prend le relais de l'extension.",
+      "fixFr": "Garde l'épaule basse, allonge seulement l'avant-bras.",
+      "severity": "CORRECT",
+      "fault": "HIPS_SHOOT_UP"
+    },
+    {
+      "id": "err-twist",
+      "titleFr": "Buste qui tourne",
+      "region": "LOWER_BACK",
+      "stages": [
+        "ALL"
+      ],
+      "seeFr": "Le buste pivote pendant l'extension.",
+      "riskFr": "La charge part en torsion dans le dos.",
+      "fixFr": "Garde le buste immobile, bloque avec l'autre main.",
+      "severity": "CORRECT",
+      "fault": "TORSO_COLLAPSE"
+    },
+    {
+      "id": "err-lock",
+      "titleFr": "Coude qui se bloque",
+      "region": "ELBOW",
+      "stages": [
+        "ECCENTRIC"
+      ],
+      "seeFr": "Le coude se verrouille en fin de retour.",
+      "riskFr": "L'articulation du coude prend le choc.",
+      "fixFr": "Reviens avant le verrouillage.",
+      "severity": "CORRECT",
+      "fault": "LOCKOUT_HYPEREXTENSION"
+    },
+    {
+      "id": "err-pain",
+      "titleFr": "Douleur vive",
+      "region": "ELBOW",
+      "stages": [
+        "ALL"
+      ],
+      "seeFr": "Douleur nette au coude, à l'épaule ou au dos.",
+      "riskFr": "Forcer sur une douleur vive peut aggraver une lésion.",
+      "fixFr": "Arrête la série. Consulter si la douleur persiste.",
+      "severity": "STOP"
+    }
+  ],
+  "sensations": {
+    "expectedFr": [
+      "Triceps.",
+      "Concentration.",
+      "Dos."
+    ],
+    "mustNotHurtFr": [
+      "Coude.",
+      "Épaule.",
+      "Bas du dos."
+    ]
+  },
+  "muscleRolesFr": {
+    "muscle:triceps_brachii": "Moteur principal : triceps brachii.",
+    "muscle:deltoid_posterior": "Aident le mouvement : deltoid posterior.",
+    "muscle:erector_spinae": "Stabilise : erector spinae."
+  },
+  "joints": [
+    {
+      "code": "elbow",
+      "labelFr": "Coude",
+      "attentionFr": "Seul l'avant-bras s'allonge, le bras reste au tronc.",
+      "anchor": "ELBOW"
+    },
+    {
+      "code": "shoulder",
+      "labelFr": "Épaule",
+      "attentionFr": "Elle ne se soulève pas.",
+      "anchor": "SHOULDER"
+    }
+  ],
+  "safety": {
+    "setupFr": [
+      "Un banc stable, calé.",
+      "Un haltère léger.",
+      "De l'espace derrière soi pour l'extension."
+    ],
+    "aloneFr": [
+      "Personne ne te stabilise le buste : l'appui de la main tient le tronc."
+    ],
+    "failureFr": [
+      "Tu poses la charge, tu souffles, tu reprends sur l'autre côté."
+    ]
+  },
+  "variants": [
+    {
+      "kind": "EASIER",
+      "nameFr": "Extension debout, buste droit",
+      "whyFr": "Sans buste incliné, l'équilibre est plus simple. Hors catalogue de l'application.",
+      "catalogId": null
+    },
+    {
+      "kind": "BODYWEIGHT",
+      "nameFr": "Pompes inclinées",
+      "whyFr": "La même charge, en appui sur les mains. Hors catalogue de l'application.",
+      "catalogId": null
+    },
+    {
+      "kind": "ALTERNATIVE",
+      "nameFr": "Tirage d'haltère avec appui",
+      "whyFr": "La même position de buste incliné. Hors catalogue de l'application.",
+      "catalogId": null
+    }
+  ]
+}
