@@ -555,7 +555,15 @@ private suspend fun <T> santeSoftly(block: suspend () -> T): T? = try { block() 
 @Composable private fun santeMuted() = MaterialTheme.colorScheme.onSurfaceVariant
 
 @Composable
-private fun SanteOverline(text: String, color: Color = santeMuted(), modifier: Modifier = Modifier) {
+private fun SanteOverline(text: String, color: Color = santeMuted(), modifier: Modifier = Modifier, icon: ImageVector? = null) {
+    // Les pages de détail portent la pastille de leur famille devant le surtitre (comme les tuiles de l'accueil).
+    if (icon != null) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            IconBadge(icon, color, 30.dp)
+            SanteOverline(text, color, modifier)
+        }
+        return
+    }
     // Un surtitre en casse normale (jamais de capitales calculées).
     Text(text, modifier, color = color, style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold))
 }
@@ -1167,13 +1175,15 @@ private fun SanteHcDailyTotals(env:SanteEnv,from:LocalDate,through:LocalDate) {
     val day=LocalDate.parse(selected).coerceIn(from,through)
     val labels=remember(read,day,env.zone) {HealthConnectDailyPresentation.labels(read.totals,day,env.zone)}
     val readAt=read.totals.filter {it.day==day.toString() && it.zone==env.zone.id}.maxOfOrNull {Instant.parse(it.readAt)}
-    Surface(Modifier.fillMaxWidth().testTag("health-hc-daily-totals"),shape=MaterialTheme.shapes.medium,tonalElevation=1.dp) {
-        Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
-            Text("Totaux Health Connect",style=MaterialTheme.typography.titleSmall)
+    Surface(Modifier.fillMaxWidth().testTag("health-hc-daily-totals"),shape=Calm.cardShape,color=MaterialTheme.colorScheme.surfaceContainerLow) {
+        Column(Modifier.padding(Calm.padding),verticalArrangement=Arrangement.spacedBy(6.dp)) {
+            CalmCardHeader(SportIcons.Steps,"Totaux Health Connect",HealthHues.of(HealthFamily.ACTIVITY))
             Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.SpaceBetween) {
-                TextButton({selected=day.minusDays(1).toString()},enabled=day>from,modifier=Modifier.testTag("health-hc-total-previous")) {Text("Précédent")}
-                Text(SANTE_DAY.format(day),Modifier.testTag("health-hc-total-day"))
-                TextButton({selected=day.plusDays(1).toString()},enabled=day<through,modifier=Modifier.testTag("health-hc-total-next")) {Text("Suivant")}
+                IconButton({selected=day.minusDays(1).toString()},enabled=day>from,modifier=Modifier.testTag("health-hc-total-previous").semantics {contentDescription="Jour précédent"}) {
+                    Icon(SportIcons.ChevronForward,null,Modifier.size(22.dp).rotate(180f)) }
+                Text(SANTE_DAY.format(day),Modifier.testTag("health-hc-total-day"),style=MaterialTheme.typography.titleSmall)
+                IconButton({selected=day.plusDays(1).toString()},enabled=day<through,modifier=Modifier.testTag("health-hc-total-next").semantics {contentDescription="Jour suivant"}) {
+                    Icon(SportIcons.ChevronForward,null,Modifier.size(22.dp)) }
             }
             labels.forEachIndexed {index,(label,value)->
                 Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween) {
@@ -1212,7 +1222,7 @@ private fun SanteFamily(env: SanteEnv, place: HealthNav.Place.Family) {
     Page("") {
         SanteTop(env)
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            SanteOverline(place.family.intentFr, hue)
+            SanteOverline(place.family.intentFr, hue, icon = santeFamilyIcon(place.family))
             Text(place.family.titleFr, Modifier.semantics { heading() }.testTag("health-family-title"), style = santeTitle())
         }
         SantePeriods(SANTE_FAMILY_PERIODS, period) { env.swap(place.copy(period = it)) }
@@ -1542,7 +1552,7 @@ private fun SanteMetric(env: SanteEnv, place: HealthNav.Place.Metric) {
         SanteRefreshStatus(state)
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             // Bêta 0.46 : la source en surtitre rouge capitales. La famille dans sa couleur ; la source, neutre, sous le titre.
-            SanteOverline(spec.family.titleFr, hue)
+            SanteOverline(spec.family.titleFr, hue, icon = santeFamilyIcon(spec.family))
             Text(v?.detail?.titleFr ?: lastHeader?.first ?: spec.shortFr, Modifier
                 .askable(com.programmesport.experience.copilot.SelfNode.HealthMetric(key.metric, spec.shortFr), spec.shortFr)
                 .semantics { heading() }.testTag("health-metric-title"), style = santeTitle())
@@ -1804,7 +1814,7 @@ private fun SanteNight(env: SanteEnv, place: HealthNav.Place.Night) {
     var band by remember(place.id) { mutableStateOf<SleepStageBand?>(null) }
     Page("") {
         SanteTop(env)
-        SanteOverline("Nuit", hue)
+        SanteOverline("Nuit", hue, icon = SportIcons.Moon)
         // Nuit par nuit, datées par leur réveil ; rien avant le début de l'archive, qui n'est pas une absence.
         SanteMove("Réveil le ${SANTE_DAY.format(place.wakeDay)}", env.bounds?.first?.let { place.wakeDay > it } ?: true, place.wakeDay < env.today,
             { env.swap(HealthNav.Place.Night(HealthNav.ANY_NIGHT, place.wakeDay.minusDays(1))) },
@@ -1916,7 +1926,7 @@ private fun SanteSession(env: SanteEnv, place: HealthNav.Place.Session) {
     val hue = HealthHues.of(HealthFamily.ACTIVITY)
     Page("") {
         SanteTop(env)
-        SanteOverline("Séance", hue)
+        SanteOverline("Séance", hue, icon = SportIcons.Steps)
         when {
             state is SanteLoad.Pending -> SanteLoading("Lecture de la séance…")
             state is SanteLoad.Unavailable || state is SanteLoad.TooDense -> SanteFailure(env)
