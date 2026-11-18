@@ -195,7 +195,7 @@ internal class OutdoorMapControls {
     fun detachOwner(token: Any) {
         if (!owns(token)) return
         owner = null;centerOwner=null
-        zoomIn={};zoomOut={};locate={};resetNorth={};centerOn={};prepareDownload={}
+        zoomIn={};zoomOut={};locate={};resetNorth={};centerOn={};prepareDownload={};toggle3D={};threeD=null
         downloadAvailable=false;nextCenterZoom=null
     }
     var bearing by mutableFloatStateOf(0f)
@@ -207,6 +207,9 @@ internal class OutdoorMapControls {
     var zoomOut: () -> Unit = {}
     var locate: () -> Unit = {}
     var resetNorth: () -> Unit = {}
+    /** Vue 3D en un geste depuis la carte : null tant que le rendu natif ne la propose pas. */
+    var threeD by mutableStateOf<Boolean?>(null)
+    var toggle3D: () -> Unit = {}
     var centerOn: (GeoPoint) -> Unit = {}
     /** V1.1 lot 6 : zoom voulu pour le prochain centrage (commune, sommet, rue, adresse) ; null = zoom courant, au moins 13. */
     var nextCenterZoom: Double? = null
@@ -884,6 +887,7 @@ internal fun NativeRouteMap(
             c.downloadAvailable = viewportKnown && onDownloadRegion != null
             c.prepareDownload = { if (c.owns(controlsOwner) && viewportKnown) onDownloadRegion?.invoke(coverageEnvelope) }
             c.following = following
+            c.threeD = if (native && perspectiveControl.ready) perspectiveControl.threeD else null
             c.layer = if(regionalOn) "Région hors ligne" else if (local) "Zone téléchargée"
                 else if(layer==MapLayer.OSM && !native)"OpenStreetMap · tuiles" else layer.title
             c.attribution = NativeMapCredits.text(layer,native,local,regionalOn,regionalAttribution,
@@ -892,6 +896,7 @@ internal fun NativeRouteMap(
             c.zoomOut = { if(c.owns(controlsOwner)) { freeCamera(); zoom=(zoom-1).coerceAtLeast(3.0) } }
             c.locate = { if(c.owns(controlsOwner)) toggleFollowing() }
             c.resetNorth = { if(c.owns(controlsOwner)) { restoreAwaitingAck=false; northReset++ } }
+            c.toggle3D = { if(c.owns(controlsOwner) && perspectiveControl.ready) perspectiveControl.select(!perspectiveControl.threeD) }
             c.centerOn = { point -> if(c.owns(controlsOwner) && point.valid()) {
                 pendingFit=false
                 frameDeparture=false

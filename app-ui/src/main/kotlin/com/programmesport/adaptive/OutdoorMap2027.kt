@@ -129,6 +129,9 @@ internal fun OutdoorMap2027(
     onSecondary: (() -> Unit)? = null,
     /** Les deux actions restent repliées derrière un bouton rond (côté droit) tant que [actionsCollapsed]. */
     actionsCollapsed: Boolean = false,
+    /** Vue 3D : null quand elle n'est pas proposée ; sinon un bouton « 3D » au-dessus de « Ma position ». */
+    threeD: Boolean? = null,
+    onToggle3D: () -> Unit = {},
     /** Pour les tests et la caméra de l'hôte : appelé à chaque mesure ; n'y écrire aucun état Compose. */
     onLayout: (OutdoorChromeLayout2027) -> Unit = {},
     bottomNotice: (@Composable () -> Unit)? = null,
@@ -193,7 +196,12 @@ internal fun OutdoorMap2027(
                 val r = rectOf(probe(id, c, content))
                 return if (fits(r)) { placed[id] = one(id, c, content)!! to r; r } else { hidden += id; null }
             }
-            val locateContent: @Composable () -> Unit = { OutdoorLocateFab2027(gps, tracking, onLocate) }
+            val locateContent: @Composable () -> Unit = {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    threeD?.let { OutdoorThreeDFab2027(it, onToggle3D) }
+                    OutdoorLocateFab2027(gps, tracking, onLocate)
+                }
+            }
             // When a place is selected, defer mounting optional location chrome until
             // the notice has its space. An unplaced real button must not leave semantics.
             var locateRect = if (bottomNotice == null) place("locate", loose, { p ->
@@ -382,6 +390,18 @@ internal fun RoundMapButton(icon: ImageVector, descriptionFr: String, onClick: (
     Surface(onClick = onClick, shape = CircleShape, color = if (active) c.primary else c.surface, contentColor = if (active) c.onPrimary else c.onSurface,
         shadowElevation = 4.dp, modifier = modifier.size(48.dp).semantics { contentDescription = descriptionFr }) {
         Box(contentAlignment = Alignment.Center) { Icon(icon, null, Modifier.size(22.dp)) }
+    }
+}
+
+/** La vue 3D en un geste : le relief se lève (caméra inclinée) ou se pose à plat. */
+@Composable
+internal fun OutdoorThreeDFab2027(on: Boolean, toggle: () -> Unit) {
+    val c = MaterialTheme.colorScheme
+    Surface(onClick = toggle, shape = CircleShape, color = if (on) c.primary else c.surface, contentColor = if (on) c.onPrimary else c.onSurface,
+        shadowElevation = 6.dp, modifier = Modifier.size(48.dp).testTag("outdoor-3d").semantics {
+            contentDescription = if (on) "Vue 3D, active : revenir à plat" else "Vue 3D du relief"; role = Role.Button
+        }) {
+        Box(contentAlignment = Alignment.Center) { Text("3D", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold) }
     }
 }
 
