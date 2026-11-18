@@ -43,6 +43,7 @@ class OutdoorFreeRecordedPageJourneyTest {
         compose.setContent {MaterialTheme {RoutePlannerScreen(vm,snapshot,null,"Retour",{})}}
         // Nouvelle interface : le départ libre part de la carte, bouton « Démarrer une sortie »
         // (le bouton « Commencer » du panneau n'est actif qu'avec un parcours tracé).
+        if(compose.onAllNodesWithTag("outdoor-secondary").fetchSemanticsNodes().isEmpty())compose.onNodeWithTag("outdoor-more").performClick();compose.waitForIdle()
         compose.onNodeWithTag("outdoor-secondary").assertTextContains("Démarrer une sortie",substring=true).performClick()
         compose.onNodeWithTag("outing-start-kind-walk").performScrollTo().performClick()
         compose.onNodeWithTag("outing-start-record").performScrollTo().performClick()
@@ -111,6 +112,7 @@ class OutdoorFreeRecordedPageJourneyTest {
             else Text("Autre écran")
         }}
         // Départ libre depuis la carte : « Démarrer une sortie » (« Commencer » exige un parcours).
+        if(compose.onAllNodesWithTag("outdoor-secondary").fetchSemanticsNodes().isEmpty())compose.onNodeWithTag("outdoor-more").performClick();compose.waitForIdle()
         compose.onNodeWithTag("outdoor-secondary").performClick()
         compose.onNodeWithTag("outing-start-kind-walk").performScrollTo().performClick()
         compose.onNodeWithTag("outing-start-record").performScrollTo().performClick()
@@ -185,6 +187,7 @@ class OutdoorFreeRecordedPageJourneyTest {
         val vm=AppModel(app)
         val snapshot=compose.repositoryFixture {Snapshot(app.repo.current(),true)}
         compose.setContent {MaterialTheme {RoutePlannerScreen(vm,snapshot,null,"Retour",{})}}
+        if(compose.onAllNodesWithTag("outdoor-secondary").fetchSemanticsNodes().isEmpty())compose.onNodeWithTag("outdoor-more").performClick();compose.waitForIdle()
         compose.onNodeWithTag("outdoor-secondary").assertTextContains("Démarrer une sortie",substring=true).performClick()
         compose.onNodeWithTag("outing-start-title").assertTextEquals("Commencer la sortie")
         compose.onNodeWithTag("outing-start-record").assertIsNotEnabled()

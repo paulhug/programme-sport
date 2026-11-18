@@ -1684,7 +1684,7 @@ internal fun RoutePlannerScreen(
                 attributionFr=mapControls.attribution,
                 layersActiveFr=mapControls.layer,
                 bearing=mapControls.bearing, onResetNorth={mapControls.resetNorth()},
-                onZoomIn={mapControls.zoomIn()}, onZoomOut={mapControls.zoomOut()},
+                onZoomIn=null, onZoomOut=null, // pincer pour zoomer : la carte garde sa place
                 tracking=mapControls.following,
                 onPrimary={mapState.clear();if(retainedRecap || usableSelection!=null || outingActive || trackingRoute) enterOuting() else {plannerOpen=true}},
                 primaryFr=if(pickOnMap) null else if(retainedRecap || usableSelection!=null || outingActive || trackingRoute) mapEntryLabel else "Tracer un parcours",

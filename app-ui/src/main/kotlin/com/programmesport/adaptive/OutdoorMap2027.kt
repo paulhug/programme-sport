@@ -11,6 +11,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -130,6 +131,7 @@ internal fun OutdoorMap2027(
     onLayout: (OutdoorChromeLayout2027) -> Unit = {},
     bottomNotice: (@Composable () -> Unit)? = null,
 ) {
+    var more by rememberSaveable { mutableStateOf(false) }
     val density = LocalDensity.current
     val direction = LocalLayoutDirection.current
     val insets = WindowInsets.safeDrawing
@@ -218,9 +220,17 @@ internal fun OutdoorMap2027(
                 val avail = (locateRect?.left ?: freeRight) - gap - freeLeft
                 val primaryC = Constraints(maxWidth = avail.coerceAtLeast(0))
                 val primaryContent: @Composable () -> Unit = {
+                    // Carte d'abord : une pastille compacte ; la seconde action attend d'être déployée.
                     Column(verticalArrangement=Arrangement.spacedBy(8.dp)) {
-                        OutdoorPrimary2027(primaryFr,onPrimary)
-                        if(secondaryFr!=null && onSecondary!=null) Surface(
+                        Row(horizontalArrangement=Arrangement.spacedBy(8.dp), verticalAlignment=Alignment.CenterVertically) {
+                            OutdoorPrimary2027(primaryFr,onPrimary)
+                            if(secondaryFr!=null && onSecondary!=null) Surface(onClick={ more = !more }, shape=CircleShape,
+                                color=MaterialTheme.colorScheme.surface, shadowElevation=4.dp,
+                                modifier=Modifier.size(48.dp).semantics { contentDescription = if (more) "Masquer : $secondaryFr" else "Plus : $secondaryFr"; role = Role.Button }.testTag("outdoor-more")) {
+                                Box(contentAlignment=Alignment.Center) { Text(if (more) "–" else "+", style=MaterialTheme.typography.titleLarge) }
+                            }
+                        }
+                        if(more && secondaryFr!=null && onSecondary!=null) Surface(
                             shape=RoundedCornerShape(24.dp),color=MaterialTheme.colorScheme.surface,shadowElevation=4.dp) {
                             OutlinedButton(onSecondary,Modifier.heightIn(min=48.dp).testTag("outdoor-secondary"),
                                 colors=ButtonDefaults.outlinedButtonColors(containerColor=MaterialTheme.colorScheme.surface,
@@ -415,11 +425,11 @@ internal fun OutdoorZoom2027(onIn: () -> Unit, onOut: () -> Unit) {
 internal fun OutdoorPrimary2027(labelFr: String, onClick: () -> Unit) {
     val c = MaterialTheme.colorScheme
     Surface(onClick = onClick, shape = RoundedCornerShape(28.dp), color = c.primary, contentColor = c.onPrimary, shadowElevation = 6.dp,
-        modifier = Modifier.heightIn(min = 56.dp).semantics { role = Role.Button }.testTag("outdoor-primary")) {
-        Row(Modifier.padding(horizontal = 20.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Icon(SportIcons.Routes, null, Modifier.size(22.dp))
-            Text(labelFr, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+        modifier = Modifier.heightIn(min = 48.dp).semantics { role = Role.Button }.testTag("outdoor-primary")) {
+        Row(Modifier.padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Icon(SportIcons.Routes, null, Modifier.size(20.dp))
+            Text(labelFr, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
         }
     }
 }

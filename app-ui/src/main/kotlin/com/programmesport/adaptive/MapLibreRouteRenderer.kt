@@ -1003,7 +1003,8 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
     }
     // Structural style preparation stays off Main; dense private geometry has its own source owner below.
     val rasterTile = rasterStyleTileSize(density)
-    val darkBasemap = MaterialTheme.colorScheme.background.luminance() < .2f
+    // Carte toujours claire (recette 18/11) : un fond sombre écrase le relief et les nuances du terrain.
+    val darkBasemap = false
     val fundRetry by MapLoadCenter.retries.collectAsState()
     val reload=retryRequest to fundRetry
     var previousReload by remember(resources) {mutableStateOf(reload)}
