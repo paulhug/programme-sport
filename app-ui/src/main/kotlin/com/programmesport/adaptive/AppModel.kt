@@ -118,15 +118,19 @@ open class SportApplication : Application() {
     }
 }
 
-data class Snapshot(val entries: List<Entry> = emptyList(), val loaded: Boolean = false) {
+/**
+ * [entries] sont les têtes lues (tableau de bord ou journal complet). Le tableau de bord exclut les
+ * itinéraires : l'état de l'écran les reçoit à part dans [routeHeads], sans changer [entries] ni les
+ * révisions qui en dérivent. Aucune tête raw_activity n'est exposée ici : qui en a besoin relit le dépôt.
+ */
+data class Snapshot(val entries: List<Entry> = emptyList(), val loaded: Boolean = false,
+    val routeHeads: List<Entry> = entries.filter { it.kind == "route" }) {
     inline fun <reified T> values(kind: String) =
         entries.filter { it.kind == kind }.map { Codec.json.decodeFromString<T>(it.payload) }
 
-    val routes = values<RunningRoute>("route")
+    val routes = routeHeads.filter { it.kind == "route" && !it.deleted }.map { Codec.json.decodeFromString<RunningRoute>(it.payload) }
 
     val activities = values<Activity>("activity")
-
-    val rawActivities = values<RawActivityObservation>("raw_activity")
 
     val observations = values<Observation>("observation")
 
@@ -173,6 +177,12 @@ data class Snapshot(val entries: List<Entry> = emptyList(), val loaded: Boolean 
             sessions = sessions,
         )
 }
+
+/** L'état que l'écran lit : têtes du tableau de bord, plus les itinéraires courants qu'il exclut. */
+@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+internal fun screenSnapshots(repo: Repository): kotlinx.coroutines.flow.Flow<Snapshot> =
+    kotlinx.coroutines.flow.combine(repo.dashboard, repo.routeHeads) { entries, routes -> entries to routes }
+        .mapLatest { (entries, routes) -> withContext(Dispatchers.Default) { Snapshot(entries, true, routes) } }
 
 internal data class AmbitionPathFeedReadState(val headIds: List<String> = emptyList(),
     val scene: com.programmesport.experience.ambition.AmbitionPathFeedScene = com.programmesport.experience.ambition.AmbitionPathFeedScene(),
@@ -1156,8 +1166,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     val dataEpoch = MutableStateFlow(0L)
     val rawActivityCount=repo.rawActivityCount.stateIn(viewModelScope,SharingStarted.WhileSubscribed(5000),0)
     val state =
-        repo.dashboard
-            .mapLatest { entries -> withContext(Dispatchers.Default) { Snapshot(entries, true) } }
+        screenSnapshots(repo)
             .catch {
                 message.value =
                     "Le journal ne peut pas être ouvert. Aucune donnée n’a été réinitialisée."

@@ -34,7 +34,7 @@ class AssistantProgramIntegrationTest {
             val snapshot=Snapshot(repo.visible.first(),true)
             assertEquals(1,snapshot.activities.size)
             assertEquals(9.0,snapshot.activities.single().rpe!!,0.0)
-            assertEquals(1,snapshot.rawActivities.size)
+            assertEquals(1,snapshot.values<com.programmesport.RawActivityObservation>("raw_activity").size)
             assertEquals(2,snapshot.activities.single().sources.size)
         } finally {db.close()}
     }
@@ -61,7 +61,7 @@ class AssistantProgramIntegrationTest {
             val snapshot=Snapshot(repo.visible.first(),true)
             assertEquals(1,snapshot.activities.size)
             assertEquals(8.0,snapshot.activities.single().rpe!!,0.0)
-            assertEquals(1,snapshot.rawActivities.size)
+            assertEquals(1,snapshot.values<com.programmesport.RawActivityObservation>("raw_activity").size)
         } finally {db.close()}
     }
 
@@ -125,7 +125,7 @@ class AssistantProgramIntegrationTest {
             assertEquals(1,snapshot.activities.size)
             assertEquals(5000.0,snapshot.activities.single().distanceM!!,0.0)
             assertEquals(6.0,snapshot.activities.single().rpe!!,0.0)
-            assertEquals(1,snapshot.rawActivities.size)
+            assertEquals(1,snapshot.values<com.programmesport.RawActivityObservation>("raw_activity").size)
         } finally {db.close()}
     }
     @Test fun `ambiguous activity confirmation rolls back every proposed fact`(): Unit = runBlocking {
@@ -141,7 +141,7 @@ class AssistantProgramIntegrationTest {
             val snapshot=Snapshot(repo.visible.first(),true)
             assertEquals(2,snapshot.activities.size)
             assertTrue(snapshot.activities.all {it.rpe==null})
-            assertTrue(snapshot.rawActivities.isEmpty())
+            assertTrue(snapshot.values<com.programmesport.RawActivityObservation>("raw_activity").isEmpty())
         } finally {db.close()}
     }
     @Test fun `program pause preserves children and rejects stale confirmation`(): Unit = runBlocking {
@@ -175,7 +175,7 @@ class AssistantProgramIntegrationTest {
             val snapshot=Snapshot(repo.visible.first(),true)
             assertEquals(2,snapshot.activities.size)
             assertTrue(snapshot.activities.all {it.rpe==null})
-            assertTrue(snapshot.rawActivities.isEmpty())
+            assertTrue(snapshot.values<com.programmesport.RawActivityObservation>("raw_activity").isEmpty())
         } finally {db.close()}
     }
     @Test fun `assistant program composition commits together and stale attachment writes nothing`(): Unit = runBlocking {
