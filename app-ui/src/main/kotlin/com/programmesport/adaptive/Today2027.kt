@@ -359,11 +359,12 @@ internal fun Today2027(
                                 }.orEmpty()
                         }
                         val programCard = programCardReading.value.orEmpty()
-                        if (programCard.isNotEmpty()) Card(onClick = { navigate("programs") }, shape = RoundedCornerShape(20.dp),
-                            modifier = Modifier.fillMaxWidth().testTag("today-program")) {
-                            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                Text("Ton programme", style = MaterialTheme.typography.labelMedium)
-                                programCard.forEach { Text("• $it", style = MaterialTheme.typography.bodyMedium) }
+                        if (programCard.isNotEmpty()) HomeFold("program", "Ton programme", programCard.first()) {
+                            Card(onClick = { navigate("programs") }, shape = RoundedCornerShape(20.dp),
+                                modifier = Modifier.fillMaxWidth().testTag("today-program")) {
+                                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    programCard.forEach { Text("• $it", style = MaterialTheme.typography.bodyMedium) }
+                                }
                             }
                         }
                         TodayPageContent(page, scene.actions, ui, favorites, anatomy, busy, motion, live, resumeLive, ::dispatch) {
@@ -375,10 +376,10 @@ internal fun Today2027(
                     is DayPage.Next -> NextPageContent(page, ::dispatch)
                 }
             }
-            scene.rhythm?.let { WeekCockpit(it, motion) { dispatch(TodayEvent.OpenProgress) } }
+            scene.rhythm?.let { HomeFold("cockpit", "Ta semaine") { WeekCockpit(it, motion) { dispatch(TodayEvent.OpenProgress) } } }
             // Voiture du futur (26/10) : l'accueil s'ouvre sur le corps, allumé par les séries réelles des 7 derniers jours.
-            LivingBody2027(state.sessions, tick, motion)
-            scene.cap?.let { CapModule(it, ::dispatch) }
+            HomeFold("body", "Ton corps cette semaine") { LivingBody2027(state.sessions, tick, motion) }
+            scene.cap?.let { cap -> HomeFold("cap", "Le cap", cap.goals.firstOrNull()?.let { shortTitleFr(it.nameFr) }) { CapModule(cap, ::dispatch) } }
             // P2 : ce qui mérite ton attention ce matin, composé par le moteur (ou une seule ligne calme).
             MorningBrief2027(motion)
             proactive?.invoke()
@@ -386,9 +387,9 @@ internal fun Today2027(
                 AmbitionPathDay2027(pathFeed, onReviewPath)
             WeekReviewEntry()
             // Bas de page 2027 (recette 0.46 : « trop plat, parfois vide ») : quatre modules utiles, chacun sa forme.
-            scene.rhythm?.let { WeekModule(it, ui.rhythmFocus, motion, ::dispatch) }
-            scene.gesture?.let { GestureCard(it, { id -> ExerciseSketchPreview(id, Modifier.fillMaxSize().padding(6.dp)) }, ::dispatch) }
-            SignalsBlock(scene.signals, ::dispatch)
+            scene.rhythm?.let { HomeFold("rhythm", "Ton rythme") { WeekModule(it, ui.rhythmFocus, motion, ::dispatch) } }
+            scene.gesture?.let { HomeFold("gesture", "Geste du jour") { GestureCard(it, { id -> ExerciseSketchPreview(id, Modifier.fillMaxSize().padding(6.dp)) }, ::dispatch) } }
+            HomeFold("signals", "Signaux santé") { SignalsBlock(scene.signals, ::dispatch) }
         }
         HomePersonalization(vm, state)
     }
@@ -544,13 +545,14 @@ private fun DayTabs(pages: List<DayPage>, current: Int, select: (Int) -> Unit) {
 
 @Composable
 private fun EpigraphView(epigraph: Epigraph, favorite: Boolean, dispatch: (TodayEvent) -> Unit) {
-    val size = when (epigraph.size) { EpigraphSize.LARGE -> 28.sp; EpigraphSize.MEDIUM -> 22.sp; EpigraphSize.SMALL -> 18.sp }
+    // Recette 18/11 : la phrase du jour accompagne, elle ne domine plus l'Accueil.
+    val size = when (epigraph.size) { EpigraphSize.LARGE -> 19.sp; EpigraphSize.MEDIUM -> 17.sp; EpigraphSize.SMALL -> 16.sp }
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
         .combinedClickable(onClickLabel = "Voir la fiche de la phrase", onLongClickLabel = if (favorite) "Retirer des favoris" else "Ajouter aux favoris",
             onLongClick = { dispatch(TodayEvent.LongPressEpigraph) }) { dispatch(TodayEvent.TapEpigraph) }
         .testTag("today-epigraph").semantics { contentDescription = "Phrase du jour : ${epigraph.line.textFr}, ${epigraph.line.attributionFr}" + if (favorite) ", favori" else "" },
         verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text("« ${epigraph.line.textFr} »", style = MaterialTheme.typography.headlineSmall.copy(fontFamily = FontFamily.Serif, fontStyle = FontStyle.Italic,
+        Text("« ${epigraph.line.textFr} »", style = MaterialTheme.typography.titleMedium.copy(fontStyle = FontStyle.Italic,
             fontSize = size, lineHeight = size * 1.2f))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("— ${epigraph.line.attributionFr}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f, fill = false))
@@ -570,7 +572,7 @@ private fun TodayPageContent(page: DayPage.Today, actions: List<QuickAction>, ui
     }
     val entry = DayActions.available(planned, live != null, page.hero is Hero.Computing)
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(18.dp)) {
-        page.epigraph?.let { EpigraphView(it, it.line.entryId in favorites, dispatch) }
+        page.epigraph?.let { HomeFold("epigraph", "Phrase du jour", it.line.textFr) { EpigraphView(it, it.line.entryId in favorites, dispatch) } }
         if (live != null) SignatureSurface(SignatureTone.CALM) {
             Overline("Séance en cours")
             Text(com.programmesport.SessionTitlePresentation.title(live.nameFr), style = MaterialTheme.typography.headlineSmall)

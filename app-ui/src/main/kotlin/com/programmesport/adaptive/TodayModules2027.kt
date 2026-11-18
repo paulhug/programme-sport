@@ -201,10 +201,6 @@ internal fun GestureCard(g: GestureFocus, sketch: @Composable (String) -> Unit, 
 @Composable
 internal fun CapModule(cap: Cap, dispatch: (TodayEvent) -> Unit) {
     Column(Modifier.fillMaxWidth().testTag("today-cap"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        if (cap.goals.isEmpty()) Text("Le cap", style = SportType.overline, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        else LabelAndTrailing(Modifier.fillMaxWidth(), label = { Text("Le cap", style = SportType.overline, color = MaterialTheme.colorScheme.onSurfaceVariant) }) {
-            TextButton({ dispatch(TodayEvent.TapGoal(null)) }, Modifier.testTag("today-cap-trajectory")) { Text("Trajectoire") }
-        }
         cap.inviteFr?.let { invite ->
             Text(invite, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             FilledTonalButton({ dispatch(TodayEvent.TapGoal(null)) }, Modifier.testTag("today-cap-start")) { Text("Construire ma trajectoire") }
@@ -215,7 +211,9 @@ internal fun CapModule(cap: Cap, dispatch: (TodayEvent) -> Unit) {
                 Row(Modifier.padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     Icon(SportIcons.Goals, null, Modifier.size(20.dp), MaterialTheme.colorScheme.primary)
                     LabelAndTrailing(Modifier.weight(1f), labelShare = .55f, label = {
-                        Text(g.nameFr, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold), maxLines = 3, overflow = TextOverflow.Ellipsis)
+                        // Recette 18/11 : un titre court, pas la demande entière (lue en entier par TalkBack).
+                        Text(shortTitleFr(g.nameFr), style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold), maxLines = 1,
+                            overflow = TextOverflow.Ellipsis, modifier = Modifier.semantics { contentDescription = g.nameFr })
                     }) {
                         Text(g.deadlineFr, style = MaterialTheme.typography.labelMedium,
                             color = if (g.soon) MaterialTheme.colorScheme.onTertiaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
@@ -226,6 +224,9 @@ internal fun CapModule(cap: Cap, dispatch: (TodayEvent) -> Unit) {
             }
         }
         cap.moreFr?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+        if (cap.goals.isNotEmpty()) TextButton({ dispatch(TodayEvent.TapGoal(null)) }, Modifier.heightIn(min = 48.dp).testTag("today-cap-trajectory")) {
+            Text("Voir la trajectoire"); Icon(SportIcons.ChevronForward, null, Modifier.size(16.dp))
+        }
     }
 }
 

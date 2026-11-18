@@ -154,17 +154,9 @@ internal fun LivingBody2027(
     var details by rememberSaveable { mutableStateOf(false) }
     val load = (reading as? BodyReading.Read)?.load
     val ops = (reading as? BodyReading.Read)?.figure
-    // Le mouvement réduit : aucune animation infinie n'est créée. La figure est fixe, lue telle quelle.
-    val sweep: Float
-    val glow: Float
-    if (motion) {
-        val scan = rememberInfiniteTransition(label = "body-scan")
-        sweep = scan.animateFloat(-.15f, 1.15f, infiniteRepeatable(tween(3200, 600, LinearEasing), RepeatMode.Restart), label = "body-sweep").value
-        glow = scan.animateFloat(.7f, 1f, infiniteRepeatable(tween(2400, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "body-glow").value
-    } else {
-        sweep = 0f
-        glow = 1f
-    }
+    // Recette 18/11 (ralentissements) : le balayage et la lueur pulsée étaient lus pendant la composition ; tout le bloc
+    // se recomposait et la figure anatomique était redessinée à chaque image. La figure est désormais fixe, dessinée
+    // une fois, sans halo ni dégradé.
     Surface(onClick = { if (load != null) details = true }, shape = RoundedCornerShape(32.dp), color = Holo, contentColor = Color.White,
         modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) {
             contentDescription = when (val state = reading) {
@@ -175,30 +167,14 @@ internal fun LivingBody2027(
         }.testTag("living-body")) {
         Box(Modifier.fillMaxWidth()) {
             // Fond d'instrument : lueur braise derrière la figure, trame fine, lumière violette en haut.
-            Canvas(Modifier.matchParentSize()) {
-                val c = Offset(size.width / 2, size.height * .45f)
-                drawCircle(Brush.radialGradient(listOf(HoloEmber.copy(alpha = .22f * (if (motion) glow else 1f)), Color.Transparent), c, size.width * .6f), size.width * .6f, c)
-                drawCircle(Brush.radialGradient(listOf(HoloScan.copy(alpha = .18f), Color.Transparent), Offset(size.width, 0f), size.width * .7f), size.width * .7f, Offset(size.width, 0f))
-                val step = 22.dp.toPx()
-                var y = 0f
-                while (y < size.height) { drawLine(Color.White.copy(alpha = .035f), Offset(0f, y), Offset(size.width, y), 1f); y += step }
-            }
             Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("TON CORPS · ${BodyLoad2027.WINDOW_DAYS} DERNIERS JOURS", style = SportType.overline, color = Color.White.copy(alpha = .62f), modifier = Modifier.weight(1f))
+                    Text("Ton corps · ${BodyLoad2027.WINDOW_DAYS} derniers jours", style = SportType.overline, color = Color.White.copy(alpha = .62f), modifier = Modifier.weight(1f))
                     if (load != null && !load.resting) Text("Détail", style = MaterialTheme.typography.labelLarge, color = HoloAmber, modifier = Modifier.testTag("living-body-details"))
                 }
                 Box(Modifier.fillMaxWidth().height(300.dp), contentAlignment = Alignment.Center) {
                     if (ops != null) Canvas(Modifier.fillMaxSize()) {
                         drawIntoCanvas { ops.draw(it.nativeCanvas, size.width, size.height) }
-                        // Balayage : une bande de lumière qui descend sur la figure (immobile si les animations sont réduites).
-                        if (motion) {
-                            val y = size.height * sweep
-                            val band = 46.dp.toPx()
-                            drawRect(Brush.verticalGradient(listOf(Color.Transparent, HoloScan.copy(alpha = .20f), Color.Transparent), y - band, y + band),
-                                Offset(0f, y - band), androidx.compose.ui.geometry.Size(size.width, band * 2))
-                            drawLine(HoloScan.copy(alpha = .55f), Offset(0f, y), Offset(size.width, y), 1.5f)
-                        }
                     } else when (val state = reading) {
                         // Les données sont vraies même sans figure : elles restent affichées, la figure est dite absente.
                         is BodyReading.Read -> Text("Figure indisponible — les données ci-dessous restent exactes.",
@@ -249,7 +225,7 @@ private fun BodyFigure(value: String, label: String) {
 @Composable
 private fun HeatLegend() {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Box(Modifier.width(72.dp).height(6.dp).clip(RoundedCornerShape(50)).background(Brush.horizontalGradient(listOf(HoloGold, HoloAmber, HoloEmber))))
+        Box(Modifier.width(72.dp).height(6.dp).clip(RoundedCornerShape(50)).background(HoloAmber))
         Text("peu → beaucoup · estimé d'après tes séries, pas une mesure", style = MaterialTheme.typography.labelSmall, color = Color.White.copy(alpha = .55f))
     }
 }
@@ -274,7 +250,7 @@ private fun BodyDetails(load: BodyLoad2027.Load) {
                 }
                 Box(Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(50)).background(MaterialTheme.colorScheme.surfaceContainerHigh)) {
                     Box(Modifier.fillMaxWidth(m.intensity.coerceAtLeast(.04f)).fillMaxHeight().clip(RoundedCornerShape(50))
-                        .background(Brush.horizontalGradient(listOf(HoloGold, HoloAmber, HoloEmber))))
+                        .background(HoloAmber))
                 }
             }
         }

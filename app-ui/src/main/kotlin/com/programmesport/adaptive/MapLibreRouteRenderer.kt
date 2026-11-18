@@ -1499,23 +1499,33 @@ internal fun routeMapStyle(layers: List<MapLayer>, route: RunningRoute?, alterna
                 "line-dasharray" to JsonArray(listOf(JsonPrimitive(2),JsonPrimitive(1.5))))))
         if (vector != null && themes.isNotEmpty()) {
             val src = com.programmesport.map.VectorBasemapSource.SOURCE_ID
-            fun eq(k:String,v:String)=JsonArray(listOf(literal("=="),literal(k),literal(v)))
+            // Recette 18/11 : sur le Plan IGN, des traits fins sans liseré se perdaient dans le dessin IGN. Chaque calque a
+            // désormais un liseré blanc, un trait qui grossit avec le zoom et apparaît plus tôt ; filtres en expressions.
             fun any(vararg f:JsonElement)=JsonArray(listOf(literal("any"))+f)
-            if (MapTheme.CYCLE in themes) layer("theme-cycle","line",src,paint("line-color" to literal("#1F8A70"),
-                "line-width" to JsonPrimitive(2.6f),"line-opacity" to JsonPrimitive(.95f)),eq("subclass","cycleway"),minzoom=11,sourceLayer="transportation")
-            if (MapTheme.RUN in themes) layer("theme-run","line",src,paint("line-color" to literal("#8A4B2A"),
-                "line-width" to JsonPrimitive(1.8f),"line-dasharray" to JsonArray(listOf(JsonPrimitive(2),JsonPrimitive(1.2)))),
-                any(eq("class","path"),eq("class","track")),minzoom=12,sourceLayer="transportation")
-            if (MapTheme.WATER in themes) layer("theme-water","circle",src,paint("circle-radius" to JsonPrimitive(5),
-                "circle-color" to literal("#2B7BD9"),"circle-stroke-color" to literal("#FFFFFF"),"circle-stroke-width" to JsonPrimitive(2)),
-                any(eq("subclass","drinking_water"),eq("class","drinking_water")),minzoom=12,sourceLayer="poi")
-            if (MapTheme.BOUNDARIES in themes) layer("theme-boundaries","line",src,paint("line-color" to literal("#7A4FA0"),
-                "line-width" to JsonPrimitive(1.6f),"line-dasharray" to JsonArray(listOf(JsonPrimitive(3),JsonPrimitive(2)))),
-                JsonArray(listOf(literal("<="),literal("admin_level"),JsonPrimitive(6))),sourceLayer="boundary")
-            // Calques de randonnée (refuges, sommets, toilettes) : des repères nets, posés sur n'importe quel fond, avec leur nom.
             fun field(key:String,vararg values:String)=JsonArray(listOf(literal("in"),JsonArray(listOf(literal("get"),literal(key))),
                 JsonArray(listOf(literal("literal"),JsonArray(values.map(::literal))))))
             fun either(vararg values:String)=any(field("class",*values),field("subclass",*values))
+            fun width(at10:Float,at16:Float)=JsonArray(listOf(literal("interpolate"),JsonArray(listOf(literal("linear"))),JsonArray(listOf(literal("zoom"))),
+                JsonPrimitive(10),JsonPrimitive(at10),JsonPrimitive(16),JsonPrimitive(at16)))
+            fun cased(id:String,sourceLayer:String,filter:JsonElement,color:String,at10:Float,at16:Float,minzoom:Int,dash:JsonArray?=null) {
+                layer("theme-$id-casing","line",src,paint("line-color" to literal("#FFFFFF"),"line-width" to width(at10+2.5f,at16+3f),
+                    "line-opacity" to JsonPrimitive(.9f)),filter,minzoom=minzoom,sourceLayer=sourceLayer)
+                layer("theme-$id","line",src,JsonObject(buildMap {
+                    put("line-color",literal(color));put("line-width",width(at10,at16));put("line-opacity",JsonPrimitive(1))
+                    dash?.let { put("line-dasharray",it) }
+                }),filter,minzoom=minzoom,sourceLayer=sourceLayer)
+            }
+            if (MapTheme.CYCLE in themes) cased("cycle","transportation",either("cycleway"),"#0E8C6A",1.6f,4.2f,9)
+            if (MapTheme.RUN in themes) cased("run","transportation",field("class","path","track"),"#B5531F",1.2f,3.2f,11,
+                JsonArray(listOf(JsonPrimitive(2),JsonPrimitive(1.2))))
+            if (MapTheme.WATER in themes) layer("theme-water","circle",src,paint("circle-radius" to width(4f,7f),
+                "circle-color" to literal("#1E6FD9"),"circle-stroke-color" to literal("#FFFFFF"),"circle-stroke-width" to JsonPrimitive(2.5)),
+                either("drinking_water","water_point","spring"),minzoom=11,sourceLayer="poi")
+            if (MapTheme.BOUNDARIES in themes) cased("boundaries","boundary",
+                JsonArray(listOf(literal("all"),JsonArray(listOf(literal("<="),JsonArray(listOf(literal("get"),literal("admin_level"))),JsonPrimitive(6))),
+                    JsonArray(listOf(literal("!="),JsonArray(listOf(literal("get"),literal("maritime"))),JsonPrimitive(1))))),
+                "#7A3FB0",1.4f,3f,4,JsonArray(listOf(JsonPrimitive(3),JsonPrimitive(2))))
+            // Calques de randonnée (refuges, sommets, toilettes) : des repères nets, posés sur n'importe quel fond, avec leur nom.
             fun frName()=JsonArray(listOf(literal("coalesce"),JsonArray(listOf(literal("get"),literal("name:fr"))),
                 JsonArray(listOf(literal("get"),literal("name"))),literal("")))
             fun marker(id:String,sourceLayer:String,filter:JsonElement?,color:String,radius:Float,minzoom:Int,text:JsonElement?,textMinzoom:Int) {

@@ -194,7 +194,9 @@ private fun AssistantScreenWithSwitch(
     // Le tour en cours appartient au modèle de vue : il survit à la sortie de l'écran.
     val pendingUserText by vm.assistantPending.collectAsState()
     val pendingContext by vm.assistantPendingContext.collectAsState()
-    val streamed by vm.assistantStreamed.collectAsState()
+    // Ralentissements 18/11 : le flux de la réponse n'est lu que dans la bulle qui l'affiche ; chaque fragment ne
+    // recompose plus tout l'écran ni les bulles déjà écrites.
+    val streamedState = vm.assistantStreamed.collectAsState()
     val failedText by vm.assistantFailed.collectAsState()
     val failedContext by vm.assistantFailedContext.collectAsState()
     val generating = pendingUserText != null
@@ -729,7 +731,7 @@ private fun AssistantScreenWithSwitch(
             history = history,
             pendingUserText = pendingUserText,
             generating = generating,
-            streamed = streamed,
+            streamed = remember(streamedState) { { streamedState.value } },
             failedText = failedText,
             moreOlderAvailable = moreOlderAvailable,
             diagnostics = settings.developerDiagnosticsEnabled,
@@ -1154,7 +1156,7 @@ internal fun ChatThread(
     history: List<AssistantTurn>,
     pendingUserText: String?,
     generating: Boolean,
-    streamed: String,
+    streamed: () -> String,
     failedText: String?,
     moreOlderAvailable: Boolean,
     diagnostics: Boolean,
@@ -1299,7 +1301,8 @@ internal fun ChatThread(
         }
     }
     val imeBottom = WindowInsets.ime.getBottom(LocalDensity.current)
-    LaunchedEffect(total, streamed.length / 40, imeBottom, listState.layoutInfo.viewportSize) {
+    val streamedChunk by remember(streamed) { derivedStateOf { streamed().length / 40 } }
+    LaunchedEffect(total, streamedChunk, imeBottom, listState.layoutInfo.viewportSize) {
         if (positionInitialized && followLatest && !dragged && !listState.isScrollInProgress) latest()
     }
     val lastId = history.lastOrNull()?.id
@@ -1351,7 +1354,7 @@ internal fun ChatThread(
             }
         }
         if (pendingUserText != null) item(key = "pending-user") { UserBubble(pendingUserText) }
-        if (generating) item(key = "generating") { StreamingBubble(streamed, onStop) }
+        if (generating) item(key = "generating") { StreamingBubble(streamed(), onStop) }
         if (failedText != null) item(key = "failed") {
             Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 UserBubble(failedText)
@@ -1404,17 +1407,20 @@ private fun AssistantBubble(
             ) {
                 Column(Modifier.padding(horizontal = 4.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(turn.answer, style = MaterialTheme.typography.bodyLarge)
-                    AssistantResponderChoice.responderFr(turn.engineReport.engine.name, turn.engineReport.modelId, turn.engineReport.backend)
-                        .takeIf {it.isNotBlank()}?.let { label ->
+                    // Lus une fois par tour (pas à chaque recomposition de la conversation).
+                    val responder = remember(turn.id, turn.engineReport) { AssistantResponderChoice.responderFr(turn.engineReport.engine.name, turn.engineReport.modelId, turn.engineReport.backend) }
+                    val sourcesFr = remember(turn.id, turn.engineFacts) { com.programmesport.experience.assistant.AssistantSources.lineFr(turn.engineFacts) }
+                    val explained = remember(turn.id, turn.engineFacts) { turn.engineFacts.any { AssistantHealthAnalysis.VERSION in it || AssistantHealthMetricAnalysis.VERSION in it } }
+                    responder.takeIf {it.isNotBlank()}?.let { label ->
                             Text(label,style=MaterialTheme.typography.labelSmall,color=MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier=Modifier.testTag("assistant-responder"))
                         }
                     // Ce que le tour a lu : l'archive Santé n'est jamais lue en silence (AssistantSources).
-                    com.programmesport.experience.assistant.AssistantSources.lineFr(turn.engineFacts)?.let {
+                    sourcesFr?.let {
                         Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.testTag("assistant-sources"))
                     }
-                    if(turn.engineFacts.any { AssistantHealthAnalysis.VERSION in it || AssistantHealthMetricAnalysis.VERSION in it })TextButton(onClick={onWhy(turn)}) { Text("Voir pourquoi") }
+                    if(explained)TextButton(onClick={onWhy(turn)}) { Text("Voir pourquoi") }
                     if (turn.confirmed) Text(turn.receipt.ifBlank { "✓ Enregistré" }, style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.primary)
                 }

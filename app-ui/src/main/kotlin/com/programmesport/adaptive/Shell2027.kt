@@ -145,12 +145,8 @@ private fun Orb(state: OrbState, motion: Boolean, modifier: Modifier, quick: Lis
     var radial by remember { mutableStateOf(false) }
     // Repos : l'orbe prend la sarcelle de l'univers Corps ; sinon la braise d'Entraîner.
     val u = universe(if (state is OrbState.Start && mood == com.programmesport.experience.copilot.OrbMood.REST) Universe.HEALTH else Universe.TRAINING)
-    val spin = rememberInfiniteTransition(label = "orb")
-    val angle by if (motion) spin.animateFloat(0f, 360f, infiniteRepeatable(tween(9000, easing = LinearEasing)), label = "orb-angle")
-        else remember { mutableFloatStateOf(0f) }
-    // Une décision attend : le halo pulse plus ample (le losange et la description le disent aussi, sans mouvement).
-    val breath by if (motion) spin.animateFloat(if (mood == com.programmesport.experience.copilot.OrbMood.DECISION) .78f else .92f, 1f, infiniteRepeatable(tween(1600, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "orb-breath")
-        else remember { mutableFloatStateOf(1f) }
+    // Recette 18/11 (ralentissements) : plus d'animation infinie sur l'orbe, présent sur tous les écrans. Son humeur se
+    // lit à un anneau plein et fixe (et à sa description), sans halo en dégradé redessiné à chaque image.
     val source = remember { MutableInteractionSource() }
     val pressed by source.collectIsPressedAsState()
     val press by animateFloatAsState(if (pressed) .9f else 1f, if (motion) spring(dampingRatio = .45f, stiffness = 600f) else snap(), label = "orb-press")
@@ -171,9 +167,8 @@ private fun Orb(state: OrbState, motion: Boolean, modifier: Modifier, quick: Lis
     val haloAlpha = .5f * when (mood) { com.programmesport.experience.copilot.OrbMood.QUIET -> .22f; com.programmesport.experience.copilot.OrbMood.PREPARING -> .18f; null, com.programmesport.experience.copilot.OrbMood.LIVE -> .45f; else -> .6f }
     Box(modifier.size(68.dp).graphicsLayer { scaleX = press; scaleY = press }
         .drawBehind {
-            // Halo : la lumière de la braise, qui respire.
-            drawCircle(Brush.radialGradient(listOf(halo.copy(alpha = haloAlpha), Color.Transparent), radius = size.minDimension * .95f * breath),
-                radius = size.minDimension * .95f * breath)
+            // L'humeur : un anneau plein autour du disque, plus franc quand quelque chose attend.
+            drawCircle(halo.copy(alpha = (haloAlpha * 1.6f).coerceAtMost(1f)), radius = size.minDimension / 2, style = androidx.compose.ui.graphics.drawscope.Stroke(4.dp.toPx()))
         }
         .shadow(10.dp, CircleShape).clip(CircleShape)
         // Peau 2026-11 : un disque plein de la couleur d'action, sans dégradé tournant.

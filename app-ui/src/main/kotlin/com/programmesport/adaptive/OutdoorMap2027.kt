@@ -127,6 +127,8 @@ internal fun OutdoorMap2027(
     panel: OutdoorPanel2027? = null,
     secondaryFr: String? = null,
     onSecondary: (() -> Unit)? = null,
+    /** Les deux actions restent repliées derrière un bouton rond (côté droit) tant que [actionsCollapsed]. */
+    actionsCollapsed: Boolean = false,
     /** Pour les tests et la caméra de l'hôte : appelé à chaque mesure ; n'y écrire aucun état Compose. */
     onLayout: (OutdoorChromeLayout2027) -> Unit = {},
     bottomNotice: (@Composable () -> Unit)? = null,
@@ -219,7 +221,27 @@ internal fun OutdoorMap2027(
             if (panel == null && onPrimary != null && primaryFr != null) {
                 val avail = (locateRect?.left ?: freeRight) - gap - freeLeft
                 val primaryC = Constraints(maxWidth = avail.coerceAtLeast(0))
-                val primaryContent: @Composable () -> Unit = {
+                val primaryContent: @Composable () -> Unit = if (actionsCollapsed && secondaryFr != null && onSecondary != null) { {
+                    // Carte d'abord : un seul bouton rond sur le côté ; il déploie les deux départs, compacts, au-dessus de lui.
+                    Column(verticalArrangement=Arrangement.spacedBy(8.dp), horizontalAlignment=Alignment.End) {
+                        if (more) {
+                            OutdoorPrimary2027(primaryFr, onPrimary)
+                            Surface(onClick=onSecondary, shape=RoundedCornerShape(24.dp), color=MaterialTheme.colorScheme.surface, shadowElevation=4.dp,
+                                modifier=Modifier.heightIn(min=48.dp).semantics { role = Role.Button }.testTag("outdoor-secondary")) {
+                                Row(Modifier.padding(horizontal=16.dp, vertical=10.dp), verticalAlignment=Alignment.CenterVertically,
+                                    horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                                    Icon(SportIcons.Locate, null, Modifier.size(20.dp))
+                                    Text(secondaryFr, style=MaterialTheme.typography.labelLarge, fontWeight=FontWeight.SemiBold)
+                                }
+                            }
+                        }
+                        Surface(onClick={ more = !more }, shape=CircleShape, color=MaterialTheme.colorScheme.primary,
+                            contentColor=MaterialTheme.colorScheme.onPrimary, shadowElevation=6.dp,
+                            modifier=Modifier.size(56.dp).semantics { contentDescription = if (more) "Masquer les départs" else "Partir : $primaryFr ou $secondaryFr"; role = Role.Button }.testTag("outdoor-more")) {
+                            Box(contentAlignment=Alignment.Center) { Icon(if (more) SportIcons.Close else SportIcons.Add, null, Modifier.size(26.dp)) }
+                        }
+                    }
+                } } else { {
                     // Carte d'abord : une pastille compacte ; la seconde action attend d'être déployée.
                     Column(verticalArrangement=Arrangement.spacedBy(8.dp)) {
                         Row(horizontalArrangement=Arrangement.spacedBy(8.dp), verticalAlignment=Alignment.CenterVertically) {
@@ -227,7 +249,7 @@ internal fun OutdoorMap2027(
                             if(secondaryFr!=null && onSecondary!=null) Surface(onClick={ more = !more }, shape=CircleShape,
                                 color=MaterialTheme.colorScheme.surface, shadowElevation=4.dp,
                                 modifier=Modifier.size(48.dp).semantics { contentDescription = if (more) "Masquer : $secondaryFr" else "Plus : $secondaryFr"; role = Role.Button }.testTag("outdoor-more")) {
-                                Box(contentAlignment=Alignment.Center) { Text(if (more) "–" else "+", style=MaterialTheme.typography.titleLarge) }
+                                Box(contentAlignment=Alignment.Center) { Icon(if (more) OutdoorIcons2027.Minus else SportIcons.Add, null, Modifier.size(22.dp)) }
                             }
                         }
                         if(more && secondaryFr!=null && onSecondary!=null) Surface(
@@ -237,9 +259,11 @@ internal fun OutdoorMap2027(
                                     contentColor=MaterialTheme.colorScheme.onSurface)) {Text(secondaryFr)}
                         }
                     }
-                }
+                } }
                 val p = probe("primary", primaryC, primaryContent)
-                val r = IntRect(IntOffset(freeLeft, primaryBase - p.height), androidx.compose.ui.unit.IntSize(p.width, p.height))
+                // Replié : le bouton rond se range contre le bord droit de la zone libre (sous le pouce), pas au milieu de la carte.
+                val px = if (actionsCollapsed && secondaryFr != null && onSecondary != null) freeLeft + avail.coerceAtLeast(p.width) - p.width else freeLeft
+                val r = IntRect(IntOffset(px, primaryBase - p.height), androidx.compose.ui.unit.IntSize(p.width, p.height))
                 val selectedPlaceFits = noticeAbove(minOf(r.top, locateRect?.top ?: baseline))?.let { fits(it) } ?: true
                 if (fits(r) && selectedPlaceFits) placed["primary"] = one("primary", primaryC, primaryContent)!! to r
                 else hidden += "primary"
