@@ -171,6 +171,7 @@
     "Integrated fable/audit-bugs-beta (6 proven defects) and fable/cerveau-coaching; guided sessions now record activeDuration; engine, experience, body and Outdoor suites green locally.",
     "Run 525bde0: AssistantHealthCivilZoneJourneyTest stalled under load (533 Assistant tests pass locally); V1.1 replay now covers a stalled test and the suites the kill left unreached.",
     "Run af772d1: WeekReviewJourneyTest now waits for the week button to settle; OutdoorTraceConsultationRaceTest passes 12/12 locally single-worker, fails only under load (under investigation).",
-    "WeekReviewJourneyTest: scroll, check and tap as one retried gesture (layout moves after scroll); 7/7 locally."
+    "WeekReviewJourneyTest: scroll, check and tap as one retried gesture (layout moves after scroll); 7/7 locally.",
+    "OutdoorTraceConsultationRaceTest root cause: under load the IO hop finishes before the caller suspends (no continuation to hold); scenario replayed with fresh state, 10/10 under CPU load. TCX imports attached to the device zone."
   ]
 }
