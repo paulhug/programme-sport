@@ -94,7 +94,7 @@ class FirstGripReferenceApplicationJourneyTest {
         assertEquals(before, compose.repositoryFixture { vm.repo.currentKinds(sports) })
         compose.openAmbitionCreationDetails() // steps sit behind the simplified atelier details
         compose.openAmbitionPathIfPresent()
-        compose.onNodeWithTag("ambition-prepare-adoption").performScrollTo().performClick()
+        compose.onNodeWithTag("ambition-prepare-adoption", useUnmergedTree = true).performScrollTo().performClick()
         ready("actual configuration P4") { vm.ambitionAtelier.action.value?.phase == ActionPhase.PREPARED }
         assertNull(vm.state.value.goals.single().ambitionConfiguration)
         compose.onNodeWithTag("action-confirm").performScrollTo().performClick()
