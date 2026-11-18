@@ -610,6 +610,8 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
     positionProbe:OutdoorPositionProbe?=null,
     cameraPadding: MapContentInset = MapContentInset(),
     externalChrome: Boolean = false,
+    /** Contour d'une commune recherchée (GeoJSON), tracé seulement après une recherche de commune. */
+    communeOutlineJson: String? = null,
     northReset: Int = 0,
     onBearing: (Float) -> Unit = {},
     measured: List<List<GeoPoint>> = emptyList(),
@@ -1207,6 +1209,10 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
         val source=style.getSourceAs<GeoJsonSource>(NativeSearchMarker.SOURCE)
         if(source!=null)searchMarker.publish(style,selection) {source.setGeoJson(it)}
     }
+    NativeMapStyleEffect(actualStyle,admittedStyle,foreground,communeOutlineJson to Unit,
+        allowed=currentStyleOwner,currentStyle={map?.style}) { style ->
+        style.getSourceAs<GeoJsonSource>("commune-outline")?.setGeoJson(communeOutlineJson ?: """{"type":"FeatureCollection","features":[]}""")
+    }
     NativeMapStyleEffect(actualStyle,admittedStyle,foreground,inspected to pointDraft,
         allowed=currentStyleOwner,currentStyle={map?.style}) { style ->
         style.getSourceAs<GeoJsonSource>("inspection")?.setGeoJson(mapPointsJson(listOfNotNull(pointDraft ?: inspected)))
@@ -1475,6 +1481,12 @@ internal fun routeMapStyle(layers: List<MapLayer>, route: RunningRoute?, alterna
             "raster-saturation" to JsonPrimitive(if(choice==MapLayer.IGN)-.12f else 0f),
             "raster-contrast" to JsonPrimitive(if(choice==MapLayer.IGN)-.06f else 0f),"raster-fade-duration" to JsonPrimitive(if(motion)150 else 0)))
         }
+        sources["commune-outline"]=JsonObject(mapOf("type" to literal("geojson"),"data" to Codec.json.parseToJsonElement("""{"type":"FeatureCollection","features":[]}""")))
+        rendered += JsonObject(mapOf("id" to literal("commune-outline-halo"),"type" to literal("line"),"source" to literal("commune-outline"),
+            "paint" to paint("line-color" to literal("#FFFFFF"),"line-width" to JsonPrimitive(5),"line-opacity" to JsonPrimitive(.85f))))
+        rendered += JsonObject(mapOf("id" to literal("commune-outline"),"type" to literal("line"),"source" to literal("commune-outline"),
+            "paint" to paint("line-color" to literal("#D93A2B"),"line-width" to JsonPrimitive(2.5f),
+                "line-dasharray" to JsonArray(listOf(JsonPrimitive(2),JsonPrimitive(1.5))))))
         // Relief partout (montagne, colline, pas seulement la ville) : une grille d'altitude mondiale nourrit
         // l'ombrage et le terrain 3D que l'inclinaison de la caméra révèle.
         sources["terrain-dem"]=JsonObject(mapOf("type" to literal("raster-dem"),

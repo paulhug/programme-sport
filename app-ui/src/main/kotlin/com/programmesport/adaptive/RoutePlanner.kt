@@ -29,6 +29,7 @@ import com.programmesport.outing.MeasuredTrace
 import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlinx.serialization.encodeToString
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -616,6 +617,13 @@ internal fun RoutePlannerScreen(
     }
     val terrain=atlasTerrain?.takeIf {it.first==atlasKey}?.second
 
+    // Recherche d'une commune : son contour officiel et un repère sur le village (chef-lieu), pas dans la vallée.
+    val searchedCommune by produceState<CommuneOutline?>(null, focusedSearchPlace) {
+        value = null
+        val place = focusedSearchPlace?.takeIf { it.ignType == "municipality" } ?: return@produceState
+        value = try { withContext(Dispatchers.IO) { vm.communeOutlines.read(place.point) } }
+            catch (c: CancellationException) { throw c } catch (e: Exception) { null }
+    }
     val retainedMap = rememberRetainedOutdoorMap { mapModifier, compact, cameraPadding ->
         val cameraAccess=cameraRead.value
         val displayedSearchPlace=focusedSearchPlace
@@ -661,7 +669,8 @@ internal fun RoutePlannerScreen(
                     onOfflineViewport = offlineController::viewport,
                     inspectedPoint = inspectedRoutePoint,
                     onInspectPoint = { inspectedRoutePoint=it },
-                    searchPlacePoint = displayedSearchPlace?.point,
+                    communeOutlineJson = searchedCommune?.lineJson(),
+                    searchPlacePoint = searchedCommune?.chefLieu ?: displayedSearchPlace?.point,
                     searchPlaceLabelFr = displayedSearchPlace?.label.orEmpty(),
                     onSearchPlaceTap = {displayedSearchPlace?.let(mapState::reopen)},
                     onMapInteraction = { mapState.interact() },

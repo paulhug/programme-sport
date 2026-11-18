@@ -259,6 +259,7 @@ internal fun NativeRouteMap(
     onLongPress: ((GeoPoint) -> Unit)? = null,
     onCameraSettled: (com.programmesport.experience.outdoor.OutdoorCameraPose) -> Unit = {},
     searchPlacePoint: GeoPoint? = null,
+    communeOutlineJson: String? = null,
     searchPlaceLabelFr: String = "",
     onSearchPlaceTap: () -> Unit = {},
     onMapInteraction: () -> Unit = {},
@@ -932,7 +933,7 @@ internal fun NativeRouteMap(
                     pendingFit=false;frameDeparture=false
                     mapInteraction.value();freeCamera()
                 },positionProbe=positionProbe,
-                searchPlacePoint=searchPlacePoint,searchPlaceLabelFr=searchPlaceLabelFr,onSearchPlaceTap=onSearchPlaceTap,
+                communeOutlineJson=communeOutlineJson,searchPlacePoint=searchPlacePoint,searchPlaceLabelFr=searchPlaceLabelFr,onSearchPlaceTap=onSearchPlaceTap,
                 cameraPadding=inset, externalChrome=bare, northReset=northReset, onBearing={ controls?.bearing=it }, cameraRequest=cameraTarget.request,
                 measured=measured, measuredAnchors=measuredAnchors,
                 regionalMode=regionalOn, regionalFile=regionalPath?.let(::File), regionalAttribution=regionalAttribution,

@@ -868,6 +868,11 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         val transport=RegionVectorSdkDownloadTransport(app)
         RegionalMapDownloadController(regionalMaps,transport::fetch)
     }
+    /** Contour d'une commune recherchée (IGN ADMIN EXPRESS), mis en cache un jour. */
+    internal val communeOutlines by lazy {
+        val http=MapHttp(java.io.File(app.cacheDir,"map-responses"),minimumIntervalMillis=200)
+        CommuneOutlineService { url -> http.text(url, ttlSeconds=86400, cacheResponse=true) }
+    }
     internal val offlineMaps by lazy {
         val http=MapHttp(java.io.File(app.cacheDir,"map-responses"),minimumIntervalMillis=200)
         val altitude=RouteService { url -> http.text(url, ttlSeconds=86400, cacheResponse=true) }
