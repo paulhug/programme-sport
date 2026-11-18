@@ -765,4 +765,10 @@ object Motions3D {
     /** Admis seulement — les candidats restent hors projection jusqu'à admission Codex. */
     fun of(exerciseId: String) = ALL.firstOrNull { it.exerciseId == exerciseId }
     fun ofCandidate(exerciseId: String) = CANDIDATES.firstOrNull { it.exerciseId == exerciseId }
+    /**
+     * Résolution par id, **admis ou candidats** : une biblio couvre les deux cohortes (le
+     * burpee et le box jump sont admis, le bear crawl et la suspension au genou sont
+     * candidats). Sans cette porte, un exercice admis sortait du contrôle strict.
+     */
+    fun ofAny(exerciseId: String) = of(exerciseId) ?: ofCandidate(exerciseId)
 }

@@ -13,7 +13,9 @@ class BiblioFaultDense20261028 {
     @Test
     fun nominalAndDrawableFaultsKeepInvariantsDensely() {
         ids.forEach { id ->
-            val m = requireNotNull(Motions3D.ofCandidate(id)) { id }
+            // Admis ou candidats : le burpee et le box jump sont admis, le bear crawl et la
+            // suspension au genou sont candidats. La résolution ne change aucun seuil.
+            val m = requireNotNull(Motions3D.ofAny(id)) { id }
             for (i in 0..100) {
                 val ph = i / 100f
                 val f = m.frame(ph)

@@ -79,8 +79,10 @@ object ArnoldPress3D : Motion3D {
 object BirdDog3D : Motion3D {
     override val motion = BirdDog
     // Le bras et la jambe étendus sont volontairement asymétriques : seuls la nuque et la
-    // tête, qui restent dans l'axe de la colonne, sont déclarés symétriques.
-    override val mirrored = setOf(JointKind.ANKLE)
+    // tête, qui restent dans l'axe de la colonne, sont déclarés symétriques — et les hanches,
+    // que le contrôle de symétrie sait effectivement vérifier (`NECK` et `HEAD` sont stockés
+    // sans côté dans le gréement : les lister seules videraient la liste de contrôle).
+    override val mirrored = setOf(JointKind.HIP, JointKind.NECK, JointKind.HEAD)
     private val feet = Solve3.Feet(half = Body3D.HIP_HALF, toeOutDeg = 0f, split = true, tuckedFloorY = BirdDog.floorY)
     private val handHalf = Body3D.SHOULDER_HALF + 44f
 

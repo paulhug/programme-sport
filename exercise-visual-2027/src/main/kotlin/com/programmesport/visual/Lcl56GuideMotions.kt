@@ -570,14 +570,25 @@ object DbRow : ExerciseMotion {
     private val benchTop = L56_FLOOR - 235f
     /** Bassin : jambes légèrement fléchies, buste incliné depuis les hanches. */
     private val hip = Vec(300f, L56_FLOOR - 410f)
-    /** Inclinaison du buste sous l'horizontale. */
-    private const val TORSO = 20f
-    /** Pieds au sol, devant le bassin. */
-    private val ankle = Vec(370f, L56_FLOOR - Bones.ANKLE_HEIGHT)
+    /**
+     * Inclinaison du buste sous l'horizontale : **14°, pas 20°**.
+     *
+     * À 20°, l'épaule descendait jusqu'à 610 (le bras chargé pouvait à peine atteindre le sol, à
+     * 300 u de sa portée) et la cuisse partait à 50° sous l'horizontale : le tronc et la cuisse
+     * n'étaient plus qu'à 30° l'un de l'autre, la hanche se repliait **sous la limite du
+     * gréement** (angle tronc–cuisse à 149°, pour un maximum à 140°) et le buste touchait la
+     * cuisse. À 14°, avec les pieds sous les hanches, l'angle tronc–cuisse revient à 133° et le
+     * bras chargé descend sous l'épaule, tendu, vers le sol.
+     */
+    private const val TORSO = 14f
+    /** Pieds au sol, **sous les hanches** : les genoux restent au-dessus des chevilles. */
+    private val ankle = Vec(300f, L56_FLOOR - Bones.ANKLE_HEIGHT)
     /** Main d'appui, posée sur le banc, en avant de l'épaule. */
     private val wristSupport = Vec(834f, benchTop - 16f)
-    /** Haltère en bas : le bras s'allonge vers le sol. */
-    private val dbBottom = Vec(546f, L56_FLOOR - 20f)
+    /** Épaule : l'haltère descend d'ici, le bras chargé tendu vers le sol. */
+    private val shoulder = hip + Vec.dir(deg(TORSO)) * Bones.SHOULDER.y
+    /** Haltère en bas : le bras s'allonge vers le sol, tendu sous l'épaule (298 u de portée). */
+    private val dbBottom = Vec(shoulder.x, shoulder.y + 298f)
     /** Haltère en haut : aux côtes, le coude vers la hanche. */
     private val dbTop = Vec(413f, L56_FLOOR - 369f)
 

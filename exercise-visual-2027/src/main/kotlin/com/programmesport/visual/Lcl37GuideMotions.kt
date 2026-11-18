@@ -22,7 +22,14 @@ import kotlin.math.sqrt
 
 private const val FLOOR = 930f
 
-/** Pose avec jambes (et éventuellement bras) distincts près / loin — fente, etc. */
+/**
+ * Pose avec jambes (et éventuellement bras) distincts près / loin — fente, etc.
+ *
+ * [facing] reprend le sens du ventral de [Pose] : +1 = ventral vers le plafond (supin),
+ * −1 = ventral vers le tapis (prone, appui sur les mains / sur le ventre). Il décide de la
+ * normale avant du tronc, donc du dessin 2D **et** de l'axe avant du corps en 3D
+ * (`Solve3.pose`).
+ */
 internal fun solveSplitPose(
     hip: Vec, trunk: Float, neck: Float, head: Float,
     ankleNear: Vec, ankleFar: Vec, footNear: Float, footFar: Float,
@@ -32,6 +39,7 @@ internal fun solveSplitPose(
     elbow: (Vec) -> Float,
     grip: Pose.Grip = Pose.Grip.FIST, tucked: Boolean = false,
     farOffset: Vec = FAR, armScale: Float = 1f,
+    facing: Int = 1,
 ): Pose {
     val axis = Vec.dir(trunk)
     val shoulder = hip + axis * Bones.SHOULDER.y + axis.rot(deg(90f)) * Bones.SHOULDER.x
@@ -50,6 +58,7 @@ internal fun solveSplitPose(
         upperArm = mapOf(Near.NEAR to armN.first, Near.FAR to armF.first),
         forearm = mapOf(Near.NEAR to armN.second, Near.FAR to armF.second),
         hand = mapOf(Near.NEAR to (handNear ?: armN.second), Near.FAR to (handFar ?: armF.second)),
+        facing = facing,
         grip = grip, tucked = tucked,
         upperArmScale = Near.entries.associateWith { armScale },
         farShift = farOffset,
