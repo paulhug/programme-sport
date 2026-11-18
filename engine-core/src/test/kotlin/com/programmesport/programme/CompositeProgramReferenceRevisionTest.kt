@@ -68,7 +68,7 @@ class CompositeProgramReferenceRevisionTest {
         assertEquals(50.5,reference.declared!!,0.0)
         assertTrue("The rounding must not hide a recorded estimate above the declaration",reference.improved)
         assertEquals(measured.sets.single().at,reference.measuredAt)
-        assertTrue(ProgramReferences.lineFr(reference).contains("50.55"))
+        assertTrue(ProgramReferences.lineFr(reference).contains("50,55"))
     }
 
     @Test fun correctionReplacesTheReferenceAndTombstoneRestoresOnlyTheUndatedDeclaration() {
