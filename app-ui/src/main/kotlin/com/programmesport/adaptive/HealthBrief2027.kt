@@ -36,7 +36,7 @@ internal fun HealthBrief2027(scene: HealthBriefScene, showBoundary: Boolean = tr
         Column(Modifier.fillMaxWidth().padding(start = 17.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             // Texte agrandi : la date passe sous le titre au lieu de se réduire à une colonne de syllabes.
             FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(scene.titleFr, style = MaterialTheme.typography.titleLarge.copy(fontFamily = FontFamily.Serif, fontStyle = FontStyle.Italic),
+                Text(scene.titleFr, style = MaterialTheme.typography.titleLarge,
                     modifier = Modifier.align(androidx.compose.ui.Alignment.Bottom).testTag("health-brief-title"))
                 Text(scene.datedFr, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.align(androidx.compose.ui.Alignment.Bottom).padding(bottom = 3.dp).testTag("health-brief-date"))

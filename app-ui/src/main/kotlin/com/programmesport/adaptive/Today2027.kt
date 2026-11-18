@@ -519,7 +519,7 @@ private fun TodayHeader(header: Header, openWeekTitle: () -> Unit) {
             // Le titre de la semaine est une citation : sa source est dite dessous, sinon la phrase se lit comme adressée
             // à la personne (revue des états vides, 30/10). Toujours sur deux lignes : côte à côte, le titre se coupait.
             Column(box, verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(title.textFr, style = MaterialTheme.typography.titleLarge.copy(fontFamily = FontFamily.Serif))
+                Text(title.textFr, style = MaterialTheme.typography.titleLarge)
                 Text(title.attributionFr,
                     style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
@@ -663,7 +663,7 @@ private fun TeaserCard(teaser: SessionTeaser, open: () -> Unit) {
                         modifier = Modifier.testTag("today-teaser-why-${teaser.rank}"))
                 }
             }
-            Text("→", style = MaterialTheme.typography.titleLarge)
+            Icon(SportIcons.ChevronForward, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
@@ -925,8 +925,8 @@ internal fun QuoteSheetDialog(entry: EditorialEntry, editorial: TodayEditorial?,
             }
             Column(Modifier.fillMaxWidth().heightIn(max = textCap).verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text("« ${entry.textFr} »", style = MaterialTheme.typography.headlineSmall.copy(fontFamily = FontFamily.Serif, fontStyle = FontStyle.Italic))
-                entry.original?.takeIf { it != entry.textFr }?.let { Text(it, style = MaterialTheme.typography.bodyLarge.copy(fontFamily = FontFamily.Serif), color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                Text("« ${entry.textFr} »", style = MaterialTheme.typography.headlineSmall)
+                entry.original?.takeIf { it != entry.textFr }?.let { Text(it, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                 Text("— ${entry.attributionFr}", style = MaterialTheme.typography.titleSmall)
                 entry.contextFr?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
                 listOfNotNull(

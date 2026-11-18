@@ -358,7 +358,7 @@ fun EquipmentScreen(vm: AppModel, state: Snapshot, edit: (Equipment) -> Unit) {
                         item.rangeLabel()?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                         if (item.kind == LoadKind.BODYWEIGHT) Text("Poids du corps", style = MaterialTheme.typography.bodyMedium)
                     }
-                    Text("→", style = MaterialTheme.typography.titleLarge)
+                    Icon(SportIcons.ChevronForward, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         }

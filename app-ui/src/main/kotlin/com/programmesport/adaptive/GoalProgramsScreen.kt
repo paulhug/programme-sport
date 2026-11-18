@@ -105,7 +105,7 @@ private fun GoalProgramsScreenContent(vm: AppModel, state: Snapshot, dismiss: ()
                 Column(Modifier.padding(22.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                         Text(programStatus(program.status), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
-                        Text("→", style = MaterialTheme.typography.titleLarge)
+                        Icon(SportIcons.ChevronForward, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     Text(program.title, style = MaterialTheme.typography.headlineSmall)
                     TextButton({ managing = ProgramActionsSelection(program) },Modifier.testTag("program-list-actions-${program.id}")) {Text("Modifier, archiver ou supprimer")}

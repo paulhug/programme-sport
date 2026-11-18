@@ -143,7 +143,7 @@ private fun LibraryRowView(row: LibraryRow, favorites: Set<String>, open: (Strin
             Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Row(verticalAlignment = Alignment.Top) {
                     Text("« ${row.entry.textFr} »", Modifier.weight(1f), maxLines = 4, overflow = TextOverflow.Ellipsis,
-                        style = MaterialTheme.typography.bodyLarge.copy(fontFamily = FontFamily.Serif, fontStyle = FontStyle.Italic))
+                        style = MaterialTheme.typography.bodyLarge)
                     if (row.entry.id in favorites) Text("★", Modifier.padding(start = 8.dp), color = MaterialTheme.colorScheme.primary)
                 }
                 Text("— ${row.entry.attributionFr}", style = MaterialTheme.typography.labelLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)

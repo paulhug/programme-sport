@@ -1097,13 +1097,13 @@ private fun AssistantTopBar(
         Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        TextButton(dismiss, modifier = Modifier.testTag("assistant-back")) { Text("←") }
+        IconButton(dismiss, modifier = Modifier.testTag("assistant-back")) { Icon(SportIcons.Back, "Retour") }
         Column(Modifier.weight(1f)) {
             Text("Assistant", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold, maxLines = 1)
         }
         TextButton(onNewConversation, modifier = Modifier.testTag("assistant-new")) { Text("Nouveau") }
         Box {
-            TextButton({ menu = true }, modifier = Modifier.testTag("assistant-menu")) { Text("⋮") }
+            IconButton({ menu = true }, modifier = Modifier.testTag("assistant-menu")) { Icon(SportIcons.More, "Plus d'options") }
             DropdownMenu(menu, { menu = false }) {
                 responderPicker()
                 DropdownMenuItem(text={Text("Modèle sur ce téléphone")},
@@ -1142,7 +1142,7 @@ private fun SuggestionGroup(title: String, suggestions: List<String>, onSuggesti
                 Row(Modifier.padding(horizontal = 18.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text(suggestion, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
-                    Text("↗", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+                    Icon(SportIcons.ChevronForward, null, tint = MaterialTheme.colorScheme.primary)
                 }
             }
         }
