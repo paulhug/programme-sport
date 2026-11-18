@@ -167,7 +167,8 @@ private fun Orb(state: OrbState, motion: Boolean, modifier: Modifier, quick: Lis
         com.programmesport.experience.copilot.OrbMood.PREPARING -> Color.White
         else -> u.hero[1]
     }
-    val haloAlpha = when (mood) { com.programmesport.experience.copilot.OrbMood.QUIET -> .22f; com.programmesport.experience.copilot.OrbMood.PREPARING -> .18f; null, com.programmesport.experience.copilot.OrbMood.LIVE -> .45f; else -> .6f }
+    val primaryOrb = MaterialTheme.colorScheme.primary
+    val haloAlpha = .5f * when (mood) { com.programmesport.experience.copilot.OrbMood.QUIET -> .22f; com.programmesport.experience.copilot.OrbMood.PREPARING -> .18f; null, com.programmesport.experience.copilot.OrbMood.LIVE -> .45f; else -> .6f }
     Box(modifier.size(68.dp).graphicsLayer { scaleX = press; scaleY = press }
         .drawBehind {
             // Halo : la lumière de la braise, qui respire.
@@ -175,7 +176,8 @@ private fun Orb(state: OrbState, motion: Boolean, modifier: Modifier, quick: Lis
                 radius = size.minDimension * .95f * breath)
         }
         .shadow(10.dp, CircleShape).clip(CircleShape)
-        .drawBehind { rotate(angle) { drawCircle(Brush.sweepGradient(u.hero + u.hero.first())) } }
+        // Peau 2026-11 : un disque plein de la couleur d'action, sans dégradé tournant.
+        .drawBehind { drawCircle(primaryOrb) }
         .combinedClickable(interactionSource = source, indication = null, onLongClickLabel = if (quick.isNotEmpty()) "Actions rapides" else null,
             onLongClick = if (quick.isNotEmpty()) ({ onLong(); radial = true }) else null, onClick = onClick)
         .semantics {
@@ -282,13 +284,14 @@ internal fun RadialMenu(quick: List<QuickAction2027>, motion: Boolean, pick: (Qu
 /** L'étincelle de l'Assistant, en haut de l'écran : une conversation à portée de partout. */
 @Composable
 internal fun AssistantSpark(onClick: () -> Unit) {
-    val u = universe(Universe.ASSISTANT)
-    Surface(onClick = onClick, shape = RoundedCornerShape(50), color = Color.Transparent,
+    // Peau 2026-11 : une pastille sobre, sans dégradé ; l'étincelle garde la couleur d'action.
+    val c = MaterialTheme.colorScheme
+    Surface(onClick = onClick, shape = RoundedCornerShape(50), color = c.surfaceContainerHigh,
         modifier = Modifier.heightIn(min = 40.dp).pressScale().semantics { contentDescription = "Assistant" }.testTag("nav-assistant")) {
-        Row(Modifier.background(u.brush).padding(horizontal = 14.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically,
+        Row(Modifier.padding(horizontal = 14.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Icon(SportIcons.Assistant, null, Modifier.size(18.dp), u.onHero)
-            Text("Assistant", style = MaterialTheme.typography.labelLarge, color = u.onHero, fontWeight = FontWeight.SemiBold)
+            Icon(SportIcons.Assistant, null, Modifier.size(18.dp), c.primary)
+            Text("Assistant", style = MaterialTheme.typography.labelLarge, color = c.onSurface, fontWeight = FontWeight.SemiBold)
         }
     }
 }
