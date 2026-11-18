@@ -474,6 +474,9 @@ fun Builder(vm: AppModel, state: Snapshot, dismiss: () -> Unit, course: () -> Un
     var rest by rememberSaveable { mutableStateOf(initial.rest) }
     var rir by rememberSaveable { mutableStateOf(initial.rir) }
     var tempo by rememberSaveable { mutableStateOf(initial.tempo) }
+    // Séance libre en 3 gestes : bloc, tempo et marge restent sous « Plus de réglages », ouverts d'office
+    // seulement quand le brouillon en porte déjà une valeur.
+    var advanced by rememberSaveable { mutableStateOf(initial.tempo.isNotBlank() || initial.rir.isNotBlank() || initial.block.name != Block.MAIN.name) }
     var loadId by rememberSaveable { mutableStateOf(initial.loadId) }
     var kg by rememberSaveable { mutableStateOf(initial.kg) }
     var steps by rememberJsonDraft<List<Step>>(initial.steps)
@@ -781,7 +784,15 @@ fun Builder(vm: AppModel, state: Snapshot, dismiss: () -> Unit, course: () -> Un
                                     Text("Dans « ${it.name} », changer le nombre de séries ou la partie de séance s’applique aux autres exercices du superset. Ses repos sont définis dans le bloc.",
                                         style = MaterialTheme.typography.bodySmall)
                                 }
-                                Choose("Bloc", block, Block.entries.associate { it.name to blockLabel(it) }) { block = it }
+                                // Une dose en un geste ; les champs restent là pour l'ajuster.
+                                if (e.id != CombatTraining.EXERCISE) Row(Modifier.fillMaxWidth().testTag("studio-dose-presets"), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    listOf(Triple("3 × 8", "3", "8"), Triple("3 × 10", "3", "10"), Triple("5 × 5", "5", "5"), Triple("3 × 30 s", "3", null)).forEach { (label, n, r) ->
+                                        val on = sets == n && (if (r == null) seconds == "30" && reps.isBlank() else reps == r && seconds.isBlank())
+                                        FilterChip(on, { sets = n; if (r == null) { reps = ""; seconds = "30" } else { reps = r; seconds = "" } },
+                                            { Text(label) }, Modifier.weight(1f).heightIn(min = 48.dp))
+                                    }
+                                }
+                                if (advanced) Choose("Bloc", block, Block.entries.associate { it.name to blockLabel(it) }) { block = it }
                                 Field(if (e.id == CombatTraining.EXERCISE) "Nombre de rounds" else "Nombre de séries", sets, { sets = it }, keyboardType = KeyboardType.Number)
                                 Field("Répétitions" + (if (e.unilateral) " par côté" else ""), reps, { reps = it },
                                     keyboardType = KeyboardType.Number)
@@ -795,7 +806,10 @@ fun Builder(vm: AppModel, state: Snapshot, dismiss: () -> Unit, course: () -> Un
                                 Field("Repos entre séries en secondes", rest, { rest = it }, keyboardType = KeyboardType.Number)
                             }
                         }
-                        StudioPanel("Exécution", SportIcons.Tests) {
+                        TextButton({ advanced = !advanced }, Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("studio-advanced")) {
+                            Text(if (advanced) "Moins de réglages" else "Plus de réglages (partie de séance, tempo, marge)")
+                        }
+                        if (advanced) StudioPanel("Exécution", SportIcons.Tests) {
                             TempoFields(e.id, tempo) { tempo = it }
                             RirTargetField(rir) { rir = it }
                         }
