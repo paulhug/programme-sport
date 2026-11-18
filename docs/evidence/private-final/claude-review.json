@@ -178,6 +178,7 @@
     "Calm redesign: Ask, Brief, Chapters, Surfaces and Health rebuilt as borderless cards (one sentence, detail on tap, drawn icons, sentence case, motion under the shared switch); Health family tiles; no ambient glow or gradient heroes; map base picker Rando/Satellite/Routes and hut, peak and toilet layers. Full local suite 4226 tests: presentation tests aligned, OutdoorUser/Atlas fixed; remaining failures pass alone or also fail on the previous base (SessionContribution) or are host-limited (atomic restore).",
     "Merged the parallel ProgressLongitudinal wait fix and the 18/11 docs onto the calm redesign before the single acceptance build.",
     "CI 44376635588: Health2027JourneyTest looked for the old text button « Effacer »; the search clear is now an icon labelled « Effacer », found by its description.",
-    "Merged the parallel thread-2 audit fixes (A/B, C, E, G) onto the calm redesign before the single acceptance build."
+    "Merged the parallel thread-2 audit fixes (A/B, C, E, G) onto the calm redesign before the single acceptance build.",
+    "Merged the parallel map fixes (3D terrain only when tilted, IGN commune search names) onto the calm redesign."
   ]
 }
