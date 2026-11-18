@@ -22,6 +22,21 @@ class OutdoorTraceConsultationRaceTest {
         override fun dispatch(context:CoroutineContext,block:Runnable) {work.add(block)}
         // 30 s: the IO hop can stall behind parallel Robolectric forks on a loaded CI runner.
         fun next():Runnable=requireNotNull(work.poll(30,TimeUnit.SECONDS)) {"Synthetic caller continuation was not dispatched"}
+        /** The caller continuation after the IO hop, or null when the IO finished before the caller suspended: kotlinx
+         *  then returns the value in place (no dispatch), so the late-callback scenario did not happen this time. */
+        fun held(job:Job):Runnable? {
+            val deadline=System.nanoTime()+30_000_000_000
+            while(System.nanoTime()<deadline) {
+                work.poll(50,TimeUnit.MILLISECONDS)?.let {return it}
+                if(job.isCompleted && work.isEmpty())return null
+            }
+            error("Synthetic caller continuation was not dispatched")
+        }
+    }
+    /** Replays a late-callback scenario with fresh state until the platform really delivers a late callback. */
+    private suspend fun untilHeld(scenario: suspend () -> Boolean) {
+        repeat(8) {if(scenario())return}
+        fail("The IO hop never left a caller continuation to hold in 8 fresh attempts")
     }
     private class Journal:OutingPersistence {
         private val entries=linkedMapOf<String,MutableList<String>>()
@@ -53,14 +68,14 @@ class OutdoorTraceConsultationRaceTest {
         }
     }
 
-    @Test fun aNewRecordingStartedAfterHistoryIoBeforeItsMainCallbackCannotBeReplacedByThatHistorySelection()=runBlocking {
+    @Test fun aNewRecordingStartedAfterHistoryIoBeforeItsMainCallbackCannotBeReplacedByThatHistorySelection()=runBlocking {untilHeld {
         val f=Fixture();val historical=f.finished("A");f.finished("B")
         val queue=Queue();val scope=CoroutineScope(SupervisorJob()+queue)
         val consultation=OutdoorTraceConsultation();val opened=mutableListOf<String>()
         try {
-            scope.launch {consultation.open(f.runtime,historical,{true},{opened+=it})}
+            val job=scope.launch {consultation.open(f.runtime,historical,{true},{opened+=it})}
             queue.next().run() // run caller until inspect IO suspends
-            val completedHistoryIo=queue.next() // IO published A; hold its caller continuation
+            val completedHistoryIo=queue.held(job) ?: return@untilHeld false // IO published A; hold its caller continuation
             assertEquals(historical.id,f.runtime.state.value.metadata!!.id)
             val current=f.start("New recording")
             val before=f.runtime.state.value
@@ -70,38 +85,41 @@ class OutdoorTraceConsultationRaceTest {
             assertEquals(current.id,f.runtime.state.value.metadata!!.id)
             assertEquals(OutdoorRecordingPhase.RECORDING,f.runtime.state.value.phase)
             assertNotEquals(historical.id,current.id)
+            true
         } finally {scope.cancel()}
-    }
+    }}
 
-    @Test fun reverseHistoryCallbacksPublishOnlyTheLatestExactInspection()=runBlocking {
+    @Test fun reverseHistoryCallbacksPublishOnlyTheLatestExactInspection()=runBlocking {untilHeld {
         val f=Fixture();val a=f.finished("A");val b=f.finished("B");f.finished("C")
         val queue=Queue();val scope=CoroutineScope(SupervisorJob()+queue)
         val consultation=OutdoorTraceConsultation();val opened=mutableListOf<String>()
         try {
-            scope.launch {consultation.open(f.runtime,a,{true},{opened+=it})}
-            queue.next().run();val aCompleted=queue.next()
-            scope.launch {consultation.open(f.runtime,b,{true},{opened+=it})}
-            queue.next().run();val bCompleted=queue.next()
+            val aJob=scope.launch {consultation.open(f.runtime,a,{true},{opened+=it})}
+            queue.next().run();val aCompleted=queue.held(aJob) ?: return@untilHeld false
+            val bJob=scope.launch {consultation.open(f.runtime,b,{true},{opened+=it})}
+            queue.next().run();val bCompleted=queue.held(bJob) ?: return@untilHeld false
             bCompleted.run();aCompleted.run()
             assertEquals(listOf(b.id),opened)
             assertEquals(b.id,f.runtime.state.value.metadata!!.id)
             assertEquals(OutdoorRecordingPhase.FINISHED,f.runtime.state.value.phase)
+            true
         } finally {scope.cancel()}
-    }
+    }}
 
-    @Test fun aRemovedScreenCannotReopenTheCompletedHistoricalRead()=runBlocking {
+    @Test fun aRemovedScreenCannotReopenTheCompletedHistoricalRead()=runBlocking {untilHeld {
         val f=Fixture();val a=f.finished("A");f.finished("B")
         val queue=Queue();val scope=CoroutineScope(SupervisorJob()+queue)
         val consultation=OutdoorTraceConsultation();val opened=mutableListOf<String>();var visible=true
         try {
-            scope.launch {consultation.open(f.runtime,a,{visible},{opened+=it})}
-            queue.next().run();val completed=queue.next()
+            val job=scope.launch {consultation.open(f.runtime,a,{visible},{opened+=it})}
+            queue.next().run();val completed=queue.held(job) ?: return@untilHeld false
             visible=false;consultation.retire();completed.run()
             assertTrue(opened.isEmpty())
             assertEquals(a.id,f.runtime.state.value.metadata!!.id) // read completed; no implicit command or resume
             assertEquals(OutdoorRecordingPhase.FINISHED,f.runtime.state.value.phase)
+            true
         } finally {scope.cancel()}
-    }
+    }}
 
     @Test fun theSameRecordingIdInPausedOrResumedPhaseRefusesAStaleHistoryInspectionWithoutAppendingOrRetiringItsSession()=runBlocking {
         val f=Fixture();val a=f.start("A")
