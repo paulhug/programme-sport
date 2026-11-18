@@ -1,0 +1,560 @@
+{
+  "schema": 1,
+  "exerciseId": "situp",
+  "nameFr": "Redressement du buste au sol",
+  "summaryFr": "Redressement du buste au sol : sur le dos, les genoux fléchis et les pieds au sol, on enroule puis on relevez le buste sans tirer sur la tête, on atteint la position assise en gardant le contrôle, puis on redescend progressivement, sans se laisser tomber.",
+  "levelFr": "Intermédiaire",
+  "equipmentFr": [
+    "Tapis",
+    "Poids du corps — aucun lest inventé"
+  ],
+  "provenance": {
+    "kind": "SYNTHESIS_UNREVIEWED",
+    "noteFr": "Synthèse Programme Sport de repères d'entraînement usuels, non relue par un professionnel. La prescription de la séance (répétitions, tempo, repos, réserve) prime."
+  },
+  "setup": [
+    {
+      "id": "setup-lying",
+      "topic": "PLACEMENT",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Sur le dos, genoux fléchis",
+      "detailFr": "Allongé sur le dos, les genoux fléchis, les pieds au sol ou les plantes rapprochées.",
+      "whyFr": "Un départ assis n'est pas le même exercice.",
+      "anchor": "CHEST"
+    },
+    {
+      "id": "setup-hands",
+      "topic": "HANDS",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Mains loin de la tête",
+      "detailFr": "Les mains sont le long du corps ou derrière les oreilles, sans tirer sur la nuque.",
+      "whyFr": "Tirer sur la tête fait travailler le cou, pas les abdominaux.",
+      "anchor": "HAND"
+    },
+    {
+      "id": "setup-lumbar",
+      "topic": "BACK",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Bas du dos posé",
+      "detailFr": "Le bas du dos reste posé au début du mouvement.",
+      "whyFr": "Creuser les lombaires fait porter la charge par le bas du dos.",
+      "anchor": "LOWER_BACK"
+    },
+    {
+      "id": "setup-knees",
+      "topic": "PLACEMENT",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Pieds stables",
+      "detailFr": "Les pieds sont stables au sol, les genoux fléchis.",
+      "whyFr": "Des pieds qui lèvent font glisser le bassin.",
+      "anchor": "FOOT"
+    },
+    {
+      "id": "setup-breathe",
+      "topic": "BREATHING",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Respiration continue",
+      "detailFr": "Tu souffles en remontant, tu ne bloques pas l'air.",
+      "whyFr": "L'apnée fait perdre le contrôle.",
+      "anchor": "ABDOMEN"
+    },
+    {
+      "id": "setup-neck",
+      "topic": "GAZE",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Regard entre les genoux",
+      "detailFr": "Le regard reste vers les genoux, la nuque dans l'axe.",
+      "whyFr": "Lever le menton tend le cou.",
+      "anchor": "CHIN"
+    }
+  ],
+  "cues": [
+    {
+      "id": "cue-torso",
+      "topic": "TRAJECTORY",
+      "stages": [
+        "CONCENTRIC"
+      ],
+      "shortFr": "Le buste se décolle du sol",
+      "detailFr": "Le buste se décolle du sol vertebra par vertebra, jusqu'à la position assise.",
+      "whyFr": "Se hisser d'un bloc fait travailler le cou.",
+      "anchor": "CHEST",
+      "check": {
+        "kind": "HEIGHT_ABOVE",
+        "at": 0.75,
+        "a": "HEAD",
+        "b": "FLOOR",
+        "min": 400,
+        "max": 900
+      }
+    },
+    {
+      "id": "cue-lumbar",
+      "topic": "BACK",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Le bas du dos ne se creuse pas",
+      "detailFr": "Le bas du dos reste posé au début et ne se creuse pas.",
+      "whyFr": "Creuser les lombaires fait porter la charge par le bas du dos.",
+      "anchor": "LOWER_BACK",
+      "check": {
+        "kind": "HEIGHT_ABOVE",
+        "at": 0.5,
+        "a": "LOWER_BACK",
+        "b": "FLOOR",
+        "min": 0,
+        "max": 180
+      }
+    },
+    {
+      "id": "cue-hip",
+      "topic": "PELVIS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Le bassin reste posé",
+      "detailFr": "Le bassin reste au sol pendant toute la remontée.",
+      "whyFr": "Un bassin qui décolle fait travailler les bras.",
+      "anchor": "PELVIS",
+      "check": {
+        "kind": "HEIGHT_ABOVE",
+        "at": 0.5,
+        "a": "PELVIS",
+        "b": "FLOOR",
+        "min": 60,
+        "max": 220
+      }
+    },
+    {
+      "id": "cue-neck",
+      "topic": "GAZE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "La tête ne part pas",
+      "detailFr": "La tête reste neutre, elle ne se projette pas vers l'avant.",
+      "whyFr": "Projeter la tête prend le relais sur le cou.",
+      "anchor": "CHIN"
+    },
+    {
+      "id": "cue-down",
+      "topic": "ECCENTRIC",
+      "stages": [
+        "ECCENTRIC"
+      ],
+      "shortFr": "Descente contrôlée",
+      "detailFr": "On redescend progressivement, sans se laisser tomber.",
+      "whyFr": "Se laisser tomber blesse la colonne.",
+      "anchor": "CHEST"
+    },
+    {
+      "id": "cue-hands",
+      "topic": "HANDS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Les mains ne tirent pas",
+      "detailFr": "Les mains ne tirent pas sur la tête, elles restent le long du corps.",
+      "whyFr": "Tirer sur la tête fait travailler le cou.",
+      "anchor": "HAND"
+    },
+    {
+      "id": "cue-breath",
+      "topic": "BREATHING",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Tu souffles en remontant",
+      "detailFr": "L'expiration se fait pendant la remontée.",
+      "whyFr": "Bloquer l'air fait perdre le contrôle.",
+      "anchor": "ABDOMEN"
+    },
+    {
+      "id": "sit-gaze",
+      "topic": "GAZE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Regard stable",
+      "detailFr": "Le regard reste devant, loin du sol.",
+      "whyFr": "Lever le menton tend la nuque.",
+      "anchor": "EYES"
+    },
+    {
+      "id": "sit-breathing",
+      "topic": "BREATHING",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Respirer",
+      "detailFr": "Inspire et souffle sans bloquer.",
+      "whyFr": "Pas d'apnée pendant l'effort.",
+      "anchor": "ABDOMEN"
+    },
+    {
+      "id": "sit-bracing",
+      "topic": "BRACING",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Ventre gainé",
+      "detailFr": "Le ventre reste serré pendant la répétition.",
+      "whyFr": "Le gainage tient le tronc.",
+      "anchor": "ABDOMEN"
+    },
+    {
+      "id": "sit-shoulders",
+      "topic": "SHOULDERS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Épaules basses",
+      "detailFr": "Les épaules restent loin des oreilles.",
+      "whyFr": "Des épaules haussées enlèvent de la place aux bras.",
+      "anchor": "SHOULDER"
+    },
+    {
+      "id": "sit-scapulae",
+      "topic": "SCAPULAE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Omoplates stables",
+      "detailFr": "Les omoplates ne s'ouvrent pas vers le plafond.",
+      "whyFr": "Le scapula qui part creuse le haut du dos.",
+      "anchor": "SCAPULA"
+    },
+    {
+      "id": "sit-wrists",
+      "topic": "WRISTS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Poignets dans l'axe",
+      "detailFr": "Les poignets restent droits, dans l'axe des avant-bras.",
+      "whyFr": "Un poignet cassé fatigue la main.",
+      "anchor": "WRIST"
+    },
+    {
+      "id": "sit-elbows",
+      "topic": "ELBOWS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Coudes guidés",
+      "detailFr": "Les coudes suivent la trajectoire prévue, sans écart excessif.",
+      "whyFr": "Protège l'articulation.",
+      "anchor": "ELBOW"
+    },
+    {
+      "id": "sit-amplitude",
+      "topic": "AMPLITUDE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Amplitude constante",
+      "detailFr": "La même amplitude à chaque répétition.",
+      "whyFr": "Rend les séances comparables.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "sit-rhythm",
+      "topic": "RHYTHM",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Tempo régulier",
+      "detailFr": "Descente et remontée de même durée, sans à-coup.",
+      "whyFr": "Un tempo propre garde la tension.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "sit-tempo",
+      "topic": "TEMPO",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Tempo d'apprentissage",
+      "detailFr": "Repère d'apprentissage : quand la séance prescrit un tempo, c'est lui qui s'applique.",
+      "whyFr": "La séance prime.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "sit-eccentric",
+      "topic": "ECCENTRIC",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Phase descendante contrôlée",
+      "detailFr": "La descente est maîtrisée, on ne laisse rien tomber.",
+      "whyFr": "La phase descendante compte autant que la remontée.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "sit-concentric",
+      "topic": "CONCENTRIC",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Remontée franche",
+      "detailFr": "La remontée se fait sans rebondir ni compenser.",
+      "whyFr": "Finition propre.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "sit-lockout",
+      "topic": "LOCKOUT",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Fin de répétition propre",
+      "detailFr": "La position de fin est tenue une seconde, sans secousse.",
+      "whyFr": "Le verrouillage protège l'articulation.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "sit-pause",
+      "topic": "PAUSE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Pas de rebond",
+      "detailFr": "On ne rebondit pas en fin de répétition.",
+      "whyFr": "Le rebond enlève du travail.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "sit-corrections",
+      "topic": "CORRECTIONS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Corriger avant de continuer",
+      "detailFr": "Si la posture part, tu arrêtes la répétition et tu reprends.",
+      "whyFr": "Continuer sur une position cassée n'apprend rien.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "sit-stop_signal",
+      "topic": "STOP_SIGNAL",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Arrêt si douleur",
+      "detailFr": "Tu arrêtes la série si une douleur vive apparaît.",
+      "whyFr": "Forcer sur une douleur vive peut aggraver une lésion.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "cover-grip",
+      "topic": "GRIP",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Prise fermée",
+      "detailFr": "La main enlace la charge sans serrer à l'excès, le poignet droit.",
+      "whyFr": "Une prise desserrée fait glisser la charge.",
+      "anchor": "HAND"
+    },
+    {
+      "id": "cover-feet",
+      "topic": "FEET",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Pieds stables",
+      "detailFr": "Les pieds sont à plat, écartés à largeur de bassin.",
+      "whyFr": "Un appui instable fait perdre la posture.",
+      "anchor": "FOOT"
+    }
+  ],
+  "phases": [
+    {
+      "id": "ph-setup",
+      "stage": "SETUP",
+      "labelFr": "Installation",
+      "cueFr": "Sur le dos, genoux fléchis, mains le long du corps."
+    },
+    {
+      "id": "ph-start",
+      "stage": "START",
+      "labelFr": "Départ",
+      "cueFr": "Tout est au sol, la respiration est normale.",
+      "rigAt": 0.0,
+      "breathing": "FREE"
+    },
+    {
+      "id": "ph-up",
+      "stage": "CONCENTRIC",
+      "labelFr": "Remontée",
+      "cueFr": "Le buste se décolle vertebra par vertebra.",
+      "rigAt": 0.45,
+      "breathing": "EXHALE",
+      "durationHintFr": "≈ 2 s"
+    },
+    {
+      "id": "ph-top",
+      "stage": "BOTTOM",
+      "labelFr": "Assis",
+      "cueFr": "La position assise est atteinte, le contrôle est gardé.",
+      "rigAt": 0.75,
+      "breathing": "FREE",
+      "durationHintFr": "0 à 1 s"
+    },
+    {
+      "id": "ph-down",
+      "stage": "ECCENTRIC",
+      "labelFr": "Descente",
+      "cueFr": "On redescend progressivement.",
+      "rigAt": 1.0,
+      "breathing": "INHALE",
+      "durationHintFr": "≈ 2 s"
+    }
+  ],
+  "tempo": {
+    "eccentricS": [
+      2.0,
+      2.0
+    ],
+    "bottomPauseS": [
+      0.0,
+      0.5
+    ],
+    "concentricFr": "Remontée en contrôle",
+    "topPauseS": [
+      0.0,
+      0.5
+    ],
+    "noteFr": "Repère d'apprentissage. Quand la séance prescrit un tempo, c'est lui qui s'applique."
+  },
+  "errors": [
+    {
+      "id": "err-head",
+      "titleFr": "Tête projetée",
+      "region": "NECK",
+      "stages": [
+        "CONCENTRIC"
+      ],
+      "seeFr": "On tire sur la tête pour décoller le buste.",
+      "riskFr": "C'est le cou qui travaille, plus les abdominaux.",
+      "fixFr": "Garde les mains loin de la tête, la nuque neutre.",
+      "severity": "CORRECT",
+      "fault": "HEAD_FORWARD_CHIN"
+    },
+    {
+      "id": "err-drop",
+      "titleFr": "Descente qui lâche",
+      "region": "LOWER_BACK",
+      "stages": [
+        "ECCENTRIC"
+      ],
+      "seeFr": "On se laisse retomber en arrière au lieu de descendre.",
+      "riskFr": "Le choc arrive sur la colonne et les épaules.",
+      "fixFr": "Descends vertebra par vertebra, lentement.",
+      "severity": "CORRECT",
+      "fault": "KIPPING"
+    },
+    {
+      "id": "err-arch",
+      "titleFr": "Bas du dos creusé",
+      "region": "LOWER_BACK",
+      "stages": [
+        "ALL"
+      ],
+      "seeFr": "Le bas du dos se creuse pour permettre la montée.",
+      "riskFr": "La charge passe dans les lombaires.",
+      "fixFr": "Garde le bassin posé, enroule le tronc.",
+      "severity": "CORRECT",
+      "fault": "ROUNDED_BACK"
+    },
+    {
+      "id": "err-pain",
+      "titleFr": "Douleur vive",
+      "region": "LOWER_BACK",
+      "stages": [
+        "ALL"
+      ],
+      "seeFr": "Douleur nette au bas du dos ou à la nuque.",
+      "riskFr": "Forcer sur une douleur vive peut aggraver une lésion.",
+      "fixFr": "Arrête la série. Consulter si la douleur persiste.",
+      "severity": "STOP"
+    }
+  ],
+  "sensations": {
+    "expectedFr": [
+      "Abdominaux.",
+      "Concentration.",
+      "Respiration."
+    ],
+    "mustNotHurtFr": [
+      "Bas du dos.",
+      "Nuque."
+    ]
+  },
+  "muscleRolesFr": {
+    "muscle:rectus_abdominis": "Moteur principal : rectus abdominis.",
+    "muscle:iliopsoas": "Moteur principal : iliopsoas.",
+    "muscle:external_oblique": "Aident le mouvement : external oblique.",
+    "muscle:internal_oblique": "Aident le mouvement : internal oblique.",
+    "muscle:rectus_femoris": "Aident le mouvement : rectus femoris."
+  },
+  "joints": [
+    {
+      "code": "lumbar_spine",
+      "labelFr": "Bas du dos",
+      "attentionFr": "Il reste posé au départ, il ne se creuse pas.",
+      "anchor": "LOWER_BACK"
+    },
+    {
+      "code": "hip",
+      "labelFr": "Hanche",
+      "attentionFr": "Le bassin reste posé au départ.",
+      "anchor": "PELVIS"
+    }
+  ],
+  "safety": {
+    "setupFr": [
+      "Un tapis, au sol.",
+      "De l'espace devant pour s'asseoir."
+    ],
+    "aloneFr": [
+      "Personne ne te tire vers le haut : la montée se fait avec ton tronc."
+    ],
+    "failureFr": [
+      "Tu redescends au sol, tu souffles, tu reprends plus lentement."
+    ]
+  },
+  "variants": [
+    {
+      "kind": "EASIER",
+      "nameFr": "Enroulement abdominal",
+      "whyFr": "Le buste reste bas, le mouvement est plus court. Hors catalogue de l'application.",
+      "catalogId": null
+    },
+    {
+      "kind": "BODYWEIGHT",
+      "nameFr": "Gainage creux groupé",
+      "whyFr": "La même position, un maintien. Hors catalogue de l'application.",
+      "catalogId": null
+    },
+    {
+      "kind": "ALTERNATIVE",
+      "nameFr": "Crunch",
+      "whyFr": "La même famille, un mouvement plus court.",
+      "catalogId": "crunch"
+    }
+  ]
+}
