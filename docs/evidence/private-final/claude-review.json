@@ -167,6 +167,7 @@
     "Peau 2026-11 (lots 1-2a) on owner's explicit go: palette, Figtree, Health-family icon, tonal buttons and borderless fields app-wide, recette fixes; full app-ui suite rerun locally, all 18 regressions fixed.",
     "Former Space Grotesk / Barlow files kept unused: the D58 overlay admits deletions only for guide moves.",
     "V2 gate pinned files (Ask, Brief, Chapters, Surfaces) restored byte-for-byte; gate --strict passes locally.",
-    "Run 62404c1: two Samsung episode tests found the sleep overline and title both reading 'Ta nuit' once overlines stopped uppercasing; overline now 'Sommeil'."
+    "Run 62404c1: two Samsung episode tests found the sleep overline and title both reading 'Ta nuit' once overlines stopped uppercasing; overline now 'Sommeil'.",
+    "Integrated fable/audit-bugs-beta (6 proven defects) and fable/cerveau-coaching; guided sessions now record activeDuration; engine, experience, body and Outdoor suites green locally."
   ]
 }
