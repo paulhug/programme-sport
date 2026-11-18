@@ -44,12 +44,14 @@ class TrajectoryZoneReceptionTest {
             assertEquals(days,adapter.baseline.goals.single().daysToDeadline)
         }
     }
-    @Test fun missingZoneUsesDeterministicUtcInEngineAndSystemCivilZoneInAdapter() {
+    // Audit C : sans fuseau déclaré, moteur et adaptateur suivent tous deux le fuseau de l'appareil.
+    @Test fun missingZoneUsesTheSystemCivilZoneInEngineAndAdapter() {
         val previous=TimeZone.getDefault()
         try { for(system in listOf("UTC","Etc/UTC","Europe/Paris")) {
             TimeZone.setDefault(TimeZone.getTimeZone(system))
             val (engine,adapter)=expected(null,"2026-03-29T22:30:00Z","2026-03-30T12:00:00Z")
-            assertEquals("UTC",engine.zoneId);assertEquals(1L,engine.baseline.goals.single().daysToDeadline)
+            assertEquals(system,engine.zoneId)
+            assertEquals(if(system=="Europe/Paris")0L else 1L,engine.baseline.goals.single().daysToDeadline)
             assertEquals(system,adapter.zoneId)
             assertEquals(if(system=="Europe/Paris")0L else 1L,adapter.baseline.goals.single().daysToDeadline)
         }} finally { TimeZone.setDefault(previous) }
