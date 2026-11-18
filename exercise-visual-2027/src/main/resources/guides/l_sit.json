@@ -1,0 +1,576 @@
+{
+  "schema": 1,
+  "exerciseId": "l_sit",
+  "nameFr": "Équerre sur parallettes",
+  "summaryFr": "Équerre sur parallettes : appui des bras allongés sur des parallettes stables, les épaules abaissées ; on monte d'abord les genoux devant en gardant le bassin entre les mains, puis on allonge les jambes devant à l'amplitude contrôlée, on maintient en respirant, puis on repose les pieds.",
+  "levelFr": "Avancé",
+  "equipmentFr": [
+    "Deux parallettes stables",
+    "Poids du corps — aucun lest inventé"
+  ],
+  "provenance": {
+    "kind": "SYNTHESIS_UNREVIEWED",
+    "noteFr": "Synthèse Programme Sport de repères d'entraînement usuels, non relue par un professionnel. La prescription de la séance (répétitions, tempo, repos, réserve) prime."
+  },
+  "setup": [
+    {
+      "id": "setup-par",
+      "topic": "HANDS",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Bras allongés sur les parallettes",
+      "detailFr": "Les mains sont sur les parallettes, les bras allongés, les épaules abaissées.",
+      "whyFr": "Des épaules remontées chargent la nuque et le coude.",
+      "anchor": "SHOULDER"
+    },
+    {
+      "id": "setup-seat",
+      "topic": "PLACEMENT",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Bassin entre les mains",
+      "detailFr": "Le bassin reste entre les mains, le corps se tient haut sur les bras.",
+      "whyFr": "Un bassin en avant des mains transforme l'exercice en fauchée.",
+      "anchor": "PELVIS"
+    },
+    {
+      "id": "setup-shoulder",
+      "topic": "SHOULDERS",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Épaules abaissées",
+      "detailFr": "Les épaules restent basses, loin des oreilles.",
+      "whyFr": "Des épaules haussées prennent le relais des bras.",
+      "anchor": "SHOULDER"
+    },
+    {
+      "id": "setup-knees",
+      "topic": "PLACEMENT",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Genoux d'abord",
+      "detailFr": "On monte d'abord les genoux devant, puis on allonge les jambes.",
+      "whyFr": "Allonger les jambes d'un coup n'est pas maîtrisé.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "setup-core",
+      "topic": "BRACING",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Ventre gainé",
+      "detailFr": "Le ventre est gainé pendant tout le maintien.",
+      "whyFr": "Sans gainage, le bassin part vers l'avant.",
+      "anchor": "ABDOMEN"
+    },
+    {
+      "id": "setup-breathe",
+      "topic": "BREATHING",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Respiration continue",
+      "detailFr": "Tu maintiens en respirant normalement.",
+      "whyFr": "Bloquer l'air fait perdre la position.",
+      "anchor": "ABDOMEN"
+    }
+  ],
+  "cues": [
+    {
+      "id": "cue-hip",
+      "topic": "PELVIS",
+      "stages": [
+        "BOTTOM"
+      ],
+      "shortFr": "Le bassin reste entre les mains",
+      "detailFr": "Le bassin reste entre les mains, il ne part pas vers l'avant.",
+      "whyFr": "Un bassin en avant des mains transforme l'appui en fauchée.",
+      "anchor": "PELVIS",
+      "check": {
+        "kind": "HORIZONTAL_OFFSET",
+        "at": 0.5,
+        "a": "PELVIS",
+        "b": "WRIST",
+        "min": -140,
+        "max": 140
+      }
+    },
+    {
+      "id": "cue-leg",
+      "topic": "TRAJECTORY",
+      "stages": [
+        "BOTTOM"
+      ],
+      "shortFr": "Les jambes s'allongent devant",
+      "detailFr": "Les jambes s'allongent devant, à l'amplitude contrôlée.",
+      "whyFr": "Allonger au-delà de son contrôle met le dos en tension.",
+      "anchor": "FOOT",
+      "check": {
+        "kind": "SEGMENT_FROM_VERTICAL",
+        "at": 0.75,
+        "a": "PELVIS",
+        "b": "KNEE",
+        "min": 60,
+        "max": 150
+      }
+    },
+    {
+      "id": "cue-shoulder",
+      "topic": "SHOULDERS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Les épaules restent abaissées",
+      "detailFr": "Les épaules restent abaissées pendant le maintien.",
+      "whyFr": "Des épaules remontées compriment la nuque.",
+      "anchor": "SHOULDER",
+      "check": {
+        "kind": "HEIGHT_ABOVE",
+        "at": 0.5,
+        "a": "SHOULDER",
+        "b": "FLOOR",
+        "min": 520,
+        "max": 780
+      }
+    },
+    {
+      "id": "cue-elbow",
+      "topic": "ELBOWS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Les coudes restent tendus",
+      "detailFr": "Les coudes restent allongés, le poids repose sur les mains.",
+      "whyFr": "Des coudes pliés transforment l'exercice en dips.",
+      "anchor": "ELBOW"
+    },
+    {
+      "id": "cue-control",
+      "topic": "AMPLITUDE",
+      "stages": [
+        "BOTTOM"
+      ],
+      "shortFr": "Un maintien maîtrisé",
+      "detailFr": "On maintient seulement l'amplitude qu'on contrôle.",
+      "whyFr": "Allonger plus loin sans contrôle met le dos en tension.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "cue-breath",
+      "topic": "BREATHING",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Tu respires pendant le maintien",
+      "detailFr": "La respiration ne se bloque pas pendant le maintien.",
+      "whyFr": "L'apnée fait perdre la position.",
+      "anchor": "ABDOMEN"
+    },
+    {
+      "id": "lsi-gaze",
+      "topic": "GAZE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Regard stable",
+      "detailFr": "Le regard reste devant, loin du sol.",
+      "whyFr": "Lever le menton tend la nuque.",
+      "anchor": "EYES"
+    },
+    {
+      "id": "lsi-breathing",
+      "topic": "BREATHING",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Respirer",
+      "detailFr": "Inspire et souffle sans bloquer.",
+      "whyFr": "Pas d'apnée pendant l'effort.",
+      "anchor": "ABDOMEN"
+    },
+    {
+      "id": "lsi-bracing",
+      "topic": "BRACING",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Ventre gainé",
+      "detailFr": "Le ventre reste serré pendant la répétition.",
+      "whyFr": "Le gainage tient le tronc.",
+      "anchor": "ABDOMEN"
+    },
+    {
+      "id": "lsi-shoulders",
+      "topic": "SHOULDERS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Épaules basses",
+      "detailFr": "Les épaules restent loin des oreilles.",
+      "whyFr": "Des épaules haussées enlèvent de la place aux bras.",
+      "anchor": "SHOULDER"
+    },
+    {
+      "id": "lsi-scapulae",
+      "topic": "SCAPULAE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Omoplates stables",
+      "detailFr": "Les omoplates ne s'ouvrent pas vers le plafond.",
+      "whyFr": "Le scapula qui part creuse le haut du dos.",
+      "anchor": "SCAPULA"
+    },
+    {
+      "id": "lsi-wrists",
+      "topic": "WRISTS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Poignets dans l'axe",
+      "detailFr": "Les poignets restent droits, dans l'axe des avant-bras.",
+      "whyFr": "Un poignet cassé fatigue la main.",
+      "anchor": "WRIST"
+    },
+    {
+      "id": "lsi-elbows",
+      "topic": "ELBOWS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Coudes guidés",
+      "detailFr": "Les coudes suivent la trajectoire prévue, sans écart excessif.",
+      "whyFr": "Protège l'articulation.",
+      "anchor": "ELBOW"
+    },
+    {
+      "id": "lsi-amplitude",
+      "topic": "AMPLITUDE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Amplitude constante",
+      "detailFr": "La même amplitude à chaque répétition.",
+      "whyFr": "Rend les séances comparables.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "lsi-rhythm",
+      "topic": "RHYTHM",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Tempo régulier",
+      "detailFr": "Descente et remontée de même durée, sans à-coup.",
+      "whyFr": "Un tempo propre garde la tension.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "lsi-tempo",
+      "topic": "TEMPO",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Tempo d'apprentissage",
+      "detailFr": "Repère d'apprentissage : quand la séance prescrit un tempo, c'est lui qui s'applique.",
+      "whyFr": "La séance prime.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "lsi-eccentric",
+      "topic": "ECCENTRIC",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Phase descendante contrôlée",
+      "detailFr": "La descente est maîtrisée, on ne laisse rien tomber.",
+      "whyFr": "La phase descendante compte autant que la remontée.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "lsi-concentric",
+      "topic": "CONCENTRIC",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Remontée franche",
+      "detailFr": "La remontée se fait sans rebondir ni compenser.",
+      "whyFr": "Finition propre.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "lsi-lockout",
+      "topic": "LOCKOUT",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Fin de répétition propre",
+      "detailFr": "La position de fin est tenue une seconde, sans secousse.",
+      "whyFr": "Le verrouillage protège l'articulation.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "lsi-pause",
+      "topic": "PAUSE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Pas de rebond",
+      "detailFr": "On ne rebondit pas en fin de répétition.",
+      "whyFr": "Le rebond enlève du travail.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "lsi-corrections",
+      "topic": "CORRECTIONS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Corriger avant de continuer",
+      "detailFr": "Si la posture part, tu arrêtes la répétition et tu reprends.",
+      "whyFr": "Continuer sur une position cassée n'apprend rien.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "lsi-stop_signal",
+      "topic": "STOP_SIGNAL",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Arrêt si douleur",
+      "detailFr": "Tu arrêtes la série si une douleur vive apparaît.",
+      "whyFr": "Forcer sur une douleur vive peut aggraver une lésion.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "cover-grip",
+      "topic": "GRIP",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Prise fermée",
+      "detailFr": "La main enlace la charge sans serrer à l'excès, le poignet droit.",
+      "whyFr": "Une prise desserrée fait glisser la charge.",
+      "anchor": "HAND"
+    },
+    {
+      "id": "cover-feet",
+      "topic": "FEET",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Pieds stables",
+      "detailFr": "Les pieds sont à plat, écartés à largeur de bassin.",
+      "whyFr": "Un appui instable fait perdre la posture.",
+      "anchor": "FOOT"
+    },
+    {
+      "id": "cover-back",
+      "topic": "BACK",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Dos neutre",
+      "detailFr": "Le dos garde son axe, sans cambrure.",
+      "whyFr": "Une cambrure fait porter la charge par les lombaires.",
+      "anchor": "LOWER_BACK"
+    }
+  ],
+  "phases": [
+    {
+      "id": "ph-setup",
+      "stage": "SETUP",
+      "labelFr": "Installation",
+      "cueFr": "Mains sur les parallettes, bras allongés."
+    },
+    {
+      "id": "ph-start",
+      "stage": "START",
+      "labelFr": "Départ",
+      "cueFr": "Appui sur les bras, genoux remontés.",
+      "rigAt": 0.0,
+      "breathing": "FREE"
+    },
+    {
+      "id": "ph-up",
+      "stage": "CONCENTRIC",
+      "labelFr": "Montée",
+      "cueFr": "Les genoux montent devant, le bassin reste entre les mains.",
+      "rigAt": 0.3,
+      "breathing": "EXHALE",
+      "durationHintFr": "≈ 2 s"
+    },
+    {
+      "id": "ph-hold",
+      "stage": "BOTTOM",
+      "labelFr": "Équerre",
+      "cueFr": "Les jambes sont allongées devant, la position est tenue.",
+      "rigAt": 0.7,
+      "breathing": "FREE",
+      "durationHintFr": "≈ 10 s"
+    },
+    {
+      "id": "ph-down",
+      "stage": "ECCENTRIC",
+      "labelFr": "Descente",
+      "cueFr": "On repose les pieds lentement.",
+      "rigAt": 1.0,
+      "breathing": "INHALE",
+      "durationHintFr": "≈ 2 s"
+    }
+  ],
+  "tempo": {
+    "eccentricS": [
+      2.0,
+      2.0
+    ],
+    "bottomPauseS": [
+      10.0,
+      20.0
+    ],
+    "concentricFr": "Montée contrôlée",
+    "topPauseS": [
+      5.0,
+      15.0
+    ],
+    "noteFr": "Repère d'apprentissage. Quand la séance prescrit un tempo, c'est lui qui s'applique."
+  },
+  "errors": [
+    {
+      "id": "err-hips",
+      "titleFr": "Bassin qui part en avant",
+      "region": "PELVIS",
+      "stages": [
+        "ALL"
+      ],
+      "seeFr": "Le bassin glisse devant les mains pendant le maintien.",
+      "riskFr": "Le corps bascule en fauchée, la charge part sur les épaules.",
+      "fixFr": "Reste haut sur les mains, le bassin entre les mains.",
+      "severity": "CORRECT",
+      "fault": "HIPS_SHOOT_UP"
+    },
+    {
+      "id": "err-lock",
+      "titleFr": "Coudes qui plient",
+      "region": "ELBOW",
+      "stages": [
+        "BOTTOM"
+      ],
+      "seeFr": "Les coudes plient et le corps descend.",
+      "riskFr": "L'exercice devient une série de dips.",
+      "fixFr": "Garde les bras allongés, pousse dans les mains.",
+      "severity": "CORRECT",
+      "fault": "LOCKOUT_HYPEREXTENSION"
+    },
+    {
+      "id": "err-shoulder",
+      "titleFr": "Épaules qui remontent",
+      "region": "SHOULDER",
+      "stages": [
+        "ALL"
+      ],
+      "seeFr": "Les épaules remontent vers les oreilles pendant le maintien.",
+      "riskFr": "La nuque et les trapèzes prennent la charge.",
+      "fixFr": "Garde les épaules abaissées, pousse dans les mains.",
+      "severity": "CORRECT",
+      "fault": "HEAD_LIFTED"
+    },
+    {
+      "id": "err-pain",
+      "titleFr": "Douleur vive",
+      "region": "SHOULDER",
+      "stages": [
+        "ALL"
+      ],
+      "seeFr": "Douleur nette à l'épaule, au poignet ou au bas du dos.",
+      "riskFr": "Forcer sur une douleur vive peut aggraver une lésion.",
+      "fixFr": "Arrête la série. Consulter si la douleur persiste.",
+      "severity": "STOP"
+    }
+  ],
+  "sensations": {
+    "expectedFr": [
+      "Abdominaux.",
+      "Épaules.",
+      "Force de préhension."
+    ],
+    "mustNotHurtFr": [
+      "Épaule.",
+      "Poignet.",
+      "Bas du dos."
+    ]
+  },
+  "muscleRolesFr": {
+    "muscle:rectus_abdominis": "Moteur principal : rectus abdominis.",
+    "muscle:iliopsoas": "Moteur principal : iliopsoas.",
+    "muscle:rectus_femoris": "Moteur principal : rectus femoris.",
+    "muscle:triceps_brachii": "Aident le mouvement : triceps brachii.",
+    "muscle:trapezius_lower": "Aident le mouvement : trapezius lower.",
+    "muscle:serratus_anterior": "Aident le mouvement : serratus anterior.",
+    "muscle:forearm_flexors": "Stabilise : forearm flexors."
+  },
+  "joints": [
+    {
+      "code": "shoulder",
+      "labelFr": "Épaule",
+      "attentionFr": "Les épaules restent abaissées.",
+      "anchor": "SHOULDER"
+    },
+    {
+      "code": "elbow",
+      "labelFr": "Coude",
+      "attentionFr": "Il reste allongé, le poids repose sur les mains.",
+      "anchor": "ELBOW"
+    },
+    {
+      "code": "wrist",
+      "labelFr": "Poignet",
+      "attentionFr": "La prise reste droite.",
+      "anchor": "WRIST"
+    },
+    {
+      "code": "hip",
+      "labelFr": "Hanche",
+      "attentionFr": "Le bassin reste entre les mains.",
+      "anchor": "PELVIS"
+    }
+  ],
+  "safety": {
+    "setupFr": [
+      "Deux parallettes stables, écartées à largeur d'épaules.",
+      "Un sol dégagé devant, pour les jambes.",
+      "Des mains sèches ou des grips."
+    ],
+    "aloneFr": [
+      "Personne ne te stabilise : l'appui est dans tes mains."
+    ],
+    "failureFr": [
+      "Tu reposes les pieds, tu souffles, tu reprends."
+    ]
+  },
+  "variants": [
+    {
+      "kind": "EASIER",
+      "nameFr": "Équerre genoux pliés",
+      "whyFr": "Les jambes restent repliées, la charge est plus légère. Hors catalogue de l'application.",
+      "catalogId": null
+    },
+    {
+      "kind": "BODYWEIGHT",
+      "nameFr": "Dips sur parallettes",
+      "whyFr": "Le même appui, mais en flexion-extension. Hors catalogue de l'application.",
+      "catalogId": null
+    },
+    {
+      "kind": "ALTERNATIVE",
+      "nameFr": "Gainage en L sur le sol",
+      "whyFr": "La même forme, au sol. Hors catalogue de l'application.",
+      "catalogId": null
+    }
+  ]
+}
