@@ -555,6 +555,11 @@ internal class GuardedTileRequest(
 }
 
 /** Restrict the specialized engine to the exact published layers and visible raster tile URLs. */
+/** Calques thématiques activables : la carte reste lisible, chacun ajoute ce qu'il cherche. */
+internal enum class MapTheme(val titleFr: String) {
+    CYCLE("Pistes cyclables"), RUN("Chemins et sentiers"), WATER("Points d'eau"), BOUNDARIES("Régions et départements")
+}
+
 internal fun nativeTileRequestAllowed(value:String):Boolean =
     com.programmesport.map.VectorBasemapSource.resource(value) != null || runCatching {
     MapNetworkPolicy.url(value,tile=true)
@@ -612,6 +617,7 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
     externalChrome: Boolean = false,
     /** Contour d'une commune recherchée (GeoJSON), tracé seulement après une recherche de commune. */
     communeOutlineJson: String? = null,
+    themes: Set<MapTheme> = emptySet(),
     northReset: Int = 0,
     onBearing: (Float) -> Unit = {},
     measured: List<List<GeoPoint>> = emptyList(),
@@ -1016,12 +1022,12 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
     }
     val styleSdkEpoch=sdkEpoch
     // Structural style is independent of private route/live geometry. Those sources update in place.
-    val styleCalc = computed(styleSdkEpoch,layers,local,offlineManifest,rasterTile,regionalMode,regionalFile?.path,regionalAttribution,resources,darkBasemap,motion) {
+    val styleCalc = computed(styleSdkEpoch,layers,local,offlineManifest,rasterTile,regionalMode,regionalFile?.path,regionalAttribution,resources,darkBasemap,motion,themes) {
         routeMapStyle(layers, null, emptyList(), null, null,
             emptyList(),
             if (local) offlineManifest?.bounds else null, local, rasterTile, if(local)offlineManifest?.let(OfflineMapGeometry::coverage).orEmpty() else emptyList(),
             emptyList(), emptyList(), if (regionalMode) regionalFile?.absolutePath else null, if (regionalMode) regionalAttribution else null,
-            emptyList(),regionalMode,{url->resources.tileUrl(url,styleSdkEpoch)},darkBasemap, motion=motion)
+            emptyList(),regionalMode,{url->resources.tileUrl(url,styleSdkEpoch)},darkBasemap, motion=motion, themes=themes)
     }
     val styleJson = styleCalc.value
     LaunchedEffect(regionalMode, regionalFile, local) {
@@ -1439,7 +1445,7 @@ internal fun routeMapStyle(layers: List<MapLayer>, route: RunningRoute?, alterna
     measured: List<List<GeoPoint>> = emptyList(), measuredAnchors: List<GeoPoint> = emptyList(),
     regionalPath: String? = null, regionalAttribution: String? = null,
     regionalLabelPoints: List<Pair<GeoPoint, String>> = emptyList(),regionalMode:Boolean=false,
-    tileResource:(String)->String={it},dark:Boolean=false,regionalMetadataJson:String?=null,motion:Boolean=true): String {
+    tileResource:(String)->String={it},dark:Boolean=false,regionalMetadataJson:String?=null,motion:Boolean=true, themes: Set<MapTheme> = emptySet()): String {
     val sources = linkedMapOf<String, JsonElement>()
     val rendered = mutableListOf<JsonElement>()
     val buildingCandidates = mutableListOf<JsonObject>()
@@ -1461,7 +1467,7 @@ internal fun routeMapStyle(layers: List<MapLayer>, route: RunningRoute?, alterna
     if (!local && !regionalMode && regionalPath == null) {
         // Keep text above opaque raster overlays. Photo IGN shares the already
         // admitted vector provider for names, without covering the image in fills.
-        val vector = if (MapLayer.OSM in layers || MapLayer.PHOTO in layers)
+        val vector = if (MapLayer.OSM in layers || MapLayer.PHOTO in layers || themes.isNotEmpty())
             com.programmesport.map.VectorBasemapStyle.fragments(dark,tileResource) else null
         val vectorLabels = vector?.layers?.filter {
             it.jsonObject["type"]?.jsonPrimitive?.content == "symbol"
@@ -1488,6 +1494,22 @@ internal fun routeMapStyle(layers: List<MapLayer>, route: RunningRoute?, alterna
         rendered += JsonObject(mapOf("id" to literal("commune-outline"),"type" to literal("line"),"source" to literal("commune-outline"),
             "paint" to paint("line-color" to literal("#D93A2B"),"line-width" to JsonPrimitive(2.5f),
                 "line-dasharray" to JsonArray(listOf(JsonPrimitive(2),JsonPrimitive(1.5))))))
+        if (vector != null && themes.isNotEmpty()) {
+            val src = com.programmesport.map.VectorBasemapSource.SOURCE_ID
+            fun eq(k:String,v:String)=JsonArray(listOf(literal("=="),literal(k),literal(v)))
+            fun any(vararg f:JsonElement)=JsonArray(listOf(literal("any"))+f)
+            if (MapTheme.CYCLE in themes) layer("theme-cycle","line",src,paint("line-color" to literal("#1F8A70"),
+                "line-width" to JsonPrimitive(2.6f),"line-opacity" to JsonPrimitive(.95f)),eq("subclass","cycleway"),minzoom=11,sourceLayer="transportation")
+            if (MapTheme.RUN in themes) layer("theme-run","line",src,paint("line-color" to literal("#8A4B2A"),
+                "line-width" to JsonPrimitive(1.8f),"line-dasharray" to JsonArray(listOf(JsonPrimitive(2),JsonPrimitive(1.2)))),
+                any(eq("class","path"),eq("class","track")),minzoom=12,sourceLayer="transportation")
+            if (MapTheme.WATER in themes) layer("theme-water","circle",src,paint("circle-radius" to JsonPrimitive(5),
+                "circle-color" to literal("#2B7BD9"),"circle-stroke-color" to literal("#FFFFFF"),"circle-stroke-width" to JsonPrimitive(2)),
+                any(eq("subclass","drinking_water"),eq("class","drinking_water")),minzoom=12,sourceLayer="poi")
+            if (MapTheme.BOUNDARIES in themes) layer("theme-boundaries","line",src,paint("line-color" to literal("#7A4FA0"),
+                "line-width" to JsonPrimitive(1.6f),"line-dasharray" to JsonArray(listOf(JsonPrimitive(3),JsonPrimitive(2)))),
+                JsonArray(listOf(literal("<="),literal("admin_level"),JsonPrimitive(6))),sourceLayer="boundary")
+        }
         // Relief partout (montagne, colline, pas seulement la ville) : une grille d'altitude mondiale nourrit
         // l'ombrage et le terrain 3D que l'inclinaison de la caméra révèle.
         sources["terrain-dem"]=JsonObject(mapOf("type" to literal("raster-dem"),
@@ -1498,7 +1520,8 @@ internal fun routeMapStyle(layers: List<MapLayer>, route: RunningRoute?, alterna
             "hillshade-shadow-color" to literal(if(dark)"#000000" else "#3E4A44"),
             "hillshade-highlight-color" to literal(if(dark)"#2A3346" else "#FFFFFF"),
             "hillshade-accent-color" to literal(if(dark)"#000000" else "#5A6660")))
-        rendered.addAll(vectorLabels)
+        // Sur le Plan IGN, ses propres noms suffisent : pas de deuxième jeu d'étiquettes.
+        if (MapLayer.OSM in layers || MapLayer.PHOTO in layers) rendered.addAll(vectorLabels)
     }
     if (local) {
         sources["offline"]=JsonObject(mapOf("type" to literal("geojson"),"data" to offlineFeatureJson(features)))

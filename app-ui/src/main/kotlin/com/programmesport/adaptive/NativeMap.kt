@@ -336,6 +336,8 @@ internal fun NativeRouteMap(
     var contours by rememberSaveable { mutableStateOf(initialLayer == MapLayer.IGN) }
     var slopes by rememberSaveable { mutableStateOf(false) }
     var winter by rememberSaveable { mutableStateOf(false) }
+    var themeNames by rememberSaveable { mutableStateOf(listOf<String>()) }
+    val themes = themeNames.mapNotNull { n -> MapTheme.entries.firstOrNull { it.name == n } }.toSet()
     var expanded by rememberSaveable {mutableStateOf(false)}
     var following by remember { mutableStateOf(false) }
     // Only the person's follow choice is restorable. Neither the fix, camera coordinates
@@ -808,6 +810,10 @@ internal fun NativeRouteMap(
                 label = { Text(MapLayer.WINTER.title) },
                 modifier = Modifier.heightIn(min = 48.dp).testTag("layer-winter"),
             )
+            MapTheme.entries.forEach { theme ->
+                FilterChip(theme in themes, { themeNames = if (theme in themes) themeNames - theme.name else themeNames + theme.name },
+                    label = { Text(theme.titleFr) }, modifier = Modifier.heightIn(min = 48.dp).testTag("layer-theme-${theme.name.lowercase()}"))
+            }
         }
         if (contours && zoom < 6) Empty("Zoome avec + pour les courbes de niveau.")
         if (slopes)
@@ -933,7 +939,7 @@ internal fun NativeRouteMap(
                     pendingFit=false;frameDeparture=false
                     mapInteraction.value();freeCamera()
                 },positionProbe=positionProbe,
-                communeOutlineJson=communeOutlineJson,searchPlacePoint=searchPlacePoint,searchPlaceLabelFr=searchPlaceLabelFr,onSearchPlaceTap=onSearchPlaceTap,
+                communeOutlineJson=communeOutlineJson,themes=themes,searchPlacePoint=searchPlacePoint,searchPlaceLabelFr=searchPlaceLabelFr,onSearchPlaceTap=onSearchPlaceTap,
                 cameraPadding=inset, externalChrome=bare, northReset=northReset, onBearing={ controls?.bearing=it }, cameraRequest=cameraTarget.request,
                 measured=measured, measuredAnchors=measuredAnchors,
                 regionalMode=regionalOn, regionalFile=regionalPath?.let(::File), regionalAttribution=regionalAttribution,
