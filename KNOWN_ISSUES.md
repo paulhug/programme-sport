@@ -6,6 +6,7 @@
 - Limite d'environnement : `OutdoorTraceRestoreJourneyTest` (restauration atomique indisponible sur l'hôte).
 - À vérifier sur téléphone : terrain 3D MapLibre (source Terrarium), contour de commune et chef-lieu (WFS ADMIN EXPRESS), fiche du corps à mi-hauteur, rendu de la nouvelle peau.
 - Ouverts : soupçons A, B, C, E, G de l'audit Fable (session dédiée) ; branche `v2/illustrations-minimax` non compilable depuis le lot 9 (`facing` absent de `solveSplitPose`), deux tests rouges avant (bird_dog, burpee) — rien n'est intégré.
+- Les listes « Résidus V1.1 » du 15/11 ci-dessous sont périmées : la suite complète du 18/11 (8 628 tests, app-ui + connecteurs + moteur) n'a échoué sur aucun de ces cas ; la préparation du dimanche soir bascule déjà sur la semaine suivante (`WeekActions.prepare`) et `CreationNavigationApplicationJourneyTest` (dont `threeSkippedQuestions`) passe 7/7. Elles restent pour l'historique.
 - Anciennes polices Space Grotesk / Barlow conservées inutilisées : la provenance D58 n'admet pas leur suppression.
 
 # Résidus V1.1 — mise à jour du 15/11 au soir
