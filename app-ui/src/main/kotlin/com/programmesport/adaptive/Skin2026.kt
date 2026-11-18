@@ -20,6 +20,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.unit.dp
 
 /*
  * Peau 2026-11. Ces deux déclarations du paquet masquent celles de `material3.*` dans tout l'écran :
@@ -33,7 +34,8 @@ fun OutlinedButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    shape: Shape = ButtonDefaults.shape,
+    // 24 dp : une pastille sur une ligne, un rectangle arrondi (jamais un ovale) sur plusieurs.
+    shape: Shape = RoundedCornerShape(24.dp),
     colors: ButtonColors? = null,
     elevation: ButtonElevation? = null,
     @Suppress("UNUSED_PARAMETER") border: BorderStroke? = null,

@@ -47,7 +47,8 @@ internal fun Ambition2027(
             OutlinedButton(onResumeDraft, Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("ambition-resume-draft")) {
                 Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text("Reprendre ma création")
-                    if (draftPhrase.isNotBlank()) Text(draftPhrase, style = MaterialTheme.typography.bodyMedium)
+                    if (draftPhrase.isNotBlank()) Text(draftPhrase, style = MaterialTheme.typography.bodyMedium, maxLines = 2,
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                 }
             }
         }

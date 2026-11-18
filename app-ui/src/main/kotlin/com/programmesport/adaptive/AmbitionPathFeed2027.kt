@@ -43,7 +43,9 @@ private fun PathFeedRow(title: String, detail: String, provenance: String?, tag:
     Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainerLow,
         modifier = Modifier.fillMaxWidth().testTag(tag)) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(title, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium)
+            // Le nom d'une ambition peut être la demande entière : sa première ligne suffit ici.
+            Text(title.lineSequence().first().trim(), Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium,
+                maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
             Text(detail)
             provenance?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
             TextButton(open, Modifier.heightIn(min = 48.dp).testTag("$tag-open")) { Text("Voir le chemin") }
