@@ -234,6 +234,28 @@ class DriverTests(unittest.TestCase):
             self.assertEqual({':engine-core:test': ['synthetic.Regression']}, report['firstAttemptFailures'])
             self.assertTrue(list((output / 'first-attempt-failures').rglob('TEST-*.xml')))
 
+    def test_a_stalled_suite_is_replayed_alone_from_the_observer_and_must_pass(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            output = Path(temporary) / 'new'
+            calls = []
+            def run(command, **kwargs):
+                if '--mode' not in command:
+                    return ci.subprocess.CompletedProcess(command, 0)
+                calls.append(command)
+                if len(calls) == 1:  # killed by the watcher: no XML, one unfinished test
+                    (output / 'observer').mkdir(parents=True, exist_ok=True)
+                    (output / 'observer' / 'result.json').write_text(json.dumps({'unfinishedTests': [
+                        {'task': ':engine-core:test', 'test': 'synthetic.Regression#hangs'}]}))
+                    return ci.subprocess.CompletedProcess(command, 1)
+                self.assertIn('forkEvery = 1L', (output / 'isolated-retry' / 'selection.gradle').read_text())
+                xml(ci.result_dir(output / 'isolated-retry', ':engine-core:test'))
+                return ci.subprocess.CompletedProcess(command, 0)
+            with patch.object(ci, 'git', side_effect=self.fake_git), patch.object(ci.subprocess, 'run', side_effect=run), patch.dict(os.environ, {}, clear=True):
+                self.assertEqual(0, ci.main(['--base', 'a' * 40, '--output', str(output), '--run']))
+            self.assertEqual(2, len(calls))
+            report = json.loads((output / 'result.json').read_text())
+            self.assertEqual({':engine-core:test': ['synthetic.Regression']}, report['firstAttemptFailures'])
+
     def test_a_real_defect_failing_twice_stays_red(self):
         with tempfile.TemporaryDirectory() as temporary:
             output = Path(temporary) / 'new'

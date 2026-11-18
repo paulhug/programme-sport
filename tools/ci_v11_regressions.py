@@ -206,6 +206,26 @@ def failed_suites(directory):
     return failed
 
 
+def stalled_or_missing(tasks, output):
+    """After an interrupted run: the test left running (replayed alone) and the suites never reached (rerun)."""
+    observation = output / 'observer' / 'result.json'
+    active = json.loads(observation.read_text()).get('unfinishedTests', []) if observation.exists() else []
+    stalled, missing = {}, {}
+    for task, names in tasks.items():
+        present = set()
+        directory = result_dir(output, task)
+        for path in sorted(Path(directory).rglob('TEST-*.xml')) if directory.exists() else []:
+            root = ET.parse(path).getroot()
+            present.update(suite.get('name', '') for suite in ([root] if root.tag == 'testsuite' else root.iter('testsuite')))
+        hung = {item['test'].split('#', 1)[0] for item in active if item.get('task') == task} & set(names)
+        if hung:
+            stalled[task] = sorted(hung)
+        rest = [name for name in names if name not in present and name not in hung]
+        if rest:
+            missing[task] = rest
+    return stalled, missing
+
+
 def isolate_failures(tasks, output):
     """Move first-pass failing XML aside (kept as evidence) and return the exact classes to replay alone."""
     retry, kept = {}, output / 'first-attempt-failures'
@@ -225,9 +245,11 @@ def verify(tasks, output, reused, retried=None):
     for task, names in tasks.items():
         expected = set(names) - (set(reused) if task == ':app-ui:testDebugUnitTest' else set())
         actual = xml_suites(result_dir(output, task))
-        if retried and task in retried:
-            again = xml_suites(result_dir(retried['output'], task))
-            if set(again) != set(retried[task]) or set(again) & set(actual):
+        for replay in ([retried] if isinstance(retried, dict) else retried or []):
+            if task not in replay:
+                continue
+            again = xml_suites(result_dir(replay['output'], task))
+            if set(again) != set(replay[task]) or set(again) & set(actual):
                 raise ValueError('Isolated replay does not match first-pass failures for ' + task)
             actual.update(again)
         if set(actual) != expected:
@@ -308,19 +330,31 @@ def main(argv=None):
             if remaining and subprocess.run(command, cwd=args.root).returncode != 0:
                 # Same assertions, replayed once alone in a fresh Gradle/JVM: a real defect fails twice.
                 retry = isolate_failures(remaining, output)
+                stalled, missing = stalled_or_missing(remaining, output)
+                for task, names in stalled.items():
+                    retry.setdefault(task, []).extend(name for name in names if name not in retry.get(task, []))
+                # A failing suite moved aside is replayed alone, never also counted as unreached.
+                missing = {task: rest for task, names in missing.items()
+                           if (rest := [n for n in names if n not in retry.get(task, [])])}
                 count = sum(len(v) for v in retry.values())
-                if not count or count > ISOLATED_RETRY_LIMIT:
+                if count > ISOLATED_RETRY_LIMIT or not (count or missing):
                     raise RuntimeError('Targeted regressions failed without isolatable suites or beyond the retry limit: %d' % count)
                 report['firstAttemptFailures'] = retry
+                if missing:
+                    report['interruptedBeforeSuites'] = missing
                 receipt.write_text(json.dumps(report, indent=2) + '\n')
-                again = output / 'isolated-retry'
-                again.mkdir()
-                (again / 'selection.gradle').write_text(init_script(retry, again, isolated=True))
-                replay = [str(again / 'observer') if part == str(output / 'observer') else
-                          str(again / 'selection.gradle') if part == str(script) else part for part in command]
-                replay[replay.index('--') + 2:replay.index('--') + 2 + len(remaining)] = list(retry)
-                subprocess.run(replay, cwd=args.root, check=True)
-                retried = dict(retry, output=again)
+                retried = []
+                for label, selection, isolated in (('isolated-retry', retry, True), ('interrupted-rest', missing, False)):
+                    if not selection:
+                        continue
+                    again = output / label
+                    again.mkdir()
+                    (again / 'selection.gradle').write_text(init_script(selection, again, isolated=isolated))
+                    replay = [str(again / 'observer') if part == str(output / 'observer') else
+                              str(again / 'selection.gradle') if part == str(script) else part for part in command]
+                    replay[replay.index('--') + 2:replay.index('--') + 2 + len(remaining)] = list(selection)
+                    subprocess.run(replay, cwd=args.root, check=True)
+                    retried.append(dict(selection, output=again))
             report['evidence'] = verify(tasks, output, reused, retried)
             report['status'] = 'success'
         except Exception:
