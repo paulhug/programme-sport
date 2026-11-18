@@ -51,12 +51,12 @@ enum class Universe { TODAY, TRAINING, HEALTH, OUTDOOR, ASSISTANT }
 object Universes {
     fun palette(u: Universe, dark: Boolean): UniversePalette = when (u) {
         Universe.TRAINING -> if (dark) UniversePalette(
-            hero = listOf(Color(0xFFB2361F), Color(0xFFA1245A), Color(0xFF4B2A9E)),
+            hero = listOf(Color(0xFFB8432A), Color(0xFFA63B25), Color(0xFF933320)),
             onHero = Color.White, onHeroMuted = Color(0xFFFFE3DA),
             accent = Color(0xFFFF8A66), onAccent = Color(0xFF3A0E02),
             tint = Color(0xFF3A1F22), onTint = Color(0xFFFFD9CC),
         ) else UniversePalette(
-            hero = listOf(Color(0xFFE5532F), Color(0xFFC8306C), Color(0xFF5B34C4)),
+            hero = listOf(Color(0xFFE0603A), Color(0xFFD45532), Color(0xFFC54B2B)),
             onHero = Color.White, onHeroMuted = Color(0xFFFFE8E0),
             accent = Color(0xFFD9442A), onAccent = Color.White,
             tint = Color(0xFFFFE9E2), onTint = Color(0xFF5A1A0B),
@@ -84,26 +84,26 @@ object Universes {
             tint = Color(0xFFE3F3DE), onTint = Color(0xFF13380F),
         )
         Universe.ASSISTANT -> if (dark) UniversePalette(
-            hero = listOf(Color(0xFF2D2A7A), Color(0xFF4B2F94), Color(0xFF6A2E8E)),
+            hero = listOf(Color(0xFF1E3F8F), Color(0xFF1B3884), Color(0xFF183178)),
             onHero = Color.White, onHeroMuted = Color(0xFFE5E0FF),
-            accent = Color(0xFFB4A6FF), onAccent = Color(0xFF221A55),
-            tint = Color(0xFF26233F), onTint = Color(0xFFE2DCFF),
+            accent = Color(0xFF8FB4FF), onAccent = Color(0xFF0D2A6B),
+            tint = Color(0xFF1A2A4D), onTint = Color(0xFFDCE7FF),
         ) else UniversePalette(
-            hero = listOf(Color(0xFF3B3AA8), Color(0xFF5C3BC0), Color(0xFF8A3CB4)),
+            hero = listOf(Color(0xFF2F6BEF), Color(0xFF2A61DC), Color(0xFF2557C8)),
             onHero = Color.White, onHeroMuted = Color(0xFFEDE9FF),
-            accent = Color(0xFF5641C2), onAccent = Color.White,
-            tint = Color(0xFFECE8FF), onTint = Color(0xFF231A5C),
+            accent = Color(0xFF2459D6), onAccent = Color.White,
+            tint = Color(0xFFDDE7FF), onTint = Color(0xFF0D2A6B),
         )
         Universe.TODAY -> if (dark) UniversePalette(
-            hero = listOf(Color(0xFF4B2A9E), Color(0xFF145A8C), Color(0xFF14674F)),
+            hero = listOf(Color(0xFF1E3F8F), Color(0xFF1B3884), Color(0xFF183178)),
             onHero = Color.White, onHeroMuted = Color(0xFFE5E8FF),
-            accent = Color(0xFFC3B2FF), onAccent = Color(0xFF271850),
-            tint = Color(0xFF25233C), onTint = Color(0xFFE9E0FF),
+            accent = Color(0xFF8FB4FF), onAccent = Color(0xFF0D2A6B),
+            tint = Color(0xFF1A2A4D), onTint = Color(0xFFDCE7FF),
         ) else UniversePalette(
-            hero = listOf(Color(0xFF5B34C4), Color(0xFF1A6FB0), Color(0xFF178060)),
+            hero = listOf(Color(0xFF2F6BEF), Color(0xFF2A61DC), Color(0xFF2557C8)),
             onHero = Color.White, onHeroMuted = Color(0xFFEAE6FF),
-            accent = Color(0xFF6750B7), onAccent = Color.White,
-            tint = Color(0xFFEAE2FF), onTint = Color(0xFF302056),
+            accent = Color(0xFF2459D6), onAccent = Color.White,
+            tint = Color(0xFFDDE7FF), onTint = Color(0xFF0D2A6B),
         )
     }
 }
