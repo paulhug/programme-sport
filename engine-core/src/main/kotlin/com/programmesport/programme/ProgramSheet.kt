@@ -35,7 +35,7 @@ object ProgramSheet {
 
     fun lineFr(g: Goal): String {
         fun n(v: Double) = if (v % 1.0 == 0.0) v.toInt().toString() else String.format(java.util.Locale.FRANCE, "%.1f", v)
-        fun pace(s: Double) = "${s.toInt() / 60}:${(s.toInt() % 60).toString().padStart(2, '0')}/km"
+        fun pace(s: Double) = com.programmesport.pace(s)
         fun time(s: Double) = if (s >= 60) "${s.toInt() / 60} min" + (if (s.toInt() % 60 != 0) " ${s.toInt() % 60} s" else "") else "${s.toInt()} s"
         fun dist(m: Double) = if (m >= 1000) n(m / 1000) + " km" else n(m) + " m"
         val fmt: (Double) -> String = when (g.kind) { Kind.PACE -> ::pace; Kind.TIME -> ::time; Kind.DISTANCE -> ::dist

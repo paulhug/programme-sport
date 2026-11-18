@@ -81,7 +81,7 @@ object ProgramSheetAi {
         fun unit(g: ProgramSheet.Goal, v: Double) = when (g.kind) {
             ProgramSheet.Kind.LIFT, ProgramSheet.Kind.BODY_WEIGHT -> "${n(v)} kg"
             ProgramSheet.Kind.TIME -> "${n(v)} s"; ProgramSheet.Kind.DISTANCE -> "${n(v)} m"
-            ProgramSheet.Kind.PACE -> "${v.toInt() / 60}:${(v.toInt() % 60).toString().padStart(2, '0')}/km"
+            ProgramSheet.Kind.PACE -> com.programmesport.pace(v)
             else -> n(v)
         }
         return merged.goals.filter { m -> rules.goals.none { it.kind == m.kind && it.exercise == m.exercise &&

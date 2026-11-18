@@ -31,7 +31,7 @@ object RunningPrograms {
         if (longestSeconds == null || longestSeconds < UltraRunning.LONG_MIN_SECONDS)
             return report(UltraRunning.Stage.BASE, base.plans, base.blockers +
                 "La base aérobie actuelle précède l’ultra : aucune sortie réelle de 90 min dans les six dernières semaines.")
-        val zone = runCatching { java.time.ZoneId.of(input.settings.timeZoneId ?: "UTC") }.getOrNull()
+        val zone = runCatching { java.time.ZoneId.of(input.settings.timeZoneId ?: java.time.ZoneId.systemDefault().id) }.getOrNull()
             ?: return report(UltraRunning.Stage.UNKNOWN, emptyList(), listOf("Fuseau déclaré invalide."))
         val issues = UltraRunning.contextIssues(context, now, zone)
         if (issues.isNotEmpty()) return report(UltraRunning.Stage.UNKNOWN, emptyList(), issues)

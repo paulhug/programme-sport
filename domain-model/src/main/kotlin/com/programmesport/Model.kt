@@ -89,6 +89,9 @@ fun number(n: Double) =
 
 fun pace(s: Int) = "%d:%02d/km".format(Locale.ROOT, s / 60, s % 60)
 
+/** La seule règle d'arrondi d'une allure mesurée : à la seconde la plus proche (audit G). */
+fun pace(secondsPerKm: Double) = pace(kotlin.math.round(secondsPerKm).toInt())
+
 @Serializable
 data class Equipment(
     val id: String,
@@ -810,3 +813,11 @@ data class Point(
 
 @Serializable
 data class Forecast(val prudent: Int, val central: Int, val favorable: Int, val explanation: String)
+
+/**
+ * Le fuseau civil de la personne : celui déclaré s'il est valide, sinon celui de l'appareil.
+ * Une seule règle pour Aujourd'hui, le widget, l'assistant, le dépôt et le Chemin (audit C) ;
+ * jamais d'UTC implicite tant que le planning n'a pas écrit `timeZoneId`.
+ */
+fun Settings.civilZone(device: java.time.ZoneId = java.time.ZoneId.systemDefault()): java.time.ZoneId =
+    timeZoneId?.let { runCatching { java.time.ZoneId.of(it) }.getOrNull() } ?: device

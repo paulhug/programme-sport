@@ -34,7 +34,7 @@ object PathPrescriptionCritic {
         } else null
         if (practiceReplay != null && project.sessions != practiceReplay.sessions)
             violations += "La pratique déclarée ne remplace pas exactement une seule candidate du projet recalculé."
-        val zone = runCatching { ZoneId.of(facts.journal.input.settings.timeZoneId ?: "UTC") }.getOrNull()
+        val zone = runCatching { ZoneId.of(facts.journal.input.settings.timeZoneId ?: java.time.ZoneId.systemDefault().id) }.getOrNull()
             ?: return violations + "Fuseau canonique invalide : aucune enveloppe vérifiable."
         val today = Instant.ofEpochMilli(facts.at).atZone(zone).toLocalDate()
         val commitments = SportPlanner.plan(facts.pack, facts.journal.input, facts.journal.engagements,

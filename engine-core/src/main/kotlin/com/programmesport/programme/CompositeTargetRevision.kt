@@ -99,8 +99,10 @@ object CompositeTargetRevision {
                 "Aucune réalisation, activité prévue ou mesure n’est modifiée ; le nouveau chemin attend confirmation."),canonicalCalendar)
     }
 
+    internal fun sourceFingerprint(heads: List<Entry>) = fingerprint(heads)
+
     private fun fingerprint(heads: List<Entry>) = AssistantGateway.digest(Codec.json.encodeToString(
-        heads.filterNot { it.kind in setOf("assistant_turn", "conversation_meta") }
+        heads.filterNot { it.kind in AmbitionAdoption.REVISION_EXCLUDED_KINDS }
             .sortedWith(compareBy<Entry> { it.kind }.thenBy { it.entity }.thenBy { it.id }))
         .toByteArray(Charsets.UTF_8))
 

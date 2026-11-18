@@ -13,12 +13,16 @@ object AmbitionAdoption {
     const val NOTES_PREFIX = "Le Chemin · ambition confirmée"
     fun isAmbition(goal: Goal): Boolean = goal.id.matches(Regex("ambition-[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}"))
 
+    /** Heads that never invalidate a projection or a review: conversation writes (a selected turn is
+     * guarded separately) and the editorial display receipt, presentation metadata written in the
+     * background (as in RevisionChange and AssistantActionSequences.heads). */
+    val REVISION_EXCLUDED_KINDS = setOf("assistant_turn", "conversation_meta", "editorial_shown")
+
     /** v1: SHA-256 of UTF-8 JSON [kind,entity,eventId] triples sorted lexicographically.
-     * All current heads, including tombstones, except assistant_turn/conversation_meta.
-     * Conversation writes do not invalidate a projection; a selected turn is guarded separately.
+     * All current heads, including tombstones, except [REVISION_EXCLUDED_KINDS].
      */
     fun revision(heads: List<Entry>): String = AssistantGateway.digest(
-        Codec.json.encodeToString(heads.filterNot { it.kind in setOf("assistant_turn", "conversation_meta") }
+        Codec.json.encodeToString(heads.filterNot { it.kind in REVISION_EXCLUDED_KINDS }
             .sortedWith(compareBy<Entry> { it.kind }.thenBy { it.entity }.thenBy { it.id })
             .map { listOf(it.kind, it.entity, it.id) }).toByteArray(Charsets.UTF_8))
 

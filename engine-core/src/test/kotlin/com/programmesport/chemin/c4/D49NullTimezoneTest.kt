@@ -12,10 +12,11 @@ class D49NullTimezoneTest {
         return method.invoke(D49MarathonBaseTest()) as PathFacts
     }
     private fun zone(f:PathFacts,id:String?)=f.copy(journal=f.journal.copy(input=f.journal.input.copy(settings=f.journal.input.settings.copy(timeZoneId=id))))
-    @Test fun absentTimezoneRetainsExactlyTheUtcPlansSourcesAndEnvelopes() {
+    // Audit C : sans fuseau déclaré, le Chemin suit le fuseau de l'appareil (Settings.civilZone).
+    @Test fun absentTimezoneRetainsExactlyTheDevicePlansSourcesAndEnvelopes() {
         val f=facts()
         val ambition=AmbitionUnderstanding.understand("Marathon de Paris en 3 h 15 l'an prochain")
-        val explicit=CheminProjector.project(ambition,zone(f,"UTC"))
+        val explicit=CheminProjector.project(ambition,zone(f,java.time.ZoneId.systemDefault().id))
         val absent=CheminProjector.project(ambition,zone(f,null))
         assertTrue(explicit.sessions.any {it.plan.id.startsWith("custom-running-easy-")})
         assertEquals(explicit.sessions,absent.sessions)

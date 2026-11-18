@@ -152,7 +152,7 @@ object PathMethods {
                 val sources = recentRuns.map { source("activity", it.id, it.at) } +
                     tenKilometres.map { source("test", it.id, it.at) }
                 if (sources.isNotEmpty()) {
-                    val zone = runCatching { java.time.ZoneId.of(f.journal.input.settings.timeZoneId ?: "UTC") }.getOrNull()
+                    val zone = runCatching { java.time.ZoneId.of(f.journal.input.settings.timeZoneId ?: java.time.ZoneId.systemDefault().id) }.getOrNull()
                         ?: return absent("Fuseau horaire non reconnu : vérifie tes réglages avant de préparer des séances.", method = method, goal = goal)
                     val result = RunningPrograms.build(f.pack, f.journal.input.copy(goals = listOf(goal)),
                         emptyList(), f.at, goal.id)

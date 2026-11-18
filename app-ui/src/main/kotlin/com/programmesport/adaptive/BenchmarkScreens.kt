@@ -982,7 +982,7 @@ fun BenchmarkResultPanel(
         result.rpe?.let { Text("Effort ressenti : ${number(it)}/10") }
         result.distanceM?.let { Text("Distance réalisée : ${number(it)} m") }
         if (result.distanceM?.let { it > 0 } == true && result.seconds?.let { it > 0 } == true)
-            Text("Allure moyenne : ${pace((result.seconds!! * 1000 / result.distanceM!!).toInt())}")
+            Text("Allure moyenne : ${pace(result.seconds!! * 1000 / result.distanceM!!)}")
         result.heartRate?.let {
             Text(
                 if (result.shuttle != null) "Fréquence cardiaque maximale : $it bpm"

@@ -83,7 +83,7 @@ internal object AmbitionRevisionBinding {
     fun page(read: HeldPathRead, fresh: PathProject, currentPage: AmbitionPageScene, exact: PathProject = fresh): AmbitionPageScene {
         com.programmesport.chemin.c6.AmbitionProtocols.selections(read.goal, read.facts)
         val held = read.current
-        val zone = java.time.ZoneId.of(read.facts.journal.input.settings.timeZoneId ?: "UTC")
+        val zone = java.time.ZoneId.of(read.facts.journal.input.settings.timeZoneId ?: java.time.ZoneId.systemDefault().id)
         val canonical = com.programmesport.programme.CanonicalProgramContext.read(read.goal.id, read.facts, zone)
         val assessment = held?.let { com.programmesport.programme.CanonicalProgramContext.assess(canonical,
             it, requireNotNull(read.before), read.facts, read.refusedProposalIds) }
@@ -157,7 +157,7 @@ internal object AmbitionRevisionBinding {
         return label + (at?.let { " · ${date(it, zone)}" } ?: " · date source non fournie")
     }
 
-    private fun zone(read: HeldPathRead) = runCatching { ZoneId.of(read.facts.journal.input.settings.timeZoneId ?: "UTC") }
+    private fun zone(read: HeldPathRead) = runCatching { ZoneId.of(read.facts.journal.input.settings.timeZoneId ?: java.time.ZoneId.systemDefault().id) }
         .getOrDefault(ZoneId.of("UTC"))
     private fun date(at: Long, zone: ZoneId) = Instant.ofEpochMilli(at).atZone(zone).format(DateTimeFormatter.ofPattern("uuuu-MM-dd 'à' HH:mm"))
     /** Display vocabulary only, never a parser or a decision rule. */

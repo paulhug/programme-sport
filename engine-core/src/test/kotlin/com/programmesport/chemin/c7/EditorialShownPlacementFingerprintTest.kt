@@ -49,7 +49,7 @@ class EditorialShownPlacementFingerprintTest {
     private fun placement(held:PathProject,before:PathFacts,after:PathFacts)=HeldPathPlacement.review(
         held,before.journal,project(after),after,AmbitionProtocols.packFingerprint(pack))
 
-    @Test fun displayReceiptsKeepSportingCandidatesWhileEveryRawP4RevisionStillChanges() {
+    @Test fun displayReceiptsKeepSportingCandidatesAndTheAdoptionRevision() {
         val before=base();val held=project(before)
         assertTrue(held.sessions.isNotEmpty())
         val daily=shown(EditorialSlot.DAILY);val week=shown(EditorialSlot.WEEK_TITLE)
@@ -58,7 +58,8 @@ class EditorialShownPlacementFingerprintTest {
         for(receipt in variants) {
             val after=facts(before.journal.entries+listOf(receipt,week))
             assertEquals(JournalFingerprint.of(before.journal),JournalFingerprint.of(after.journal))
-            assertNotEquals(before.canonicalRevision,after.canonicalRevision)
+            // Audit E : un reçu d'affichage n'invalide plus la revue d'adoption (AmbitionAdoption.REVISION_EXCLUDED_KINDS).
+            assertEquals(before.canonicalRevision,after.canonicalRevision)
             assertEquals(receipt,after.journal.entries.single {it.kind=="editorial_shown"&&it.entity==daily.entity})
             val result=placement(held,before,after)
             assertTrue(result.reasonsFr.toString(),result.candidates.isNotEmpty())
@@ -107,7 +108,7 @@ class EditorialShownPlacementFingerprintTest {
         }
     }
 
-    @Test fun displayReceiptsNeverAuthorizeAnOldP4SnapshotOrAnIncompleteHeadList() {
+    @Test fun displayReceiptsKeepTheReviewButNeverAuthorizeAnIncompleteHeadList() {
         val before=base();val held=project(before);val candidate=held.sessions.first()
         val clock=Instant.ofEpochMilli(now).atZone(ZoneOffset.UTC)
         val choice=PathPlacement.Choice(LocalDate.parse(candidate.envelope!!.civilDay),
@@ -116,9 +117,12 @@ class EditorialShownPlacementFingerprintTest {
         assertTrue(PathPlacement.prepare(held,before,candidate.id,choice,ids) is PathPlacement.Result.Ready)
         val after=facts(before.journal.entries+shown(EditorialSlot.DAILY))
         assertEquals(JournalFingerprint.of(before.journal),JournalFingerprint.of(after.journal))
-        assertNotEquals(before.canonicalRevision,after.canonicalRevision)
-        val stale=PathPlacement.prepare(held,after,candidate.id,choice,ids) as PathPlacement.Result.Rejected
-        assertEquals(PathPlacement.Code.STALE_SNAPSHOT,stale.code)
+        // Audit E : le reçu ne périme plus la revue, mais la liste P4 doit toujours porter sa tête.
+        assertEquals(before.canonicalRevision,after.canonicalRevision)
+        val incomplete=PathPlacement.prepare(held,after,candidate.id,choice,ids) as PathPlacement.Result.Rejected
+        assertEquals(PathPlacement.Code.INVALID_P4_REVISIONS,incomplete.code)
+        val kept=PathPlacement.prepare(held,after,candidate.id,choice,after.journal.entries.map {it.id})
+        assertTrue(kept.toString(),kept is PathPlacement.Result.Ready)
         val fresh=project(after)
         val omitted=PathPlacement.prepare(fresh,after,fresh.sessions.first().id,choice,ids) as PathPlacement.Result.Rejected
         assertEquals(PathPlacement.Code.INVALID_P4_REVISIONS,omitted.code)
