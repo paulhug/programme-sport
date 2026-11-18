@@ -1119,18 +1119,17 @@ private fun TimeRing(remainingMs: Long?, totalSeconds: Int, label: String, tag: 
     // Arène : l'anneau devient l'objet de l'écran (≈ 260 dp à 360 dp de large), avec un halo braise qui respire à la seconde.
     val ring = 256.dp * androidx.compose.ui.platform.LocalDensity.current.fontScale.coerceIn(1f, 1.1f)
     val motion = rememberForegroundMotion()
-    val breath = if (motion) {
-        val animated by androidx.compose.animation.core.rememberInfiniteTransition(label = "ring-breath").animateFloat(.55f, 1f,
-            androidx.compose.animation.core.infiniteRepeatable(tween(1000), androidx.compose.animation.core.RepeatMode.Reverse), label = "ring-halo")
-        animated
-    } else .8f
+    // Perf : les valeurs animées restent des State lus au dessin ; la composition ne suit que la phase (inspire/expire).
+    val breathState: androidx.compose.runtime.State<Float> = if (motion) {
+        val t = androidx.compose.animation.core.rememberInfiniteTransition(label = "ring-breath")
+        t.animateFloat(.55f, 1f, androidx.compose.animation.core.infiniteRepeatable(tween(1000), androidx.compose.animation.core.RepeatMode.Reverse), label = "ring-halo")
+    } else remember { androidx.compose.runtime.mutableFloatStateOf(.8f) }
     // Respiration guidée du repos : 4 s d'inspiration (le halo grandit), 6 s d'expiration (il revient). Visuel seulement.
-    val cycle = if (motion && breathe) {
-        val animated by androidx.compose.animation.core.rememberInfiniteTransition(label = "rest-breathing").animateFloat(0f, 1f,
-            androidx.compose.animation.core.infiniteRepeatable(tween(10_000, easing = androidx.compose.animation.core.LinearEasing)), label = "breathing-cycle")
-        animated
-    } else 0f
-    val inhale = cycle < .4f
+    val cycleState: androidx.compose.runtime.State<Float> = if (motion && breathe) {
+        val t = androidx.compose.animation.core.rememberInfiniteTransition(label = "rest-breathing")
+        t.animateFloat(0f, 1f, androidx.compose.animation.core.infiniteRepeatable(tween(10_000, easing = androidx.compose.animation.core.LinearEasing)), label = "breathing-cycle")
+    } else remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
+    val inhale by remember(cycleState) { androidx.compose.runtime.derivedStateOf { cycleState.value < .4f } }
     val haptics = LocalHapticFeedback.current
     val hapticsOn = LocalSportHaptics.current
     val breathingSource = LocalTrainingSource.current
@@ -1144,10 +1143,10 @@ private fun TimeRing(remainingMs: Long?, totalSeconds: Int, label: String, tag: 
             haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
         previousInhale = inhale
     }
-    val lung = if (inhale) cycle / .4f else 1f - (cycle - .4f) / .6f
-    val halo = when {
-        breathe && motion -> .35f + .65f * lung
-        motion && seconds != null && seconds > 0 -> breath
+    fun lung(): Float { val c = cycleState.value; return if (c < .4f) c / .4f else 1f - (c - .4f) / .6f }
+    fun halo(): Float = when {
+        breathe && motion -> .35f + .65f * lung()
+        motion && seconds != null && seconds > 0 -> breathState.value
         else -> .8f
     }
     Box(Modifier.size(ring).semantics(mergeDescendants = true) {
@@ -1156,8 +1155,8 @@ private fun TimeRing(remainingMs: Long?, totalSeconds: Int, label: String, tag: 
         Canvas(Modifier.fillMaxSize()) {
             val stroke = 18.dp.toPx()
             val inset = stroke / 2
-            val haloR = size.minDimension * (if (breathe && motion) .40f + .28f * lung else .62f)
-            drawCircle(androidx.compose.ui.graphics.Brush.radialGradient(listOf(hero[1].copy(alpha = .30f * halo), Color.Transparent),
+            val haloR = size.minDimension * (if (breathe && motion) .40f + .28f * lung() else .62f)
+            drawCircle(androidx.compose.ui.graphics.Brush.radialGradient(listOf(hero[1].copy(alpha = .30f * halo()), Color.Transparent),
                 center = center, radius = haloR), radius = haloR)
             val arc = Size(size.width - stroke, size.height - stroke)
             drawArc(track, -90f, 360f, false, Offset(inset, inset), arc, style = Stroke(stroke))
