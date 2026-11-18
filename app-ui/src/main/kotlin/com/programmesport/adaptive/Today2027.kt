@@ -323,15 +323,7 @@ internal fun Today2027(
         Column(Modifier.fillMaxWidth().testTag("today-2027").semantics { contentDescription = scene.contentDescriptionFr },
             verticalArrangement = Arrangement.spacedBy(18.dp)) {
             TodayHeader(scene.header) { dispatch(TodayEvent.TapWeekTitle) }
-            // P2 : ce qui mérite ton attention ce matin, composé par le moteur (ou une seule ligne calme).
-            MorningBrief2027(motion)
-            proactive?.invoke()
-            if (onReviewPath != null && pathFeed.hasVisibleBriefContent)
-                AmbitionPathDay2027(pathFeed, onReviewPath)
-            WeekReviewEntry()
-            // Voiture du futur (26/10) : l'accueil s'ouvre sur le corps, allumé par les séries réelles des 7 derniers jours.
-            LivingBody2027(state.sessions, tick, motion)
-            scene.rhythm?.let { WeekCockpit(it, motion) { dispatch(TodayEvent.OpenProgress) } }
+            // Peau 2026-11 : la séance du jour d'abord, puis les tuiles (semaine, corps, objectif), le reste ensuite.
             val (firstHint, closeFirstHint) = rememberFirstUseHint(
                 FirstUseScreen.TODAY,
                 FirstUseFacts(
@@ -383,11 +375,20 @@ internal fun Today2027(
                     is DayPage.Next -> NextPageContent(page, ::dispatch)
                 }
             }
+            scene.rhythm?.let { WeekCockpit(it, motion) { dispatch(TodayEvent.OpenProgress) } }
+            // Voiture du futur (26/10) : l'accueil s'ouvre sur le corps, allumé par les séries réelles des 7 derniers jours.
+            LivingBody2027(state.sessions, tick, motion)
+            scene.cap?.let { CapModule(it, ::dispatch) }
+            // P2 : ce qui mérite ton attention ce matin, composé par le moteur (ou une seule ligne calme).
+            MorningBrief2027(motion)
+            proactive?.invoke()
+            if (onReviewPath != null && pathFeed.hasVisibleBriefContent)
+                AmbitionPathDay2027(pathFeed, onReviewPath)
+            WeekReviewEntry()
             // Bas de page 2027 (recette 0.46 : « trop plat, parfois vide ») : quatre modules utiles, chacun sa forme.
             scene.rhythm?.let { WeekModule(it, ui.rhythmFocus, motion, ::dispatch) }
             scene.gesture?.let { GestureCard(it, { id -> ExerciseSketchPreview(id, Modifier.fillMaxSize().padding(6.dp)) }, ::dispatch) }
             SignalsBlock(scene.signals, ::dispatch)
-            scene.cap?.let { CapModule(it, ::dispatch) }
         }
         HomePersonalization(vm, state)
     }
