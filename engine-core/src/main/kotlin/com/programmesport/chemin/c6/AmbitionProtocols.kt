@@ -406,7 +406,7 @@ object AmbitionProtocols {
     /** C3 alone decides whether a real comparable measurement exists, including for a measure-only scope. */
     private fun manualNeedsMeasure(facts: PathFacts, selection: CapacitySelection): Boolean {
         if (selection.scopeId == null || selection.metric == null) return true
-        val zone = runCatching { ZoneId.of(facts.journal.input.settings.timeZoneId ?: "UTC") }.getOrDefault(ZoneId.of("UTC"))
+        val zone = runCatching { ZoneId.of(facts.journal.input.settings.timeZoneId ?: java.time.ZoneId.systemDefault().id) }.getOrDefault(ZoneId.of("UTC"))
         val report = SelfModel.readCandidateCapacities(facts.pack, facts.journal, PathEvidenceRegistry.read(), listOf(selection),
             CapacityReadContext(Clock.fixed(Instant.ofEpochMilli(facts.at), zone), zone,
                 CapacityReadWindow(0, facts.at + 1), facts.canonicalRevision))

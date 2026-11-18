@@ -48,7 +48,7 @@ internal object AmbitionPathFeedBinding {
         val goal = read.goal
         val held = read.current ?: return AmbitionPathFeedScene(events)
         val before = requireNotNull(read.before)
-        val zone = java.time.ZoneId.of(read.facts.journal.input.settings.timeZoneId ?: "UTC")
+        val zone = java.time.ZoneId.of(read.facts.journal.input.settings.timeZoneId ?: java.time.ZoneId.systemDefault().id)
         val canonicalContext = com.programmesport.programme.CanonicalProgramContext.read(goal.id, read.facts, zone)
         if (!canonicalContext.view.trainingEnabled) return AmbitionPathFeedScene(events)
         val ambitions = listOf(com.programmesport.programme.CanonicalProgramContext.understand(canonicalContext.view.effectiveGoal, zone))

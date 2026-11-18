@@ -813,3 +813,11 @@ data class Point(
 
 @Serializable
 data class Forecast(val prudent: Int, val central: Int, val favorable: Int, val explanation: String)
+
+/**
+ * Le fuseau civil de la personne : celui déclaré s'il est valide, sinon celui de l'appareil.
+ * Une seule règle pour Aujourd'hui, le widget, l'assistant, le dépôt et le Chemin (audit C) ;
+ * jamais d'UTC implicite tant que le planning n'a pas écrit `timeZoneId`.
+ */
+fun Settings.civilZone(device: java.time.ZoneId = java.time.ZoneId.systemDefault()): java.time.ZoneId =
+    timeZoneId?.let { runCatching { java.time.ZoneId.of(it) }.getOrNull() } ?: device

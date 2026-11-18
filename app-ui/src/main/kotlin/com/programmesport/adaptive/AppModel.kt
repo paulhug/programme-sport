@@ -1979,7 +1979,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
             val planned = if (nextSportApproved == null && plan.id.startsWith("on-demand-")) {
                 val planningSnapshot = repo.sportSnapshot(pack)
                 val planningNow = System.currentTimeMillis()
-                val zone = ZoneId.of(planningSnapshot.input.settings.timeZoneId ?: "UTC")
+                val zone = ZoneId.of(planningSnapshot.input.settings.timeZoneId ?: java.time.ZoneId.systemDefault().id)
                 val today = java.time.Instant.ofEpochMilli(planningNow).atZone(zone).toLocalDate()
                 SportPlanningBinding.input(pack, planningSnapshot, planningNow, zone.id).second.proposals.filter {
                     java.time.Instant.ofEpochMilli(it.slot.dayAt).atZone(zone).toLocalDate() == today

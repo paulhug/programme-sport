@@ -25,7 +25,7 @@ object PathComposer {
             "Les dates restent à placer et confirmer : SportPlanner ne reçoit pas les prescriptions externes.",
             "Les séances suivantes répètent seulement une prescription reçue ; toute progression exige une recomposition après le réalisé.")
         val input = facts.journal.input
-        val zone = runCatching { ZoneId.of(input.settings.timeZoneId ?: "UTC") }.getOrNull()
+        val zone = runCatching { ZoneId.of(input.settings.timeZoneId ?: java.time.ZoneId.systemDefault().id) }.getOrNull()
         if (zone == null) reasons += "Fuseau horaire non reconnu : vérifie tes réglages avant de préparer des séances."
         val revisionValid = capacities.canonicalRevision == facts.canonicalRevision && capacities.at == facts.at
         val idsValid = requirements.map { it.id }.distinct().size == requirements.size && requirements.all { it.ambitionIndex in ambitions.indices }
