@@ -311,13 +311,17 @@ object SessionReducer {
 
     fun activity(s: Session, zone: String): Activity {
         require(s.finished != null)
+        val time = s.timing?.let { SessionTime.reading(s, it.anchor) }
         return Activity(
             id = s.id,
             sport = s.plan.sport,
             at = s.started,
             zone = zone,
             // Activity's contract is positive whole seconds. Keep subsecond facts in Session.
-            duration = s.timing?.let { SessionTime.reading(s, it.anchor).exactMillis?.div(1000)?.takeIf { seconds -> seconds > 0 } },
+            duration = time?.exactMillis?.div(1000)?.takeIf { seconds -> seconds > 0 },
+            // Décision du propriétaire (18/11) : le journal, les totaux et la charge lisent le temps d'effort,
+            // pauses exclues, comme le bilan ; le temps écoulé reste dans `duration`.
+            activeDuration = time?.exactMillis?.let { (it - (time.byStageMillis[Stage.PAUSED] ?: 0)) / 1000 }?.takeIf { it > 0 },
             sources = listOf(Source(Origin.MANUAL, "séance guidée", s.id, s.finished!!)),
             sets = s.actual,
             planned =

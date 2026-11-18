@@ -2,6 +2,7 @@ package com.programmesport.adaptive
 
 import com.programmesport.outing.*
 import kotlinx.coroutines.*
+import kotlinx.coroutines.flow.first
 import org.junit.Assert.*
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -41,10 +42,14 @@ class OutdoorTraceConsultationRaceTest {
         }
         suspend fun finished(title:String):OutingMetadata {
             val metadata=start(title)
-            runtime.accept(45.0,6.0,now,5.0,null)
-            now=now.plusSeconds(5);runtime.accept(45.00005,6.0,now,5.0,null)
+            // A real walk (about 10 m every 5 s for 40 s): the recorder only counts movement it can prove.
+            for(i in 0..8) {runtime.accept(45.0+i*0.00009,6.0,now,5.0,null);now=now.plusSeconds(5)}
             runtime.finish()
-            return metadata
+            // The consultation only opens an outing present in the published history: wait for that exact entry
+            // so a slow runner cannot make `open` return early without ever dispatching its continuation.
+            // The screen always opens an entry of the published history: use that exact entry (as read back from the
+            // store), never the in-memory metadata of the live recording, which may differ once persisted.
+            return withTimeout(30_000) {runtime.history.first {history->history.any {it.id==metadata.id}}}.first {it.id==metadata.id}
         }
     }
 
