@@ -436,3 +436,10 @@ suspend fun typed(ownerTicket:CoroutineContext) { ownerTicket.requireCurrent() }
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ExtensionDeclarationTests(__import__('unittest').TestCase):
+    def test_a_top_level_extension_declares_its_own_name_not_its_receiver(self):
+        import check_compose_imports as c
+        names = [n for n, _ in c.top_level_declarations("fun Settings.civilZone(device: Int = 1): Int = 1\nfun List<Int>?.total(): Int = 0\n")]
+        self.assertEqual(["civilZone", "total"], names)
