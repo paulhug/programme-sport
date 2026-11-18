@@ -78,7 +78,13 @@ class NativeMapPerspectiveStyleTest {
         val ids = photo.getValue("sources").jsonObject.keys
         assertTrue(ids.contains(VectorBasemapSource.SOURCE_ID))
         assertTrue(ids.contains("tiles-PHOTO"))
-        assertFalse(ids.any { it.contains("height") || it.contains("terrain") || it.contains("dem") })
+        assertFalse(ids.any { it.contains("height") })
+        // Relief 3D partout (propriétaire, 18/11) : une seule grille d'altitude, la source Terrarium admise.
+        val dem = photo.getValue("sources").jsonObject.getValue("terrain-dem").jsonObject
+        assertEquals("raster-dem", dem.getValue("type").jsonPrimitive.content)
+        assertEquals("terrarium", dem.getValue("encoding").jsonPrimitive.content)
+        assertEquals("terrain-dem", photo.getValue("terrain").jsonObject.getValue("source").jsonPrimitive.content)
+        assertTrue(ids.filter { "dem" in it || "terrain" in it } == listOf("terrain-dem"))
     }
 
     @Test fun downloadedOpenMapTilesVolumesStayOnTheirAdmittedLocalArchive() {
