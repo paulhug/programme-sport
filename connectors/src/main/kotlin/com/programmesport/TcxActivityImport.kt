@@ -22,7 +22,14 @@ object TcxActivityImport {
     /** Keep the two-argument entry point/function references source-compatible. */
     fun parse(bytes: ByteArray, receivedAt: Long): List<RawActivityObservation> = parse(bytes,receivedAt,{})
 
-    fun parse(bytes:ByteArray,receivedAt:Long,checkActive:()->Unit):List<RawActivityObservation> {
+    /**
+     * [zone] : fuseau civil de rattachement. Un TCX ne porte que des instants ; le fuseau de l'appareil au moment de
+     * l'import place la sortie sur le bon jour (audit Fable, F : en UTC, une sortie entre minuit et 2 h tombait la veille).
+     */
+    fun parse(bytes:ByteArray,receivedAt:Long,checkActive:()->Unit):List<RawActivityObservation> =
+        parse(bytes,receivedAt,java.time.ZoneId.systemDefault().id,checkActive)
+
+    fun parse(bytes:ByteArray,receivedAt:Long,zone:String,checkActive:()->Unit):List<RawActivityObservation> {
         var failure=TcxActivityImportCode.INPUT_LIMIT
         fun active() {
             checkActive()
@@ -120,7 +127,7 @@ object TcxActivityImport {
                             val id="tcx:$digest:${output.size}"
                             val canonical=UUID.nameUUIDFromBytes(id.toByteArray()).toString()
                             val source=Source(Origin.IMPORTED,"Fichier TCX",id,at,dataDomain=SourceDataDomain.USER_FILE)
-                            val activity=Activity(canonical,when(sport) {"Running"->"run";"Biking"->"bike";else->"other"},at,"UTC",
+                            val activity=Activity(canonical,when(sport) {"Running"->"run";"Biking"->"bike";else->"other"},at,zone,
                                 duration=seconds.takeIf {laps>0 && durations==laps}?.roundToLong(),
                                 distanceM=distance.takeIf {laps>0 && distances==laps},sources=listOf(source),
                                 notes="Sport déclaré dans le fichier : $sport. Coordonnées et flux de capteurs non importés.")
