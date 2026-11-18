@@ -89,6 +89,9 @@ fun number(n: Double) =
 
 fun pace(s: Int) = "%d:%02d/km".format(Locale.ROOT, s / 60, s % 60)
 
+/** La seule règle d'arrondi d'une allure mesurée : à la seconde la plus proche (audit G). */
+fun pace(secondsPerKm: Double) = pace(kotlin.math.round(secondsPerKm).toInt())
+
 @Serializable
 data class Equipment(
     val id: String,

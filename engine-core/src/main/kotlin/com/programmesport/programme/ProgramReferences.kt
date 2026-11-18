@@ -100,7 +100,7 @@ object ProgramReferences {
         }
 
     fun lineFr(r: Reference): String {
-        fun pace(s: Double) = "${s.toInt() / 60}:${(s.toInt() % 60).toString().padStart(2, '0')}/km"
+        fun pace(s: Double) = com.programmesport.pace(s)
         fun v(x: Double) = if (r.goal.kind == ProgramSheet.Kind.PACE) pace(x) else if (x % 1.0 == 0.0) x.toInt().toString() else x.toString()
         val unit = if (r.goal.kind == ProgramSheet.Kind.PACE) "" else " " + r.unitFr.substringBefore(" (")
         val origin = if (r.goal.kind == ProgramSheet.Kind.LIFT) "estimé depuis tes séries" else "mesuré"
