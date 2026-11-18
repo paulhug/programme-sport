@@ -1253,7 +1253,10 @@ object SportPlanner {
         else -> SessionKind.STRENGTH
     }
 
-    /** Fuseau des réglages (SPORT 53) ; null/invalid = UTC, dit explicitement au plan. */
+    /** Fuseau des réglages (SPORT 53) ; absent = fuseau de l'appareil (Settings.civilZone, audit C) ;
+     * déclaré mais illisible = UTC, dit explicitement au plan. */
     private fun Settings.zoneIfAny(): String =
-        timeZoneId?.let { tz -> runCatching { ZoneId.of(tz); tz }.getOrNull() } ?: "UTC"
+        timeZoneId?.let { tz -> runCatching { ZoneId.of(tz); tz }.getOrNull() ?: "UTC" } ?: ZoneId.systemDefault().id
+
+    internal fun zoneOf(settings: Settings): ZoneId = ZoneId.of(settings.zoneIfAny())
 }

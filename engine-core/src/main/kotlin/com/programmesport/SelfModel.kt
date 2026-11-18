@@ -707,7 +707,9 @@ internal data class DeclaredZone(val id: ZoneId, val fellBackToUtc: Boolean)
 
 internal fun declaredZone(settings: Settings): DeclaredZone {
     val raw = settings.timeZoneId
-    if (raw.isNullOrBlank()) return DeclaredZone(ZoneOffset.UTC, true)
+    // Audit C : rien de déclaré = fuseau de l'appareil (Settings.civilZone). Seul un fuseau
+    // déclaré illisible retombe sur UTC, signalé (ZONE_DEFAUT_UTC).
+    if (raw.isNullOrBlank()) return DeclaredZone(ZoneId.systemDefault(), false)
     return try {
         DeclaredZone(ZoneId.of(raw), false)
     } catch (_: DateTimeException) {

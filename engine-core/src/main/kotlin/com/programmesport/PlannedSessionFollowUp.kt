@@ -46,7 +46,7 @@ object PlannedSessionFollowUp {
         revisions: List<String>, source: (Activity)->SourceRef): Reading {
         require(horizonDays in 1..31)
         val input=facts.input.copy(activities=facts.input.activities.filter(ActivityFacts::isTrainingInput))
-        val zone=ZoneId.of(input.settings.timeZoneId ?: "UTC")
+        val zone=ZoneId.of(input.settings.timeZoneId ?: ZoneId.systemDefault().id)
         val pending=pending(facts.plannedActivities,facts.input)
         val conflicting=pending.groupBy { it.id }.values.any { it.distinct().size>1 }
         val intentions=pending.mapNotNull { a ->

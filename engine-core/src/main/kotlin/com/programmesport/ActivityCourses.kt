@@ -14,7 +14,7 @@ object ActivityCourses {
 
     fun choices(pack: Pack, input: Input, engagements: List<SportEngagement>, sport: String, at: Long,
                 existing: ActivityCourseRef? = null): List<Choice> {
-        val zone = ZoneId.of(input.settings.timeZoneId ?: "UTC")
+        val zone = ZoneId.of(input.settings.timeZoneId ?: ZoneId.systemDefault().id)
         val start = Instant.ofEpochMilli(at).atZone(zone).toLocalDate().minusDays(2).atStartOfDay(zone).toInstant().toEpochMilli()
         val plan = SportPlanner.plan(pack, input, engagements, start, horizonDays = 5, commitmentsOnly = true)
         val format = DateTimeFormatter.ofPattern("EEE d MMM HH:mm", Locale.FRENCH)

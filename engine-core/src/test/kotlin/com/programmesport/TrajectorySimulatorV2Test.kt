@@ -311,7 +311,8 @@ class TrajectorySimulatorV2Test {
         val empty = facts(emptyList(), settings = settings(easyPace = null, windows = emptyList(), zone = null))
         val emptyReport = simulate(empty, emptyList())
         assertEquals(emptyReport, simulate(empty, emptyList()))
-        assertEquals("UTC", emptyReport.zoneId)
+        // Audit C : sans fuseau déclaré, le simulateur suit le fuseau de l'appareil.
+        assertEquals(java.time.ZoneId.systemDefault().id, emptyReport.zoneId)
         val timeline = TrajectoryTimeline.read(emptyReport.baseline, empty, ZoneOffset.UTC, 7)
         assertTrue(timeline.items.any { it.standing == ValueStanding.MISSING || it.standing == ValueStanding.NOT_CALCULABLE })
 

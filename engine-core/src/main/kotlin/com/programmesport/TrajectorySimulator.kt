@@ -621,7 +621,7 @@ object TrajectorySimulator {
             if (runCatching { ZoneId.of(hypothesis.timeZoneId) }.isFailure) {
                 return Applied.No("Fuseau déclaré illisible : ${hypothesis.timeZoneId}. Aucun calendrier n'est déplacé.")
             }
-            notes += "Fuseau déclaré des réglages : ${facts.input.settings.timeZoneId ?: "UTC"} → ${hypothesis.timeZoneId}, sur la copie. " +
+            notes += "Fuseau déclaré des réglages : ${facts.input.settings.timeZoneId ?: "non déclaré (fuseau de l'appareil)"} → ${hypothesis.timeZoneId}, sur la copie. " +
                 "Le fuseau de chaque engagement n'est pas réécrit."
             val settings = facts.input.settings.copy(timeZoneId = hypothesis.timeZoneId)
             Applied.Yes(facts.copy(input = facts.input.copy(settings = settings)), drop, disciplines, notes)
@@ -990,8 +990,9 @@ object TrajectorySimulator {
 
     private fun zoneOf(settings: Settings): ZoneId = ZoneId.of(settings.planningZoneId())
 
+    // Même règle que SportPlanner.zoneIfAny : absent = appareil, illisible = UTC.
     private fun Settings.planningZoneId(): String =
-        timeZoneId?.let { tz -> runCatching { ZoneId.of(tz); tz }.getOrNull() } ?: "UTC"
+        timeZoneId?.let { tz -> runCatching { ZoneId.of(tz); tz }.getOrNull() ?: "UTC" } ?: ZoneId.systemDefault().id
 
     private fun localDate(epoch: Long, zone: ZoneId): LocalDate = Instant.ofEpochMilli(epoch).atZone(zone).toLocalDate()
 

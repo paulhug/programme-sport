@@ -38,7 +38,7 @@ object PlannedActivityRelocation {
         require(input.settings.availability[before.sport]?.let { it=="active" } != false) {
             "Cette discipline est en pause ou indisponible dans tes réglages."
         }
-        val restZone=ZoneId.of(input.settings.timeZoneId ?: "UTC")
+        val restZone=ZoneId.of(input.settings.timeZoneId ?: ZoneId.systemDefault().id)
         val targetRestDay=Instant.ofEpochMilli(targetAt).atZone(restZone).toLocalDate()
         val currentRestDay=Instant.ofEpochMilli(now).atZone(restZone).toLocalDate()
         require(!(targetRestDay==currentRestDay && input.declined) &&
