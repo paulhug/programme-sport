@@ -85,8 +85,10 @@ DECL_RE = re.compile(
     r"(?:expect\s+|actual\s+|inline\s+|suspend\s+|operator\s+|infix\s+|tailrec\s+|external\s+"
     r"|abstract\s+|open\s+|final\s+|lateinit\s+|const\s+|override\s+)*"
     r"(?:fun|val|var|class|object|interface|enum\s+class|annotation\s+class|typealias|data\s+class|sealed\s+class|sealed\s+interface)"
-    # Une extension (`fun Settings.civilZone`) declare aussi un nom de premier niveau : le recepteur est saute.
-    r"(?:\s*<[^>]*>)?\s+(?:[A-Za-z_][A-Za-z0-9_]*(?:<[^>]*>)?\??\.)*([A-Za-z_][A-Za-z0-9_]*)"
+    r"(?:\s*<[^>]*>)?\s+"
+    # Extension: `fun Settings.civilZone(` declares civilZone, not Settings.
+    r"(?:[A-Z][A-Za-z0-9_]*(?:<[^>]*>)?\??\.(?=[a-z_]))?"
+    r"([A-Za-z_][A-Za-z0-9_]*)"
 )
 PACKAGE_RE = re.compile(r"^\s*package\s+([A-Za-z0-9_.]+)")
 
