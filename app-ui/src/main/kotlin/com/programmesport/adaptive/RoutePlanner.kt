@@ -624,6 +624,15 @@ internal fun RoutePlannerScreen(
         value = try { withContext(Dispatchers.IO) { vm.communeOutlines.read(place.point) } }
             catch (c: CancellationException) { throw c } catch (e: Exception) { null }
     }
+    // La commune trouvée se voit en entier : le cadrage suit son contour, pas un point.
+    LaunchedEffect(searchedCommune) {
+        val b = searchedCommune?.bounds ?: return@LaunchedEffect
+        val lonSpan = (b.east - b.west).coerceAtLeast(1e-4)
+        val latSpan = ((b.north - b.south) / kotlin.math.cos(Math.toRadians((b.north + b.south) / 2))).coerceAtLeast(1e-4)
+        val zoom = kotlin.math.log2(360.0 * 1.56 / (maxOf(lonSpan, latSpan * 1.6) * 1.3)).coerceIn(9.0, 15.5)
+        mapControls.nextCenterZoom = zoom
+        mapControls.centerOn(GeoPoint((b.north + b.south) / 2, (b.east + b.west) / 2))
+    }
     val retainedMap = rememberRetainedOutdoorMap { mapModifier, compact, cameraPadding ->
         val cameraAccess=cameraRead.value
         val displayedSearchPlace=focusedSearchPlace
