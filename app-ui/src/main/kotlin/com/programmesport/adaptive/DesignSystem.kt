@@ -264,8 +264,9 @@ fun ListRow(
     Surface(
         onClick = onClick,
         modifier = modifier.fillMaxWidth(),
-        color = MaterialTheme.colorScheme.surface,
-        shape = MaterialTheme.shapes.medium,
+        // Peau 2026-11 : chaque ligne est posée sur une surface douce, comme une liste One UI.
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        shape = RoundedCornerShape(20.dp),
     ) {
         // L'icône et le chevron se centrent sur la tête de la ligne (titre + première ligne du sous-titre), pas sur
         // toute sa hauteur (CL-13) : une ligne qui grandit à 200 % (CL-12) ne les éloigne pas du titre. Sur une ligne de
@@ -275,7 +276,7 @@ fun ListRow(
             typography.bodyLarge.lineHeight.toDp() + if (subtitle != null) 3.dp + typography.bodySmall.lineHeight.toDp() else 0.dp
         }
         Row(
-            Modifier.padding(horizontal = 12.dp, vertical = 11.dp),
+            Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
             verticalAlignment = Alignment.Top,
             horizontalArrangement = Arrangement.spacedBy(14.dp),
         ) {
