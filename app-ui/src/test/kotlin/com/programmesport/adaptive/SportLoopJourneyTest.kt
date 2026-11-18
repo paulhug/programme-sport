@@ -108,7 +108,10 @@ class SportLoopJourneyTest {
 
         // 1 — L'orbe propose la séance du jour.
         await("today-hero")
-        compose.onNodeWithTag("today-hero").assertContentDescriptionContains("Prochaine séance", substring = true)
+        // The day's proposal is computed off Main: wait for it rather than reading « Calcul des propositions… ».
+        compose.awaitOrDump("proposition du jour calculée", 30_000) {
+            runCatching { compose.onNodeWithTag("today-hero").assertContentDescriptionContains("Prochaine séance", substring = true) }.isSuccess
+        }
 
         // 2 — Un toucher ouvre l'aperçu, qui dit tout : la provenance et le « Pourquoi ».
         // Le doigt part du titre de l'orbe — l'objet du jour — et remonte jusqu'à l'orbe lui-même.
