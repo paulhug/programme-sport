@@ -77,9 +77,11 @@ internal fun HealthHistory2027(
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = Spacing.pageMargin, vertical = 12.dp)
         .testTag("health-history"), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            TextButton(onBack, Modifier.testTag("health-history-back")) { Text("← Retour") }
+            TextButton(onBack, Modifier.heightIn(min = 48.dp).testTag("health-history-back"), contentPadding = PaddingValues(horizontal = 0.dp)) {
+                Icon(SportIcons.Back, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text("Retour")
+            }
         }
-        Text("Historique", style = SportType.overline, color = colors.onSurfaceVariant)
+        CalmLabel("Historique")
         FitText(scene.titleFr, MaterialTheme.typography.headlineMedium, Modifier.semantics { heading() }, fontWeight = FontWeight.SemiBold)
         // Fil d'Ariane : tout l'historique › 2024 › mars 2024.
         FlowRow(verticalArrangement = Arrangement.Center, horizontalArrangement = Arrangement.spacedBy(2.dp), modifier = Modifier.testTag("health-history-crumbs")) {

@@ -1700,6 +1700,7 @@ internal fun RoutePlannerScreen(
                 primaryFr=if(pickOnMap) null else if(retainedRecap || usableSelection!=null || outingActive || trackingRoute) mapEntryLabel else "Tracer un parcours",
                 secondaryFr=if(pickOnMap) null else if(retainedRecap || usableSelection!=null || outingActive || trackingRoute) "Tracer un parcours" else startEntry.labelFr,
                 // Recette 18/11 : sans sortie en cours, les deux départs attendent derrière un bouton rond sur le côté.
+                threeD=mapControls.threeD, onToggle3D={mapControls.toggle3D()},
                 actionsCollapsed=!(retainedRecap || usableSelection!=null || outingActive || trackingRoute),
                 onSecondary={mapState.clear();if(retainedRecap || usableSelection!=null || outingActive || trackingRoute) {plannerOpen=true} else enterOuting()},
                 notice=when {
