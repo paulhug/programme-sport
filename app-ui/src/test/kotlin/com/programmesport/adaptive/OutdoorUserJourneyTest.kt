@@ -143,7 +143,8 @@ class OutdoorUserJourneyTest {
         // Le cadrage différé du parcours (ATLAS) referme le panneau : attendre la carte stabilisée,
         // puis rouvrir le panneau où vit « Commencer », comme le ferait la personne.
         compose.awaitOrDump("carte stabilisée sur le parcours sélectionné", 20_000) {
-            compose.onAllNodesWithText("PARCOURS A→B SYNTHÉTIQUE", substring = true).fetchSemanticsNodes().isNotEmpty()
+            compose.onAllNodes(hasAnyAncestor(hasTestTag("terrain-ribbon")) and hasText("Parcours A→B synthétique"), useUnmergedTree = true)
+                .fetchSemanticsNodes().isNotEmpty()
         }
         openOutdoorPlannerForTest(compose)
         tap("recording-start")
