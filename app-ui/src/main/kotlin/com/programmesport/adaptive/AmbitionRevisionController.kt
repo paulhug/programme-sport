@@ -96,7 +96,7 @@ internal class AmbitionRevisionController(
                     return@launch
                 }
                 review = checked
-                val zone = runCatching { ZoneId.of(repo.ambitionFacts(pack).journal.input.settings.timeZoneId ?: "UTC") }
+                val zone = runCatching { ZoneId.of(repo.ambitionFacts(pack).journal.input.settings.timeZoneId ?: java.time.ZoneId.systemDefault().id) }
                     .getOrDefault(ZoneId.of("UTC"))
                 action.value = ActionPresentation.prepared(ActionFacts(checked.capability, checked.objectFr,
                     checked.changes(zone).map { ActionChange(it.labelFr, it.beforeFr, it.afterFr) }, checked.keptFr))

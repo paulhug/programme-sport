@@ -77,7 +77,7 @@ internal object FirstProgramReferenceBinding {
         .associate { "${it.kind}:${it.entity}" to it.id }
 
     fun enrich(base: FirstProgramReferenceRead, goal: Goal, facts: PathFacts, sessions: List<SessionScene> = base.measurementSessions): FirstProgramReferenceRead {
-        val zone = ZoneId.of(facts.journal.input.settings.timeZoneId ?: "UTC")
+        val zone = ZoneId.of(facts.journal.input.settings.timeZoneId ?: java.time.ZoneId.systemDefault().id)
         val context = CanonicalProgramContext.read(goal.id, facts, zone)
         require(context.view.sourceGoal == goal)
         val canonicalReferences = ProgramReferences.read(context.view.sheet, facts.journal.input,

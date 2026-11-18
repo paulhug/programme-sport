@@ -39,7 +39,7 @@ internal object AssistantScreenContextSource {
         if (!repo.assistantCommitCurrent(lease)) throw CancellationException("ASSISTANT_COMMIT_INVALIDATED")
         val rows = withContext(Dispatchers.IO) { repo.current() }
         if (!repo.assistantCommitCurrent(lease)) throw CancellationException("ASSISTANT_COMMIT_INVALIDATED")
-        return if (unchanged(selection, state.entries, rows)) null else changed
+        return if (unchanged(selection, (state.entries + state.routeHeads).distinct(), rows)) null else changed
     }
     fun outcome(text: String, reason: String): AssistantTurnRunner.Outcome {
         val plan = AssistantIntentResolution(null, reason).plan(text)

@@ -27,7 +27,7 @@ internal object AmbitionPageBinding {
         val facts = read.facts
         val goal = read.goal
         require(AmbitionAdoption.isAmbition(goal)) { "Cet objectif n'est pas une ambition du Chemin." }
-        val zone = runCatching { ZoneId.of(facts.journal.input.settings.timeZoneId ?: "UTC") }.getOrDefault(ZoneId.of("UTC"))
+        val zone = runCatching { ZoneId.of(facts.journal.input.settings.timeZoneId ?: java.time.ZoneId.systemDefault().id) }.getOrDefault(ZoneId.of("UTC"))
         try { AmbitionProtocols.selections(goal, facts) }
         catch (e: IllegalArgumentException) {
             if (goal.ambitionConfiguration == null) throw e
@@ -54,7 +54,7 @@ internal object AmbitionPageBinding {
 
     private fun unavailable(goal: Goal, revision: String, at: Long, zoneId: String?, reason: String,
         protocolNames: Map<String, String>): AmbitionPageScene {
-        val zone = runCatching { ZoneId.of(zoneId ?: "UTC") }.getOrDefault(ZoneId.of("UTC"))
+        val zone = runCatching { ZoneId.of(zoneId ?: java.time.ZoneId.systemDefault().id) }.getOrDefault(ZoneId.of("UTC"))
         val page = AmbitionPageScenes.read(goal, revision, at, null, zone, protocolNames = protocolNames)
         return page.copy(limitsFr = page.limitsFr + reason,
             path = page.path.copy(waitingFr = reason, unknownsFr = page.path.unknownsFr + reason))

@@ -140,6 +140,10 @@ interface EventDao {
     @Query("SELECT j.* FROM journal j JOIN heads h ON h.event=j.id WHERE j.deleted=0 AND j.kind NOT IN ('route','raw_activity','outdoor_activity_link','assistant_turn','editorial_shown','editorial_favorite') ORDER BY j.at DESC,j.kind,j.entity")
     fun observeDashboard(): Flow<List<EventRow>>
 
+    /** Têtes d'itinéraire courantes, que le tableau de bord exclut (charge utile volumineuse). */
+    @Query("SELECT j.* FROM journal j JOIN heads h ON h.event=j.id WHERE j.deleted=0 AND j.kind='route' ORDER BY j.at DESC,j.entity")
+    fun observeRouteHeads(): Flow<List<EventRow>>
+
     @Query("SELECT COUNT(*) FROM journal j JOIN heads h ON h.event=j.id WHERE j.deleted=0 AND j.kind='raw_activity'")
     fun observeRawCount(): Flow<Int>
 
@@ -516,6 +520,7 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
     val visible = dao.observe().map { it.map(EventRow::entry) }
     val dashboard = dao.observeDashboard().distinctUntilChanged().map {it.map(EventRow::entry)}
     val rawActivityCount = dao.observeRawCount()
+    val routeHeads = dao.observeRouteHeads().distinctUntilChanged().map {it.map(EventRow::entry)}
     fun objectSearchRevisions(kinds:Set<String>): Flow<List<String>> = dao.observeObjectSearchRevisions(kinds.toList()).distinctUntilChanged()
     override fun observeActiveSession(): Flow<Session?> = dao.observeSessionRevisions().distinctUntilChanged()
         .map { activeSession() }.distinctUntilChanged()

@@ -22,7 +22,7 @@ object CheminProjector {
         val checked = ambitions.map(::validate)
         val requirements = requirements(checked, facts.pack, selections)
         val normalized = admittedFacts(facts)
-        val zone = runCatching { ZoneId.of(facts.journal.input.settings.timeZoneId ?: "UTC") }.getOrDefault(ZoneId.of("UTC"))
+        val zone = runCatching { ZoneId.of(facts.journal.input.settings.timeZoneId ?: java.time.ZoneId.systemDefault().id) }.getOrDefault(ZoneId.of("UTC"))
         // These are the existing prescriptions' reference windows, not new physiological freshness rules.
         val validity = requirements.filter { it.selection.scopeId in setOf(PathMethods.RUN_SCOPE, PathMethods.HANG_SCOPE) }
             .associate { requirement -> selectionKey(requirement.selection) to CapacityValidityRule(

@@ -3,12 +3,13 @@ package com.programmesport.adaptive
 import com.programmesport.Pain
 import com.programmesport.RestrictionGate
 import com.programmesport.Settings
+import com.programmesport.civilZone
 import java.time.ZoneId
 
 /** Presentation clock only: no journal write or sporting decision is inferred from a wake-up. */
 internal object AmbitionPathFeedClock {
     fun presentationZone(settings: Settings, deviceZone: ZoneId = ZoneId.systemDefault()): ZoneId =
-        settings.timeZoneId?.let { runCatching { ZoneId.of(it) }.getOrNull() } ?: deviceZone
+        settings.civilZone(deviceZone)
 
     /** The next actual opening/expiry of the existing gate; no periodic calendar tick. */
     fun nextDeadline(pains: List<Pain>, now: Long): Long? = pains.flatMap { pain ->

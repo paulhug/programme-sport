@@ -86,7 +86,7 @@ object ProgramProgress {
                 val continuity=if(verdict.continuousEffortDemonstrated) "continuous" else "volume"
                 // Distance and documented continuity are never transplanted to a different race/effort.
                 point(a.at,value,a.id,false,"run:${kotlin.math.round(a.distanceM!!).toLong()}m:$basis:$continuity",
-                    "Allure moyenne enregistrée : ${pace(value.toInt())} sur ${number(a.distanceM!!)} m, durée ${if(basis=="active") "active" else "écoulée"} de $seconds s.","activity",sourceZone=ActivityCivilTime.zone(a,zone).id)
+                    "Allure moyenne enregistrée : ${pace(value)} sur ${number(a.distanceM!!)} m, durée ${if(basis=="active") "active" else "écoulée"} de $seconds s.","activity",sourceZone=ActivityCivilTime.zone(a,zone).id)
             }
             ProgramSheet.Kind.LIFT, ProgramSheet.Kind.REPS, ProgramSheet.Kind.TIME, ProgramSheet.Kind.DISTANCE, ProgramSheet.Kind.GRIP -> {
                 data class Best(val set: SetResult, val value: Double)
