@@ -449,3 +449,45 @@ Il faut alors une règle « coude vers le bas », qui est le comportement réel 
 traverse une charge pendante.
 
 **Décision : une règle de coude par famille de posture, mesurée sur le rendu.**
+
+## 23. Lot 15 : un guide officiel ne se réécrit pas, et l'équerre est une position assise
+
+### Le premier jet du lot a écrasé un guide officiel
+
+Le cinquième emplacement du lot 15 était `hip_thrust`. Le générateur a écrit
+`guides/hip_thrust.json` **et** un objet `HipThrust` dans `Lcl60GuideMotions` — alors que
+`hip_thrust` a déjà son guide officiel (`ExerciseMotions.ALL` + `guides/hip_thrust.json`). Deux
+conséquences :
+
+1. le fichier du guide officiel a été **réécrit** avec une version de candidat (consignes et
+   erreurs différentes) : trois tests du guide officiel sont tombés (une consigne hors borne —
+   393,0 mm pour une plage de 420..760 ; la faute `ROUNDED_BACK` non dessinable ; la liste de
+   fautes vide au lieu de `[err-arch, err-lift, err-knee]`) ;
+2. l'objet `HipThrust` en double déclarait la classe, ce qui a fait échouer la compilation.
+
+Le fichier a été **restauré depuis la branche** (`gh2.blob_text` sur
+`refs/heads/v2/illustrations-minimax`) et l'exercice remplacé par `l_sit`.
+
+**Décision : avant d'écrire un guide JSON, on vérifie que l'exercice n'a pas déjà de guide
+(`Guides.IDS`, `ExerciseMotions.ALL`). Un exercice qui a déjà son guide n'est pas re-candidé.**
+
+### L'équerre : la position assise, pas la position suspendue
+
+La première équerre faisait pendre le corps **au-dessus** des mains (tronc à +90°) : on obtenait
+une traction, pas une L-sit — et la flexion de hanche sortait de sa plage (**-117,6°** pour une
+plage de -25..140°).
+
+L'équerre est une position **assise** : le tronc vertical comme une figure debout (-90°), les mains
+au sol de part et d'autre du bassin, la hanche 103 mm au-dessus du sol, les jambes tendues devant
+à l'horizontale. Le tronc à +90° (le bassin au-dessus des épaules) n'est lisible que pour une
+figure suspendue.
+
+Deux garde-fous de cheville ont dû être réglés :
+
+- le tibia ne se replie pas au-delà de **40°** (à 60°, la flexion dorsale sortait à **-66,0°**
+  pour une limite à -60°) ;
+- le pied est en **flexion (-70°)** : à 90° (pied perpendiculaire au tibia) l'orteil passait sous la
+  ligne de sol.
+
+**Décision : dans une figure au sol, on part de la position de référence du catalogue (assise,
+debout, allongé, à quatre pattes) et on vérifie l'angle de cheville avant de regarder la planche.**

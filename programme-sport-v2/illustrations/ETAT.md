@@ -545,3 +545,53 @@ et `create_issue_comment` n'existe pas dans ce connecteur. **Les commits sont bi
 branche** (un par exercice, plus les commits de suivi) ; c'est le texte de la PR qui est resté
 sur le lot 1. Il sera repris dès que l'outil répondra — le contenu à y mettre est dans
 `QUESTIONS.md` § 15 à § 18.
+
+## Lot 15 (L-CL-60) — état au 2026-11-18
+
+Cinq exercices **livrés** : `split_squat`, `kb_deadlift`, `situp`, `neutral_pullup`, `l_sit`.
+Suite complète : **OK (163 tests)**.
+
+| Exercice | Cinématique 2D / 3D | Vignette |
+|---|---|---|
+| `split_squat` | `Lcl60GuideMotions.SplitSquat` / `rig3d.Lcl60Motions3D.SplitSquat3D` | 0,75 « Bas » |
+| `kb_deadlift` | `Lcl60GuideMotions.KbDeadlift` / `rig3d.Lcl60Motions3D.KbDeadlift3D` | 0,75 « Bas » |
+| `situp` | `Lcl60GuideMotions.Situp` / `rig3d.Lcl60Motions3D.Situp3D` | 0,75 « Assis » |
+| `neutral_pullup` | `Lcl60GuideMotions.NeutralPullup` / `rig3d.Lcl60Motions3D.NeutralPullup3D` | 1,0 « Descente » |
+| `l_sit` | `Lcl60GuideMotions.LSit` / `rig3d.Lcl60Motions3D.LSit3D` | 0,75 « Équerre » |
+
+Le cinquième emplacement du lot était **`hip_thrust`** : il a été **écarté** parce qu'il a déjà un
+guide officiel (`ExerciseMotions.ALL` + `guides/hip_thrust.json`) — un exercice qui a déjà son guide
+ne peut pas être re-candidé. Il a été remplacé par `l_sit` (l'équerre).
+
+### Ce que le lot a corrigé
+
+- **Un guide officiel a été écrasé** par le premier jet du lot : `guides/hip_thrust.json` a été
+  réécrit avec une version de candidat, ce qui a cassé trois tests du guide officiel (une consigne
+  hors borne, une faute non dessinable, une liste de fautes vide). Le fichier a été **restauré
+  depuis la branche** ; la règle est maintenant explicite (`QUESTIONS.md` § 23) : on n'écrit un
+  guide JSON que pour un exercice qui n'en a pas encore.
+- **L'équerre était dessinée à l'envers** : la première version faisait pendre le corps **au-dessus**
+  des mains (tronc à +90°), ce qui est une position de traction, pas une équerre. L'équerre est une
+  position **assise** : tronc vertical comme une figure debout, mains au sol de part et d'autre du
+  bassin, jambes tendues devant à l'horizontale. Le bassin ne descend que de 103 mm.
+- **La cheville de l'équerre** : avec un tibia trop replié (60°), la flexion dorsale de cheville
+  sortait de sa plage (**-66,0°** pour une limite à -60°). Le tibia est replié à 40° au maximum et le
+  pied est en flexion (-70°) : les orteils ne traînent plus au sol.
+- **Le soulevé kettlebell** : le bassin descendait de 96 u, ce qui faisait pencher le tibia et sortir
+  la flexion dorsale de cheville (**+46,7°** pour une limite à +45°). C'est une **charnière de
+  hanche**, pas un accroupissement : le bassin ne descend plus que de 58 u pendant que le buste
+  s'incline de 48°.
+- **Le redressement de buste au sol** n'avait que **deux consignes mesurables** (le test en exige
+  trois) : une troisième consigne — « le bassin reste posé » — a été ajoutée, mesurée à 88,1 mm.
+
+### Ce que le lot confirme sur le moteur
+
+- **Un guide JSON ne s'écrit que pour un exercice sans guide.** `Guides.IDS` et
+  `ExerciseMotions.ALL` sont la source de vérité ; un candidat qui porte déjà un nom de guide
+  officiel doit être écarté du lot, pas réécrit.
+- **La position assise et la position debout se distinguent par le tronc, pas par la hauteur** :
+  dans les deux cas le tronc est vertical (-90°) ; ce qui change, c'est la hauteur de la hanche par
+  rapport aux mains.
+- **La flexion dorsale de cheville est un garde-fou de posture** : elle se lit sur l'angle tibia /
+  pied. Toute pose où le tibia s'incline trop (charnière de hanche, jambe repliée) doit être
+  corrigée **par le tibia**, pas par le pied.

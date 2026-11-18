@@ -126,6 +126,16 @@ bras), `pullover` (pull-over avec haltère), `double_calf` (mollets debout) et `
 catalogue demande un banc **incliné** — il est écarté pour l'instant. `shrug` reste écarté
 (lot 11, `QUESTIONS.md` § 19).
 
+
+### Choix du lot 15 (2026-11-18)
+
+Cinq exercices de profil : `split_squat` (fente statique), `kb_deadlift` (soulevé de terre avec
+kettlebell), `situp` (redressement du buste au sol), `neutral_pullup` (tractions prise neutre) et
+`l_sit` (équerre sur parallettes).
+
+`hip_thrust` était pressenti en cinquième position : **écarté**, il a déjà un guide officiel
+(`QUESTIONS.md` § 23). Il est remplacé par `l_sit`.
+
 ### Choix du lot 14 (2026-11-18)
 
 Cinq exercices de profil : `pike_pushup` (pompes en V), `sumo_squat` (squat au kettlebell),
