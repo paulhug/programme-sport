@@ -620,7 +620,8 @@ internal fun RoutePlannerScreen(
     // Recherche d'une commune : son contour officiel et un repère sur le village (chef-lieu), pas dans la vallée.
     val searchedCommune by produceState<CommuneOutline?>(null, focusedSearchPlace) {
         value = null
-        val place = focusedSearchPlace?.takeIf { it.ignType == "municipality" } ?: return@produceState
+        // Recherche complète (« municipality ») ou rapide (catégorie IGN « commune ») : les deux désignent une commune.
+        val place = focusedSearchPlace?.takeIf { it.ignType == "municipality" || "commune" in it.categories } ?: return@produceState
         value = try { withContext(Dispatchers.IO) { vm.communeOutlines.read(place.point) } }
             catch (c: CancellationException) { throw c } catch (e: Exception) { null }
     }

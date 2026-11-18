@@ -35,11 +35,11 @@ class CommuneOutlineService(private val get: suspend (String) -> String) {
         val commune = parse(get(wfs(COMMUNES, mapOf("BBOX" to
             "${point.lon - d},${point.lat - d},${point.lon + d},${point.lat + d},urn:ogc:def:crs:OGC::CRS84")))).firstOrNull() ?: return null
         val props = commune["properties"]?.jsonObject ?: return null
-        val insee = props["insee_com"]?.jsonPrimitive?.contentOrNull?.takeIf { INSEE.matches(it) } ?: return null
-        val name = props["nom"]?.jsonPrimitive?.contentOrNull ?: return null
+        val insee = (props["code_insee"] ?: props["insee_com"])?.jsonPrimitive?.contentOrNull?.takeIf { INSEE.matches(it) } ?: return null
+        val name = (props["nom_officiel"] ?: props["nom"])?.jsonPrimitive?.contentOrNull ?: return null
         val rings = outerRings(commune["geometry"]?.jsonObject ?: return null).takeIf { it.isNotEmpty() } ?: return null
         val chefLieu = runCatching {
-            parse(get(wfs(CHEF_LIEU, mapOf("CQL_FILTER" to "insee_com='$insee'")))).firstOrNull()
+            parse(get(wfs(CHEF_LIEU, mapOf("CQL_FILTER" to "code_insee_de_la_commune='$insee'")))).firstOrNull()
                 ?.get("geometry")?.jsonObject?.let(::firstPoint)
         }.getOrNull()
         return CommuneOutline(name, insee, rings, chefLieu)
@@ -47,7 +47,7 @@ class CommuneOutlineService(private val get: suspend (String) -> String) {
 
     companion object {
         const val COMMUNES = "ADMINEXPRESS-COG.LATEST:commune"
-        const val CHEF_LIEU = "ADMINEXPRESS-COG.LATEST:chflieu_commune"
+        const val CHEF_LIEU = "ADMINEXPRESS-COG.LATEST:chef_lieu_de_commune"
         private val INSEE = Regex("[0-9][0-9AB][0-9]{3}")
         private const val MAX_POINTS = 20_000
 
