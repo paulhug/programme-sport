@@ -172,6 +172,7 @@
     "Run 525bde0: AssistantHealthCivilZoneJourneyTest stalled under load (533 Assistant tests pass locally); V1.1 replay now covers a stalled test and the suites the kill left unreached.",
     "Run af772d1: WeekReviewJourneyTest now waits for the week button to settle; OutdoorTraceConsultationRaceTest passes 12/12 locally single-worker, fails only under load (under investigation).",
     "WeekReviewJourneyTest: scroll, check and tap as one retried gesture (layout moves after scroll); 7/7 locally.",
-    "OutdoorTraceConsultationRaceTest root cause: under load the IO hop finishes before the caller suspends (no continuation to hold); scenario replayed with fresh state, 10/10 under CPU load. TCX imports attached to the device zone."
+    "OutdoorTraceConsultationRaceTest root cause: under load the IO hop finishes before the caller suspends (no continuation to hold); scenario replayed with fresh state, 10/10 under CPU load. TCX imports attached to the device zone.",
+    "Full skin + map lot: Studio in 3 gestures, Day reordered, icons, map light basemap, IGN rando default, terrain 3D, commune outline, themed layers; full local suite 8628 tests, remaining failures fixed or host-limited (atomic restore)."
   ]
 }
