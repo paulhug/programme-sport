@@ -182,7 +182,8 @@ class ProgressLongitudinalJourneyTest {
                 observation("j2", 6, 82.9, Origin.IMPORTED, "Samsung Health"),
             )
             theme { BodyProgress2027(observations, {}, {}, {}, {}, dataOverride = HealthDataStore(helper.writableDatabase), now = now) }
-            compose.waitUntil(15_000) { runCatching { text("body-progress-readout").isNotBlank() }.getOrDefault(false) }
+            // The journal point shows first; the Health store answers off Main. Wait for its newer point.
+            compose.waitUntil(15_000) { runCatching { text("body-progress-readout").contains("81,6") }.getOrDefault(false) }
             // Dernier point lu : la mesure Santé la plus récente (81,6 kg il y a 3 jours), sa nature dite.
             assertTrue(text("body-progress-readout"), text("body-progress-readout").contains("81,6"))
             assertTrue(text("body-progress-readout"), text("body-progress-readout").contains("import Santé"))
