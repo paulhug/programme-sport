@@ -3886,7 +3886,7 @@ D58_FIX = {'files': {'.claude/settings.json': {'mode': '100644',
            'app-ui/src/test/kotlin/com/programmesport/adaptive/WeekAdoptionDistinctIdentityTransactionTest.kt': {'mode': '100644',
                                                                                                                  'sha256': 'e7184ce2736e8c482c249722b10fc667f3fa4f79c8e0aab8a6e049e09e69d7db'},
            'app-ui/src/test/kotlin/com/programmesport/adaptive/WeekReviewJourneyTest.kt': {'mode': '100644',
-                                                                                           'sha256': '60c3e6379afbd20ad747ca51121537612d4a62f982f62b533ddb19044de21689'},
+                                                                                           'sha256': '92a4b6690116ba2ad97522a66500d2d80a47a455109171e7fa5fd3f6dcc21021'},
            'app-ui/src/test/kotlin/com/programmesport/adaptive/WeeklyBudgetHostJourneyTest.kt': {'mode': '100644',
                                                                                                  'sha256': '3d280fa4b69919ef259a2cd8edab868797f4f99b3aee8217aa91efbea11ca822'},
            'app-ui/src/test/kotlin/com/programmesport/adaptive/WorkoutStudioAdvancedJourneyTest.kt': {'mode': '100644',
@@ -4997,7 +4997,7 @@ D58_FIX = {'files': {'.claude/settings.json': {'mode': '100644',
                                                                 'sha256': '4d6b29c9013a2cb100de53e241b60e3b0d8fbe3eea43373f8b3a02f9a2a48168'},
            'tools/v2/quality/refresh_motion_pins.py': {'mode': '100644',
                                                        'sha256': 'e1ab8feeb310bd71017b18b4ebd08d1dc277d8e59b0b840088dcb1af59e3faf6'}},
- 'source': 'b703754332afc7a37ea6c04ac6318eaf1d47d803'}
+ 'source': '637da64cbed07c6d7d688a920aa891960af5e9fe'}
 D57_CAPTURE_PATHS = frozenset({
     'docs/evidence/d57-readable/synthetic-jvm-d57-current-light.png',
     'docs/evidence/d57-readable/synthetic-jvm-d57-current-dark.png',

@@ -169,6 +169,7 @@
     "V2 gate pinned files (Ask, Brief, Chapters, Surfaces) restored byte-for-byte; gate --strict passes locally.",
     "Run 62404c1: two Samsung episode tests found the sleep overline and title both reading 'Ta nuit' once overlines stopped uppercasing; overline now 'Sommeil'.",
     "Integrated fable/audit-bugs-beta (6 proven defects) and fable/cerveau-coaching; guided sessions now record activeDuration; engine, experience, body and Outdoor suites green locally.",
-    "Run 525bde0: AssistantHealthCivilZoneJourneyTest stalled under load (533 Assistant tests pass locally); V1.1 replay now covers a stalled test and the suites the kill left unreached."
+    "Run 525bde0: AssistantHealthCivilZoneJourneyTest stalled under load (533 Assistant tests pass locally); V1.1 replay now covers a stalled test and the suites the kill left unreached.",
+    "Run af772d1: WeekReviewJourneyTest now waits for the week button to settle; OutdoorTraceConsultationRaceTest passes 12/12 locally single-worker, fails only under load (under investigation)."
   ]
 }
