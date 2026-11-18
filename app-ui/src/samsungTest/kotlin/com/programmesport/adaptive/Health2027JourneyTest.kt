@@ -295,7 +295,7 @@ class Health2027JourneyTest {
             compose.onNodeWithTag("health-session-title").assertTextContains("Vélo", substring = true)
             tap("health-back")
             waitTag("health-search-episode", "le retour rend la recherche telle qu'elle était")
-            compose.onNodeWithText("Effacer").performClick()
+            compose.onNodeWithContentDescription("Effacer").performClick()
             waitText("Sources et imports", "l'accueil revient quand la recherche est effacée")
             compose.onNodeWithText("Sources et imports").performScrollTo().performClick()
             assertTrue(sources)
