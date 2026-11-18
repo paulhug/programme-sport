@@ -488,6 +488,47 @@ Cinq exercices **livrés** : `incline_pushup`, `couch_stretch`, `shoulder_tap`, 
   d'un même mouvement n'obtiennent pas toujours la même branche avec un pôle partagé (le genou de
   la jambe libre de la montée sur marche touchait le sol : y = 927 pour un sol à 930).
 
+## Lot 14 (L-CL-59) — état au 2026-11-18
+
+Cinq exercices **livrés** : `pike_pushup`, `sumo_squat`, `single_rdl`, `triceps_kickback`, `chinup`.
+Suite complète : **OK (163 tests)**.
+
+| Exercice | Cinématique 2D / 3D | Vignette |
+|---|---|---|
+| `pike_pushup` | `Lcl59GuideMotions.PikePushup` / `rig3d.Lcl59Motions3D.PikePushup3D` | 0,7 « Bas » |
+| `sumo_squat` | `Lcl59GuideMotions.SumoSquat` / `rig3d.Lcl59Motions3D.SumoSquat3D` | 0,75 « Bas » |
+| `single_rdl` | `Lcl59GuideMotions.SingleRdl` / `rig3d.Lcl59Motions3D.SingleRdl3D` | 0,75 « Bas » |
+| `triceps_kickback` | `Lcl59GuideMotions.TricepsKickback` / `rig3d.Lcl59Motions3D.TricepsKickback3D` | 0,5 « Extension » |
+| `chinup` | `Lcl59GuideMotions.Chinup` / `rig3d.Lcl59Motions3D.Chinup3D` | 1,0 « Menton au-dessus » |
+
+### Ce que le lot a corrigé
+
+- **La pompe en V : le genou partait en avant** (`QUESTIONS.md` § 22). Le pôle de cinématique
+  inverse « le genou le plus en avant » mettait le genou devant la hanche : l'angle tronc–cuisse
+  sortait de sa plage (160,2° pour une limite à 140°). Le pôle est maintenant « le genou le plus
+  **en arrière** », c'est-à-dire sous la hanche : la jambe est tendue et le « V » est lisible.
+- **La traction supination** : le profil est celui de la traction admise, mais l'épaule montait trop
+  haut au sommet — le bras se repliait à 30° d'intérieur (+150,3° de flexion de coude pour une
+  limite à +150°). L'épaule reste maintenant **110 u sous la barre** au sommet : le menton passe
+  au-dessus de la barre sans que le coude se ferme.
+- **Le soulevé roumain sur une jambe** : le buste était trop incliné (40°, l'angle tronc–cuisse
+  sortait à 142,5°) et la main d'appui était trop près de l'épaule (le coude se repliait à 28°
+  d'intérieur). Le tronc est à 34° et la main d'appui est **en avant**, sur le banc.
+- **L'extension de triceps** : la charge était à 21 u de l'épaule (le coude s'hyperextendait de
+  171,5°) ; elle pend maintenant le long du corps et l'avant-bras s'allonge vers l'arrière.
+- **Le contrôle de symétrie 3D plantait** sur le soulevé roumain : `PELVIS`, `NECK` et `HEAD` sont
+  stockés **sans côté** dans le gréement, donc un `mirrored` réduit à ces trois-là vide la liste de
+  contrôle (et lève une `NoSuchElementException`). Seules les articulations **latérales** peuvent
+  figurer dans `mirrored`.
+
+### Ce que le lot confirme sur le moteur
+
+- Un **`mirrored` ne doit contenir que des articulations latérales** : les trois articulations
+  médianes (bassin, base du cou, tête) sont indexées sans côté et ne sont jamais contrôlées.
+- La règle de coude « le long du corps » convient aux figures **debout**, pas aux figures
+  **penchées** : pour un tirage avec appui ou une extension de triceps, le coude doit pointer **vers
+  le bas** (sinon le bras passe derrière le tronc, +51,8° pour une limite à +50°).
+
 ## Suite de tests
 
 ```

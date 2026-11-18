@@ -418,3 +418,34 @@ mains sont désormais à 116 u devant l'épaule, la barre est dessinée à leur 
 **Décision : quand une borne 3D est franchie par une posture que le catalogue impose, on regarde
 d'abord si la construction est complète (ici : la barre, les mains, la distance main–épaule)
 avant de considérer la posture comme fautive.**
+
+## 22. Lot 14 : le pôle du genou, le `mirrored`, et les figures penchées
+
+### Le pôle « le plus en avant » n'est pas « le genou de l'appui »
+
+La pompe en V a demandé plusieurs itérations. Le premier modèle plaçait le genou **devant** la
+hanche (pôle `knee = { it.x }`, « le genou le plus en avant ») : l'angle tronc–cuisse sortait de sa
+plage (**160,2°** pour une limite à 140°) et la figure ne ressemblait à rien. Le pôle correct
+est « le genou le plus **en arrière** », c'est-à-dire **sous la hanche** : la jambe est alors tendue
+et le « V » se lit.
+
+**Décision : le pôle de cinématique inverse se choisit par la posture voulue, pas par une intuition
+du geste ; il faut le mesurer sur le rendu (le repère `angle tronc-cuisse` est fait pour ça).**
+
+### `mirrored` : seulement des articulations latérales
+
+Le contrôle de symétrie 3D plante (`NoSuchElementException`) quand `mirrored` ne contient que
+`PELVIS`, `NECK` et `HEAD` : ces trois-là sont indexées **sans côté** dans le gréement, donc le
+filtre `k in kinds && j.containsKey(Joint3(k, Side.RIGHT))` ne retient rien et `maxOf` lève
+l'exception. Un `mirrored` doit donc ne contenir que des articulations **latérales** (HIP, KNEE,
+ANKLE, HEEL, TOE, SHOULDER, ELBOW, WRIST, HAND).
+
+### La règle de coude change selon la posture
+
+La règle « bras le long du corps » (coude vers l'arrière du tronc) convient aux figures debout
+(montée de genou, cercles de bras à l'envers). Sur une figure **penchée** — tirage avec appui,
+extension de triceps — elle envoie le coude derrière le tronc : **+51,8°** pour une limite à +50°.
+Il faut alors une règle « coude vers le bas », qui est le comportement réel d'un coude qui
+traverse une charge pendante.
+
+**Décision : une règle de coude par famille de posture, mesurée sur le rendu.**

@@ -89,6 +89,11 @@ règle objective disponible, et elle est écrite ici pour qu'on puisse la discut
 | `shoulder_tap` | 0 | core | fait (lot 13) |
 | `front_squat` | 0 | strength | fait (lot 13) |
 | `step_up` | 0 | strength | fait (lot 13) |
+| `pike_pushup` | 0 | strength | fait (lot 14) |
+| `sumo_squat` | 0 | strength | fait (lot 14) |
+| `single_rdl` | 0 | strength | fait (lot 14) |
+| `triceps_kickback` | 0 | strength | fait (lot 14) |
+| `chinup` | 0 | strength | fait (lot 14) |
 
 ### Choix du lot 10 (2026-11-16)
 
@@ -120,6 +125,12 @@ bras), `pullover` (pull-over avec haltère), `double_calf` (mollets debout) et `
 `chest_row` (tirage sur banc incliné) était pressenti : le banc du rig est **horizontal**, le
 catalogue demande un banc **incliné** — il est écarté pour l'instant. `shrug` reste écarté
 (lot 11, `QUESTIONS.md` § 19).
+
+### Choix du lot 14 (2026-11-18)
+
+Cinq exercices de profil : `pike_pushup` (pompes en V), `sumo_squat` (squat au kettlebell),
+`single_rdl` (soulevé roumain sur une jambe), `triceps_kickback` (extension de triceps buste
+incliné) et `chinup` (tractions supination).
 
 ### Choix du lot 13 (2026-11-17)
 
