@@ -75,7 +75,9 @@ class IndependentPreferenceSnapshotWritersTest {
 
     @Test fun homeSectionToggleKeepsRevocationAndAnotherNewerHomeChoice() = application {
         compose.onNodeWithTag("home-personalize").performScrollTo().performClick()
-        val toggle = compose.onAllNodes(isToggleable() and hasAnySibling(hasText("Ma semaine"))).onFirst().performScrollTo().assertIsOn()
+        // L'interrupteur de la personnalisation, pas l'en-tête repliable d'un bloc de l'Accueil (« today-fold-* »).
+        val fold = SemanticsMatcher("en-tête de repli") { n -> n.config.getOrElseNullable(androidx.compose.ui.semantics.SemanticsProperties.TestTag) { null }?.startsWith("today-fold-") == true }
+        val toggle = compose.onAllNodes(isToggleable() and hasAnySibling(hasText("Ma semaine")) and !fold and !hasAnyAncestor(fold)).onFirst().performScrollTo().assertIsOn()
         val saved = clickFromVisibleFrame(toggle, concurrentHomeChange = true)
         assertFalse("week" in saved.homeSections)
         assertFalse("trajectory" in saved.homeSections)
@@ -84,7 +86,7 @@ class IndependentPreferenceSnapshotWritersTest {
 
     private fun planner() {
         compose.onNodeWithTag("nav-map").performClick()
-        compose.awaitOrDump("Outdoor entered") { compose.onAllNodesWithTag("outdoor-primary").fetchSemanticsNodes().isNotEmpty() }
+        compose.awaitOrDump("Outdoor entered") { compose.outdoorEntered() }
         openOutdoorPlannerForTest(compose)
     }
 

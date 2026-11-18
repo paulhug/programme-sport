@@ -126,7 +126,7 @@ class OutdoorUserJourneyTest {
         }
         await("today-2027")
         tap("nav-map")
-        await("outdoor-primary")
+        await("outdoor-more")
         assertTrue(gps.getLocationUpdateListeners(LocationManager.GPS_PROVIDER).isEmpty())
         openOutdoorPlannerForTest(compose)
         tap("route-shape-POINT_TO_POINT")

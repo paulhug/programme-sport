@@ -52,7 +52,7 @@ class RoutePlannerOperationJourneyTest {
             compose.repositoryFixture {vm.repo.reset()}
             compose.runOnIdle {controller.calculate(request(b))}
             restoration.setContent {MaterialTheme {Surface {RoutePlannerScreen(vm,Snapshot(emptyList(),true),null,"Retour",{},controller)}}}
-            compose.onNodeWithTag("outdoor-primary").performClick()
+            compose.outdoorPrimary().performClick()
             compose.onNodeWithText("Arrêter la recherche").performScrollTo()
             val oldCancel=compose.onNodeWithText("Arrêter la recherche").capturedClick()
             var current:RouteOperation?=null

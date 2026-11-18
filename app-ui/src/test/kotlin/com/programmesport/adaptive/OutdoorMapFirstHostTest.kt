@@ -39,7 +39,7 @@ class OutdoorMapFirstHostTest {
             val capture=java.io.File("build/screenshots/convergence-arrival.png")
             capture.parentFile!!.mkdirs()
             capture.outputStream().use {compose.onRoot().captureToImage().asAndroidBitmap().compress(android.graphics.Bitmap.CompressFormat.PNG,100,it)}
-            compose.onNodeWithTag("outdoor-primary").performClick()
+            compose.outdoorPrimary().performClick()
             compose.onNodeWithTag("outdoor-sheet").assertExists()
             // The simple itinerary shows two fields; the map-placed departure lives in « Circuit ou aller-retour ».
             if (compose.onAllNodesWithTag("retained-departure").fetchSemanticsNodes().isEmpty()) {

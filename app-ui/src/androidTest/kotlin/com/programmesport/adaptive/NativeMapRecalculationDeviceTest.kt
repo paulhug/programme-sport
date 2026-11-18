@@ -124,6 +124,9 @@ class NativeMapRecalculationDeviceTest {
         } finally { controller.cancel();scope.cancel() }
     }
     private fun openOutdoorPlannerForTest(rule: androidx.compose.ui.test.junit4.ComposeContentTestRule) {
+        // Recette 18/11 : sans sortie en cours, les deux départs attendent derrière le bouton rond.
+        if(rule.onAllNodesWithTag("outdoor-primary").fetchSemanticsNodes().isEmpty() && rule.onAllNodesWithTag("outdoor-more").fetchSemanticsNodes().isNotEmpty())
+            { rule.onNodeWithTag("outdoor-more").performClick(); rule.waitForIdle() }
         if(rule.onAllNodes(hasTestTag("outdoor-secondary") and hasText("Tracer un parcours")).fetchSemanticsNodes().isNotEmpty())
             rule.onNodeWithTag("outdoor-secondary").performClick()
         else if(rule.onAllNodesWithTag("outdoor-primary").fetchSemanticsNodes().isNotEmpty())

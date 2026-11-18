@@ -49,7 +49,7 @@ class OutdoorDepartureRetentionTest {
 
     @Test fun theMainItineraryPanelStartsWithTwoFieldsInsteadOfTheAdvancedTools() {
         open(withPlanner = false) { "{}" }
-        compose.onNodeWithTag("outdoor-primary").performClick()
+        compose.outdoorPrimary().performClick()
         // Exercise the real default panel, without the compatibility helper for advanced journeys.
         compose.onNodeWithText("Expéditions et carnet").assertDoesNotExist()
         compose.onNodeWithText("Importer un fichier GPX").assertDoesNotExist()
@@ -138,7 +138,7 @@ class OutdoorDepartureRetentionTest {
                 latitude=gps.lat;longitude=gps.lon;accuracy=5f;time=System.currentTimeMillis()
                 elapsedRealtimeNanos=android.os.SystemClock.elapsedRealtimeNanos()
             })}
-        compose.onNodeWithTag("outdoor-primary").performClick()
+        compose.outdoorPrimary().performClick()
         compose.awaitOrDump("a real fresh GPS fix populates the departure") {
             compose.onAllNodes(hasTestTag("route-departure-field") and hasText("Ma position",substring=true)).fetchSemanticsNodes().isNotEmpty()
         }
@@ -222,7 +222,7 @@ class OutdoorDepartureRetentionTest {
                 latitude=gps.lat;longitude=gps.lon;accuracy=5f;time=System.currentTimeMillis()
                 elapsedRealtimeNanos=android.os.SystemClock.elapsedRealtimeNanos()
             })}
-        compose.onNodeWithTag("outdoor-primary").performClick()
+        compose.outdoorPrimary().performClick()
         compose.awaitOrDump("a real fresh GPS fix populates the departure") {
             compose.onAllNodes(hasTestTag("route-departure-field") and hasText("Ma position",substring=true)).fetchSemanticsNodes().isNotEmpty()
         }
@@ -274,7 +274,7 @@ class OutdoorDepartureRetentionTest {
                 }
             }
         }
-        compose.onNodeWithTag("outdoor-primary").performClick()
+        compose.outdoorPrimary().performClick()
         fun choose(field: String, name: String) {
             compose.onNodeWithTag(field).performScrollTo().performTextReplacement(name)
             val hit = hasClickAction() and hasText(name) and hasAnyAncestor(hasTestTag("outdoor-search-results"))
@@ -466,7 +466,9 @@ class OutdoorDepartureRetentionTest {
         chooseLyon()
         val card = compose.onNodeWithTag("outdoor-search-place").fetchSemanticsNode().boundsInRoot
         val map = compose.onNodeWithTag("map-gestures").fetchSemanticsNode().boundsInRoot
-        val primary = compose.onNodeWithTag("outdoor-primary").fetchSemanticsNode().boundsInRoot
+        // L'action du bas telle qu'elle est affichée : l'action principale, ou le bouton rond replié qui la porte.
+        val primary = (if (compose.onAllNodesWithTag("outdoor-primary").fetchSemanticsNodes().isNotEmpty()) compose.onNodeWithTag("outdoor-primary")
+            else compose.onNodeWithTag("outdoor-more")).fetchSemanticsNode().boundsInRoot
         assertTrue("The place notice sits at the bottom of the map", card.top > map.center.y)
         assertTrue("The place notice does not cover the route action", card.bottom <= primary.top)
         val route = compose.onNodeWithTag("outdoor-search-place-route").performScrollTo().assertIsDisplayed().fetchSemanticsNode().boundsInRoot
@@ -533,7 +535,7 @@ class OutdoorDepartureRetentionTest {
         val lyon = hasText("Lyon", substring = true) and hasClickAction() and hasAnyAncestor(hasTestTag("outdoor-search-results"))
         compose.awaitOrDump("the initial distinct camera destination is received") { compose.onAllNodes(lyon).fetchSemanticsNodes().isNotEmpty() }
         compose.onNode(lyon).performClick()
-        compose.onNodeWithTag("outdoor-primary").performClick()
+        compose.outdoorPrimary().performClick()
         compose.onNodeWithTag("route-departure-field").performTextReplacement("Marseille")
         val result = hasText("Marseille", substring = true) and hasClickAction() and hasAnyAncestor(hasTestTag("outdoor-search-results"))
         compose.awaitOrDump("the field receives the real commune result") { compose.onAllNodes(result).fetchSemanticsNodes().isNotEmpty() }

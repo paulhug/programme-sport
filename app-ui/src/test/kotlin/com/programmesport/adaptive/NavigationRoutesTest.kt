@@ -120,7 +120,7 @@ class NavigationRoutesTest {
             compose.onAllNodesWithTag("outdoor-map-screen").fetchSemanticsNodes().isNotEmpty()
         }
         compose.onNodeWithTag("outdoor-map-screen").assertExists()
-        compose.onNodeWithText("Tracer un parcours").assertExists()
+        compose.outdoorPrimary().assertTextContains("Tracer un parcours")
     }
 
     @Test fun `the product hub opens the local health destination and keeps imports in the source hub`() {

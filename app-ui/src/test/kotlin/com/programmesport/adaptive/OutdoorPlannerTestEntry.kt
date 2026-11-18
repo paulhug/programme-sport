@@ -24,3 +24,20 @@ internal fun openOutdoorPlannerForTest(rule: ComposeContentTestRule) {
         rule.onNode(hasClickAction() and hasText("Circuit ou aller-retour")).performClick()
     }
 }
+
+/**
+ * Recette 18/11 : sans sortie en cours, « Tracer un parcours » et « Démarrer une sortie » attendent derrière le bouton
+ * rond « outdoor-more ». Le déployer, comme le ferait la personne, avant de toucher l'action principale.
+ */
+internal fun ComposeContentTestRule.outdoorPrimary(): androidx.compose.ui.test.SemanticsNodeInteraction {
+    if (onAllNodesWithTag("outdoor-primary").fetchSemanticsNodes().isEmpty() &&
+        onAllNodesWithTag("outdoor-more").fetchSemanticsNodes().isNotEmpty()) {
+        onNodeWithTag("outdoor-more").performClick(); waitForIdle()
+    }
+    return onNodeWithTag("outdoor-primary")
+}
+
+/** L'écran Outdoor est arrivé : son action principale, ou le bouton rond qui la contient. */
+internal fun ComposeContentTestRule.outdoorEntered(): Boolean =
+    onAllNodesWithTag("outdoor-primary").fetchSemanticsNodes().isNotEmpty() ||
+        onAllNodesWithTag("outdoor-more").fetchSemanticsNodes().isNotEmpty()
