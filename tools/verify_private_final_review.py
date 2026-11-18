@@ -2590,7 +2590,7 @@ D58_FIX = {'files': {'.claude/settings.json': {'mode': '100644',
            'app-ui/src/samsungAndroidTest/kotlin/com/programmesport/adaptive/NativeSamsungUpgradeUiTest.kt': {'mode': '100644',
                                                                                                               'sha256': 'a15be618650ca77b5d37df5d9cd56aee5fafde638401031c8331503cf61cd43d'},
            'app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/Health2027JourneyTest.kt': {'mode': '100644',
-                                                                                                  'sha256': 'ffda90aabb360b865f012fec4356394d641c1ab9dc26a527449668e9993c27c6'},
+                                                                                                  'sha256': '2d3a61060c02c1f64ba959e12f067620cfe49e4690c9eb75d7e5ad1c985d49d8'},
            'app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthArchiveOverviewTest.kt': {'mode': '100644',
                                                                                                       'sha256': '89db48f88994358aecba9e0926027ccec54b1878308b065db813c4382210c2f6'},
            'app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthAutomaticPauseJourneyTest.kt': {'mode': '100644',
@@ -5045,7 +5045,7 @@ D58_FIX = {'files': {'.claude/settings.json': {'mode': '100644',
                                                                 'sha256': '4d6b29c9013a2cb100de53e241b60e3b0d8fbe3eea43373f8b3a02f9a2a48168'},
            'tools/v2/quality/refresh_motion_pins.py': {'mode': '100644',
                                                        'sha256': 'e1ab8feeb310bd71017b18b4ebd08d1dc277d8e59b0b840088dcb1af59e3faf6'}},
- 'source': '4367b684ef0217382975128580651bc707dd9f79'}
+ 'source': '22424723c2b049952e3b39f89555aadc275accf3'}
 D57_CAPTURE_PATHS = frozenset({
     'docs/evidence/d57-readable/synthetic-jvm-d57-current-light.png',
     'docs/evidence/d57-readable/synthetic-jvm-d57-current-dark.png',
