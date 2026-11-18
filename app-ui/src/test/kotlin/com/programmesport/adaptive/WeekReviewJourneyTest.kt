@@ -38,7 +38,10 @@ class WeekReviewJourneyTest {
         // The asynchronously populated Today layout can move after scrolling at
         // 200 %. This host journey checks the review and its writes; the native
         // journey separately exercises the actual pointer target.
-        compose.onNodeWithTag("open-week-review").performScrollTo().assertIsDisplayed().assertIsEnabled()
+        compose.awaitOrDump("bouton de la semaine posé") {
+            runCatching {compose.onNodeWithTag("open-week-review").performScrollTo().assertIsDisplayed()}.isSuccess
+        }
+        compose.onNodeWithTag("open-week-review").assertIsDisplayed().assertIsEnabled()
             .performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick) {assertTrue(it())}
         compose.awaitOrDump("revue actuelle") {compose.onAllNodesWithTag("week-review-current").fetchSemanticsNodes().isNotEmpty()}
     }
