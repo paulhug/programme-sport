@@ -1,3 +1,13 @@
+# État au 18/11/2026 (branche claude/sharp-knuth-ox64hf)
+
+- CI : le rejeu isolé (une JVM par classe) couvre les trois étapes de tests ; un test bloqué est rejoué seul et les suites non atteintes sont relancées (`tools/ci_v11_regressions.py`). Un vrai défaut échoue deux fois et bloque l'APK.
+- Corrigés depuis le 15/11 : `OutdoorTraceConsultationRace` (l'IO finissait avant la suspension ; scénario rejoué), `WeekReviewJourneyTest` (bouton qui bouge après défilement), `FirstGripReference` (arbre non fusionné), `SportLoop` (proposition encore en calcul), six défauts de l'audit Fable (`docs/AUDIT-FABLE-BETA.md`), import TCX rattaché au fuseau de l'appareil, temps d'effort des séances guidées (`activeDuration`).
+- Instables sous charge, verts seuls : `LiveStepGuidance`, `LiveEditAdmission`, `FinishedCorrection`, `ProgressLongitudinal`, `SessionContributionOrigin`, `GoalLifecycle`, `PrivateSurfaceSavedState`, `BodyAmbitionHostRevision`.
+- Limite d'environnement : `OutdoorTraceRestoreJourneyTest` (restauration atomique indisponible sur l'hôte).
+- À vérifier sur téléphone : terrain 3D MapLibre (source Terrarium), contour de commune et chef-lieu (WFS ADMIN EXPRESS), fiche du corps à mi-hauteur, rendu de la nouvelle peau.
+- Ouverts : soupçons A, B, C, E, G de l'audit Fable (session dédiée) ; branche `v2/illustrations-minimax` non compilable depuis le lot 9 (`facing` absent de `solveSplitPose`), deux tests rouges avant (bird_dog, burpee) — rien n'est intégré.
+- Anciennes polices Space Grotesk / Barlow conservées inutilisées : la provenance D58 n'admet pas leur suppression.
+
 # Résidus V1.1 — mise à jour du 15/11 au soir
 
 - Relance complète (GrokBot, TZ=UTC, code à jour) : logique métier et données 3356/0 ; app-ui 4196 tests, tout vert hors cas ci-dessous.

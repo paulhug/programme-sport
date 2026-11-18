@@ -1,3 +1,11 @@
+# Reprise — 18/11/2026
+
+**Organisation.** Fil 1 : refonte de l'interface et livraison APK, sur `claude/sharp-knuth-ox64hf` (seul à pousser vers `codex/convergence-experience-20261102`, qui déclenche la CI quand `docs/evidence/private-final/claude-review.json` change). Fil 2 : soupçons moteur de l'audit Fable, sur sa propre branche, intégrée après relecture. MiniMax : guides V2 candidats sur `v2/illustrations-minimax`.
+
+**Procédure de livraison CI.** Commit S → `python3 tools/claude_repin_d58.py <racine> S` → note dans `claude-review.json` → commit `[d56-preview-acceptance]` H → `tools/verify_private_final_review.py --expected-sha H …` (« admitted ») et `tools/v2/quality/gate.py --strict` (0) → pousser. Écrans épinglés (Ask, Brief, Chapters, Surfaces, Health2027) : après modification, `python3 tools/v2/quality/refresh_motion_pins.py --write` (autorisé par `.claude/settings.json`).
+
+**Livré depuis le 17/11.** Peau 2026-11 (bleu nuit, Figtree, icône famille Health, boutons pleins, champs sans cadre, univers en une teinte, plus de dégradés ni de contours décoratifs) ; Séance libre en 3 gestes ; Accueil séance d'abord ; carte rando (Plan IGN + relief + courbes par défaut, fond toujours clair, terrain 3D Terrarium, contour et cadrage de commune, calques cyclables / chemins / points d'eau / limites, pastille compacte, plus de boutons de zoom) ; intégrations Fable (audit et cerveau de coaching). Détails et réserves : `KNOWN_ISSUES.md`, section du 18/11.
+
 # V1 — consolidation opérationnelle du 5 novembre 2026
 
 Réception Studio supplémentaire : `fa92dfed` rouge causal (reprise autosave après correction bloquée), `1e2b6938` trois PASS/OS0 ; texte corrigé durable, dose appliquée inchangée. Full neuf des neuf modules réellement lancé sur `1e2b6938` à16:44:48UTC, sans filtre et avec compilation AndroidTest/Lint frais ; verdict en attente. Les sources ciblées antérieures restent distinctes, pas un Full composite.
