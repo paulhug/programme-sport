@@ -51,7 +51,8 @@ class FreeCompositeCreationToDayJourneyTest {
                     .performTouchInput { swipeUp(startY = height * .7f, endY = height * .4f, durationMillis = 500) }
             }
         }
-        tap("today-open-session")
+        // The session now opens the Day page; a pager page edge can sit under the swipe, so use the button's own action.
+        compose.onNodeWithTag("today-open-session").performSemanticsAction(SemanticsActions.OnClick)
     }
     private fun initialize(): AppModel {
         val model = vm()

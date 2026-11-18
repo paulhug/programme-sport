@@ -7,6 +7,8 @@ import androidx.compose.ui.test.junit4.ComposeContentTestRule
 internal fun openOutdoorPlannerForTest(rule: ComposeContentTestRule) {
     if (rule.onAllNodesWithTag("outdoor-sheet").fetchSemanticsNodes().isEmpty()) {
         val plan = hasClickAction() and hasText("Tracer un parcours")
+        // The second action waits behind the compact « + » pill.
+        if (rule.onAllNodes(plan).fetchSemanticsNodes().isEmpty()) { rule.onNodeWithTag("outdoor-more").performClick(); rule.waitForIdle() }
         rule.onNode(plan).performClick()
     }
     val state = rule.onNodeWithTag("outdoor-sheet").fetchSemanticsNode()
