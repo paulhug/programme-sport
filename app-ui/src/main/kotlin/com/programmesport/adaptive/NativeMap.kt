@@ -251,7 +251,8 @@ internal fun NativeRouteMap(
     regionalMaps: RegionalMapController? = null,
     pickTarget: String = "point",
     editableWaypoints: List<RouteWaypoint> = emptyList(),
-    initialLayer: MapLayer = MapLayer.OSM,
+    // Carte rando par défaut : Plan IGN (sentiers nommés, refuges, sommets cotés) + relief + courbes.
+    initialLayer: MapLayer = MapLayer.IGN,
     onMoveWaypoint: ((String, GeoPoint) -> Unit)? = null,
     restoredCamera: com.programmesport.experience.outdoor.OutdoorCameraPose? = null,
     creationProbe: NativeMapCreationProbe? = null,
@@ -330,8 +331,8 @@ internal fun NativeRouteMap(
     var canvasInRoot by remember { mutableStateOf(Offset.Zero) }
     val images = remember { mutableStateMapOf<Tile, ImageBitmap>() }
     var layerName by rememberSaveable { mutableStateOf(initialLayer.name) }
-    var relief by rememberSaveable { mutableStateOf(false) }
-    var contours by rememberSaveable { mutableStateOf(false) }
+    var relief by rememberSaveable { mutableStateOf(initialLayer == MapLayer.IGN) }
+    var contours by rememberSaveable { mutableStateOf(initialLayer == MapLayer.IGN) }
     var slopes by rememberSaveable { mutableStateOf(false) }
     var winter by rememberSaveable { mutableStateOf(false) }
     var expanded by rememberSaveable {mutableStateOf(false)}

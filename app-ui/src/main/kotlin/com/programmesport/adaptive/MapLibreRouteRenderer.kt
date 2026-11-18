@@ -330,6 +330,7 @@ internal class GuardedTileRequest(
                     provider = when {
                         com.programmesport.map.VectorBasemapSource.resource(url) != null -> TileProvider.OPEN_FREE_MAP
                         url.startsWith("https://tile.openstreetmap.org/") -> TileProvider.OSM
+                        url.startsWith("https://s3.amazonaws.com/elevation-tiles-prod/") -> TileProvider.TERRAIN
                         else -> TileProvider.IGN
                     }
                     if(admitted==null) {
@@ -558,7 +559,8 @@ internal fun nativeTileRequestAllowed(value:String):Boolean =
     com.programmesport.map.VectorBasemapSource.resource(value) != null || runCatching {
     MapNetworkPolicy.url(value,tile=true)
     val uri=URI(value)
-    if(uri.host=="tile.openstreetmap.org") {
+    if(MapNetworkPolicy.terrainTile(uri)) true
+    else if(uri.host=="tile.openstreetmap.org") {
         val match=Regex("/([0-9]{1,2})/([0-9]{1,6})/([0-9]{1,6})\\.png").matchEntire(uri.path) ?: return@runCatching false
         val (zText,xText,yText)=match.destructured
         val z=zText.toInt();val x=xText.toInt();val y=yText.toInt()
@@ -1473,6 +1475,16 @@ internal fun routeMapStyle(layers: List<MapLayer>, route: RunningRoute?, alterna
             "raster-saturation" to JsonPrimitive(if(choice==MapLayer.IGN)-.12f else 0f),
             "raster-contrast" to JsonPrimitive(if(choice==MapLayer.IGN)-.06f else 0f),"raster-fade-duration" to JsonPrimitive(if(motion)150 else 0)))
         }
+        // Relief partout (montagne, colline, pas seulement la ville) : une grille d'altitude mondiale nourrit
+        // l'ombrage et le terrain 3D que l'inclinaison de la caméra révèle.
+        sources["terrain-dem"]=JsonObject(mapOf("type" to literal("raster-dem"),
+            "tiles" to JsonArray(listOf(literal(tileResource(MapNetworkPolicy.TERRAIN_TILES)))),
+            "encoding" to literal("terrarium"),"tileSize" to JsonPrimitive(256),"maxzoom" to JsonPrimitive(15)))
+        if (MapLayer.PHOTO !in layers) layer("terrain-shade","hillshade","terrain-dem",paint(
+            "hillshade-exaggeration" to JsonPrimitive(if(dark).35f else .45f),
+            "hillshade-shadow-color" to literal(if(dark)"#000000" else "#3E4A44"),
+            "hillshade-highlight-color" to literal(if(dark)"#2A3346" else "#FFFFFF"),
+            "hillshade-accent-color" to literal(if(dark)"#000000" else "#5A6660")))
         rendered.addAll(vectorLabels)
     }
     if (local) {
@@ -1550,6 +1562,7 @@ internal fun routeMapStyle(layers: List<MapLayer>, route: RunningRoute?, alterna
     val document=linkedMapOf<String,JsonElement>("version" to JsonPrimitive(8),"name" to literal("Programme Sport · Outdoor"),
         "sources" to JsonObject(sources),"layers" to JsonArray(rendered),
         "transition" to JsonObject(mapOf("duration" to JsonPrimitive(0),"delay" to JsonPrimitive(0))))
+    if ("terrain-dem" in sources) document["terrain"]=JsonObject(mapOf("source" to literal("terrain-dem"),"exaggeration" to JsonPrimitive(1.3)))
     glyphs?.let {document["glyphs"]=literal(it)}
     regionalAttribution?.let { document["metadata"]=JsonObject(mapOf("attribution" to literal(it))) }
     return JsonObject(document).toString()

@@ -33,10 +33,18 @@ object MapNetworkPolicy {
 
     private fun allowed(uri: URI, channel: MapChannel): Boolean = when (channel) {
         MapChannel.ROUTING -> uri.host in routing
-        MapChannel.TILE -> uri.host in tiles
+        MapChannel.TILE -> uri.host in tiles || terrainTile(uri)
         MapChannel.RELIEF -> relief(uri)
         MapChannel.PLACES -> places(uri)
     }
+
+    /** Tuiles d'altitude mondiales libres (Terrarium, AWS Open Data) pour le relief 3D et l'ombrage, partout. */
+    const val TERRAIN_TILES = "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"
+    private val terrainPath = Regex("/elevation-tiles-prod/terrarium/([0-9]{1,2})/([0-9]{1,6})/([0-9]{1,6})\\.png")
+    fun terrainTile(uri: URI): Boolean = uri.host == "s3.amazonaws.com" && uri.rawQuery == null &&
+        terrainPath.matchEntire(uri.path ?: "")?.destructured?.let { (z, x, y) ->
+            val zoom = z.toInt(); zoom in 0..15 && x.toInt() in 0 until (1 shl zoom) && y.toInt() in 0 until (1 shl zoom)
+        } == true
 
     private fun relief(uri: URI): Boolean {
         if (uri.rawQuery != null) return false
