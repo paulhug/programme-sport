@@ -84,7 +84,7 @@ internal fun HealthHistory2027(
         // Fil d'Ariane : tout l'historique › 2024 › mars 2024.
         FlowRow(verticalArrangement = Arrangement.Center, horizontalArrangement = Arrangement.spacedBy(2.dp), modifier = Modifier.testTag("health-history-crumbs")) {
             scene.breadcrumb.forEachIndexed { i, c ->
-                if (i > 0) Text("›", Modifier.align(Alignment.CenterVertically), color = colors.onSurfaceVariant)
+                if (i > 0) Icon(SportIcons.ChevronForward, null, Modifier.align(Alignment.CenterVertically), tint = colors.onSurfaceVariant)
                 val last = i == scene.breadcrumb.lastIndex
                 TextButton({ if (!last) onCrumb(c) }, enabled = !last, contentPadding = PaddingValues(horizontal = 6.dp)) {
                     Text(c.labelFr, fontWeight = if (last) FontWeight.Bold else FontWeight.Normal, color = if (last) colors.onSurface else colors.primary)

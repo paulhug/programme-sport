@@ -878,7 +878,7 @@ private fun StoryRow(title: String, detail: String, trailing: String?, tag: Stri
                 Text(detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 trailing?.let { Text(it, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold) }
             }
-            Text("›", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Icon(SportIcons.ChevronForward, null,  tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }

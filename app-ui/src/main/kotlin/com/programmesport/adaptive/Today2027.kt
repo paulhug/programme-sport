@@ -726,7 +726,7 @@ private fun SessionHeroContent(hero: Hero.Session, ui: TodayUi, anatomy: TodayAn
                 maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
-    Text(hero.overlineFr.uppercase(Locale.FRENCH), style = SportType.overline, color = d.muted)
+    Text(hero.overlineFr, style = SportType.overline, color = d.muted)
     Text(com.programmesport.SessionTitlePresentation.title(hero.nameFr), style = MaterialTheme.typography.displaySmall.copy(fontWeight = FontWeight.ExtraBold, lineHeight = 38.sp))
     FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(hero.durationFr, style = SportType.metric.copy(fontSize = 40.sp, lineHeight = 44.sp))
@@ -795,7 +795,7 @@ internal fun SessionStructure(timeline: SessionTimeline, focus: Int?, d: Dawn, d
             timeline.blocks.forEach { b ->
                 val weight = (b.end - b.start).coerceAtLeast(0.001f)
                 Box(Modifier.weight(weight)) {
-                    if (b.end - b.start >= 0.14f) Text(b.labelFr.uppercase(Locale.FRENCH), style = SportType.overline.copy(fontSize = 9.sp), color = d.muted, maxLines = 1, overflow = TextOverflow.Clip)
+                    if (b.end - b.start >= 0.14f) Text(b.labelFr, style = SportType.overline.copy(fontSize = 9.sp), color = d.muted, maxLines = 1, overflow = TextOverflow.Clip)
                 }
             }
         }

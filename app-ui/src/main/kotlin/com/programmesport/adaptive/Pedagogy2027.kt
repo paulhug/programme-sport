@@ -182,7 +182,7 @@ internal fun GlossaryTerms2027(terms: List<GlossaryTerm>, title: String, tag: St
             Surface(color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = .6f), shape = RoundedCornerShape(16.dp),
                 modifier = Modifier.fillMaxWidth().testTag("glossary-definition")) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Overline(t.category.uppercase())
+                    Overline(t.category)
                     Text(t.term, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                     Text(t.definition, style = MaterialTheme.typography.bodyMedium)
                     Text("Exemple : ${t.example}", style = MaterialTheme.typography.bodySmall)

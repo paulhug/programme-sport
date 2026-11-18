@@ -175,7 +175,7 @@ internal fun UniverseTopBar(backFr: String, backDescriptionFr: String, onBack: (
 @Composable
 internal fun UniverseHeader(overlineFr: String?, titleFr: String, titleTag: String? = null, content: @Composable ColumnScope.() -> Unit = {}) {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        overlineFr?.let { Text(it.uppercase(), style = MaterialTheme.typography.labelMedium, color = OutdoorTone.planned, fontWeight = FontWeight.SemiBold) }
+        overlineFr?.let { Text(it, style = MaterialTheme.typography.labelMedium, color = OutdoorTone.planned, fontWeight = FontWeight.SemiBold) }
         var m = Modifier.semantics { heading() }
         if (titleTag != null) m = m.testTag(titleTag)
         FitText(titleFr, MaterialTheme.typography.headlineMedium, m, fontWeight = FontWeight.SemiBold)

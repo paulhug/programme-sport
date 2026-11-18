@@ -1196,7 +1196,7 @@ internal fun ChatThread(
                 Text(welcome.privacyFr, style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("assistant-welcome-privacy"))
             }
             SuggestionGroup("POUR COMMENCER", welcome.everyday, onSuggestion)
-            welcome.withDataTitleFr?.let { SuggestionGroup(it.uppercase(), welcome.withData, onSuggestion) }
+            welcome.withDataTitleFr?.let { SuggestionGroup(it, welcome.withData, onSuggestion) }
         }
         return
     }

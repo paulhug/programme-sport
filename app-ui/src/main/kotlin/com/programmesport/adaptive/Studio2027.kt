@@ -153,8 +153,7 @@ internal fun StudioSection(titleFr: String, detailFr: String? = null, content: @
 /** Une carte calme qui regroupe des champs liés (dose, exécution, charge). */
 @Composable
 internal fun StudioPanel(titleFr: String, icon: ImageVector? = null, tag: String? = null, content: @Composable ColumnScope.() -> Unit) {
-    Surface(shape = RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.surfaceContainerLow,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant), modifier = Modifier.fillMaxWidth().let { if (tag != null) it.testTag(tag) else it }) {
+    Surface(shape = RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.surfaceContainer, modifier = Modifier.fillMaxWidth().let { if (tag != null) it.testTag(tag) else it }) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 icon?.let { Icon(it, null, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.secondary) }

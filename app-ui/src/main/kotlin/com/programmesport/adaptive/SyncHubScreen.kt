@@ -364,8 +364,7 @@ private fun SourceCard(row: SourceRow, onOpen: (() -> Unit)?, extra: (@Composabl
     // Une carte qui s'ouvre est un seul bouton lu en entier ; la carte des fichiers garde ses deux imports atteignables.
     if (onOpen != null) m = m.semantics(mergeDescendants = true) { contentDescription = row.spokenFr }
         .clickable(onClickLabel = "Ouvrir ${row.titleFr}", role = Role.Button, onClick = onOpen)
-    Surface(m.testTag("source-${row.key.name.lowercase()}"), shape = shape, color = MaterialTheme.colorScheme.surface,
-        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) {
+    Surface(m.testTag("source-${row.key.name.lowercase()}"), shape = shape, color = MaterialTheme.colorScheme.surfaceContainer) {
         Column(Modifier.padding(horizontal = 16.dp, vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Column(Modifier.fillMaxWidth().then(if (onOpen == null) Modifier.semantics(mergeDescendants = true) { contentDescription = row.spokenFr } else Modifier),
                 verticalArrangement = Arrangement.spacedBy(6.dp)) {

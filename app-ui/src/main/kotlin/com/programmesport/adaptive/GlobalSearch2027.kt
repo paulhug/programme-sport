@@ -126,7 +126,7 @@ private fun ResultGroup(group: SearchGroup, openDefinition: String?, toggleDefin
     open: (SearchHit) -> Unit, thumbnail: (@Composable (SearchHit) -> Unit)?) {
     Column(Modifier.testTag("global-search-group-${group.kind.name.lowercase()}"), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         val count = group.hits.size + group.hidden
-        Text("${group.titleFr.uppercase(java.util.Locale.FRENCH)} · $count", style = SportType.overline, color = MaterialTheme.colorScheme.onSurfaceVariant,
+        Text("${group.titleFr} · $count", style = SportType.overline, color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.semantics { heading() })
         Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = .45f), modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.padding(vertical = 4.dp)) {

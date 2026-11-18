@@ -182,7 +182,7 @@ internal fun GestureCard(g: GestureFocus, sketch: @Composable (String) -> Unit, 
                 }
             }
             val content: @Composable (Modifier) -> Unit = { m -> Column(m, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text("LE GESTE DU JOUR · ${g.tierFr.uppercase(Locale.FRENCH)}", style = SportType.overline, color = d.muted)
+                    Text("Le geste du jour · ${g.tierFr}", style = SportType.overline, color = d.muted)
                     Text(g.nameFr, style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.ExtraBold), color = d.ink)
                     Text(g.keyPointFr, style = MaterialTheme.typography.bodyMedium, color = d.ink)
                     g.errorFr?.let { err ->
