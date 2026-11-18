@@ -434,5 +434,18 @@ suspend fun typed(ownerTicket:CoroutineContext) { ownerTicket.requireCurrent() }
         self.assertEqual(0,result,output)  # Kotlin must reject this type error; imports are available.
 
 
+
+class ExtensionDeclarations(unittest.TestCase):
+    def test_extension_function_declares_its_name(self):
+        """18/11 : `fun Settings.civilZone(...)` déclare `civilZone` ; son import n'est pas fantôme."""
+        match = checker.DECL_RE.match("fun Settings.civilZone(device: java.time.ZoneId): java.time.ZoneId =")
+        self.assertIsNotNone(match)
+        self.assertEqual("civilZone", match.group(1))
+
+    def test_generic_and_nullable_receivers_are_skipped(self):
+        self.assertEqual("first2", checker.DECL_RE.match("internal fun <T> List<T>?.first2(): T? = null").group(1))
+        self.assertEqual("plain", checker.DECL_RE.match("val plain = 1").group(1))
+
+
 if __name__ == "__main__":
     unittest.main()
