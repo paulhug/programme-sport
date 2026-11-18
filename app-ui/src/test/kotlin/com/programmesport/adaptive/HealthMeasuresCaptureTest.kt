@@ -70,7 +70,9 @@ class HealthMeasuresCaptureTest {
             waitTag("retour accueil", "health-object-CARDIO")
             // Detailed heart rate is reached through the heart family page (« Voir le cœur »).
             compose.onNodeWithTag("health-family-CARDIO").performScrollTo().performClick()
-            compose.awaitOrDump("page cœur") { compose.onAllNodesWithText("Fréquence cardiaque", substring = true).fetchSemanticsNodes().isNotEmpty() }
+            // L'accueil nomme aussi la fréquence cardiaque : attendre la page de la famille elle-même, puis sa ligne.
+            waitTag("page cœur", "health-family-title")
+            compose.awaitOrDump("page cœur") { compose.onAllNodes(hasText("Fréquence cardiaque", substring = true) and hasClickAction()).fetchSemanticsNodes().isNotEmpty() }
             compose.onAllNodes(hasText("Fréquence cardiaque", substring = true) and hasClickAction()).onFirst().performScrollTo().performClick()
             waitTag("fréquence cardiaque", "health-metric-title")
             compose.awaitOrDump("lecture FC", 60_000) { compose.onAllNodesWithTag("health-loading").fetchSemanticsNodes().isEmpty() }
@@ -88,7 +90,7 @@ class HealthMeasuresCaptureTest {
             if (compose.onAllNodesWithTag("health-line-steps").fetchSemanticsNodes().isEmpty()) {
                 compose.onNodeWithTag("health-family-ACTIVITY").performScrollTo().performClick()
                 waitTag("pas", "health-section-steps")
-                compose.onAllNodes(hasClickAction() and hasText("Détail ›") and hasAnyAncestor(hasTestTag("health-section-steps")))
+                compose.onAllNodes(hasClickAction() and hasText("Détail") and hasAnyAncestor(hasTestTag("health-section-steps")))
                     .onFirst().performScrollTo().performClick()
             } else compose.onNodeWithTag("health-line-steps").performScrollTo().performClick()
             waitTag("pas par jour", "health-metric-chart")

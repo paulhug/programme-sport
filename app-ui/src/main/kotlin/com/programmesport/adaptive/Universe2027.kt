@@ -43,7 +43,8 @@ data class UniversePalette(
     val tint: Color,
     val onTint: Color,
 ) {
-    val brush: Brush get() = Brush.linearGradient(hero)
+    /** Refonte 2026-11 : une couleur pleine (la teinte médiane du héros), jamais un dégradé. */
+    val brush: Brush get() = androidx.compose.ui.graphics.SolidColor(hero[1])
 }
 
 enum class Universe { TODAY, TRAINING, HEALTH, OUTDOOR, ASSISTANT }
@@ -112,12 +113,9 @@ object Universes {
 @Composable
 internal fun universe(u: Universe): UniversePalette = Universes.palette(u, MaterialTheme.colorScheme.background.luminance() < .2f)
 
-/** Un fond de héros : le dégradé de l'univers, avec une lumière douce en haut à droite. */
+/** Un fond de héros : la couleur pleine de l'univers. */
 @Composable
 internal fun HeroBackground(palette: UniversePalette, modifier: Modifier = Modifier, content: @Composable BoxScope.() -> Unit) {
-    Box(modifier.background(palette.brush).drawBehind {
-        val c = androidx.compose.ui.geometry.Offset(size.width * .92f, 0f)
-        val r = size.maxDimension * .75f
-        drawCircle(Brush.radialGradient(listOf(Color.White.copy(alpha = .20f), Color.Transparent), center = c, radius = r), radius = r, center = c)
-    }, content = content)
+    // Refonte 2026-11 : un aplat de la couleur de l'univers, sans halo ni dégradé.
+    Box(modifier.background(palette.brush), content = content)
 }

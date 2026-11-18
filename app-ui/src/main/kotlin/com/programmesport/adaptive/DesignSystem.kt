@@ -322,7 +322,7 @@ fun EmptyState(
         verticalArrangement = Arrangement.spacedBy(Spacing.headingGap),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Box(Modifier.size(104.dp).background(androidx.compose.ui.graphics.Brush.radialGradient(listOf(tint.copy(alpha = .22f), tint.copy(alpha = .04f))),
+        Box(Modifier.size(104.dp).background(tint.copy(alpha = .12f),
             androidx.compose.foundation.shape.CircleShape), contentAlignment = Alignment.Center) {
             Icon(icon, null, Modifier.size(40.dp), tint)
         }

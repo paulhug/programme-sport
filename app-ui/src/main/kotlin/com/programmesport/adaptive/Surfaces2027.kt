@@ -3,6 +3,8 @@
 package com.programmesport.adaptive
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
@@ -54,10 +56,9 @@ import com.programmesport.experience.timeline.LifeTimeline
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-private val EmberA = Color(0xFFFF5A3F)
-private val GoldA = Color(0xFFE9B865)
-private val ScanA = Color(0xFF8C7BFF)
-private val AmberA = Color(0xFFFF9446)
+// Encodage des graphiques (données, pas décor) : l'orange de l'entraînement, le bleu de l'assistant pour l'hypothèse.
+private val ScanA = Color(0xFF2F6BEF)
+private val AmberA = Color(0xFFE0603A)
 
 // ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 // P4 — L'ACTION : préparée (cadre braise pointillé, rien n'est écrit), réalisée (cadre or plein, reçu, annulation).
@@ -72,37 +73,42 @@ private val AmberA = Color(0xFFFF9446)
 internal fun ActionCard2027(view: ActionView, onConfirm: () -> Unit, onDismiss: () -> Unit, onUndo: () -> Unit, modifier: Modifier = Modifier, confirmLabel:String="Valider", confirmEnabled:Boolean=true, dismissLabel:String="Pas maintenant") {
     val colors = MaterialTheme.colorScheme
     val done = view.phase == ActionPhase.DONE || view.phase == ActionPhase.UNDOING
-    val frame = when (view.phase) { ActionPhase.PREPARED, ActionPhase.WRITING -> EmberA; ActionPhase.DONE, ActionPhase.UNDOING -> GoldA; ActionPhase.UNDONE -> colors.outline; ActionPhase.REFUSED -> colors.error }
+    val training = universe(Universe.TRAINING); val health = universe(Universe.HEALTH)
+    // L'état se lit à l'icône et au libellé, sur une surface teintée : préparé (rien n'est écrit), fait, annulé, refusé.
+    val frame = when (view.phase) { ActionPhase.PREPARED, ActionPhase.WRITING -> training.accent; ActionPhase.DONE, ActionPhase.UNDOING -> health.accent; ActionPhase.UNDONE -> colors.onSurfaceVariant; ActionPhase.REFUSED -> colors.error }
+    val surface = when (view.phase) { ActionPhase.PREPARED, ActionPhase.WRITING -> training.tint; ActionPhase.DONE, ActionPhase.UNDOING -> health.tint; else -> colors.surfaceContainerLow }
+    val stateIcon = when (view.phase) { ActionPhase.PREPARED, ActionPhase.WRITING -> SportIcons.Edit; ActionPhase.DONE -> SportIcons.Check; ActionPhase.UNDOING, ActionPhase.UNDONE -> SportIcons.Undo; ActionPhase.REFUSED -> SportIcons.Info }
     val overline = when (view.phase) {
-        ActionPhase.PREPARED -> "PRÉPARÉ · RIEN N'EST ÉCRIT"; ActionPhase.WRITING -> "ÉCRITURE EN COURS"; ActionPhase.DONE -> "FAIT"
-        ActionPhase.UNDOING -> "ANNULATION EN COURS"; ActionPhase.UNDONE -> "ANNULÉ"; ActionPhase.REFUSED -> "RIEN N'A ÉTÉ ÉCRIT"
+        ActionPhase.PREPARED -> "Préparé · rien n'est écrit"; ActionPhase.WRITING -> "Écriture en cours"; ActionPhase.DONE -> "Fait"
+        ActionPhase.UNDOING -> "Annulation en cours"; ActionPhase.UNDONE -> "Annulé"; ActionPhase.REFUSED -> "Rien n'a été écrit"
     }
-    Column(modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(colors.surfaceContainerLow)
-        .drawBehind {
-            val stroke = Stroke(if (done) 2.dp.toPx() else 1.5.dp.toPx(),
-                pathEffect = if (view.phase == ActionPhase.PREPARED || view.phase == ActionPhase.WRITING) PathEffect.dashPathEffect(floatArrayOf(12f, 8f)) else null)
-            drawRoundRect(frame, cornerRadius = CornerRadius(24.dp.toPx()), style = stroke)
-        }
+    Column(modifier.fillMaxWidth().clip(Calm.cardShape).background(surface)
         .semantics { liveRegion = LiveRegionMode.Polite }
-        .padding(18.dp).testTag("action-card-${view.phase.name.lowercase()}"), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text(overline, style = SportType.overline, color = frame, modifier = Modifier.testTag("action-card-overline"))
-        Text(view.verbFr, style = MaterialTheme.typography.labelLarge, color = colors.onSurfaceVariant)
-        Text(view.objectFr, style = MaterialTheme.typography.titleLarge)
+        .padding(Calm.padding).testTag("action-card-${view.phase.name.lowercase()}"), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            IconBadge(stateIcon, frame, 32.dp)
+            Text(overline, style = MaterialTheme.typography.labelLarge, color = colors.onSurface, modifier = Modifier.testTag("action-card-overline"))
+        }
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(view.verbFr, style = MaterialTheme.typography.labelLarge, color = colors.onSurfaceVariant)
+            Text(view.objectFr, style = MaterialTheme.typography.titleLarge)
+        }
         // Avant → après : la seule chose qui change, en deux pastilles ; l'après prend la couleur de l'état.
         view.changes.forEach { c ->
             Column(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.semantics(mergeDescendants = true) {
                 contentDescription = "${c.labelFr} : ${c.beforeFr}, puis ${c.afterFr}"
             }.testTag("action-change")) {
-                Text(c.labelFr.uppercase(Locale.FRENCH), style = SportType.overline, color = colors.onSurfaceVariant)
+                CalmLabel(c.labelFr)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp), itemVerticalAlignment = Alignment.CenterVertically) {
-                    Pill(c.beforeFr, colors.surfaceContainerHighest, colors.onSurfaceVariant, struck = done)
-                    Text("→", style = MaterialTheme.typography.titleMedium, color = colors.onSurfaceVariant)
-                    Pill(c.afterFr, frame.copy(alpha = .18f), colors.onSurface, struck = view.phase == ActionPhase.UNDONE)
+                    Pill(c.beforeFr, colors.surface.copy(alpha = .7f), colors.onSurfaceVariant, struck = done)
+                    Icon(SportIcons.ChevronForward, null, Modifier.size(18.dp), colors.onSurfaceVariant)
+                    Pill(c.afterFr, colors.surface, colors.onSurface, struck = view.phase == ActionPhase.UNDONE)
                 }
             }
         }
         view.keptFr?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant) }
-        AnimatedContent(view.phase, transitionSpec = { fadeIn(tween(200)) togetherWith fadeOut(tween(150)) }, label = "action-phase") { phase ->
+        val motion = rememberSportMotion()
+        AnimatedContent(view.phase, transitionSpec = { if (motion) fadeIn(tween(200)) togetherWith fadeOut(tween(150)) else EnterTransition.None togetherWith ExitTransition.None }, label = "action-phase") { phase ->
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 when (phase) {
                     ActionPhase.PREPARED -> {
@@ -120,7 +126,7 @@ internal fun ActionCard2027(view: ActionView, onConfirm: () -> Unit, onDismiss: 
                         view.undoSecondsLeft?.let { left ->
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                                 UndoRing(left)
-                                OutlinedButton(onUndo, modifier = Modifier.testTag("action-undo")) { Text("Annuler ($left s)") }
+                                FilledTonalButton(onUndo, modifier = Modifier.heightIn(min = 48.dp).testTag("action-undo")) { Text("Annuler ($left s)") }
                             }
                         } ?: Text("La fenêtre d'annulation est close ; l'objet garde son nouvel état.", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
                         TextButton(onDismiss, Modifier.testTag("action-close")) { Text("Fermer") }
@@ -148,12 +154,13 @@ private fun Pill(text: String, bg: Color, fg: Color, struck: Boolean) {
 @Composable
 private fun UndoRing(left: Int) {
     val motion = rememberSportMotion()
+    val ring = universe(Universe.HEALTH).accent
     val sweep = remember { Animatable(left / 8f) }
     LaunchedEffect(left, motion) { if (motion) sweep.animateTo(((left - 1).coerceAtLeast(0)) / 8f, tween(1000, easing = LinearEasing)) else sweep.snapTo(left / 8f) }
     Canvas(Modifier.size(28.dp)) {
         val s = 3.dp.toPx()
-        drawCircle(GoldA.copy(alpha = .25f), style = Stroke(s))
-        drawArc(GoldA, -90f, 360f * sweep.value.coerceIn(0f, 1f), false, style = Stroke(s, cap = StrokeCap.Round),
+        drawCircle(ring.copy(alpha = .25f), style = Stroke(s))
+        drawArc(ring, -90f, 360f * sweep.value.coerceIn(0f, 1f), false, style = Stroke(s, cap = StrokeCap.Round),
             topLeft = Offset(s / 2, s / 2), size = Size(size.width - s, size.height - s))
     }
 }
@@ -192,15 +199,15 @@ internal fun FuturesCompare2027(arms: List<FutureArm>, modifier: Modifier = Modi
         val top = (s.base.weeks + s.alt.weeks).maxOfOrNull { it.totalSeconds }?.coerceAtLeast(1) ?: 1
         ArmRiver("Tel qu'il est", s.base, weeks, top, ghost = false)
         ArmRiver("Sous hypothèse · ${s.alt.arm.labelFr}", s.alt, weeks, top, ghost = true)
-        Text("POURQUOI ELLES DIVERGENT", style = SportType.overline, color = colors.onSurfaceVariant)
+        CalmLabel("Pourquoi elles divergent")
         if (s.identical) Text("Aucun écart : l'hypothèse ne change rien à ce qui est prévu ni proposé.", style = MaterialTheme.typography.bodyMedium,
             modifier = Modifier.testTag("futures-identical"))
         var page by rememberSaveable(base.id,alt?.id,s.divergences.size) {mutableIntStateOf(0)}
         val start=(page*8).coerceAtMost((s.divergences.size-1).coerceAtLeast(0)/8*8)
         s.divergences.drop(start).take(8).forEach { d ->
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.testTag("futures-divergence-${d.kind.name.lowercase()}")) {
-                Text(when (d.kind) { DivergenceKind.REMOVED -> "−"; DivergenceKind.ADDED -> "+"; DivergenceKind.REFUSED -> "×"; else -> "≠" },
-                    style = MaterialTheme.typography.titleMedium, color = if (d.kind == DivergenceKind.REFUSED) colors.error else ScanA)
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically, modifier = Modifier.testTag("futures-divergence-${d.kind.name.lowercase()}")) {
+                Icon(when (d.kind) { DivergenceKind.REMOVED -> OutdoorIcons2027.Minus; DivergenceKind.ADDED -> SportIcons.Add; DivergenceKind.REFUSED -> SportIcons.Close; else -> OutdoorIcons2027.Transfer },
+                    null, Modifier.size(18.dp), if (d.kind == DivergenceKind.REFUSED) colors.error else universe(Universe.ASSISTANT).accent)
                 Text(d.textFr, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
             }
         }
@@ -311,9 +318,9 @@ internal fun TerrainRibbon2027(reading: AtlasReading, modifier: Modifier = Modif
     val colors = MaterialTheme.colorScheme
     val u = universe(Universe.OUTDOOR)
     var selected by remember(reading) { mutableStateOf<String?>(null) }
-    Column(modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(colors.surfaceContainerLow).padding(18.dp).testTag("terrain-ribbon"),
+    Column(modifier.fillMaxWidth().clip(Calm.cardShape).background(colors.surfaceContainerLow).padding(Calm.padding).testTag("terrain-ribbon"),
         verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text("ATLAS · ${reading.routeNameFr.uppercase(Locale.FRENCH)}", style = SportType.overline, color = colors.onSurfaceVariant)
+        CalmCardHeader(SportIcons.Mountain, reading.routeNameFr, u.accent)
         Text(AtlasRibbon.summaryFr(reading), style = MaterialTheme.typography.titleMedium, modifier = Modifier.testTag("terrain-summary"))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(18.dp)) {
             Column { Text(LifeTimeline.distanceFr(reading.followedM), style = SportType.metric.copy(fontSize = 26.sp)); Text("prouvés sur ${LifeTimeline.distanceFr(reading.routeM)}", style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant) }
@@ -370,14 +377,13 @@ internal fun TerrainRibbon2027(reading: AtlasReading, modifier: Modifier = Modif
                     if (selected == s.id) {
                         Text(listOfNotNull(s.gradePercent?.let { "pente moyenne ${"%.1f".format(Locale.FRENCH, it)} %" }, s.activeSeconds?.let { "temps actif ${AtlasRibbon.activeFr(it)}" })
                             .joinToString(" · ").ifEmpty { "Aucune mesure sur ce tronçon." }, style = MaterialTheme.typography.bodySmall)
-                        s.causesFr.forEach { Text("○ $it", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant) }
+                        s.causesFr.forEach { Text(it, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant) }
                     }
                 }
             }
         }
-        if (reading.notesFr.isNotEmpty()) {
-            Text("CE QUE LA TRACE NE PROUVE PAS", style = SportType.overline, color = colors.onSurfaceVariant)
-            reading.notesFr.take(5).forEach { Text("○ $it", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant) }
+        if (reading.notesFr.isNotEmpty()) Disclosure("Ce que la trace ne prouve pas", "terrain-notes", icon = SportIcons.Info) {
+            reading.notesFr.take(5).forEach { Text(it, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant) }
         }
     }
 }

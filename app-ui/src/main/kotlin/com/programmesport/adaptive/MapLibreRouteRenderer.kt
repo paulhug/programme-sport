@@ -557,7 +557,8 @@ internal class GuardedTileRequest(
 /** Restrict the specialized engine to the exact published layers and visible raster tile URLs. */
 /** Calques thématiques activables : la carte reste lisible, chacun ajoute ce qu'il cherche. */
 internal enum class MapTheme(val titleFr: String) {
-    CYCLE("Pistes cyclables"), RUN("Chemins et sentiers"), WATER("Points d'eau"), BOUNDARIES("Régions et départements")
+    CYCLE("Pistes cyclables"), RUN("Chemins et sentiers"), WATER("Points d'eau"), BOUNDARIES("Régions et départements"),
+    HUTS("Refuges et abris"), PEAKS("Sommets"), TOILETS("Toilettes")
 }
 
 internal fun nativeTileRequestAllowed(value:String):Boolean =
@@ -1509,6 +1510,32 @@ internal fun routeMapStyle(layers: List<MapLayer>, route: RunningRoute?, alterna
             if (MapTheme.BOUNDARIES in themes) layer("theme-boundaries","line",src,paint("line-color" to literal("#7A4FA0"),
                 "line-width" to JsonPrimitive(1.6f),"line-dasharray" to JsonArray(listOf(JsonPrimitive(3),JsonPrimitive(2)))),
                 JsonArray(listOf(literal("<="),literal("admin_level"),JsonPrimitive(6))),sourceLayer="boundary")
+            // Calques de randonnée (refuges, sommets, toilettes) : des repères nets, posés sur n'importe quel fond, avec leur nom.
+            fun field(key:String,vararg values:String)=JsonArray(listOf(literal("in"),JsonArray(listOf(literal("get"),literal(key))),
+                JsonArray(listOf(literal("literal"),JsonArray(values.map(::literal))))))
+            fun either(vararg values:String)=any(field("class",*values),field("subclass",*values))
+            fun frName()=JsonArray(listOf(literal("coalesce"),JsonArray(listOf(literal("get"),literal("name:fr"))),
+                JsonArray(listOf(literal("get"),literal("name"))),literal("")))
+            fun marker(id:String,sourceLayer:String,filter:JsonElement?,color:String,radius:Float,minzoom:Int,text:JsonElement?,textMinzoom:Int) {
+                layer("theme-$id","circle",src,paint("circle-radius" to JsonPrimitive(radius),"circle-color" to literal(color),
+                    "circle-stroke-color" to literal("#FFFFFF"),"circle-stroke-width" to JsonPrimitive(2)),filter,minzoom=minzoom,sourceLayer=sourceLayer)
+                text?.let { field -> rendered += JsonObject(buildMap {
+                    put("id",literal("theme-$id-labels"));put("type",literal("symbol"));put("source",literal(src))
+                    put("source-layer",literal(sourceLayer));put("minzoom",JsonPrimitive(textMinzoom));filter?.let { put("filter",it) }
+                    put("layout",JsonObject(mapOf("text-field" to field,"text-font" to JsonArray(listOf(literal(com.programmesport.map.VectorBasemapSource.FONT_BOLD))),
+                        "text-size" to JsonPrimitive(12),"text-offset" to JsonArray(listOf(JsonPrimitive(0),JsonPrimitive(1.1))),"text-anchor" to literal("top"),
+                        "text-optional" to JsonPrimitive(true))))
+                    put("paint",paint("text-color" to literal(color),"text-halo-color" to literal("#FFFFFF"),"text-halo-width" to JsonPrimitive(1.6)))
+                }) }
+            }
+            if (MapTheme.HUTS in themes) marker("huts","poi",either("alpine_hut","wilderness_hut","shelter"),"#B5532A",6.5f,10,frName(),12)
+            if (MapTheme.PEAKS in themes) marker("peaks","mountain_peak",null,"#6B4E2E",4.5f,9,
+                // Le fond vectoriel nomme déjà ses sommets ; sur IGN, le calque ajoute nom et altitude.
+                if (MapLayer.OSM in layers || MapLayer.PHOTO in layers) null else JsonArray(listOf(literal("case"),
+                    JsonArray(listOf(literal("has"),literal("ele"))),
+                    JsonArray(listOf(literal("concat"),frName(),literal(" · "),JsonArray(listOf(literal("to-string"),JsonArray(listOf(literal("get"),literal("ele"))))),literal(" m"))),
+                    frName())),11)
+            if (MapTheme.TOILETS in themes) marker("toilets","poi",either("toilets"),"#3B6EA8",5.5f,12,literal("WC"),14)
         }
         // Relief partout (montagne, colline, pas seulement la ville) : une grille d'altitude mondiale nourrit
         // l'ombrage et le terrain 3D que l'inclinaison de la caméra révèle.

@@ -19,6 +19,8 @@ import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -545,7 +547,8 @@ private suspend fun <T> santeSoftly(block: suspend () -> T): T? = try { block() 
 
 // ——— Typographie et éléments communs ——————————————————————————————————————————————
 
-@Composable private fun santeTitle() = MaterialTheme.typography.headlineMedium.copy(fontFamily = FontFamily.Serif)
+// Refonte 2026-11 : titres dans la police de l'application (plus de sérif ni d'italique), comme les grandes applications de santé.
+@Composable private fun santeTitle() = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.SemiBold)
 @Composable private fun santeNumber() = MaterialTheme.typography.displaySmall.copy(fontWeight = FontWeight.Bold)
 // Bêta 0.46 : les valeurs en chasse fixe (« 34,4 °C ») faisaient terminal. Police de l'application, chiffres tabulaires.
 @Composable private fun santeMono() = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold, fontFeatureSettings = "tnum")
@@ -553,13 +556,13 @@ private suspend fun <T> santeSoftly(block: suspend () -> T): T? = try { block() 
 
 @Composable
 private fun SanteOverline(text: String, color: Color = santeMuted(), modifier: Modifier = Modifier) {
-    Text(text.uppercase(Locale.FRENCH), modifier, color = color,
-        style = MaterialTheme.typography.labelMedium.copy(letterSpacing = 1.4.sp, fontWeight = FontWeight.SemiBold))
+    // Un surtitre en casse normale (jamais de capitales calculées).
+    Text(text, modifier, color = color, style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold))
 }
 
 @Composable
 private fun SanteSectionTitle(text: String) {
-    Text(text, Modifier.padding(top = 6.dp).semantics { heading() }, style = MaterialTheme.typography.titleLarge.copy(fontFamily = FontFamily.Serif))
+    Text(text, Modifier.padding(top = 10.dp).semantics { heading() }, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold))
 }
 
 @Composable
@@ -662,10 +665,12 @@ private fun SantePeriods(options: List<HealthPeriod>, current: HealthPeriod, sel
 @Composable
 private fun SanteMove(labelFr: String, canPrevious: Boolean, canNext: Boolean, previous: () -> Unit, next: () -> Unit) {
     val before: @Composable () -> Unit = {
-        TextButton(previous, enabled = canPrevious, modifier = Modifier.testTag("health-previous").semantics { contentDescription = "Période précédente" }) { Text("‹ Avant") }
+        IconButton(previous, enabled = canPrevious, modifier = Modifier.size(48.dp).testTag("health-previous").semantics { contentDescription = "Période précédente" }) {
+            Icon(SportIcons.ChevronForward, null, Modifier.size(22.dp).rotate(180f)) }
     }
     val after: @Composable () -> Unit = {
-        TextButton(next, enabled = canNext, modifier = Modifier.testTag("health-next").semantics { contentDescription = "Période suivante" }) { Text("Après ›") }
+        IconButton(next, enabled = canNext, modifier = Modifier.size(48.dp).testTag("health-next").semantics { contentDescription = "Période suivante" }) {
+            Icon(SportIcons.ChevronForward, null, Modifier.size(22.dp)) }
     }
     // Texte agrandi : la période sur sa propre ligne, les deux flèches dessous (elle ne se coupe plus en syllabes).
     if (largeText()) Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -722,7 +727,12 @@ private fun SanteGroupHeader(env: SanteEnv, family: HealthFamily, titleFr: Strin
     val hue = HealthHues.of(family)
     // Texte agrandi, petit écran : le titre garde ses mots entiers, « Tout voir » passe dessous ; la note prend toute la largeur.
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        LabelAndTrailing(Modifier.fillMaxWidth(), spacing = 8.dp, labelShare = 1f, label = { SanteOverline(titleFr, hue) }) {
+        LabelAndTrailing(Modifier.fillMaxWidth(), spacing = 8.dp, labelShare = 1f, label = {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                IconBadge(santeFamilyIcon(family), hue, 32.dp)
+                Text(titleFr, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+            }
+        }) {
             TextButton({ env.go(HealthNav.Place.Family(family)) },
                 Modifier.heightIn(min = 48.dp).semantics { contentDescription = "Tout voir : ${family.titleFr}" }.testTag("health-family-${family.name}")) {
                 Text("Tout voir")
@@ -803,7 +813,7 @@ private fun SanteHome(env: SanteEnv, openProgress: (() -> Unit)? = null) {
         Column(Modifier.fillMaxWidth().testTag("health-2027-home"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             SanteOverline(s?.dateFr ?: "Santé")
             Text(if(partialKnown) "Tes données enregistrées" else s?.headlineFr ?: "Santé", Modifier.semantics { heading() }.testTag("health-home-headline"),
-                style = MaterialTheme.typography.headlineSmall.copy(fontFamily = FontFamily.Serif, fontStyle = FontStyle.Italic))
+                style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.SemiBold))
             s?.lastMeasureFr?.let { SanteNote(it) }
         }
         // Synchronisation réelle : la carte dit l'état, elle ne confirme rien. Un aperçu ouvre la vérification.
@@ -831,10 +841,13 @@ private fun SanteHome(env: SanteEnv, openProgress: (() -> Unit)? = null) {
                 }
             }
         }
-        OutlinedTextField(query, { query = it.take(200) }, Modifier.fillMaxWidth().testTag("health-global-search"), singleLine = true,
-            placeholder = { Text("Chercher dans ton historique") },
+        // La recherche comme une barre de recherche One UI : une pilule pleine, sans trait.
+        TextField(query, { query = it.take(200) }, Modifier.fillMaxWidth().testTag("health-global-search"), singleLine = true,
+            placeholder = { Text("Chercher dans ton historique") }, shape = RoundedCornerShape(28.dp),
+            colors = TextFieldDefaults.colors(focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent, disabledIndicatorColor = Color.Transparent,
+                focusedContainerColor = MaterialTheme.colorScheme.surfaceContainer, unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainer),
             leadingIcon = { Icon(SportIcons.Search, null) },
-            trailingIcon = { if (query.isNotEmpty()) TextButton({ query = "" }) { Text("Effacer") } })
+            trailingIcon = { if (query.isNotEmpty()) IconButton({ query = "" }, Modifier.semantics { contentDescription = "Effacer" }) { Icon(SportIcons.Close, null, Modifier.size(20.dp)) } })
         if (settled.isNotEmpty()) {
             SanteSearch(env, settled)
             return@Page
@@ -911,7 +924,7 @@ private fun SanteHomeContent(env: SanteEnv, scene: HealthHomeScene, read: SanteH
     }
     if (scene.changes.isNotEmpty()) {
         SanteSectionTitle("Ce qui a changé")
-        Column(Modifier.fillMaxWidth()) { scene.changes.forEach { SanteNoteRow(env, it, "◇", ::nightDay) } }
+        Column(Modifier.fillMaxWidth()) { scene.changes.forEach { SanteNoteRow(env, it, SportIcons.Progress, ::nightDay) } }
     }
     if (scene.missing.isNotEmpty() && scene.limitedFr == null) {
         SanteSectionTitle("Ce qui manque")
@@ -919,7 +932,7 @@ private fun SanteHomeContent(env: SanteEnv, scene: HealthHomeScene, read: SanteH
         var allMissing by rememberSaveable { mutableStateOf(false) }
         val shown = if (allMissing) scene.missing else scene.missing.take(MISSING_SHOWN)
         Column(Modifier.fillMaxWidth()) {
-            shown.forEach { SanteNoteRow(env, it, "○", ::nightDay) }
+            shown.forEach { SanteNoteRow(env, it, SportIcons.Help, ::nightDay) }
             if (scene.missing.size > MISSING_SHOWN) TextButton({ allMissing = !allMissing },
                 Modifier.heightIn(min = 48.dp).semantics { stateDescription = if (allMissing) "déplié" else "replié" }.testTag("health-missing-more")) {
                 Text(if (allMissing) "Afficher moins" else "Voir les ${scene.missing.size - MISSING_SHOWN} autres manques")
@@ -930,16 +943,17 @@ private fun SanteHomeContent(env: SanteEnv, scene: HealthHomeScene, read: SanteH
     val shownFamilies = scene.objects.map { it.family }.toSet()
     val families = scene.families.filter { it.family !in shownFamilies }
     if (families.isNotEmpty()) SanteSectionTitle(if (shownFamilies.isEmpty()) "Explorer" else "Autres familles")
-    Column(Modifier.fillMaxWidth()) { families.forEach { f ->
-        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable(onClickLabel = "Ouvrir ${f.family.titleFr}") { env.go(HealthNav.Place.Family(f.family)) }
-            .padding(vertical = 12.dp).testTag("health-family-${f.family.name}"),
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) { families.forEach { f ->
+        Row(Modifier.fillMaxWidth().clip(Calm.cardShape).background(MaterialTheme.colorScheme.surfaceContainerLow)
+            .clickable(onClickLabel = "Ouvrir ${f.family.titleFr}") { env.go(HealthNav.Place.Family(f.family)) }
+            .padding(horizontal = 16.dp, vertical = 14.dp).testTag("health-family-${f.family.name}"),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            Box(Modifier.size(10.dp).background(HealthHues.of(f.family), CircleShape))
+            IconBadge(santeFamilyIcon(f.family), HealthHues.of(f.family))
             Column(Modifier.weight(1f)) {
-                Text(f.family.titleFr, style = MaterialTheme.typography.titleMedium)
+                Text(f.family.titleFr, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                 SanteNote(f.summaryFr)
             }
-            Icon(SportIcons.ChevronForward, null, Modifier.size(16.dp), santeMuted())
+            CalmChevron()
         }
     } }
     ListRow("", "Toutes mes données", "Mesures originales, versions et corrections", icon = SportIcons.Archive, onClick = env.archive)
@@ -966,7 +980,7 @@ internal const val SANTE_BOUNDARY_FR = "Santé montre ce que tes sources ont mes
 private const val MISSING_SHOWN = 4
 
 @Composable
-private fun SanteNoteRow(env: SanteEnv, note: HomeNote, glyph: String, nightDay: (String) -> LocalDate?) {
+private fun SanteNoteRow(env: SanteEnv, note: HomeNote, glyph: ImageVector, nightDay: (String) -> LocalDate?) {
     val key = note.key
     val nightId = note.nightId
     val day = nightId?.let(nightDay)
@@ -977,60 +991,89 @@ private fun SanteNoteRow(env: SanteEnv, note: HomeNote, glyph: String, nightDay:
         else -> null
     }
     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).then(if (target != null) Modifier.clickable(onClickLabel = "Voir le détail", onClick = target) else Modifier)
-        .padding(vertical = 8.dp).testTag("health-note-${note.kind.name}"), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text(glyph, style = MaterialTheme.typography.bodyLarge, color = note.family?.let { HealthHues.of(it) } ?: santeMuted())
+        .padding(vertical = 10.dp).testTag("health-note-${note.kind.name}"), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+        Icon(glyph, null, Modifier.size(20.dp), note.family?.let { HealthHues.of(it) } ?: santeMuted())
         Text(note.textFr, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+        if (target != null) CalmChevron()
+    }
+}
+
+/**
+ * Une carte d'accueil, comme une tuile de Samsung Health : l'icône de la famille, son nom et « Tout voir » ; dessous la
+ * valeur en grand et une seule phrase. Toucher la valeur ouvre son détail.
+ */
+@Composable
+private fun SanteHomeCard(env: SanteEnv, family: HealthFamily, title: String, allLabel: String, tag: String, open: (() -> Unit)?,
+    content: @Composable ColumnScope.() -> Unit) {
+    val hue = HealthHues.of(family)
+    Surface(shape = Calm.cardShape, color = MaterialTheme.colorScheme.surfaceContainerLow, modifier = Modifier.fillMaxWidth().testTag(tag)) {
+        Column(Modifier.padding(start = 16.dp, end = 4.dp, top = 6.dp, bottom = 14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                IconBadge(santeFamilyIcon(family), hue, 32.dp)
+                Text(title, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                TextButton({ env.go(HealthNav.Place.Family(family)) }, Modifier.heightIn(min = 48.dp)
+                    .semantics { contentDescription = allLabel }.testTag("health-family-${family.name}")) {
+                    Text("Tout voir"); Icon(SportIcons.ChevronForward, null, Modifier.size(16.dp))
+                }
+            }
+            Column(Modifier.fillMaxWidth().padding(end = 12.dp).clip(RoundedCornerShape(12.dp))
+                .then(if (open != null) Modifier.clickable(onClickLabel = "Voir le détail", onClick = open) else Modifier),
+                verticalArrangement = Arrangement.spacedBy(2.dp), content = content)
+        }
     }
 }
 
 @Composable
 private fun SanteNightObject(env: SanteEnv, o: HomeObject.Night) {
     val n = o.night
-    Column(Modifier.fillMaxWidth().testTag("health-object-SLEEP").clickable { env.go(HealthNav.Place.Night(n.id, n.wakeDay)) }, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        SanteOverline(HealthFamily.SLEEP.titleFr, HealthHues.of(HealthFamily.SLEEP))
-        Text("${n.providedFr ?: "${n.windowDurationFr} · coucher–réveil"} · ${o.whenFr}", style = MaterialTheme.typography.titleLarge, maxLines=2, overflow=androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-        SanteNote(n.sourcesFr)
-        TextButton({ env.go(HealthNav.Place.Family(HealthFamily.SLEEP)) }, Modifier.testTag("health-family-SLEEP")) { Text("Voir les nuits") }
+    SanteHomeCard(env, HealthFamily.SLEEP, HealthFamily.SLEEP.titleFr, "Voir les nuits", "health-object-SLEEP", { env.go(HealthNav.Place.Night(n.id, n.wakeDay)) }) {
+        SanteBigValue(n.providedFr ?: n.windowDurationFr, if (n.providedFr == null) "coucher–réveil" else null)
+        SanteNote("${o.whenFr} · ${n.sourcesFr}")
     }
 }
 
 @Composable
 private fun SanteHeartObject(env: SanteEnv, o: HomeObject.Heart, fine: FineMetricInput?) {
-    Column(Modifier.fillMaxWidth().testTag("health-object-CARDIO"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        SanteOverline(o.titleFr, HealthHues.of(HealthFamily.CARDIO))
-        val line = o.resting ?: o.others.firstOrNull()
+    val line = o.resting ?: o.others.firstOrNull()
+    SanteHomeCard(env, HealthFamily.CARDIO, o.titleFr, "Voir le cœur", "health-object-CARDIO", null) {
         if (line != null) {
-            Text("${line.labelFr} · ${line.valueFr}", Modifier.testTag("health-line-${line.key.metric}").clickable { env.go(HealthNav.Place.Metric(line.key, santeDefaultPeriod(line.key), null)) }, style = MaterialTheme.typography.bodyLarge, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+            // Un seul texte (lu d'un trait) : la valeur en grand, son libellé à côté ; toucher ouvre la mesure.
+            SanteBigValue(line.valueFr, line.labelFr, Modifier.fillMaxWidth().testTag("health-line-${line.key.metric}")
+                .clickable(onClickLabel = "Ouvrir ${line.labelFr}") { env.go(HealthNav.Place.Metric(line.key, santeDefaultPeriod(line.key), null)) })
             SanteNote(line.sourceFr)
         } else if (o.fineAvailable && fine != null) SanteNote("Mesures détaillées disponibles")
-        TextButton({ env.go(HealthNav.Place.Family(HealthFamily.CARDIO)) }, Modifier.testTag("health-family-CARDIO")) { Text("Voir le cœur") }
     }
 }
 
 @Composable
 private fun SanteMovementObject(env: SanteEnv, o: HomeObject.Movement) {
-    Column(Modifier.fillMaxWidth().testTag("health-object-ACTIVITY"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        SanteOverline(o.titleFr, HealthHues.of(HealthFamily.ACTIVITY))
+    SanteHomeCard(env, HealthFamily.ACTIVITY, o.titleFr, "Voir le mouvement", "health-object-ACTIVITY", { env.go(HealthNav.Place.Family(HealthFamily.ACTIVITY)) }) {
         val value = o.today?.valueFr ?: o.steps?.valueFr ?: o.lastSession?.durationFr
-        value?.let { Text(it, style = MaterialTheme.typography.titleLarge) }
+        value?.let { SanteBigValue(it, null) }
         if (o.today?.quantityNoteFr != null) SanteNote("Total à vérifier")
         else if (o.sessionsThisWeek > 0) SanteNote("${o.sessionsThisWeek} séance${if (o.sessionsThisWeek > 1) "s" else ""} cette semaine")
         else (o.steps?.sourceFr ?: o.lastSession?.sourcesFr)?.let { SanteNote(it) }
-        TextButton({ env.go(HealthNav.Place.Family(HealthFamily.ACTIVITY)) }, Modifier.testTag("health-family-ACTIVITY")) { Text("Voir le mouvement") }
     }
 }
 
 @Composable
 private fun SanteLinesObject(env: SanteEnv, o: HomeObject.Lines) {
-    Column(Modifier.fillMaxWidth().testTag("health-object-${o.family.name}"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        SanteOverline(o.titleFr, HealthHues.of(o.family))
+    SanteHomeCard(env, o.family, o.titleFr, "Voir les mesures", "health-object-${o.family.name}", null) {
         o.lines.firstOrNull()?.let { line ->
-            Text("${line.labelFr} · ${line.valueFr}", Modifier.testTag("health-line-${line.key.metric}").clickable { env.go(HealthNav.Place.Metric(line.key, santeDefaultPeriod(line.key), null)) }, style = MaterialTheme.typography.bodyLarge, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+            // Un seul texte (lu d'un trait) : la valeur en grand, son libellé à côté ; toucher ouvre la mesure.
+            SanteBigValue(line.valueFr, line.labelFr, Modifier.fillMaxWidth().testTag("health-line-${line.key.metric}")
+                .clickable(onClickLabel = "Ouvrir ${line.labelFr}") { env.go(HealthNav.Place.Metric(line.key, santeDefaultPeriod(line.key), null)) })
             SanteNote(line.sourceFr)
         }
-        TextButton({ env.go(HealthNav.Place.Family(o.family)) }, Modifier.testTag("health-family-${o.family.name}")) { Text("Voir les mesures") }
     }
 }
+
+/** L'icône d'une famille de mesures. */
+private val SANTE_FAMILY_ICONS: Map<HealthFamily, ImageVector> by lazy { mapOf(
+    HealthFamily.SLEEP to SportIcons.Moon, HealthFamily.CARDIO to SportIcons.Heart, HealthFamily.ACTIVITY to SportIcons.Steps,
+    HealthFamily.BODY to SportIcons.Body, HealthFamily.RECOVERY to SportIcons.Flame, HealthFamily.NUTRITION to OutdoorIcons2027.Water,
+) }
+private fun santeFamilyIcon(f: HealthFamily): ImageVector = SANTE_FAMILY_ICONS[f] ?: SportIcons.Info
 
 // ——— Recherche ——————————————————————————————————————————————————————————————————
 
@@ -1275,10 +1318,11 @@ private fun SanteSectionHeader(title: String, sourceFr: String, open: () -> Unit
     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).clickable(onClickLabel = "Ouvrir le détail de $title", onClick = open).padding(vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
-            Text(title, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge.copy(fontFamily = FontFamily.Serif))
+            Text(title, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold))
             SanteNote(sourceFr)
         }
-        Text("Détail ›", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+        Text("Détail", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+        Icon(SportIcons.ChevronForward, null, Modifier.size(18.dp), MaterialTheme.colorScheme.primary)
     }
 }
 
@@ -1306,7 +1350,7 @@ private fun SanteDaysSection(env: SanteEnv, section: FamilySection.Days, hue: Co
             height = 140.dp, tag = "health-family-chart-${scene.key.metric}")
         scene.stats?.let { SanteNote("Moyenne des jours avec valeur : ${it.meanFr} · ${it.daysWithValue} jour${if (it.daysWithValue > 1) "s" else ""} avec valeur") }
         scene.usual?.let { SanteNote(it.textFr) }
-        scene.unusual?.let { Text("◇ ${it.textFr}", style = MaterialTheme.typography.bodyMedium) }
+        scene.unusual?.let { FactLine(SportIcons.Info, it.textFr, tint = MaterialTheme.colorScheme.primary) }
         if (section.otherSourcesFr.isNotEmpty()) SanteNote(section.otherSourcesFr.joinToString(" · "))
     }
 }
@@ -1322,7 +1366,7 @@ private fun SanteSleepSection(env: SanteEnv, s: SleepScene, inputs: List<SleepNi
         HealthNightTrendChart(t, picked, { pickedText = it.wakeDay.toString() })
         t.slots.firstOrNull { it.wakeDay == picked }?.let { slot -> SanteNightReadout(env, slot.readoutFr, slot.nightId, slot.wakeDay, "health-sleep-trend-readout") }
             ?: SanteNote("Touche ou glisse sur une nuit pour lire ses durées exactes.")
-        t.unusual?.let { Text("◇ ${it.textFr}", style = MaterialTheme.typography.bodyMedium) }
+        t.unusual?.let { FactLine(SportIcons.Info, it.textFr, tint = MaterialTheme.colorScheme.primary) }
     }
     s.regularity?.let { r ->
         SanteSectionTitle("Régularité")
@@ -1684,7 +1728,7 @@ private fun SanteMetricContent(env: SanteEnv, place: HealthNav.Place.Metric, v: 
             SanteNote("Moyenne des jours avec valeur : ${st.meanFr} · ${st.daysWithValue} jour${if (st.daysWithValue > 1) "s" else ""} avec valeur, ${st.daysAbsent} sans.")
         }
         d.usual?.let { SanteNote(it.textFr) }
-        d.unusual?.let { Text("◇ ${it.textFr}", style = MaterialTheme.typography.bodyMedium) }
+        d.unusual?.let { FactLine(SportIcons.Info, it.textFr, tint = MaterialTheme.colorScheme.primary) }
     }
 
     v.heart?.let { h ->

@@ -585,7 +585,7 @@ class Health2027JourneyTest {
             // Le détail ouvert depuis la ligne dit la même valeur, la même source, sous un surtitre neutre.
             tap("health-line-weight")
             waitTag("health-metric-title")
-            compose.onNodeWithText("CORPS").assertExists()
+            compose.onNodeWithText("Corps").assertExists()
             // Lot B : le titre s'affiche dès l'ouverture, la source une fois la mesure lue.
             waitTag("health-metric-source")
             val source = textOf("health-metric-source")

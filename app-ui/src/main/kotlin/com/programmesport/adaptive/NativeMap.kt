@@ -664,15 +664,9 @@ internal fun NativeRouteMap(
     val outline = MaterialTheme.colorScheme.outlineVariant
     @Composable fun MapOptionsTop() {
         if (native) NativeMapPerspectiveOptions(perspectiveControl)
-        FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            listOf(MapLayer.IGN, MapLayer.PHOTO, MapLayer.OSM).forEach { choice ->
-                FilterChip(
-                    !local && !regionalOn && layer == choice,
-                    { layerName = choice.name;offlineSelected=false;regionalMaps?.disable();MapLoadCenter.retry();GuardedMapResources.failures.value=0 },
-                    label = { Text(if (choice == MapLayer.OSM) "OSM" else choice.title) },
-                    modifier = Modifier.heightIn(min = 48.dp),
-                )
-            }
+        // Trois fonds, comme les grandes applications de randonnée : Rando (IGN), Satellite (photos), Routes (vectoriel).
+        MapBasePicker2027(if (local || regionalOn) null else layer) { choice ->
+            layerName = choice.name;offlineSelected=false;regionalMaps?.disable();MapLoadCenter.retry();GuardedMapResources.failures.value=0
         }
         if(offlineManifest!=null)FilterChip(local,{offlineSelected=true;regionalMaps?.disable()},label={Text("Zone téléchargée · sans réseau")},modifier=Modifier.testTag("offline-map-choice"))
         if(regionalMaps!=null) {
@@ -784,7 +778,7 @@ internal fun NativeRouteMap(
             }
         }
         if(!local && !regionalOn) {
-        Text("Couches", style = MaterialTheme.typography.labelLarge)
+        Text("Calques", style = MaterialTheme.typography.titleSmall)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             FilterChip(
                 relief,
@@ -812,7 +806,8 @@ internal fun NativeRouteMap(
             )
             MapTheme.entries.forEach { theme ->
                 FilterChip(theme in themes, { themeNames = if (theme in themes) themeNames - theme.name else themeNames + theme.name },
-                    label = { Text(theme.titleFr) }, modifier = Modifier.heightIn(min = 48.dp).testTag("layer-theme-${theme.name.lowercase()}"))
+                    label = { Text(theme.titleFr) }, modifier = Modifier.heightIn(min = 48.dp).testTag("layer-theme-${theme.name.lowercase()}"),
+                    leadingIcon = { Icon(mapThemeIcon(theme), null, Modifier.size(18.dp)) })
             }
         }
         if (contours && zoom < 6) Empty("Zoome avec + pour les courbes de niveau.")
@@ -911,7 +906,7 @@ internal fun NativeRouteMap(
     if (bare && controls?.options == true) {
         ModalBottomSheet(onDismissRequest = { controls.options=false }, sheetState=rememberModalBottomSheetState(skipPartiallyExpanded=true)) {
             Column(Modifier.fillMaxWidth().verticalScroll(androidx.compose.foundation.rememberScrollState()).padding(20.dp), verticalArrangement=Arrangement.spacedBy(10.dp)) {
-                Text("Carte", style=MaterialTheme.typography.titleLarge)
+                Text("Fonds et calques", style=MaterialTheme.typography.titleLarge)
                 MapOptionsTop()
                 optionsExtra()
                 MapOptionsBottom()

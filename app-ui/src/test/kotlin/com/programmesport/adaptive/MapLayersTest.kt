@@ -129,7 +129,7 @@ class MapLayersTest {
         }
         assertNull(opened)
         compose.onNodeWithTag("map-about").performScrollTo().performClick()
-        compose.onNodeWithTag("open-topo25").performClick()
+        compose.onNodeWithTag("open-topo25").performScrollTo().performClick()
         val url = URI(opened!!)
         assertEquals("https", url.scheme)
         assertEquals("cartes.gouv.fr", url.host)

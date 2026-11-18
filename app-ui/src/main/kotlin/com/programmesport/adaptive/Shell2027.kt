@@ -297,43 +297,12 @@ internal fun AssistantSpark(onClick: () -> Unit) {
 }
 
 /**
- * La lueur ambiante d'un espace : deux nappes de la couleur de l'univers en haut de la page, qui dérivent lentement.
- * Elle passe d'un univers à l'autre en fondu ; immobile quand les animations sont réduites.
+ * Refonte 2026-11 : plus de lueur colorée derrière les pages. Le fond reste celui du thème, uni, comme dans les grandes
+ * applications de santé ; l'espace se reconnaît à sa teinte d'accent. Le point d'appel reste pour ne rien déplacer.
  */
 @Composable
-internal fun AmbientBackdrop(world: Universe, modifier: Modifier = Modifier) {
-    val u = universe(world)
-    val dark = MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue < 1f }
-    val motion = rememberSportMotion()
-    // Jour : la lueur suit le ciel du moment, avec les seules teintes de la bible (aurore, braise d'Entraîner, aurore
-    // sombre). Un réveil par changement de moment, pas de ticker ; ailleurs, la lueur de l'espace.
-    val sky = if (world == Universe.TODAY) rememberSkyMoment() else null
-    val (skyA, skyB) = sky?.let { skyColors(it, dark) } ?: (u.hero[0] to u.hero[2])
-    val a by animateColorAsState(skyA, if (motion) tween(700) else snap(), label = "ambient-a")
-    val b by animateColorAsState(skyB, if (motion) tween(700) else snap(), label = "ambient-b")
-    val drift = rememberInfiniteTransition(label = "ambient")
-    val t by if (motion) drift.animateFloat(0f, 1f, infiniteRepeatable(tween(14000, easing = LinearEasing), RepeatMode.Reverse), label = "ambient-t")
-        else remember { mutableFloatStateOf(.5f) }
-    val alpha = (if (dark) .34f else .20f) * if (sky == com.programmesport.experience.today.SkyMoment.NIGHT) .75f else 1f
-    Canvas(modifier.fillMaxSize()) {
-        val w = size.width
-        val c1 = Offset(w * (.15f + .25f * t), size.height * .02f)
-        val c2 = Offset(w * (.95f - .25f * t), size.height * .12f)
-        val r = w * .95f
-        drawCircle(Brush.radialGradient(listOf(a.copy(alpha = alpha), Color.Transparent), c1, r), r, c1)
-        drawCircle(Brush.radialGradient(listOf(b.copy(alpha = alpha * .9f), Color.Transparent), c2, r * .85f), r * .85f, c2)
-    }
-}
-
-@Composable
-private fun rememberSkyMoment(): com.programmesport.experience.today.SkyMoment {
-    var now by remember { mutableStateOf(java.time.LocalTime.now()) }
-    LaunchedEffect(now) {
-        kotlinx.coroutines.delay(com.programmesport.experience.today.SkyMoment.millisUntilNext(now) + 1_000)
-        now = java.time.LocalTime.now()
-    }
-    return com.programmesport.experience.today.SkyMoment.at(now)
-}
+@Suppress("UNUSED_PARAMETER")
+internal fun AmbientBackdrop(world: Universe, modifier: Modifier = Modifier) = Unit
 
 /** Les deux lueurs du ciel : uniquement des teintes de héros existantes (Jour, Entraîner), claires ou sombres. */
 internal fun skyColors(sky: com.programmesport.experience.today.SkyMoment, dark: Boolean): Pair<Color, Color> {
