@@ -305,7 +305,9 @@ internal class GuardedTileRequest(
                 // bundled glyph must never clear a failed basemap request's diagnostic.
                 val visibleLoad = this@GuardedTileRequest.visibleLoad &&
                     (com.programmesport.map.VectorBasemapSource.resource(resource?.second.orEmpty())?.kind !=
-                        com.programmesport.map.VectorBasemapSource.Kind.GLYPH)
+                        com.programmesport.map.VectorBasemapSource.Kind.GLYPH) &&
+                    // Altitude tiles only add relief: a missing one never reads as a failed basemap.
+                    !resource?.second.orEmpty().contains("elevation-tiles-prod")
                 val attempt = MapLoadCenter.retries.value
                 var queued = 0L
                 var observation: TileObservation? = null
@@ -1023,12 +1025,12 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
     }
     val styleSdkEpoch=sdkEpoch
     // Structural style is independent of private route/live geometry. Those sources update in place.
-    val styleCalc = computed(styleSdkEpoch,layers,local,offlineManifest,rasterTile,regionalMode,regionalFile?.path,regionalAttribution,resources,darkBasemap,motion,themes) {
+    val styleCalc = computed(styleSdkEpoch,layers,local,offlineManifest,rasterTile,regionalMode,regionalFile?.path,regionalAttribution,resources,darkBasemap,motion,themes,perspective3D) {
         routeMapStyle(layers, null, emptyList(), null, null,
             emptyList(),
             if (local) offlineManifest?.bounds else null, local, rasterTile, if(local)offlineManifest?.let(OfflineMapGeometry::coverage).orEmpty() else emptyList(),
             emptyList(), emptyList(), if (regionalMode) regionalFile?.absolutePath else null, if (regionalMode) regionalAttribution else null,
-            emptyList(),regionalMode,{url->resources.tileUrl(url,styleSdkEpoch)},darkBasemap, motion=motion, themes=themes)
+            emptyList(),regionalMode,{url->resources.tileUrl(url,styleSdkEpoch)},darkBasemap, motion=motion, themes=themes, terrain3D=perspective3D)
     }
     val styleJson = styleCalc.value
     LaunchedEffect(regionalMode, regionalFile, local) {
@@ -1446,7 +1448,7 @@ internal fun routeMapStyle(layers: List<MapLayer>, route: RunningRoute?, alterna
     measured: List<List<GeoPoint>> = emptyList(), measuredAnchors: List<GeoPoint> = emptyList(),
     regionalPath: String? = null, regionalAttribution: String? = null,
     regionalLabelPoints: List<Pair<GeoPoint, String>> = emptyList(),regionalMode:Boolean=false,
-    tileResource:(String)->String={it},dark:Boolean=false,regionalMetadataJson:String?=null,motion:Boolean=true, themes: Set<MapTheme> = emptySet()): String {
+    tileResource:(String)->String={it},dark:Boolean=false,regionalMetadataJson:String?=null,motion:Boolean=true, themes: Set<MapTheme> = emptySet(), terrain3D: Boolean = false): String {
     val sources = linkedMapOf<String, JsonElement>()
     val rendered = mutableListOf<JsonElement>()
     val buildingCandidates = mutableListOf<JsonObject>()
@@ -1537,16 +1539,10 @@ internal fun routeMapStyle(layers: List<MapLayer>, route: RunningRoute?, alterna
                     frName())),11)
             if (MapTheme.TOILETS in themes) marker("toilets","poi",either("toilets"),"#3B6EA8",5.5f,12,literal("WC"),14)
         }
-        // Relief partout (montagne, colline, pas seulement la ville) : une grille d'altitude mondiale nourrit
-        // l'ombrage et le terrain 3D que l'inclinaison de la caméra révèle.
-        sources["terrain-dem"]=JsonObject(mapOf("type" to literal("raster-dem"),
+        // Terrain 3D seulement quand la caméra est inclinée : à plat, ni grille d'altitude ni calcul GPU.
+        if (terrain3D) sources["terrain-dem"]=JsonObject(mapOf("type" to literal("raster-dem"),
             "tiles" to JsonArray(listOf(literal(tileResource(MapNetworkPolicy.TERRAIN_TILES)))),
-            "encoding" to literal("terrarium"),"tileSize" to JsonPrimitive(256),"maxzoom" to JsonPrimitive(15)))
-        if (MapLayer.PHOTO !in layers) layer("terrain-shade","hillshade","terrain-dem",paint(
-            "hillshade-exaggeration" to JsonPrimitive(if(dark).35f else .45f),
-            "hillshade-shadow-color" to literal(if(dark)"#000000" else "#3E4A44"),
-            "hillshade-highlight-color" to literal(if(dark)"#2A3346" else "#FFFFFF"),
-            "hillshade-accent-color" to literal(if(dark)"#000000" else "#5A6660")))
+            "encoding" to literal("terrarium"),"tileSize" to JsonPrimitive(256),"maxzoom" to JsonPrimitive(14)))
         // Sur le Plan IGN, ses propres noms suffisent : pas de deuxième jeu d'étiquettes.
         if (MapLayer.OSM in layers || MapLayer.PHOTO in layers) rendered.addAll(vectorLabels)
     }
