@@ -179,6 +179,7 @@
     "Merged the parallel ProgressLongitudinal wait fix and the 18/11 docs onto the calm redesign before the single acceptance build.",
     "CI 44376635588: Health2027JourneyTest looked for the old text button « Effacer »; the search clear is now an icon labelled « Effacer », found by its description.",
     "Merged the parallel thread-2 audit fixes (A/B, C, E, G) onto the calm redesign before the single acceptance build.",
-    "Merged the parallel map fixes (3D terrain only when tilted, IGN commune search names) onto the calm redesign."
+    "Merged the parallel map fixes (3D terrain only when tilted, IGN commune search names) onto the calm redesign.",
+    "CI 44388038653: check_compose_imports did not recognise extension declarations (fun Settings.civilZone) and flagged a valid import; the declaration pattern now skips receivers, with a regression test. Merged the parallel 18/11 recette fixes."
   ]
 }
