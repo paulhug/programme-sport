@@ -79,12 +79,14 @@ class NativeMapPerspectiveStyleTest {
         assertTrue(ids.contains(VectorBasemapSource.SOURCE_ID))
         assertTrue(ids.contains("tiles-PHOTO"))
         assertFalse(ids.any { it.contains("height") })
-        // Relief 3D partout (propriétaire, 18/11) : une seule grille d'altitude, la source Terrarium admise.
-        val dem = photo.getValue("sources").jsonObject.getValue("terrain-dem").jsonObject
-        assertEquals("raster-dem", dem.getValue("type").jsonPrimitive.content)
+        // Flat camera: no altitude grid, no terrain (recette 18/11 : chauffe et bannière d'échec).
+        assertFalse(ids.any { "dem" in it || "terrain" in it }); assertFalse(photo.containsKey("terrain"))
+        // Inclined camera: one altitude grid, the admitted Terrarium source, drives the 3D terrain.
+        val inclined = Codec.json.parseToJsonElement(routeMapStyle(listOf(MapLayer.PHOTO), null, emptyList(), null, null, emptyList(), null, false,
+            terrain3D = true)).jsonObject
+        val dem = inclined.getValue("sources").jsonObject.getValue("terrain-dem").jsonObject
         assertEquals("terrarium", dem.getValue("encoding").jsonPrimitive.content)
-        assertEquals("terrain-dem", photo.getValue("terrain").jsonObject.getValue("source").jsonPrimitive.content)
-        assertTrue(ids.filter { "dem" in it || "terrain" in it } == listOf("terrain-dem"))
+        assertEquals("terrain-dem", inclined.getValue("terrain").jsonObject.getValue("source").jsonPrimitive.content)
     }
 
     @Test fun downloadedOpenMapTilesVolumesStayOnTheirAdmittedLocalArchive() {
