@@ -22,14 +22,16 @@ internal data class AssistantReply(val turn: AssistantTurn, val plan: AssistantT
 }
 
 /** Ce que le moteur sait de la personne, construit depuis l'instantané de l'application. */
-internal fun assistantWorld(state: Snapshot, pack: Pack, now: Long, zone: ZoneId = ZoneId.of(state.settings.timeZoneId ?: ZoneId.systemDefault().id)) = AssistantWorld(
+internal fun assistantWorld(state: Snapshot, pack: Pack, now: Long, zone: ZoneId = ZoneId.of(state.settings.timeZoneId ?: ZoneId.systemDefault().id),
+    /** Têtes servant à prouver l'origine d'une activité ; voir [activityProofHeads]. */
+    provenanceEntries: List<Entry> = state.entries) = AssistantWorld(
     pack = pack,
     // Display-only entries (editorial shown, private workout draft) never make a proposal stale.
     journalRevisions = state.entries.filterNot { it.kind == "editorial_shown" || it.kind == "workout_draft" }.map { it.id }.sorted(),
     admittedGuideIds = com.programmesport.visual.guide.Guides.IDS.toSet(),
     input = state.input(pack).copy(activities = state.activities,
         declined = DayRestDecision.declined(state.decisions, state.activities, now, zone)),
-    activityProvenance = CanonicalActivityProvenance.fromCurrent(state.entries),
+    activityProvenance = CanonicalActivityProvenance.fromCurrent(provenanceEntries),
     goals = state.goals,
     programs = state.goalPrograms,
     routes = state.routes,
@@ -46,11 +48,21 @@ internal fun assistantWorld(state: Snapshot, pack: Pack, now: Long, zone: ZoneId
 )
 
 /**
+ * Le Snapshot du tableau de bord ne porte jamais les têtes raw_activity (EventDao.observeDashboard).
+ * Sans elles, toute activité saisie à la main ou importée d'un fichier restait « non prouvée » et
+ * disparaissait de ce que l'assistant lit dès que l'accès Santé est coupé. Les preuves courantes sont
+ * relues ici ; une preuve qui ne correspond pas exactement à l'activité affichée reste refusée.
+ */
+internal suspend fun activityProofHeads(repo: Repository, state: Snapshot): List<Entry> =
+    if (state.entries.any { it.kind == "raw_activity" }) state.entries
+    else state.entries + repo.currentKinds(setOf("raw_activity"))
+
+/**
  * La description de la conversation que le moteur d'inférence doit tenir pour ce fil — celle que
  * l'écran fait préparer à l'ouverture, identique à celle que le tour suivant enverra.
  */
 internal suspend fun assistantConversation(repo: Repository, state: Snapshot, pack: Pack, conversation: String, now: Long): ChatConversation {
-    val domainWorld = assistantWorld(state, pack, now)
+    val domainWorld = assistantWorld(state, pack, now, provenanceEntries = activityProofHeads(repo, state))
     val world = AssistantModelPrivacy.modelWorld(AssistantModelPrivacy.world(domainWorld))
     val preface = AssistantConversationPrompt.preface(ContentPack.assistantChatInstructions(), world.sources, now, world.zone)
     val previous = repo.conversation(conversation, PREVIOUS_TURNS)
@@ -140,7 +152,7 @@ internal suspend fun interpretAssistant(
         if(healthScope==null || health==null)null else if(!healthAccess)
             AssistantHealthAnalysis.unavailable("L’accès aux archives est désactivé dans Paramètres → Assistant / IA.") else health.read(healthScope)
     }
-    var world = assistantWorld(state, pack, now, zone).let { w ->
+    var world = assistantWorld(state, pack, now, zone, activityProofHeads(repo, state)).let { w ->
         if (forbidHealth) w.copy(settings = w.settings.copy(assistantHealthAccess = false)) else w
     }
     if (manualHandoff == null && contextRefusal == null) contextRefusal = AssistantSelectedContext.missing(selectedContext, world)

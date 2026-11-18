@@ -32,12 +32,17 @@ object RunningOpponentEngine {
         val indices=boundaries.mapNotNull { it.afterSamples }.toHashSet()
         val times=boundaries.filter { it.afterSamples==null }.map { it.timeMs }.sorted()
         var distance = 0.0
+        // Same anchor rule as the canonical recorder: an ACCEPTED sample counts from the movement anchor.
+        val movement = MovementAnchor()
         val values = summary.samples.mapIndexed { i, sample ->
-            if (i > 0 && sample.use == SampleUse.ACCEPTED) {
-                val previous = summary.samples[i-1]
-                val position=times.binarySearch(previous.timeMs).let { if(it>=0) it else -it-1 }
-                val boundary = i in indices || position<times.size && times[position]<=sample.timeMs
-                if (!boundary) distance += RouteMath.distance(point(previous), point(sample))
+            if (sample.use !in setOf(SampleUse.ACCEPTED, SampleUse.STILL)) movement.clear()
+            else {
+                if (i > 0) {
+                    val previous = summary.samples[i-1]
+                    val position=times.binarySearch(previous.timeMs).let { if(it>=0) it else -it-1 }
+                    if (i in indices || position<times.size && times[position]<=sample.timeMs) movement.clear()
+                }
+                movement.advance(sample)?.let { distance += RouteMath.distance(point(it), point(sample)) }
             }
             distance
         }

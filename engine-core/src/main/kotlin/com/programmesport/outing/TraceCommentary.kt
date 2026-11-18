@@ -7,7 +7,7 @@ import kotlin.math.roundToLong
 
 /**
  * IA-6 — le commentaire d'une sortie enregistrée, à partir de la trace mesurée seule. Les coupures (pause, reprise,
- * interruption, trou GPS) sont celles de [MeasuredTrace.legs] : aucune distance ni aucun temps ne les franchit.
+ * interruption, trou GPS) sont celles de [MeasuredTrace.movementLegs], donc de l'enregistreur : aucune distance ni aucun temps ne les franchit.
  * Les faits produits ici sont la seule matière que l'IA peut commenter. Aucune écriture.
  */
 object TraceCommentary {
@@ -43,7 +43,7 @@ object TraceCommentary {
     }
 
     fun facts(samples: List<GpsSample>, marks: List<OutingMark>, plannedM: Double?): Facts? {
-        val legs = MeasuredTrace.legs(samples, marks).filter { it.size >= 2 }
+        val legs = MeasuredTrace.movementLegs(samples, marks).filter { it.size >= 2 }
         if (legs.isEmpty()) return null
         val splits = mutableListOf<Split>()
         var distance = 0.0; var movingMs = 0L
@@ -53,10 +53,13 @@ object TraceCommentary {
         var admittedIntervals = 0
         for (leg in legs) {
             leg.mapNotNull { it.elevationM }.takeIf { it.size >= 2 }?.let { ascentTotal = (ascentTotal ?: 0.0) + (ascent(it) ?: 0.0) }
-            for ((a, b) in leg.zipWithNext()) {
+            val movement = MovementAnchor()
+            for (b in leg) {
                 // STILL is retained for drawing, but the recorder does not count its drift
                 // or duration as movement. A rejected sample already broke this leg.
-                if (b.use != SampleUse.ACCEPTED || b.timeMs <= a.timeMs) continue
+                // Same anchor rule as the recorder: an ACCEPTED sample counts from the anchor.
+                val a = movement.advance(b) ?: continue
+                if (b.timeMs <= a.timeMs) continue
                 val dtMs = b.timeMs - a.timeMs
                 if (dtMs <= 0L || movingMs > Long.MAX_VALUE - dtMs) continue
                 val d = RouteMath.distance(GeoPoint(a.lat, a.lon), GeoPoint(b.lat, b.lon))

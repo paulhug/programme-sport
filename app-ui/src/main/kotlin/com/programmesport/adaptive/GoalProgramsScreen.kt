@@ -354,11 +354,21 @@ internal fun ProgramDateField(label:String,value:String,change:(String)->Unit) {
         OutlinedButton({open=true},Modifier.padding(top=8.dp)) {Text("Calendrier")}
     }
     if(open) {
-        val picker=rememberDatePickerState(initialSelectedDateMillis=value.takeIf {it.isNotBlank()}?.let {runCatching {GoalDates.parse(it)}.getOrNull()})
-        DatePickerDialog({open=false},{TextButton({picker.selectedDateMillis?.let {change(GoalDates.display(it))};open=false}){Text("Choisir")}}) {
+        val picker=rememberDatePickerState(initialSelectedDateMillis=ProgramDatePicker.toPicker(value))
+        DatePickerDialog({open=false},{TextButton({picker.selectedDateMillis?.let {change(ProgramDatePicker.fromPicker(it))};open=false}){Text("Choisir")}}) {
             DatePicker(picker)
         }
     }
+}
+
+/**
+ * Le calendrier Material compte ses jours en minuit UTC ; l'échéance s'écrit en jour civil de l'appareil.
+ * Passer l'un pour l'autre décalait la date d'un jour dès que l'appareil n'est pas en UTC.
+ */
+internal object ProgramDatePicker {
+    private val utc=java.time.ZoneOffset.UTC
+    fun toPicker(text:String):Long?=text.takeIf {it.isNotBlank()}?.let {runCatching {GoalDates.parse(it,utc)}.getOrNull()}
+    fun fromPicker(utcMidnight:Long):String=GoalDates.display(utcMidnight,utc)
 }
 
 private fun programStatus(status:GoalProgramStatus)=when(status) {

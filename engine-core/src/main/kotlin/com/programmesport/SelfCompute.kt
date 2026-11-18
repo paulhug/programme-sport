@@ -216,7 +216,7 @@ internal object SelfCompute {
         val until = rows.maxOfOrNull { it.at } ?: readingStamp(prepared)
         val gaps = rows.zipWithNext().count { (a, b) -> b.at - a.at >= SelfCriteria.INTERRUPTION_GAP_DAYS * DAY }
         val weeksByFamily = rows.groupBy { it.sport }.mapValues { (_, items) ->
-            items.map { Instant.ofEpochMilli(it.at).atZone(zone).let { date -> date.year to date.get(java.time.temporal.IsoFields.WEEK_OF_WEEK_BASED_YEAR) } }.distinct().size
+            items.map { Instant.ofEpochMilli(it.at).atZone(zone).let { date -> date.get(java.time.temporal.IsoFields.WEEK_BASED_YEAR) to date.get(java.time.temporal.IsoFields.WEEK_OF_WEEK_BASED_YEAR) } }.distinct().size
         }
         val habit = weeksByFamily.any { it.value >= SelfCriteria.HABIT_MIN_WEEKS }
         val repetition = if (habit) RepetitionLevel.HABIT else SelfCriteria.repetition(rows.size)
