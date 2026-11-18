@@ -66,78 +66,132 @@ class Lcl37GuideMotionsTest {
         "incline_pushup", "couch_stretch", "shoulder_tap", "front_squat", "step_up",
         // Lot L-CL-59 : lot 14, cinq exercices sans guide.
         "pike_pushup", "sumo_squat", "single_rdl", "triceps_kickback", "chinup",
+        // Lot L-CL-60 : lot 15, cinq exercices sans guide.
+        "split_squat", "kb_deadlift", "situp", "neutral_pullup", "l_sit",
         // Lot L-CL-59 : lot 14, cinq exercices sans guide.
         "pike_pushup", "sumo_squat", "single_rdl", "triceps_kickback", "chinup",
+        // Lot L-CL-60 : lot 15, cinq exercices sans guide.
+        "split_squat", "kb_deadlift", "situp", "neutral_pullup", "l_sit",
         // Lot L-CL-59 : lot 14, cinq exercices sans guide.
         "pike_pushup", "sumo_squat", "single_rdl", "triceps_kickback", "chinup",
+        // Lot L-CL-60 : lot 15, cinq exercices sans guide.
+        "split_squat", "kb_deadlift", "situp", "neutral_pullup", "l_sit",
         // Lot L-CL-58 : lot 13, cinq exercices sans guide.
         "incline_pushup", "couch_stretch", "shoulder_tap", "front_squat", "step_up",
         // Lot L-CL-59 : lot 14, cinq exercices sans guide.
         "pike_pushup", "sumo_squat", "single_rdl", "triceps_kickback", "chinup",
+        // Lot L-CL-60 : lot 15, cinq exercices sans guide.
+        "split_squat", "kb_deadlift", "situp", "neutral_pullup", "l_sit",
         // Lot L-CL-59 : lot 14, cinq exercices sans guide.
         "pike_pushup", "sumo_squat", "single_rdl", "triceps_kickback", "chinup",
+        // Lot L-CL-60 : lot 15, cinq exercices sans guide.
+        "split_squat", "kb_deadlift", "situp", "neutral_pullup", "l_sit",
         // Lot L-CL-59 : lot 14, cinq exercices sans guide.
         "pike_pushup", "sumo_squat", "single_rdl", "triceps_kickback", "chinup",
+        // Lot L-CL-60 : lot 15, cinq exercices sans guide.
+        "split_squat", "kb_deadlift", "situp", "neutral_pullup", "l_sit",
         // Lot L-CL-58 : lot 13, cinq exercices sans guide.
         "incline_pushup", "couch_stretch", "shoulder_tap", "front_squat", "step_up",
         // Lot L-CL-59 : lot 14, cinq exercices sans guide.
         "pike_pushup", "sumo_squat", "single_rdl", "triceps_kickback", "chinup",
+        // Lot L-CL-60 : lot 15, cinq exercices sans guide.
+        "split_squat", "kb_deadlift", "situp", "neutral_pullup", "l_sit",
         // Lot L-CL-59 : lot 14, cinq exercices sans guide.
         "pike_pushup", "sumo_squat", "single_rdl", "triceps_kickback", "chinup",
+        // Lot L-CL-60 : lot 15, cinq exercices sans guide.
+        "split_squat", "kb_deadlift", "situp", "neutral_pullup", "l_sit",
         // Lot L-CL-59 : lot 14, cinq exercices sans guide.
         "pike_pushup", "sumo_squat", "single_rdl", "triceps_kickback", "chinup",
+        // Lot L-CL-60 : lot 15, cinq exercices sans guide.
+        "split_squat", "kb_deadlift", "situp", "neutral_pullup", "l_sit",
         // Lot L-CL-57 : lot 12, cinq exercices sans guide.
         "knee_pushup", "arm_circle", "pullover", "double_calf", "knee_march",
         // Lot L-CL-58 : lot 13, cinq exercices sans guide.
         "incline_pushup", "couch_stretch", "shoulder_tap", "front_squat", "step_up",
         // Lot L-CL-59 : lot 14, cinq exercices sans guide.
         "pike_pushup", "sumo_squat", "single_rdl", "triceps_kickback", "chinup",
+        // Lot L-CL-60 : lot 15, cinq exercices sans guide.
+        "split_squat", "kb_deadlift", "situp", "neutral_pullup", "l_sit",
         // Lot L-CL-59 : lot 14, cinq exercices sans guide.
         "pike_pushup", "sumo_squat", "single_rdl", "triceps_kickback", "chinup",
+        // Lot L-CL-60 : lot 15, cinq exercices sans guide.
+        "split_squat", "kb_deadlift", "situp", "neutral_pullup", "l_sit",
         // Lot L-CL-59 : lot 14, cinq exercices sans guide.
         "pike_pushup", "sumo_squat", "single_rdl", "triceps_kickback", "chinup",
+        // Lot L-CL-60 : lot 15, cinq exercices sans guide.
+        "split_squat", "kb_deadlift", "situp", "neutral_pullup", "l_sit",
         // Lot L-CL-58 : lot 13, cinq exercices sans guide.
         "incline_pushup", "couch_stretch", "shoulder_tap", "front_squat", "step_up",
         // Lot L-CL-59 : lot 14, cinq exercices sans guide.
         "pike_pushup", "sumo_squat", "single_rdl", "triceps_kickback", "chinup",
+        // Lot L-CL-60 : lot 15, cinq exercices sans guide.
+        "split_squat", "kb_deadlift", "situp", "neutral_pullup", "l_sit",
         // Lot L-CL-59 : lot 14, cinq exercices sans guide.
         "pike_pushup", "sumo_squat", "single_rdl", "triceps_kickback", "chinup",
+        // Lot L-CL-60 : lot 15, cinq exercices sans guide.
+        "split_squat", "kb_deadlift", "situp", "neutral_pullup", "l_sit",
         // Lot L-CL-59 : lot 14, cinq exercices sans guide.
         "pike_pushup", "sumo_squat", "single_rdl", "triceps_kickback", "chinup",
+        // Lot L-CL-60 : lot 15, cinq exercices sans guide.
+        "split_squat", "kb_deadlift", "situp", "neutral_pullup", "l_sit",
         // Lot L-CL-58 : lot 13, cinq exercices sans guide.
         "incline_pushup", "couch_stretch", "shoulder_tap", "front_squat", "step_up",
         // Lot L-CL-59 : lot 14, cinq exercices sans guide.
         "pike_pushup", "sumo_squat", "single_rdl", "triceps_kickback", "chinup",
+        // Lot L-CL-60 : lot 15, cinq exercices sans guide.
+        "split_squat", "kb_deadlift", "situp", "neutral_pullup", "l_sit",
         // Lot L-CL-59 : lot 14, cinq exercices sans guide.
         "pike_pushup", "sumo_squat", "single_rdl", "triceps_kickback", "chinup",
+        // Lot L-CL-60 : lot 15, cinq exercices sans guide.
+        "split_squat", "kb_deadlift", "situp", "neutral_pullup", "l_sit",
         // Lot L-CL-59 : lot 14, cinq exercices sans guide.
         "pike_pushup", "sumo_squat", "single_rdl", "triceps_kickback", "chinup",
+        // Lot L-CL-60 : lot 15, cinq exercices sans guide.
+        "split_squat", "kb_deadlift", "situp", "neutral_pullup", "l_sit",
         // Lot L-CL-57 : lot 12, cinq exercices sans guide.
         "knee_pushup", "arm_circle", "pullover", "double_calf", "knee_march",
         // Lot L-CL-58 : lot 13, cinq exercices sans guide.
         "incline_pushup", "couch_stretch", "shoulder_tap", "front_squat", "step_up",
         // Lot L-CL-59 : lot 14, cinq exercices sans guide.
         "pike_pushup", "sumo_squat", "single_rdl", "triceps_kickback", "chinup",
+        // Lot L-CL-60 : lot 15, cinq exercices sans guide.
+        "split_squat", "kb_deadlift", "situp", "neutral_pullup", "l_sit",
         // Lot L-CL-59 : lot 14, cinq exercices sans guide.
         "pike_pushup", "sumo_squat", "single_rdl", "triceps_kickback", "chinup",
+        // Lot L-CL-60 : lot 15, cinq exercices sans guide.
+        "split_squat", "kb_deadlift", "situp", "neutral_pullup", "l_sit",
         // Lot L-CL-59 : lot 14, cinq exercices sans guide.
         "pike_pushup", "sumo_squat", "single_rdl", "triceps_kickback", "chinup",
+        // Lot L-CL-60 : lot 15, cinq exercices sans guide.
+        "split_squat", "kb_deadlift", "situp", "neutral_pullup", "l_sit",
         // Lot L-CL-58 : lot 13, cinq exercices sans guide.
         "incline_pushup", "couch_stretch", "shoulder_tap", "front_squat", "step_up",
         // Lot L-CL-59 : lot 14, cinq exercices sans guide.
         "pike_pushup", "sumo_squat", "single_rdl", "triceps_kickback", "chinup",
+        // Lot L-CL-60 : lot 15, cinq exercices sans guide.
+        "split_squat", "kb_deadlift", "situp", "neutral_pullup", "l_sit",
         // Lot L-CL-59 : lot 14, cinq exercices sans guide.
         "pike_pushup", "sumo_squat", "single_rdl", "triceps_kickback", "chinup",
+        // Lot L-CL-60 : lot 15, cinq exercices sans guide.
+        "split_squat", "kb_deadlift", "situp", "neutral_pullup", "l_sit",
         // Lot L-CL-59 : lot 14, cinq exercices sans guide.
         "pike_pushup", "sumo_squat", "single_rdl", "triceps_kickback", "chinup",
+        // Lot L-CL-60 : lot 15, cinq exercices sans guide.
+        "split_squat", "kb_deadlift", "situp", "neutral_pullup", "l_sit",
         // Lot L-CL-58 : lot 13, cinq exercices sans guide.
         "incline_pushup", "couch_stretch", "shoulder_tap", "front_squat", "step_up",
         // Lot L-CL-59 : lot 14, cinq exercices sans guide.
         "pike_pushup", "sumo_squat", "single_rdl", "triceps_kickback", "chinup",
+        // Lot L-CL-60 : lot 15, cinq exercices sans guide.
+        "split_squat", "kb_deadlift", "situp", "neutral_pullup", "l_sit",
         // Lot L-CL-59 : lot 14, cinq exercices sans guide.
         "pike_pushup", "sumo_squat", "single_rdl", "triceps_kickback", "chinup",
+        // Lot L-CL-60 : lot 15, cinq exercices sans guide.
+        "split_squat", "kb_deadlift", "situp", "neutral_pullup", "l_sit",
         // Lot L-CL-59 : lot 14, cinq exercices sans guide.
         "pike_pushup", "sumo_squat", "single_rdl", "triceps_kickback", "chinup",
+        // Lot L-CL-60 : lot 15, cinq exercices sans guide.
+        "split_squat", "kb_deadlift", "situp", "neutral_pullup", "l_sit",
             ).filterNot { it in receivedLcl46 },
             ExerciseMotions.CANDIDATE_IDS,
         )
