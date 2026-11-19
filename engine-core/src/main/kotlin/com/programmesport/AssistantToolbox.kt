@@ -22,7 +22,25 @@ interface ExternalTool {
     suspend fun run(arguments: JsonObject): ToolOutput
 }
 
-data class ToolOutput(val text: String, val actions: List<AssistantAction> = emptyList(), val navigation: AssistantNavigation? = null)
+data class ToolOutput(val text: String, val actions: List<AssistantAction> = emptyList(), val navigation: AssistantNavigation? = null,
+    /** Parcours calculés, pour l'interface seulement : jamais transcrits dans le texte rendu au modèle. */
+    val routes: List<ToolRoute> = emptyList())
+
+/**
+ * Contrat d'entrée de l'Assistant planificateur (figé le 19/11) : une proposition de parcours par entrée, identifiant stable
+ * (celui du planificateur d'Explorer), distance et D+ mesurés, durée estimée, tracé réduit à [MAX_POINTS] points au plus
+ * en gardant les extrémités. Aucune coordonnée n'est envoyée au modèle.
+ */
+data class ToolRoute(val id: String, val distanceM: Double, val ascentM: Double?, val durationMin: Int, val points: List<GeoPoint>) {
+    companion object {
+        const val MAX_POINTS = 200
+        fun reduce(points: List<GeoPoint>): List<GeoPoint> {
+            if (points.size <= MAX_POINTS) return points
+            val step = (points.size - 1).toDouble() / (MAX_POINTS - 1)
+            return List(MAX_POINTS) { i -> points[Math.round(i * step).toInt().coerceAtMost(points.lastIndex)] }
+        }
+    }
+}
 
 class AssistantToolbox(
     private val context: CapabilityContext,
