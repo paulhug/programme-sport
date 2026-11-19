@@ -652,6 +652,8 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
     searchPlacePoint: GeoPoint? = null,
     searchPlaceLabelFr: String = "",
     onSearchPlaceTap: () -> Unit = {},
+    /** Un point d'un calque (eau, toilettes, refuge, camping, sommet) touché : sa fiche. */
+    onPoiTap: (MapPoi) -> Unit = {},
     perspectiveControl: NativeMapPerspectiveControl? = null,
     onPerspectiveRequest: () -> Unit = {},
     onPerspectiveChanged: (Double) -> Unit = {},
@@ -670,6 +672,7 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
     val density = LocalDensity.current.density
     val motion = rememberSportMotion()
     val searchPlaceTap = rememberUpdatedState(onSearchPlaceTap)
+    val poiTap = rememberUpdatedState(onPoiTap)
     val perspectiveRequest = rememberUpdatedState(onPerspectiveRequest)
     val perspectiveChanged = rememberUpdatedState(onPerspectiveChanged)
     val longPress = rememberUpdatedState(onLongPress)
@@ -851,6 +854,24 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
                     if(searchMarker.admits(ready.style,currentSearchSelection.value,markerHits)) {
                         searchPlaceTap.value()
                         return@OnMapClickListener true
+                    }
+                    // Un point de calque touché (tolérance d'un doigt) ouvre sa fiche, sauf pendant le placement d'un point.
+                    if (pick.value == null) {
+                        val style = ready.style
+                        val poiLayers = MapPoiReading.LAYERS.filter { style?.getLayer(it) != null }
+                        if (poiLayers.isNotEmpty()) {
+                            val screen = ready.projection.toScreenLocation(at)
+                            val slop = 18f * density
+                            val hit = ready.queryRenderedFeatures(android.graphics.RectF(screen.x - slop, screen.y - slop, screen.x + slop, screen.y + slop),
+                                *poiLayers.toTypedArray()).firstOrNull()
+                            val geometry = hit?.geometry() as? org.maplibre.geojson.Point
+                            val properties = hit?.properties()?.entrySet()?.associate { (key, value) ->
+                                key to (if (value.isJsonPrimitive && value.asJsonPrimitive.isNumber) value.asNumber else if (value.isJsonNull) null else value.asString)
+                            }
+                            val poi = if (geometry != null && properties != null)
+                                MapPoiReading.from(properties, GeoPoint(geometry.latitude(), geometry.longitude())) else null
+                            if (poi != null) { poiTap.value(poi); return@OnMapClickListener true }
+                        }
                     }
                     val point = GeoPoint(at.latitude, at.longitude)
                     val action = pick.value

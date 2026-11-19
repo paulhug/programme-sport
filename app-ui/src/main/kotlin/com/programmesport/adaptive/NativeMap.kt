@@ -197,7 +197,7 @@ internal class OutdoorMapControls {
     fun detachOwner(token: Any) {
         if (!owns(token)) return
         owner = null;centerOwner=null
-        zoomIn={};zoomOut={};locate={};resetNorth={};centerOn={};prepareDownload={};toggle3D={};threeD=null
+        zoomIn={};zoomOut={};locate={};resetNorth={};centerOn={};prepareDownload={};toggle3D={};threeD=null;tappedPoi=null
         downloadAvailable=false;nextCenterZoom=null
     }
     var bearing by mutableFloatStateOf(0f)
@@ -211,6 +211,8 @@ internal class OutdoorMapControls {
     var resetNorth: () -> Unit = {}
     /** Vue 3D en un geste depuis la carte : null tant que le rendu natif ne la propose pas. */
     var threeD by mutableStateOf<Boolean?>(null)
+    /** Le point de calque touché sur la carte (sa fiche s'affiche au-dessus des actions) ; null : aucune fiche. */
+    var tappedPoi by mutableStateOf<MapPoi?>(null)
     var toggle3D: () -> Unit = {}
     var centerOn: (GeoPoint) -> Unit = {}
     /** V1.1 lot 6 : zoom voulu pour le prochain centrage (commune, sommet, rue, adresse) ; null = zoom courant, au moins 13. */
@@ -930,6 +932,8 @@ internal fun NativeRouteMap(
                     mapInteraction.value();freeCamera()
                 },positionProbe=positionProbe,
                 communeOutlineJson=communeOutlineJson,themes=themes,searchPlacePoint=searchPlacePoint,searchPlaceLabelFr=searchPlaceLabelFr,onSearchPlaceTap=onSearchPlaceTap,
+                onPoiTap={ poi -> controls?.takeIf { it.owns(controlsOwner) }?.tappedPoi =
+                    liveFix?.point?.let { from -> poi.copy(distanceM = com.programmesport.RouteMath.distance(from, poi.point)) } ?: poi },
                 cameraPadding=inset, externalChrome=bare, northReset=northReset, onBearing={ controls?.bearing=it }, cameraRequest=cameraTarget.request,
                 measured=measured, measuredAnchors=measuredAnchors,
                 regionalMode=regionalOn, regionalFile=regionalPath?.let(::File), regionalAttribution=regionalAttribution,

@@ -1715,6 +1715,8 @@ internal fun RoutePlannerScreen(
                         onStartFrom={useSearchedPlace(place)},
                         onDismiss={if(screenOwner.get() && vm.routePlannerPrivateDraft.current===privateDraft)mapState.dismiss(place)},
                         sourceIdentity=PlaceSearchSelection.key(place)) }
+                } ?: mapControls.tappedPoi?.takeIf { !plannerOpen && !pickOnMap }?.let { poi ->
+                    { OutdoorPoiNotice2027(poi) { mapControls.tappedPoi = null } }
                 },
                 panel=if(plannerOpen) OutdoorPanel2027(outdoorSheet, {outdoorSheet=it},
                     header={
