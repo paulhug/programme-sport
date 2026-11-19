@@ -736,6 +736,8 @@ internal class RouteTool(
     private val geocode: suspend (String) -> Pair<String, com.programmesport.GeoPoint>? = ::openMeteoGeocode,
     /** La position du téléphone, seulement si la localisation est déjà autorisée ; jamais envoyée au modèle. */
     private val locate: suspend () -> com.programmesport.GeoPoint? = { null },
+    /** Allure habituelle de la personne pour une pratique (journal local), ou null si trop peu de sorties. */
+    private val personalPace: (String) -> com.programmesport.PersonalPace.Reading? = { null },
     /** Recherche d'un lieu nommé autour d'un point (géocodeur IGN, index des lieux). */
     private val searchNear: suspend (String, com.programmesport.GeoPoint) -> List<com.programmesport.PlaceResult> = { _, _ -> emptyList() },
     /** Étapes génériques (point d'eau, boulangerie…) : lieux OpenStreetMap d'une catégorie, dans une boîte autour du départ. */
@@ -777,7 +779,11 @@ internal class RouteTool(
         val travel = when (pratique) { "marche", "randonnee" -> com.programmesport.TravelMode.WALK; "velo" -> com.programmesport.TravelMode.BIKE; else -> com.programmesport.TravelMode.RUN }
         val minutes = s("duree_min")?.replace(',', '.')?.toDoubleOrNull()?.takeIf { it in 10.0..720.0 }
         val km = s("distance_km")?.replace(',', '.')?.toDoubleOrNull()?.takeIf { it in 1.0..200.0 }
-            ?: minutes?.let { RouteComposition.kmForDuration(it, pratique) }
+            ?: minutes?.let { m -> personalPace(pratique)?.let { m / 60.0 * it.kmh } ?: RouteComposition.kmForDuration(m, pratique) }
+        // Recette 19/11 : une durée se convertit avec l'allure habituelle de la personne quand le journal la connaît.
+        val paceNote = if (minutes != null && s("distance_km") == null) personalPace(pratique)?.let { p ->
+            "\nDistance calculée sur ton allure habituelle (${if (pratique == "velo") "${"%.1f".format(java.util.Locale.FRANCE, p.kmh)} km/h" else p.paceFr}, ${p.samples} sorties récentes)."
+        } ?: "\nAllure habituelle inconnue (moins de 3 sorties comparables) : distance estimée sur une allure moyenne." else ""
         val wanted = (arguments["etapes"] as? kotlinx.serialization.json.JsonArray).orEmpty()
             .mapNotNull { (it as? kotlinx.serialization.json.JsonPrimitive)?.content?.trim()?.takeIf { n -> n.length in 3..120 } }.distinct().take(6)
         val arrival = s("arrivee")?.take(80)
@@ -861,7 +867,7 @@ internal class RouteTool(
             mapOf("course" to "Course","trail" to "Trail","marche" to "Marche","randonnee" to "Randonnée","velo" to "Vélo")[pratique], com.programmesport.RouteProposal.reduce(r.points)) }
         val vigilance = longOutingVigilance(done.routes.first(), structured.first().durationMin ?: 0)
         val structuredWarned = if (vigilance.isEmpty()) structured else listOf(structured.first().copy(warningsFr = vigilance)) + structured.drop(1)
-        return com.programmesport.ToolOutput("Parcours calculés depuis $name (${done.routes.size} proposition(s), non enregistrés) :\n" + lines.joinToString("\n") + stops + target +
+        return com.programmesport.ToolOutput("Parcours calculés depuis $name (${done.routes.size} proposition(s), non enregistrés) :\n" + lines.joinToString("\n") + stops + target + paceNote +
             (if (vigilance.isEmpty()) "" else "\nVigilance (proposition 1, plus de 3 h) : " + vigilance.joinToString(" ")),
             listOf(com.programmesport.AssistantAction(com.programmesport.AssistantActions.OPEN_ROUTES, "Voir les parcours sur la carte")), routes = structuredWarned)
     }
