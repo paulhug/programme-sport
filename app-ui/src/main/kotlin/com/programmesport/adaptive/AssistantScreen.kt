@@ -1218,7 +1218,8 @@ internal fun ChatThread(
                 Text(welcome.introFr, style = MaterialTheme.typography.bodyLarge)
                 Text(welcome.privacyFr, style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("assistant-welcome-privacy"))
             }
-            SuggestionGroup("POUR COMMENCER", welcome.everyday, onSuggestion)
+            SuggestionGroup("Sorties et itinéraires", com.programmesport.experience.assistant.AssistantWelcome.OUTINGS, onSuggestion)
+            SuggestionGroup("Pour commencer", welcome.everyday, onSuggestion)
             welcome.withDataTitleFr?.let { SuggestionGroup(it, welcome.withData, onSuggestion) }
         }
         return
