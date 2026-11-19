@@ -116,9 +116,12 @@ internal object MapLoadCenter {
                     reason = if (reachable) null else it.reason,
                 )
             }
-            429 -> it.copy(refused = it.refused + 1, block = MapTileBlock.TROP_DE_DEMANDES, reason = "429")
-            408, in 500..599 -> it.copy(refused = it.refused + 1, block = MapTileBlock.SERVICE, reason = status.toString())
-            in 400..499 -> it.copy(refused = it.refused + 1, block = MapTileBlock.REFUS_CLIENT, reason = status.toString())
+            // Recette 19/11 : une tuile absente (hors couverture IGN, mer, zoom non publié) n'est pas un refus du serveur.
+            204, 400, 404, 410 -> it.copy(refused = it.refused + 1)
+            // Une carte déjà servie ne devient pas « indisponible » pour quelques refus isolés.
+            429 -> if (it.received > 0) it.copy(refused = it.refused + 1) else it.copy(refused = it.refused + 1, block = MapTileBlock.TROP_DE_DEMANDES, reason = "429")
+            408, in 500..599 -> if (it.received > 0) it.copy(refused = it.refused + 1) else it.copy(refused = it.refused + 1, block = MapTileBlock.SERVICE, reason = status.toString())
+            in 400..499 -> if (it.received > 0) it.copy(refused = it.refused + 1) else it.copy(refused = it.refused + 1, block = MapTileBlock.REFUS_CLIENT, reason = status.toString())
             else -> it
         }
     }
