@@ -93,6 +93,10 @@ internal fun AssistantSettingsScreen(
             Empty("Uniquement à ta demande : période et familles utiles, calculées sur ce téléphone. Le modèle reçoit un résumé et ses références, jamais la base brute, les coordonnées GPS ou les commentaires source. Aucun envoi distant.")
         }
 
+        SignatureSurface(SignatureTone.CALM) {
+            AssistantAboutMeField(settings.assistantAboutMe) { text -> vm.updateSettings { copy(assistantAboutMe = text) } }
+        }
+
         Disclosure("Modèles importés (facultatif)", "assistant-imported-models") {
             ModelManagerCard(
                 vm = vm, installed = installed, analysing = importing,
@@ -649,4 +653,19 @@ internal fun nanoAvailabilityFr(availability: NanoAssistant.Availability, prepar
     availability == NanoAssistant.Availability.UNKNOWN -> "Disponibilité à vérifier"
     availability == NanoAssistant.Availability.ERROR -> "Vérification indisponible"
     else -> "Indisponible"
+}
+
+/** « Ce que l'assistant doit savoir de moi » : texte libre, borné, enregistré avec les réglages (chiffrés). */
+@Composable
+internal fun AssistantAboutMeField(saved: String, save: (String) -> Unit) {
+    var draft by androidx.compose.runtime.saveable.rememberSaveable(saved) { mutableStateOf(saved) }
+    Text("Ce que l'assistant doit savoir de moi", style = MaterialTheme.typography.titleMedium)
+    androidx.compose.material3.OutlinedTextField(draft, { draft = it.take(Settings.ABOUT_ME_MAX) },
+        Modifier.fillMaxWidth().heightIn(min = 120.dp).testTag("assistant-about-me"),
+        placeholder = { Text("Matériel : vélo gravel, tente, filtre\nPréférences : sentiers plutôt que bitume, pas avant 7 h\nContraintes : genou fragile, 1 h max en semaine\nRéponses courtes",
+            style = MaterialTheme.typography.bodySmall) },
+        supportingText = { Text("${draft.length} / ${Settings.ABOUT_ME_MAX}", modifier = Modifier.testTag("assistant-about-me-count")) },
+        minLines = 4)
+    Empty("Lu par l'IA du téléphone et l'IA en ligne pour adapter ses réponses. Jamais repris dans le journal, les rapports ni les notifications.")
+    if (draft != saved) Secondary("Enregistrer") { save(draft.trim()) }
 }
