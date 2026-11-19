@@ -1532,31 +1532,41 @@ internal fun routeMapStyle(layers: List<MapLayer>, route: RunningRoute?, alterna
                     dash?.let { put("line-dasharray",it) }
                 }),filter,minzoom=minzoom,sourceLayer=sourceLayer)
             }
-            if (MapTheme.RUN in themes) cased("run","transportation",field("class","path","track"),"#B5531F",1.2f,3.2f,11,
+            // Audit des tuiles (19/11, Chamonix, Yosemite, Banff, Blue Mountains, Paris, New York, Londres) : les chemins sont
+            // class=path (footway, pedestrian, steps, cycleway, bridleway…) ou track ; quais et couloirs n'en sont pas.
+            val runnable = JsonArray(listOf(literal("all"),field("class","path","track"),JsonArray(listOf(literal("!"),field("subclass","platform","corridor")))))
+            // Les points (eau, toilettes, refuges) n'existent qu'au niveau de tuile 14 : une source jumelle, déclarée en 256 px,
+            // charge ce niveau dès le zoom 13 de la carte, sans aucune autre requête que les tuiles du même fond.
+            val dense = "$src-dense-poi"
+            if (MapTheme.WATER in themes || MapTheme.HUTS in themes || MapTheme.TOILETS in themes) sources[dense] = JsonObject(buildMap {
+                putAll(sources.getValue(src).jsonObject); put("tileSize", JsonPrimitive(256)); put("minzoom", JsonPrimitive(13))
+            })
+            if (MapTheme.RUN in themes) cased("run","transportation",runnable,"#B5531F",1.2f,3.2f,11,
                 JsonArray(listOf(JsonPrimitive(2),JsonPrimitive(1.2))))
             // Au zoom de marche, le nom de chaque chemin suit son tracé.
             if (MapTheme.RUN in themes) rendered += JsonObject(buildMap {
                 put("id",literal("theme-run-names"));put("type",literal("symbol"));put("source",literal(src))
                 put("source-layer",literal("transportation_name"));put("minzoom",JsonPrimitive(14))
-                put("filter",field("class","path","track"))
+                put("filter",runnable)
                 put("layout",JsonObject(mapOf("symbol-placement" to literal("line"),"text-field" to frName(),
                     "text-font" to JsonArray(listOf(literal(com.programmesport.map.VectorBasemapSource.FONT_BOLD))),
                     "text-size" to JsonPrimitive(11),"text-optional" to JsonPrimitive(true))))
                 put("paint",paint("text-color" to literal("#7A3A16"),"text-halo-color" to literal("#FFFFFF"),"text-halo-width" to JsonPrimitive(1.6)))
             })
-            if (MapTheme.WATER in themes) layer("theme-water","circle",src,paint("circle-radius" to width(4f,7f),
+            if (MapTheme.WATER in themes) layer("theme-water","circle",dense,paint("circle-radius" to width(4f,7f),
                 "circle-color" to literal("#1E6FD9"),"circle-stroke-color" to literal("#FFFFFF"),"circle-stroke-width" to JsonPrimitive(2.5)),
-                either("drinking_water","water_point","spring"),minzoom=11,sourceLayer="poi")
+                either("drinking_water","water_point","spring"),minzoom=13,sourceLayer="poi")
             if (MapTheme.BOUNDARIES in themes) cased("boundaries","boundary",
                 JsonArray(listOf(literal("all"),JsonArray(listOf(literal("<="),JsonArray(listOf(literal("get"),literal("admin_level"))),JsonPrimitive(6))),
                     JsonArray(listOf(literal("!="),JsonArray(listOf(literal("get"),literal("maritime"))),JsonPrimitive(1))))),
                 "#7A3FB0",1.4f,3f,4,JsonArray(listOf(JsonPrimitive(3),JsonPrimitive(2))))
             // Calques de randonnée (refuges, sommets, toilettes) : des repères nets, posés sur n'importe quel fond, avec leur nom.
-            fun marker(id:String,sourceLayer:String,filter:JsonElement?,color:String,radius:Float,minzoom:Int,text:JsonElement?,textMinzoom:Int) {
-                layer("theme-$id","circle",src,paint("circle-radius" to JsonPrimitive(radius),"circle-color" to literal(color),
+            fun marker(id:String,sourceLayer:String,filter:JsonElement?,color:String,radius:Float,minzoom:Int,text:JsonElement?,textMinzoom:Int,
+                source:String=src) {
+                layer("theme-$id","circle",source,paint("circle-radius" to JsonPrimitive(radius),"circle-color" to literal(color),
                     "circle-stroke-color" to literal("#FFFFFF"),"circle-stroke-width" to JsonPrimitive(2)),filter,minzoom=minzoom,sourceLayer=sourceLayer)
                 text?.let { field -> rendered += JsonObject(buildMap {
-                    put("id",literal("theme-$id-labels"));put("type",literal("symbol"));put("source",literal(src))
+                    put("id",literal("theme-$id-labels"));put("type",literal("symbol"));put("source",literal(source))
                     put("source-layer",literal(sourceLayer));put("minzoom",JsonPrimitive(textMinzoom));filter?.let { put("filter",it) }
                     put("layout",JsonObject(mapOf("text-field" to field,"text-font" to JsonArray(listOf(literal(com.programmesport.map.VectorBasemapSource.FONT_BOLD))),
                         "text-size" to JsonPrimitive(12),"text-offset" to JsonArray(listOf(JsonPrimitive(0),JsonPrimitive(1.1))),"text-anchor" to literal("top"),
@@ -1564,14 +1574,14 @@ internal fun routeMapStyle(layers: List<MapLayer>, route: RunningRoute?, alterna
                     put("paint",paint("text-color" to literal(color),"text-halo-color" to literal("#FFFFFF"),"text-halo-width" to JsonPrimitive(1.6)))
                 }) }
             }
-            if (MapTheme.HUTS in themes) marker("huts","poi",either("alpine_hut","wilderness_hut","shelter"),"#B5532A",6.5f,10,frName(),12)
+            if (MapTheme.HUTS in themes) marker("huts","poi",either("alpine_hut","wilderness_hut","shelter"),"#B5532A",6.5f,13,frName(),14,dense)
             if (MapTheme.PEAKS in themes) marker("peaks","mountain_peak",null,"#6B4E2E",4.5f,9,
                 // Le fond vectoriel nomme déjà ses sommets ; sur IGN, le calque ajoute nom et altitude.
                 if (MapLayer.OSM in layers || MapLayer.PHOTO in layers) null else JsonArray(listOf(literal("case"),
                     JsonArray(listOf(literal("has"),literal("ele"))),
                     JsonArray(listOf(literal("concat"),frName(),literal(" · "),JsonArray(listOf(literal("to-string"),JsonArray(listOf(literal("get"),literal("ele"))))),literal(" m"))),
                     frName())),11)
-            if (MapTheme.TOILETS in themes) marker("toilets","poi",either("toilets"),"#3B6EA8",5.5f,12,literal("WC"),14)
+            if (MapTheme.TOILETS in themes) marker("toilets","poi",either("toilets"),"#3B6EA8",5.5f,13,literal("WC"),15,dense)
         }
         // Surcouches complètes (monde entier, très fournies en Europe) : toutes peuvent s'empiler.
         fun overlay(theme:MapTheme,id:String,template:String,maxzoom:Int,opacity:Float) {
