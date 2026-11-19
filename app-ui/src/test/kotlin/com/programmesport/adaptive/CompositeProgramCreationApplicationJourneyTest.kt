@@ -63,7 +63,7 @@ class CompositeProgramCreationApplicationJourneyTest {
         val sportBefore = compose.repositoryFixture { vm.repo.currentKinds(setOf("activity", "session", "test", "observation", "benchmark")) }
         ready("adoption notice completed") { vm.message.value == null }
         compose.openProductDestination("settings")
-        click("Gérer les programmes d'objectifs")
+        click("Programmes d'objectifs")
         click("Créer un programme")
         compose.onNodeWithText("Titre du programme").performScrollTo().performTextReplacement("Un cap composite")
         click("Rattacher · $phrase")

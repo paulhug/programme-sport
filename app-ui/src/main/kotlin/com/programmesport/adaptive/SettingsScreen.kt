@@ -64,7 +64,7 @@ fun SettingsScreen(
             HorizontalDivider(Modifier.padding(start = 56.dp, end = 16.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = .5f))
             ListRow("", "Objectifs", "Priorités, échéances et mesures", icon = SportIcons.Goals, onClick = openGoals)
             HorizontalDivider(Modifier.padding(start = 56.dp, end = 16.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = .5f))
-            ListRow("", "Gérer les programmes d'objectifs", "Ensemble, pause, archive et modification", icon = SportIcons.Programs,
+            ListRow("", "Programmes d'objectifs", "Ensemble, pause, archive et modification", icon = SportIcons.Programs,
                 onClick = openPrograms)
         }
 
@@ -95,7 +95,7 @@ fun SettingsScreen(
                 changed=consentGestures.bind<Boolean> { checked -> vm.updateConsentSettings(consentHead,consentEpoch) { copy(localAssistantEnabled = checked) } },
             )
             HorizontalDivider(Modifier.padding(start = 56.dp, end = 16.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = .5f))
-            ListRow("", "Ouvrir les réglages de l'Assistant", "Modèle, processeur, mémoire et accès Santé", icon = SportIcons.Assistant,
+            ListRow("", "Réglages de l'Assistant", "Modèle, processeur, mémoire et accès Santé", icon = SportIcons.Assistant,
                 onClick = openAssistantSettings)
         }
 
@@ -113,7 +113,7 @@ fun SettingsScreen(
         SettingsGroup {
             ListRow("", "Synchronisation", "Samsung Health, Health Connect et imports", icon = SportIcons.Sync, onClick = openSync)
             HorizontalDivider(Modifier.padding(start = 56.dp, end = 16.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = .5f))
-            ListRow("", "Ouvrir la gestion des données", "Ce qui est enregistré, sauvegardes, restauration et effacement",
+            ListRow("", "Gestion des données", "Ce qui est enregistré, sauvegardes, restauration et effacement",
                 icon = SportIcons.Archive, onClick = openDataManagement)
             HorizontalDivider(Modifier.padding(start = 56.dp, end = 16.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = .5f))
             ListRow("", "Importer une activité TCX", "Strava ou autre export local, avec aperçu", icon = SportIcons.Sync,

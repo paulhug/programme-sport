@@ -36,7 +36,7 @@ class CompositeProgrammeAxesApplicationJourneyTest {
     }
     @Test fun parentHasSixAxesThenOpensTheActualAmbitionAndReturnsToTheSameExpandedSourceAfterRotation() {
         val vm = seed()
-        compose.onNodeWithText("Gérer les programmes d'objectifs").performScrollTo().performClick()
+        compose.onNodeWithText("Programmes d'objectifs").performScrollTo().performClick()
         compose.onNodeWithTag("goal-program-${CompositeAxesFixture.parent.id}").performScrollTo().performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick) /* the card, not a child row under the finger */
         ready("six axes in real parent") { has("composite-program-axis-count") }
         compose.onNodeWithTag("composite-program-axis-count").performScrollTo().assertTextContains("6 axes", substring = true)
