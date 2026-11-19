@@ -176,6 +176,8 @@ class Lcl46GuidesTest {
         "pike_pushup", "sumo_squat", "single_rdl", "triceps_kickback", "chinup",
         // Lot L-CL-60 : lot 15, cinq exercices sans guide.
         "split_squat", "kb_deadlift", "situp", "neutral_pullup", "l_sit",
+        // Lot L-CL-61 : lot 16, le gainage latéral (modèle 3D dédié).
+        "side_plank",
     )
 
     private fun loadGuide(id: String): ExerciseGuide2027 {

@@ -806,6 +806,9 @@ object ExerciseMotions {
         SplitSquat, KbDeadlift, Situp, NeutralPullup, LSit,
         PikePushup, SumoSquat, SingleRdl, TricepsKickback, Chinup,
         SplitSquat, KbDeadlift, Situp, NeutralPullup, LSit,
+        // Lot L-CL-61 : lot 16 — le gainage latéral, écrit au lot 48 mais jamais enregistré
+        // (« à revoir » : il lui fallait un modèle 3D dédié). Il est livré avec le sien.
+        SidePlank,
     )
     /**
      * Ancien parking L-CL-42 « 2D only » : vide depuis L-CL-43 (bulgarian_split / db_step_up

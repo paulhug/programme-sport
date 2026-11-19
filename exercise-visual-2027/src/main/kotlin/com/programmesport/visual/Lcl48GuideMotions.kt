@@ -195,8 +195,16 @@ object SidePlank : ExerciseMotion {
     private const val FOOT_X = 790f
     private const val TOP_DEG = 12f
 
+    /**
+     * Pieds (orteils) : la cheville est à 62 du sol et le pied est **replié vers le bas** (60°).
+     * Un pied à plat avec un tibia horizontal donnait une flexion dorsale de cheville de -90°,
+     * hors de la plage du gréement ; à 90° (pied perfectly vertical), le 3D ne sait plus poser
+     * les orteils (le tibia n'a plus de composante horizontale).
+     */
+    private const val FOOT_DEG = 60f
+
     override val phases = listOf(
-        Phase(0f, "Installation", "Coude sous l'épaule, avant-bras au sol, genoux fléchis."),
+        Phase(0f, "Installation", "Coude sous l'épaule, avant-bras au sol, corps au repos."),
         Phase(0.5f, "Bassin levé", "Poussée sur l'avant-bras, le bassin se décolle du sol."),
         Phase(1f, "Maintien", "Épaules, bassin et genoux alignés, thorax de côté."),
     )
@@ -208,19 +216,39 @@ object SidePlank : ExerciseMotion {
         val shoulder = Vec(ELBOW_X + 20f, lerp(L48_FLOOR - 95f, L48_FLOOR - 189f, p))
         val trunk = deg(180f + TOP_DEG)
         // Le bassin est PLUS BAS que l'épaule : la plaque descend de l'épaule vers les pieds.
-        val hip = shoulder + Vec.dir(TOP_DEG) * 286f
-        // Pied à plat au sol : la cheville est à 62 du sol, le 3D n'a alors rien à corriger.
-        val ankle = Vec(1092f, L48_FLOOR - 62f)
-        val wrist = Vec(ELBOW_X + 125f, L48_FLOOR - 16f)
+        // `deg(TOP_DEG)` : les angles du gréement sont en **radians** — `Vec.dir(12f)` prenait
+        // 12 radians (688°) et mettait le bassin 200 u trop haut, hors de portée des jambes.
+        val hip = shoulder + Vec.dir(deg(TOP_DEG)) * 286f
+        // Pieds : les chevilles sont à 62 du sol et **à portée de la jambe tendue** (420 u).
+        // À 1092, la jambe demandait 437 u : elle ne pouvait pas atteindre le sol.
+        val ankle = Vec(1074f, L48_FLOOR - 62f)
         val hipAt = if (sag == 0f) hip else hip + Vec(0f, sag)
-        return solvePose(
+        // Avant-bras d'appui : le **coude** est au sol, aussi près de l'épaule que le bras le
+        // permet (bras tendu), et la main est 125 u devant lui, l'avant-bras à plat au sol.
+        // (La main posée à 485 faisait descendre le coude 80 u sous le sol.)
+        val floorY = L48_FLOOR - 16f
+        // L'épaule **du gréement** (le relais la déduit de la hanche et du tronc, pas de la
+        // position locale) : c'est elle qui doit porter le coude.
+        val shoulderRig = hipAt + Vec.dir(trunk) * Bones.SHOULDER.y
+        val drop = floorY - shoulderRig.y
+        val dx = sqrt((Bones.UPPER_ARM * Bones.UPPER_ARM - drop * drop).coerceAtLeast(0f))
+        val wristNear = Vec(shoulderRig.x + dx + Bones.FOREARM, floorY)
+        // Bras libre : le long du corps, la main posée sur la hanche (gainage de côté).
+        val wristFar = hipAt + Vec.dir(180f + TOP_DEG) * 34f
+        return solveSplitPose(
             hip = hipAt, trunk = trunk, neck = trunk + deg(4f), head = trunk + deg(8f),
-            // Le genou descend SOUS la ligne hanche–cheville : c'est lui qui prend l'appui au sol.
-            ankle = ankle, footAngle = 0f, knee = { it.y },
-            // Au sol, l'avant-bras est sous le corps (coude en arrière) ; en appui, le coude est
-            // au-dessus de l'avant-bras.
-            wrist = wrist, handAngle = 0f, elbow = if (p < 0.5f) ({ -it.x }) else ({ it.y }),
+            ankleNear = ankle, ankleFar = ankle + farOffset,
+            footNear = deg(FOOT_DEG), footFar = deg(FOOT_DEG),
+            // Le genou reste sous la ligne hanche–cheville : il descend à l'installation.
+            knee = { it.y },
+            wristNear = wristNear, wristFar = wristFar,
+            handNear = 0f, handFar = 0f,
+            // Le coude d'appui est le plus bas possible : il repose au sol.
+            elbow = { it.y },
             grip = Pose.Grip.FLAT, tucked = true, farOffset = farOffset,
+            // De profil, le ventral regarde le sol (c'est la face qui porte) : sans cela, le bras
+            // d'appui passeait **derrière** le tronc (59° pour une limite à 50°).
+            facing = -1,
         )
     }
 

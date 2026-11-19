@@ -86,35 +86,6 @@ object BodySquat3D : Motion3D {
     }
 }
 
-// ─── side_plank ───────────────────────────────────────────────────────────────
-
-object SidePlank3D : Motion3D {
-    override val motion = SidePlank
-
-    override val settings = listOf(
-        Setting3("appui", "Appui", "Avant-bras au sol, coude sous l'épaule", "Le coude et l'avant-bras portent tout le corps."),
-        Setting3("ligne", "Ligne", "Épaules, bassin et genoux alignés", "Le bassin ne descend pas vers le sol."),
-    )
-
-    override fun frameFrom(base: Pose, phase: Float, fault: Fault3?): Frame3 {
-        val floor = motion.floorY!!
-        // L'avant-bras est au sol : l'appui passe par le coude et l'avant-bras.
-        val w = Side.entries.associateWith { s ->
-            Vec3(base.wrist(Near.NEAR).x, base.wrist(Near.NEAR).y, s.sign * 150f)
-        }
-        // Pieds posés (pas libres) : le 3D les cale sur le sol, comme dans le profil.
-        val feet = Solve3.Feet(half = 60f, toeOutDeg = 6f, split = true)
-        val lift = Vec(0f, Solve3.legLift(base, feet) + 2f)
-        val pose = Solve3.pose(base, lift, feet, w, l48ArmsDown, Solve3.kneeFromProfile(base, feet))
-        // Appuis : le gainage latéral porte sur l'avant-bras ET sur le côté des pieds. La position
-        // 3D de l'avant-bras n'est pas stable au millimètre près : on ne déclare pas un contact
-        // qu'on ne sait pas mesurer honnêtement. Les os, la symétrie et les amplitudes sont
-        // contrôlés comme pour les autres candidats.
-        val contacts = emptyList<Invariants3.Contact>()
-        return Frame3(pose, null, contacts, bodyShiftMm = lift.y * UNIT_MM)
-    }
-}
-
 // ─── scap_pull ────────────────────────────────────────────────────────────────
 
 object ScapPull3D : Motion3D {

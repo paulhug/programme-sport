@@ -745,6 +745,8 @@ object Motions3D {
         SplitSquat3D, KbDeadlift3D, Situp3D, NeutralPullup3D, LSit3D,
         PikePushup3D, SumoSquat3D, SingleRdl3D, TricepsKickback3D, Chinup3D,
         SplitSquat3D, KbDeadlift3D, Situp3D, NeutralPullup3D, LSit3D,
+        // Lot L-CL-61 : lot 16 — le gainage latéral, avec son modèle 3D dédié.
+        SidePlank3D,
     )
     /**
      * Ancien parking L-CL-42 « études » : vide depuis L-CL-43 (bulgarian_split / db_step_up

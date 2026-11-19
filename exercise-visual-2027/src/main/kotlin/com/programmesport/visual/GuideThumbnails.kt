@@ -804,6 +804,8 @@ object GuideThumbnails {
             "Menton au-dessus des poignées parallèles : la traction neutre se reconnaît."),
         "l_sit" to Choice(0.7f, "Équerre",
             "Sur les bras, jambes allongées devant : l'équerre se reconnaît."),
+        "side_plank" to Choice(1f, "Maintien",
+            "De profil, avant-bras au sol sous l'épaule, bassin décollé : le gainage de côté se reconnaît."),
         "kb_swing" to Choice(0.75f, "Haut",
             "Charge à hauteur de poitrine, buste redressé : le balancement se reconnaît."),
         "hip_hinge" to Choice(0.75f, "Bas",

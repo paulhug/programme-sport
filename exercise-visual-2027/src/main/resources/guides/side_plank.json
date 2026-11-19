@@ -1,0 +1,313 @@
+{
+ "schema": 1,
+ "exerciseId": "side_plank",
+ "nameFr": "Gainage latéral",
+ "summaryFr": "Gainage latéral : allongé sur le côté, coude sous l'épaule et avant-bras au sol, on pousse sur l'avant-bras pour décoller le bassin et on aligne épaules, bassin et genoux, thorax de côté, avant de faire l'autre côté.",
+ "levelFr": "Intermédiaire",
+ "equipmentFr": [
+  "Un tapis de sol — aucun lest inventé"
+ ],
+ "provenance": {
+  "kind": "SYNTHESIS_UNREVIEWED",
+  "noteFr": "Synthèse Programme Sport de repères d'entraînement usuels, non relue par un professionnel. La prescription de la séance (répétitions, tempo, repos, réserve) prime."
+ },
+ "setup": [
+  {
+   "id": "setup-side",
+   "topic": "PLACEMENT",
+   "stages": [
+    "SETUP"
+   ],
+   "shortFr": "Allongé sur le côté",
+   "detailFr": "Allonge-toi sur le côté, le thorax orienté de côté. Les pieds sont superposés, les orteils posés au sol.",
+   "whyFr": "En position neutre, le tronc ne porte que son propre poids.",
+   "anchor": "PELVIS"
+  },
+  {
+   "id": "setup-elbow",
+   "topic": "PLACEMENT",
+   "stages": [
+    "SETUP"
+   ],
+   "shortFr": "Coude sous l'épaule",
+   "detailFr": "Le coude est au sol, à peu près sous l'épaule ; l'avant-bras est à plat devant lui, la main à plat sur le tapis.",
+   "whyFr": "Un coude trop en avant fait rouler le corps vers l'avant.",
+   "anchor": "ELBOW"
+  },
+  {
+   "id": "setup-arm",
+   "topic": "PLACEMENT",
+   "stages": [
+    "SETUP"
+   ],
+   "shortFr": "Bras libre sur la hanche",
+   "detailFr": "L'autre main se pose sur la hanche, le coude de ce bras reste vers le sol.",
+   "whyFr": "Le bras libre ne doit pas pousser : c'est l'avant-bras qui porte.",
+   "anchor": "HAND"
+  }
+ ],
+ "cues": [
+  {
+   "id": "cue-hip",
+   "topic": "PELVIS",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Le bassin décolle du sol",
+   "detailFr": "Le bassin se décolle du tapis et reste haut, dans la ligne des épaules et des genoux.",
+   "whyFr": "Un bassin au sol, c'est une fauchée de côté, pas un gainage.",
+   "anchor": "PELVIS",
+   "check": {
+    "kind": "HEIGHT_ABOVE",
+    "at": 1.0,
+    "a": "PELVIS",
+    "b": "FLOOR",
+    "min": 180,
+    "max": 320
+   }
+  },
+  {
+   "id": "cue-trunk",
+   "topic": "BACK",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Le buste reste incliné",
+   "detailFr": "Le buste reste incliné, dans le plan du corps : il ne roule pas vers l'avant et il ne monte pas à la verticale.",
+   "whyFr": "Un buste qui pivote travaille les obliques de travers.",
+   "anchor": "SHOULDER",
+   "check": {
+    "kind": "SEGMENT_FROM_VERTICAL",
+    "at": 1.0,
+    "a": "PELVIS",
+    "b": "SHOULDER",
+    "min": 60,
+    "max": 90
+   }
+  },
+  {
+   "id": "cue-elbow",
+   "topic": "ELBOWS",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "L'avant-bras reste au sol",
+   "detailFr": "Le coude et l'avant-bras restent posés sur le tapis, le coude sous l'épaule.",
+   "whyFr": "Un coude qui glisse reporte la charge sur l'épaule.",
+   "anchor": "ELBOW",
+   "check": {
+    "kind": "HEIGHT_ABOVE",
+    "at": 1.0,
+    "a": "ELBOW",
+    "b": "FLOOR",
+    "min": 10,
+    "max": 70
+   }
+  },
+  {
+   "id": "cue-hand",
+   "topic": "WRISTS",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "La main d'appui est à plat",
+   "detailFr": "La main d'appui est à plat sur le tapis, dans l'axe de l'avant-bras.",
+   "whyFr": "Une main sur la pointe reporte le poids sur le poignet.",
+   "anchor": "HAND",
+   "check": {
+    "kind": "HEIGHT_ABOVE",
+    "at": 1.0,
+    "a": "HAND",
+    "b": "FLOOR",
+    "min": 15,
+    "max": 80
+   }
+  },
+  {
+   "id": "cue-line",
+   "topic": "TRAJECTORY",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Épaules, bassin et genoux alignés",
+   "detailFr": "En maintenant, les épaules, le bassin et les genoux sont sur une même ligne, pieds derrière.",
+   "whyFr": "Un corps cassé au bassin met le poids sur les bras.",
+   "anchor": "KNEE",
+   "check": {
+    "kind": "HORIZONTAL_OFFSET",
+    "at": 1.0,
+    "a": "PELVIS",
+    "b": "ANKLE",
+    "min": -900,
+    "max": -700
+   }
+  }
+ ],
+ "phases": [
+  {
+   "id": "ph-setup",
+   "stage": "SETUP",
+   "labelFr": "Installation",
+   "cueFr": "Allongé sur le côté, coude sous l'épaule, avant-bras au sol."
+  },
+  {
+   "id": "ph-start",
+   "stage": "START",
+   "labelFr": "Départ",
+   "cueFr": "Corps au repos, avant-bras posé, jambes tendues.",
+   "rigAt": 0.0,
+   "breathing": "FREE"
+  },
+  {
+   "id": "ph-lift",
+   "stage": "CONCENTRIC",
+   "labelFr": "Bassin levé",
+   "cueFr": "Pousse sur l'avant-bras : le bassin se décolle du sol.",
+   "rigAt": 0.5,
+   "breathing": "EXHALE",
+   "durationHintFr": "≈ 1 s"
+  },
+  {
+   "id": "ph-hold",
+   "stage": "BOTTOM",
+   "labelFr": "Maintien",
+   "cueFr": "Épaules, bassin et genoux alignés, thorax de côté.",
+   "rigAt": 1.0,
+   "breathing": "FREE",
+   "durationHintFr": "15 à 45 s"
+  },
+  {
+   "id": "ph-down",
+   "stage": "ECCENTRIC",
+   "labelFr": "Descente",
+   "cueFr": "Le bassin repose doucement, sans à-coup.",
+   "rigAt": 1.0,
+   "breathing": "INHALE",
+   "durationHintFr": "≈ 2 s"
+  }
+ ],
+ "tempo": {
+  "eccentricS": [
+   2.0
+  ],
+  "bottomPauseS": null,
+  "concentricFr": "on pousse sur l'avant-bras",
+  "topPauseS": [
+   20.0,
+   45.0
+  ],
+  "noteFr": "Le maintien est une **durée** : on compte de chaque côté, on ne valide que les deux côtés réalisés."
+ },
+ "errors": [
+  {
+   "id": "err-sag",
+   "titleFr": "Bassin qui tombe",
+   "region": "PELVIS",
+   "stages": [
+    "ALL"
+   ],
+   "seeFr": "Le bassin descend vers le sol pendant le maintien, le corps se replie en angle.",
+   "riskFr": "La charge part alors sur l'épaule et le coude.",
+   "fixFr": "Réduis la durée, garde les genoux au sol pour reprendre.",
+   "severity": "CORRECT",
+   "fault": "SAGGING_HIPS"
+  },
+  {
+   "id": "err-roll",
+   "titleFr": "Buste qui roule",
+   "region": "LOWER_BACK",
+   "stages": [
+    "ALL"
+   ],
+   "seeFr": "Le thorax pivote vers l'avant, l'épaule passe devant la main.",
+   "riskFr": "Le maintien travaille alors les obliques en vrille.",
+   "fixFr": "Rapproche les hanches du sol et garde l'avant-bras sous l'épaule.",
+   "severity": "CORRECT"
+  },
+  {
+   "id": "err-pain",
+   "titleFr": "Douleur vive",
+   "region": "SHOULDER",
+   "stages": [
+    "ALL"
+   ],
+   "seeFr": "Une douleur d'épaule apparaît pendant la montée.",
+   "riskFr": "L'appui se fait sur l articulation, pas sur le muscle.",
+   "fixFr": "Arrête la série, garde les genoux au sol et reprends plus tard.",
+   "severity": "STOP"
+  }
+ ],
+ "sensations": {
+  "expectedFr": [
+   "Les obliques et le bas du dos travaillent, du côté de l'appui.",
+   "L'avant-bras et la hanche portent le corps."
+  ],
+  "mustNotHurtFr": [
+   "Douleur d'épaule.",
+   "Douleur au poignet."
+  ]
+ },
+ "muscleRolesFr": {
+  "muscle:external_oblique": "Moteur principal : external oblique.",
+  "muscle:internal_oblique": "Moteur principal : internal oblique.",
+  "muscle:rectus_abdominis": "Moteur principal : rectus abdominis.",
+  "muscle:gluteus_medius": "Moteur principal : gluteus medius.",
+  "muscle:deltoid_lateral": "Aident le mouvement : deltoid lateral.",
+  "muscle:triceps_brachii": "Aident le mouvement : triceps brachii.",
+  "muscle:forearm_flexors": "Stabilise : forearm flexors.",
+  "muscle:serratus_anterior": "Stabilise : serratus anterior.",
+  "muscle:gluteus_maximus": "Stabilise : gluteus maximus."
+ },
+ "joints": [
+  {
+   "code": "shoulder",
+   "labelFr": "Épaule",
+   "attentionFr": "Elle reste au-dessus du coude, elle ne s'affaisse pas vers l'oreille.",
+   "anchor": "SHOULDER"
+  },
+  {
+   "code": "elbow",
+   "labelFr": "Coude",
+   "attentionFr": "Il reste au sol, sous l'épaule.",
+   "anchor": "ELBOW"
+  },
+  {
+   "code": "lumbar_spine",
+   "labelFr": "Bas du dos",
+   "attentionFr": "Il reste dans la ligne, il ne s'arrondit pas.",
+   "anchor": "LOWER_BACK"
+  },
+  {
+   "code": "wrist",
+   "labelFr": "Poignet",
+   "attentionFr": "Il reste à plat, dans l'axe de l'avant-bras.",
+   "anchor": "WRIST"
+  }
+ ],
+ "safety": {
+  "setupFr": [
+   "Un tapis de sol, avec assez d'espace pour le corps de côté.",
+   "Un sol ferme, sans tapis glissant."
+  ],
+  "aloneFr": [
+   "Personne ne te stabilise le buste : c'est l'avant-bras qui porte."
+  ],
+  "failureFr": [
+   "Tu poses le bassin, tu souffles, tu reprends de l'autre côté."
+  ]
+ },
+ "variants": [
+  {
+   "kind": "EASIER",
+   "nameFr": "Genoux fléchis",
+   "whyFr": "Les genoux restent au sol et le bassin décolle moins : c'est la variante du catalogue, plus facile. Hors catalogue de l'application.",
+   "catalogId": null
+  },
+  {
+   "kind": "BODYWEIGHT",
+   "nameFr": "Gainage sur le coude",
+   "whyFr": "Le même maintien, l'avant-bras au sol des deux côtés : plus court, moins de hanche impliquée. Hors catalogue de l'application.",
+   "catalogId": null
+  }
+ ]
+}
