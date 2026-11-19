@@ -411,7 +411,14 @@ fun Secondary(text: String, onClick: () -> Unit) {
 
 @Composable
 fun Empty(text: String) {
-    Text(
+    // Première impression (19/11) : un vrai état vide (« Aucun… », « Rien… », « Pas encore… ») est une petite carte calme
+    // avec son icône ; les autres phrases restent des notes discrètes. Le texte est inchangé.
+    val empty = Regex("^(Aucun|Aucune|Rien|Pas encore)\\b").containsMatchIn(text)
+    if (empty) Row(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainerLow, RoundedCornerShape(18.dp))
+        .padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        IconBadge(SportIcons.Info, MaterialTheme.colorScheme.onSurfaceVariant, 32.dp)
+        Text(text, Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.bodyMedium)
+    } else Text(
         text,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         style = MaterialTheme.typography.bodyMedium,

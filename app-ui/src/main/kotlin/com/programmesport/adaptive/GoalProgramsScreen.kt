@@ -240,7 +240,7 @@ private fun GoalProgramDetail(vm: AppModel, state: Snapshot, program: GoalProgra
         }
     }
     history?.let {rows -> FormDialog("Historique du programme",{history=null}) {
-        if(rows.isEmpty()) Empty("Aucune révision disponible.")
+        if(rows.isEmpty()) Empty("Aucun changement pour l'instant.")
         rows.forEach {row ->
             Text(date(row.recorded),style=MaterialTheme.typography.titleSmall)
             Empty("${row.program.title} · ${programStatus(row.program.status)}"+
