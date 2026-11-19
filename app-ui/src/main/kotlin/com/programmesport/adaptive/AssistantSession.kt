@@ -295,6 +295,7 @@ internal suspend fun interpretAssistant(
             false
         }
     }
+    if (written) AssistantRouteMemory.remember(turn.id, outcome.plan.routes)
     return AssistantReply(turn, outcome.plan, outcome.stopped, discarded = !written)
     } finally { repo.closeAssistantCommit(commitLease) }
 }

@@ -1,0 +1,80 @@
+package com.programmesport.adaptive
+
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import com.programmesport.RouteProposal
+import java.util.Locale
+
+/**
+ * Les itinéraires proposés par l'Assistant, rattachés à leur tour. Mémoire de session : rien n'est écrit
+ * dans le journal ; après un redémarrage, le texte de la réponse reste, les cartes non.
+ */
+internal object AssistantRouteMemory {
+    val byTurn = mutableStateMapOf<String, List<RouteProposal>>()
+    fun remember(turnId: String, routes: List<RouteProposal>) { if (routes.isNotEmpty()) byTurn[turnId] = routes }
+}
+
+internal fun routeKmFr(m: Double): String =
+    if (m < 10_000) String.format(Locale.FRANCE, "%.1f km", m / 1000) else "${Math.round(m / 1000)} km"
+
+internal fun routeDurationFr(min: Int): String = if (min < 60) "$min min" else "${min / 60} h ${"%02d".format(min % 60)}"
+
+/** Les cartes d'itinéraire sous une réponse : côte à côte pour des variantes, en colonne pour un trek par étapes. */
+@Composable
+internal fun AssistantRouteCards2027(routes: List<RouteProposal>, onOpen: (RouteProposal) -> Unit) {
+    if (routes.isEmpty()) return
+    val trek = routes.any { it.stage != null }
+    if (trek) {
+        Column(Modifier.fillMaxWidth().testTag("assistant-trek"), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            val total = routes.sumOf { it.distanceM }
+            val ascent = routes.mapNotNull { it.ascentM }.takeIf { it.size == routes.size }?.sum()
+            Text("${routes.size} étapes · ${routeKmFr(total)}" + (ascent?.let { " · ${Math.round(it)} m D+" } ?: ""),
+                style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+            routes.sortedBy { it.stage }.forEach { RouteCard(it, Modifier.fillMaxWidth(), onOpen) }
+        }
+    } else {
+        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).testTag("assistant-routes"),
+            horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            routes.forEach { RouteCard(it, if (routes.size == 1) Modifier.fillMaxWidth() else Modifier.width(260.dp), onOpen) }
+        }
+    }
+}
+
+@Composable
+private fun RouteCard(r: RouteProposal, modifier: Modifier, onOpen: (RouteProposal) -> Unit) {
+    val c = MaterialTheme.colorScheme
+    Surface(shape = RoundedCornerShape(22.dp), color = c.surfaceContainer, modifier = modifier.testTag("assistant-route-${r.id}")) {
+        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (r.points.size >= 2) TraceThumb2027(listOf(r.points), c.primary, height = 120.dp, onOpen = { onOpen(r) })
+            Text((r.stage?.let { "Jour $it · " } ?: "") + r.titleFr, style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            val facts = listOfNotNull(
+                r.distanceM.takeIf { it > 0 }?.let(::routeKmFr),
+                r.ascentM?.let { "${Math.round(it)} m D+" },
+                r.durationMin?.let(::routeDurationFr),
+                r.practiceFr,
+            )
+            if (facts.isNotEmpty()) Text(facts.joinToString(" · "), style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant)
+            r.endFr?.let { Text("Arrivée : $it", style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant) }
+            FilledTonalButton({ onOpen(r) }, Modifier.testTag("assistant-route-open-${r.id}")) { Text("Ouvrir sur la carte") }
+        }
+    }
+}

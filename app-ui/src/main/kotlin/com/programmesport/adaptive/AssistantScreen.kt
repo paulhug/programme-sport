@@ -669,7 +669,11 @@ private fun AssistantScreenWithSwitch(
             AssistantActions.OPEN_OBSERVATION -> navigate(AssistantNavigation("observation",action.target))
             AssistantActions.OPEN_PAIN -> navigate(AssistantNavigation("pain",action.target))
             AssistantActions.CONFIGURE -> navigate(AssistantNavigation("assistant-settings"))
-            AssistantActions.OPEN_ROUTES -> navigate(AssistantNavigation("routes"))
+            AssistantActions.OPEN_ROUTES -> {
+                // Une carte d'itinéraire du fil : ouvrir CETTE proposition, pas la dernière liste.
+                action.target?.let { id -> vm.routeController.state.value.routes.firstOrNull { it.id == id }?.let(vm.routeController::select) }
+                navigate(AssistantNavigation("routes"))
+            }
             AssistantActions.OPEN_AMBITION -> action.target?.let { phrase ->
                 if (currentInput()) navigate(AssistantNavigation("ambition", AssistantCreationHandoff.encode(turn, phrase)))
             }
@@ -1350,6 +1354,7 @@ internal fun ChatThread(
                 turn.selectedContext?.let { Text("Contexte joint · ${when(it.kind) { "goal"->"Objectif";"activity"->"Activité";"health_metric"->"Santé";"exercise"->"Exercice";"muscle"->"Muscle";"set"->"Série";"session"->"Séance";"test"->"Test";"route"->"Itinéraire";else->"Période" }}",style=MaterialTheme.typography.labelSmall) }
                 UserBubble(turn.userText)
                 AssistantBubble(turn, diagnostics, onWhy, onDiagnostic)
+                AssistantRouteMemory.byTurn[turn.id]?.let { routes -> AssistantRouteCards2027(routes) { r -> onAction(AssistantAction(AssistantActions.OPEN_ROUTES, "Ouvrir sur la carte", r.id), turn) } }
                 if (turn.id == lastId && !generating && turn.actions.isNotEmpty()) ActionRow(turn, onAction)
                 else if(turn.confirmed) {
                     val destinations=turn.actions.filter { it.kind in AssistantActions.savedDestinations }
