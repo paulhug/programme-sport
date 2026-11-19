@@ -72,3 +72,13 @@ internal fun shortTitleFr(full: String, max: Int = 44): String {
     val cut = sentence.take(max + 1).substringBeforeLast(' ').trimEnd(',', ' ', '-', '—')
     return (if (cut.length >= max / 2) cut else sentence.take(max)).trimEnd() + "…"
 }
+
+/** Le sous-onglet de l'espace Corps choisi à la main (« digital » ou « health ») ; une préférence d'affichage locale. */
+internal object BodyViewChoice {
+    private const val FILE = "body-view-2027"
+    fun read(context: Context): String =
+        context.getSharedPreferences(FILE, Context.MODE_PRIVATE).getString("view", null)?.takeIf { it == "digital" || it == "health" } ?: "digital"
+    fun write(context: Context, view: String) {
+        if (view == "digital" || view == "health") context.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit().putString("view", view).apply()
+    }
+}
