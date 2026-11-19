@@ -1142,9 +1142,12 @@ internal class TrekTool(
                 put("pratique", kotlinx.serialization.json.buildJsonObject { put("type", kotlinx.serialization.json.JsonPrimitive("string"))
                     put("enum", kotlinx.serialization.json.buildJsonArray { listOf("randonnee", "trail", "velo", "bikepacking").forEach { add(kotlinx.serialization.json.JsonPrimitive(it)) } }) })
                 put("date_debut", prop("string", "Premier jour AAAA-MM-JJ, si connu"))
+                put("a_partir_etape", prop("number", "Pour un long voyage, numéro de la première étape à préparer (10 étapes par appel) ; 1 par défaut"))
             })
             put("required", kotlinx.serialization.json.buildJsonArray { add(kotlinx.serialization.json.JsonPrimitive("depart")); add(kotlinx.serialization.json.JsonPrimitive("arrivee")) })
         })
+
+    companion object { const val CHUNK = 10 }
 
     private suspend fun where(place: String): Pair<String, com.programmesport.GeoPoint>? =
         if (RouteComposition.meansHere(place)) runCatching { locate() }.getOrNull()?.let { "ta position" to it } else runCatching { geocode(place) }.getOrNull()
@@ -1163,7 +1166,8 @@ internal class TrekTool(
         val bike = pratique == "velo" || pratique == "bikepacking"
         val (startName, origin) = where(s("depart")?.take(80) ?: "ma position")
             ?: return com.programmesport.ToolOutput("Départ introuvable ou position indisponible. Demande un lieu de départ.")
-        val arrival = s("arrivee")?.take(80) ?: return com.programmesport.ToolOutput("Indique un lieu d'arrivée.")
+        val arrival = s("arrivee")?.take(80) ?: return com.programmesport.ToolOutput("Pour préparer un trek depuis $startName, indique l'arrivée " +
+            "et, si tu veux, le nombre de jours : par exemple « trek de Ceillac à Briançon en 3 jours ».")
         val end = where(arrival) ?: return com.programmesport.ToolOutput("Lieu d'arrivée introuvable : « $arrival ».")
         val viaNames = (arguments["via"] as? kotlinx.serialization.json.JsonArray).orEmpty()
             .mapNotNull { (it as? kotlinx.serialization.json.JsonPrimitive)?.content?.trim()?.takeIf { n -> n.length in 2..80 } }.take(10)
@@ -1187,21 +1191,25 @@ internal class TrekTool(
 
         // Fins de jour : les via sont des fins imposées quand ils tombent près d'une coupure ; sinon le point de la ligne,
         // rapproché d'un hébergement cartographié à moins de 5 km (vélo : 8 km).
-        val ends = mutableListOf<Triple<com.programmesport.GeoPoint, String?, Boolean>>() // point, hébergement, recherche aboutie
-        for (d in 1 until days) {
+        // Un long voyage (jusqu'à 60 jours, des milliers de km) se prépare par tronçons de $CHUNK étapes : chaque étape coûte
+        // un calcul d'itinéraire et trois recherches OpenStreetMap, à 2 s d'intervalle ; un tour reste ainsi sous quelques minutes.
+        val first = (s("a_partir_etape")?.toDoubleOrNull()?.toInt() ?: 1).coerceIn(1, days)
+        val last = minOf(days, first + CHUNK - 1)
+        suspend fun endFor(d: Int): Triple<com.programmesport.GeoPoint, String?, Boolean> {
+            if (d >= days) { val (p, l) = lodgingNear(end.second, 1000); return Triple(end.second, l?.first ?: end.first, p != null && !p.failed) }
             val target = com.programmesport.TrekPlanning.along(anchors, d.toDouble() / days)
             val via = vias.firstOrNull { com.programmesport.RouteMath.distance(it.second, target) < perDay * 250 }
             val (parse, lodging) = lodgingNear(via?.second ?: target, if (bike) 8000 else 5000)
-            ends += Triple(lodging?.second ?: via?.second ?: target, lodging?.first ?: via?.first, parse != null && !parse.failed)
+            return Triple(lodging?.second ?: via?.second ?: target, lodging?.first ?: via?.first, parse != null && !parse.failed)
         }
-        val (endParse, endLodging) = lodgingNear(end.second, 1000)
-        ends += Triple(end.second, endLodging?.first ?: end.first, endParse != null && !endParse.failed)
+        val startOfChunk = if (first == 1) origin else endFor(first - 1).first
+        val ends = (first..last).map { endFor(it) }
 
         val proposals = mutableListOf<com.programmesport.RouteProposal>(); val text = mutableListOf<String>()
-        var from = origin; var failures = 0; var totalM = 0.0
-        val remainingVias = vias.toMutableList()
+        var from = startOfChunk; var failures = 0; var totalM = 0.0
+        val remainingVias = vias.filter { com.programmesport.RouteMath.distance(origin, it.second) > com.programmesport.RouteMath.distance(origin, startOfChunk) }.toMutableList()
         for ((i, e) in ends.withIndex()) {
-            val n = i + 1
+            val n = first + i
             // Les via passés pendant cette étape restent imposés, dans l'ordre.
             val passing = remainingVias.takeWhile { v -> com.programmesport.RouteMath.distance(from, v.second) < com.programmesport.RouteMath.distance(from, e.first) && v.second != e.first }
             remainingVias.removeAll(passing.toSet()); remainingVias.removeAll { it.second == e.first }
@@ -1210,7 +1218,7 @@ internal class TrekTool(
                     com.programmesport.RouteWaypoint("fin-$n", (e.second ?: "Fin d'étape $n").take(200), e.first))
             val route = kotlinx.coroutines.withTimeoutOrNull(legTimeoutMs) {
                 try { leg(request) } catch (c: kotlinx.coroutines.CancellationException) { throw c } catch (_: Exception) { null } }
-            val date = (start ?: today()).plusDays(i.toLong())
+            val date = (start ?: today()).plusDays((n - 1).toLong())
             val label = "Étape $n${if (start != null) " ($date)" else ""}"
             if (route == null || route.points.size < 2) {
                 failures++
@@ -1240,11 +1248,12 @@ internal class TrekTool(
                 "\n  Vigilance : " + warnings.joinToString(" ")
             from = last
         }
-        if (failures == ends.size) return com.programmesport.ToolOutput("Aucune étape n'a pu être calculée de $startName à ${end.first}. " +
+        if (failures == ends.size && first == 1) return com.programmesport.ToolOutput("Aucune étape n'a pu être calculée de $startName à ${end.first}. " +
             "Le trajet traverse peut-être une mer ou une zone sans chemin : propose un ferry ou un contournement par la terre (ajoute des étapes via), " +
             "ou vérifie les lieux.", routes = proposals)
         val note = listOfNotNull(
             if (askedDays != null && days > askedDays) "Il faut au moins $days jours pour rester sous 150 km par étape." else null,
+            if (last < days) "Étapes $first à $last sur $days. Pour la suite, rappelle preparer_trek avec les mêmes paramètres et a_partir_etape=${last + 1}." else null,
             if (failures > 0) "$failures étape(s) non calculée(s) : voir la vigilance ; aucun tracé n'a été inventé." else null,
         ).joinToString(" ")
         return com.programmesport.ToolOutput("Trek de $days jour(s), $practiceFr, de $startName à ${end.first}" +
