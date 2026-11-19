@@ -438,6 +438,7 @@ internal class AnthropicChatBackend(
         var useWeb = conversation.webSearch
         var extra = kotlinx.serialization.json.JsonArray(emptyList())
         val headers = mapOf("x-api-key" to key, "anthropic-version" to "2023-06-01")
+        val webSources = mutableListOf<Pair<String, String>>()
         for (round in 0..com.programmesport.AssistantToolbox.MAX_ROUNDS) {
             currentCoroutineContext().ensureActive()
             if (!ownership.current(owner) || accessRevision?.let { it() !== revision } == true || policyRevision?.let { it() !== policy } == true)
@@ -524,6 +525,7 @@ internal class AnthropicChatBackend(
             input += acc.inputTokens + acc.cacheRead + acc.cacheWrite; output += acc.outputTokens ?: 0; stop = acc.stopReason
             if (!ownership.current(owner) || accessRevision?.let { it() !== revision } == true || policyRevision?.let { it() !== policy } == true)
                 throw CancellationException("Accès à l’Assistant en ligne révoqué.")
+            webSources += acc.webSources
             val uses = acc.toolUses
             if (acc.stopReason != "tool_use" || uses.isEmpty() || tools == null) break
             if (round >= com.programmesport.AssistantToolbox.MAX_ROUNDS) throw unavailable(
@@ -541,7 +543,8 @@ internal class AnthropicChatBackend(
         if (!ownership.current(owner) || accessRevision?.let { it() !== revision } == true || policyRevision?.let { it() !== policy } == true)
             throw CancellationException("Accès à l’Assistant en ligne révoqué.")
         ChatReply(visible.toString(), ChatStats(backend = "cloud:anthropic", firstTokenMs = first, totalMs = System.currentTimeMillis() - started,
-            prefillTokens = input, decodeTokens = output, hitOutputLimit = stop == "max_tokens"), modelId = modelId)
+            prefillTokens = input, decodeTokens = output, hitOutputLimit = stop == "max_tokens"), modelId = modelId,
+            searches = webSources.distinctBy { it.second }.take(10).map { (title, url) -> "$title — $url" })
     }
 }
 

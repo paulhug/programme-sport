@@ -127,6 +127,14 @@ object AnthropicProtocol {
 
         private fun Any?.str() = (this as? JsonPrimitive)?.contentOrNull
 
+        /** Les pages réellement renvoyées par la recherche web d'Anthropic : titre et lien (https seulement). */
+        val webSources: List<Pair<String, String>> get() = blocks.values.filter { it["type"].str() == "web_search_tool_result" }
+            .flatMap { b -> (b["content"] as? JsonArray).orEmpty().mapNotNull { r ->
+                val o = r as? JsonObject ?: return@mapNotNull null
+                val url = o["url"]?.jsonPrimitive?.contentOrNull?.takeIf { it.startsWith("https://") && it.length <= 500 } ?: return@mapNotNull null
+                (o["title"]?.jsonPrimitive?.contentOrNull?.take(160) ?: url) to url
+            } }.distinctBy { it.second }
+
         /** Les appels aux outils de l'application (pas la recherche web, exécutée par Anthropic). */
         val toolUses: List<Triple<String, String, String>> get() = blocks.values.filter { it["type"].str() == "tool_use" }
             .map { Triple(it["id"].str() ?: "", it["name"].str() ?: "", (it["input_json"] as? StringBuilder)?.toString()?.ifBlank { "{}" } ?: "{}") }

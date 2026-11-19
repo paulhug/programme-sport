@@ -256,7 +256,8 @@ object AssistantTurnRunner {
             outputTokens = if (detail || permittedHealthAnswer != null) null else AssistantPromptBudget.BRIEF_OUTPUT_TOKENS,
             library = if (permittedHealthAnswer!=null || !JournalLookup.OFFERED_TO_MODEL) emptyMap() else runCatching { JournalLookup.library(permittedWorld) }.getOrDefault(emptyMap()),
             demanding = permittedHealthAnswer != null || plan.topic in DEMANDING_TOPICS || verdict?.needsWeb == true,
-            webSearch = verdict?.needsWeb == true,
+            // Sans arbitre (cas de l'application), une demande de parcours ou de lieu consulte aussi les parcours publiés.
+            webSearch = verdict?.needsWeb == true || backend.supportsTools && AssistantPlannerPrompt.wantsPublishedRoutes(text),
             toolbox = toolbox,
         )
         // « détaille », « continue », « et ensuite ? » : la suite de l'échange, jamais le catalogue de capacités (campagne S25+, 01/11).
