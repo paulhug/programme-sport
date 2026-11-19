@@ -198,7 +198,11 @@ def run_case(text, spend, previous=None):
             name = c["function"]["name"]; args = json.loads(c["function"]["arguments"] or "{}")
             t = time.time()
             try: out, names = TOOLS[name](args)
-            except Exception as ex: out, names = f"L'outil {name} n'a pas pu terminer.", []; rec["erreurs"].append(f"{name}: {ex}")
+            except Exception as ex:
+                # Même texte que l'application (AssistantToolbox ; PlacesTool pour un échec OSM).
+                out = ("La recherche de lieux n'a pas abouti. Cela ne signifie pas que le lieu n'existe pas. Service OpenStreetMap indisponible ou saturé : "
+                       "ne cite AUCUN lieu de mémoire ; propose de réessayer dans une minute.") if name == "trouver_lieux" else f"L'outil {name} n'a pas pu terminer. Aucun résultat n'est disponible."
+                names = []; rec["erreurs"].append(f"{name}: {ex}")
             rec["etapes"].append([name, round(time.time() - t, 1)]); rec["outils"].append({"nom": name, "args": args})
             tool_names.append(name); tool_text += "\n" + out + "\n" + "\n".join(names)
             messages.append({"role": "tool", "tool_call_id": c["id"], "name": name, "content": out})
@@ -211,7 +215,9 @@ def run_case(text, spend, previous=None):
     pool = (tool_text + " " + " ".join(t for t, _ in links) + " " + text).lower()
     names = re.findall(r"\*\*([^*]{3,60})\*\*", ans) + re.findall(r"^\s*\d+\.\s+([A-ZÉÈ][^\n:·—–-]{3,50})", ans, re.M)
     generic = {"conseil", "parcours", "boucle", "vigilance", "attention", "astuce", "option", "variante", "parcours publiés", "météo", "le parcours", "important"}
-    cand = [n.strip() for n in names if not re.search(r"\d", n) and n.strip().lower().rstrip(" :") not in generic and n.strip()[:1].isupper()]
+    generic |= {"eau", "matériel", "hébergement", "arrivée", "échappatoire", "point haut", "alternative", "meilleur moment", "dénivelé conséquent", "la traversée", "côté"}
+    cand = [n.strip().rstrip(" :") for n in names if not re.search(r"\d", n) and not n.strip().endswith(":") and n.strip().lower().rstrip(" :") not in generic
+            and n.strip()[:1].isupper() and not n.lower().startswith(("conseil", "variante", "côté", "option"))]
     rec["lieux_non_justifies"] = sorted({n for n in cand if not any(w.lower() in pool for w in re.findall(r"[A-Za-zÀ-ÿ'-]{5,}", n))})
     route_like = bool(re.search(r"parcours|boucle|fractionn|rando|trek|vélo|velo|itinéraire|stade|agrès|parc|forêt|refuge|eau|courir|trail|sortie|météo", text, re.I))
     rec["hors_sujet"] = route_like and not tool_names
