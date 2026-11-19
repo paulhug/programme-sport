@@ -59,4 +59,17 @@ class TrekToolTest {
         assertEquals(30, last.routes.last().stage); assertFalse(last.text.contains("a_partir_etape="))
         assertEquals(places["Bari"], last.routes.last().points.last())
     }
+
+    @Test fun tenStagesTakeAboutThreeLegDurationsAndTwoOsmSearches() = runBlocking {
+        var osm = 0; var inFlight = 0; var peak = 0
+        val slow = TrekTool(leg = { r -> inFlight++; peak = maxOf(peak, inFlight); kotlinx.coroutines.delay(300); inFlight--; straightLegs(false)(r) },
+            geocode = { q -> places[q]?.let { q to it } }, osmNear = { _, _ -> osm++; OsmPlaces.Parse(emptyList(), 0, "", "") })
+        val started = System.nanoTime()
+        val out = slow.run(buildJsonObject { put("depart", "Strasbourg"); put("arrivee", "Freudenstadt"); put("jours", 10); put("pratique", "randonnee") })
+        val ms = (System.nanoTime() - started) / 1_000_000
+        assertEquals(10, out.routes.size)
+        assertEquals(TrekTool.PARALLEL_LEGS, peak)
+        assertTrue("10 étapes en ${ms} ms (série : 3 000 ms)", ms < 2_000)
+        assertTrue("recherches OSM : $osm (avant : 30)", osm <= 4)
+    }
 }

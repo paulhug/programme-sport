@@ -631,7 +631,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                         osmNear = { category, box -> assistantOsm(category, box) }),
                     PlacesTool(geocode = { q -> assistantPlace(q) }, locate = { sentPosition },
                         osmNear = { category, box -> assistantOsm(category, box) }),
-                    TrekTool(leg = { request -> placeSearch.compute(request).firstOrNull() },
+                    TrekTool(leg = { request -> legMemo.get(request.toString()) { placeSearch.compute(request).firstOrNull() } },
                         geocode = { q -> assistantPlace(q) }, locate = { sentPosition },
                         osmNear = { category, box -> assistantOsm(category, box) })
                 ).map(AssistantToolProgress::wrap).associateBy { it.spec.name } }
@@ -651,7 +651,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                         PlacesTool(geocode = { q -> assistantPlace(q) }, locate = { sentPosition },
                             osmNear = { category, box -> assistantOsm(category, box) },
                             osmNearIn = { category, box, country -> assistantOsm(category, box, country) }),
-                        TrekTool(leg = { request -> placeSearch.compute(request).firstOrNull() },
+                        TrekTool(leg = { request -> legMemo.get(request.toString()) { placeSearch.compute(request).firstOrNull() } },
                             geocode = { q -> assistantPlace(q) },
                             locate = { sentPosition },
                             osmNear = { category, box -> assistantOsm(category, box) }),
@@ -786,6 +786,8 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     private val lastPlannerCall = java.util.concurrent.ConcurrentHashMap<String, LocalPlannerRequests.Call>()
     private val placeMemo = SessionMemo<Pair<String, GeoPoint>>()
     private val osmMemo = SessionMemo<OsmPlaces.Parse>()
+    /** Étapes de trek déjà calculées dans la session (même départ, mêmes points, même pratique). */
+    private val legMemo = SessionMemo<RunningRoute>(capacity = 120)
     /** Lieu nommé (avec pays éventuel), mémorisé pour la session. */
     private suspend fun assistantPlace(query: String, country: String? = null): Pair<String, GeoPoint>? =
         placeMemo.get("${country.orEmpty()}|${query.trim().lowercase()}") { placeSearch.resolvePlace(query, country = country)?.let { it.label to it.point } }

@@ -24,6 +24,9 @@ import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
@@ -1146,18 +1149,37 @@ internal class TrekTool(
             put("required", kotlinx.serialization.json.buildJsonArray { add(kotlinx.serialization.json.JsonPrimitive("depart")); add(kotlinx.serialization.json.JsonPrimitive("arrivee")) })
         })
 
-    companion object { const val CHUNK = 10 }
+    companion object { const val CHUNK = 10; const val PARALLEL_LEGS = 4 }
 
     private suspend fun where(place: String): Pair<String, com.programmesport.GeoPoint>? =
         if (RouteComposition.meansHere(place)) runCatching { locate() }.getOrNull()?.let { "ta position" to it } else runCatching { geocode(place) }.getOrNull()
 
-    private suspend fun lodgingNear(p: com.programmesport.GeoPoint, radiusM: Int): Pair<com.programmesport.OsmPlaces.Parse?, Pair<String, com.programmesport.GeoPoint>?> {
-        val parse = (com.programmesport.OsmPlaces.around(p, radiusM) as? com.programmesport.OsmPlaces.BoxDecision.Ready)?.box
-            ?.let { runCatching { osmNear(com.programmesport.OsmPlaces.Category.LODGING, it) }.getOrNull() }
-        val best = parse?.takeIf { !it.failed }?.places.orEmpty().map { it.name to com.programmesport.GeoPoint(it.lat, it.lon) }
-            .filter { com.programmesport.RouteMath.distance(p, it.second) <= radiusM }.minByOrNull { com.programmesport.RouteMath.distance(p, it.second) }
-        return parse to best
+    /**
+     * Les lieux d'une catégorie autour de plusieurs points, en aussi peu de requêtes que possible : une seule boîte si elle
+     * reste sous la limite d'Overpass, sinon des groupes de points voisins (8 au plus). Null si toutes les recherches échouent.
+     */
+    private suspend fun pool(category: com.programmesport.OsmPlaces.Category, points: List<com.programmesport.GeoPoint>, padM: Int): List<com.programmesport.OsmPlaces.Place>? {
+        if (points.isEmpty()) return emptyList()
+        fun box(group: List<com.programmesport.GeoPoint>): com.programmesport.OsmPlaces.Box? {
+            val dLat = padM / 111_320.0; val midLat = group.map { it.lat }.average()
+            val dLon = padM / (111_320.0 * kotlin.math.cos(Math.toRadians(midLat)).coerceAtLeast(0.1))
+            return (com.programmesport.OsmPlaces.decide(listOf(com.programmesport.GeoPoint(group.minOf { it.lat } - dLat, group.minOf { it.lon } - dLon),
+                com.programmesport.GeoPoint(group.maxOf { it.lat } + dLat, group.maxOf { it.lon } + dLon))) as? com.programmesport.OsmPlaces.BoxDecision.Ready)?.box
+        }
+        val groups = ArrayDeque(listOf(points)); val boxes = mutableListOf<com.programmesport.OsmPlaces.Box>()
+        while (groups.isNotEmpty() && boxes.size + groups.size <= 8) {
+            val g = groups.removeFirst(); val b = box(g)
+            if (b != null) boxes += b else if (g.size > 1) { groups += g.take(g.size / 2); groups += g.drop(g.size / 2) }
+        }
+        val parses = boxes.map { b -> runCatching { osmNear(category, b) }.getOrNull() }
+        if (parses.none { it != null && !it.failed }) return null
+        return parses.filter { it != null && !it.failed }.flatMap { it!!.places }.distinctBy { it.lat to it.lon }
     }
+
+    private fun nearest(places: List<com.programmesport.OsmPlaces.Place>?, p: com.programmesport.GeoPoint, radiusM: Int): Pair<String, com.programmesport.GeoPoint>? =
+        places.orEmpty().map { it.name to com.programmesport.GeoPoint(it.lat, it.lon) }
+            .filter { com.programmesport.RouteMath.distance(p, it.second) <= radiusM }.minByOrNull { com.programmesport.RouteMath.distance(p, it.second) }
+
 
     override suspend fun run(arguments: kotlinx.serialization.json.JsonObject): com.programmesport.ToolOutput {
         fun s(k: String) = (arguments[k] as? kotlinx.serialization.json.JsonPrimitive)?.content?.trim()?.takeIf { it.isNotEmpty() }
@@ -1190,34 +1212,56 @@ internal class TrekTool(
 
         // Fins de jour : les via sont des fins imposées quand ils tombent près d'une coupure ; sinon le point de la ligne,
         // rapproché d'un hébergement cartographié à moins de 5 km (vélo : 8 km).
-        // Un long voyage (jusqu'à 60 jours, des milliers de km) se prépare par tronçons de $CHUNK étapes : chaque étape coûte
-        // un calcul d'itinéraire et trois recherches OpenStreetMap, à 2 s d'intervalle ; un tour reste ainsi sous quelques minutes.
+        // Un long voyage (jusqu'à 60 jours, des milliers de km) se prépare par tronçons de $CHUNK étapes. Mesure du 19/11 :
+        // 3 recherches OpenStreetMap par étape (garde de 2 s) et des itinéraires en série donnaient ~9 min pour 10 étapes.
+        // Désormais : 2 recherches regroupées par tronçon (hébergements, puis eau le long des tracés) et les itinéraires
+        // calculés 4 à la fois, chacun depuis la fin prévue de l'étape précédente.
         val first = (s("a_partir_etape")?.toDoubleOrNull()?.toInt() ?: 1).coerceIn(1, days)
         val last = minOf(days, first + CHUNK - 1)
-        suspend fun endFor(d: Int): Triple<com.programmesport.GeoPoint, String?, Boolean> {
-            if (d >= days) { val (p, l) = lodgingNear(end.second, 1000); return Triple(end.second, l?.first ?: end.first, p != null && !p.failed) }
-            val target = com.programmesport.TrekPlanning.along(anchors, d.toDouble() / days)
-            val via = vias.firstOrNull { com.programmesport.RouteMath.distance(it.second, target) < perDay * 250 }
-            val (parse, lodging) = lodgingNear(via?.second ?: target, if (bike) 8000 else 5000)
-            return Triple(lodging?.second ?: via?.second ?: target, lodging?.first ?: via?.first, parse != null && !parse.failed)
+        fun target(d: Int): com.programmesport.GeoPoint = if (d >= days) end.second else if (d <= 0) origin
+            else (vias.firstOrNull { com.programmesport.RouteMath.distance(it.second, com.programmesport.TrekPlanning.along(anchors, d.toDouble() / days)) < perDay * 250 }?.second
+                ?: com.programmesport.TrekPlanning.along(anchors, d.toDouble() / days))
+        val radius = if (bike) 8000 else 5000
+        AssistantToolProgress.show("Je cherche les hébergements des étapes $first à $last…")
+        val lodgings = pool(com.programmesport.OsmPlaces.Category.LODGING, ((first - 1)..last).map(::target), radius)
+        fun snap(d: Int): Pair<com.programmesport.GeoPoint, String?> {
+            val t = target(d)
+            if (d >= days) return end.second to (nearest(lodgings, end.second, 1000)?.first ?: end.first)
+            val via = vias.firstOrNull { it.second == t }
+            return nearest(lodgings, t, radius)?.let { it.second to it.first } ?: (t to via?.first)
         }
-        val startOfChunk = if (first == 1) origin else endFor(first - 1).first
-        val ends = (first..last).map { endFor(it) }
+        val startOfChunk = if (first == 1) origin else snap(first - 1).first
+        val ends = (first..last).map(::snap)
 
-        val proposals = mutableListOf<com.programmesport.RouteProposal>(); val text = mutableListOf<String>()
-        var from = startOfChunk; var failures = 0; var totalM = 0.0
+        // Les via restent imposés, dans l'ordre, dans l'étape où ils tombent.
         val remainingVias = vias.filter { com.programmesport.RouteMath.distance(origin, it.second) > com.programmesport.RouteMath.distance(origin, startOfChunk) }.toMutableList()
-        for ((i, e) in ends.withIndex()) {
+        val requests = ends.mapIndexed { i, e ->
             val n = first + i
-            AssistantToolProgress.show("Étape $n/$days : itinéraire, eau et hébergement…")
-            // Les via passés pendant cette étape restent imposés, dans l'ordre.
+            val from = if (i == 0) startOfChunk else ends[i - 1].first
             val passing = remainingVias.takeWhile { v -> com.programmesport.RouteMath.distance(from, v.second) < com.programmesport.RouteMath.distance(from, e.first) && v.second != e.first }
             remainingVias.removeAll(passing.toSet()); remainingVias.removeAll { it.second == e.first }
-            val request = com.programmesport.RouteRequest(from, mode = mode, travel = travel, shape = com.programmesport.RouteShape.ORDERED,
+            com.programmesport.RouteRequest(from, mode = mode, travel = travel, shape = com.programmesport.RouteShape.ORDERED,
                 waypoints = passing.mapIndexed { j, v -> com.programmesport.RouteWaypoint("via-$n-$j", v.first.take(200), v.second) } +
                     com.programmesport.RouteWaypoint("fin-$n", (e.second ?: "Fin d'étape $n").take(200), e.first))
-            val route = kotlinx.coroutines.withTimeoutOrNull(legTimeoutMs) {
-                try { leg(request) } catch (c: kotlinx.coroutines.CancellationException) { throw c } catch (_: Exception) { null } }
+        }
+        val done = java.util.concurrent.atomic.AtomicInteger(0)
+        AssistantToolProgress.show("Je calcule les étapes $first à $last…")
+        val gate = kotlinx.coroutines.sync.Semaphore(PARALLEL_LEGS)
+        val routes = kotlinx.coroutines.coroutineScope {
+            requests.map { r -> async { gate.withPermit {
+                kotlinx.coroutines.withTimeoutOrNull(legTimeoutMs) { try { leg(r) } catch (c: kotlinx.coroutines.CancellationException) { throw c } catch (_: Exception) { null } }
+                    .also { AssistantToolProgress.show("Étapes calculées : ${done.incrementAndGet()}/${requests.size}…") }
+            } } }.awaitAll()
+        }
+        AssistantToolProgress.show("Je cherche l'eau le long des étapes…")
+        val waterPool = pool(com.programmesport.OsmPlaces.Category.WATER,
+            routes.filterNotNull().flatMap { r -> r.points.filterIndexed { k, _ -> k % 25 == 0 } + r.points.last() }, 600)
+
+        val proposals = mutableListOf<com.programmesport.RouteProposal>(); val text = mutableListOf<String>()
+        var failures = 0; var totalM = 0.0
+        for ((i, e) in ends.withIndex()) {
+            val n = first + i
+            val route = routes[i]
             val date = (start ?: today()).plusDays((n - 1).toLong())
             val label = "Étape $n${if (start != null) " ($date)" else ""}"
             if (route == null || route.points.size < 2) {
@@ -1226,27 +1270,24 @@ internal class TrekTool(
                     "Prévois un ferry ou un contournement par la terre, ou ajoute une étape via."
                 proposals += com.programmesport.RouteProposal("$key#$n", "Étape $n", 0.0, practiceFr = practiceFr, stage = n, endFr = e.second, warningsFr = listOf(warn))
                 text += "$label : $warn"
-                from = e.first; continue
+                continue
             }
             val st = com.programmesport.TrekPlanning.stage(n, route.points)
             totalM += st.distanceM
             val minutes = RouteComposition.minutesFor(st.distanceM / 1000, if (bike) "velo" else "randonnee", if (bike) route.durationEstimateSeconds else null) +
                 ((st.ascentM ?: 0.0) / (if (bike) 12 else 6)).toInt()
-            val last = st.points.last()
-            val (nearParse, near) = lodgingNear(last, 1000)
-            val waterParse = (com.programmesport.OsmPlaces.decide(st.points) as? com.programmesport.OsmPlaces.BoxDecision.Ready)?.box
-                ?.let { runCatching { osmNear(com.programmesport.OsmPlaces.Category.WATER, it) }.getOrNull() }
-            val waters = waterParse?.takeIf { !it.failed }?.places?.map { com.programmesport.GeoPoint(it.lat, it.lon) }
-            val margin = com.programmesport.OutingPrep.sun(date, last, zone)?.let { sun ->
+            val lastPoint = st.points.last()
+            val near = nearest(lodgings, lastPoint, 1000)
+            val waters = waterPool?.map { com.programmesport.GeoPoint(it.lat, it.lon) }
+            val margin = com.programmesport.OutingPrep.sun(date, lastPoint, zone)?.let { sun ->
                 com.programmesport.OutingPrep.daylightMarginMinutes(date.atTime(8, 0).atZone(zone), minutes, sun) }
-            val warnings = com.programmesport.TrekPlanning.warnings(st, minutes, near?.first, nearParse != null && !nearParse.failed, waters, margin)
+            val warnings = com.programmesport.TrekPlanning.warnings(st, minutes, near?.first, lodgings != null, waters, margin)
             AssistantRouteMemory.keepGeometry("$key#$n", st.points)
             proposals += com.programmesport.RouteProposal("$key#$n", "Étape $n", st.distanceM, st.ascentM, minutes, practiceFr,
                 com.programmesport.RouteProposal.reduce(st.points), stage = n, endFr = near?.first ?: e.second, warningsFr = warnings)
             text += "$label : ${com.programmesport.TrekPlanning.km(st.distanceM)} km" + (st.ascentM?.let { " · D+ ${it.toInt()} m" } ?: "") +
                 " · environ ${minutes / 60} h ${"%02d".format(minutes % 60)}" + " · fin : ${near?.first ?: e.second ?: "point de la ligne, sans hébergement"}" +
                 "\n  Vigilance : " + warnings.joinToString(" ")
-            from = last
         }
         if (failures == ends.size && first == 1) return com.programmesport.ToolOutput("Aucune étape n'a pu être calculée de $startName à ${end.first}. " +
             "Le trajet traverse peut-être une mer ou une zone sans chemin : propose un ferry ou un contournement par la terre (ajoute des étapes via), " +
