@@ -20,7 +20,7 @@ internal class LocalWithCloudRelay(
     companion object {
         private const val HOLD = 220
         private val REFUSAL = Regex("(?i)(je n'ai pas acc[eè]s|je n.ai pas d.acc[eè]s|pas de connexion|sans connexion|je ne peux pas (acc[eé]der|me connecter|consulter)|" +
-            "je n'ai pas la possibilit[eé] de (consulter|v[ée]rifier|acc[eé]der)|je ne dispose pas d'acc[eè]s|en tant que mod[eè]le local)")
+            "je n'ai pas la possibilit[eé] de (consulter|v[ée]rifier|acc[eé]der)|je ne dispose pas d'acc[eè]s|en tant que mod[eè]le local|je ne sais pas|je ne connais pas|je n.ai pas (cette|d.)information)")
         fun refusal(text: String): Boolean = REFUSAL.containsMatchIn(text.take(400))
     }
 

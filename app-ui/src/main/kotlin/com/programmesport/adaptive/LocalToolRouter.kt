@@ -28,6 +28,8 @@ Outils :
         "meteo" to setOf("lieu", "jours"),
     )
 
+    fun catalog(): String = CATALOG
+
     /** La demande ressemble-t-elle à un travail d'outil ? (sinon Gemma converse normalement) */
     fun toolish(text: String): Boolean = com.programmesport.AssistantPlannerPrompt.wantsPublishedRoutes(text) ||
         Regex("(?i)\\bm[ée]t[ée]o\\b|\\bpluie\\b|\\bvent\\b|\\btemp[ée]rature").containsMatchIn(text)
