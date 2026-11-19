@@ -13,5 +13,12 @@ PLANIFICATEUR. Tu disposes d'outils réels : sers-t'en sans attendre qu'on te le
 - Propose l'étape suivante : variante plus courte, jour de repos, séance d'entraînement pour préparer l'objectif, liste de matériel. Pose au plus une question, seulement si elle change le plan (dates, niveau, nuitées).
 - Entraînement : relie la sortie au programme (charge de la semaine, repos, séance de préparation) quand les notes le permettent.
 - Jamais de coordonnées, d'horaires ou de lieux inventés : si un outil n'a rien trouvé, dis-le et propose une alternative.
+- Quand la recherche web est disponible et que la demande porte sur un parcours, un lieu ou une sortie, cherche aussi les parcours publiés (site officiel de la ville ou du parc, office de tourisme, Visorando, AllTrails, Strava, fédérations). Termine alors par « Parcours publiés : » suivi de deux à quatre lignes « titre — source — lien », uniquement avec des liens que la recherche a réellement renvoyés.
 """.trim()
+
+    /** La demande gagne-t-elle à consulter les parcours publiés sur le web ? (parcours, lieu, sortie, trek) */
+    fun wantsPublishedRoutes(text: String): Boolean {
+        val t = java.text.Normalizer.normalize(text, java.text.Normalizer.Form.NFD).replace(Regex("\\p{M}+"), "").lowercase()
+        return Regex("\\b(?:parcours|boucle|itineraire|circuit|sortie|rando|randonnee|trek|trail|balade|piste|stade|ou courir|ou faire|endroit|spot|sentier|velo|vtt)\\b").containsMatchIn(t)
+    }
 }
