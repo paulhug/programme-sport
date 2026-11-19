@@ -1665,7 +1665,7 @@ private fun AlertsSheet(vm: AppModel, state: Snapshot, dismiss: () -> Unit, onCo
 private fun AssistantAlerts(vm: AppModel, state: Snapshot, onComplete: (Activity) -> Unit, isCurrent: () -> Boolean) {
     val conflicts = state.activities.filter { it.reviewState == ReviewState.TO_REVIEW }
     if (conflicts.isNotEmpty()) Panel("Conflits à arbitrer") {
-        Empty("Les valeurs ne sont jamais moyennées. Choisis la mesure à conserver ; les observations brutes et leurs provenances restent enregistrées.")
+        Empty("Choisis la mesure à garder. Aucune moyenne n'est faite, et toutes les mesures d'origine restent enregistrées.")
         conflicts.forEach { activity ->
             Text("${assistantSportLabel(activity.sport)} · ${date(activity.at)}", style = MaterialTheme.typography.titleSmall)
             for ((field, values) in activity.conflicts) {
@@ -1684,7 +1684,7 @@ private fun AssistantAlerts(vm: AppModel, state: Snapshot, onComplete: (Activity
     if (planned.isNotEmpty()) Panel("Activités prévues") {
         planned.forEach { activity ->
             Text("${assistantSportLabel(activity.sport)} · ${date(activity.at)}", style = MaterialTheme.typography.titleSmall)
-            Empty("Aucun volume, crédit, fatigue ou progression tant que la réalisation n’est pas confirmée.")
+            Empty("Rien ne compte dans ta progression tant que la séance n’est pas confirmée.")
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton({ if (isCurrent()) vm.prepareCapabilityAction(CapabilityRequest.CancelPlannedActivity(activity.id)) }, Modifier.weight(1f)) { Text("Annuler") }
                 Button({ if (isCurrent()) onComplete(activity) }, Modifier.weight(1f).testTag("assistant-planned-realize:${activity.id}")) { Text("Réalisée") }
