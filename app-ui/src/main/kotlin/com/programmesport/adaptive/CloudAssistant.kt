@@ -1009,3 +1009,153 @@ internal fun boundedText(input: java.io.InputStream, limit: Int = 1_000_000): St
     }
     out.toString(Charsets.UTF_8.name())
 }
+
+/**
+ * Assistant planificateur — trouver des lieux pour s'entraîner (piste, stade, parc, agrès, forêt, hébergement) autour d'un
+ * lieu nommé ou de « ma position », dans OpenStreetMap. Le modèle reçoit noms, types et distances, jamais de coordonnées ;
+ * les points vont seulement à l'interface (une proposition par lieu, distance nulle).
+ */
+internal class PlacesTool(
+    private val geocode: suspend (String) -> Pair<String, com.programmesport.GeoPoint>? = ::openMeteoGeocode,
+    private val locate: suspend () -> com.programmesport.GeoPoint? = { null },
+    private val osmNear: suspend (com.programmesport.OsmPlaces.Category, com.programmesport.OsmPlaces.Box) -> com.programmesport.OsmPlaces.Parse? = { _, _ -> null },
+) : com.programmesport.ExternalTool {
+    private val kinds = mapOf("piste" to com.programmesport.OsmPlaces.Category.TRACK, "stade" to com.programmesport.OsmPlaces.Category.STADIUM,
+        "parc" to com.programmesport.OsmPlaces.Category.PARK, "agres" to com.programmesport.OsmPlaces.Category.FITNESS,
+        "foret" to com.programmesport.OsmPlaces.Category.FOREST, "hebergement" to com.programmesport.OsmPlaces.Category.LODGING,
+        "point_eau" to com.programmesport.OsmPlaces.Category.WATER)
+    override val spec = com.programmesport.ToolSpec("trouver_lieux",
+        "Trouve des lieux pour s'entraîner dans OpenStreetMap : piste d'athlétisme, stade, parc, agrès en plein air, forêt, hébergement de randonnée, " +
+            "point d'eau. Autour d'un lieu nommé ou de « ma position » (position du téléphone si la localisation est autorisée ; « chez moi » = ma position). " +
+            "Rend les noms, types et distances, et les place sur la carte.",
+        kotlinx.serialization.json.buildJsonObject {
+            put("type", kotlinx.serialization.json.JsonPrimitive("object"))
+            put("properties", kotlinx.serialization.json.buildJsonObject {
+                put("categorie", kotlinx.serialization.json.buildJsonObject { put("type", kotlinx.serialization.json.JsonPrimitive("string"))
+                    put("enum", kotlinx.serialization.json.buildJsonArray { kinds.keys.forEach { add(kotlinx.serialization.json.JsonPrimitive(it)) } }) })
+                put("autour_de", kotlinx.serialization.json.buildJsonObject { put("type", kotlinx.serialization.json.JsonPrimitive("string"))
+                    put("description", kotlinx.serialization.json.JsonPrimitive("Lieu nommé, ou « ma position »")) })
+                put("rayon_km", kotlinx.serialization.json.buildJsonObject { put("type", kotlinx.serialization.json.JsonPrimitive("number"))
+                    put("description", kotlinx.serialization.json.JsonPrimitive("Rayon de recherche, 1 à 30 km (5 par défaut)")) })
+            })
+            put("required", kotlinx.serialization.json.buildJsonArray { add(kotlinx.serialization.json.JsonPrimitive("categorie")) })
+        })
+
+    override suspend fun run(arguments: kotlinx.serialization.json.JsonObject): com.programmesport.ToolOutput {
+        fun s(k: String) = (arguments[k] as? kotlinx.serialization.json.JsonPrimitive)?.content?.trim()?.takeIf { it.isNotEmpty() }
+        val category = kinds[s("categorie")] ?: return com.programmesport.ToolOutput("Catégorie inconnue : choisis parmi ${kinds.keys.joinToString(", ")}.")
+        val place = s("autour_de")?.take(80) ?: "ma position"
+        val here = RouteComposition.meansHere(place) || Regex("""(?i)^\s*chez moi\s*$""").matches(place)
+        val (name, center) = if (here) {
+            val p = runCatching { locate() }.getOrNull()
+                ?: return com.programmesport.ToolOutput("Position du téléphone indisponible (localisation non autorisée ou pas de signal). Demande un lieu nommé.")
+            "ta position" to p
+        } else geocode(place) ?: return com.programmesport.ToolOutput("Lieu introuvable : « $place ».")
+        var radius = ((s("rayon_km")?.replace(',', '.')?.toDoubleOrNull() ?: 5.0).coerceIn(1.0, 30.0) * 1000).toInt()
+        var box: com.programmesport.OsmPlaces.Box? = null
+        while (box == null && radius >= 1000) {
+            box = (com.programmesport.OsmPlaces.around(center, radius) as? com.programmesport.OsmPlaces.BoxDecision.Ready)?.box
+            if (box == null) radius = radius * 2 / 3
+        }
+        val parse = box?.let { runCatching { osmNear(category, it) }.getOrNull() }
+        if (parse == null || parse.failed) return com.programmesport.ToolOutput(com.programmesport.OsmPlaces.FAILURE_FR)
+        val found = parse.places.map { it to com.programmesport.GeoPoint(it.lat, it.lon) }
+            .map { (p, g) -> Triple(p, g, com.programmesport.RouteMath.distance(center, g)) }
+            .filter { it.third <= radius }.sortedBy { it.third }.distinctBy { it.first.name to (it.third / 50).toInt() }.take(8)
+        if (found.isEmpty()) return com.programmesport.ToolOutput("Aucun lieu « ${category.label} » cartographié à moins de ${radius / 1000} km de $name. " +
+            "Cela ne veut pas dire qu'il n'en existe pas ; propose un rayon plus large ou une autre catégorie.")
+        val lines = found.mapIndexed { i, (p, _, d) -> "${i + 1}. ${p.name} · ${category.label} · à ${MapPoiReading.distanceFr(d)}" }
+        val proposals = found.mapIndexed { i, (p, g, _) -> com.programmesport.RouteProposal("lieu-${category.name.lowercase()}-$i-${g.lat.hashCode() xor g.lon.hashCode()}",
+            p.name, 0.0, practiceFr = category.label, points = listOf(g)) }
+        return com.programmesport.ToolOutput("Lieux « ${category.label} » à moins de ${radius / 1000} km de $name, du plus proche au plus loin :\n" +
+            lines.joinToString("\n") + "\nSource : ${com.programmesport.OsmPlaces.LICENCE}. Cartographié ne veut pas dire ouvert ou accessible.",
+            listOf(com.programmesport.AssistantAction(com.programmesport.AssistantActions.OPEN_ROUTES, "Voir sur la carte")), routes = proposals)
+    }
+}
+
+/**
+ * Assistant planificateur — préparer un trek de plusieurs jours : un vrai tracé calculé par le planificateur d'Explorer,
+ * découpé en étapes de longueur proche, et pour chaque étape une vigilance factuelle (hébergement près de l'arrivée, eau
+ * le long du tracé, dénivelé, marge avant la nuit). Les lieux viennent d'OpenStreetMap ; rien n'est inventé ni enregistré.
+ */
+internal class TrekTool(
+    private val controller: RouteController,
+    private val geocode: suspend (String) -> Pair<String, com.programmesport.GeoPoint>? = ::openMeteoGeocode,
+    private val locate: suspend () -> com.programmesport.GeoPoint? = { null },
+    private val osmNear: suspend (com.programmesport.OsmPlaces.Category, com.programmesport.OsmPlaces.Box) -> com.programmesport.OsmPlaces.Parse? = { _, _ -> null },
+    private val zone: java.time.ZoneId = java.time.ZoneId.systemDefault(),
+    private val today: () -> java.time.LocalDate = { java.time.LocalDate.now(zone) },
+    private val timeoutMs: Long = 60_000,
+) : com.programmesport.ExternalTool {
+    override val spec = com.programmesport.ToolSpec("preparer_trek",
+        "Prépare un trek de plusieurs jours : calcule le tracé (départ → arrivée, ou boucle), le découpe en étapes, et donne pour chaque étape " +
+            "distance, D+, durée, hébergement cartographié près de l'arrivée, eau le long du tracé et marge avant la nuit. Pour la météo des jours, utilise ensuite l'outil météo.",
+        kotlinx.serialization.json.buildJsonObject {
+            fun prop(type: String, d: String) = kotlinx.serialization.json.buildJsonObject {
+                put("type", kotlinx.serialization.json.JsonPrimitive(type)); put("description", kotlinx.serialization.json.JsonPrimitive(d)) }
+            put("type", kotlinx.serialization.json.JsonPrimitive("object"))
+            put("properties", kotlinx.serialization.json.buildJsonObject {
+                put("depart", prop("string", "Lieu de départ nommé, ou « ma position »"))
+                put("arrivee", prop("string", "Lieu d'arrivée ; absent = boucle"))
+                put("jours", prop("number", "Nombre de jours, 1 à 14"))
+                put("km_par_jour", prop("number", "Distance par jour visée (pour une boucle)"))
+                put("pratique", kotlinx.serialization.json.buildJsonObject { put("type", kotlinx.serialization.json.JsonPrimitive("string"))
+                    put("enum", kotlinx.serialization.json.buildJsonArray { listOf("randonnee", "trail", "velo").forEach { add(kotlinx.serialization.json.JsonPrimitive(it)) } }) })
+                put("date_debut", prop("string", "Premier jour AAAA-MM-JJ, si connu"))
+            })
+            put("required", kotlinx.serialization.json.buildJsonArray { add(kotlinx.serialization.json.JsonPrimitive("depart")); add(kotlinx.serialization.json.JsonPrimitive("jours")) })
+        })
+
+    private suspend fun where(place: String): Pair<String, com.programmesport.GeoPoint>? =
+        if (RouteComposition.meansHere(place)) runCatching { locate() }.getOrNull()?.let { "ta position" to it } else geocode(place)
+
+    override suspend fun run(arguments: kotlinx.serialization.json.JsonObject): com.programmesport.ToolOutput {
+        fun s(k: String) = (arguments[k] as? kotlinx.serialization.json.JsonPrimitive)?.content?.trim()?.takeIf { it.isNotEmpty() }
+        val days = s("jours")?.toDoubleOrNull()?.toInt()?.takeIf { it in 1..14 } ?: return com.programmesport.ToolOutput("Indique un nombre de jours (1 à 14).")
+        val pratique = s("pratique") ?: "randonnee"
+        val (startName, origin) = where(s("depart")?.take(80) ?: "ma position")
+            ?: return com.programmesport.ToolOutput("Départ introuvable ou position indisponible. Demande un lieu de départ.")
+        val end = s("arrivee")?.take(80)?.let { a -> where(a) ?: return com.programmesport.ToolOutput("Lieu d'arrivée introuvable : « $a ».") }
+        val perDay = s("km_par_jour")?.replace(',', '.')?.toDoubleOrNull()?.takeIf { it in 3.0..150.0 }
+        if (end == null && perDay == null) return com.programmesport.ToolOutput("Pour une boucle, indique une distance par jour ; sinon une arrivée.")
+        val travel = if (pratique == "velo") com.programmesport.TravelMode.BIKE else com.programmesport.TravelMode.WALK
+        val mode = if (pratique == "velo") com.programmesport.RunMode.EASY else com.programmesport.RunMode.TRAIL
+        val request = if (end != null) com.programmesport.RouteRequest(origin, mode = mode, travel = travel, shape = com.programmesport.RouteShape.ORDERED,
+                waypoints = listOf(com.programmesport.RouteWaypoint("arrivee", end.first.take(200), end.second)))
+            else com.programmesport.RouteRequest(origin, mode = mode, travel = travel, distanceM = perDay!! * days * 1000)
+        controller.calculate(request)
+        val done = kotlinx.coroutines.withTimeoutOrNull(timeoutMs) { controller.state.first { !it.loading && (it.routes.isNotEmpty() || it.error != null) } }
+            ?: return com.programmesport.ToolOutput("Le calcul du tracé prend plus de temps que prévu ; réessaie dans un instant.")
+        val route = done.routes.firstOrNull() ?: return com.programmesport.ToolOutput("Aucun tracé trouvé : ${done.error ?: "raison inconnue"}.")
+        val stages = com.programmesport.TrekPlanning.split(route.points, days)
+        if (stages.isEmpty()) return com.programmesport.ToolOutput("Tracé inexploitable pour un découpage en étapes.")
+        val start = s("date_debut")?.let { runCatching { java.time.LocalDate.parse(it) }.getOrNull() }
+        val proposals = mutableListOf<com.programmesport.RouteProposal>(); val text = mutableListOf<String>()
+        for (st in stages) {
+            val minutes = RouteComposition.minutesFor(st.distanceM / 1000, pratique, null) + ((st.ascentM ?: 0.0) / 6).toInt()
+            val last = st.points.last()
+            val lodgingParse = (com.programmesport.OsmPlaces.around(last, 1000) as? com.programmesport.OsmPlaces.BoxDecision.Ready)?.box
+                ?.let { runCatching { osmNear(com.programmesport.OsmPlaces.Category.LODGING, it) }.getOrNull() }
+            val lodging = lodgingParse?.takeIf { !it.failed }?.places.orEmpty()
+                .map { it to com.programmesport.RouteMath.distance(last, com.programmesport.GeoPoint(it.lat, it.lon)) }
+                .filter { it.second <= 1000 }.minByOrNull { it.second }?.first?.name
+            val waterParse = (com.programmesport.OsmPlaces.decide(st.points) as? com.programmesport.OsmPlaces.BoxDecision.Ready)?.box
+                ?.let { runCatching { osmNear(com.programmesport.OsmPlaces.Category.WATER, it) }.getOrNull() }
+            val waters = waterParse?.takeIf { !it.failed }?.places?.map { com.programmesport.GeoPoint(it.lat, it.lon) }
+            val date = (start ?: today()).plusDays(st.index - 1L)
+            val margin = com.programmesport.OutingPrep.sun(date, last, zone)?.let { sun ->
+                com.programmesport.OutingPrep.daylightMarginMinutes(date.atTime(8, 0).atZone(zone), minutes, sun) }
+            val warnings = com.programmesport.TrekPlanning.warnings(st, minutes, lodging, lodgingParse != null && !lodgingParse.failed, waters, margin)
+            proposals += com.programmesport.RouteProposal("${route.id}#${st.index}", "Étape ${st.index}", st.distanceM, st.ascentM, minutes,
+                mapOf("randonnee" to "Randonnée", "trail" to "Trail", "velo" to "Vélo")[pratique], com.programmesport.RouteProposal.reduce(st.points),
+                stage = st.index, endFr = lodging, warningsFr = warnings)
+            text += "Étape ${st.index}${if (start != null) " (${date})" else ""} : ${com.programmesport.TrekPlanning.km(st.distanceM)} km" +
+                (st.ascentM?.let { " · D+ ${it.toInt()} m" } ?: "") + " · environ ${minutes / 60} h ${"%02d".format(minutes % 60)}" +
+                "\n  Vigilance : " + warnings.joinToString(" ")
+        }
+        return com.programmesport.ToolOutput("Trek de $days jour(s) depuis $startName" + (end?.let { " jusqu'à ${it.first}" } ?: " en boucle") +
+            " : ${com.programmesport.TrekPlanning.km(route.distanceM)} km au total, source ${route.source} (non enregistré).\n" + text.joinToString("\n") +
+            "\nLieux : ${com.programmesport.OsmPlaces.LICENCE} ; cartographié ne veut pas dire ouvert. Dates connues : propose la météo de chaque jour.",
+            listOf(com.programmesport.AssistantAction(com.programmesport.AssistantActions.OPEN_ROUTES, "Voir le trek sur la carte")), routes = proposals)
+    }
+}

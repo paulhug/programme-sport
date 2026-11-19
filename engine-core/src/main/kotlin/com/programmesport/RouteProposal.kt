@@ -22,7 +22,7 @@ data class RouteProposal(
     val stage: Int? = null,
     /** Lieu d'arrivée de l'étape (refuge, camping…), si connu. */
     val endFr: String? = null,
-    /** Vigilance factuelle calculée par l'outil (pas d'hébergement, long tronçon sans eau, arrivée de nuit…). */
+    /** Vigilance factuelle de l'étape (hébergement, eau, nuit), calculée par l'application. */
     val warningsFr: List<String> = emptyList(),
 ) {
     companion object {
