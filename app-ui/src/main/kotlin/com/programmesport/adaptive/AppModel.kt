@@ -638,13 +638,16 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                         osmNear = { category, box -> assistantOsm(category, box) }),
                     PlacesTool(geocode = { q -> assistantPlace(q) }, locate = { sentPosition },
                         osmNear = { category, box -> assistantOsm(category, box) }),
+                    WeatherTool(),
                     TrekTool(leg = { request -> legMemo.get(request.toString()) { placeSearch.compute(request).firstOrNull() } },
                         geocode = { q -> assistantPlace(q) }, locate = { sentPosition },
                         osmNear = { category, box -> assistantOsm(category, box) })
                 ).map(wrapTool).associateBy { it.spec.name } }
                 val localPlanner: suspend (String) -> com.programmesport.ToolOutput? = { text ->
                     // Une relance (« et en vélo ? », « plus court ») reprend la dernière demande de ce fil.
-                    (LocalPlannerRequests.parse(text) ?: LocalPlannerRequests.followUp(text, lastPlannerCall[conversation]))?.let { call ->
+                    (LocalPlannerRequests.parse(text) ?: LocalPlannerRequests.followUp(text, lastPlannerCall[conversation])
+                        // Le modèle du téléphone choisit l'outil (JSON validé) quand les règles fixes n'ont pas compris.
+                        ?: backend?.takeIf { LocalToolRouter.toolish(text) }?.let { LocalToolRouter.choose(it, text) })?.let { call ->
                         plannerTools[call.tool]?.run(call.arguments) } }
                 val result = interpretAssistant(repo, state, pack, backend, clarificationRequest ?: prompt, conversation, cloudEnabled = cloud, forbidHealth = forbidHealth,
                     localPlanner = if (cloud) null else localPlanner,
