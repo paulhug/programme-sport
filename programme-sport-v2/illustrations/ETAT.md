@@ -595,3 +595,52 @@ ne peut pas être re-candidé. Il a été remplacé par `l_sit` (l'équerre).
 - **La flexion dorsale de cheville est un garde-fou de posture** : elle se lit sur l'angle tibia /
   pied. Toute pose où le tibia s'incline trop (charnière de hanche, jambe repliée) doit être
   corrigée **par le tibia**, pas par le pied.
+
+## Réparation de la branche — état au 2026-11-18
+
+La branche `v2/illustrations-minimax` **ne compilait plus** depuis le lot 9 : les lots 10 à 15
+étaient poussés, mais la suite n'avait **jamais pu être relancée** sur cette branche. La
+réparation est faite, les tests sont relancés et verts.
+
+### Ce qui ne compilait pas
+
+`Lcl54GuideMotions.kt` appelait `solveSplitPose(…, facing = -1)` — l'arc dorsal (`arch_hold`) est
+sur le **ventre**, ventral vers le tapis. Or `solveSplitPose` (`Lcl37GuideMotions.kt`) n'a jamais
+eu de paramètre `facing` dans un commit poussé : le champ `facing` existait bien dans `Pose`
+(depuis le lot L-CL-24, il commande la normale avant du tronc, donc le dessin **et** l'axe avant
+du corps en 3D), mais le relais `solveSplitPose` ne le transmettait pas. La modification locale
+qui l'aurait fait n'a jamais été poussée.
+
+Le relais est rétabli : `solveSplitPose` prend `facing: Int = 1` et le passe à `Pose`. Rien d'autre
+n'est touché — les 379 motions 3D sont inchangées, et `arch_hold` se dessine désormais sur le
+ventre comme le catalogue le demande (« sur le ventre, bras devant et jambes allongées »).
+
+### Les trois tests rouges
+
+| Test | Symptôme | Cause | Correction |
+|---|---|---|---|
+| `CandidateGuides3DTest` | `bird_dog 0.0 symétrie 2,7080686` | `BirdDog3D` déclarait les **chevilles** en miroir alors que l'exercice est **asymétrique par construction** (le bras et la jambe opposés s'étendent) — le commentaire de la motion annonçait déjà « seuls la nuque et la tête » | `mirrored` passe à `HIP, NECK, HEAD`, la même déclaration que `Walk3D` et `SingleRdl3D` ; `NECK` et `HEAD` sont stockés sans côté dans le gréement, `HIP` est donc l'articulation que le contrôle sait vérifier |
+| `BiblioFaultDense20261028` | `IllegalArgumentException: burpee` | le test résolvait ses cinq exercices par `Motions3D.ofCandidate` (la cohorte **candidats** seulement) alors que le **burpee** et le **box jump** sont **admis** (`Motions3D.ALL`) | `Motions3D.ofAny` résout les deux cohortes ; les assertions, les phases et les seuils du test sont **inchangés** |
+| `CandidateGuides3DTest` (caché derrière le premier) | `db_row 0.0 … angle tronc–cuisse 149,03°` (limite à 140°) | la figure du lot 11 repliait la hanche à 30° : buste à 20° sous l'horizontale, cuisse à 50°, et le bras chargé à 300,4 u de sa portée (le membre ne pouvait pas atteindre l'haltère posé au sol) | figure reprise sur le modèle de la source : buste à **14°**, pieds **sous les hanches**, haltère **pendu sous l'épaule** (bras tendu à 298 u) → angle tronc–cuisse à **133,1°**, flexion dorsale de cheville à 38,6° |
+
+Aucun seuil n'a été desserré et aucun test n'a été affaibli : les deux corrections de contrat
+(`mirrored`, résolution du mouvement) portent sur la **déclaration du mouvement**, pas sur les
+bornes du gréement, et la figure de `db_row` est reprise parce qu'elle était anatomiquement
+impossible (le buste touchait la cuisse). Les trois consignes mesurables du guide `db_row`
+restent dans leurs bornes (tronc à 76,4° pour 25..80, coude à 337,0 mm pour 300..760, haltère à
+532,1 mm pour 300..700) ; la fiche du lot 11 est mise à jour avec les nouvelles mesures.
+
+### La suite, relancée sur l'arbre de la branche poussée
+
+Arbre de travail **neuf**, alimenté par la branche poussée : chaque fichier a été vérifié par
+son SHA de blob git contre l'arborescence de la branche (18 179 fichiers sur 18 186 : les 7
+différences sont les fichiers modifiés ci-dessus, re-téléchargés depuis la branche et comparés
+octet pour octet), puis la suite a été relancée :
+
+```
+$ ./gradlew :exercise-visual-2027:test
+BUILD SUCCESSFUL in 32m 41s
+14 actionable tasks: 14 executed
+```
+
+**178 tests, 45 classes de test, 1 ignoré, 0 échec.**
