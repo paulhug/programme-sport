@@ -616,6 +616,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                 }
                 // La position est lue maintenant, application au premier plan, et seulement si la demande la désigne :
                 // un tour qui continue après le passage en arrière-plan ne lit plus jamais le GPS.
+                AssistantTurnService.start(getApplication())
                 val sentPosition = if (LocalPlannerRequests.mentionsHere(prompt)) runCatching { currentPosition(getApplication()) }.getOrNull() else null
                 val cheminTools = listOf(
                     CheminTool(repo, pack, com.programmesport.experience.ambition.AmbitionScenes::capacityName, cheminHealthAllowed, publicationAllowed = healthReadAllowed),
@@ -697,6 +698,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                     assistantResumeNote = assistantResumeNote ?: resumeNote
                 }
             } finally {
+                AssistantTurnService.stop(getApplication())
                 // V1.1 lot 9 : Gemma reste chargé pour enchaîner les messages, puis libère la mémoire après 5 min sans tour.
                 repo.closeAssistantCommit(lease)
                 if (assistantLease === lease) assistantLease = null

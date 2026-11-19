@@ -64,6 +64,7 @@
   <!-- Isolated process for the local LLM native engine: a native crash or OS low-memory
        kill here never takes down the main application process (see InferenceService). -->
   <service android:name=".InferenceService" android:process=":inference" android:exported="false"/>
+  <service android:name=".AssistantTurnService" android:exported="false" android:foregroundServiceType="shortService"/>
   <service android:name=".OutdoorRecordingService" android:exported="false" android:stopWithTask="false" android:foregroundServiceType="location"/>
   <service android:name=".ActiveSessionService" android:exported="false" android:stopWithTask="false" android:foregroundServiceType="specialUse">
    <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="User-started active training session timer with immediate pause/resume controls; no sensor collection, location or automatic result recording."/>

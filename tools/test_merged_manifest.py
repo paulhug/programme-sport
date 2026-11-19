@@ -163,6 +163,16 @@ class MergedManifestPolicyTest(unittest.TestCase):
         self.assertFalse(self.check()['passed'])
         self.node = original
 
+    def test_assistant_turn_service_is_private_short_service_only(self):
+        turn = next(n for n in self.node.find('application') if n.get(A+'name') == 'com.programmesport.adaptive.AssistantTurnService')
+        for attr, value in [('exported', 'true'), ('foregroundServiceType', 'dataSync'), ('stopWithTask', 'false')]:
+            old = turn.get(A+attr)
+            turn.set(A+attr, value)
+            self.assertFalse(self.check()['passed'])
+            if old is None: del turn.attrib[A+attr]
+            else: turn.set(A+attr, old)
+        self.assertTrue(self.check()['passed'])
+
     def test_backup_cleartext_and_deep_link_are_not_silently_accepted(self):
         app = self.node.find('application')
         for name in ['allowBackup', 'usesCleartextTraffic', 'fullBackupContent']:

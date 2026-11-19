@@ -168,7 +168,14 @@ def manifest_checks(manifest):
         'value': 'User-started active training session timer with immediate pause/resume controls; no sensor collection, location or automatic result recording.'}], subtype)
     foreground = [n['attrs'].get('name') for n in components if n['attrs'].get('foregroundServiceType')]
     check('no_unreviewed_foreground_service_type', sorted(foreground) == sorted([
-        'com.programmesport.adaptive.ActiveSessionService', 'com.programmesport.adaptive.OutdoorRecordingService']), foreground)
+        'com.programmesport.adaptive.ActiveSessionService', 'com.programmesport.adaptive.OutdoorRecordingService',
+        'com.programmesport.adaptive.AssistantTurnService']), foreground)
+    # Validé par le propriétaire le 19/11 : un tour de l'Assistant en cours finit en arrière-plan, au plus le délai d'un shortService.
+    turn = [n for n in components if n['attrs'].get('name') == 'com.programmesport.adaptive.AssistantTurnService']
+    check('assistant_turn_private_short_service_only', len(turn) == 1 and turn[0]['tag'] == 'service' and
+          turn[0]['attrs'].get('exported') == 'false' and turn[0]['attrs'].get('stopWithTask') is None and
+          turn[0]['attrs'].get('foregroundServiceType') in {'shortService', '0x800', '0x00000800'} and not turn[0]['children'],
+          [n['attrs'] for n in turn])
     recording = [n for n in components if n['attrs'].get('name') == 'com.programmesport.adaptive.OutdoorRecordingService']
     check('outdoor_recording_private_location_only', len(recording) == 1 and recording[0]['tag'] == 'service' and
           recording[0]['attrs'].get('exported') == 'false' and recording[0]['attrs'].get('stopWithTask') == 'false' and

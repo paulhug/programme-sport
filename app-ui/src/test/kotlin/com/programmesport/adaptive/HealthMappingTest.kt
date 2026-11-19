@@ -169,6 +169,10 @@ class HealthMappingTest {
         val outdoor = context.packageManager.getServiceInfo(android.content.ComponentName(context, OutdoorRecordingService::class.java), 0)
         assertFalse(outdoor.exported)
         assertEquals(android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION, outdoor.foregroundServiceType)
+        // Tour de l'Assistant en cours (validé le 19/11) : privé, service court uniquement, aucune permission en plus.
+        val turn = context.packageManager.getServiceInfo(android.content.ComponentName(context, AssistantTurnService::class.java), 0)
+        assertFalse(turn.exported)
+        assertEquals(android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_SHORT_SERVICE, turn.foregroundServiceType)
         val rationale =
             Intent(Intent.ACTION_VIEW_PERMISSION_USAGE)
                 .addCategory("android.intent.category.HEALTH_PERMISSIONS")
