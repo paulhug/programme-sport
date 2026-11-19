@@ -1,14 +1,17 @@
 package com.programmesport
 
 /**
- * Allure habituelle tirée du journal : la médiane des dernières sorties comparables (≥ 1 km, ≥ 5 min, 120 jours au plus).
+ * Allure habituelle tirée du journal : la médiane des dernières sorties comparables (≥ 1 km, ≥ 5 min, 90 jours au plus,
+ * dont une de moins de 45 jours).
  * Il faut au moins [MIN_SAMPLES] sorties ; sinon rien n'est estimé (jamais d'allure inventée).
  * « Prépare-moi une sortie de 35 min » devient une distance cohérente avec la personne, pas avec une moyenne générique.
  */
 object PersonalPace {
     const val MIN_SAMPLES = 3
     private const val MAX_SAMPLES = 8
-    private const val WINDOW_MS = 120L * 24 * 3600 * 1000
+    private const val WINDOW_MS = 90L * 24 * 3600 * 1000
+    /** Sans sortie depuis plus longtemps, la forme a pu changer : on repasse sur une allure générique. */
+    private const val RECENT_MS = 45L * 24 * 3600 * 1000
 
     data class Reading(val kmh: Double, val samples: Int) {
         /** Allure en min/km, pour la course et la marche. */
@@ -28,6 +31,9 @@ object PersonalPace {
 
     fun read(activities: List<Activity>, practice: String, now: Long): Reading? {
         val sports = sportsFor(practice).takeIf { it.isNotEmpty() } ?: return null
+        val comparable = activities.filter { it.sport in sports && it.state == ActivityState.COMPLETED && it.at <= now }
+        val latest = comparable.maxOfOrNull { it.at } ?: return null
+        if (now - latest > RECENT_MS) return null
         val speeds = activities.asSequence()
             .filter { it.sport in sports && it.state == ActivityState.COMPLETED && it.at in (now - WINDOW_MS)..now }
             .sortedByDescending { it.at }

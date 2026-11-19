@@ -662,6 +662,13 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                             geocode = { q -> assistantPlace(q) },
                             locate = { sentPosition },
                             osmNear = { category, box -> assistantOsm(category, box) }),
+                        ConversationSearchTool(search = { q ->
+                            val words = q.lowercase().split(Regex("\\s+")).filter { it.length >= 3 }
+                            repo.conversations(limit = 5, query = q).filter { it.id != conversation }.flatMap { c ->
+                                repo.conversation(c.id, 30).filter { t -> !AssistantPrivacyPolicy.privateTurn(t) && t.healthContextUsed != true && words.any { w -> t.userText.lowercase().contains(w) || t.answer.lowercase().contains(w) } }
+                                    .takeLast(2).map { t -> Triple(t.at, t.userText, t.answer) }
+                            }
+                        }),
                         TraceTool({ runCatching { (getApplication<android.app.Application>() as SportApplication).outdoorRecording.store }.getOrNull() }),
                         OutingTool(routeController,
                             water = { box -> osmSearch.lookup(box, OsmPlaces.Category.WATER, java.time.LocalDate.now(java.time.ZoneOffset.UTC).toString()) },

@@ -29,4 +29,9 @@ class PersonalPaceTest {
         assertNull(PersonalPace.read(acts, "course", now))
         assertEquals(26.67, PersonalPace.read(acts, "velo", now)!!.kmh, .1)
     }
+
+    @Test fun aLongBreakFallsBackToTheGenericPace() {
+        // Trois sorties il y a 50 à 60 jours : la forme a pu changer, on ne s'y fie plus.
+        assertNull(PersonalPace.read(listOf(run(50, 10.0, 50), run(55, 8.0, 40), run(60, 6.0, 30)), "course", now))
+    }
 }

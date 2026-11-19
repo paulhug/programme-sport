@@ -825,7 +825,7 @@ internal class RouteTool(
         // Recette 19/11 : une durée se convertit avec l'allure habituelle de la personne quand le journal la connaît.
         val paceNote = if (minutes != null && s("distance_km") == null) personalPace(pratique)?.let { p ->
             "\nDistance calculée sur ton allure habituelle (${if (pratique == "velo") "${"%.1f".format(java.util.Locale.FRANCE, p.kmh)} km/h" else p.paceFr}, ${p.samples} sorties récentes)."
-        } ?: "\nAllure habituelle inconnue (moins de 3 sorties comparables) : distance estimée sur une allure moyenne." else ""
+        } ?: "\nPas d'allure personnelle fiable (moins de 3 sorties comparables, ou aucune depuis 45 jours) : distance estimée sur une allure moyenne pour cette pratique ; dis-le à la personne." else ""
         val wanted = (arguments["etapes"] as? kotlinx.serialization.json.JsonArray).orEmpty()
             .mapNotNull { (it as? kotlinx.serialization.json.JsonPrimitive)?.content?.trim()?.takeIf { n -> n.length in 3..120 } }.distinct().take(6)
         val arrival = s("arrivee")?.take(80)
@@ -1351,5 +1351,38 @@ internal class TrekTool(
             (if (note.isEmpty()) "" else "\n$note") +
             "\nLieux : ${com.programmesport.OsmPlaces.LICENCE} ; cartographié ne veut pas dire ouvert. Dates connues : propose la météo de chaque jour.",
             listOf(com.programmesport.AssistantAction(com.programmesport.AssistantActions.OPEN_ROUTES, "Voir le trek sur la carte")), routes = proposals)
+    }
+}
+
+/**
+ * « Tu te souviens de ce qu'on avait dit sur… » : recherche plein texte dans les ANCIENS fils de l'Assistant
+ * (le fil courant est déjà dans le contexte). Extraits courts et datés ; les faits de santé restent filtrés par la boîte à outils.
+ */
+internal class ConversationSearchTool(
+    private val search: suspend (String) -> List<Triple<Long, String, String>>,
+) : com.programmesport.ExternalTool {
+    override val spec = com.programmesport.ToolSpec("chercher_conversations",
+        "Cherche dans les anciennes conversations avec la personne (autres fils) quand elle fait référence à un échange passé " +
+            "(« comme on avait dit », « la dernière fois », « tu te souviens »). Renvoie des extraits datés.",
+        kotlinx.serialization.json.buildJsonObject {
+            put("type", kotlinx.serialization.json.JsonPrimitive("object"))
+            put("properties", kotlinx.serialization.json.buildJsonObject {
+                put("requete", kotlinx.serialization.json.buildJsonObject {
+                    put("type", kotlinx.serialization.json.JsonPrimitive("string"))
+                    put("description", kotlinx.serialization.json.JsonPrimitive("Mots-clés à chercher (ex. « trek Ceillac », « genou »)"))
+                })
+            })
+            put("required", kotlinx.serialization.json.buildJsonArray { add(kotlinx.serialization.json.JsonPrimitive("requete")) })
+        })
+
+    override suspend fun run(arguments: kotlinx.serialization.json.JsonObject): com.programmesport.ToolOutput {
+        val q = (arguments["requete"] as? kotlinx.serialization.json.JsonPrimitive)?.content?.trim()?.take(120).orEmpty()
+        if (q.length < 2) return com.programmesport.ToolOutput("Indique des mots-clés à chercher.")
+        val hits = runCatching { search(q) }.getOrDefault(emptyList()).take(6)
+        if (hits.isEmpty()) return com.programmesport.ToolOutput("Aucun ancien échange ne correspond à « $q ». Ne prétends pas t'en souvenir.")
+        val fmt = java.time.format.DateTimeFormatter.ofPattern("d MMM yyyy", java.util.Locale.FRENCH)
+        return com.programmesport.ToolOutput("Anciens échanges trouvés pour « $q » :\n" + hits.joinToString("\n") { (at, user, answer) ->
+            "- ${java.time.Instant.ofEpochMilli(at).atZone(java.time.ZoneId.systemDefault()).format(fmt)} — Toi : « ${user.take(200)} » — Assistant : « ${answer.take(400)} »"
+        } + "\nCes extraits datent de leur échange ; ils ne décrivent pas forcément la situation actuelle.")
     }
 }
