@@ -121,7 +121,10 @@ internal object NativeMapBuildings {
     const val PREFIX = "native-building-volume-"
     val layerIds = listOf("${PREFIX}${VectorBasemapSource.SOURCE_ID}", "${PREFIX}regional")
 
-    fun layers(candidates: List<JsonObject>, dark: Boolean): List<JsonObject> = candidates
+    /** Zoom d'apparition des volumes (recette 19/11 : deux crans plus tôt qu'avant, 15 → 13). */
+    const val MIN_ZOOM = 13
+
+    fun layers(candidates: List<JsonObject>, dark: Boolean, photo: Boolean = false): List<JsonObject> = candidates
         .filter { it["source-layer"] == JsonPrimitive("building") && it["type"] == JsonPrimitive("fill") }
         .distinctBy { it["source"] }.mapNotNull { original ->
             val source = original["source"]?.jsonPrimitive?.content ?: return@mapNotNull null
@@ -144,15 +147,16 @@ internal object NativeMapBuildings {
                 put("id", "$PREFIX$source"); put("type", "fill-extrusion")
                 put("source", source); put("source-layer", "building")
                 put("minzoom", original["minzoom"]?.takeIf {
-                    it.jsonPrimitive.doubleOrNull?.let { zoom -> zoom.isFinite() && zoom > 15.0 } == true
-                } ?: JsonPrimitive(15))
+                    it.jsonPrimitive.doubleOrNull?.let { zoom -> zoom.isFinite() && zoom > 15.0 } == true // un fournisseur plus restrictif reste respecté
+                } ?: JsonPrimitive(MIN_ZOOM))
                 original["maxzoom"]?.let { put("maxzoom", it) }
                 put("filter", original["filter"]?.let { expression(text("all"), it, filter) } ?: filter)
                 put("layout", buildJsonObject { put("visibility", "none") })
                 put("paint", buildJsonObject {
                     put("fill-extrusion-height", height); put("fill-extrusion-base", base)
-                    put("fill-extrusion-color", if (dark) palette.casing else palette.building)
-                    put("fill-extrusion-opacity", if (dark) .68 else .76)
+                    // Sur la photo, des volumes clairs et translucides laissent voir les toits : moins de contraste « maquette ».
+                    put("fill-extrusion-color", if (photo) "#E8E4DC" else if (dark) palette.casing else palette.building)
+                    put("fill-extrusion-opacity", if (photo) .5 else if (dark) .68 else .76)
                     put("fill-extrusion-vertical-gradient", true)
                 })
             }

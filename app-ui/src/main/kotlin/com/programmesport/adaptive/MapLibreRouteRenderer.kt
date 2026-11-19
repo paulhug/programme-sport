@@ -312,7 +312,7 @@ internal class GuardedTileRequest(
                     (com.programmesport.map.VectorBasemapSource.resource(resource?.second.orEmpty())?.kind !=
                         com.programmesport.map.VectorBasemapSource.Kind.GLYPH) &&
                     // Altitude tiles only add relief: a missing one never reads as a failed basemap.
-                    !resource?.second.orEmpty().let { it.contains("elevation-tiles-prod") || it.contains("tile-cyclosm") || it.contains("waymarkedtrails") }
+                    !resource?.second.orEmpty().let { it.contains("elevation-tiles-prod") || it.contains("tile-cyclosm") || it.contains("waymarkedtrails") || it.contains("tiles.maps.eox.at") }
                 val attempt = MapLoadCenter.retries.value
                 var queued = 0L
                 var observation: TileObservation? = null
@@ -338,7 +338,7 @@ internal class GuardedTileRequest(
                         com.programmesport.map.VectorBasemapSource.resource(url) != null -> TileProvider.OPEN_FREE_MAP
                         url.startsWith("https://tile.openstreetmap.org/") -> TileProvider.OSM
                         url.startsWith("https://s3.amazonaws.com/elevation-tiles-prod/") -> TileProvider.TERRAIN
-                        url.contains("tile-cyclosm") || url.contains("waymarkedtrails") -> TileProvider.OVERLAY
+                        url.contains("tile-cyclosm") || url.contains("waymarkedtrails") || url.contains("tiles.maps.eox.at") -> TileProvider.OVERLAY
                         else -> TileProvider.IGN
                     }
                     if(admitted==null) {
@@ -575,7 +575,7 @@ internal fun nativeTileRequestAllowed(value:String):Boolean =
     com.programmesport.map.VectorBasemapSource.resource(value) != null || runCatching {
     MapNetworkPolicy.url(value,tile=true)
     val uri=URI(value)
-    if(MapNetworkPolicy.terrainTile(uri) || MapNetworkPolicy.overlayTile(uri)) true
+    if(MapNetworkPolicy.terrainTile(uri) || MapNetworkPolicy.overlayTile(uri) || MapNetworkPolicy.satelliteTile(uri)) true
     else if(uri.host=="tile.openstreetmap.org") {
         val match=Regex("/([0-9]{1,2})/([0-9]{1,6})/([0-9]{1,6})\\.png").matchEntire(uri.path) ?: return@runCatching false
         val (zText,xText,yText)=match.destructured
@@ -1531,6 +1531,13 @@ internal fun routeMapStyle(layers: List<MapLayer>, route: RunningRoute?, alterna
                 it.jsonObject["type"]?.jsonPrimitive?.content != "symbol"
             })
         }
+        // Recette 19/11 : satellite partout. Sentinel-2 (monde, ~10 m) sous les photos IGN (France, 20 cm) : hors de France,
+        // l'IGN ne répond pas et l'imagerie mondiale reste visible ; en France, les photos IGN la recouvrent.
+        if (MapLayer.PHOTO in layers) {
+            sources["world-satellite"]=JsonObject(mapOf("type" to literal("raster"),"tiles" to JsonArray(listOf(literal(tileResource(MapNetworkPolicy.SATELLITE_TILES)))),
+                "tileSize" to JsonPrimitive(256),"maxzoom" to JsonPrimitive(15)))
+            layer("world-satellite","raster","world-satellite",paint("raster-saturation" to JsonPrimitive(.08f),"raster-fade-duration" to JsonPrimitive(if(motion)150 else 0)))
+        }
         layers.filter {it!=MapLayer.OSM}.distinct().forEach { choice ->
         val id="tiles-${choice.name}"
         val template=choice.url(17001,17002,17).replace("TILEMATRIX=17","TILEMATRIX={z}").replace("TILEROW=17002","TILEROW={y}").replace("TILECOL=17001","TILECOL={x}")
@@ -1681,7 +1688,7 @@ internal fun routeMapStyle(layers: List<MapLayer>, route: RunningRoute?, alterna
     }
     // Use the already admitted building source. The field filter keeps missing heights as flat footprints.
     // Private routes, measured traces and markers remain after this native volume layer.
-    val volumes = NativeMapBuildings.layers(buildingCandidates, dark)
+    val volumes = NativeMapBuildings.layers(buildingCandidates, dark, photo = MapLayer.PHOTO in layers)
     val firstLabel = rendered.indexOfFirst { it.jsonObject["type"] == JsonPrimitive("symbol") }
     if (firstLabel < 0) rendered.addAll(volumes) else rendered.addAll(firstLabel, volumes)
     data("alternatives",mapRouteJson(alternatives.filter {it.id!=route?.id}));line("alternative-halo","alternatives","#FFFDF7",5f,.85f);line("alternative-lines","alternatives","#8C8198",2.5f,.72f)
