@@ -45,8 +45,8 @@ internal fun OutdoorProgramPace2027(plan: Plan?, runtime: OutdoorRecordingRuntim
             val reached = outcome.segments.take(outcome.index).count { !it.manual }
             val tracked = outcome.segments.count { !it.manual }
             Text("$reached blocs sur $tracked suivis jusqu'à leur seuil prévu.", Modifier.testTag("outdoor-program-pace-outcome"))
-            Text("Les allures tenues ne sont pas déduites du passage des blocs. Aucune séance n'est validée par ce bilan.")
-            if(outcome.pendingRevision!=null)Text("Consignes suspendues après une révision. Les seuils affichés appartiennent au suivi antérieur, pas à la nouvelle prescription.")
+            Text("Ce bilan ne déduit pas tes allures et ne valide aucune séance.")
+            if(outcome.pendingRevision!=null)Text("Consignes en pause : ton programme vient de changer. Les repères affichés sont ceux d'avant.")
             outingRecordingInput(recording, null, null).measuredM?.let { distance ->
                 Text("Distance totale de la sortie : ${com.programmesport.number(distance)} m enregistrés.")
             }

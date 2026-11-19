@@ -187,7 +187,7 @@ internal val LocalWeekReview = staticCompositionLocalOf<(() -> Unit)?> { null }
                             Text("Aperçu des modifications")
                         }
                         OutlinedButton(planning, Modifier.fillMaxWidth()) { Text("Examiner le planning et les disponibilités") }
-                        Text("Fermer refuse sans écriture. Après confirmation : relecture et reçu ; Annuler reste soumis au délai et aux révisions du journal.")
+                        Text("Fermer ne change rien. Après validation, tu peux encore annuler pendant quelques secondes.")
                     }
                 }
                 OutlinedButton({ ask("Fais la revue de ma semaine",
