@@ -671,7 +671,7 @@ private fun AssistantScreenWithSwitch(
             AssistantActions.CONFIGURE -> navigate(AssistantNavigation("assistant-settings"))
             AssistantActions.OPEN_ROUTES -> {
                 // Une carte d'itinéraire du fil : ouvrir CETTE proposition, pas la dernière liste.
-                action.target?.let { id -> vm.routeController.state.value.routes.firstOrNull { it.id == id }?.let(vm.routeController::select) }
+                action.target?.substringBefore("#")?.let { id -> vm.routeController.state.value.routes.firstOrNull { it.id == id }?.let(vm.routeController::select) }
                 navigate(AssistantNavigation("routes"))
             }
             AssistantActions.OPEN_AMBITION -> action.target?.let { phrase ->
