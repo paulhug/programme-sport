@@ -49,9 +49,8 @@ import kotlinx.coroutines.withContext
 
 /** Couleurs de l'instrument : un corps d'encre violette, des muscles qui s'allument de l'ambre à la braise. */
 private val Holo = Color(0xFF0C0810)
-private val HoloEmber = Color(0xFFFF5A3F)
-private val HoloAmber = Color(0xFFFF9446)
-private val HoloGold = Color(0xFFE9B865)
+// Recette 18/11 : plus d'orange dans l'interface ; l'accent du corps passe au bleu (la chaleur des muscles reste dans la figure).
+private val HoloAmber = Color(0xFF8FB4FF)
 private val HoloScan = Color(0xFF8C7BFF)
 
 private fun tone(a: Long, b: Long, c: Long) = Tone(Argb.rgb(a), Argb.rgb(b), Argb.rgb(c))
