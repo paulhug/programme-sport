@@ -29,7 +29,7 @@ règle objective disponible, et elle est écrite ici pour qu'on puisse la discut
 | 10 | `hip90` | 1 | mobility | remplacé par leg_swing (lot 7) |
 | 11 | `hip_stretch` | 1 | mobility | fait |
 | 12 | `scap_pull` | 1 | strength | fait |
-| 13 | `side_plank` | 1 | core | à faire |
+| 13 | `side_plank` | 1 | core | fait |
 | 14 | `wall_pushup` | 1 | strength | à faire |
 | 15 | `adductor_straddle_stretch` | 0 | mobility | à faire |
 | 16 | `arch_hold` | 0 | core | fait |

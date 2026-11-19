@@ -644,3 +644,41 @@ BUILD SUCCESSFUL in 32m 41s
 ```
 
 **178 tests, 45 classes de test, 1 ignoré, 0 échec.**
+
+## Lot 16 (L-CL-61) — état au 2026-11-19
+
+Le lot 16 commence par le **gainage latéral** (`side_plank`), écrit au lot 4 et jamais enregistré
+comme candidat : le lot 3 l'avait mis « à revoir » (« il lui faut un modèle dédié, coude au sol et
+jambes tendues »). Il est livré avec le sien.
+
+| Exercice | Cinématique 2D / 3D | Vignette |
+|---|---|---|
+| `side_plank` | `Lcl48GuideMotions.SidePlank` / `rig3d.Lcl61Motions3D.SidePlank3D` | 1,0 « Maintien » |
+
+### Ce que le lot a corrigé
+
+- **Un angle en radians passé en degrés** : `Vec.dir(TOP_DEG)` avec `TOP_DEG = 12f` prenait 12
+  radians (688°). Le bassin partait à 213 u au-dessus du sol et la jambe demandait 490 u pour 420
+  disponibles : la figure était à la fois absurde et hors de portée.
+- **La jambe ne pouvait pas atteindre le sol** (chevillle à 1092, distance 437 u) : la cheville est
+  à 1074, la jambe est tendue (flexion de genou 0,2°).
+- **Le pied à plat sur un tibia horizontal** sortait la flexion dorsale de cheville (-90° pour une
+  plage de -60 à 45°) : le pied est replié à 60°, orteils au sol (-25,5°).
+- **La main d'appui était posée trop près du coude** : le coude descendait 80 u **sous le sol**. La
+  main est désormais déduite du coude d'appui (coude à 36 mm du sol, avant-bras à plat).
+- **Le modèle 3D était celui de la planche à quatre pattes** : les deux avant-bras au sol et les
+  pieds **écartés** (une fente, pas un gainage de côté). Le nouveau modèle met l'avant-bras droit
+  en appui, la main libre sur la hanche, les pieds superposés, et déclare les contacts (coude,
+  main, orteils) au millimètre.
+
+### Ce que le lot confirme sur le moteur
+
+- **Un angle du gréement est en radians** : `dir(12f)` n'est pas `dir(12°)`. Le mélange ne lève
+  aucune erreur de compilation, il produit une posture absurde — il faut relire la mesure sur la
+  planche, pas le code.
+- **Une position qui n'atteint pas son appui** (une cheville trop loin pour la jambe, un coude
+  sous le sol) ne se voit pas sur le dessin : c'est le 3D qui le refuse. Le support se déduit de
+  l'articulation qui le porte, pas d'une position posée à la main.
+- **Un gainage de côté n'est pas une planche** : l'appui est l'avant-bras, les pieds sont
+  superposés, et le ventral regarde le sol (`facing = -1`) — sans cela le bras d'appui passait
+  derrière le tronc (59° pour une limite à 50°).
