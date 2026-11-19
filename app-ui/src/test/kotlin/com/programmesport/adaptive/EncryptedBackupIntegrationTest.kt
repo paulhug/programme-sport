@@ -233,7 +233,7 @@ class EncryptedBackupIntegrationTest {
     @Test
     fun csvNeedsAnExplicitPlaintextConfirmationAndPasswordDialogExplainsRecovery() {
         openSurface("settings")
-        compose.onNodeWithText("Ouvrir la gestion des données").performScrollTo()
+        compose.onNodeWithText("Gestion des données").performScrollTo()
             .assertIsDisplayed().performClick()
         compose.waitUntil(15000) {
             compose.onAllNodesWithText("Exporter un CSV non chiffré").fetchSemanticsNodes().isNotEmpty()

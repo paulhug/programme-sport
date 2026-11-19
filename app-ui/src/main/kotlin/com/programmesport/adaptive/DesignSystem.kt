@@ -245,6 +245,9 @@ fun SectionHeader(title: String, trailing: (@Composable () -> Unit)? = null) {
     else LabelAndTrailing(Modifier.fillMaxWidth(), label = { Text(title, style = MaterialTheme.typography.titleMedium) }, trailing = trailing)
 }
 
+/** Vrai à l'intérieur d'un groupe de lignes (Réglages) : la ligne n'a plus sa propre surface. */
+internal val LocalListRowFlat = androidx.compose.runtime.staticCompositionLocalOf { false }
+
 /**
  * Compact list row: a glyph, a title, a subtitle, one tap.
  *
@@ -264,8 +267,8 @@ fun ListRow(
     Surface(
         onClick = onClick,
         modifier = modifier.fillMaxWidth(),
-        // Peau 2026-11 : chaque ligne est posée sur une surface douce, comme une liste One UI.
-        color = MaterialTheme.colorScheme.surfaceContainer,
+        // Peau 2026-11 : chaque ligne est posée sur une surface douce, comme une liste One UI ; dans un groupe, elle est à plat.
+        color = if (LocalListRowFlat.current) androidx.compose.ui.graphics.Color.Transparent else MaterialTheme.colorScheme.surfaceContainer,
         shape = RoundedCornerShape(20.dp),
     ) {
         // L'icône et le chevron se centrent sur la tête de la ligne (titre + première ligne du sous-titre), pas sur

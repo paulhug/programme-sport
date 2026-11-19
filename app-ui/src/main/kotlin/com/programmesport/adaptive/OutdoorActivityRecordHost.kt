@@ -72,6 +72,11 @@ internal fun OutdoorActivityRecordHost(activity:Activity,onCorrect:((Activity)->
             if(app.outdoorRecording.hasTrace(currentId)) TraceState2027.PRESENT else TraceState2027.ABSENT
         } catch(c:CancellationException) { throw c } catch(_:Exception) { TraceState2027.UNREADABLE }
     }
+    // La mini-carte : le tracé mesuré lu hors du fil principal, une fois par trace présente.
+    val segments by produceState<List<List<com.programmesport.GeoPoint>>?>(null,currentId,trace) {
+        value=if(trace!=TraceState2027.PRESENT || currentId==null) null else try { app.outdoorRecording.measuredReading(currentId).segments }
+            catch(c:CancellationException) { throw c } catch(_:Exception) { null }
+    }
     var scene=outdoorActivitySheet(current,receipt.first?.link,trace,onRemove!=null && receipt.second && !removed)
     if(!receipt.second) scene=scene.copy(status=scene.status.copy(labelFr="Vérification du journal…",sentenceFr=null))
     if(scene.trace?.intent==SheetIntent2027.RestoreTrace) scene=scene.copy(trace=scene.trace!!.copy(
@@ -80,6 +85,8 @@ internal fun OutdoorActivityRecordHost(activity:Activity,onCorrect:((Activity)->
     if(scene.trace?.intent==SheetIntent2027.OpenTrace && onOpenTrace==null)
         scene=scene.copy(trace=scene.trace!!.copy(actionFr=null,intent=null))
     FormDialog(scene.titleFr,dismiss) {
+        if (!removed) segments?.let { s -> TraceThumb2027(s, universe(Universe.OUTDOOR).accent,
+            onOpen=if(onOpenTrace!=null && currentId!=null) ({ onOpenTrace(currentId) }) else null) }
         if (!removed) ActivityCourseSummary(current)
         if(removed) Text("Retirée du journal sportif. La trace reste indépendante.",Modifier.testTag("activity-sheet-removed"))
         ActivitySheet2027(scene,{ intent->when(intent) {

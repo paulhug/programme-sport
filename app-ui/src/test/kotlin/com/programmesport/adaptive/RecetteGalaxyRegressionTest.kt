@@ -227,7 +227,7 @@ class RecetteGalaxyRegressionTest {
         compose.openProductDestination("settings")
         compose.waitUntil(15000) { compose.onAllNodesWithText("Paramètres").fetchSemanticsNodes().isNotEmpty() }
         // Depuis la 0.42, tout ce qui règle l'Assistant vit dans Paramètres → Assistant / IA.
-        compose.onNodeWithText("Ouvrir les réglages de l'Assistant").performScrollTo().performClick()
+        compose.onNodeWithText("Réglages de l'Assistant").performScrollTo().performClick()
         compose.waitUntil(15000) { compose.onAllNodesWithTag("assistant-settings-local-ai").fetchSemanticsNodes().isNotEmpty() }
         // Les réglages des modèles importés sont repliés sous leur section facultative.
         if (compose.onAllNodesWithTag("choice-Profil mémoire du modèle").fetchSemanticsNodes().isEmpty())

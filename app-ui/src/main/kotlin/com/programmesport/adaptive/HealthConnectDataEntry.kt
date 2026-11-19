@@ -566,7 +566,7 @@ internal fun healthConnectPageProvenance(run: HealthImportRun?, batch: ArchiveBa
         }
         if(browseOnly) {
             Text("Consulte les données déjà archivées, toutes sources réunies. Les imports et sauvegardes sont accessibles depuis leurs espaces dédiés.")
-            onSources?.let { Secondary("Gérer les sources et imports",it) }
+            onSources?.let { Secondary("Sources et imports",it) }
             onAssistant?.let { Secondary("Interroger mes données dans l’Assistant",it) }
         }
         if (autoEnabled && !browseOnly && displayedCatchUpZone != null) catchUpPlan?.let { plan ->

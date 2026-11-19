@@ -133,7 +133,7 @@ class CompositeCreationParentApplicationJourneyTest {
         assertTrue(vm.state.value.activities.isEmpty()); assertTrue(vm.state.value.sessions.isEmpty()); assertTrue(vm.state.value.tests.isEmpty())
         val adoptedHead = compose.repositoryFixture { vm.repo.currentKinds(setOf("goal")) }.single()
         ready("adoption receipt completed") { vm.message.value == null }
-        compose.openProductDestination("settings"); click("Gérer les programmes d'objectifs"); click("Créer un programme")
+        compose.openProductDestination("settings"); click("Programmes d'objectifs"); click("Créer un programme")
         field("Titre du programme", "Un seul parent pour les six axes")
         choose("Priorité commune", "HAUTE")
         field("Échéance commune facultative", "18/07/2030")
@@ -183,11 +183,12 @@ class CompositeCreationParentApplicationJourneyTest {
         // Les sections sont des boutons verticaux avec une action de clic ordinaire (WeekReview2027) : on atteint
         // « Proposition », on l'active, puis on exige qu'elle soit réellement ouverte.
         ready("week-review-section-2") { has("week-review-section-2") }
-        // The review keeps composing its later sections: scroll again until the row has really settled on screen.
-        ready("week-review-section-2 settled on screen") {
-            runCatching { compose.onNodeWithTag("week-review-section-2").performScrollTo().assertIsDisplayed() }.isSuccess
+        // The review keeps composing its later sections after the row first appears: the row can move between a
+        // successful scroll and the click. Scroll, require it displayed and activate it in one step, retried until done.
+        ready("week-review-section-2 displayed and activated") {
+            runCatching { compose.onNodeWithTag("week-review-section-2").performScrollTo().assertIsDisplayed()
+                .performSemanticsAction(SemanticsActions.OnClick) }.isSuccess
         }
-        compose.onNodeWithTag("week-review-section-2").assertIsDisplayed().performSemanticsAction(SemanticsActions.OnClick)
         ready("proposal section open") { compose.onAllNodesWithText("Proposition · ouvert").fetchSemanticsNodes().isNotEmpty() }
         click("Examiner le planning et les disponibilités")
         ready("actual week planning") { has("sport-planning-live") }
@@ -211,7 +212,7 @@ class CompositeCreationParentApplicationJourneyTest {
     }
     private fun openChild(created: Created) {
         ready("prior receipt cleared") { model().message.value == null }
-        compose.openProductDestination("settings"); click("Gérer les programmes d'objectifs")
+        compose.openProductDestination("settings"); click("Programmes d'objectifs")
         if (!has("program-goal-edit-${created.goal.id}")) tap("goal-program-${created.parent.id}")
         tap("program-goal-edit-${created.goal.id}")
         compose.onNodeWithText("Unité").assertDoesNotExist()

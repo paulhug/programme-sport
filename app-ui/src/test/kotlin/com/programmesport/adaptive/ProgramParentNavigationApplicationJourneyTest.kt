@@ -37,7 +37,7 @@ class ProgramParentNavigationApplicationJourneyTest {
             vm.repo.saveGoalProgram(other, emptyList(), emptyMap())
         }
         ready("two distinct canonical parents") { vm.state.value.goalPrograms.size == 2 }
-        click("Gérer les programmes d'objectifs")
+        click("Programmes d'objectifs")
         compose.onNodeWithTag("goal-program-${parent.id}").performScrollTo().performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick) /* the card, not a child row under the finger */
         return vm
     }
