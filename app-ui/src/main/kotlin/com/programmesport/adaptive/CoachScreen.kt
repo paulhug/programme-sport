@@ -119,7 +119,7 @@ fun CoachScreen(vm: AppModel, state: Snapshot, back: () -> Unit, preview: (Plan)
         BackHandler(onBack = closeRoadmap)
         val readyRoadmap = roadmap.value
         if (readyRoadmap != null) AdaptiveRoadmapScreen(readyRoadmap, closeRoadmap)
-        else Page("Feuille de Route Adaptative") {
+        else Page("Feuille de route adaptative") {
             Secondary("Retour", closeRoadmap)
             if (roadmap.error != null) Text(roadmap.error!!) else LinearProgressIndicator(Modifier.fillMaxWidth())
         }

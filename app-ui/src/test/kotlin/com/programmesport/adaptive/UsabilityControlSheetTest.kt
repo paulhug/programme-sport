@@ -167,7 +167,7 @@ class UsabilityControlSheetTest {
         compose.onNodeWithTag("coach-roadmap-km21").assertExists()
         compose.onNodeWithTag("coach-roadmap-pullups").performScrollTo().performClick()
         compose.waitUntil(20_000) {
-            compose.onAllNodesWithText("Feuille de Route Adaptative").fetchSemanticsNodes().isNotEmpty() &&
+            compose.onAllNodesWithText("Feuille de route adaptative").fetchSemanticsNodes().isNotEmpty() &&
                 compose.onAllNodesWithText("Mes tractions").fetchSemanticsNodes().isNotEmpty()
         }
         assertEquals(0, compose.onAllNodesWithText("21 km").fetchSemanticsNodes().size)

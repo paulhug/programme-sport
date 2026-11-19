@@ -80,7 +80,7 @@ class GoalNavigationApplicationJourneyTest {
         }
         compose.onNodeWithTag("ambition-detail-title").assertTextEquals(ambition.name)
         assertEquals(ambition, requireNotNull(vm.ambitionPage.value).goal)
-        compose.onNodeWithText("Feuille de Route Adaptative").assertDoesNotExist()
+        compose.onNodeWithText("Feuille de route adaptative").assertDoesNotExist()
 
         val candidate = requireNotNull(vm.ambitionPage.value).path.sessions.first().candidate
         compose.openAmbitionProgramDetails()
@@ -103,7 +103,7 @@ class GoalNavigationApplicationJourneyTest {
         compose.awaitOrDump("classic goal remains searchable") { has("global-search-hit-goal-${classic.id}") }
         compose.onNodeWithTag("global-search-hit-goal-${classic.id}").performScrollTo().performClick()
         compose.awaitOrDump("classic goal keeps its adaptive Coach roadmap", 20_000) {
-            compose.onAllNodesWithText("Feuille de Route Adaptative").fetchSemanticsNodes().isNotEmpty() &&
+            compose.onAllNodesWithText("Feuille de route adaptative").fetchSemanticsNodes().isNotEmpty() &&
                 compose.onAllNodesWithText(classic.name, substring = true).fetchSemanticsNodes().isNotEmpty()
         }
         compose.onNodeWithTag("ambition-detail").assertDoesNotExist()

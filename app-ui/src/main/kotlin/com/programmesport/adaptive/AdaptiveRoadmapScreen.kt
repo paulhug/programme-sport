@@ -23,7 +23,7 @@ fun AdaptiveRoadmapScreen(
     onOpenSession: ((String) -> Unit)? = null,
 ) {
     Page(
-        title = "Feuille de Route Adaptative",
+        title = "Feuille de route adaptative",
         subtitle = roadmap.title
     ) {
         Secondary("Retour", onBack)
