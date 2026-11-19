@@ -256,7 +256,7 @@ fun CoachScreen(vm: AppModel, state: Snapshot, back: () -> Unit, preview: (Plan)
                     Secondary("Douleur / restriction",pain)
                     Secondary("Matériel indisponible",equipment)
                     Secondary("Construire mes repères",calibration)
-                    Secondary("Gérer tous mes objectifs") { section="goals" }
+                    Secondary("Tous mes objectifs") { section="goals" }
                 }
             }
             "goals" -> {
