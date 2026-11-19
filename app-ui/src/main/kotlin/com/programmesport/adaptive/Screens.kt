@@ -186,7 +186,9 @@ fun HistoryScreen(
                         Row(Modifier.weight(1f).clip(RoundedCornerShape(14.dp)).clickable(onClickLabel = "Voir l’activité et ses sources", onClick = open)
                             .padding(vertical = 6.dp).testTag("activity-history-detail-${a.id}"),
                             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                            IconBadge(SportIcons.Today, MaterialTheme.colorScheme.primary, 40.dp)
+                            // Une sortie montre la vignette de son tracé ; les autres activités, leur pastille.
+                            val badge: @Composable () -> Unit = { IconBadge(SportIcons.Today, MaterialTheme.colorScheme.primary, 40.dp) }
+                            outdoorTraceIdentity(a)?.let { TraceRowThumb2027(it, universe(Universe.OUTDOOR).accent, badge) } ?: badge()
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                 Text(sportName(a.sport), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                                 Text(activityDateLabel(a), Modifier.testTag("activity-history-time-${a.id}"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
