@@ -739,6 +739,7 @@ internal class RouteTool(
     /** Étapes génériques (point d'eau, boulangerie…) : lieux OpenStreetMap d'une catégorie, dans une boîte autour du départ. */
     private val osmNear: suspend (com.programmesport.OsmPlaces.Category, com.programmesport.OsmPlaces.Box) -> com.programmesport.OsmPlaces.Parse? = { _, _ -> null },
     private val timeoutMs: Long = 45_000,
+    private val now: () -> java.time.ZonedDateTime = { java.time.ZonedDateTime.now() },
 ) : com.programmesport.ExternalTool {
     override val spec = com.programmesport.ToolSpec("calculer_itineraire",
         "Calcule de vrais parcours (IGN, OpenStreetMap) et les montre sur la carte d'Explorer. Départ : un lieu nommé, ou « ma position » " +
@@ -846,8 +847,26 @@ internal class RouteTool(
         val structured = done.routes.take(3).map { r -> com.programmesport.RouteProposal(r.id, r.name, r.distanceM, r.ascentM,
             RouteComposition.minutesFor(r.distanceM / 1000, pratique, r.durationEstimateSeconds),
             mapOf("course" to "Course","trail" to "Trail","marche" to "Marche","randonnee" to "Randonnée","velo" to "Vélo")[pratique], com.programmesport.RouteProposal.reduce(r.points)) }
-        return com.programmesport.ToolOutput("Parcours calculés depuis $name (${done.routes.size} proposition(s), non enregistrés) :\n" + lines.joinToString("\n") + stops + target,
-            listOf(com.programmesport.AssistantAction(com.programmesport.AssistantActions.OPEN_ROUTES, "Voir les parcours sur la carte")), routes = structured)
+        val vigilance = longOutingVigilance(done.routes.first(), structured.first().durationMin ?: 0)
+        val structuredWarned = if (vigilance.isEmpty()) structured else listOf(structured.first().copy(warningsFr = vigilance)) + structured.drop(1)
+        return com.programmesport.ToolOutput("Parcours calculés depuis $name (${done.routes.size} proposition(s), non enregistrés) :\n" + lines.joinToString("\n") + stops + target +
+            (if (vigilance.isEmpty()) "" else "\nVigilance (proposition 1, plus de 3 h) : " + vigilance.joinToString(" ")),
+            listOf(com.programmesport.AssistantAction(com.programmesport.AssistantActions.OPEN_ROUTES, "Voir les parcours sur la carte")), routes = structuredWarned)
+    }
+
+    /** Sortie de plus de 3 h : eau le long du tracé (OpenStreetMap) et marge avant la nuit pour un départ maintenant. */
+    private suspend fun longOutingVigilance(route: com.programmesport.RunningRoute, minutes: Int): List<String> {
+        if (minutes <= 180 || route.points.size < 2) return emptyList()
+        val box = (com.programmesport.OsmPlaces.decide(route.points) as? com.programmesport.OsmPlaces.BoxDecision.Ready)?.box
+        val parse = box?.let { runCatching { osmNear(com.programmesport.OsmPlaces.Category.WATER, it) }.getOrNull() }
+        val waters = parse?.takeIf { !it.failed }?.places?.map { com.programmesport.GeoPoint(it.lat, it.lon) }
+        val stage = com.programmesport.TrekPlanning.stage(1, route.points)
+        val start = now()
+        val margin = com.programmesport.OutingPrep.sun(start.toLocalDate(), route.points.first(), start.zone)
+            ?.let { com.programmesport.OutingPrep.daylightMarginMinutes(start, minutes, it) }
+        // L'hébergement n'a pas de sens pour une sortie à la journée : seules l'eau, le relief et la nuit sont dites.
+        return com.programmesport.TrekPlanning.warnings(stage, minutes, null, true, waters, margin).drop(1)
+            .map { it.replace("(départ 8 h)", "(départ maintenant)").replace(", départ 8 h)", ", départ maintenant)") }
     }
 }
 
