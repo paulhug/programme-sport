@@ -111,7 +111,7 @@ object OsmPlaces {
             "nwr[\"leisure\"=\"pitch\"][\"sport\"=\"athletics\"]", "nwr[\"leisure\"~\"stadium|sports_centre\"][\"sport\"~\"athletics\"]")),
         STADIUM("Stade", listOf("way[\"leisure\"=\"stadium\"]", "way[\"leisure\"=\"sports_centre\"][\"sport\"~\"athletics|multi\"]")),
         PARK("Parc", listOf("way[\"leisure\"=\"park\"][\"name\"]")),
-        FITNESS("Agrès en plein air", listOf("node[\"leisure\"=\"fitness_station\"]", "way[\"leisure\"=\"fitness_station\"]")),
+        FITNESS("Agrès en plein air", listOf("nwr[\"leisure\"=\"fitness_station\"]", "nwr[\"leisure\"=\"pitch\"][\"sport\"~\"fitness|calisthenics\"]")),
         FOREST("Forêt", listOf("way[\"landuse\"=\"forest\"][\"name\"]", "way[\"natural\"=\"wood\"][\"name\"]")),
         VILLAGE("Village ou ville", listOf("node[\"place\"~\"^(village|town|city)$\"]")),
         LODGING("Hébergement de randonnée", listOf("nwr[\"tourism\"~\"alpine_hut|wilderness_hut|camp_site|guest_house|hostel\"]")),

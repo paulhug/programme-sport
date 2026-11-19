@@ -29,7 +29,7 @@ import kotlin.math.roundToInt
 /** Un point touché sur un calque de la carte (eau, toilettes, refuge, camping, sommet), tel que la tuile le décrit. */
 internal data class MapPoi(val nameFr: String?, val categoryFr: String, val kind: Kind, val altitudeM: Int?, val point: GeoPoint,
     val distanceM: Double? = null) {
-    enum class Kind { WATER, TOILETS, HUT, SHELTER, CAMPING, PEAK, TRACK }
+    enum class Kind { WATER, TOILETS, HUT, SHELTER, CAMPING, PEAK, TRACK, FITNESS }
 }
 
 /**
@@ -38,7 +38,7 @@ internal data class MapPoi(val nameFr: String?, val categoryFr: String, val kind
  */
 internal object MapPoiReading {
     /** Les calques qu'un toucher interroge, du plus précis au plus large. */
-    val LAYERS = listOf("theme-water", "theme-toilets", "theme-huts", "theme-camping", "theme-peaks", "theme-tracks-points", "theme-tracks-fill")
+    val LAYERS = listOf("theme-water", "theme-toilets", "theme-huts", "theme-camping", "theme-peaks", "theme-tracks-points", "theme-tracks-fill", "theme-fitness")
 
     fun from(properties: Map<String, Any?>, point: GeoPoint, from: GeoPoint? = null): MapPoi? {
         if (!point.valid()) return null
@@ -54,6 +54,7 @@ internal object MapPoiReading {
             any("camp_site") -> MapPoi.Kind.CAMPING to "Camping"
             any("peak", "volcano") || (cls.isEmpty() && properties.containsKey("ele")) -> MapPoi.Kind.PEAK to "Sommet"
             any("saddle") -> MapPoi.Kind.PEAK to "Col"
+            any("fitness_station") -> MapPoi.Kind.FITNESS to "Parc de sport (agrès)"
             any("athletics") || cls == "track" -> MapPoi.Kind.TRACK to "Piste d'athlétisme"
             else -> return null
         }
@@ -79,12 +80,12 @@ internal object MapPoiReading {
 private fun MapPoi.Kind.icon(): ImageVector = when (this) {
     MapPoi.Kind.WATER -> OutdoorIcons2027.Water; MapPoi.Kind.TOILETS -> SportIcons.Toilet; MapPoi.Kind.HUT -> SportIcons.Hut
     MapPoi.Kind.SHELTER -> SportIcons.Hut; MapPoi.Kind.CAMPING -> OutdoorIcons2027.Tent; MapPoi.Kind.PEAK -> SportIcons.Mountain
-    MapPoi.Kind.TRACK -> SportIcons.Trophy
+    MapPoi.Kind.TRACK -> SportIcons.Trophy; MapPoi.Kind.FITNESS -> SportIcons.Flame
 }
 
 private fun MapPoi.Kind.tint(): Color = when (this) {
     MapPoi.Kind.WATER -> Color(0xFF1E6FD9); MapPoi.Kind.TOILETS -> Color(0xFF3B6EA8); MapPoi.Kind.HUT, MapPoi.Kind.SHELTER -> Color(0xFF8A4B2A)
-    MapPoi.Kind.CAMPING -> Color(0xFF2E7A28); MapPoi.Kind.PEAK -> Color(0xFF6B4E2E); MapPoi.Kind.TRACK -> Color(0xFFC8553D)
+    MapPoi.Kind.CAMPING -> Color(0xFF2E7A28); MapPoi.Kind.PEAK -> Color(0xFF6B4E2E); MapPoi.Kind.TRACK -> Color(0xFFC8553D); MapPoi.Kind.FITNESS -> Color(0xFF6A4BB5)
 }
 
 /** La fiche d'un point touché, posée au-dessus des actions de la carte ; une croix la ferme. */

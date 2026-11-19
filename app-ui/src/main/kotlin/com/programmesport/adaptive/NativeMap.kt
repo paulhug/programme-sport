@@ -347,6 +347,7 @@ internal fun NativeRouteMap(
     var winter by rememberSaveable { mutableStateOf(false) }
     var themeNames by rememberSaveable { mutableStateOf(listOf<String>()) }
     val themes = themeNames.mapNotNull { n -> MapTheme.entries.firstOrNull { it.name == n } }.toSet()
+    val fitnessJson = rememberFitnessParksJson(MapTheme.FITNESS in themes, lat, lon, zoom)
     var expanded by rememberSaveable {mutableStateOf(false)}
     var following by remember { mutableStateOf(false) }
     // Only the person's follow choice is restorable. Neither the fix, camera coordinates
@@ -936,7 +937,7 @@ internal fun NativeRouteMap(
                     pendingFit=false;frameDeparture=false
                     mapInteraction.value();freeCamera()
                 },positionProbe=positionProbe,
-                communeOutlineJson=communeOutlineJson,themes=themes,searchPlacePoint=searchPlacePoint,searchPlaceLabelFr=searchPlaceLabelFr,onSearchPlaceTap=onSearchPlaceTap,
+                communeOutlineJson=communeOutlineJson,themes=themes,fitnessJson=fitnessJson,searchPlacePoint=searchPlacePoint,searchPlaceLabelFr=searchPlaceLabelFr,onSearchPlaceTap=onSearchPlaceTap,
                 onPoiTap={ poi -> controls?.takeIf { it.owns(controlsOwner) }?.tappedPoi =
                     liveFix?.point?.let { from -> poi.copy(distanceM = com.programmesport.RouteMath.distance(from, poi.point)) } ?: poi },
                 cameraPadding=inset, externalChrome=bare, northReset=northReset, onBearing={ controls?.bearing=it }, cameraRequest=cameraTarget.request,

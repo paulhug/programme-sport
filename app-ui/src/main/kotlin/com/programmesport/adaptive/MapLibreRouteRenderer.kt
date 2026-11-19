@@ -569,7 +569,7 @@ internal enum class MapTheme(val titleFr: String) {
     CYCLE("Pistes cyclables"), RUN("Chemins et sentiers"), WATER("Points d'eau"), BOUNDARIES("Régions et départements"),
     HUTS("Refuges et abris"), PEAKS("Sommets"), TOILETS("Toilettes"), CAMPING("Campings et bivouacs"),
     HIKING("Itinéraires de randonnée balisés"), MTB("Itinéraires VTT"), CYCLE_ROUTES("Véloroutes et EuroVelo"), SKI("Pistes de ski et ski de randonnée"),
-    TRACKS("Pistes d'athlétisme")
+    TRACKS("Pistes d'athlétisme"), FITNESS("Parcs de sport (agrès, street workout)")
 }
 
 internal fun nativeTileRequestAllowed(value:String):Boolean =
@@ -630,6 +630,8 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
     /** Contour d'une commune recherchée (GeoJSON), tracé seulement après une recherche de commune. */
     communeOutlineJson: String? = null,
     themes: Set<MapTheme> = emptySet(),
+    /** Parcs de sport lus à la demande (GeoJSON), null tant qu'il n'y a rien à montrer. */
+    fitnessJson: String? = null,
     northReset: Int = 0,
     onBearing: (Float) -> Unit = {},
     measured: List<List<GeoPoint>> = emptyList(),
@@ -1266,6 +1268,10 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
                 if (theme in themes) org.maplibre.android.style.layers.Property.VISIBLE else org.maplibre.android.style.layers.Property.NONE)) }
         }
     }
+    NativeMapStyleEffect(actualStyle,admittedStyle,foreground,fitnessJson to Unit,
+        allowed=currentStyleOwner,currentStyle={map?.style}) { style ->
+        style.getSourceAs<GeoJsonSource>("theme-fitness-src")?.setGeoJson(fitnessJson ?: """{"type":"FeatureCollection","features":[]}""")
+    }
     NativeMapStyleEffect(actualStyle,admittedStyle,foreground,communeOutlineJson to Unit,
         allowed=currentStyleOwner,currentStyle={map?.style}) { style ->
         style.getSourceAs<GeoJsonSource>("commune-outline")?.setGeoJson(communeOutlineJson ?: """{"type":"FeatureCollection","features":[]}""")
@@ -1616,13 +1622,13 @@ internal fun routeMapStyle(layers: List<MapLayer>, route: RunningRoute?, alterna
                     JsonArray(listOf(literal("!="),JsonArray(listOf(literal("get"),literal("maritime"))),JsonPrimitive(1))))),
                 "#7A3FB0",1.4f,3f,4,JsonArray(listOf(JsonPrimitive(3),JsonPrimitive(2))))
             // Calques de randonnée (refuges, sommets, toilettes) : des repères nets, posés sur n'importe quel fond, avec leur nom.
-            fun marker(id:String,sourceLayer:String,filter:JsonElement?,color:String,radius:Float,minzoom:Int,text:JsonElement?,textMinzoom:Int,
+            fun marker(id:String,sourceLayer:String?,filter:JsonElement?,color:String,radius:Float,minzoom:Int,text:JsonElement?,textMinzoom:Int,
                 source:String=src) {
                 layer("theme-$id","circle",source,paint("circle-radius" to JsonPrimitive(radius),"circle-color" to literal(color),
                     "circle-stroke-color" to literal("#FFFFFF"),"circle-stroke-width" to JsonPrimitive(2)),filter,minzoom=minzoom,sourceLayer=sourceLayer)
                 text?.let { field -> rendered += JsonObject(buildMap {
                     put("id",literal("theme-$id-labels"));put("type",literal("symbol"));put("source",literal(source))
-                    put("source-layer",literal(sourceLayer));put("minzoom",JsonPrimitive(textMinzoom));filter?.let { put("filter",it) }
+                    sourceLayer?.let { put("source-layer",literal(it)) };put("minzoom",JsonPrimitive(textMinzoom));filter?.let { put("filter",it) }
                     put("layout",JsonObject(mapOf("text-field" to field,"text-font" to JsonArray(listOf(literal(com.programmesport.map.VectorBasemapSource.FONT_BOLD))),
                         "text-size" to JsonPrimitive(12),"text-offset" to JsonArray(listOf(JsonPrimitive(0),JsonPrimitive(1.1))),"text-anchor" to literal("top"),
                         "text-optional" to JsonPrimitive(true))))
@@ -1640,6 +1646,11 @@ internal fun routeMapStyle(layers: List<MapLayer>, route: RunningRoute?, alterna
             if (MapTheme.CAMPING in themes) marker("camping","poi",either("camp_site","caravan_site"),"#2E7A28",6f,13,frName(),14,dense)
             // Audit des tuiles (19/11, Paris-Bercy, New York, Berlin, Sydney, Lille) : l'anneau de piste est un polygone
             // landuse class=track au niveau 14, et le stade un point poi athletics (ou pitch/athletics).
+            if (MapTheme.FITNESS in themes) {
+                sources["theme-fitness-src"] = JsonObject(mapOf("type" to literal("geojson"),
+                    "data" to Codec.json.parseToJsonElement("""{"type":"FeatureCollection","features":[]}""")))
+                marker("fitness",null,null,"#6A4BB5",6f,13,frName(),14,"theme-fitness-src")
+            }
             if (MapTheme.TRACKS in themes) {
                 val ring = JsonArray(listOf(literal("=="),JsonArray(listOf(literal("get"),literal("class"))),literal("track")))
                 layer("theme-tracks-fill","fill",dense,paint("fill-color" to literal("#C8553D"),"fill-opacity" to JsonPrimitive(.35)),ring,minzoom=13,sourceLayer="landuse")
@@ -1775,6 +1786,7 @@ internal fun mapThemeOfLayer(id: String): MapTheme? = when {
     id.startsWith("theme-toilets") -> MapTheme.TOILETS
     id.startsWith("theme-camping") -> MapTheme.CAMPING
     id.startsWith("theme-tracks") -> MapTheme.TRACKS
+    id.startsWith("theme-fitness") -> MapTheme.FITNESS
     else -> null
 }
 
