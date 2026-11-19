@@ -10,6 +10,8 @@ class MapOverlayPolicyTest {
         assertTrue(MapNetworkPolicy.overlayTile(URI("https://a.tile-cyclosm.openstreetmap.fr/cyclosm-lite/12/2100/1480.png")))
         assertTrue(MapNetworkPolicy.overlayTile(URI("https://tile.waymarkedtrails.org/hiking/12/2100/1480.png")))
         assertTrue(MapNetworkPolicy.overlayTile(URI("https://tile.waymarkedtrails.org/mtb/12/2100/1480.png")))
+        assertTrue(MapNetworkPolicy.overlayTile(URI("https://tile.waymarkedtrails.org/slopes/12/2100/1480.png")))
+        assertTrue(MapNetworkPolicy.overlayTile(URI("https://tile.waymarkedtrails.org/cycling/12/2100/1480.png")))
     }
     @Test fun refusesWrongHostQueryOrRange() {
         assertFalse(MapNetworkPolicy.overlayTile(URI("https://evil.example/hiking/12/2100/1480.png")))
