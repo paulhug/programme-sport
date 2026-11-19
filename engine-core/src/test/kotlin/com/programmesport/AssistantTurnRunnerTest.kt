@@ -159,6 +159,16 @@ class AssistantTurnRunnerTest {
     }
 
     @Test
+    fun `en mode Auto une reponse locale ecartee par le garde-fou est reprise en ligne, jamais publiee`() {
+        val online = Fake { _, _ -> ChatReply("Vise une progression régulière, avec une séance de seuil par semaine.", modelId = "mistral-large-4") }
+        val o = runSuspend { AssistantTurnRunner.run("Je vise 10 km en 35 minutes.", profile.world(), emptyList(), "conv", instructions,
+            Fake { _, _ -> ChatReply("Le moteur estime qu'il te faudrait environ 10 à 12 semaines.") }, modelEnabled = true, relay = online) }
+        assertFalse(o.answer, o.answer.contains("10 à 12 semaines"))
+        assertTrue(o.answer, o.answer.startsWith("Vise une progression") && o.answer.endsWith("(Réponse complétée par l'IA en ligne.)"))
+        assertEquals("mistral-large-4", o.report.modelId)
+    }
+
+    @Test
     fun `une reponse entierement inventee est ecartee, avec sa cause et sa sortie brute`() {
         val brut = "Le moteur estime qu'il te faudrait environ 10 à 12 semaines."
         val o = run("Je vise 10 km en 35 minutes.", Fake { _, _ -> ChatReply(brut) })

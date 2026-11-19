@@ -157,6 +157,8 @@ object AssistantTurnRunner {
         externalTools: List<ExternalTool> = emptyList(),
         /** La dernière demande d'itinéraire du fil (outil et arguments, sans coordonnées), pour « ce parcours ». */
         routeContext: String? = null,
+        /** Mode Auto : l'IA en ligne qui reprend une réponse locale écartée par le garde-fou, au lieu du repli du moteur. */
+        relay: LocalChatBackend? = null,
     ): Outcome {
         AssistantSelectedContext.missing(selectedContext, world)?.let { reason ->
             val unavailable = AssistantTurnPlan(AssistantTopic.ANALYSIS,
@@ -317,7 +319,7 @@ object AssistantTurnRunner {
         }==true
         val healthPreview=AssistantHealthPreviewGuard(text,mayReadHealth||previousHealth||AssistantModelPrivacy.planContainsHealth(plan))
         val actionSafeStream=AssistantActionClaimStream(onChunk,healthPreview::clauses)
-        val reply = try {
+        val rawReply = try {
             if(permittedHealthAnswer!=null)onChunk(permittedHealthAnswer.text)
             backend.chat(conversation.copy(offlineMessage = offlineMessage, offlineMessageProvider = offlineProvider), message, if(permittedHealthAnswer==null && !capabilityMode) { chunk:String ->
                 if(toolbox?.healthNarration==null)actionSafeStream.accept(chunk)
@@ -332,6 +334,8 @@ object AssistantTurnRunner {
         }
 
         if(permittedHealthAnswer==null && !capabilityMode && toolbox?.healthNarration==null)actionSafeStream.finish()
+        // Filtre dur : un lien absent des résultats web et des outils du tour n'est jamais publié (banc réel du 19/11).
+        val reply = rawReply.copy(text = AssistantLinks.scrub(rawReply.text, (rawReply.searches + toolbox?.results.orEmpty()).joinToString("\n")))
 
         if(capabilityMode && toolbox?.healthNarration==null && !reply.stopped && reply.text.trimStart().startsWith("{")) {
             val result=CapabilityCatalog.fromModel(reply.text,CapabilityContext(permittedWorld,CapabilityCaller.COPILOT,text,permittedPrevious))
@@ -375,6 +379,19 @@ object AssistantTurnRunner {
                 if (review.usable && canonicalHealth==null) AssistantEngine.LOCAL_MODEL else AssistantEngine.DETERMINISTIC,
                 AssistantFallbackReason.NONE, "Génération interrompue par la personne.",
             ), stopped = true)
+        }
+        if (!review.usable && relay != null && !backend.supportsTools && canonicalHealth == null && permittedHealthAnswer == null) {
+            // « Plutôt plus d'IA en ligne qu'une IA locale qui invente » : la réponse locale écartée n'est pas publiée.
+            val relayed = runCatching { relay.chat(conversation.copy(offlineMessage = offlineMessage), message) {} }.getOrNull()
+            if (relayed != null) {
+                val clean = AssistantLinks.scrub(relayed.text, relayed.searches.joinToString("\n"))
+                val second = AssistantReplyGuard.review(clean, grounding + relayed.searches.joinToString("\n", "\n"), relayed.stats.hitOutputLimit,
+                    searched.actions.map { it.label }, health, coaching)
+                if (second.usable) return Outcome(second.text + "\n\n(Réponse complétée par l'IA en ligne.)", searched, AssistantEngineReport(
+                    engine = AssistantEngine.LOCAL_MODEL, modelId = relayed.modelId ?: "", reason = AssistantFallbackReason.NONE,
+                    detail = "Réponse du modèle du téléphone écartée par le garde-fou ; reprise par l'IA en ligne (relais).",
+                    latencyMs = clock() - started, backend = relayed.stats.backend, intent = intent, checks = review.checks + second.checks))
+            }
         }
         if (!review.usable) {
             val blocking = review.checks.lastOrNull { it.blocking }

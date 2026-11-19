@@ -654,6 +654,8 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                         plannerTools[call.tool]?.run(call.arguments) } }
                 val result = interpretAssistant(repo, state, pack, backend, clarificationRequest ?: prompt, conversation, cloudEnabled = cloud, forbidHealth = forbidHealth,
                     localPlanner = if (cloud) null else localPlanner,
+                    relay = if (!cloud && forced == "AUTO" && routing.responder == AssistantRouting.Responder.PHONE &&
+                        cloudPreferences.enabled && (mistralOn() || claudeOn())) onlineBackend(null) else null,
                     routeContext = lastPlannerCall[conversation]?.takeIf { LocalPlannerRequests.refersToPrevious(prompt) }?.let { "outil ${it.tool}, arguments ${it.arguments}" },
                     clarificationSource = clarificationSource, persistedText = if(clarificationRequest!=null)prompt else null,
                     arbiter = null, // Intent routing is local; no invisible paid preflight request.

@@ -113,6 +113,7 @@ internal suspend fun interpretAssistant(
     /** Sans IA en ligne : parcours, lieux et treks calculés directement par les outils, sans modèle ; null = pas une telle demande. */
     localPlanner: (suspend (String) -> ToolOutput?)? = null,
     routeContext: String? = null,
+    relay: LocalChatBackend? = null,
     onChunk: (String) -> Unit = {},
 ): AssistantReply {
     require(text.isNotBlank() && text.length <= 4000)
@@ -262,6 +263,7 @@ internal suspend fun interpretAssistant(
         resumeNote = resumeNote,
         arbiter = arbiter,
         routeContext = routeContext,
+        relay = relay,
         externalTools = externalTools.filter { healthAccess || it.spec.name !in setOf("lire_sante", "lire_sante_mesures") } +
             listOf(AssistantIntentTool(text, permittedWorld, selectedContext),
                 AssistantSessionContributionsTool(repo, pack, text, selectedContext, commitLease, forbidHealth)),
