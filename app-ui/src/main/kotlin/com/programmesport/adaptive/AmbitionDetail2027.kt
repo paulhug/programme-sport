@@ -96,7 +96,7 @@ internal fun AmbitionDetail2027(
         Surface(shape = RoundedCornerShape(32.dp), color = Color.Transparent) {
             HeroBackground(palette) {
                 Column(Modifier.fillMaxWidth().padding(22.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text("TON AMBITION · ${scene.statusFr.uppercase(Locale.FRENCH)}", style = SportType.overline, color = palette.onHeroMuted)
+                    Text("Ton ambition · ${scene.statusFr}", style = SportType.overline, color = palette.onHeroMuted)
                     FitText(scene.titleFr, MaterialTheme.typography.headlineMedium, color = palette.onHero,
                         modifier = Modifier.testTag("ambition-detail-title"))
                     Text(destinationFr, style = MaterialTheme.typography.bodyLarge, color = palette.onHero,

@@ -86,7 +86,7 @@ internal fun TrainingPreview2027(
                                     colors = ButtonDefaults.textButtonColors(contentColor = u.onHero)) { Text("Fermer") }
                             }
                             Column(Modifier.padding(horizontal = Spacing.pageMargin), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                                Text(scene.overlineFr.uppercase(), style = SportType.overline, color = u.onHeroMuted)
+                                Text(scene.overlineFr.replaceFirstChar { it.titlecase(java.util.Locale.FRENCH) }, style = SportType.overline, color = u.onHeroMuted)
                                 FitText(scene.titleFr, MaterialTheme.typography.headlineLarge, Modifier.semantics { heading() }, fontWeight = FontWeight.Bold)
                                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp),
                                     modifier = Modifier.semantics(mergeDescendants = true) { }.testTag("training-preview-summary")) {
@@ -550,7 +550,7 @@ private fun RecapHero(report: com.programmesport.experience.training.SessionRepo
                 center = origin, radius = size.maxDimension * .6f), radius = size.maxDimension * .6f, center = origin)
         }
         Column(Modifier.padding(22.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(report.dateFr.uppercase(), style = SportType.overline, color = muted)
+            Text(report.dateFr.replaceFirstChar { it.titlecase(java.util.Locale.FRENCH) }, style = SportType.overline, color = muted)
             Text(if (report.closed && report.complete) "Séance terminée" else if (report.closed) "Séance arrêtée" else "Séance en cours",
                 style = MaterialTheme.typography.labelLarge, color = muted)
             FitText(report.titleFr, MaterialTheme.typography.headlineLarge, Modifier.semantics { heading() }, fontWeight = FontWeight.Bold, color = ink)
