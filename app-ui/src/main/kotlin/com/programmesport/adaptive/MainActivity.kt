@@ -405,7 +405,8 @@ fun WideButton(text: String, enabled: Boolean = true, modifier: Modifier = Modif
 
 @Composable
 fun Secondary(text: String, onClick: () -> Unit) {
-    OutlinedButton(onClick, Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(text) }
+    // Refonte : l'action secondaire est une surface tonale pleine, sans contour.
+    FilledTonalButton(onClick, Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(text) }
 }
 
 @Composable
