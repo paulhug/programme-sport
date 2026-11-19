@@ -706,6 +706,11 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
     var cameraMoving by remember(lifetime) { mutableStateOf(false) }
     val perspectiveCamera = remember(lifetime) { NativeMapPerspectiveCamera(initialCamera?.tilt) }
     val perspective3D = NativeMapPerspective.inclined(perspectiveCamera.tilt)
+    // Recette 19/11 : le relief 3D réinstalle le style ; une marge évite de recharger la carte en boucle
+    // quand l'inclinaison oscille autour du seuil (à-coups ressentis).
+    var terrain3D by remember { mutableStateOf(perspective3D) }
+    val tiltNow = perspectiveCamera.tilt
+    if (!terrain3D && tiltNow >= 10.0) terrain3D = true else if (terrain3D && tiltNow < 2.0) terrain3D = false
     var appliedNorthReset by remember(lifetime) { mutableIntStateOf(northReset) }
     var volumesConfigured by remember(lifetime) { mutableStateOf(false) }
     var volumesStyle by remember(lifetime) { mutableStateOf<Style?>(null) }
@@ -1033,12 +1038,12 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
     }
     val styleSdkEpoch=sdkEpoch
     // Structural style is independent of private route/live geometry. Those sources update in place.
-    val styleCalc = computed(styleSdkEpoch,layers,local,offlineManifest,rasterTile,regionalMode,regionalFile?.path,regionalAttribution,resources,darkBasemap,motion,themes,perspective3D) {
+    val styleCalc = computed(styleSdkEpoch,layers,local,offlineManifest,rasterTile,regionalMode,regionalFile?.path,regionalAttribution,resources,darkBasemap,motion,themes,terrain3D) {
         routeMapStyle(layers, null, emptyList(), null, null,
             emptyList(),
             if (local) offlineManifest?.bounds else null, local, rasterTile, if(local)offlineManifest?.let(OfflineMapGeometry::coverage).orEmpty() else emptyList(),
             emptyList(), emptyList(), if (regionalMode) regionalFile?.absolutePath else null, if (regionalMode) regionalAttribution else null,
-            emptyList(),regionalMode,{url->resources.tileUrl(url,styleSdkEpoch)},darkBasemap, motion=motion, themes=themes, terrain3D=perspective3D)
+            emptyList(),regionalMode,{url->resources.tileUrl(url,styleSdkEpoch)},darkBasemap, motion=motion, themes=themes, terrain3D=terrain3D)
     }
     val styleJson = styleCalc.value
     LaunchedEffect(regionalMode, regionalFile, local) {
