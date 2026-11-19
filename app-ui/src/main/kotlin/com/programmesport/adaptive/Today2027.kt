@@ -762,7 +762,7 @@ private fun Chip(text: String, d: Dawn) {
 }
 
 private fun blockColor(block: Block, dark: Boolean): Color = when (block) {
-    Block.WARMUP -> if (dark) Color(0xFFF2A862) else Color(0xFFE8913F)
+    Block.WARMUP -> if (dark) Color(0xFF6FD6CC) else Color(0xFF13877E)
     Block.MAIN -> if (dark) Color(0xFF8EA0FF) else Color(0xFF2F4FE8)
     Block.CORE -> if (dark) Color(0xFF45C9AD) else Color(0xFF179E86)
     Block.MOBILITY -> if (dark) Color(0xFFB996F2) else Color(0xFF9A6BE0)

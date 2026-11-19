@@ -82,8 +82,8 @@ private data class BodyFigureResult(val figure: NativeDrawOps?, val raster: Body
 private data class PendingBodyTouch(val figure: NativeDrawOps, val point: Offset, val size: IntSize)
 
 private val Ink = Color(0xFF0C0810)
-private val Ember = Color(0xFFFF5A3F)
-private val Amber = Color(0xFFFF9446)
+private val Ember = Color(0xFFFF4D6D)
+private val Amber = Color(0xFFB7A6FF)
 private val Gold = Color(0xFFE9B865)
 private val Scan = Color(0xFF8C7BFF)
 
