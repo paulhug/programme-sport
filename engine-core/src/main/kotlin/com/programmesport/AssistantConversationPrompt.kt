@@ -39,7 +39,14 @@ object AssistantConversationPrompt {
     fun preface(instructions: String, sources: AthleteSources, now: Long, zone: java.time.ZoneId): String {
         val day = java.time.Instant.ofEpochMilli(now).atZone(zone).toLocalDate()
         val consent = if (sources.settings.assistantHealthAccess) "Données santé locales : accès activé." else "Données santé locales : accès désactivé, aucune mesure ni douleur transmise."
-        return "$instructions\n$consent\nDate actuelle : $day ($zone). Les faits des échanges anciens décrivent leur date, pas nécessairement la situation actuelle."
+        return "$instructions\n$consent\nDate actuelle : $day ($zone). Les faits des échanges anciens décrivent leur date, pas nécessairement la situation actuelle." +
+            aboutMe(sources.settings.assistantAboutMe)
+    }
+
+    /** Ce que la personne a déclaré pour l'assistant : à appliquer, jamais à recopier ; borné et nettoyé. */
+    fun aboutMe(text: String): String {
+        val clean = text.replace(Regex("[\\u0000-\\u0008\\u000B-\\u001F]"), " ").trim().take(Settings.ABOUT_ME_MAX)
+        return if (clean.isEmpty()) "" else "\nÀ savoir sur la personne, déclaré par elle (applique-le sans le recopier ni le citer) :\n$clean"
     }
 
     /** Refresh only relevant personal context, without putting it in the persistent prefix. */

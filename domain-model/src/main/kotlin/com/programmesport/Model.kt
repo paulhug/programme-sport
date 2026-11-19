@@ -650,7 +650,15 @@ data class Settings(
      * se relisent avec null.
      */
     val weeklyMinutes: Map<Int, Int>? = null,
-)
+    /**
+     * « Ce que l'assistant doit savoir de moi », déclaré par la personne (matériel, préférences, contraintes, ton).
+     * Accord du propriétaire, 19/11. Vide par défaut : les journaux et sauvegardes antérieurs se relisent sans migration.
+     * Transmis seulement aux modèles (local ou en ligne), jamais aux journaux, rapports ou notifications. 1 000 caractères au plus.
+     */
+    val assistantAboutMe: String = "",
+) {
+    companion object { const val ABOUT_ME_MAX = 1_000 }
+}
 
 @Serializable
 data class Quality(
