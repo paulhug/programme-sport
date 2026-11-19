@@ -987,7 +987,7 @@ internal fun RoutePlannerScreen(
                 "Importer un parcours" -> {
                     Secondary("Importer un fichier GPX") { importer.launch(arrayOf("application/gpx+xml", "application/xml", "*/*")) }
                     Secondary("Importer les parties d’un GPX long") { longImporter.launch(arrayOf("application/gpx+xml", "application/xml", "*/*")) }
-                    Text("Pour un parcours en plusieurs fichiers, sélectionne toutes les parties du même lot. Une partie manquante, en double ou d’un autre lot n’est pas un parcours complet.")
+                    Text("Parcours en plusieurs fichiers : sélectionne toutes ses parties d’un coup. S’il en manque une, le parcours restera incomplet.")
                 }
                 "Préparer la carte sans réseau" -> {
                     OutlinedButton({ mapControls.prepareDownload() }, enabled = mapControls.downloadAvailable && mapNetworkAvailable && !regionalState.busy,
@@ -1064,7 +1064,7 @@ internal fun RoutePlannerScreen(
                     )
                 }
                 Text(
-                    "Pour un parcours en plusieurs fichiers, sélectionne toutes les parties du même lot. Une partie manquante, en double ou d’un autre lot n’est pas un parcours complet.",
+                    "Parcours en plusieurs fichiers : sélectionne toutes ses parties d’un coup. S’il en manque une, le parcours restera incomplet.",
                     style = MaterialTheme.typography.bodySmall,
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
