@@ -1218,7 +1218,8 @@ internal fun ChatThread(
                 Text(welcome.introFr, style = MaterialTheme.typography.bodyLarge)
                 Text(welcome.privacyFr, style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("assistant-welcome-privacy"))
             }
-            SuggestionGroup("POUR COMMENCER", welcome.everyday, onSuggestion)
+            SuggestionGroup("Sorties et itinéraires", com.programmesport.experience.assistant.AssistantWelcome.OUTINGS, onSuggestion)
+            SuggestionGroup("Pour commencer", welcome.everyday, onSuggestion)
             welcome.withDataTitleFr?.let { SuggestionGroup(it, welcome.withData, onSuggestion) }
         }
         return
@@ -1368,7 +1369,13 @@ internal fun ChatThread(
                 turn.selectedContext?.let { Text("Contexte joint · ${when(it.kind) { "goal"->"Objectif";"activity"->"Activité";"health_metric"->"Santé";"exercise"->"Exercice";"muscle"->"Muscle";"set"->"Série";"session"->"Séance";"test"->"Test";"route"->"Itinéraire";else->"Période" }}",style=MaterialTheme.typography.labelSmall) }
                 UserBubble(turn.userText)
                 AssistantBubble(turn, diagnostics, onWhy, onDiagnostic)
-                AssistantRouteMemory.byTurn[turn.id]?.let { routes -> AssistantRouteCards2027(routes) { r -> onAction(AssistantAction(AssistantActions.OPEN_ROUTES, "Ouvrir sur la carte", r.id), turn) } }
+                AssistantRouteMemory.byTurn[turn.id]?.let { routes ->
+                    AssistantRouteCards2027(routes) { r -> onAction(AssistantAction(AssistantActions.OPEN_ROUTES, "Ouvrir sur la carte", r.id), turn) }
+                    // Relances en un toucher, seulement sous la dernière réponse.
+                    if (turn.id == lastId && !generating && routes.any { it.points.size >= 2 }) AssistantRouteFollowUps2027(routes.any { it.stage != null }) { label, question ->
+                        onAction(AssistantActions.ask(label, question), turn)
+                    }
+                }
                 if (turn.id == lastId && !generating && turn.actions.isNotEmpty()) ActionRow(turn, onAction)
                 else if(turn.confirmed) {
                     val destinations=turn.actions.filter { it.kind in AssistantActions.savedDestinations }
