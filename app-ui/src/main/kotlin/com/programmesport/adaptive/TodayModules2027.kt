@@ -65,7 +65,7 @@ internal fun todayGestureFacts(exerciseId: String): GestureFacts? =
 /** Une couleur par famille de sport, lisible en clair et en sombre ; toujours doublée d'une légende écrite. */
 internal fun familyColor(f: SportFamily, dark: Boolean): Color = when (f) {
     SportFamily.STRENGTH -> if (dark) Color(0xFF9EA7FF) else Color(0xFF4B53D6)
-    SportFamily.RUN -> if (dark) Color(0xFFF3A55E) else Color(0xFFDD7A1F)
+    SportFamily.RUN -> if (dark) Color(0xFFFF8FB1) else Color(0xFFC2255C)
     SportFamily.WALK -> if (dark) Color(0xFF6DD3A0) else Color(0xFF23915D)
     SportFamily.BIKE -> if (dark) Color(0xFF7FC4FF) else Color(0xFF1F78D1)
     SportFamily.SWIM -> if (dark) Color(0xFF67D9E6) else Color(0xFF0F94A6)

@@ -72,11 +72,11 @@ import kotlinx.coroutines.launch
  */
 private val RIVER_BG = Color(0xFF0C0810)
 private val GOLD = Color(0xFFE9B865)
-private val EMBER = Color(0xFFFF5A3F)
+private val EMBER = Color(0xFFFF4D6D)
 private val SCAN = Color(0xFF8C7BFF)
 
 internal fun laneColor(l: Lane): Color = when (l) {
-    Lane.STRENGTH -> Color(0xFFFF5A3F); Lane.RUN -> Color(0xFFFF9446); Lane.WALK -> Color(0xFFE9B865)
+    Lane.STRENGTH -> Color(0xFF8C9BFF); Lane.RUN -> Color(0xFFFF6B9A); Lane.WALK -> Color(0xFFE9B865)
     Lane.BIKE -> Color(0xFF4FD1C5); Lane.SWIM -> Color(0xFF3FA9FF); Lane.CLIMB -> Color(0xFF9BE564)
     Lane.COMBAT -> Color(0xFFB04BFF); Lane.MOBILITY -> Color(0xFF8C7BFF); Lane.OTHER -> Color(0xFF9A9AA8)
 }
@@ -562,7 +562,7 @@ private fun FutureFigure(value: String, label: String, minutes: Long?) {
 
 @Composable
 private fun StateSwatch(filled: Boolean, dashed: Boolean) {
-    val c = Color(0xFFFF9446)
+    val c = Color(0xFFFF6B9A)
     Canvas(Modifier.size(width = 14.dp, height = 18.dp)) {
         val r = CornerRadius(3.dp.toPx())
         if (filled) drawRoundRect(c, cornerRadius = r)

@@ -156,8 +156,8 @@ private fun Orb(state: OrbState, motion: Boolean, modifier: Modifier, quick: Lis
         is OrbState.Resume -> "Reprendre la séance en cours, ${state.labelFr}"
     }
     val halo = when (mood) {
-        com.programmesport.experience.copilot.OrbMood.DECISION -> Color(0xFFFF9446)
-        com.programmesport.experience.copilot.OrbMood.RECOMMENDATION -> Color(0xFFFF5A3F)
+        com.programmesport.experience.copilot.OrbMood.DECISION -> Color(0xFF8FB4FF)
+        com.programmesport.experience.copilot.OrbMood.RECOMMENDATION -> Color(0xFF5FD3B5)
         com.programmesport.experience.copilot.OrbMood.REST -> Universes.palette(Universe.HEALTH, true).accent
         com.programmesport.experience.copilot.OrbMood.GENERATING -> Color(0xFF6B5BFF)
         com.programmesport.experience.copilot.OrbMood.PREPARING -> Color.White
