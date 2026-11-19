@@ -61,9 +61,9 @@ fun SettingsScreen(
         SettingsGroup {
             ListRow("", "Préférences et disponibilités", "Jours, durées, allure facile et niveau de détail des propositions",
                 icon = SportIcons.Settings, modifier = Modifier.testTag("settings-preferences"), onClick = openAdvancedPreferences)
-            HorizontalDivider()
-            ListRow("", "Gérer les objectifs", "Priorités, échéances et mesures", icon = SportIcons.Goals, onClick = openGoals)
-            HorizontalDivider()
+            HorizontalDivider(Modifier.padding(start = 56.dp, end = 16.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = .5f))
+            ListRow("", "Objectifs", "Priorités, échéances et mesures", icon = SportIcons.Goals, onClick = openGoals)
+            HorizontalDivider(Modifier.padding(start = 56.dp, end = 16.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = .5f))
             ListRow("", "Gérer les programmes d'objectifs", "Ensemble, pause, archive et modification", icon = SportIcons.Programs,
                 onClick = openPrograms)
         }
@@ -73,11 +73,11 @@ fun SettingsScreen(
             SettingsGroup {
                 openBody?.let { ListRow("", "Carte corporelle", "Ton corps, tes douleurs et tes restrictions", icon = SportIcons.Body, onClick = it) }
                 openMeasure?.let {
-                    HorizontalDivider()
+                    HorizontalDivider(Modifier.padding(start = 56.dp, end = 16.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = .5f))
                     ListRow("", "Ajouter une mesure", "Garder une trace datée", icon = SportIcons.Progress, onClick = it)
                 }
                 newPain?.let {
-                    HorizontalDivider()
+                    HorizontalDivider(Modifier.padding(start = 56.dp, end = 16.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = .5f))
                     ListRow("", "Signaler une douleur ou restriction", "Localiser et décrire ton ressenti", icon = SportIcons.Body,
                         modifier = Modifier.testTag("settings-new-pain"), onClick = it)
                 }
@@ -88,13 +88,13 @@ fun SettingsScreen(
         SectionHeader("Assistant")
         SettingsGroup {
             SettingsToggle(
-                title = if (settings.localAssistantEnabled) "IA locale activée" else "IA locale désactivée · réponses du moteur seul",
-                detail = "Le modèle répond sur cet appareil. Tu choisis quand il est utilisé.",
+                title = "IA locale",
+                detail = if (settings.localAssistantEnabled) "Le modèle répond sur cet appareil. Tu choisis quand il est utilisé." else "Désactivée : les réponses viennent du moteur seul.",
                 checked = settings.localAssistantEnabled,
                 modifier = Modifier.testTag("settings-local-ai"),
                 changed=consentGestures.bind<Boolean> { checked -> vm.updateConsentSettings(consentHead,consentEpoch) { copy(localAssistantEnabled = checked) } },
             )
-            HorizontalDivider()
+            HorizontalDivider(Modifier.padding(start = 56.dp, end = 16.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = .5f))
             ListRow("", "Ouvrir les réglages de l'Assistant", "Modèle, processeur, mémoire et accès Santé", icon = SportIcons.Assistant,
                 onClick = openAssistantSettings)
         }
@@ -111,15 +111,15 @@ fun SettingsScreen(
 
         SectionHeader("Données et connexions")
         SettingsGroup {
-            ListRow("", "Ouvrir la synchronisation", "Samsung Health, Health Connect et imports", icon = SportIcons.Sync, onClick = openSync)
-            HorizontalDivider()
+            ListRow("", "Synchronisation", "Samsung Health, Health Connect et imports", icon = SportIcons.Sync, onClick = openSync)
+            HorizontalDivider(Modifier.padding(start = 56.dp, end = 16.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = .5f))
             ListRow("", "Ouvrir la gestion des données", "Ce qui est enregistré, sauvegardes, restauration et effacement",
                 icon = SportIcons.Archive, onClick = openDataManagement)
-            HorizontalDivider()
+            HorizontalDivider(Modifier.padding(start = 56.dp, end = 16.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = .5f))
             ListRow("", "Importer une activité TCX", "Strava ou autre export local, avec aperçu", icon = SportIcons.Sync,
                 modifier = Modifier.testTag("settings-import-tcx")) { activityImportOpen = true }
             restoreTrace?.let {
-                HorizontalDivider()
+                HorizontalDivider(Modifier.padding(start = 56.dp, end = 16.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = .5f))
                 ListRow("", "Restaurer une trace GPS", "Un fichier .psoutdoor, restauré dans Outdoor", icon = SportIcons.Archive,
                     modifier = Modifier.testTag("profile-restore-trace"), onClick = it)
             }
@@ -127,8 +127,10 @@ fun SettingsScreen(
 
         SectionHeader("Affichage")
         SettingsGroup {
-            Choose("Thème", settings.theme,
-                linkedMapOf("system" to "Système", "light" to "Clair", "dark" to "Sombre")) { choice -> update { copy(theme = choice) } }
+            Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
+                Choose("Thème", settings.theme,
+                    linkedMapOf("system" to "Système", "light" to "Clair", "dark" to "Sombre")) { choice -> update { copy(theme = choice) } }
+            }
         }
 
         SectionHeader("Comprendre")
@@ -137,24 +139,24 @@ fun SettingsScreen(
                 modifier = Modifier.testTag("settings-knowledge")) { knowledgeOpen = true }
         }
 
-        SectionHeader("Avancé · diagnostics bêta")
+        SectionHeader("Avancé")
         SettingsGroup {
             SettingsToggle(
-                title = if (settings.developerDiagnosticsEnabled) "Mode développeur actif" else "Mode développeur désactivé · interface normale",
+                title = "Mode développeur",
                 detail = "Montre les moteurs et les mesures techniques dans les écrans. Les diagnostics restent accessibles ici.",
                 checked = settings.developerDiagnosticsEnabled,
                 modifier = Modifier.testTag("settings-developer-diagnostics"),
             ) { checked -> update { copy(developerDiagnosticsEnabled = checked) } }
             if (settings.developerDiagnosticsEnabled) {
-                HorizontalDivider()
+                HorizontalDivider(Modifier.padding(start = 56.dp, end = 16.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = .5f))
                 SettingsToggle(
-                    title = if (settings.assistantDiagnosticsVisible) "Badge moteur affiché sous chaque réponse" else "Badge moteur replié dans « Détail »",
+                    title = "Badge moteur sous chaque réponse",
                     detail = "Affichage des informations du tour dans l’Assistant.",
                     checked = settings.assistantDiagnosticsVisible,
                     modifier = Modifier.testTag("settings-diagnostics-visible"),
                 ) { checked -> update { copy(assistantDiagnosticsVisible = checked) } }
             }
-            HorizontalDivider()
+            HorizontalDivider(Modifier.padding(start = 56.dp, end = 16.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = .5f))
             ListRow("", "Test brut du modèle · diagnostic isolé", "Une vérification indépendante du fil", icon = SportIcons.Tests,
                 onClick = openRawModelSmokeTest)
             ListRow("", "Informations de diagnostic", "Version et état de l’appareil", icon = SportIcons.Settings, onClick = openDiagnostics)
@@ -238,15 +240,18 @@ private fun PainList(pains: List<Pain>, edit: ((Pain) -> Unit)?, delete: (String
 
 @Composable
 private fun SettingsGroup(content: @Composable ColumnScope.() -> Unit) {
-    Surface(shape = RoundedCornerShape(28.dp), color = MaterialTheme.colorScheme.surfaceContainerLow,
+    // Un groupe One UI : une seule carte, ses lignes à plat dedans (jamais une carte dans une carte).
+    Surface(shape = RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.surfaceContainerLow,
         modifier = Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp), content = content)
+        androidx.compose.runtime.CompositionLocalProvider(LocalListRowFlat provides true) {
+            Column(Modifier.padding(horizontal = 4.dp, vertical = 4.dp), content = content)
+        }
     }
 }
 
 @Composable
 private fun SettingsToggle(title: String, detail: String, checked: Boolean, modifier: Modifier, changed: (Boolean) -> Unit) {
-    Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically,
+    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(title, style = MaterialTheme.typography.titleMedium)
