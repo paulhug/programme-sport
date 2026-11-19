@@ -33,7 +33,7 @@ object MapNetworkPolicy {
 
     private fun allowed(uri: URI, channel: MapChannel): Boolean = when (channel) {
         MapChannel.ROUTING -> uri.host in routing
-        MapChannel.TILE -> uri.host in tiles || terrainTile(uri)
+        MapChannel.TILE -> uri.host in tiles || terrainTile(uri) || overlayTile(uri)
         MapChannel.RELIEF -> relief(uri)
         MapChannel.PLACES -> places(uri)
     }
@@ -45,6 +45,21 @@ object MapNetworkPolicy {
         terrainPath.matchEntire(uri.path ?: "")?.destructured?.let { (z, x, y) ->
             val zoom = z.toInt(); zoom in 0..15 && x.toInt() in 0 until (1 shl zoom) && y.toInt() in 0 until (1 shl zoom)
         } == true
+
+    /** Surcouches thématiques complètes, monde entier, très fournies en Europe : vélo (CyclOSM), randonnée et VTT (Waymarked Trails). */
+    const val CYCLE_TILES = "https://a.tile-cyclosm.openstreetmap.fr/cyclosm-lite/{z}/{x}/{y}.png"
+    const val HIKING_TILES = "https://tile.waymarkedtrails.org/hiking/{z}/{x}/{y}.png"
+    const val MTB_TILES = "https://tile.waymarkedtrails.org/mtb/{z}/{x}/{y}.png"
+    private val overlayPath = Regex("/(cyclosm-lite|hiking|mtb)/([0-9]{1,2})/([0-9]{1,7})/([0-9]{1,7})\\.png")
+    fun overlayTile(uri: URI): Boolean {
+        if (uri.rawQuery != null) return false
+        val m = overlayPath.matchEntire(uri.path ?: "") ?: return false
+        val (kind, z, x, y) = m.destructured
+        val hostOk = (kind == "cyclosm-lite" && uri.host == "a.tile-cyclosm.openstreetmap.fr") ||
+            (kind != "cyclosm-lite" && uri.host == "tile.waymarkedtrails.org")
+        val zoom = z.toInt()
+        return hostOk && zoom in 0..18 && x.toLong() in 0 until (1L shl zoom) && y.toLong() in 0 until (1L shl zoom)
+    }
 
     private fun relief(uri: URI): Boolean {
         if (uri.rawQuery != null) return false

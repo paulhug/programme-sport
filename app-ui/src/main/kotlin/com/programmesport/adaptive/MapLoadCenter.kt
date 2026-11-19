@@ -21,7 +21,7 @@ internal enum class MapTileBlock {
  * on the device. Otherwise the style's neutral ground is the first paint and does not wait
  * for a tile. Counters are the current attempt; [retry] starts another one.
  */
-internal enum class TileProvider(val label: String) { OSM("OpenStreetMap"), IGN("IGN"), OPEN_FREE_MAP("OpenFreeMap"), TERRAIN("Relief Terrarium") }
+internal enum class TileProvider(val label: String) { OSM("OpenStreetMap"), IGN("IGN"), OPEN_FREE_MAP("OpenFreeMap"), TERRAIN("Relief Terrarium"), OVERLAY("Surcouches CyclOSM · Waymarked Trails") }
 
 /** Bounded, memory-only observations. No URL, tile coordinate, location or exception message. */
 internal data class TileObservation(val provider: TileProvider, val httpStatus: Int?, val effectiveStatus: Int?,
