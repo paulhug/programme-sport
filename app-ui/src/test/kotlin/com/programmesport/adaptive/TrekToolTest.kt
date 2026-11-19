@@ -45,4 +45,18 @@ class TrekToolTest {
         assertTrue(asked.all { r -> RouteMath.distance(r.origin, r.waypoints.last().point) < 160_000 })
         assertEquals("Indique un nombre de jours entre 1 et 60.", tool().run(buildJsonObject { put("depart", "Strasbourg"); put("arrivee", "Kehl"); put("jours", 61) }).text)
     }
+
+    @Test fun aLongJourneyIsPreparedTenStagesAtATimeAndCanContinue() = runBlocking {
+        val args = buildJsonObject { put("depart", "Strasbourg"); put("arrivee", "Bari"); put("pratique", "velo"); put("jours", 30) }
+        val first = tool().run(args)
+        assertEquals((1..10).toList(), first.routes.map { it.stage }); assertEquals(10, asked.size)
+        assertTrue(first.text, first.text.contains("a_partir_etape=11"))
+        asked.clear()
+        val next = tool().run(buildJsonObject { args.forEach { (k, v) -> put(k, v) }; put("a_partir_etape", 11) })
+        assertEquals((11..20).toList(), next.routes.map { it.stage }); assertEquals(10, asked.size)
+        assertTrue(first.routes.last().id.substringBefore("#") == next.routes.first().id.substringBefore("#"))
+        val last = tool().run(buildJsonObject { args.forEach { (k, v) -> put(k, v) }; put("a_partir_etape", 21) })
+        assertEquals(30, last.routes.last().stage); assertFalse(last.text.contains("a_partir_etape="))
+        assertEquals(places["Bari"], last.routes.last().points.last())
+    }
 }
