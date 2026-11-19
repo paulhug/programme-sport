@@ -629,7 +629,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                     PourquoiCheminTool(repo, pack, com.programmesport.experience.ambition.AmbitionScenes::capacityName, cheminHealthAllowed, publicationAllowed = healthReadAllowed))
                 // Sans IA en ligne : les mêmes outils, appelés directement (calculs réseau, aucun modèle en ligne).
                 val plannerTools by lazy { listOf(
-                    RouteTool(routeController, locate = { sentPosition },
+                    RouteTool(routeController, personalPace = { practice -> com.programmesport.PersonalPace.read(state.activities, practice, System.currentTimeMillis()) }, locate = { sentPosition },
                         geocode = { q -> assistantPlace(q) },
                         geocodeIn = { q, country -> assistantPlace(q, country) },
                         searchNear = { query, around -> placeSearch.search(query, placesOnly = true, around = around) },
