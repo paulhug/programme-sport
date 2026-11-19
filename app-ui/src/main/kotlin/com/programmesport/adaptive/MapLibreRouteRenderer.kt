@@ -104,6 +104,11 @@ internal object GuardedMapResources {
     /** Aggregate for local diagnostics only; it never authorises a request. */
     val online = AtomicBoolean(false)
     val failures=MutableStateFlow(0)
+    /** Tuiles du fond reçues : quelques refus isolés au milieu d'une carte pleine ne sont pas une panne. */
+    val successes=MutableStateFlow(0)
+    /** Recette 19/11 : le bandeau ne parle que d'un fond réellement absent (plus d'une tuile sur cinq refusée). */
+    fun broken(failures:Int,successes:Int):Boolean = failures>0 && failures*4 >= successes
+    fun reset() { failures.value=0; successes.value=0 }
     private val gate=Any()
     private val views=mutableMapOf<String,Boolean>()
     private val purgeState=MutableStateFlow(false)
@@ -488,6 +493,7 @@ internal class GuardedTileRequest(
                     // Reused content is not a new HTTP exchange, even though JNI needs a response.
                     observation?.httpStatus?.let {NativeTileDiagnostics.response(it,observation!!.bytes)}
                     if(visibleLoad && response.status>=400)GuardedMapResources.failures.update {it+1}
+                    if(visibleLoad && response.status<400)GuardedMapResources.successes.update {it+1}
                     currentCoroutineContext().ensureActive()
                     synchronized(gate) {
                         if (isActive && GuardedMapResources.readable(admitted) &&
@@ -1056,7 +1062,7 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
         perspectiveCamera.holdForStyle(cameraGesturing)
         volumesConfigured=false
         loadingCallback.value(rasterOnline)
-        GuardedMapResources.failures.value=0
+        GuardedMapResources.reset()
         loaded=false
         navigationReadiness=navigationReadiness.reset()
         renderedPosition=null

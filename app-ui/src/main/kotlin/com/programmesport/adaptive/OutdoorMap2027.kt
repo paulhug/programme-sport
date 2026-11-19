@@ -227,7 +227,8 @@ internal fun OutdoorMap2027(
             val primaryBase=minOf(baseline,creditRect.top-gap)
             // 4. The primary action sits above the credits, never the other way around.
             if (panel == null && onPrimary != null && primaryFr != null) {
-                val avail = (locateRect?.left ?: freeRight) - gap - freeLeft
+                val collapsedColumn = actionsCollapsed && secondaryFr != null && onSecondary != null && locateRect != null
+                val avail = (if (collapsedColumn) freeRight else (locateRect?.left ?: freeRight) - gap) - freeLeft
                 val primaryC = Constraints(maxWidth = avail.coerceAtLeast(0))
                 val primaryContent: @Composable () -> Unit = if (actionsCollapsed && secondaryFr != null && onSecondary != null) { {
                     // Carte d'abord : un seul bouton rond sur le côté ; il déploie les deux départs, compacts, au-dessus de lui.
@@ -243,10 +244,11 @@ internal fun OutdoorMap2027(
                                 }
                             }
                         }
-                        Surface(onClick={ more = !more }, shape=CircleShape, color=MaterialTheme.colorScheme.primary,
-                            contentColor=MaterialTheme.colorScheme.onPrimary, shadowElevation=6.dp,
-                            modifier=Modifier.size(56.dp).semantics { contentDescription = if (more) "Masquer les départs" else "Partir : $primaryFr ou $secondaryFr"; role = Role.Button }.testTag("outdoor-more")) {
-                            Box(contentAlignment=Alignment.Center) { Icon(if (more) SportIcons.Close else SportIcons.Add, null, Modifier.size(26.dp)) }
+                        // Recette 19/11 : même teinte que « Ma position », plus petit, dans sa colonne.
+                        Surface(onClick={ more = !more }, shape=CircleShape, color=MaterialTheme.colorScheme.surface,
+                            contentColor=MaterialTheme.colorScheme.onSurface, shadowElevation=6.dp,
+                            modifier=Modifier.padding(end=4.dp).size(48.dp).semantics { contentDescription = if (more) "Masquer les départs" else "Partir : $primaryFr ou $secondaryFr"; role = Role.Button }.testTag("outdoor-more")) {
+                            Box(contentAlignment=Alignment.Center) { Icon(if (more) SportIcons.Close else SportIcons.Add, null, Modifier.size(24.dp)) }
                         }
                     }
                 } } else { {
@@ -271,7 +273,8 @@ internal fun OutdoorMap2027(
                 val p = probe("primary", primaryC, primaryContent)
                 // Replié : le bouton rond se range contre le bord droit de la zone libre (sous le pouce), pas au milieu de la carte.
                 val px = if (actionsCollapsed && secondaryFr != null && onSecondary != null) freeLeft + avail.coerceAtLeast(p.width) - p.width else freeLeft
-                val r = IntRect(IntOffset(px, primaryBase - p.height), androidx.compose.ui.unit.IntSize(p.width, p.height))
+                val pyBottom = if (collapsedColumn) locateRect!!.top - gap else primaryBase
+                val r = IntRect(IntOffset(if (collapsedColumn) freeRight - p.width else px, pyBottom - p.height), androidx.compose.ui.unit.IntSize(p.width, p.height))
                 val selectedPlaceFits = noticeAbove(minOf(r.top, locateRect?.top ?: baseline))?.let { fits(it) } ?: true
                 if (fits(r) && selectedPlaceFits) placed["primary"] = one("primary", primaryC, primaryContent)!! to r
                 else hidden += "primary"

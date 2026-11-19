@@ -300,7 +300,9 @@ internal fun NativeRouteMap(
     LaunchedEffect(locationEnabled, diagnosticsEnabled) { if (!positionDiagnosticOffered(locationEnabled, diagnosticsEnabled)) positionDiagnostic = false }
     if (positionDiagnostic && positionDiagnosticOffered(locationEnabled, diagnosticsEnabled)) OutdoorPositionDiagnostic(location, origin, positionProbe, acquisitionProbe) { positionDiagnostic = false }
     val native = remember(context) { nativeMapSupported(context) }
-    val nativeFailures by GuardedMapResources.failures.collectAsState()
+    val nativeFailureCount by GuardedMapResources.failures.collectAsState()
+    val nativeSuccesses by GuardedMapResources.successes.collectAsState()
+    val nativeFailures = if (GuardedMapResources.broken(nativeFailureCount, nativeSuccesses)) nativeFailureCount else 0
     val fundLoad by MapLoadCenter.state.collectAsState()
     val fundFailed = native && fundLoad.block !in setOf(MapTileBlock.AUCUN, MapTileBlock.CONSENTEMENT_ABSENT)
     var retryRequest by remember { mutableIntStateOf(0) }
@@ -669,7 +671,7 @@ internal fun NativeRouteMap(
         if (native) NativeMapPerspectiveOptions(perspectiveControl)
         // Trois fonds, comme les grandes applications de randonnée : Rando (IGN), Satellite (photos), Routes (vectoriel).
         MapBasePicker2027(if (local || regionalOn) null else layer) { choice ->
-            layerName = choice.name;offlineSelected=false;regionalMaps?.disable();MapLoadCenter.retry();GuardedMapResources.failures.value=0
+            layerName = choice.name;offlineSelected=false;regionalMaps?.disable();MapLoadCenter.retry();GuardedMapResources.reset()
         }
         if(offlineManifest!=null)FilterChip(local,{offlineSelected=true;regionalMaps?.disable()},label={Text("Zone téléchargée · sans réseau")},modifier=Modifier.testTag("offline-map-choice"))
         if(regionalMaps!=null) {
@@ -1200,8 +1202,8 @@ internal fun NativeRouteMap(
                         if(native) fundLoad else MapLoadSnapshot(),
                         provider = if (layer == MapLayer.OSM) TileProvider.OPEN_FREE_MAP else TileProvider.IGN,
                         useIgn = { layerName=MapLayer.IGN.name;offlineSelected=false;regionalMaps?.disable()
-                            failed=false;GuardedMapResources.failures.value=0;MapLoadCenter.retry();retryRequest++ }) {
-                        failed=false;GuardedMapResources.failures.value=0;tilesLoading=true
+                            failed=false;GuardedMapResources.reset();MapLoadCenter.retry();retryRequest++ }) {
+                        failed=false;GuardedMapResources.reset();tilesLoading=true
                         if(native) MapLoadCenter.retry() else retryRequest++
                     }
                 }
