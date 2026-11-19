@@ -951,7 +951,9 @@ fun SportApp(
     var threadReturnTab by rememberSaveable { mutableStateOf<Int?>(null) }
     var threadReturnView by rememberSaveable { mutableStateOf<String?>(null) }
     // P7 : l'espace Corps s'ouvre sur le Corps numérique ; la région ouverte et son retour survivent aux écrans qu'elle ouvre.
-    var bodyView by rememberSaveable { mutableStateOf("digital") }
+    // 3 gestes : l'onglet Corps rouvre le dernier sous-onglet choisi à la main (Corps ou Santé), même après un redémarrage.
+    val bodyViewContext = LocalContext.current
+    var bodyView by rememberSaveable { mutableStateOf(BodyViewChoice.read(bodyViewContext)) }
     val bodyAmbitionNavigation = rememberBodyAmbitionNavigation()
     var bodyRegion by rememberSaveable { mutableStateOf<String?>(null) }
     var bodyRegionReturn by rememberSaveable { mutableStateOf<String?>(null) }
@@ -2279,7 +2281,7 @@ fun SportApp(
                                     },
                                     showPlan,
                                 )
-                            else Column(Modifier.fillMaxSize()) { SpaceTabs(Universe.HEALTH, listOf("digital" to "Corps", "health" to "Santé", "progress" to "Progrès"), "progress") { key -> if (key == "progress") tab = 1 else { tab = 6; bodyView = key } }
+                            else Column(Modifier.fillMaxSize()) { SpaceTabs(Universe.HEALTH, listOf("digital" to "Corps", "health" to "Santé", "progress" to "Progrès"), "progress") { key -> if (key == "progress") tab = 1 else { tab = 6; bodyView = key; BodyViewChoice.write(bodyViewContext, key) } }
                                 ProgressScreen(
                                     state,
                                     vm.pack,
@@ -2335,7 +2337,7 @@ fun SportApp(
                         TrainingHomeHost(vm, state, showPlan, selectFeature, orbRequest = orbRequest,
                             history = { history = true; tab = 1 }, activity = { modal = "activity" }, calibration = { modal = "calibration" },
                             resumeLive = resumeLive, openRecap = { trainingRecapId = it }, onSessionSwitchAction = dispatchSessionSwitch) }
-                        6 -> Column(Modifier.fillMaxSize()) { SpaceTabs(Universe.HEALTH, listOf("digital" to "Corps", "health" to "Santé", "progress" to "Progrès"), bodyView) { key -> if (key == "progress") tab = 1 else bodyView = key }
+                        6 -> Column(Modifier.fillMaxSize()) { SpaceTabs(Universe.HEALTH, listOf("digital" to "Corps", "health" to "Santé", "progress" to "Progrès"), bodyView) { key -> if (key == "progress") tab = 1 else { bodyView = key; BodyViewChoice.write(bodyViewContext, key) } }
                         if (bodyView == "digital") Column(Modifier.fillMaxSize()) {
                             val bodyRead = rememberBodyFactsRead(state, vm.pack, selfHost.world?.anatomy)
                             val bodyFacts = bodyRead.world

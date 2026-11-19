@@ -218,7 +218,7 @@ internal fun FuturesCompare2027(arms: List<FutureArm>, modifier: Modifier = Modi
                 TextButton({page++},enabled=start+8<s.divergences.size) {Text("Écarts suivants")}
             }
         }
-        Text("Provenance : ${s.alt.arm.provenanceFr}", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
+        Text("D'où vient cette hypothèse : ${s.alt.arm.provenanceFr}", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
         Text("Une hypothèse n'est ni un fait ni un engagement : l'adopter passera par une action préparée et validée.",
             style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
     }

@@ -311,7 +311,7 @@ internal fun AmbitionDetail2027(
             }
             "revisions" -> {
                 Column(Modifier.testTag("ambition-detail-revisions"), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                    Text("Les révisions du chemin", style = MaterialTheme.typography.titleLarge)
+                    Text("Ce qui a changé dans ton chemin", style = MaterialTheme.typography.titleLarge)
                     Text(revisionPresentationText(scene.revisionsNoticeFr), Modifier.testTag("ambition-detail-revision-notice"))
                     scene.revisions.forEach { revision ->
                         DetailPanel("ambition-detail-revision-${revision.at}") {
