@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.FilledTonalButton
@@ -74,6 +75,12 @@ private fun RouteCard(r: RouteProposal, modifier: Modifier, onOpen: (RoutePropos
             )
             if (facts.isNotEmpty()) Text(facts.joinToString(" · "), style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant)
             r.endFr?.let { Text("Arrivée : $it", style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant) }
+            r.warningsFr.forEach { w ->
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    androidx.compose.material3.Icon(SportIcons.Warning, null, androidx.compose.ui.Modifier.padding(top = 2.dp).size(16.dp), tint = c.tertiary)
+                    Text(w, style = MaterialTheme.typography.bodySmall)
+                }
+            }
             FilledTonalButton({ onOpen(r) }, Modifier.testTag("assistant-route-open-${r.id}")) { Text("Ouvrir sur la carte") }
         }
     }
