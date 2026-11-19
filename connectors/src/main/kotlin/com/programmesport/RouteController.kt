@@ -143,6 +143,13 @@ class RouteController(private val scope: CoroutineScope, private val service: Ro
 
     fun showSaved(route: RunningRoute) = showImported(listOf(route))
 
+    /** Lieux proposés par l'Assistant : ils s'affichent dans la liste du planificateur, un toucher les choisit comme départ. */
+    fun showPlaces(places: List<PlaceResult>): Unit = synchronized(publicationBoundary) {
+        if (places.isEmpty()) return
+        invalidate()
+        mutate { it.copy(places = places, loading = false, error = null, operation = RouteOperation(RouteOperation.Kind.IMPORT)) }
+    }
+
     /** Saved-head loading shares the existing cancellation/publication owner. Callback runs
      * on the supplied scope (Android ViewModel Main), only for the accepted generation. */
     fun loadSaved(read: suspend () -> RunningRoute, loaded: (RunningRoute) -> Unit = {}) {
