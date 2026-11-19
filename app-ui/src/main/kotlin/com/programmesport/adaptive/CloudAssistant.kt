@@ -1163,7 +1163,8 @@ internal class TrekTool(
         val bike = pratique == "velo" || pratique == "bikepacking"
         val (startName, origin) = where(s("depart")?.take(80) ?: "ma position")
             ?: return com.programmesport.ToolOutput("Départ introuvable ou position indisponible. Demande un lieu de départ.")
-        val arrival = s("arrivee")?.take(80) ?: return com.programmesport.ToolOutput("Indique un lieu d'arrivée.")
+        val arrival = s("arrivee")?.take(80) ?: return com.programmesport.ToolOutput("Pour préparer un trek depuis $startName, indique l'arrivée " +
+            "et, si tu veux, le nombre de jours : par exemple « trek de Ceillac à Briançon en 3 jours ».")
         val end = where(arrival) ?: return com.programmesport.ToolOutput("Lieu d'arrivée introuvable : « $arrival ».")
         val viaNames = (arguments["via"] as? kotlinx.serialization.json.JsonArray).orEmpty()
             .mapNotNull { (it as? kotlinx.serialization.json.JsonPrimitive)?.content?.trim()?.takeIf { n -> n.length in 2..80 } }.take(10)

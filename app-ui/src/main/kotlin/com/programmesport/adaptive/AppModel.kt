@@ -617,7 +617,23 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                 val cheminTools = listOf(
                     CheminTool(repo, pack, com.programmesport.experience.ambition.AmbitionScenes::capacityName, cheminHealthAllowed, publicationAllowed = healthReadAllowed),
                     PourquoiCheminTool(repo, pack, com.programmesport.experience.ambition.AmbitionScenes::capacityName, cheminHealthAllowed, publicationAllowed = healthReadAllowed))
+                // Sans IA en ligne : les mêmes outils, appelés directement (calculs réseau, aucun modèle en ligne).
+                val plannerTools by lazy { listOf(
+                    RouteTool(routeController, locate = { currentPosition(getApplication()) },
+                        geocode = { q -> placeSearch.resolvePlace(q)?.let { it.label to it.point } },
+                        geocodeIn = { q, country -> placeSearch.resolvePlace(q, country = country)?.let { it.label to it.point } },
+                        searchNear = { query, around -> placeSearch.search(query, placesOnly = true, around = around) },
+                        osmNear = { category, box -> osmAssistant.lookup(box, category, java.time.LocalDate.now(java.time.ZoneOffset.UTC).toString()) }),
+                    PlacesTool(geocode = { q -> placeSearch.resolvePlace(q)?.let { it.label to it.point } }, locate = { currentPosition(getApplication()) },
+                        osmNear = { category, box -> osmAssistant.lookup(box, category, java.time.LocalDate.now(java.time.ZoneOffset.UTC).toString()) }),
+                    TrekTool(leg = { request -> placeSearch.compute(request).firstOrNull() },
+                        geocode = { q -> placeSearch.resolvePlace(q)?.let { it.label to it.point } }, locate = { currentPosition(getApplication()) },
+                        osmNear = { category, box -> osmAssistant.lookup(box, category, java.time.LocalDate.now(java.time.ZoneOffset.UTC).toString()) })
+                ).associateBy { it.spec.name } }
+                val localPlanner: suspend (String) -> com.programmesport.ToolOutput? = { text ->
+                    LocalPlannerRequests.parse(text)?.let { call -> plannerTools[call.tool]?.run(call.arguments) } }
                 val result = interpretAssistant(repo, state, pack, backend, clarificationRequest ?: prompt, conversation, cloudEnabled = cloud, forbidHealth = forbidHealth,
+                    localPlanner = if (cloud) null else localPlanner,
                     clarificationSource = clarificationSource, persistedText = if(clarificationRequest!=null)prompt else null,
                     arbiter = null, // Intent routing is local; no invisible paid preflight request.
                     externalTools = cheminTools + if (!cloud) emptyList() else listOfNotNull(WeatherTool(), RouteTool(routeController, locate = { currentPosition(getApplication()) },

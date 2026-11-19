@@ -110,6 +110,8 @@ internal suspend fun interpretAssistant(
     externalTools: List<ExternalTool> = emptyList(),
     clarificationSource: AssistantTurn? = null,
     persistedText: String? = null,
+    /** Sans IA en ligne : parcours, lieux et treks calculés directement par les outils, sans modèle ; null = pas une telle demande. */
+    localPlanner: (suspend (String) -> ToolOutput?)? = null,
     onChunk: (String) -> Unit = {},
 ): AssistantReply {
     require(text.isNotBlank() && text.length <= 4000)
@@ -219,7 +221,18 @@ internal suspend fun interpretAssistant(
         catch (_: IllegalArgumentException) { executable = AssistantIntentResolution(null,
             "Le parcours choisi n’est plus disponible dans cet état. Rouvre son contexte courant ; aucun ancien trajet ni position n’est transmis.") }
     }
-    var outcome = if (executable != null) {
+    // Une demande que le moteur local sait déjà préparer (lieu nommé, carte à valider) garde son chemin ; les outils
+    // directs prennent ce qu'il refusait (« ma position », lieux, trek).
+    val localPlanned = if (!cloudEnabled && manualHandoff == null && clarificationSource == null && localPlanner != null &&
+        executable?.intent == null && structured == null && correction == null)
+        localPlanner.invoke(requestText) else null
+    var outcome = if (localPlanned != null) {
+        val answer = LocalPlannerRequests.answerFr(localPlanned.text)
+        val plan = AssistantIntentResolution(null, answer).plan(requestText).copy(actions = localPlanned.actions, routes = localPlanned.routes)
+        AssistantTurnRunner.Outcome(answer, plan, AssistantEngineReport(engine = AssistantEngine.DETERMINISTIC, modelId = "",
+            reason = AssistantFallbackReason.COMPUTED_ANSWER,
+            detail = "Calcul direct par les outils de l'application (itinéraire, lieux, trek), sans modèle.", latencyMs = 0L, intent = plan.topic.label))
+    } else if (executable != null) {
         val resolved = requireNotNull(executable)
         val structuredArgs = structured
         val plan = resolved.plan(requestText).let { plan ->
