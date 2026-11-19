@@ -33,7 +33,7 @@ object MapNetworkPolicy {
 
     private fun allowed(uri: URI, channel: MapChannel): Boolean = when (channel) {
         MapChannel.ROUTING -> uri.host in routing
-        MapChannel.TILE -> uri.host in tiles || terrainTile(uri) || overlayTile(uri)
+        MapChannel.TILE -> uri.host in tiles || terrainTile(uri) || overlayTile(uri) || satelliteTile(uri)
         MapChannel.RELIEF -> relief(uri)
         MapChannel.PLACES -> places(uri)
     }
@@ -44,6 +44,14 @@ object MapNetworkPolicy {
     fun terrainTile(uri: URI): Boolean = uri.host == "s3.amazonaws.com" && uri.rawQuery == null &&
         terrainPath.matchEntire(uri.path ?: "")?.destructured?.let { (z, x, y) ->
             val zoom = z.toInt(); zoom in 0..15 && x.toInt() in 0 until (1 shl zoom) && y.toInt() in 0 until (1 shl zoom)
+        } == true
+
+    /** Imagerie satellite mondiale sans nuages (Sentinel-2 cloudless 2020, EOX, CC BY-NC-SA 4.0), sous les photos IGN. */
+    const val SATELLITE_TILES = "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2020_3857/default/g/{z}/{y}/{x}.jpg"
+    private val satellitePath = Regex("/wmts/1\\.0\\.0/s2cloudless-2020_3857/default/g/([0-9]{1,2})/([0-9]{1,6})/([0-9]{1,6})\\.jpg")
+    fun satelliteTile(uri: URI): Boolean = uri.host == "tiles.maps.eox.at" && uri.rawQuery == null &&
+        satellitePath.matchEntire(uri.path ?: "")?.destructured?.let { (z, y, x) ->
+            val zoom = z.toInt(); zoom in 0..16 && x.toLong() in 0 until (1L shl zoom) && y.toLong() in 0 until (1L shl zoom)
         } == true
 
     /** Surcouches thématiques complètes, monde entier, très fournies en Europe : vélo (CyclOSM), randonnée et VTT (Waymarked Trails). */

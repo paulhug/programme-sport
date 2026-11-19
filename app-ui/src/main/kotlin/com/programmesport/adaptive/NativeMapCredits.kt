@@ -11,7 +11,7 @@ internal object NativeMapCredits {
         val base=when(layer) {
             MapLayer.OSM -> if(native)VectorBasemapSource.ATTRIBUTION else "© contributeurs OpenStreetMap · ODbL"
             // Native photo style retains OMT names and any qualified buildings from this same source.
-            MapLayer.PHOTO -> "© IGN · Géoplateforme" + if(native)" · ${VectorBasemapSource.ATTRIBUTION}" else ""
+            MapLayer.PHOTO -> "© IGN · Géoplateforme" + (if(native)" · Sentinel-2 cloudless 2020 © EOX" else "") + if(native)" · ${VectorBasemapSource.ATTRIBUTION}" else ""
             else -> "© IGN · Géoplateforme"
         }
         val overlays = buildList {

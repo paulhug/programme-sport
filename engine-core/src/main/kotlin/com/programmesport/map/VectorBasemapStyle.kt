@@ -81,8 +81,8 @@ object VectorBasemapStyle {
             add(label("path-labels", "transportation_name", p.pathText, p, VectorBasemapSource.FONT, allPaths, 12, line = true))
             add(label("road-labels", "transportation_name", p.text, p, VectorBasemapSource.FONT,
                 expression("all", expression("!", allPaths), expression("any", secondary, primary, motorway)), 15, line = true))
-            add(layer("outdoor-points", "circle", "poi", obj("circle-radius" to value(2.5), "circle-color" to value(p.path),
-                "circle-stroke-color" to value(p.halo), "circle-stroke-width" to value(1.0)), outdoors, 13))
+            // Recette 19/11 : plus de petits points muets (fontaines, refuges) sans légende ni fiche ; les calques
+            // « Points d'eau », « Refuges et abris » les montrent clairement, avec une fiche au toucher. Le nom reste.
             add(label("outdoor-labels", "poi", p.text, p, VectorBasemapSource.FONT, outdoors, 13))
         }
         return Fragments(JsonObject(mapOf(VectorBasemapSource.SOURCE_ID to source)), layers, resource(VectorBasemapSource.GLYPHS))

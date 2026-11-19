@@ -491,13 +491,18 @@ internal fun NativeRouteMap(
         }
     }
     LaunchedEffect(offlineManifest?.downloadedAt) { if(offlineManifest!=null)offlineSelected=true }
-    val layer = MapLayer.valueOf(layerName)
+    val chosenLayer = MapLayer.valueOf(layerName)
+    // Recette 19/11 : l'IGN ne couvre que la France. Centré à l'étranger, le fond Rando prend le plan OpenStreetMap
+    // (monde entier) au lieu d'une carte vide et d'un message d'erreur ; il revient à l'IGN en France.
+    val abroad = !com.programmesport.FranceCoverage.contains(lat, lon)
+    val layer = if (chosenLayer == MapLayer.IGN && abroad) MapLayer.OSM else chosenLayer
+    val ignOverlays = !abroad
     val layers =
         listOf(layer) +
-            (if (relief) listOf(MapLayer.RELIEF) else emptyList()) +
-            (if (contours) listOf(MapLayer.CONTOURS) else emptyList()) +
-            (if (slopes) listOf(MapLayer.SLOPES) else emptyList()) +
-            (if (winter) listOf(MapLayer.WINTER) else emptyList())
+            (if (relief && ignOverlays) listOf(MapLayer.RELIEF) else emptyList()) +
+            (if (contours && ignOverlays) listOf(MapLayer.CONTOURS) else emptyList()) +
+            (if (slopes && ignOverlays) listOf(MapLayer.SLOPES) else emptyList()) +
+            (if (winter && ignOverlays) listOf(MapLayer.WINTER) else emptyList())
     var failed by remember { mutableStateOf(false) }
     val longPress = rememberUpdatedState(onLongPress)
     val selected = rememberUpdatedState(onPick)

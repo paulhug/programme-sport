@@ -37,7 +37,7 @@ class NativeMapPerspectiveStyleTest {
         val volume = volumes(style(listOf(MapLayer.OSM))).single()
         assertEquals(VectorBasemapSource.SOURCE_ID, volume.getValue("source").jsonPrimitive.content)
         assertEquals("building", volume.getValue("source-layer").jsonPrimitive.content)
-        assertEquals(15, volume.getValue("minzoom").jsonPrimitive.int)
+        assertEquals(NativeMapBuildings.MIN_ZOOM, volume.getValue("minzoom").jsonPrimitive.int) // recette 19/11 : 13
         assertEquals("none", volume.getValue("layout").jsonObject.getValue("visibility").jsonPrimitive.content)
         val paint = volume.getValue("paint").jsonObject
         assertEquals(JsonArray(listOf(JsonPrimitive("get"), JsonPrimitive("render_height"))), paint["fill-extrusion-height"])

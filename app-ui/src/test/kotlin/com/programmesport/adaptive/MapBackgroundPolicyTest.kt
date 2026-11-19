@@ -34,13 +34,14 @@ class MapBackgroundPolicyTest {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val directory = File(context.cacheDir, "synthetic-region-${java.util.UUID.randomUUID()}")
         val source = File.createTempFile("synthetic-region-", ".pmtiles", context.cacheDir)
-        val inside = GeoPoint(45.96, 6.88)
-        val partial = GeoPoint(45.96, 7.8799)
-        val outside = GeoPoint(45.961, 7.881)
-        val card = RegionalAtlas.Card("synthetic-region", "SYNTHETIC local coverage", 5.88, 44.96, 7.88, 46.96,
+        // Recette 19/11 : zone synthétique placée en France (Ain, Haute-Savoie) ; hors de France, Rando bascule sur OpenStreetMap.
+        val inside = GeoPoint(45.96, 5.38)
+        val partial = GeoPoint(45.96, 6.3799)
+        val outside = GeoPoint(45.961, 6.381)
+        val card = RegionalAtlas.Card("synthetic-region", "SYNTHETIC local coverage", 4.38, 44.96, 6.38, 46.96,
             "ODbL-1.0", "SYNTHETIC fixture", "2026-11-03", "Synthetic geometry, no real-world coverage claim")
         source.writeBytes(RegionalAtlas.build(card, listOf(RegionalAtlas.Line("roads", "path", "SYNTHETIC",
-            listOf(inside, GeoPoint(45.9601, 6.8801)))), emptyList(), 12..12))
+            listOf(inside, GeoPoint(45.9601, 5.3801)))), emptyList(), 12..12))
         val store = RegionalMapStore(directory)
         val opened = store.importFile(source)
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
