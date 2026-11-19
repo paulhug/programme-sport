@@ -760,6 +760,7 @@ internal class RouteTool(
                 put("pratique", prop("string", "Pratique", listOf("course", "trail", "marche", "randonnee", "velo")))
                 put("etapes", prop("array", "Lieux à traverser dans l'ordre (au plus 6), seulement si la personne en veut"))
                 put("retour", prop("string", "Revenir au départ (boucle) ou finir à la dernière étape", listOf("boucle", "aller_simple")))
+                put("arrivee", prop("string", "Lieu d'arrivée nommé pour un trajet d'un point à un autre (aller simple), en France ou à l'étranger"))
             })
             put("required", kotlinx.serialization.json.buildJsonArray { add(kotlinx.serialization.json.JsonPrimitive("depart")) })
         })
@@ -773,7 +774,8 @@ internal class RouteTool(
             ?: minutes?.let { RouteComposition.kmForDuration(it, pratique) }
         val wanted = (arguments["etapes"] as? kotlinx.serialization.json.JsonArray).orEmpty()
             .mapNotNull { (it as? kotlinx.serialization.json.JsonPrimitive)?.content?.trim()?.takeIf { n -> n.length in 3..120 } }.distinct().take(6)
-        if (km == null && wanted.isEmpty()) return com.programmesport.ToolOutput("Indique une distance (1 à 200 km), une durée ou des étapes.")
+        val arrival = s("arrivee")?.take(80)
+        if (km == null && wanted.isEmpty() && arrival == null) return com.programmesport.ToolOutput("Indique une distance (1 à 200 km), une durée, des étapes ou une arrivée.")
         val place = s("depart")?.take(80) ?: "ma position"
         val (name, origin) = if (RouteComposition.meansHere(place)) {
             val here = runCatching { locate() }.getOrNull()
@@ -813,7 +815,13 @@ internal class RouteTool(
         }
         if (wanted.isNotEmpty() && found.isEmpty()) return com.programmesport.ToolOutput(
             "Aucune des étapes n'a été trouvée à moins de ${radiusM / 1000} km de $name : ${missing.joinToString(", ")}. Propose d'autres noms ou un parcours sans étapes.")
-        val loop = s("retour") != "aller_simple"
+        if (arrival != null) {
+            val end = if (RouteComposition.meansHere(arrival)) runCatching { locate() }.getOrNull()?.let { "ta position" to it }
+                else geocode(arrival)
+            if (end == null) return com.programmesport.ToolOutput("Lieu d'arrivée introuvable : « $arrival ».")
+            found += com.programmesport.RouteWaypoint("arrivee", end.first.take(200), end.second)
+        }
+        val loop = arrival == null && s("retour") != "aller_simple"
         val request = if (found.isEmpty()) com.programmesport.RouteRequest(origin, mode = mode, distanceM = km!! * 1000, desiredAscentM = ascent, travel = travel)
             else com.programmesport.RouteRequest(origin, mode = mode, desiredAscentM = ascent, travel = travel,
                 shape = if (loop) com.programmesport.RouteShape.CIRCUIT else com.programmesport.RouteShape.ORDERED, waypoints = found)
@@ -835,8 +843,11 @@ internal class RouteTool(
         val target = when { minutes != null -> "\nDemandé : ${minutes.toInt()} min (≈ ${"%.1f".format(java.util.Locale.FRANCE, km)} km). Compare et dis-le si l'écart est grand."
             km != null && found.isNotEmpty() -> "\nDemandé : ${"%.1f".format(java.util.Locale.FRANCE, km)} km. Compare et dis-le si l'écart est grand."
             else -> "" }
+        val structured = done.routes.take(3).map { r -> com.programmesport.RouteProposal(r.id, r.name, r.distanceM, r.ascentM,
+            RouteComposition.minutesFor(r.distanceM / 1000, pratique, r.durationEstimateSeconds),
+            mapOf("course" to "Course","trail" to "Trail","marche" to "Marche","randonnee" to "Randonnée","velo" to "Vélo")[pratique], com.programmesport.RouteProposal.reduce(r.points)) }
         return com.programmesport.ToolOutput("Parcours calculés depuis $name (${done.routes.size} proposition(s), non enregistrés) :\n" + lines.joinToString("\n") + stops + target,
-            listOf(com.programmesport.AssistantAction(com.programmesport.AssistantActions.OPEN_ROUTES, "Voir les parcours sur la carte")))
+            listOf(com.programmesport.AssistantAction(com.programmesport.AssistantActions.OPEN_ROUTES, "Voir les parcours sur la carte")), routes = structured)
     }
 }
 
