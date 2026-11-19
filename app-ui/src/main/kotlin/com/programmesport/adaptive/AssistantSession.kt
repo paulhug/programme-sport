@@ -79,7 +79,7 @@ internal suspend fun assistantConversation(repo: Repository, state: Snapshot, pa
 }
 
 /** Ce que le moteur relit d'un fil : assez pour les référents, sans tout relire. */
-private const val PREVIOUS_TURNS = 12
+private const val PREVIOUS_TURNS = 24
 
 /**
  * Un tour complet. Tous les effets restent dans le code de confiance de l'application : la prose
