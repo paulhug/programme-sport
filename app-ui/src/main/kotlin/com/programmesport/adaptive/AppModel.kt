@@ -330,7 +330,8 @@ class AppModel(app: Application) : AndroidViewModel(app) {
      * activée, qu'une clé existe, que le réseau répond et qu'un plafond laisse de la marge. Sinon, le modèle du téléphone
      * répond d'emblée, avec ses propres consignes, sans attendre un délai réseau ni recevoir des consignes d'outils.
      */
-    internal fun assistantRouting(phoneModelInstalled: Boolean): AssistantRouting.Decision = AssistantRouting.decide(AssistantRouting.Facts(
+    internal fun assistantRouting(phoneModelInstalled: Boolean, text: String = ""): AssistantRouting.Decision = AssistantRouting.decide(AssistantRouting.Facts(
+        needsTools = AssistantRouting.needsTools(text),
         onlineEnabled = cloudPreferences.enabled, mistralKey = mistralOn(), claudeKey = claudeOn(),
         network = cloudPreferences.enabled && networkAvailable(),
         mistralBudget = budgetOf(cloudBudget, mistralOn()), claudeBudget = budgetOf(claudeBudget, claudeOn()),
@@ -579,7 +580,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                 if (state.settings.localAssistantEnabled && (nanoAssistant.availability.value == NanoAssistant.Availability.UNKNOWN || forced == "PHONE" || forced == "AUTO" || !cloudUsable())) nanoAssistant.refresh()
                 val nano = if (state.settings.localAssistantEnabled && nanoAssistant.availability.value == NanoAssistant.Availability.AVAILABLE) nanoAssistant else null
                 val phone: LocalChatBackend? = gemma?.let { LocalChain(it, nano) } ?: nano
-                val routing = assistantRouting(phone != null)
+                val routing = assistantRouting(phone != null, clarificationRequest ?: prompt)
                 assistantResponder = routing.responder
                 assistantRoutingNote.value = AssistantResponderChoice.noteFr(forced, routing.why.name, mistralOn(), claudeOn(), phone != null,
                     if (gemma != null) "Gemma 4" else "Gemini Nano")

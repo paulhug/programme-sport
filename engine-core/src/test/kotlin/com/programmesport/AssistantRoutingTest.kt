@@ -72,4 +72,18 @@ class AssistantRoutingTest {
         assertEquals(Responder.ENGINE_ONLY, AssistantRouting.decide(facts(phone = false).copy(choice = AssistantRouting.Choice.PHONE)).responder)
         assertEquals(Responder.ENGINE_ONLY, AssistantRouting.decide(facts().copy(choice = AssistantRouting.Choice.ENGINE)).responder)
     }
+
+    @Test fun autoSendsToolRequestsOnlineAndKeepsConversationOnThePhone() {
+        val phone = facts(phone = true)
+        // Conversation, explication, coaching : le téléphone, gratuit.
+        assertEquals(Responder.PHONE, AssistantRouting.decide(phone.copy(needsTools = AssistantRouting.needsTools("Explique-moi la VMA"))).responder)
+        // Itinéraire, lieu, trek : l'IA en ligne, qui seule sait appeler les outils.
+        for (q in listOf("Propose-moi une boucle de 10 km", "Prépare un trek de 3 jours", "Trouve une piste d'athlétisme près de moi", "Quelle météo demain ?"))
+            assertEquals(q, Responder.ONLINE, AssistantRouting.decide(phone.copy(needsTools = AssistantRouting.needsTools(q))).responder)
+        // Sans réseau ou sans budget, la demande reste sur le téléphone (et sur le planificateur sans modèle).
+        assertEquals(Responder.PHONE, AssistantRouting.decide(phone.copy(network = false, needsTools = true)).responder)
+        assertEquals(Responder.PHONE, AssistantRouting.decide(facts(phone = true, mb = full, cb = full).copy(needsTools = true)).responder)
+        // Un choix explicite du téléphone reste respecté.
+        assertEquals(Responder.PHONE, AssistantRouting.decide(facts(phone = true).copy(choice = AssistantRouting.Choice.PHONE, needsTools = true)).responder)
+    }
 }
