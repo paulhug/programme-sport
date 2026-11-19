@@ -75,6 +75,8 @@ data class AssistantTurnPlan(
     val recalibration: RecalibrationState? = null,
     /** Structured engine result for cards; no model-generated numeric payload. */
     val capability: CapabilityResult? = null,
+    /** Itinéraires calculés par les outils, pour les cartes du fil (mémoire de session). */
+    val routes: List<RouteProposal> = emptyList(),
 )
 
 /** Les cartes possibles sous une réponse. Fermé : l'interface sait exécuter chacune. */

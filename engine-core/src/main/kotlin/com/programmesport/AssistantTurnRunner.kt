@@ -343,7 +343,7 @@ object AssistantTurnRunner {
         val grounding = AssistantConversationPrompt.grounding(preface, permittedPrevious, text, plan) + (reply.searches + toolResults + listOfNotNull(offlineGuide)).joinToString("\n", "\n")
         // Les cartes et la navigation choisies par l'IA via les outils rejoignent celles du moteur, sous la réponse.
         val combinedTools = if (toolbox == null) plan else plan.copy(actions = (plan.actions + toolbox.actions).distinctBy { it.kind to it.target },
-            navigation = toolbox.navigation ?: plan.navigation)
+            navigation = toolbox.navigation ?: plan.navigation, routes = plan.routes + toolbox.routes)
         val withTools = if (instructionText == null) AssistantRequestModes.readOnly(combinedTools) else combinedTools
         val searched = if (reply.searches.isEmpty() && toolResults.isEmpty()) withTools
             else withTools.copy(facts = withTools.facts + reply.searches.map { "Recherche du modèle — $it" } + toolResults)

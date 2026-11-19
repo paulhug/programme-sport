@@ -22,7 +22,9 @@ interface ExternalTool {
     suspend fun run(arguments: JsonObject): ToolOutput
 }
 
-data class ToolOutput(val text: String, val actions: List<AssistantAction> = emptyList(), val navigation: AssistantNavigation? = null)
+data class ToolOutput(val text: String, val actions: List<AssistantAction> = emptyList(), val navigation: AssistantNavigation? = null,
+    /** Itinéraires à montrer en cartes dans le fil ; jamais transmis au modèle. */
+    val routes: List<RouteProposal> = emptyList())
 
 class AssistantToolbox(
     private val context: CapabilityContext,
@@ -30,6 +32,9 @@ class AssistantToolbox(
 ) {
     private val world by lazy {AssistantModelPrivacy.modelWorld(context.world)}
     private val collectedActions = mutableListOf<AssistantAction>()
+    private val collectedRoutes = mutableListOf<RouteProposal>()
+    /** Les itinéraires calculés par les outils pendant ce tour, dans l'ordre (dédoublonnés par id). */
+    val routes: List<RouteProposal> get() = collectedRoutes.distinctBy { it.id }
     private val transcript = mutableListOf<String>()
     private val canonicalNarration = mutableListOf<String>()
     private var healthReadPublished = false
@@ -65,6 +70,7 @@ class AssistantToolbox(
             else bounded
         ensureCurrent()
         collectedActions += output.actions
+        collectedRoutes += output.routes
         output.navigation?.let { navigation = it }
         val body = output.text.take(MAX_RESULT_CHARACTERS)
         val text = if(healthRead && !body.trimStart().startsWith("Santé —")) "Santé — $body" else body
