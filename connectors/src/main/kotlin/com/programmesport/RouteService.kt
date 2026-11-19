@@ -91,7 +91,7 @@ class MapHttp(
         url.host == "data.geopf.fr" && "/navigation/" in url.path -> "L’itinéraire piéton (IGN Géoportail)"
         url.host == "data.geopf.fr" && "/geocodage/" in url.path -> "La recherche de lieux (IGN Géoportail)"
         url.host == "data.geopf.fr" && "/altimetrie/" in url.path -> "L’altitude (IGN Géoportail)"
-        url.host == OsmPlaces.HOST -> "La recherche de lieux (Overpass, OpenStreetMap)"
+        url.host in OsmPlaces.HOSTS -> "La recherche de lieux (Overpass, OpenStreetMap)"
         url.host == CopernicusDem.HOST -> "Le relief Copernicus (AWS Open Data)"
         url.host == Terrarium.HOST -> "Le relief des tuiles terrain AWS"
         else -> "Le service cartographique"
@@ -125,7 +125,8 @@ class MapHttp(
                 }
                 val result = runCatching {
                     checkActive()
-                    connection.connectTimeout = 15000
+                    // Overpass : une instance injoignable se sait en 5 s, pour passer vite à la suivante.
+                    connection.connectTimeout = if (connection.url.host in OsmPlaces.HOSTS) 5000 else 15000
                     connection.readTimeout = 25000
                     connection.instanceFollowRedirects = false
                     connection.setRequestProperty("User-Agent", USER_AGENT)

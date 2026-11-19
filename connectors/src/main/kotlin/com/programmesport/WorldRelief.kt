@@ -33,11 +33,13 @@ class OsmSearch(private val get: suspend (String) -> String) {
     }
 
     /** Une seule catégorie (étape d'itinéraire demandée à l'Assistant), même contrat : un échec ne place aucun lieu. */
-    suspend fun lookup(box: OsmPlaces.Box, category: OsmPlaces.Category, fetchedOn: String, country: String? = null): OsmPlaces.Parse = try {
-        OsmPlaces.parse(get(OsmPlaces.categoryUrl(box, category, country)), fetchedOn)
-    } catch (cancelled: kotlinx.coroutines.CancellationException) {
-        throw cancelled
-    } catch (_: Exception) {
-        OsmPlaces.Parse(emptyList(), 0, OsmPlaces.LICENCE, OsmPlaces.FAILURE_FR, failed = true)
+    /** Une catégorie, instance principale puis instance de secours ; un échec des deux ne place aucun lieu. */
+    suspend fun lookup(box: OsmPlaces.Box, category: OsmPlaces.Category, fetchedOn: String, country: String? = null): OsmPlaces.Parse {
+        for (host in OsmPlaces.HOSTS) {
+            try { return OsmPlaces.parse(get(OsmPlaces.categoryUrl(box, category, country, host)), fetchedOn) }
+            catch (cancelled: kotlinx.coroutines.CancellationException) { throw cancelled }
+            catch (_: Exception) { /* instance suivante */ }
+        }
+        return OsmPlaces.Parse(emptyList(), 0, OsmPlaces.LICENCE, OsmPlaces.FAILURE_FR, failed = true)
     }
 }

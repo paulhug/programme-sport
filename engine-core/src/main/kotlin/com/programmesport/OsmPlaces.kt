@@ -17,6 +17,9 @@ import kotlinx.serialization.json.jsonPrimitive
  */
 object OsmPlaces {
     const val HOST = "overpass-api.de"
+    /** Instance publique de secours (banc réel du 19/11 : seule à répondre quand l'instance principale ne répondait pas). */
+    const val MIRROR = "overpass.private.coffee"
+    val HOSTS = listOf(HOST, MIRROR)
     const val MAX_AREA = 0.25
     const val FAILURE_FR = "La recherche de lieux n'a pas abouti. Cela ne signifie pas que le lieu n'existe pas."
     const val LICENCE = "© contributeurs OpenStreetMap, ODbL"
@@ -149,8 +152,10 @@ object OsmPlaces {
         return "[out:json][timeout:25];\n$area(\n" + category.selectors.joinToString("") { "$it$scope;\n" } + ");\nout center 40;"
     }
 
-    fun categoryUrl(box: Box, category: Category, country: String? = null): String =
-        "https://$HOST/api/interpreter?data=" + URLEncoder.encode(categoryQuery(box, category, country), "UTF-8")
+    fun categoryUrl(box: Box, category: Category, country: String? = null, host: String = HOST): String {
+        require(host in HOSTS)
+        return "https://$host/api/interpreter?data=" + URLEncoder.encode(categoryQuery(box, category, country), "UTF-8")
+    }
 
     fun url(box: Box): String =
         "https://$HOST/api/interpreter?data=" + URLEncoder.encode(query(box), "UTF-8")

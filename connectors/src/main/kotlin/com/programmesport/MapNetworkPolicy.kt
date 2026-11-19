@@ -88,7 +88,7 @@ object MapNetworkPolicy {
     }
 
     private fun places(uri: URI): Boolean {
-        if (uri.host != OsmPlaces.HOST || uri.path != "/api/interpreter") return false
+        if (uri.host !in OsmPlaces.HOSTS || uri.path != "/api/interpreter") return false
         val query = uri.rawQuery ?: return false
         return query.startsWith("data=") && query.length <= 8_000
     }
