@@ -22,6 +22,8 @@ data class RouteProposal(
     val stage: Int? = null,
     /** Lieu d'arrivée de l'étape (refuge, camping…), si connu. */
     val endFr: String? = null,
+    /** Vigilance factuelle de l'étape (hébergement, eau, nuit), calculée par l'application. */
+    val warningsFr: List<String> = emptyList(),
 ) {
     companion object {
         const val MAX_POINTS = 200

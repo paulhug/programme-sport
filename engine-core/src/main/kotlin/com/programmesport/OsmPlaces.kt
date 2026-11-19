@@ -105,6 +105,12 @@ object OsmPlaces {
         PEAK("Sommet", listOf("node[\"natural\"=\"peak\"]")),
         BEACH("Plage", listOf("node[\"natural\"=\"beach\"]", "way[\"natural\"=\"beach\"]")),
         PICNIC("Aire de pique-nique", listOf("node[\"leisure\"=\"picnic_table\"]", "node[\"tourism\"=\"picnic_site\"]")),
+        TRACK("Piste d'athlétisme", listOf("way[\"leisure\"=\"track\"][\"sport\"~\"athletics|running\"]", "way[\"leisure\"=\"pitch\"][\"sport\"=\"athletics\"]")),
+        STADIUM("Stade", listOf("way[\"leisure\"=\"stadium\"]", "way[\"leisure\"=\"sports_centre\"][\"sport\"~\"athletics|multi\"]")),
+        PARK("Parc", listOf("way[\"leisure\"=\"park\"][\"name\"]")),
+        FITNESS("Agrès en plein air", listOf("node[\"leisure\"=\"fitness_station\"]", "way[\"leisure\"=\"fitness_station\"]")),
+        FOREST("Forêt", listOf("way[\"landuse\"=\"forest\"][\"name\"]", "way[\"natural\"=\"wood\"][\"name\"]")),
+        LODGING("Hébergement de randonnée", listOf("nwr[\"tourism\"~\"alpine_hut|wilderness_hut|camp_site|guest_house|hostel\"]")),
     }
 
     private val CATEGORY_WORDS = listOf(
@@ -202,7 +208,7 @@ object OsmPlaces {
 
     private fun kindOf(tags: Map<String, String>): String = when {
         tags["amenity"] == "drinking_water" || tags["man_made"] == "water_tap" || tags["natural"] == "spring" -> "WATER"
-        tags["tourism"] in setOf("alpine_hut", "wilderness_hut", "camp_site") || tags["amenity"] == "shelter" -> "LODGING"
+        tags["tourism"] in setOf("alpine_hut", "wilderness_hut", "camp_site", "guest_house", "hostel") || tags["amenity"] == "shelter" -> "LODGING"
         tags["shop"] in setOf("convenience", "supermarket", "general") -> "SUPPLY"
         else -> "PRACTICAL"
     }
