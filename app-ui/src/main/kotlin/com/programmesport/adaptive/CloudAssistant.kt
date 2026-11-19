@@ -786,7 +786,7 @@ internal class RouteTool(
         // Recette 19/11 : une durée se convertit avec l'allure habituelle de la personne quand le journal la connaît.
         val paceNote = if (minutes != null && s("distance_km") == null) personalPace(pratique)?.let { p ->
             "\nDistance calculée sur ton allure habituelle (${if (pratique == "velo") "${"%.1f".format(java.util.Locale.FRANCE, p.kmh)} km/h" else p.paceFr}, ${p.samples} sorties récentes)."
-        } ?: "\nAllure habituelle inconnue (moins de 3 sorties comparables) : distance estimée sur une allure moyenne." else ""
+        } ?: "\nPas d'allure personnelle fiable (moins de 3 sorties comparables, ou aucune depuis 45 jours) : distance estimée sur une allure moyenne pour cette pratique ; dis-le à la personne." else ""
         val wanted = (arguments["etapes"] as? kotlinx.serialization.json.JsonArray).orEmpty()
             .mapNotNull { (it as? kotlinx.serialization.json.JsonPrimitive)?.content?.trim()?.takeIf { n -> n.length in 3..120 } }.distinct().take(6)
         val arrival = s("arrivee")?.take(80)
