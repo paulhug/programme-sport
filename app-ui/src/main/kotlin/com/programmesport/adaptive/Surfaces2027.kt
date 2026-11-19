@@ -56,9 +56,9 @@ import com.programmesport.experience.timeline.LifeTimeline
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-// Encodage des graphiques (données, pas décor) : l'orange de l'entraînement, le bleu de l'assistant pour l'hypothèse.
+// Encodage des graphiques (données, pas décor), sans orange : ardoise pour le réel, bleu pour l'hypothèse.
 private val ScanA = Color(0xFF2F6BEF)
-private val AmberA = Color(0xFFE0603A)
+private val AmberA = Color(0xFF46536B)  // ardoise : le réel (prévu, proposé) ; le bleu reste l'hypothèse
 
 // ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 // P4 — L'ACTION : préparée (cadre braise pointillé, rien n'est écrit), réalisée (cadre or plein, reçu, annulation).

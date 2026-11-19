@@ -99,8 +99,8 @@ import kotlinx.coroutines.withContext
 private val Ink = Color(0xFF14181F)
 private val Violet = Color(0xFF2F6BEF)
 private val Teal = Color(0xFF0F8784)
-private val Gold = Color(0xFFD9821A)
-private val Ember = Color(0xFFE0603A)
+private val Gold = Color(0xFF1D3F9E)
+private val Ember = Color(0xFF2459D6)
 
 private fun momentColor(k: MomentKind) = when (k) {
     MomentKind.RECORD_LOAD, MomentKind.RECORD_DISTANCE, MomentKind.RECORD_TEST -> Gold
@@ -806,7 +806,7 @@ private fun GlanceWide(g: GlanceSnapshot, ops: NativeDrawOps?) {
                     Text("Aucune séance au planning", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, modifier = Modifier.testTag("glance-nothing"))
                 }
                 Text(g.weekFr, style = MaterialTheme.typography.labelSmall, color = Color.White.copy(alpha = .7f))
-                Text(g.chapterFr, style = MaterialTheme.typography.labelSmall, color = Color(0xFFF2B36B))
+                Text(g.chapterFr, style = MaterialTheme.typography.labelSmall, color = Color(0xFFB9CCFF))
             }
         }
     }
