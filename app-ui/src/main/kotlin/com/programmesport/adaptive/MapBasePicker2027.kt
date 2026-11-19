@@ -69,7 +69,7 @@ internal fun MapBasePicker2027(selected: MapLayer?, choose: (MapLayer) -> Unit) 
 internal fun mapThemeIcon(theme: MapTheme): ImageVector = when (theme) {
     MapTheme.CYCLE -> SportIcons.Routes; MapTheme.RUN -> OutdoorIcons2027.Trace; MapTheme.WATER -> OutdoorIcons2027.Water
     MapTheme.BOUNDARIES -> SportIcons.Layers; MapTheme.HUTS -> SportIcons.Hut; MapTheme.PEAKS -> SportIcons.Mountain
-    MapTheme.TOILETS -> SportIcons.Toilet; MapTheme.HIKING -> OutdoorIcons2027.Trace; MapTheme.MTB -> SportIcons.Routes; MapTheme.CYCLE_ROUTES -> SportIcons.Routes; MapTheme.SKI -> SportIcons.Mountain
+    MapTheme.TOILETS -> SportIcons.Toilet; MapTheme.HIKING -> OutdoorIcons2027.Trace; MapTheme.MTB -> SportIcons.Routes; MapTheme.CYCLE_ROUTES -> SportIcons.Routes; MapTheme.SKI -> SportIcons.Mountain; MapTheme.CAMPING -> SportIcons.Hut
 }
 
 /** Une section du panneau des calques : un titre, des lignes à interrupteur. */

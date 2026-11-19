@@ -567,7 +567,7 @@ internal class GuardedTileRequest(
 /** Calques thématiques activables : la carte reste lisible, chacun ajoute ce qu'il cherche. */
 internal enum class MapTheme(val titleFr: String) {
     CYCLE("Pistes cyclables"), RUN("Chemins et sentiers"), WATER("Points d'eau"), BOUNDARIES("Régions et départements"),
-    HUTS("Refuges et abris"), PEAKS("Sommets"), TOILETS("Toilettes"),
+    HUTS("Refuges et abris"), PEAKS("Sommets"), TOILETS("Toilettes"), CAMPING("Campings et bivouacs"),
     HIKING("Itinéraires de randonnée balisés"), MTB("Itinéraires VTT"), CYCLE_ROUTES("Véloroutes et EuroVelo"), SKI("Pistes de ski et ski de randonnée")
 }
 
@@ -1538,7 +1538,7 @@ internal fun routeMapStyle(layers: List<MapLayer>, route: RunningRoute?, alterna
             // Les points (eau, toilettes, refuges) n'existent qu'au niveau de tuile 14 : une source jumelle, déclarée en 256 px,
             // charge ce niveau dès le zoom 13 de la carte, sans aucune autre requête que les tuiles du même fond.
             val dense = "$src-dense-poi"
-            if (MapTheme.WATER in themes || MapTheme.HUTS in themes || MapTheme.TOILETS in themes) sources[dense] = JsonObject(buildMap {
+            if (MapTheme.WATER in themes || MapTheme.HUTS in themes || MapTheme.TOILETS in themes || MapTheme.CAMPING in themes) sources[dense] = JsonObject(buildMap {
                 putAll(sources.getValue(src).jsonObject); put("tileSize", JsonPrimitive(256)); put("minzoom", JsonPrimitive(13))
             })
             if (MapTheme.RUN in themes) cased("run","transportation",runnable,"#B5531F",1.2f,3.2f,11,
@@ -1582,6 +1582,7 @@ internal fun routeMapStyle(layers: List<MapLayer>, route: RunningRoute?, alterna
                     JsonArray(listOf(literal("concat"),frName(),literal(" · "),JsonArray(listOf(literal("to-string"),JsonArray(listOf(literal("get"),literal("ele"))))),literal(" m"))),
                     frName())),11)
             if (MapTheme.TOILETS in themes) marker("toilets","poi",either("toilets"),"#3B6EA8",5.5f,13,literal("WC"),15,dense)
+            if (MapTheme.CAMPING in themes) marker("camping","poi",either("camp_site","caravan_site"),"#2E7A28",6f,13,frName(),14,dense)
         }
         // Surcouches complètes (monde entier, très fournies en Europe) : toutes peuvent s'empiler.
         fun overlay(theme:MapTheme,id:String,template:String,maxzoom:Int,opacity:Float) {
