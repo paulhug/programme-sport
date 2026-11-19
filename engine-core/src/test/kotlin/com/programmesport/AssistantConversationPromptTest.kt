@@ -98,6 +98,19 @@ class AssistantConversationPromptTest {
     }
 
     @Test
+    fun `l'IA en ligne garde bien plus du fil que le modele local`() {
+        val turns = (1..30).map { i -> profile.turn("message $i", answer = "réponse $i " + "x".repeat(1500)) }
+        val local = AssistantConversationPrompt.replay(turns)
+        val online = AssistantConversationPrompt.replay(turns, online = true)
+        assertTrue(local.size <= AssistantConversationPrompt.REPLAYED_TURNS)
+        assertTrue(online.size in (local.size + 1)..AssistantConversationPrompt.ONLINE_REPLAYED_TURNS)
+        assertTrue(online.sumOf { it.first.length + it.second.length } <= AssistantConversationPrompt.ONLINE_REPLAY_CHARACTERS + 4000)
+        assertEquals("message 30", online.last().first.substringBefore("\n"))
+        // Une réponse longue n'est plus réduite à 900 caractères pour l'IA en ligne.
+        assertTrue(online.last().second.length > 900)
+    }
+
+    @Test
     fun `la reprise rejoue les derniers echanges avec leurs calculs`() {
         val turns = (1..6).map { i ->
             profile.turn("message $i", answer = "réponse $i").copy(engineFacts = if (i == 6) listOf("Calcul exact du moteur : x") else emptyList())

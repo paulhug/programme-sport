@@ -250,7 +250,7 @@ object AssistantTurnRunner {
         val conversation = ChatConversation(
             key = AssistantConversationPrompt.key(conversationId, preface),
             preface = preface,
-            replay = AssistantConversationPrompt.replay(permittedPrevious),
+            replay = AssistantConversationPrompt.replay(permittedPrevious, online = backend.supportsTools),
             turnCount = turnCount,
             correction = AssistantConversationPrompt.correction(permittedPrevious),
             outputTokens = if (detail || permittedHealthAnswer != null) null else AssistantPromptBudget.BRIEF_OUTPUT_TOKENS,

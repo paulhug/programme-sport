@@ -89,23 +89,30 @@ object AssistantConversationPrompt {
      * le début d'une longue explication.
      */
     const val REPLAY_CHARACTERS = 4000
+    /** IA en ligne : les 24 derniers échanges, 30 000 caractères au plus (≈ 8 000 jetons), réponses de 2 500 caractères. */
+    const val ONLINE_REPLAYED_TURNS = 24
+    const val ONLINE_REPLAY_CHARACTERS = 30_000
+    private const val ONLINE_ANSWER_CHARACTERS = 2500
     private const val REPLAYED_ANSWER_CHARACTERS = 900
 
     /** Les échanges rejoués à la reconstruction, du plus ancien au plus récent, dans [REPLAY_CHARACTERS]. */
-    fun replay(previous: List<AssistantTurn>): List<Pair<String, String>> {
+    fun replay(previous: List<AssistantTurn>, online: Boolean = false): List<Pair<String, String>> {
         val kept = ArrayDeque<Pair<String, String>>()
         var used = 0
-        val recent = previous.takeLast(REPLAYED_TURNS)
+        // Recette 19/11 : l'IA en ligne (fenêtre de plus de 100 000 jetons) garde bien plus du fil que le modèle du téléphone.
+        val budget = if (online) ONLINE_REPLAY_CHARACTERS else REPLAY_CHARACTERS
+        val answerMax = if (online) ONLINE_ANSWER_CHARACTERS else REPLAYED_ANSWER_CHARACTERS
+        val recent = previous.takeLast(if (online) ONLINE_REPLAYED_TURNS else REPLAYED_TURNS)
         for (turn in recent.asReversed()) {
             if (turn.answer.isBlank()) continue
             // V1.1 lot 3 : seules les notes du dernier échange sont rejouées. Les répéter sous chaque ancien tour
             // remplissait la fenêtre du modèle local, qui jetait alors toute la conversation.
-            val pair = if (turn !== recent.last()) turn.userText to shorten(turn.answer) else {
+            val pair = if (turn !== recent.last()) turn.userText to shorten(turn.answer, answerMax) else {
                 val datedFacts = listOf("Échange du ${java.time.Instant.ofEpochMilli(turn.at)} : ces faits décrivent cette date.") + turn.engineFacts
-                (turn.userText + notes(datedFacts, turn.actions)) to shorten(turn.answer)
+                (turn.userText + notes(datedFacts, turn.actions)) to shorten(turn.answer, answerMax)
             }
             val size = pair.first.length + pair.second.length
-            if (kept.isNotEmpty() && used + size > REPLAY_CHARACTERS) break
+            if (kept.isNotEmpty() && used + size > budget) break
             kept.addFirst(pair)
             used += size
         }
@@ -113,9 +120,9 @@ object AssistantConversationPrompt {
     }
 
     /** Une longue réponse rejouée garde ses premières phrases entières. */
-    private fun shorten(answer: String): String {
-        if (answer.length <= REPLAYED_ANSWER_CHARACTERS) return answer
-        val cut = answer.take(REPLAYED_ANSWER_CHARACTERS)
+    private fun shorten(answer: String, max: Int = REPLAYED_ANSWER_CHARACTERS): String {
+        if (answer.length <= max) return answer
+        val cut = answer.take(max)
         val end = cut.lastIndexOfAny(charArrayOf('.', '!', '?'))
         return (if (end > 200) cut.substring(0, end + 1) else cut) + " […]"
     }
