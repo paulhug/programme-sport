@@ -83,14 +83,6 @@ class AssistantToolbox(
         return text
     }
 
-    /**
-     * Les appels d'un même round qui peuvent tourner ensemble : des outils différents, sans deux outils qui pilotent le
-     * planificateur d'Explorer ni deux lectures Santé. Sinon l'ordre reste séquentiel.
-     */
-    fun parallelizable(names: List<String>): Boolean = names.size > 1 && names.distinct().size == names.size &&
-        names.count { it in PLANNER_TOOLS } <= 1 && names.none { n -> external.firstOrNull { it.spec.name == n } == null } &&
-        names.none { it.startsWith("lire_sante") }
-
     private fun str(a: JsonObject, k: String) = (a[k] as? JsonPrimitive)?.contentOrNull?.trim()?.takeIf { it.isNotEmpty() }
 
     private suspend fun run(name: String, a: JsonObject): ToolOutput {
@@ -186,8 +178,6 @@ class AssistantToolbox(
     companion object {
         const val MAX_RESULT_CHARACTERS = 4000
         const val MAX_ROUNDS = 4
-        /** Les outils qui pilotent l'état partagé du planificateur d'Explorer : jamais deux à la fois. */
-        val PLANNER_TOOLS = setOf("calculer_itineraire", "preparer_sortie", "commenter_sortie")
 
         private fun obj(vararg props: Pair<String, JsonObject>, required: List<String> = emptyList()) = buildJsonObject {
             put("type", "object")

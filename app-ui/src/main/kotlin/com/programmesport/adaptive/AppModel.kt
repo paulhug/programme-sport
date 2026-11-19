@@ -636,7 +636,9 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                         osmNear = { category, box -> assistantOsm(category, box) })
                 ).map(AssistantToolProgress::wrap).associateBy { it.spec.name } }
                 val localPlanner: suspend (String) -> com.programmesport.ToolOutput? = { text ->
-                    LocalPlannerRequests.parse(text)?.let { call -> plannerTools[call.tool]?.run(call.arguments) } }
+                    // Une relance (« et en vélo ? », « plus court ») reprend la dernière demande de ce fil.
+                    (LocalPlannerRequests.parse(text) ?: LocalPlannerRequests.followUp(text, lastPlannerCall[conversation]))?.let { call ->
+                        plannerTools[call.tool]?.run(call.arguments)?.also { if (it.routes.isNotEmpty()) lastPlannerCall[conversation] = call } } }
                 val result = interpretAssistant(repo, state, pack, backend, clarificationRequest ?: prompt, conversation, cloudEnabled = cloud, forbidHealth = forbidHealth,
                     localPlanner = if (cloud) null else localPlanner,
                     clarificationSource = clarificationSource, persistedText = if(clarificationRequest!=null)prompt else null,
@@ -780,6 +782,8 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     /** OpenStreetMap pour l'Assistant : même porte qu'Explorer (un appel toutes les 2 s au plus, sans cache en clair). */
     private val osmSearch by lazy { MapHttp(java.io.File(app.cacheDir, "osm-gate"), minimumIntervalMillis = 2000).let { http ->
         OsmSearch { url -> http.text(url, ttlSeconds = 0, cacheResponse = false, retryTransient = false, channel = MapChannel.PLACES) } } }
+    /** La dernière demande de parcours, lieux ou trek par fil, pour reprendre une relance. Mémoire vive seulement. */
+    private val lastPlannerCall = java.util.concurrent.ConcurrentHashMap<String, LocalPlannerRequests.Call>()
     private val placeMemo = SessionMemo<Pair<String, GeoPoint>>()
     private val osmMemo = SessionMemo<OsmPlaces.Parse>()
     /** Lieu nommé (avec pays éventuel), mémorisé pour la session. */

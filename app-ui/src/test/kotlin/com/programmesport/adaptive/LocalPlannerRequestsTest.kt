@@ -46,4 +46,16 @@ class LocalPlannerRequestsTest {
         assertTrue(LocalPlannerRequests.mentionsHere("des agrès près de chez moi"))
         assertFalse(LocalPlannerRequests.mentionsHere("Une boucle de 10 km depuis Annecy"))
     }
+
+    @Test fun shortFollowUpsReuseThePreviousRequest() {
+        val first = LocalPlannerRequests.parse("Un parcours de 10 km depuis Annecy")!!
+        val bike = LocalPlannerRequests.followUp("et en vélo ?", first)!!
+        assertEquals("velo", arg(bike, "pratique")); assertEquals("Annecy", arg(bike, "depart")); assertEquals("10.0", arg(bike, "distance_km"))
+        assertEquals("7.0", arg(LocalPlannerRequests.followUp("plus court", first)!!, "distance_km"))
+        val timed = LocalPlannerRequests.followUp("et en 45 min ?", first)!!
+        assertEquals("45.0", arg(timed, "duree_min")); assertNull(timed.arguments["distance_km"])
+        assertEquals("Chamonix", arg(LocalPlannerRequests.followUp("et depuis Chamonix ?", first)!!, "depart"))
+        assertNull("une vraie nouvelle question n'est pas une relance", LocalPlannerRequests.followUp("Comment va ma récupération ?", first))
+        assertNull(LocalPlannerRequests.followUp("et en vélo ?", null))
+    }
 }

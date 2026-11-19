@@ -24,8 +24,6 @@ import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
@@ -395,10 +393,8 @@ internal class MistralChatBackend(
                 if (!ownership.current(owner) || apiKey() != key || accessRevision?.let { it() !== revision } == true || policyRevision?.let { it() !== policy } == true)
                     throw CancellationException("Accès Mistral révoqué pendant les outils.")
             })
-            // Des outils indépendants (météo et lieux, par exemple) tournent ensemble ; l'ordre des résultats est conservé.
-            val results = if (tools.parallelizable(calls.map { it.second })) kotlinx.coroutines.coroutineScope {
-                calls.map { (id, name, args) -> async { one(id, name, args) } }.awaitAll() }
-                else calls.map { (id, name, args) -> one(id, name, args) }
+            // Séquentiel à dessein : une révocation pendant un outil empêche le suivant de démarrer (CloudToolOwnershipTest).
+            val results = calls.map { (id, name, args) -> one(id, name, args) }
             extra = kotlinx.serialization.json.JsonArray(extra + acc.assistantMessage() + results)
         }
         currentCoroutineContext().ensureActive()
@@ -535,9 +531,7 @@ internal class AnthropicChatBackend(
                 if (!ownership.current(owner) || apiKey() != key || accessRevision?.let { it() !== revision } == true || policyRevision?.let { it() !== policy } == true)
                     throw CancellationException("Accès Claude révoqué pendant les outils.")
             }
-            val results = if (tools.parallelizable(uses.map { it.second })) kotlinx.coroutines.coroutineScope {
-                uses.map { (id, name, args) -> async { one(id, name, args) } }.awaitAll() }
-                else uses.map { (id, name, args) -> one(id, name, args) }
+            val results = uses.map { (id, name, args) -> one(id, name, args) }
             extra = kotlinx.serialization.json.JsonArray(extra + acc.assistantMessage() + AnthropicProtocol.Accumulator.toolResults(results))
         }
         currentCoroutineContext().ensureActive()

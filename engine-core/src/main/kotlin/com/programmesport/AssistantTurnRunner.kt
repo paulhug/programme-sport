@@ -321,10 +321,10 @@ object AssistantTurnRunner {
         } catch (e: kotlin.coroutines.cancellation.CancellationException) {
             // Seul un délai dépassé devient un repli ; une vraie annulation remonte.
             if (!e.javaClass.name.endsWith("TimeoutCancellationException")) throw e
-            return failed(plan, requestedModelId, intent, AssistantFallbackReason.TIMEOUT, e.message, clock() - started)
+            return failed(plan, requestedModelId, intent, AssistantFallbackReason.TIMEOUT, e.message, clock() - started, online = backend.supportsTools)
         } catch (t: Throwable) {
             if (ScreenFailures.fatal(t)) throw t
-            return failed(plan, requestedModelId, intent, AssistantEngineDiagnosis.classify(t), t.message, clock() - started)
+            return failed(plan, requestedModelId, intent, AssistantEngineDiagnosis.classify(t), t.message, clock() - started, online = backend.supportsTools)
         }
 
         if(permittedHealthAnswer==null && !capabilityMode && toolbox?.healthNarration==null)actionSafeStream.finish()
@@ -416,10 +416,25 @@ object AssistantTurnRunner {
         return "\n\nRésultat de ${tool.spec.name} (vérifié par l'app) :\n$out\nRéponds à partir de ce résultat seulement, en commençant par sa phrase cadre."
     }
 
+    /**
+     * L'IA en ligne n'a pas répondu : le fil dit pourquoi (plafond, réseau, délai…) et ce qu'on peut faire, au lieu d'une
+     * phrase du moteur qui ne répondrait pas à la question. Le message vient du transport, déjà rédigé pour la personne.
+     */
+    internal fun onlineFailureFr(reason: AssistantFallbackReason, message: String?): String {
+        val why = message?.trim()?.takeIf { it.isNotEmpty() && it.length <= 200 && !it.contains("Exception") }?.trimEnd('.')
+            ?: if (reason == AssistantFallbackReason.TIMEOUT) "elle n'a pas répondu à temps" else "elle est injoignable pour l'instant"
+        val next = when {
+            why.contains("Plafond", ignoreCase = true) || why.contains("plafond") -> "Relève le plafond dans Réglages de l'Assistant, ou passe sur le modèle du téléphone."
+            reason == AssistantFallbackReason.TIMEOUT -> "Réessaie dans un instant, ou pose une question plus courte."
+            else -> "Vérifie la connexion puis réessaie ; le modèle du téléphone peut aussi répondre."
+        }
+        return "Je n'ai pas pu obtenir la réponse de l'IA en ligne : $why. $next"
+    }
+
     private fun failed(
         plan: AssistantTurnPlan, modelId: String, intent: String,
-        reason: AssistantFallbackReason, message: String?, latency: Long,
-    ) = Outcome(plan.fallback, plan, AssistantEngineReport(
+        reason: AssistantFallbackReason, message: String?, latency: Long, online: Boolean = false,
+    ) = Outcome(if (online) onlineFailureFr(reason, message) else plan.fallback, plan, AssistantEngineReport(
         engine = AssistantEngine.DETERMINISTIC, modelId = modelId, reason = reason,
         detail = AssistantEngineDiagnosis.explanation(reason) + (message?.takeIf { it.isNotBlank() }?.let { " ($it)" }.orEmpty()),
         latencyMs = latency, intent = intent,

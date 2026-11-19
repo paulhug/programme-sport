@@ -98,18 +98,6 @@ class AssistantToolboxTest {
         assertTrue(ran); assertEquals("Trek de 3 jour(s)", text)
     }
 
-    @Test fun onlyIndependentApplicationToolsRunTogether() {
-        fun tool(n: String) = object : ExternalTool { override val spec = ToolSpec(n, n, JsonObject(emptyMap()))
-            override suspend fun run(arguments: JsonObject) = ToolOutput(n) }
-        val b = box(external = listOf("meteo", "trouver_lieux", "calculer_itineraire", "preparer_sortie", "lire_sante").map(::tool))
-        assertTrue(b.parallelizable(listOf("meteo", "trouver_lieux")))
-        assertTrue(b.parallelizable(listOf("meteo", "calculer_itineraire")))
-        assertFalse("deux outils du planificateur", b.parallelizable(listOf("calculer_itineraire", "preparer_sortie")))
-        assertFalse("même outil deux fois", b.parallelizable(listOf("meteo", "meteo")))
-        assertFalse("outil du moteur", b.parallelizable(listOf("meteo", "lire_objectifs")))
-        assertFalse("Santé", b.parallelizable(listOf("meteo", "lire_sante")))
-        assertFalse(b.parallelizable(listOf("meteo")))
-    }
 
 }
 

@@ -84,6 +84,40 @@ internal object LocalPlannerRequests {
         return null
     }
 
+    /**
+     * Une relance courte dans le même fil reprend la dernière demande de parcours ou de trek : « et en vélo ? »,
+     * « plus court », « plus long », « en 1 h », « depuis Annecy ». Null si ce n'est pas une relance ou s'il n'y a rien à reprendre.
+     */
+    fun followUp(original: String, previous: Call?): Call? {
+        previous ?: return null
+        val clean = flat(original)
+        if (clean.length > 80 || previous.tool == "trouver_lieux" && !Regex("\\b(?:plus loin|plus large|plus pres)\\b").containsMatchIn(clean)) return null
+        val args = previous.arguments.toMutableMap()
+        var changed = false
+        fun set(k: String, v: kotlinx.serialization.json.JsonElement) { args[k] = v; changed = true }
+        when {
+            Regex("\\b(?:velo|vtt|gravel)\\b").containsMatchIn(clean) -> set("pratique", kotlinx.serialization.json.JsonPrimitive("velo"))
+            Regex("\\b(?:a pied|en courant|course|footing)\\b").containsMatchIn(clean) -> set("pratique", kotlinx.serialization.json.JsonPrimitive("course"))
+            Regex("\\b(?:rando|randonnee|marche|en marchant)\\b").containsMatchIn(clean) -> set("pratique", kotlinx.serialization.json.JsonPrimitive("randonnee"))
+            Regex("\\btrail\\b").containsMatchIn(clean) -> set("pratique", kotlinx.serialization.json.JsonPrimitive("trail"))
+        }
+        fun scale(k: String, f: Double) = (args[k] as? kotlinx.serialization.json.JsonPrimitive)?.content?.toDoubleOrNull()?.let { set(k, kotlinx.serialization.json.JsonPrimitive(Math.round(it * f * 10) / 10.0)) }
+        when {
+            Regex("\\b(?:plus court|moins long|moins loin|plus courte)\\b").containsMatchIn(clean) -> { scale("distance_km", .7); scale("duree_min", .7); scale("km_par_jour", .75) }
+            Regex("\\b(?:plus long|plus loin|plus longue)\\b").containsMatchIn(clean) -> { scale("distance_km", 1.4); scale("duree_min", 1.4); scale("km_par_jour", 1.3) }
+            Regex("\\b(?:plus large|plus pres)\\b").containsMatchIn(clean) && previous.tool == "trouver_lieux" ->
+                set("rayon_km", kotlinx.serialization.json.JsonPrimitive(if (clean.contains("large") || clean.contains("loin")) 15 else 2))
+        }
+        Regex("(\\d+(?:[.,]\\d+)?)\\s*(?:km|kilometres?)\\b").find(clean)?.groupValues?.get(1)?.replace(',', '.')?.toDoubleOrNull()
+            ?.takeIf { previous.tool == "calculer_itineraire" }?.let { args.remove("duree_min"); set("distance_km", kotlinx.serialization.json.JsonPrimitive(it)) }
+        Regex("(\\d+)\\s*(?:min|minutes)\\b").find(clean)?.groupValues?.get(1)?.toDoubleOrNull()
+            ?.takeIf { previous.tool == "calculer_itineraire" }?.let { args.remove("distance_km"); set("duree_min", kotlinx.serialization.json.JsonPrimitive(it)) }
+        place(original, clean)?.takeIf { Regex("\\b(?:depuis|au depart de|plutot)\\b").containsMatchIn(clean) || it == "ma position" }
+            ?.let { set(if (previous.tool == "trouver_lieux") "autour_de" else "depart", kotlinx.serialization.json.JsonPrimitive(it)) }
+        if (!changed || !Regex("^(?:et|plutot|plus|moins|en|a|depuis|sinon|pareil|meme|la meme|le meme|et si|version)\\b").containsMatchIn(clean)) return null
+        return Call(previous.tool, JsonObject(args))
+    }
+
     /** Le texte d'un outil, rendu lisible sans modèle : sans les consignes adressées au modèle. */
     fun answerFr(toolText: String): String = toolText.lines()
         .filterNot { l -> listOf("Compare et dis-le", "ne cite AUCUN lieu", "propose la météo", "Utilise preparer_trek", "Cherche un lieu de ce pays")
