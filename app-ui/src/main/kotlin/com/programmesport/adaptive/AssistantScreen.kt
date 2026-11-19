@@ -676,7 +676,7 @@ private fun AssistantScreenWithSwitch(
                     if (known != null) vm.routeController.select(known)
                     else AssistantRouteMemory.byTurn[turn.id]?.let { all ->
                         // Étapes calculées hors du planificateur (trek) : on montre le trek entier, l'étape touchée sélectionnée.
-                        val shown = all.filter { it.points.size >= 2 }.map(AssistantRouteMemory::asRoute)
+                        val shown = all.mapNotNull(AssistantRouteMemory::asRoute)
                         if (shown.isNotEmpty()) {
                             vm.routeController.showImported(shown)
                             shown.firstOrNull { it.id == target }?.let(vm.routeController::select)

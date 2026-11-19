@@ -846,6 +846,7 @@ internal class RouteTool(
         val target = when { minutes != null -> "\nDemandé : ${minutes.toInt()} min (≈ ${"%.1f".format(java.util.Locale.FRANCE, km)} km). Compare et dis-le si l'écart est grand."
             km != null && found.isNotEmpty() -> "\nDemandé : ${"%.1f".format(java.util.Locale.FRANCE, km)} km. Compare et dis-le si l'écart est grand."
             else -> "" }
+        done.routes.take(3).forEach { AssistantRouteMemory.keepGeometry(it.id, it.points) }
         val structured = done.routes.take(3).map { r -> com.programmesport.RouteProposal(r.id, r.name, r.distanceM, r.ascentM,
             RouteComposition.minutesFor(r.distanceM / 1000, pratique, r.durationEstimateSeconds),
             mapOf("course" to "Course","trail" to "Trail","marche" to "Marche","randonnee" to "Randonnée","velo" to "Vélo")[pratique], com.programmesport.RouteProposal.reduce(r.points)) }
@@ -1218,6 +1219,7 @@ internal class TrekTool(
             val margin = com.programmesport.OutingPrep.sun(date, last, zone)?.let { sun ->
                 com.programmesport.OutingPrep.daylightMarginMinutes(date.atTime(8, 0).atZone(zone), minutes, sun) }
             val warnings = com.programmesport.TrekPlanning.warnings(st, minutes, near?.first, nearParse != null && !nearParse.failed, waters, margin)
+            AssistantRouteMemory.keepGeometry("$key#$n", st.points)
             proposals += com.programmesport.RouteProposal("$key#$n", "Étape $n", st.distanceM, st.ascentM, minutes, practiceFr,
                 com.programmesport.RouteProposal.reduce(st.points), stage = n, endFr = near?.first ?: e.second, warningsFr = warnings)
             text += "$label : ${com.programmesport.TrekPlanning.km(st.distanceM)} km" + (st.ascentM?.let { " · D+ ${it.toInt()} m" } ?: "") +

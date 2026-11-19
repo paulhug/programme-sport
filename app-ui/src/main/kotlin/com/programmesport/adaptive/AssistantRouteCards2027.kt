@@ -32,12 +32,26 @@ internal object AssistantRouteMemory {
     val byTurn = mutableStateMapOf<String, List<RouteProposal>>()
     fun remember(turnId: String, routes: List<RouteProposal>) { if (routes.isNotEmpty()) byTurn[turnId] = routes }
 
-    /** Un parcours affichable sur la carte à partir d'une proposition (tracé réduit, non enregistré). */
-    fun asRoute(r: RouteProposal): com.programmesport.RunningRoute = com.programmesport.RunningRoute(
-        id = r.id, name = (r.stage?.let { "Jour $it · " } ?: "") + r.titleFr, origin = r.points.first(), points = r.points,
+    /**
+     * La géométrie complète des propositions de la session (le fil ne garde que 200 points) : 24 tracés au plus, les plus
+     * récemment touchés. Mémoire vive seulement, jamais écrite.
+     */
+    private val full = object : LinkedHashMap<String, List<com.programmesport.GeoPoint>>(32, .75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, List<com.programmesport.GeoPoint>>?) = size > 24
+    }
+    @Synchronized fun keepGeometry(id: String, points: List<com.programmesport.GeoPoint>) { if (points.size >= 2) full[id] = points }
+    @Synchronized fun geometry(id: String): List<com.programmesport.GeoPoint>? = full[id]
+
+    /** Un parcours affichable sur la carte à partir d'une proposition (tracé complet s'il est en mémoire, sinon réduit ; non enregistré). */
+    fun asRoute(r: RouteProposal): com.programmesport.RunningRoute? {
+        val points = geometry(r.id) ?: r.points
+        if (points.size < 2) return null
+        return com.programmesport.RunningRoute(
+        id = r.id, name = (r.stage?.let { "Jour $it · " } ?: "") + r.titleFr, origin = points.first(), points = points,
         distanceM = r.distanceM, requestedDistanceM = null, durationEstimateSeconds = r.durationMin?.times(60), ascentM = r.ascentM,
         mode = com.programmesport.RunMode.TRAIL, source = "Assistant · OpenStreetMap", computedAt = System.currentTimeMillis(),
         notes = r.warningsFr)
+    }
 }
 
 internal fun routeKmFr(m: Double): String =
