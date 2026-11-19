@@ -16,7 +16,7 @@ internal object NativeMapCredits {
         }
         val overlays = buildList {
             if (MapTheme.CYCLE in themes) add("CyclOSM")
-            if (MapTheme.HIKING in themes || MapTheme.MTB in themes || MapTheme.CYCLE_ROUTES in themes || MapTheme.SKI in themes || MapTheme.RIDING in themes) add("Waymarked Trails")
+            if (MapTheme.HIKING in themes || MapTheme.MTB in themes || MapTheme.CYCLE_ROUTES in themes || MapTheme.SKI in themes) add("Waymarked Trails")
         }.joinToString("") { " · $it" }
         return base + (if(layer==MapLayer.OSM && ignOverlay)" · IGN" else "") + (if(winter)" · Petzl" else "") + overlays
     }

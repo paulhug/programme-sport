@@ -184,10 +184,11 @@ class MapLayersTest {
             }
         }
         compose.onNodeWithText("−").performScrollTo().performClick() // 15 -> 14
-        compose.onNodeWithTag("layer-slopes").performScrollTo().performClick().assertIsSelected()
-        compose.onNodeWithTag("layer-winter").performScrollTo().performClick().assertIsSelected()
+        compose.onNodeWithTag("layer-slopes").performScrollTo().performClick().assertIsOn()
+        compose.onNodeWithTag("layer-winter").performScrollTo().performClick().assertIsOn()
         compose.onNodeWithTag("map-about").performScrollTo().performClick()
         compose.onNodeWithTag("open-topo25").performScrollTo()
+        compose.onNodeWithTag("map-gestures").performScrollTo()
         compose.waitUntil(10000) {
             val bitmap = compose.onNodeWithTag("map-gestures").captureToImage().asAndroidBitmap()
             val pixels = IntArray(bitmap.width * bitmap.height)
@@ -199,8 +200,8 @@ class MapLayersTest {
             } > 100
         }
         capture("19-couches-ign")
-        compose.onNodeWithTag("layer-slopes").performScrollTo().performClick().assertIsNotSelected()
-        compose.onNodeWithTag("layer-winter").assertIsSelected()
+        compose.onNodeWithTag("layer-slopes").performScrollTo().performClick().assertIsOff()
+        compose.onNodeWithTag("layer-winter").assertIsOn()
     }
 
     @Test

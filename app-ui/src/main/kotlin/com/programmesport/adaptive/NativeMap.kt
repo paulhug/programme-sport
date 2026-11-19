@@ -785,36 +785,22 @@ internal fun NativeRouteMap(
             }
         }
         if(!local && !regionalOn) {
-        Text("Calques", style = MaterialTheme.typography.titleSmall)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilterChip(
-                relief,
-                { relief = !relief },
-                label = { Text("Relief ombré") },
-                modifier = Modifier.heightIn(min = 48.dp),
-            )
-            FilterChip(
-                contours,
-                { contours = !contours },
-                label = { Text("Courbes de niveau") },
-                modifier = Modifier.heightIn(min = 48.dp),
-            )
-            FilterChip(
-                slopes,
-                { slopes = !slopes },
-                label = { Text(MapLayer.SLOPES.title) },
-                modifier = Modifier.heightIn(min = 48.dp).testTag("layer-slopes"),
-            )
-            FilterChip(
-                winter,
-                { winter = !winter },
-                label = { Text(MapLayer.WINTER.title) },
-                modifier = Modifier.heightIn(min = 48.dp).testTag("layer-winter"),
-            )
-            MapTheme.entries.forEach { theme ->
-                FilterChip(theme in themes, { themeNames = if (theme in themes) themeNames - theme.name else themeNames + theme.name },
-                    label = { Text(theme.titleFr) }, modifier = Modifier.heightIn(min = 48.dp).testTag("layer-theme-${theme.name.lowercase()}"),
-                    leadingIcon = { Icon(mapThemeIcon(theme), null, Modifier.size(18.dp)) })
+        // Recette 19/11 : sections et interrupteurs, comme les applis de terrain ; tout reste cumulable.
+        fun flip(t: MapTheme) { themeNames = if (t in themes) themeNames - t.name else themeNames + t.name }
+        MapLayerSection2027("Relief et topographie") {
+            MapLayerRow2027("Relief ombré", OutdoorIcons2027.Mountain, relief, "layer-relief") { relief = !relief }
+            MapLayerRow2027("Courbes de niveau", OutdoorIcons2027.Trace, contours, "layer-contours") { contours = !contours }
+            MapLayerRow2027(MapLayer.SLOPES.title, SportIcons.Mountain, slopes, "layer-slopes") { slopes = !slopes }
+        }
+        MapLayerSection2027("Itinéraires") {
+            listOf(MapTheme.HIKING, MapTheme.RUN, MapTheme.CYCLE, MapTheme.CYCLE_ROUTES, MapTheme.MTB, MapTheme.SKI).forEach { t ->
+                MapLayerRow2027(t.titleFr, mapThemeIcon(t), t in themes, "layer-theme-${t.name.lowercase()}") { flip(t) }
+            }
+            MapLayerRow2027(MapLayer.WINTER.title, SportIcons.Mountain, winter, "layer-winter") { winter = !winter }
+        }
+        MapLayerSection2027("Points utiles") {
+            MapTheme.entries.filter { it !in setOf(MapTheme.HIKING, MapTheme.RUN, MapTheme.CYCLE, MapTheme.CYCLE_ROUTES, MapTheme.MTB, MapTheme.SKI) }.forEach { t ->
+                MapLayerRow2027(t.titleFr, mapThemeIcon(t), t in themes, "layer-theme-${t.name.lowercase()}") { flip(t) }
             }
         }
         if (contours && zoom < 6) Empty("Zoome avec + pour les courbes de niveau.")

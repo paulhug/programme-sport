@@ -568,7 +568,7 @@ internal class GuardedTileRequest(
 internal enum class MapTheme(val titleFr: String) {
     CYCLE("Pistes cyclables"), RUN("Chemins et sentiers"), WATER("Points d'eau"), BOUNDARIES("Régions et départements"),
     HUTS("Refuges et abris"), PEAKS("Sommets"), TOILETS("Toilettes"),
-    HIKING("Itinéraires de randonnée balisés"), MTB("Itinéraires VTT"), CYCLE_ROUTES("Véloroutes et EuroVelo"), SKI("Pistes de ski et ski de randonnée"), RIDING("Itinéraires équestres")
+    HIKING("Itinéraires de randonnée balisés"), MTB("Itinéraires VTT"), CYCLE_ROUTES("Véloroutes et EuroVelo"), SKI("Pistes de ski et ski de randonnée")
 }
 
 internal fun nativeTileRequestAllowed(value:String):Boolean =
@@ -1585,7 +1585,6 @@ internal fun routeMapStyle(layers: List<MapLayer>, route: RunningRoute?, alterna
         overlay(MapTheme.MTB,"overlay-mtb",MapNetworkPolicy.MTB_TILES,17,.9f)
         overlay(MapTheme.CYCLE_ROUTES,"overlay-cycle-routes",MapNetworkPolicy.CYCLE_ROUTE_TILES,17,.9f)
         overlay(MapTheme.SKI,"overlay-ski",MapNetworkPolicy.SKI_TILES,17,.9f)
-        overlay(MapTheme.RIDING,"overlay-riding",MapNetworkPolicy.RIDING_TILES,17,.9f)
         // Terrain 3D seulement quand la caméra est inclinée : à plat, ni grille d'altitude ni calcul GPU.
         if (terrain3D) sources["terrain-dem"]=JsonObject(mapOf("type" to literal("raster-dem"),
             "tiles" to JsonArray(listOf(literal(tileResource(MapNetworkPolicy.TERRAIN_TILES)))),

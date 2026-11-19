@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -67,5 +69,30 @@ internal fun MapBasePicker2027(selected: MapLayer?, choose: (MapLayer) -> Unit) 
 internal fun mapThemeIcon(theme: MapTheme): ImageVector = when (theme) {
     MapTheme.CYCLE -> SportIcons.Routes; MapTheme.RUN -> OutdoorIcons2027.Trace; MapTheme.WATER -> OutdoorIcons2027.Water
     MapTheme.BOUNDARIES -> SportIcons.Layers; MapTheme.HUTS -> SportIcons.Hut; MapTheme.PEAKS -> SportIcons.Mountain
-    MapTheme.TOILETS -> SportIcons.Toilet; MapTheme.HIKING -> OutdoorIcons2027.Trace; MapTheme.MTB -> SportIcons.Routes; MapTheme.CYCLE_ROUTES -> SportIcons.Routes; MapTheme.SKI -> SportIcons.Mountain; MapTheme.RIDING -> OutdoorIcons2027.Trace
+    MapTheme.TOILETS -> SportIcons.Toilet; MapTheme.HIKING -> OutdoorIcons2027.Trace; MapTheme.MTB -> SportIcons.Routes; MapTheme.CYCLE_ROUTES -> SportIcons.Routes; MapTheme.SKI -> SportIcons.Mountain
+}
+
+/** Une section du panneau des calques : un titre, des lignes à interrupteur. */
+@Composable
+internal fun MapLayerSection2027(titleFr: String, content: @Composable () -> Unit) {
+    Column(Modifier.fillMaxWidth().padding(top = 8.dp)) {
+        Text(titleFr, style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(bottom = 4.dp))
+        Surface(shape = RoundedCornerShape(18.dp), color = MaterialTheme.colorScheme.surfaceContainer) {
+            Column(Modifier.fillMaxWidth()) { content() }
+        }
+    }
+}
+
+/** Une ligne de calque : icône, nom, interrupteur ; toute la ligne se touche. */
+@Composable
+internal fun MapLayerRow2027(titleFr: String, icon: ImageVector, on: Boolean, tag: String, toggle: () -> Unit) {
+    val c = MaterialTheme.colorScheme
+    Row(Modifier.fillMaxWidth().heightIn(min = 56.dp)
+        .toggleable(on, role = Role.Switch) { toggle() }.testTag(tag)
+        .padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+        androidx.compose.material3.Icon(icon, null, Modifier.size(22.dp), tint = if (on) c.primary else c.onSurfaceVariant)
+        Text(titleFr, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+        androidx.compose.material3.Switch(checked = on, onCheckedChange = null)
+    }
 }
