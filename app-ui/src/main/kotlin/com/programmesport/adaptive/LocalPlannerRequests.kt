@@ -33,6 +33,9 @@ internal object LocalPlannerRequests {
         return m
     }
 
+    /** La demande désigne-t-elle la position du téléphone ? (lue alors une seule fois, à l'envoi) */
+    fun mentionsHere(original: String): Boolean = Regex("\\b$HERE\\b").containsMatchIn(flat(original))
+
     fun parse(original: String): Call? {
         val clean = flat(original)
         if (clean.length !in 4..300 || Regex("^(?:pourquoi|comment ca marche|explique)\\b").containsMatchIn(clean)) return null

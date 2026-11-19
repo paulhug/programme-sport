@@ -614,20 +614,23 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                         (!cloud || cloudPreferences.enabled && cloudPreferences.healthConsent) &&
                         healthAssistantReadAllowed(healthSettingsRevision, repo.currentKinds(setOf("settings")))
                 }
+                // La position est lue maintenant, application au premier plan, et seulement si la demande la désigne :
+                // un tour qui continue après le passage en arrière-plan ne lit plus jamais le GPS.
+                val sentPosition = if (LocalPlannerRequests.mentionsHere(prompt)) runCatching { currentPosition(getApplication()) }.getOrNull() else null
                 val cheminTools = listOf(
                     CheminTool(repo, pack, com.programmesport.experience.ambition.AmbitionScenes::capacityName, cheminHealthAllowed, publicationAllowed = healthReadAllowed),
                     PourquoiCheminTool(repo, pack, com.programmesport.experience.ambition.AmbitionScenes::capacityName, cheminHealthAllowed, publicationAllowed = healthReadAllowed))
                 // Sans IA en ligne : les mêmes outils, appelés directement (calculs réseau, aucun modèle en ligne).
                 val plannerTools by lazy { listOf(
-                    RouteTool(routeController, locate = { currentPosition(getApplication()) },
+                    RouteTool(routeController, locate = { sentPosition },
                         geocode = { q -> placeSearch.resolvePlace(q)?.let { it.label to it.point } },
                         geocodeIn = { q, country -> placeSearch.resolvePlace(q, country = country)?.let { it.label to it.point } },
                         searchNear = { query, around -> placeSearch.search(query, placesOnly = true, around = around) },
                         osmNear = { category, box -> osmAssistant.lookup(box, category, java.time.LocalDate.now(java.time.ZoneOffset.UTC).toString()) }),
-                    PlacesTool(geocode = { q -> placeSearch.resolvePlace(q)?.let { it.label to it.point } }, locate = { currentPosition(getApplication()) },
+                    PlacesTool(geocode = { q -> placeSearch.resolvePlace(q)?.let { it.label to it.point } }, locate = { sentPosition },
                         osmNear = { category, box -> osmAssistant.lookup(box, category, java.time.LocalDate.now(java.time.ZoneOffset.UTC).toString()) }),
                     TrekTool(leg = { request -> placeSearch.compute(request).firstOrNull() },
-                        geocode = { q -> placeSearch.resolvePlace(q)?.let { it.label to it.point } }, locate = { currentPosition(getApplication()) },
+                        geocode = { q -> placeSearch.resolvePlace(q)?.let { it.label to it.point } }, locate = { sentPosition },
                         osmNear = { category, box -> osmAssistant.lookup(box, category, java.time.LocalDate.now(java.time.ZoneOffset.UTC).toString()) })
                 ).associateBy { it.spec.name } }
                 val localPlanner: suspend (String) -> com.programmesport.ToolOutput? = { text ->
@@ -636,17 +639,17 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                     localPlanner = if (cloud) null else localPlanner,
                     clarificationSource = clarificationSource, persistedText = if(clarificationRequest!=null)prompt else null,
                     arbiter = null, // Intent routing is local; no invisible paid preflight request.
-                    externalTools = cheminTools + if (!cloud) emptyList() else listOfNotNull(WeatherTool(), RouteTool(routeController, locate = { currentPosition(getApplication()) },
+                    externalTools = cheminTools + if (!cloud) emptyList() else listOfNotNull(WeatherTool(), RouteTool(routeController, locate = { sentPosition },
                         geocode = { q -> placeSearch.resolvePlace(q)?.let { it.label to it.point } },
                         geocodeIn = { q, country -> placeSearch.resolvePlace(q, country = country)?.let { it.label to it.point } },
                         searchNear = { query, around -> placeSearch.search(query, placesOnly = true, around = around) },
                         osmNear = { category, box -> osmAssistant.lookup(box, category, java.time.LocalDate.now(java.time.ZoneOffset.UTC).toString()) }),
-                        PlacesTool(geocode = { q -> placeSearch.resolvePlace(q)?.let { it.label to it.point } }, locate = { currentPosition(getApplication()) },
+                        PlacesTool(geocode = { q -> placeSearch.resolvePlace(q)?.let { it.label to it.point } }, locate = { sentPosition },
                             osmNear = { category, box -> osmAssistant.lookup(box, category, java.time.LocalDate.now(java.time.ZoneOffset.UTC).toString()) },
                             osmNearIn = { category, box, country -> osmAssistant.lookup(box, category, java.time.LocalDate.now(java.time.ZoneOffset.UTC).toString(), country) }),
                         TrekTool(leg = { request -> placeSearch.compute(request).firstOrNull() },
                             geocode = { q -> placeSearch.resolvePlace(q)?.let { it.label to it.point } },
-                            locate = { currentPosition(getApplication()) },
+                            locate = { sentPosition },
                             osmNear = { category, box -> osmAssistant.lookup(box, category, java.time.LocalDate.now(java.time.ZoneOffset.UTC).toString()) }),
                         TraceTool({ runCatching { (getApplication<android.app.Application>() as SportApplication).outdoorRecording.store }.getOrNull() }),
                         OutingTool(routeController,

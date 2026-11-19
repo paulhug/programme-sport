@@ -40,4 +40,10 @@ class LocalPlannerRequestsTest {
         val t = "Parcours calculés depuis ta position :\n1. 10,1 km\nDemandé : 10,0 km. Compare et dis-le si l'écart est grand."
         assertEquals("Parcours calculés depuis ta position :\n1. 10,1 km", LocalPlannerRequests.answerFr(t))
     }
+
+    @Test fun positionIsReadOnlyWhenTheRequestNamesIt() {
+        assertTrue(LocalPlannerRequests.mentionsHere("Un parcours de 10 km autour de moi"))
+        assertTrue(LocalPlannerRequests.mentionsHere("des agrès près de chez moi"))
+        assertFalse(LocalPlannerRequests.mentionsHere("Une boucle de 10 km depuis Annecy"))
+    }
 }
