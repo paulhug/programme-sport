@@ -891,7 +891,7 @@ internal fun NativeRouteMap(
             c.layer = if(regionalOn) "Région hors ligne" else if (local) "Zone téléchargée"
                 else if(layer==MapLayer.OSM && !native)"OpenStreetMap · tuiles" else layer.title
             c.attribution = NativeMapCredits.text(layer,native,local,regionalOn,regionalAttribution,
-                ignOverlay=relief || contours || slopes || winter,winter=winter)
+                ignOverlay=relief || contours || slopes || winter,winter=winter,themes=themes)
             c.zoomIn = { if(c.owns(controlsOwner)) { freeCamera(); zoom=(zoom+1).coerceAtMost(18.0) } }
             c.zoomOut = { if(c.owns(controlsOwner)) { freeCamera(); zoom=(zoom-1).coerceAtLeast(3.0) } }
             c.locate = { if(c.owns(controlsOwner)) toggleFollowing() }
@@ -1240,7 +1240,7 @@ internal fun NativeRouteMap(
             Box(Modifier.align(Alignment.BottomStart).onSizeChanged {attributionHeight=it.height}.testTag("map-inline-attribution")) {
                 OutdoorAttribution2027(
                     NativeMapCredits.text(layer,native,local,regionalOn,regionalAttribution,
-                        ignOverlay=relief || contours || slopes || winter,winter=winter))
+                        ignOverlay=relief || contours || slopes || winter,winter=winter,themes=themes))
             }
             }
         }

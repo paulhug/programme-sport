@@ -5,7 +5,7 @@ import com.programmesport.map.VectorBasemapSource
 /** One credit reading for inline and external chrome, based on the sources actually selected by each renderer. */
 internal object NativeMapCredits {
     fun text(layer:MapLayer,native:Boolean,local:Boolean=false,regional:Boolean=false,
-        regionalAttribution:String?=null,ignOverlay:Boolean=false,winter:Boolean=false):String {
+        regionalAttribution:String?=null,ignOverlay:Boolean=false,winter:Boolean=false,themes:Set<MapTheme> = emptySet()):String {
         if(regional)return regionalAttribution?.takeIf {it.isNotBlank()} ?: "© contributeurs OpenStreetMap · ODbL"
         if(local)return "IGN · Licence Ouverte 2.0"
         val base=when(layer) {
@@ -14,7 +14,11 @@ internal object NativeMapCredits {
             MapLayer.PHOTO -> "© IGN · Géoplateforme" + if(native)" · ${VectorBasemapSource.ATTRIBUTION}" else ""
             else -> "© IGN · Géoplateforme"
         }
-        return base + (if(layer==MapLayer.OSM && ignOverlay)" · IGN" else "") + if(winter)" · Petzl" else ""
+        val overlays = buildList {
+            if (MapTheme.CYCLE in themes) add("CyclOSM")
+            if (MapTheme.HIKING in themes || MapTheme.MTB in themes) add("Waymarked Trails")
+        }.joinToString("") { " · $it" }
+        return base + (if(layer==MapLayer.OSM && ignOverlay)" · IGN" else "") + (if(winter)" · Petzl" else "") + overlays
     }
     fun primaryUrl(layer:MapLayer,native:Boolean,local:Boolean=false,regional:Boolean=false):String = when {
         regional || !local && layer==MapLayer.OSM && !native -> "https://www.openstreetmap.org/copyright"

@@ -307,7 +307,7 @@ internal class GuardedTileRequest(
                     (com.programmesport.map.VectorBasemapSource.resource(resource?.second.orEmpty())?.kind !=
                         com.programmesport.map.VectorBasemapSource.Kind.GLYPH) &&
                     // Altitude tiles only add relief: a missing one never reads as a failed basemap.
-                    !resource?.second.orEmpty().contains("elevation-tiles-prod")
+                    !resource?.second.orEmpty().let { it.contains("elevation-tiles-prod") || it.contains("tile-cyclosm") || it.contains("waymarkedtrails") }
                 val attempt = MapLoadCenter.retries.value
                 var queued = 0L
                 var observation: TileObservation? = null
@@ -333,6 +333,7 @@ internal class GuardedTileRequest(
                         com.programmesport.map.VectorBasemapSource.resource(url) != null -> TileProvider.OPEN_FREE_MAP
                         url.startsWith("https://tile.openstreetmap.org/") -> TileProvider.OSM
                         url.startsWith("https://s3.amazonaws.com/elevation-tiles-prod/") -> TileProvider.TERRAIN
+                        url.contains("tile-cyclosm") || url.contains("waymarkedtrails") -> TileProvider.OVERLAY
                         else -> TileProvider.IGN
                     }
                     if(admitted==null) {
@@ -560,14 +561,15 @@ internal class GuardedTileRequest(
 /** Calques thématiques activables : la carte reste lisible, chacun ajoute ce qu'il cherche. */
 internal enum class MapTheme(val titleFr: String) {
     CYCLE("Pistes cyclables"), RUN("Chemins et sentiers"), WATER("Points d'eau"), BOUNDARIES("Régions et départements"),
-    HUTS("Refuges et abris"), PEAKS("Sommets"), TOILETS("Toilettes")
+    HUTS("Refuges et abris"), PEAKS("Sommets"), TOILETS("Toilettes"),
+    HIKING("Itinéraires de randonnée balisés"), MTB("Itinéraires VTT")
 }
 
 internal fun nativeTileRequestAllowed(value:String):Boolean =
     com.programmesport.map.VectorBasemapSource.resource(value) != null || runCatching {
     MapNetworkPolicy.url(value,tile=true)
     val uri=URI(value)
-    if(MapNetworkPolicy.terrainTile(uri)) true
+    if(MapNetworkPolicy.terrainTile(uri) || MapNetworkPolicy.overlayTile(uri)) true
     else if(uri.host=="tile.openstreetmap.org") {
         val match=Regex("/([0-9]{1,2})/([0-9]{1,6})/([0-9]{1,6})\\.png").matchEntire(uri.path) ?: return@runCatching false
         val (zText,xText,yText)=match.destructured
@@ -1517,7 +1519,6 @@ internal fun routeMapStyle(layers: List<MapLayer>, route: RunningRoute?, alterna
                     dash?.let { put("line-dasharray",it) }
                 }),filter,minzoom=minzoom,sourceLayer=sourceLayer)
             }
-            if (MapTheme.CYCLE in themes) cased("cycle","transportation",either("cycleway"),"#0E8C6A",1.6f,4.2f,9)
             if (MapTheme.RUN in themes) cased("run","transportation",field("class","path","track"),"#B5531F",1.2f,3.2f,11,
                 JsonArray(listOf(JsonPrimitive(2),JsonPrimitive(1.2))))
             // Au zoom de marche, le nom de chaque chemin suit son tracé.
@@ -1559,6 +1560,16 @@ internal fun routeMapStyle(layers: List<MapLayer>, route: RunningRoute?, alterna
                     frName())),11)
             if (MapTheme.TOILETS in themes) marker("toilets","poi",either("toilets"),"#3B6EA8",5.5f,12,literal("WC"),14)
         }
+        // Surcouches complètes (monde entier, très fournies en Europe) : toutes peuvent s'empiler.
+        fun overlay(theme:MapTheme,id:String,template:String,maxzoom:Int,opacity:Float) {
+            if (theme !in themes) return
+            sources[id]=JsonObject(mapOf("type" to literal("raster"),"tiles" to JsonArray(listOf(literal(tileResource(template)))),
+                "tileSize" to JsonPrimitive(256),"maxzoom" to JsonPrimitive(maxzoom)))
+            layer(id,"raster",id,paint("raster-opacity" to JsonPrimitive(opacity),"raster-fade-duration" to JsonPrimitive(if(motion)150 else 0)))
+        }
+        overlay(MapTheme.CYCLE,"overlay-cycle",MapNetworkPolicy.CYCLE_TILES,18,.95f)
+        overlay(MapTheme.HIKING,"overlay-hiking",MapNetworkPolicy.HIKING_TILES,17,.9f)
+        overlay(MapTheme.MTB,"overlay-mtb",MapNetworkPolicy.MTB_TILES,17,.9f)
         // Terrain 3D seulement quand la caméra est inclinée : à plat, ni grille d'altitude ni calcul GPU.
         if (terrain3D) sources["terrain-dem"]=JsonObject(mapOf("type" to literal("raster-dem"),
             "tiles" to JsonArray(listOf(literal(tileResource(MapNetworkPolicy.TERRAIN_TILES)))),
