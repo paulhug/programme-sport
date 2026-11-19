@@ -124,7 +124,7 @@ class CloudTransportRevocationBoundaryTest {
                 replays++; return ChatReply("SYNTHETIC replay")
             }
         }
-        val route = DualCloudBackend(if (anthropic) fallback else backend, { CloudRouting.Budget(true, 0.0) },
+        val route = DualCloudBackend(if (anthropic) fallback else backend, { CloudRouting.Budget(!anthropic, 0.0) },
             { if (anthropic) backend else fallback }, { CloudRouting.Budget(true, 0.0) }, fallback)
         val visible = StringBuilder()
         val failure = runCatching { route.chat(conversation.copy(demanding = anthropic), "SYNTHETIC question") { visible.append(it) } }.exceptionOrNull()
