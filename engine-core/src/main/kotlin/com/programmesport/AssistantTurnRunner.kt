@@ -241,7 +241,9 @@ object AssistantTurnRunner {
             ))
         }
 
-        val preface = AssistantConversationPrompt.preface(instructions, permittedWorld.sources, permittedWorld.now, permittedWorld.zone)
+        // Avec des outils (cloud), l'assistant planifie : il enchaîne les outils et anticipe (refuges, eau, nuit, météo).
+        val toolInstructions = if (backend.supportsTools) instructions + "\n" + AssistantPlannerPrompt.TEXT else instructions
+        val preface = AssistantConversationPrompt.preface(toolInstructions, permittedWorld.sources, permittedWorld.now, permittedWorld.zone)
         val toolbox = if (backend.supportsTools) AssistantToolbox(CapabilityContext(permittedWorld, CapabilityCaller.COPILOT, text, permittedPrevious), externalTools) else null
         val conversation = ChatConversation(
             key = AssistantConversationPrompt.key(conversationId, preface),
