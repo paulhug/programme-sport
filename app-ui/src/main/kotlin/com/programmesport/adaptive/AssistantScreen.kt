@@ -678,7 +678,7 @@ private fun AssistantScreenWithSwitch(
                         // Étapes calculées hors du planificateur (trek) : on montre le trek entier, l'étape touchée sélectionnée.
                         val shown = all.mapNotNull(AssistantRouteMemory::asRoute)
                         // Lieux de trouver_lieux (un seul point) : la liste du planificateur, prête à choisir.
-                        val places = all.filter { it.points.size == 1 }.map { com.programmesport.PlaceResult(it.titleFr, it.points.first(), kind = it.practiceFr) }
+                        val places = all.filter { it.points.size == 1 }.sortedBy { if (it.id == target) 0 else 1 }.map { com.programmesport.PlaceResult(it.titleFr, it.points.first(), kind = it.practiceFr) }
                         if (shown.isEmpty() && places.isNotEmpty()) vm.routeController.showPlaces(places)
                         if (shown.isNotEmpty()) {
                             vm.routeController.showImported(shown)

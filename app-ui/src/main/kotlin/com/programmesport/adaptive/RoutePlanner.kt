@@ -634,6 +634,13 @@ internal fun RoutePlannerScreen(
         mapControls.nextCenterZoom = zoom
         mapControls.centerOn(GeoPoint((b.north + b.south) / 2, (b.east + b.west) / 2))
     }
+    // Lieux ouverts depuis l'Assistant (trouver_lieux) : la carte cadre le plus proche, la liste permet d'en choisir un.
+    LaunchedEffect(state.operation) {
+        val places = state.places
+        if (state.operation?.kind != RouteOperation.Kind.IMPORT || places.isEmpty() || state.routes.isNotEmpty()) return@LaunchedEffect
+        mapControls.nextCenterZoom = if (places.size == 1) 15.0 else 13.0
+        mapControls.centerOn(places.first().point)
+    }
     val retainedMap = rememberRetainedOutdoorMap { mapModifier, compact, cameraPadding ->
         val cameraAccess=cameraRead.value
         val displayedSearchPlace=focusedSearchPlace
