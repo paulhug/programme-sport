@@ -23,6 +23,7 @@ class MapThemeLayersStyleTest {
             "any" -> args.any { evaluate(it, properties) == true }
             "all" -> args.all { evaluate(it, properties) == true }
             "!" -> evaluate(args[0], properties) != true
+            "==" -> evaluate(args[0], properties) == evaluate(args[1], properties)
             else -> error("Filtre inattendu : $value")
         }
     }
@@ -72,5 +73,17 @@ class MapThemeLayersStyleTest {
     @Test fun noDenseSourceWithoutPointLayers() {
         val sources = style(listOf(MapLayer.IGN), setOf(MapTheme.RUN, MapTheme.PEAKS)).getValue("sources").jsonObject
         assertFalse(sources.containsKey("${com.programmesport.map.VectorBasemapSource.SOURCE_ID}-dense-poi"))
+    }
+
+    @Test fun athleticsTracksReadTheRingAndTheStadiumPointFromDenseTiles() {
+        val layers = style(listOf(MapLayer.OSM), setOf(MapTheme.TRACKS)).getValue("layers").jsonArray.map { it.jsonObject }
+        fun l(id: String) = layers.single { it.getValue("id").jsonPrimitive.content == id }
+        assertEquals("landuse", l("theme-tracks-fill").getValue("source-layer").jsonPrimitive.content)
+        assertTrue(evaluate(l("theme-tracks").getValue("filter"), mapOf("class" to "track")) == true)
+        assertFalse(evaluate(l("theme-tracks").getValue("filter"), mapOf("class" to "pitch")) == true)
+        assertTrue(evaluate(l("theme-tracks-points").getValue("filter"), mapOf("class" to "athletics", "subclass" to "athletics")) == true)
+        assertTrue(evaluate(l("theme-tracks-points").getValue("filter"), mapOf("class" to "pitch", "subclass" to "athletics")) == true)
+        assertEquals(13, l("theme-tracks-points").getValue("minzoom").jsonPrimitive.int)
+        assertEquals(MapTheme.TRACKS, mapThemeOfLayer("theme-tracks-fill"))
     }
 }
