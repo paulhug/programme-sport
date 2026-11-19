@@ -740,6 +740,8 @@ internal class RouteTool(
     private val osmNear: suspend (com.programmesport.OsmPlaces.Category, com.programmesport.OsmPlaces.Box) -> com.programmesport.OsmPlaces.Parse? = { _, _ -> null },
     private val timeoutMs: Long = 45_000,
     private val now: () -> java.time.ZonedDateTime = { java.time.ZonedDateTime.now() },
+    /** Un lieu nommé dans un pays donné (ISO alpha-2), avec son pays ; null s'il n'existe pas dans ce pays. */
+    private val geocodeIn: (suspend (String, String) -> Pair<String, com.programmesport.GeoPoint>?)? = null,
 ) : com.programmesport.ExternalTool {
     override val spec = com.programmesport.ToolSpec("calculer_itineraire",
         "Calcule de vrais parcours (IGN, OpenStreetMap) et les montre sur la carte d'Explorer. Départ : un lieu nommé, ou « ma position » " +
@@ -762,6 +764,7 @@ internal class RouteTool(
                 put("etapes", prop("array", "Lieux à traverser dans l'ordre (au plus 6), seulement si la personne en veut"))
                 put("retour", prop("string", "Revenir au départ (boucle) ou finir à la dernière étape", listOf("boucle", "aller_simple")))
                 put("arrivee", prop("string", "Lieu d'arrivée nommé pour un trajet d'un point à un autre (aller simple), en France ou à l'étranger"))
+                put("pays", prop("string", "Code pays ISO à 2 lettres où doit se trouver l'arrivée (BE, DE…), si la personne le précise : l'arrivée est vérifiée dans ce pays"))
             })
             put("required", kotlinx.serialization.json.buildJsonArray { add(kotlinx.serialization.json.JsonPrimitive("depart")) })
         })
@@ -817,7 +820,11 @@ internal class RouteTool(
         if (wanted.isNotEmpty() && found.isEmpty()) return com.programmesport.ToolOutput(
             "Aucune des étapes n'a été trouvée à moins de ${radiusM / 1000} km de $name : ${missing.joinToString(", ")}. Propose d'autres noms ou un parcours sans étapes.")
         if (arrival != null) {
+            val country = s("pays")?.uppercase()?.takeIf { Regex("^[A-Z]{2}$").matches(it) }
             val end = if (RouteComposition.meansHere(arrival)) runCatching { locate() }.getOrNull()?.let { "ta position" to it }
+                else if (country != null && geocodeIn != null) runCatching { geocodeIn!!.invoke(arrival, country) }.getOrNull()
+                    ?: return com.programmesport.ToolOutput("« $arrival » n'existe pas en $country d'après le géocodeur (il peut s'agir d'un lieu d'un autre pays). " +
+                        "Cherche un lieu de ce pays avec trouver_lieux (catégorie village, pays $country), puis recalcule.")
                 else geocode(arrival)
             if (end == null) return com.programmesport.ToolOutput("Lieu d'arrivée introuvable : « $arrival ».")
             if (com.programmesport.RouteMath.distance(found.lastOrNull()?.point ?: origin, end.second) > 150_000) return com.programmesport.ToolOutput(
@@ -1041,13 +1048,15 @@ internal class PlacesTool(
     private val geocode: suspend (String) -> Pair<String, com.programmesport.GeoPoint>? = ::openMeteoGeocode,
     private val locate: suspend () -> com.programmesport.GeoPoint? = { null },
     private val osmNear: suspend (com.programmesport.OsmPlaces.Category, com.programmesport.OsmPlaces.Box) -> com.programmesport.OsmPlaces.Parse? = { _, _ -> null },
+    /** La même recherche limitée à un pays (ISO alpha-2) ; par défaut, sans limite. */
+    private val osmNearIn: suspend (com.programmesport.OsmPlaces.Category, com.programmesport.OsmPlaces.Box, String?) -> com.programmesport.OsmPlaces.Parse? = { c, b, _ -> osmNear(c, b) },
 ) : com.programmesport.ExternalTool {
-    private val kinds = mapOf("piste" to com.programmesport.OsmPlaces.Category.TRACK, "stade" to com.programmesport.OsmPlaces.Category.STADIUM,
+    private val kinds = mapOf("village" to com.programmesport.OsmPlaces.Category.VILLAGE,"piste" to com.programmesport.OsmPlaces.Category.TRACK, "stade" to com.programmesport.OsmPlaces.Category.STADIUM,
         "parc" to com.programmesport.OsmPlaces.Category.PARK, "agres" to com.programmesport.OsmPlaces.Category.FITNESS,
         "foret" to com.programmesport.OsmPlaces.Category.FOREST, "hebergement" to com.programmesport.OsmPlaces.Category.LODGING,
         "point_eau" to com.programmesport.OsmPlaces.Category.WATER)
     override val spec = com.programmesport.ToolSpec("trouver_lieux",
-        "Trouve des lieux pour s'entraîner dans OpenStreetMap : piste d'athlétisme, stade, parc, agrès en plein air, forêt, hébergement de randonnée, " +
+        "Trouve des lieux pour s'entraîner dans OpenStreetMap : piste d'athlétisme (fractionné, VMA, piste), stade, parc, agrès en plein air, forêt, hébergement de randonnée, " +
             "point d'eau. Autour d'un lieu nommé ou de « ma position » (position du téléphone si la localisation est autorisée ; « chez moi » = ma position). " +
             "Rend les noms, types et distances, et les place sur la carte.",
         kotlinx.serialization.json.buildJsonObject {
@@ -1059,6 +1068,8 @@ internal class PlacesTool(
                     put("description", kotlinx.serialization.json.JsonPrimitive("Lieu nommé, ou « ma position »")) })
                 put("rayon_km", kotlinx.serialization.json.buildJsonObject { put("type", kotlinx.serialization.json.JsonPrimitive("number"))
                     put("description", kotlinx.serialization.json.JsonPrimitive("Rayon de recherche, 1 à 30 km (5 par défaut)")) })
+                put("pays", kotlinx.serialization.json.buildJsonObject { put("type", kotlinx.serialization.json.JsonPrimitive("string"))
+                    put("description", kotlinx.serialization.json.JsonPrimitive("Code pays ISO à 2 lettres (BE, DE, IT…) si les lieux doivent être dans ce pays, par ex. un village belge près de la frontière")) })
             })
             put("required", kotlinx.serialization.json.buildJsonArray { add(kotlinx.serialization.json.JsonPrimitive("categorie")) })
         })
@@ -1079,8 +1090,10 @@ internal class PlacesTool(
             box = (com.programmesport.OsmPlaces.around(center, radius) as? com.programmesport.OsmPlaces.BoxDecision.Ready)?.box
             if (box == null) radius = radius * 2 / 3
         }
-        val parse = box?.let { runCatching { osmNear(category, it) }.getOrNull() }
-        if (parse == null || parse.failed) return com.programmesport.ToolOutput(com.programmesport.OsmPlaces.FAILURE_FR)
+        val country = s("pays")?.uppercase()?.takeIf { Regex("^[A-Z]{2}$").matches(it) }
+        val parse = box?.let { runCatching { osmNearIn(category, it, country) }.getOrNull() }
+        if (parse == null || parse.failed) return com.programmesport.ToolOutput(com.programmesport.OsmPlaces.FAILURE_FR +
+            " Service OpenStreetMap indisponible ou saturé : ne cite AUCUN lieu de mémoire ; propose de réessayer dans une minute.")
         val found = parse.places.map { it to com.programmesport.GeoPoint(it.lat, it.lon) }
             .map { (p, g) -> Triple(p, g, com.programmesport.RouteMath.distance(center, g)) }
             .filter { it.third <= radius }.sortedBy { it.third }.distinctBy { it.first.name to (it.third / 50).toInt() }.take(8)
@@ -1089,7 +1102,7 @@ internal class PlacesTool(
         val lines = found.mapIndexed { i, (p, _, d) -> "${i + 1}. ${p.name} · ${category.label} · à ${MapPoiReading.distanceFr(d)}" }
         val proposals = found.mapIndexed { i, (p, g, _) -> com.programmesport.RouteProposal("lieu-${category.name.lowercase()}-$i-${g.lat.hashCode() xor g.lon.hashCode()}",
             p.name, 0.0, practiceFr = category.label, points = listOf(g)) }
-        return com.programmesport.ToolOutput("Lieux « ${category.label} » à moins de ${radius / 1000} km de $name, du plus proche au plus loin :\n" +
+        return com.programmesport.ToolOutput("Lieux « ${category.label} »${country?.let { " en $it (frontière OpenStreetMap)" } ?: ""} à moins de ${radius / 1000} km de $name, du plus proche au plus loin :\n" +
             lines.joinToString("\n") + "\nSource : ${com.programmesport.OsmPlaces.LICENCE}. Cartographié ne veut pas dire ouvert ou accessible.",
             listOf(com.programmesport.AssistantAction(com.programmesport.AssistantActions.OPEN_ROUTES, "Voir sur la carte")), routes = proposals)
     }

@@ -622,14 +622,16 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                     arbiter = null, // Intent routing is local; no invisible paid preflight request.
                     externalTools = cheminTools + if (!cloud) emptyList() else listOfNotNull(WeatherTool(), RouteTool(routeController, locate = { currentPosition(getApplication()) },
                         geocode = { q -> placeSearch.resolvePlace(q)?.let { it.label to it.point } },
+                        geocodeIn = { q, country -> placeSearch.resolvePlace(q, country = country)?.let { it.label to it.point } },
                         searchNear = { query, around -> placeSearch.search(query, placesOnly = true, around = around) },
-                        osmNear = { category, box -> osmSearch.lookup(box, category, java.time.LocalDate.now(java.time.ZoneOffset.UTC).toString()) }),
-                        PlacesTool(locate = { currentPosition(getApplication()) },
-                            osmNear = { category, box -> osmSearch.lookup(box, category, java.time.LocalDate.now(java.time.ZoneOffset.UTC).toString()) }),
+                        osmNear = { category, box -> osmAssistant.lookup(box, category, java.time.LocalDate.now(java.time.ZoneOffset.UTC).toString()) }),
+                        PlacesTool(geocode = { q -> placeSearch.resolvePlace(q)?.let { it.label to it.point } }, locate = { currentPosition(getApplication()) },
+                            osmNear = { category, box -> osmAssistant.lookup(box, category, java.time.LocalDate.now(java.time.ZoneOffset.UTC).toString()) },
+                            osmNearIn = { category, box, country -> osmAssistant.lookup(box, category, java.time.LocalDate.now(java.time.ZoneOffset.UTC).toString(), country) }),
                         TrekTool(leg = { request -> placeSearch.compute(request).firstOrNull() },
                             geocode = { q -> placeSearch.resolvePlace(q)?.let { it.label to it.point } },
                             locate = { currentPosition(getApplication()) },
-                            osmNear = { category, box -> osmSearch.lookup(box, category, java.time.LocalDate.now(java.time.ZoneOffset.UTC).toString()) }),
+                            osmNear = { category, box -> osmAssistant.lookup(box, category, java.time.LocalDate.now(java.time.ZoneOffset.UTC).toString()) }),
                         TraceTool({ runCatching { (getApplication<android.app.Application>() as SportApplication).outdoorRecording.store }.getOrNull() }),
                         OutingTool(routeController,
                             water = { box -> osmSearch.lookup(box, OsmPlaces.Category.WATER, java.time.LocalDate.now(java.time.ZoneOffset.UTC).toString()) },
@@ -755,6 +757,9 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     /** OpenStreetMap pour l'Assistant : même porte qu'Explorer (un appel toutes les 2 s au plus, sans cache en clair). */
     private val osmSearch by lazy { MapHttp(java.io.File(app.cacheDir, "osm-gate"), minimumIntervalMillis = 2000).let { http ->
         OsmSearch { url -> http.text(url, ttlSeconds = 0, cacheResponse = false, retryTransient = false, channel = MapChannel.PLACES) } } }
+    /** L'Assistant : une demande Overpass en erreur transitoire (408, 5xx) est retentée une fois, après le délai de politesse. */
+    private val osmAssistant by lazy { MapHttp(java.io.File(app.cacheDir, "osm-gate"), minimumIntervalMillis = 2000).let { http ->
+        OsmSearch { url -> http.text(url, ttlSeconds = 0, cacheResponse = false, retryTransient = true, channel = MapChannel.PLACES) } } }
     private val placeSearch by lazy { MapHttp(java.io.File(app.cacheDir, "map-responses")).let { http -> RouteService(get = { http.text(it) }) } }
     val pack = (app as SportApplication).sessionPack
 

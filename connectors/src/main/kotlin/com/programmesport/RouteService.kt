@@ -325,7 +325,15 @@ class RouteService(private val get: suspend (String) -> String) {
      * importance (Kehl en Allemagne, pas un lieu-dit mosellan) ; l'IGN ensuite, seulement si le nom reçu correspond à la
      * demande (« Durrës » ne devient jamais « les Dures Terres »). Null plutôt qu'un lieu deviné.
      */
-    suspend fun resolvePlace(query: String, around: GeoPoint? = null): PlaceResult? {
+    suspend fun resolvePlace(query: String, around: GeoPoint? = null, country: String? = null): PlaceResult? {
+        val wantedCountry = country?.trim()?.uppercase()?.takeIf { it.length == 2 }
+        if (wantedCountry != null) {
+            // Un pays demandé : seul un lieu de ce pays convient ; l'IGN ne sert que pour la France.
+            val world = worldwide(query.trim(), around).filter { it.countryCode == wantedCountry }
+            fun n(t: String) = java.text.Normalizer.normalize(t, java.text.Normalizer.Form.NFD).replace(Regex("\\p{M}+"), "").lowercase()
+            return world.firstOrNull { n(it.label).startsWith(n(query.trim()).substringBefore(",")) } ?: world.firstOrNull()
+                ?: if (wantedCountry == "FR") resolvePlace(query, around) else null
+        }
         val q = query.trim(); if (q.length !in 2..200) return null
         fun norm(t: String) = java.text.Normalizer.normalize(t, java.text.Normalizer.Form.NFD).replace(Regex("\\p{M}+"), "")
             .lowercase().replace(Regex("[’'`-]"), " ").replace(Regex("\\s+"), " ").trim()
@@ -336,7 +344,19 @@ class RouteService(private val get: suspend (String) -> String) {
         val french = if (q.length < 3) emptyList() else try {
             RouteMath.parsePlaces(get("https://data.geopf.fr/geocodage/search?" + RouteMath.query(linkedMapOf("q" to q, "limit" to "5", "index" to "poi", "autocomplete" to "0"))))
         } catch (c: CancellationException) { throw c } catch (_: Exception) { emptyList() }
-        return french.firstOrNull(::matches) ?: world.firstOrNull()
+        return french.firstOrNull(::matches)?.copy(countryCode = "FR") ?: world.firstOrNull()
+    }
+
+    /** Rang d'importance d'un résultat Photon d'après son type OSM : pays > capitale/ville > village > lieu ponctuel. */
+    internal fun photonRank(type: String?, osmValue: String?): Double = when {
+        type == "country" -> 10.0
+        osmValue == "city" || type == "city" && osmValue in setOf(null, "administrative") -> 8.0
+        osmValue == "town" -> 6.0
+        type == "state" || type == "county" -> 5.0
+        osmValue == "village" || osmValue == "suburb" -> 4.0
+        osmValue == "hamlet" || type == "district" || type == "locality" -> 3.0
+        type == "street" -> 2.0
+        else -> 1.0
     }
 
     internal fun parsePhoton(raw: String): List<PlaceResult> {
@@ -359,7 +379,8 @@ class RouteService(private val get: suspend (String) -> String) {
                 else -> null
             }
             val label = listOfNotNull(name, city?.takeIf { it != name }, country).joinToString(", ")
-            PlaceResult(label.take(200), point, city, str(props, "osm_value"), emptyList(), type)
+            PlaceResult(label.take(200), point, city, str(props, "osm_value"), emptyList(), type,
+                countryCode = str(props, "countrycode")?.uppercase()?.takeIf { it.length == 2 }, importance = photonRank(str(props, "type"), str(props, "osm_value")))
         }.distinctBy { it.label to it.point }
     }
 

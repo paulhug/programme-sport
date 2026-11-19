@@ -105,11 +105,15 @@ object OsmPlaces {
         PEAK("Sommet", listOf("node[\"natural\"=\"peak\"]")),
         BEACH("Plage", listOf("node[\"natural\"=\"beach\"]", "way[\"natural\"=\"beach\"]")),
         PICNIC("Aire de pique-nique", listOf("node[\"leisure\"=\"picnic_table\"]", "node[\"tourism\"=\"picnic_site\"]")),
-        TRACK("Piste d'athlétisme", listOf("way[\"leisure\"=\"track\"][\"sport\"~\"athletics|running\"]", "way[\"leisure\"=\"pitch\"][\"sport\"=\"athletics\"]")),
+        // Réel (Lille, 19/11) : beaucoup de pistes sont des nœuds ou n'ont pas d'étiquette sport ; les pistes hippiques et
+        // de karting sont exclues par leur sport, pas par l'absence d'étiquette.
+        TRACK("Piste d'athlétisme", listOf("nwr[\"leisure\"=\"track\"][\"sport\"~\"athletics|running\"]", "nwr[\"leisure\"=\"track\"][!\"sport\"]",
+            "nwr[\"leisure\"=\"pitch\"][\"sport\"=\"athletics\"]", "nwr[\"leisure\"~\"stadium|sports_centre\"][\"sport\"~\"athletics\"]")),
         STADIUM("Stade", listOf("way[\"leisure\"=\"stadium\"]", "way[\"leisure\"=\"sports_centre\"][\"sport\"~\"athletics|multi\"]")),
         PARK("Parc", listOf("way[\"leisure\"=\"park\"][\"name\"]")),
         FITNESS("Agrès en plein air", listOf("node[\"leisure\"=\"fitness_station\"]", "way[\"leisure\"=\"fitness_station\"]")),
         FOREST("Forêt", listOf("way[\"landuse\"=\"forest\"][\"name\"]", "way[\"natural\"=\"wood\"][\"name\"]")),
+        VILLAGE("Village ou ville", listOf("node[\"place\"~\"^(village|town|city)$\"]")),
         LODGING("Hébergement de randonnée", listOf("nwr[\"tourism\"~\"alpine_hut|wilderness_hut|camp_site|guest_house|hostel\"]")),
     }
 
@@ -136,13 +140,17 @@ object OsmPlaces {
         return decide(listOf(GeoPoint(center.lat - dLat, center.lon - dLon), GeoPoint(center.lat + dLat, center.lon + dLon)))
     }
 
-    fun categoryQuery(box: Box, category: Category): String {
+    /** [country] (ISO alpha-2) limite la recherche à ce pays, par sa frontière OpenStreetMap ; null = toute la boîte. */
+    fun categoryQuery(box: Box, category: Category, country: String? = null): String {
         val b = listOf(box.south, box.west, box.north, box.east).joinToString(",") { "%.2f".format(Locale.ROOT, it) }
-        return "[out:json][timeout:25];\n(\n" + category.selectors.joinToString("") { "$it($b);\n" } + ");\nout center 40;"
+        val code = country?.uppercase()?.takeIf { Regex("^[A-Z]{2}$").matches(it) }
+        val area = if (code == null) "" else "area[\"ISO3166-1\"=\"$code\"][admin_level=2]->.pays;\n"
+        val scope = if (code == null) "($b)" else "(area.pays)($b)"
+        return "[out:json][timeout:25];\n$area(\n" + category.selectors.joinToString("") { "$it$scope;\n" } + ");\nout center 40;"
     }
 
-    fun categoryUrl(box: Box, category: Category): String =
-        "https://$HOST/api/interpreter?data=" + URLEncoder.encode(categoryQuery(box, category), "UTF-8")
+    fun categoryUrl(box: Box, category: Category, country: String? = null): String =
+        "https://$HOST/api/interpreter?data=" + URLEncoder.encode(categoryQuery(box, category, country), "UTF-8")
 
     fun url(box: Box): String =
         "https://$HOST/api/interpreter?data=" + URLEncoder.encode(query(box), "UTF-8")
