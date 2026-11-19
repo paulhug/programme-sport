@@ -62,7 +62,7 @@ class SevenUniversesEmptyJourneyTest {
         ready()
         compose.openProductDestination("settings")
         awaitText("Ton application, tes repères, tes données.")
-        compose.onNodeWithText("programmes d'objectifs", substring = true).performScrollTo().performClick()
+        compose.onNodeWithText("Programmes d'objectifs", substring = true).performScrollTo().performClick()
         awaitText("Ton premier ensemble d’objectifs")
         awaitText("Les objectifs déjà enregistrés restent disponibles")
         compose.onNodeWithText("Créer un programme").performScrollTo().performClick()
