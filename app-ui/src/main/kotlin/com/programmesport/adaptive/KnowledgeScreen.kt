@@ -56,7 +56,7 @@ fun KnowledgeScreen(dismiss:()->Unit) {
         Field("Rechercher dans les connaissances",query,{query=it.take(1000)})
         Choose("Domaine",domain,mapOf("all" to "Tous")+pack.documents.map {it.domain}.distinct().associateWith {it}) {domain=it}
         val hits=remember(pack,query,domain) {KnowledgePacks.search(pack,query,100).filter {domain=="all" || it.document.domain==domain}}
-        if(hits.isEmpty()) Empty("Aucune fiche correspondante dans ce pack.")
+        if(hits.isEmpty()) Empty("Aucune fiche ne correspond à cette recherche.")
         hits.take(limit).forEach { hit -> key(hit.document.id) {
             Card(onClick = { opened = hit.document.id }, shape = RoundedCornerShape(28.dp), modifier = Modifier.fillMaxWidth(),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)) {

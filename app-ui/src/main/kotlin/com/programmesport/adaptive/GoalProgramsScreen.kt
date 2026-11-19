@@ -156,7 +156,7 @@ private fun GoalProgramDetail(vm: AppModel, state: Snapshot, program: GoalProgra
         BackHandler(onBack = closeRoadmap)
         val readyRoadmap = roadmap.value
         if (readyRoadmap != null) AdaptiveRoadmapScreen(readyRoadmap, closeRoadmap)
-        else Page("Feuille de Route Adaptative") {
+        else Page("Feuille de route adaptative") {
             Secondary("Retour", closeRoadmap)
             if (roadmap.error != null) Text(roadmap.error!!) else LinearProgressIndicator(Modifier.fillMaxWidth())
         }
@@ -240,7 +240,7 @@ private fun GoalProgramDetail(vm: AppModel, state: Snapshot, program: GoalProgra
         }
     }
     history?.let {rows -> FormDialog("Historique du programme",{history=null}) {
-        if(rows.isEmpty()) Empty("Aucune révision disponible.")
+        if(rows.isEmpty()) Empty("Aucun changement pour l'instant.")
         rows.forEach {row ->
             Text(date(row.recorded),style=MaterialTheme.typography.titleSmall)
             Empty("${row.program.title} · ${programStatus(row.program.status)}"+
