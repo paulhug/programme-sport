@@ -320,6 +320,25 @@ class RouteService(private val get: suspend (String) -> String) {
         parsePhoton(get("https://photon.komoot.io/api/?"+RouteMath.query(params)))
     } catch (c: CancellationException) { throw c } catch (_: Exception) { emptyList() }
 
+    /**
+     * Un lieu nommé pour l'Assistant, partout dans le monde : Photon (OpenStreetMap) d'abord, qui classe les villes par
+     * importance (Kehl en Allemagne, pas un lieu-dit mosellan) ; l'IGN ensuite, seulement si le nom reçu correspond à la
+     * demande (« Durrës » ne devient jamais « les Dures Terres »). Null plutôt qu'un lieu deviné.
+     */
+    suspend fun resolvePlace(query: String, around: GeoPoint? = null): PlaceResult? {
+        val q = query.trim(); if (q.length !in 2..200) return null
+        fun norm(t: String) = java.text.Normalizer.normalize(t, java.text.Normalizer.Form.NFD).replace(Regex("\\p{M}+"), "")
+            .lowercase().replace(Regex("[’'`-]"), " ").replace(Regex("\\s+"), " ").trim()
+        val wanted = norm(q).substringBefore(",").trim()
+        fun matches(p: PlaceResult) = norm(p.label).startsWith(wanted)
+        val world = worldwide(q, around)
+        world.firstOrNull(::matches)?.let { return it }
+        val french = if (q.length < 3) emptyList() else try {
+            RouteMath.parsePlaces(get("https://data.geopf.fr/geocodage/search?" + RouteMath.query(linkedMapOf("q" to q, "limit" to "5", "index" to "poi", "autocomplete" to "0"))))
+        } catch (c: CancellationException) { throw c } catch (_: Exception) { emptyList() }
+        return french.firstOrNull(::matches) ?: world.firstOrNull()
+    }
+
     internal fun parsePhoton(raw: String): List<PlaceResult> {
         val root = kotlinx.serialization.json.Json.parseToJsonElement(raw) as? kotlinx.serialization.json.JsonObject ?: return emptyList()
         val features = root["features"] as? kotlinx.serialization.json.JsonArray ?: return emptyList()

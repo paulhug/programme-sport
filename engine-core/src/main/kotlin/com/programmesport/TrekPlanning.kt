@@ -79,4 +79,26 @@ object TrekPlanning {
         }
         return out
     }
+
+    /** Km par jour par défaut selon la pratique (randonnée 20, vélo 80, bikepacking 70). */
+    fun defaultKmPerDay(pratique: String): Double = when (pratique) { "velo" -> 80.0; "bikepacking" -> 70.0; "trail" -> 30.0; else -> 20.0 }
+
+    /** Longueur à vol d'oiseau de la ligne départ → via → arrivée (m). */
+    fun lineLengthM(anchors: List<GeoPoint>): Double = anchors.zipWithNext().sumOf { (a, b) -> RouteMath.distance(a, b) }
+
+    /** Le point situé à [fraction] (0..1) de la ligne des points d'ancrage, interpolé sur le segment qui le contient. */
+    fun along(anchors: List<GeoPoint>, fraction: Double): GeoPoint {
+        val total = lineLengthM(anchors); if (anchors.size < 2 || total <= 0) return anchors.first()
+        var rest = fraction.coerceIn(0.0, 1.0) * total
+        for ((a, b) in anchors.zipWithNext()) {
+            val d = RouteMath.distance(a, b)
+            if (rest <= d) { val t = if (d == 0.0) 0.0 else rest / d; return GeoPoint(a.lat + (b.lat - a.lat) * t, a.lon + (b.lon - a.lon) * t) }
+            rest -= d
+        }
+        return anchors.last()
+    }
+
+    /** Nombre de jours conseillé : la ligne allongée de 25 % (détours des chemins), divisée par les km par jour. */
+    fun suggestedDays(anchors: List<GeoPoint>, kmPerDay: Double): Int =
+        kotlin.math.ceil(lineLengthM(anchors) * 1.25 / 1000 / kmPerDay).toInt().coerceIn(1, 60)
 }
