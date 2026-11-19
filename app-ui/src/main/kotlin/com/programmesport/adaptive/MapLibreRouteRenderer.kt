@@ -1534,11 +1534,23 @@ internal fun routeMapStyle(layers: List<MapLayer>, route: RunningRoute?, alterna
         layers.filter {it!=MapLayer.OSM}.distinct().forEach { choice ->
         val id="tiles-${choice.name}"
         val template=choice.url(17001,17002,17).replace("TILEMATRIX=17","TILEMATRIX={z}").replace("TILEROW=17002","TILEROW={y}").replace("TILECOL=17001","TILECOL={x}")
+        val rasterPaint = paint("raster-opacity" to JsonPrimitive(if(choice==MapLayer.RELIEF).4f else 1f),
+            "raster-saturation" to JsonPrimitive(if(choice==MapLayer.IGN).12f else if(choice==MapLayer.PHOTO).08f else 0f),
+            "raster-contrast" to JsonPrimitive(if(choice==MapLayer.IGN).1f else if(choice==MapLayer.PHOTO).06f else 0f),"raster-fade-duration" to JsonPrimitive(if(motion)150 else 0))
+        // Recette 19/11 : tuiles fines (écran dense) seulement à partir du zoom rue, où la netteté compte ; en vue d'ensemble,
+        // des tuiles 256 quatre fois moins nombreuses gardent le glissement fluide et ménagent le serveur. Pas de rechargement.
+        val fineFrom = SHARP_RASTER_FROM_ZOOM
+        val split = tileSize < 256 && choice.maxZoom > fineFrom
         sources[id]=JsonObject(mapOf("type" to literal("raster"),"tiles" to JsonArray(listOf(literal(tileResource(template)))),
             "tileSize" to JsonPrimitive(tileSize.coerceIn(64, 512)),"minzoom" to JsonPrimitive(choice.minZoom),"maxzoom" to JsonPrimitive(choice.maxZoom)))
-        layer(id,"raster",id,paint("raster-opacity" to JsonPrimitive(if(choice==MapLayer.RELIEF).4f else 1f),
-            "raster-saturation" to JsonPrimitive(if(choice==MapLayer.IGN).12f else if(choice==MapLayer.PHOTO).08f else 0f),
-            "raster-contrast" to JsonPrimitive(if(choice==MapLayer.IGN).1f else if(choice==MapLayer.PHOTO).06f else 0f),"raster-fade-duration" to JsonPrimitive(if(motion)150 else 0)))
+        if (split) {
+            sources["$id-wide"]=JsonObject(mapOf("type" to literal("raster"),"tiles" to JsonArray(listOf(literal(tileResource(template)))),
+                "tileSize" to JsonPrimitive(256),"minzoom" to JsonPrimitive(choice.minZoom),"maxzoom" to JsonPrimitive(choice.maxZoom)))
+            rendered += JsonObject(mapOf("id" to literal("$id-wide"),"type" to literal("raster"),"source" to literal("$id-wide"),
+                "maxzoom" to JsonPrimitive(fineFrom),"paint" to rasterPaint))
+            rendered += JsonObject(mapOf("id" to literal(id),"type" to literal("raster"),"source" to literal(id),
+                "minzoom" to JsonPrimitive(fineFrom),"paint" to rasterPaint))
+        } else layer(id,"raster",id,rasterPaint)
         }
         sources["commune-outline"]=JsonObject(mapOf("type" to literal("geojson"),"data" to Codec.json.parseToJsonElement("""{"type":"FeatureCollection","features":[]}""")))
         rendered += JsonObject(mapOf("id" to literal("commune-outline-halo"),"type" to literal("line"),"source" to literal("commune-outline"),
@@ -1727,6 +1739,9 @@ internal fun routeMapStyle(layers: List<MapLayer>, route: RunningRoute?, alterna
     regionalAttribution?.let { document["metadata"]=JsonObject(mapOf("attribution" to literal(it))) }
     return JsonObject(document).toString()
 }
+
+/** Zoom à partir duquel le fond raster passe aux tuiles fines sur écran dense. */
+internal const val SHARP_RASTER_FROM_ZOOM = 14
 
 /** Le calque auquel appartient une couche du style (theme-*, overlay-*), ou null pour le fond et le tracé. */
 internal fun mapThemeOfLayer(id: String): MapTheme? = when {
