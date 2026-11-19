@@ -34,10 +34,10 @@ class MapFundLoadTest {
         val before = viewportTiles(cssW, cssH, legacySize)
         val after = viewportTiles(cssW, cssH, rasterStyleTileSize(3f))
         assertEquals(85, legacySize)
-        assertEquals(256, rasterStyleTileSize(3f))
+        assertEquals(128, rasterStyleTileSize(3f)) // Recette 19/11 : netteté sur écran dense, un seul cran de zoom en plus
         assertEquals(40, before)
-        assertEquals(6, after)
-        assertTrue(before >= after * 6)
+        assertEquals(15, after)
+        assertTrue(before >= after * 2)
         val legacyZoom = legacySourceZoom(15.0, 3f, 19)
         val currentZoom = rasterSourceZoom(15.0, 3f, 0, 19)
         assertEquals(17, legacyZoom)

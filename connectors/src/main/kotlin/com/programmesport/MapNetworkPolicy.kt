@@ -50,9 +50,10 @@ object MapNetworkPolicy {
     const val CYCLE_TILES = "https://a.tile-cyclosm.openstreetmap.fr/cyclosm-lite/{z}/{x}/{y}.png"
     const val HIKING_TILES = "https://tile.waymarkedtrails.org/hiking/{z}/{x}/{y}.png"
     const val MTB_TILES = "https://tile.waymarkedtrails.org/mtb/{z}/{x}/{y}.png"
+    const val RIDING_TILES = "https://tile.waymarkedtrails.org/riding/{z}/{x}/{y}.png"
     const val SKI_TILES = "https://tile.waymarkedtrails.org/slopes/{z}/{x}/{y}.png"
     const val CYCLE_ROUTE_TILES = "https://tile.waymarkedtrails.org/cycling/{z}/{x}/{y}.png"
-    private val overlayPath = Regex("/(cyclosm-lite|hiking|mtb|slopes|cycling)/([0-9]{1,2})/([0-9]{1,7})/([0-9]{1,7})\\.png")
+    private val overlayPath = Regex("/(cyclosm-lite|hiking|mtb|slopes|cycling|riding)/([0-9]{1,2})/([0-9]{1,7})/([0-9]{1,7})\\.png")
     fun overlayTile(uri: URI): Boolean {
         if (uri.rawQuery != null) return false
         val m = overlayPath.matchEntire(uri.path ?: "") ?: return false

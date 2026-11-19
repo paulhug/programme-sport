@@ -53,12 +53,13 @@ class MapLayersTest {
     @Test
     fun overlaysUseThePublishedMatricesAndRemainAvailableAboveTheirNativeZoom() {
         assertEquals(256, rasterStyleTileSize(1f))
-        assertEquals(256, rasterStyleTileSize(3f))
+        assertEquals(128, rasterStyleTileSize(3f))
+        assertEquals(256, rasterStyleTileSize(1.5f))
         assertEquals(14, rasterSourceZoom(14.0, 1f, 0, 19))
         assertEquals(16, rasterSourceZoom(15.0, 3f, 0, 19))
         assertEquals(19, rasterSourceZoom(18.0, 3f, 0, 19))
         val sharp = routeMapStyle(listOf(MapLayer.IGN, MapLayer.OSM, MapLayer.PHOTO), null, emptyList(), null, null, emptyList(), null, false, rasterStyleTileSize(3f))
-        assertTrue(sharp.contains("\"tileSize\":256"))
+        assertTrue(sharp.contains("\"tileSize\":128"))
         assertTrue(sharp.contains("GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2"))
         assertTrue(sharp.contains("ORTHOIMAGERY.ORTHOPHOTOS"))
         // D-47 §1: the base selector now draws the canonical vector source; IGN/photo remain optional raster overlays.
@@ -74,7 +75,7 @@ class MapLayersTest {
         for (id in listOf("tiles-IGN", "tiles-PHOTO")) {
             val overlay = sources.getValue(id).jsonObject
             assertEquals("raster", overlay.getValue("type").jsonPrimitive.content)
-            assertEquals(256, overlay.getValue("tileSize").jsonPrimitive.int)
+            assertEquals(128, overlay.getValue("tileSize").jsonPrimitive.int)
         }
         assertEquals(17, MapLayer.SLOPES.nativeZoom(18.0))
         assertEquals(16, MapLayer.WINTER.nativeZoom(18.0))

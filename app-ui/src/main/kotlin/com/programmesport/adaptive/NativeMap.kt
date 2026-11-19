@@ -114,8 +114,10 @@ enum class MapLayer(
  * published zooms and asks for one tile grid, not nine.
  */
 internal fun rasterStyleTileSize(density: Float): Int {
-    if (!density.isFinite() || density < 1f) return 256
-    return 256
+    if (!density.isFinite() || density < 2f) return 256
+    // Recette 19/11 : sur écran dense, une tuile 256 px était agrandie et floue de près.
+    // 128 demande le niveau IGN suivant (un seul cran, jamais deux) : la carte est nette au zoom rue.
+    return 128
 }
 
 /** Canvas requests this matrix level so the drawn tile is not enlarged by the screen density. */
