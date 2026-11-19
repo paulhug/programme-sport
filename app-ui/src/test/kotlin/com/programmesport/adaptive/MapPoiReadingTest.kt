@@ -41,4 +41,11 @@ class MapPoiReadingTest {
     @Test fun anInvalidPointGivesNoNotice() {
         assertNull(MapPoiReading.from(mapOf("class" to "toilets"), GeoPoint(Double.NaN, 0.0)))
     }
+
+    @Test fun anAthleticsTrackOpensItsCard() {
+        val ring = MapPoiReading.from(mapOf("class" to "track"), GeoPoint(48.836, 2.381))!!
+        assertEquals(MapPoi.Kind.TRACK, ring.kind); assertEquals("Piste d'athlétisme", ring.categoryFr)
+        val stadium = MapPoiReading.from(mapOf("class" to "athletics", "subclass" to "athletics", "name" to "Stade Charléty"), GeoPoint(48.818, 2.346))!!
+        assertEquals("Stade Charléty", stadium.nameFr); assertEquals(MapPoi.Kind.TRACK, stadium.kind)
+    }
 }

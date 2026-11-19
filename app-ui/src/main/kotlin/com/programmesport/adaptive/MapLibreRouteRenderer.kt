@@ -568,7 +568,8 @@ internal class GuardedTileRequest(
 internal enum class MapTheme(val titleFr: String) {
     CYCLE("Pistes cyclables"), RUN("Chemins et sentiers"), WATER("Points d'eau"), BOUNDARIES("Régions et départements"),
     HUTS("Refuges et abris"), PEAKS("Sommets"), TOILETS("Toilettes"), CAMPING("Campings et bivouacs"),
-    HIKING("Itinéraires de randonnée balisés"), MTB("Itinéraires VTT"), CYCLE_ROUTES("Véloroutes et EuroVelo"), SKI("Pistes de ski et ski de randonnée")
+    HIKING("Itinéraires de randonnée balisés"), MTB("Itinéraires VTT"), CYCLE_ROUTES("Véloroutes et EuroVelo"), SKI("Pistes de ski et ski de randonnée"),
+    TRACKS("Pistes d'athlétisme")
 }
 
 internal fun nativeTileRequestAllowed(value:String):Boolean =
@@ -868,8 +869,9 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
                             val properties = hit?.properties()?.entrySet()?.associate { (key, value) ->
                                 key to (if (value.isJsonPrimitive && value.asJsonPrimitive.isNumber) value.asNumber else if (value.isJsonNull) null else value.asString)
                             }
-                            val poi = if (geometry != null && properties != null)
-                                MapPoiReading.from(properties, GeoPoint(geometry.latitude(), geometry.longitude())) else null
+                            // Une surface (anneau de piste) n'a pas de point : la fiche se place où le doigt a touché.
+                            val point = geometry?.let { GeoPoint(it.latitude(), it.longitude()) } ?: hit?.let { GeoPoint(at.latitude, at.longitude) }
+                            val poi = if (point != null && properties != null) MapPoiReading.from(properties, point) else null
                             if (poi != null) { poiTap.value(poi); return@OnMapClickListener true }
                         }
                     }
@@ -1591,7 +1593,7 @@ internal fun routeMapStyle(layers: List<MapLayer>, route: RunningRoute?, alterna
             // Les points (eau, toilettes, refuges) n'existent qu'au niveau de tuile 14 : une source jumelle, déclarée en 256 px,
             // charge ce niveau dès le zoom 13 de la carte, sans aucune autre requête que les tuiles du même fond.
             val dense = "$src-dense-poi"
-            if (MapTheme.WATER in themes || MapTheme.HUTS in themes || MapTheme.TOILETS in themes || MapTheme.CAMPING in themes) sources[dense] = JsonObject(buildMap {
+            if (MapTheme.WATER in themes || MapTheme.HUTS in themes || MapTheme.TOILETS in themes || MapTheme.CAMPING in themes || MapTheme.TRACKS in themes) sources[dense] = JsonObject(buildMap {
                 putAll(sources.getValue(src).jsonObject); put("tileSize", JsonPrimitive(256)); put("minzoom", JsonPrimitive(13))
             })
             if (MapTheme.RUN in themes) cased("run","transportation",runnable,"#B5531F",1.2f,3.2f,11,
@@ -1636,6 +1638,14 @@ internal fun routeMapStyle(layers: List<MapLayer>, route: RunningRoute?, alterna
                     frName())),11)
             if (MapTheme.TOILETS in themes) marker("toilets","poi",either("toilets"),"#3B6EA8",5.5f,13,literal("WC"),15,dense)
             if (MapTheme.CAMPING in themes) marker("camping","poi",either("camp_site","caravan_site"),"#2E7A28",6f,13,frName(),14,dense)
+            // Audit des tuiles (19/11, Paris-Bercy, New York, Berlin, Sydney, Lille) : l'anneau de piste est un polygone
+            // landuse class=track au niveau 14, et le stade un point poi athletics (ou pitch/athletics).
+            if (MapTheme.TRACKS in themes) {
+                val ring = JsonArray(listOf(literal("=="),JsonArray(listOf(literal("get"),literal("class"))),literal("track")))
+                layer("theme-tracks-fill","fill",dense,paint("fill-color" to literal("#C8553D"),"fill-opacity" to JsonPrimitive(.35)),ring,minzoom=13,sourceLayer="landuse")
+                layer("theme-tracks","line",dense,paint("line-color" to literal("#C8553D"),"line-width" to width(1.5f,3f)),ring,minzoom=13,sourceLayer="landuse")
+                marker("tracks-points","poi",JsonArray(listOf(literal("any"),field("class","athletics"),field("subclass","athletics"))),"#C8553D",6f,13,frName(),14,dense)
+            }
         }
         // Surcouches complètes (monde entier, très fournies en Europe) : toutes peuvent s'empiler.
         fun overlay(theme:MapTheme,id:String,template:String,maxzoom:Int,opacity:Float) {
@@ -1764,6 +1774,7 @@ internal fun mapThemeOfLayer(id: String): MapTheme? = when {
     id.startsWith("theme-peaks") -> MapTheme.PEAKS
     id.startsWith("theme-toilets") -> MapTheme.TOILETS
     id.startsWith("theme-camping") -> MapTheme.CAMPING
+    id.startsWith("theme-tracks") -> MapTheme.TRACKS
     else -> null
 }
 
