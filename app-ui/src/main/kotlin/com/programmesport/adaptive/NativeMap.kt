@@ -11,6 +11,7 @@ import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -811,6 +812,8 @@ internal fun NativeRouteMap(
                 MapLayerRow2027(t.titleFr, mapThemeIcon(t), t in themes, "layer-theme-${t.name.lowercase()}") { flip(t) }
             }
         }
+        // Recette 19/11 : ce que signifient les traits du fond, pour ne jamais deviner.
+        if (layer == MapLayer.OSM || layer == MapLayer.PHOTO) MapLegend2027(dark = MaterialTheme.colorScheme.background.luminance() < .2f)
         if (contours && zoom < 6) Empty("Zoome avec + pour les courbes de niveau.")
         if (slopes)
             Empty(

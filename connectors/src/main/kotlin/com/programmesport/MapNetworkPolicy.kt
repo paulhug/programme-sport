@@ -33,7 +33,7 @@ object MapNetworkPolicy {
 
     private fun allowed(uri: URI, channel: MapChannel): Boolean = when (channel) {
         MapChannel.ROUTING -> uri.host in routing
-        MapChannel.TILE -> uri.host in tiles || terrainTile(uri) || overlayTile(uri) || satelliteTile(uri)
+        MapChannel.TILE -> uri.host in tiles || terrainTile(uri) || overlayTile(uri) || satelliteTile(uri) || OpenOrthophotos.tile(uri)
         MapChannel.RELIEF -> relief(uri)
         MapChannel.PLACES -> places(uri)
     }

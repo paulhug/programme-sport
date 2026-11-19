@@ -97,3 +97,28 @@ internal fun MapLayerRow2027(titleFr: String, icon: ImageVector, on: Boolean, ta
         androidx.compose.material3.Switch(checked = on, onCheckedChange = null)
     }
 }
+
+/** Légende du fond vectoriel : les traits qu'on voit sans avoir activé de calque. */
+@Composable
+internal fun MapLegend2027(dark: Boolean) {
+    val p = com.programmesport.map.VectorBasemapStyle.palette(dark)
+    fun color(hex: String) = androidx.compose.ui.graphics.Color(android.graphics.Color.parseColor(hex))
+    MapLayerSection2027("Légende du fond") {
+        listOf(
+            Triple(p.cycle, true, "Piste cyclable"),
+            Triple(p.path, true, "Sentier, chemin ou piste"),
+            Triple(p.road, false, "Route"),
+            Triple(p.water, false, "Cours d'eau, lac"),
+        ).forEach { (hex, dashed, label) ->
+            Row(Modifier.fillMaxWidth().heightIn(min = 40.dp).padding(horizontal = 16.dp, vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                androidx.compose.foundation.Canvas(Modifier.size(width = 28.dp, height = 12.dp)) {
+                    drawLine(color(hex), androidx.compose.ui.geometry.Offset(0f, size.height / 2), androidx.compose.ui.geometry.Offset(size.width, size.height / 2),
+                        strokeWidth = 3.dp.toPx(), cap = androidx.compose.ui.graphics.StrokeCap.Round,
+                        pathEffect = if (dashed) androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(8.dp.toPx(), 4.dp.toPx())) else null)
+                }
+                Text(label, style = MaterialTheme.typography.bodyMedium)
+            }
+        }
+    }
+}
