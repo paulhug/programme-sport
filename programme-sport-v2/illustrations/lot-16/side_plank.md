@@ -77,8 +77,11 @@ existe (5 consignes mesurables) et il tient les invariants stricts du moteur 3D.
 
 ```
 $ ./gradlew :exercise-visual-2027:test
-BUILD SUCCESSFUL
+BUILD SUCCESSFUL in 23m 10s
+14 actionable tasks: 14 executed
 ```
+
+**178 tests, 45 classes de test, 1 ignoré, 0 échec** (arbre neuf de la branche poussée).
 
 *Commande de rendu des planches :*
 `tools/v2/harness.sh run com.programmesport.visual.MinimaxSheet <sortie> side_plank`

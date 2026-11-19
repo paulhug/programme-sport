@@ -651,6 +651,17 @@ Le lot 16 commence par le **gainage latéral** (`side_plank`), écrit au lot 4 e
 comme candidat : le lot 3 l'avait mis « à revoir » (« il lui faut un modèle dédié, coude au sol et
 jambes tendues »). Il est livré avec le sien.
 
+Suite relancée sur un arbre **neuf** de la branche poussée (17 fichiers re-téléchargés depuis
+GitHub et comparés octet pour octet) :
+
+```
+$ ./gradlew :exercise-visual-2027:test
+BUILD SUCCESSFUL in 23m 10s
+14 actionable tasks: 14 executed
+```
+
+**178 tests, 45 classes de test, 1 ignoré, 0 échec.**
+
 | Exercice | Cinématique 2D / 3D | Vignette |
 |---|---|---|
 | `side_plank` | `Lcl48GuideMotions.SidePlank` / `rig3d.Lcl61Motions3D.SidePlank3D` | 1,0 « Maintien » |
