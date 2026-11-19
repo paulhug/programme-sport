@@ -1505,6 +1505,8 @@ internal fun routeMapStyle(layers: List<MapLayer>, route: RunningRoute?, alterna
             fun field(key:String,vararg values:String)=JsonArray(listOf(literal("in"),JsonArray(listOf(literal("get"),literal(key))),
                 JsonArray(listOf(literal("literal"),JsonArray(values.map(::literal))))))
             fun either(vararg values:String)=any(field("class",*values),field("subclass",*values))
+            fun frName()=JsonArray(listOf(literal("coalesce"),JsonArray(listOf(literal("get"),literal("name:fr"))),
+                JsonArray(listOf(literal("get"),literal("name"))),literal("")))
             fun width(at10:Float,at16:Float)=JsonArray(listOf(literal("interpolate"),JsonArray(listOf(literal("linear"))),JsonArray(listOf(literal("zoom"))),
                 JsonPrimitive(10),JsonPrimitive(at10),JsonPrimitive(16),JsonPrimitive(at16)))
             fun cased(id:String,sourceLayer:String,filter:JsonElement,color:String,at10:Float,at16:Float,minzoom:Int,dash:JsonArray?=null) {
@@ -1518,6 +1520,16 @@ internal fun routeMapStyle(layers: List<MapLayer>, route: RunningRoute?, alterna
             if (MapTheme.CYCLE in themes) cased("cycle","transportation",either("cycleway"),"#0E8C6A",1.6f,4.2f,9)
             if (MapTheme.RUN in themes) cased("run","transportation",field("class","path","track"),"#B5531F",1.2f,3.2f,11,
                 JsonArray(listOf(JsonPrimitive(2),JsonPrimitive(1.2))))
+            // Au zoom de marche, le nom de chaque chemin suit son tracé.
+            if (MapTheme.RUN in themes) rendered += JsonObject(buildMap {
+                put("id",literal("theme-run-names"));put("type",literal("symbol"));put("source",literal(src))
+                put("source-layer",literal("transportation_name"));put("minzoom",JsonPrimitive(14))
+                put("filter",field("class","path","track"))
+                put("layout",JsonObject(mapOf("symbol-placement" to literal("line"),"text-field" to frName(),
+                    "text-font" to JsonArray(listOf(literal(com.programmesport.map.VectorBasemapSource.FONT_BOLD))),
+                    "text-size" to JsonPrimitive(11),"text-optional" to JsonPrimitive(true))))
+                put("paint",paint("text-color" to literal("#7A3A16"),"text-halo-color" to literal("#FFFFFF"),"text-halo-width" to JsonPrimitive(1.6)))
+            })
             if (MapTheme.WATER in themes) layer("theme-water","circle",src,paint("circle-radius" to width(4f,7f),
                 "circle-color" to literal("#1E6FD9"),"circle-stroke-color" to literal("#FFFFFF"),"circle-stroke-width" to JsonPrimitive(2.5)),
                 either("drinking_water","water_point","spring"),minzoom=11,sourceLayer="poi")
@@ -1526,8 +1538,6 @@ internal fun routeMapStyle(layers: List<MapLayer>, route: RunningRoute?, alterna
                     JsonArray(listOf(literal("!="),JsonArray(listOf(literal("get"),literal("maritime"))),JsonPrimitive(1))))),
                 "#7A3FB0",1.4f,3f,4,JsonArray(listOf(JsonPrimitive(3),JsonPrimitive(2))))
             // Calques de randonnée (refuges, sommets, toilettes) : des repères nets, posés sur n'importe quel fond, avec leur nom.
-            fun frName()=JsonArray(listOf(literal("coalesce"),JsonArray(listOf(literal("get"),literal("name:fr"))),
-                JsonArray(listOf(literal("get"),literal("name"))),literal("")))
             fun marker(id:String,sourceLayer:String,filter:JsonElement?,color:String,radius:Float,minzoom:Int,text:JsonElement?,textMinzoom:Int) {
                 layer("theme-$id","circle",src,paint("circle-radius" to JsonPrimitive(radius),"circle-color" to literal(color),
                     "circle-stroke-color" to literal("#FFFFFF"),"circle-stroke-width" to JsonPrimitive(2)),filter,minzoom=minzoom,sourceLayer=sourceLayer)
@@ -1553,6 +1563,10 @@ internal fun routeMapStyle(layers: List<MapLayer>, route: RunningRoute?, alterna
         if (terrain3D) sources["terrain-dem"]=JsonObject(mapOf("type" to literal("raster-dem"),
             "tiles" to JsonArray(listOf(literal(tileResource(MapNetworkPolicy.TERRAIN_TILES)))),
             "encoding" to literal("terrarium"),"tileSize" to JsonPrimitive(256),"maxzoom" to JsonPrimitive(14)))
+        // Incliné : un ombrage tiré du même relief donne de la profondeur aux versants (photo comme plan).
+        if (terrain3D) layer("terrain-depth","hillshade","terrain-dem",paint("hillshade-exaggeration" to JsonPrimitive(.5f),
+            "hillshade-shadow-color" to literal("#26332E"),"hillshade-highlight-color" to literal("#FFFFFF"),
+            "hillshade-illumination-anchor" to literal("map")))
         // Sur le Plan IGN, ses propres noms suffisent : pas de deuxième jeu d'étiquettes.
         if (MapLayer.OSM in layers || MapLayer.PHOTO in layers) rendered.addAll(vectorLabels)
     }
@@ -1631,7 +1645,7 @@ internal fun routeMapStyle(layers: List<MapLayer>, route: RunningRoute?, alterna
     val document=linkedMapOf<String,JsonElement>("version" to JsonPrimitive(8),"name" to literal("Programme Sport · Outdoor"),
         "sources" to JsonObject(sources),"layers" to JsonArray(rendered),
         "transition" to JsonObject(mapOf("duration" to JsonPrimitive(0),"delay" to JsonPrimitive(0))))
-    if ("terrain-dem" in sources) document["terrain"]=JsonObject(mapOf("source" to literal("terrain-dem"),"exaggeration" to JsonPrimitive(1.3)))
+    if ("terrain-dem" in sources) document["terrain"]=JsonObject(mapOf("source" to literal("terrain-dem"),"exaggeration" to JsonPrimitive(1.6)))
     glyphs?.let {document["glyphs"]=literal(it)}
     regionalAttribution?.let { document["metadata"]=JsonObject(mapOf("attribution" to literal(it))) }
     return JsonObject(document).toString()
