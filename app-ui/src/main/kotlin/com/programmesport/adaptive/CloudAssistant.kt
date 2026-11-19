@@ -319,6 +319,8 @@ internal class MistralChatBackend(
     private val connect: (URL) -> HttpURLConnection = { it.openConnection() as HttpURLConnection },
     private val accessRevision: (() -> Any)? = null,
     private val policyRevision: (() -> Any)? = null,
+    /** Réserve web du budget (même règle que Claude) ; la recherche n'a lieu que si elle est permise. */
+    private val webSearchAllowed: () -> Boolean = { true },
 ) : LocalChatBackend {
     private val ownership = CloudRequestOwnership()
     override val supportsTools: Boolean get() = true
@@ -335,12 +337,17 @@ internal class MistralChatBackend(
         var first = 0L; var input = 0; var output = 0; var finish: String? = null
         val visible = StringBuilder()
         var extra = kotlinx.serialization.json.JsonArray(emptyList())
+        // Parcours publiés : une recherche web Mistral courte et bornée, avant le tour, comptée au budget. Un échec
+        // n'arrête pas le tour : il continue sans résultat web, sans lien inventé.
+        val web = if (conversation.webSearch && webSearchAllowed()) webSearch(key, message, owner) else null
+        val turnMessage = web?.takeIf { it.sources.isNotEmpty() }?.let { r -> message + "\n\nRésultats de la recherche web (pages réellement trouvées, à citer avec leur lien si elles servent) :\n" +
+            r.sources.joinToString("\n") { (t, u) -> "- $t — $u" } } ?: message
         for (round in 0..com.programmesport.AssistantToolbox.MAX_ROUNDS) {
             currentCoroutineContext().ensureActive()
             if (!ownership.current(owner) || accessRevision?.let { it() !== revision } == true || policyRevision?.let { it() !== policy } == true)
                 throw CancellationException("Accès à l’Assistant en ligne révoqué.")
             val offer = if (round < com.programmesport.AssistantToolbox.MAX_ROUNDS) tools?.specs.orEmpty() else emptyList()
-            val body = MistralProtocol.requestBody(modelId, conversation, message, outputTokens, tools = offer, extraMessages = extra)
+            val body = MistralProtocol.requestBody(modelId, conversation, turnMessage, outputTokens, tools = offer, extraMessages = extra)
             val maximum = MistralProtocol.maximumCostMicros(modelId, body)
             currentCoroutineContext().ensureActive()
             val reservation = runCatching { ledger.reserve(maximum) }.getOrNull()
@@ -404,8 +411,40 @@ internal class MistralChatBackend(
         if (!ownership.current(owner) || accessRevision?.let { it() !== revision } == true || policyRevision?.let { it() !== policy } == true)
             throw CancellationException("Accès à l’Assistant en ligne révoqué.")
         ChatReply(visible.toString(), ChatStats(backend = "cloud:mistral", firstTokenMs = first, totalMs = System.currentTimeMillis() - started,
-            prefillTokens = input, decodeTokens = output, hitOutputLimit = finish == "length"), modelId = modelId)
+            prefillTokens = input, decodeTokens = output, hitOutputLimit = finish == "length"), modelId = modelId,
+            searches = web?.sources.orEmpty().map { (t, u) -> "$t — $u" })
     }
+
+    /** Un appel à l'API Conversations avec web_search : réservé, transmis sous les mêmes gardes, réglé sur l'usage reçu. */
+    private suspend fun webSearch(key: String, query: String, owner: CloudRequestOwnership.Ticket): com.programmesport.MistralWebSearch.Result? {
+        val maximum = com.programmesport.MistralWebSearch.maximumCostMicros()
+        val reservation = runCatching { ledger.reserve(maximum) }.getOrNull() ?: return null
+        val attempt = CloudAttempt(); val raw = StringBuilder()
+        return try {
+            val status = kotlinx.coroutines.withTimeout(WEB_TIMEOUT_MS) {
+                streamPost(connect, com.programmesport.MistralWebSearch.ENDPOINT, mapOf("Accept" to "application/json", "Authorization" to "Bearer $key"),
+                    com.programmesport.MistralWebSearch.requestBody(query), attempt, { ownership.connection(owner, it) },
+                    { if (!ownership.current(owner) || apiKey() != key) throw CancellationException("Accès Mistral révoqué.")
+                        ledger.ensureCanTransmit(reservation, maximum) },
+                    { if (!ownership.current(owner) || apiKey() != key) throw CancellationException("Accès Mistral révoqué.") }) { raw.append(it).append('\n') }
+            }
+            if (status != 200) { if (attempt.free) ledger.settle(reservation, 0); null }
+            else {
+                val result = com.programmesport.MistralWebSearch.parse(raw.toString())
+                settleCloudReceipt(ledger, reservation, maximum) { com.programmesport.MistralWebSearch.costMicros(result) }
+                result
+            }
+        } catch (e: kotlinx.coroutines.TimeoutCancellationException) {
+            if (attempt.free) ledger.settle(reservation, 0); null
+        } catch (e: CancellationException) {
+            if (attempt.free) ledger.settle(reservation, 0); throw e
+        } catch (_: Exception) {
+            // Réponse illisible après envoi : le coût reste réservé (incertain), comme pour un tour de chat.
+            if (attempt.free) ledger.settle(reservation, 0); null
+        }
+    }
+
+    companion object { const val WEB_TIMEOUT_MS = 20_000L }
 }
 
 /** D-27 — le transport Anthropic (Claude Sonnet 5.5 / Haiku 5.5), même contrat que Mistral, outils et recherche web compris. */

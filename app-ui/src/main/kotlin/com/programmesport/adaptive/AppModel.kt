@@ -308,7 +308,8 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         cloudPreferences.forced = choice; assistantForced.value = choice
         assistantRoutingNote.value = null
     }
-    internal val cloudAssistant = MistralChatBackend({ if (cloudPreferences.enabled && mistralOn()) cloudKeys.read() else null }, cloudBudget, accessRevision = cloudKeys::accessRevision, policyRevision = cloudPreferences::accessRevision)
+    internal val cloudAssistant = MistralChatBackend({ if (cloudPreferences.enabled && mistralOn()) cloudKeys.read() else null }, cloudBudget, accessRevision = cloudKeys::accessRevision, policyRevision = cloudPreferences::accessRevision,
+        webSearchAllowed = { cloudPreferences.webSearchAllowed(cloudBudget.snapshot().period, cloudBudget.remainingMicros()) })
     /** D-27 : Claude (Sonnet pour les tours exigeants, Haiku au-delà de 80 % du plafond), avec son propre registre. */
     internal val claudeKeys = EncryptedCloudKeyStore(app, "anthropic")
     internal val claudeBudget = CloudBudgetLedger(EncryptedCloudBudgetStore(app, name = "assistant-cloud-budget-anthropic-v1"))
