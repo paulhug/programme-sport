@@ -15,6 +15,9 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -157,58 +160,69 @@ fun HistoryScreen(
     var correctingBenchmark by rememberSaveable { mutableStateOf<String?>(null) }
     Page("Journal", "Ton histoire sportive, activité par activité.") {
         Secondary("Revenir à la progression", back)
-        SignatureSurface(SignatureTone.CALM) {
-            Overline("Le journal sportif")
-            Text("${state.activities.size}", style = MaterialTheme.typography.displayMedium, fontWeight = FontWeight.Bold)
-            Text("activités enregistrées", style = MaterialTheme.typography.titleMedium)
-            Text("Recherche une séance, retrouve ses résultats, corrige tes repères.", style = MaterialTheme.typography.bodyMedium)
-        }
+        // Refonte (19/11) : une liste à la Samsung Health. Le nombre d'activités en une ligne, une recherche en pilule,
+        // puis une ligne par activité : sport, date, chiffres clés ; toucher ouvre la fiche, les actions rares dans « ⋯ ».
+        Text("${state.activities.size} activité${if (state.activities.size > 1) "s" else ""} dans ton journal", style = MaterialTheme.typography.titleMedium)
         if (state.activities.isEmpty()) EmptyState(SportIcons.Archive, "Aucune activité enregistrée", "Tes séances réalisées ou prévues apparaîtront ici.")
-        OutlinedTextField(query, { query = it; count = 30 }, label = { Text("Sport, exercice, date, source ou note…") }, modifier = Modifier.fillMaxWidth().testTag("activity-history-search"))
+        TextField(query, { query = it; count = 30 }, placeholder = { Text("Sport, exercice, date, source ou note…") }, singleLine = true,
+            leadingIcon = { Icon(SportIcons.Search, null) }, shape = RoundedCornerShape(28.dp),
+            colors = TextFieldDefaults.colors(focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent,
+                focusedContainerColor = MaterialTheme.colorScheme.surfaceContainer, unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainer),
+            modifier = Modifier.fillMaxWidth().testTag("activity-history-search"))
         Choose("Sport", sport, linkedMapOf("all" to "Tous les sports") + state.activities.map { it.sport }.distinct().associateWith { sportName(it) }) { sport = it; count = 30 }
-        Text("${matching.size} activités trouvées", style = MaterialTheme.typography.labelLarge)
+        Text("${matching.size} activités trouvées", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
         matching.take(count)
             .forEachIndexed { index, a ->
                 val month = ActivityCivilTime.at(a).format(java.time.format.DateTimeFormatter.ofPattern("MMMM yyyy", java.util.Locale.FRENCH))
                 val previous = matching.getOrNull(index - 1)?.let { old -> ActivityCivilTime.at(old).format(java.time.format.DateTimeFormatter.ofPattern("MMMM yyyy", java.util.Locale.FRENCH)) }
-                if (month != previous) Overline(month)
+                if (month != previous) Overline(month.replaceFirstChar { it.titlecase(java.util.Locale.FRENCH) })
                 key(a.id) {
-                Surface(shape = RoundedCornerShape(28.dp), color = MaterialTheme.colorScheme.surfaceContainerLow, modifier = Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Surface(shape = Calm.cardShape, color = MaterialTheme.colorScheme.surfaceContainerLow, modifier = Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(start = 16.dp, end = 4.dp, top = 6.dp, bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    var menu by remember { mutableStateOf(false) }
+                    val open = { if (a.state == ActivityState.PLANNED && a.targets.isNotEmpty()) edit(a) else inspectedActivity = a.id }
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Icon(SportIcons.Today, null, tint = MaterialTheme.colorScheme.primary)
-                        Text(sportName(a.sport), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
-                        Text(
-                            listOfNotNull(
-                                ActivityOutcome.of(a.state.name)?.titleFr ?: ActivityFacts.shortFr(a.state),
-                                ActivityOutcome.CORRECTED_FR.takeIf { a.corrected },
-                            ).joinToString(" · "),
-                            style = MaterialTheme.typography.labelMedium,
-                            modifier = Modifier.testTag("activity-history-state-${a.id}"),
-                        )
+                        // Toute la ligne ouvre la fiche (une séance prévue ouvre sa feuille complète).
+                        Row(Modifier.weight(1f).clip(RoundedCornerShape(14.dp)).clickable(onClickLabel = "Voir l’activité et ses sources", onClick = open)
+                            .padding(vertical = 6.dp).testTag("activity-history-detail-${a.id}"),
+                            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            IconBadge(SportIcons.Today, MaterialTheme.colorScheme.primary, 40.dp)
+                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                Text(sportName(a.sport), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                                Text(activityDateLabel(a), Modifier.testTag("activity-history-time-${a.id}"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                            // Les chiffres clés à droite, comme une tuile de séance : distance, sinon durée.
+                            Column(horizontalAlignment = Alignment.End) {
+                                val headline = a.distanceM?.let { "${number(it/1000)} km" } ?: a.duration?.let { HumanDuration.seconds(it.toLong()) }
+                                Text(headline ?: "—", style = SportType.metric.copy(fontSize = 22.sp, lineHeight = 24.sp))
+                                if (a.distanceM != null) a.duration?.let { Text(HumanDuration.seconds(it.toLong()), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                            }
+                        }
+                        Box {
+                            IconButton({ menu = true }, Modifier.semantics { contentDescription = "Plus d’actions pour cette activité" }) { Icon(SportIcons.More, null) }
+                            DropdownMenu(menu, { menu = false }) {
+                                if (state.benchmarks.any { it.id == a.id }) {
+                                    if (state.benchmarks.any { it.id == a.id && it.result != null })
+                                        DropdownMenuItem({ Text("Corriger le score du test") }, { menu = false; correctingBenchmark = a.id })
+                                } else DropdownMenuItem({ Text("Corriger les informations") }, { menu = false; edit(a) })
+                                DropdownMenuItem({ Text("Supprimer cette activité") }, { menu = false; deleting = a }, Modifier.testTag("activity-list-delete-${a.id}"))
+                            }
+                        }
                     }
-                    Text(activityDateLabel(a), Modifier.testTag("activity-history-time-${a.id}"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    TextButton({deleting=a},Modifier.testTag("activity-list-delete-${a.id}")) {Text("Supprimer cette activité")}
-                    if (a.reviewState == ReviewState.TO_REVIEW || a.conflicts.isNotEmpty()) Text(
-                        if (a.conflicts.isNotEmpty()) "Valeurs source en conflit · activité à relire" else "Activité à relire · données à vérifier",
-                        Modifier.testTag("activity-history-review-${a.id}"), color = MaterialTheme.colorScheme.tertiary,
-                        style = MaterialTheme.typography.labelLarge)
                     Text(
                         listOfNotNull(
-                                a.duration?.let { "${HumanDuration.seconds(it.toLong())}" },
-                                a.distanceM?.let { "${number(it/1000)} km" },
-                                a.rpe?.let { "RPE ${number(it)}" },
-                            )
-                            .joinToString(" · ")
-                            .ifBlank { "Durée, distance et RPE inconnus" }
+                            ActivityOutcome.of(a.state.name)?.titleFr ?: ActivityFacts.shortFr(a.state),
+                            ActivityOutcome.CORRECTED_FR.takeIf { a.corrected },
+                            a.rpe?.let { "RPE ${number(it)}" },
+                        ).joinToString(" · "),
+                        style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(end = 12.dp).testTag("activity-history-state-${a.id}"),
                     )
-                    a.notes?.let { Text(it) }
-                    Empty(a.sources.joinToString(" · ") { it.name })
-                    // A planned session opens its full canonical sheet, which offers its preview; others keep the read-only sheet.
-                    TextButton({ if (a.state == ActivityState.PLANNED && a.targets.isNotEmpty()) edit(a) else inspectedActivity = a.id },
-                        Modifier.testTag("activity-history-detail-${a.id}")) {
-                        Text("Voir l’activité et ses sources")
-                    }
+                    if (a.reviewState == ReviewState.TO_REVIEW || a.conflicts.isNotEmpty()) Text(
+                        if (a.conflicts.isNotEmpty()) "Valeurs en désaccord entre tes sources · à relire" else "Activité à relire",
+                        Modifier.testTag("activity-history-review-${a.id}"), color = MaterialTheme.colorScheme.tertiary,
+                        style = MaterialTheme.typography.labelLarge)
+                    a.notes?.let { Text(it, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.padding(end = 12.dp)) }
                     if (a.sets.isNotEmpty()) {
                         var expanded by remember { mutableStateOf(false) }
                         TextButton({ expanded = !expanded }) {
@@ -243,10 +257,6 @@ fun HistoryScreen(
                                     vm.prepareNext(guided.id, preview)
                                 }
                         }
-                    if (state.benchmarks.any { it.id == a.id }) {
-                        if (state.benchmarks.any { it.id == a.id && it.result != null })
-                            Secondary("Corriger le score du test") { correctingBenchmark = a.id }
-                    } else Secondary("Corriger les informations") { edit(a) }
                 }
                 }
                 }
