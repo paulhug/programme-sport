@@ -595,6 +595,9 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                     cloud && forced == "CLAUDE" -> DualCloudBackend(null, { CloudRouting.Budget(false, 1.0) },
                         { model -> claudeBackend(model) }, { budgetOf(claudeBudget, claudeOn()) }, null)
                     cloud -> onlineBackend(if (routing.phoneAsSafetyNet) phone else null)
+                    // Auto : le téléphone d'abord ; un échec ou un refus à tort passe la main à l'IA en ligne, dans le même tour.
+                    routing.responder == AssistantRouting.Responder.PHONE && phone != null && forced == "AUTO" ->
+                        LocalWithCloudRelay(phone, { if (cloudPreferences.enabled && (mistralOn() || claudeOn())) onlineBackend(null) else null })
                     routing.responder == AssistantRouting.Responder.PHONE -> phone
                     else -> null
                 }
