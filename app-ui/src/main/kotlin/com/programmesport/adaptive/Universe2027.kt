@@ -51,16 +51,17 @@ enum class Universe { TODAY, TRAINING, HEALTH, OUTDOOR, ASSISTANT }
 
 object Universes {
     fun palette(u: Universe, dark: Boolean): UniversePalette = when (u) {
+        // Recette 18/11 : plus d'orange dans l'appli ; l'entraînement prend un bleu cobalt calme, proche du bleu d'action.
         Universe.TRAINING -> if (dark) UniversePalette(
-            hero = listOf(Color(0xFFB8432A), Color(0xFFA63B25), Color(0xFF933320)),
-            onHero = Color.White, onHeroMuted = Color(0xFFFFE3DA),
-            accent = Color(0xFFFF8A66), onAccent = Color(0xFF3A0E02),
-            tint = Color(0xFF3A1F22), onTint = Color(0xFFFFD9CC),
+            hero = listOf(Color(0xFF26457E), Color(0xFF223F74), Color(0xFF1E3868)),
+            onHero = Color.White, onHeroMuted = Color(0xFFDCE7FF),
+            accent = Color(0xFF8FB4FF), onAccent = Color(0xFF0D2A6B),
+            tint = Color(0xFF1A2438), onTint = Color(0xFFDCE7FF),
         ) else UniversePalette(
-            hero = listOf(Color(0xFFE0603A), Color(0xFFD45532), Color(0xFFC54B2B)),
-            onHero = Color.White, onHeroMuted = Color(0xFFFFE8E0),
-            accent = Color(0xFFD9442A), onAccent = Color.White,
-            tint = Color(0xFFFFE9E2), onTint = Color(0xFF5A1A0B),
+            hero = listOf(Color(0xFF2F62D6), Color(0xFF2A5AC6), Color(0xFF2552B6)),
+            onHero = Color.White, onHeroMuted = Color(0xFFE3ECFF),
+            accent = Color(0xFF2459D6), onAccent = Color.White,
+            tint = Color(0xFFE3ECFF), onTint = Color(0xFF0D2A6B),
         )
         Universe.HEALTH -> if (dark) UniversePalette(
             hero = listOf(Color(0xFF0E6A6A), Color(0xFF145A8C), Color(0xFF22346E)),
