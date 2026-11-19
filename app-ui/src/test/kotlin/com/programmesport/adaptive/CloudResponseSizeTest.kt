@@ -69,7 +69,7 @@ class CloudResponseSizeTest {
             override val modelId = "SYNTHETIC-fallback"
             override suspend fun chat(conversation: ChatConversation, message: String, onChunk: (String) -> Unit): ChatReply { replays++; return ChatReply("SYNTHETIC replay") }
         }
-        val route = DualCloudBackend(if (anthropic) fallback else primary, { CloudRouting.Budget(true, 0.0) },
+        val route = DualCloudBackend(if (anthropic) fallback else primary, { CloudRouting.Budget(!anthropic, 0.0) },
             { if (anthropic) primary else fallback }, { CloudRouting.Budget(true, 0.0) }, fallback)
         val visible = StringBuilder()
         val failure = runCatching { route.chat(ChatConversation("SYNTHETIC", "", emptyList(), 0, demanding = anthropic), "Question") { visible.append(it) } }.exceptionOrNull()

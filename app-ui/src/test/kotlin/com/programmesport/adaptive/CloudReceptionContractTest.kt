@@ -38,7 +38,7 @@ class CloudReceptionContractTest {
         try {block();fail("transport should fail")}catch(_:LocalInferenceUnavailable){}
     }
     private fun routed(anthropic:Boolean,primary:LocalChatBackend,other:LocalChatBackend)=DualCloudBackend(
-        if(anthropic)other else primary,{CloudRouting.Budget(true,0.0)},
+        if(anthropic)other else primary,{CloudRouting.Budget(!anthropic,0.0)},
         {if(anthropic)primary else other},{CloudRouting.Budget(true,0.0)},other)
     private fun other(calls:()->Unit)=object:LocalChatBackend {
         override val modelId="SYNTHETIC-other"

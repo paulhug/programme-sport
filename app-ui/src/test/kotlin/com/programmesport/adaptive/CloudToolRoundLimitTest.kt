@@ -82,7 +82,7 @@ class CloudToolRoundLimitTest {
             }
         }
         val other = fallback(false)
-        val route = DualCloudBackend(if (anthropic) other else primary, { CloudRouting.Budget(true, 0.0) },
+        val route = DualCloudBackend(if (anthropic) other else primary, { CloudRouting.Budget(!anthropic, 0.0) },
             { if (anthropic) primary else other }, { CloudRouting.Budget(true, 0.0) }, fallback(true))
         val result = runCatching { route.chat(ChatConversation("SYNTHETIC", "", emptyList(), 0,
             toolbox = toolbox, demanding = anthropic), "Question") {} }

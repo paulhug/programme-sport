@@ -198,7 +198,9 @@ object CloudRouting {
         val haiku = Choice(Provider.CLAUDE, AnthropicProtocol.HAIKU)
         val large = Choice(Provider.MISTRAL, MistralProtocol.DEFAULT_MODEL)
         val claudeBest = if (claude.usedFraction < 0.8) sonnet else haiku
-        val wanted = if (demanding) listOf(claudeBest, large, haiku) else listOf(large, haiku, claudeBest)
+        // Décision du propriétaire (19/11) : Mistral d'abord, toujours (crédit mensuel inclus dans son abonnement) ;
+        // Claude prend le relais si Mistral est indisponible — Sonnet pour une demande exigeante, sinon Haiku.
+        val wanted = if (demanding) listOf(large, claudeBest, haiku) else listOf(large, haiku, claudeBest)
         return wanted.distinct().filter { (if (it.provider == Provider.MISTRAL) mistral else claude).available }
     }
 }
