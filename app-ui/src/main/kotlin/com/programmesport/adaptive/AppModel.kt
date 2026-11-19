@@ -618,6 +618,11 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                 // un tour qui continue après le passage en arrière-plan ne lit plus jamais le GPS.
                 AssistantTurnService.start(getApplication())
                 AssistantToolProgress.begin()
+                // Une demande de parcours, de lieux ou de trek réussie devient « ce parcours » pour la suite du fil.
+                val remember: (String, kotlinx.serialization.json.JsonObject, com.programmesport.ToolOutput) -> Unit = { name, args, out ->
+                    if (out.routes.isNotEmpty() && name in setOf("calculer_itineraire", "trouver_lieux", "preparer_trek"))
+                        lastPlannerCall[conversation] = LocalPlannerRequests.Call(name, args) }
+                val wrapTool: (com.programmesport.ExternalTool) -> com.programmesport.ExternalTool = { AssistantToolProgress.wrap(it, remember) }
                 val sentPosition = if (LocalPlannerRequests.mentionsHere(prompt)) runCatching { currentPosition(getApplication()) }.getOrNull() else null
                 val cheminTools = listOf(
                     CheminTool(repo, pack, com.programmesport.experience.ambition.AmbitionScenes::capacityName, cheminHealthAllowed, publicationAllowed = healthReadAllowed),
@@ -634,13 +639,14 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                     TrekTool(leg = { request -> legMemo.get(request.toString()) { placeSearch.compute(request).firstOrNull() } },
                         geocode = { q -> assistantPlace(q) }, locate = { sentPosition },
                         osmNear = { category, box -> assistantOsm(category, box) })
-                ).map(AssistantToolProgress::wrap).associateBy { it.spec.name } }
+                ).map(wrapTool).associateBy { it.spec.name } }
                 val localPlanner: suspend (String) -> com.programmesport.ToolOutput? = { text ->
                     // Une relance (« et en vélo ? », « plus court ») reprend la dernière demande de ce fil.
                     (LocalPlannerRequests.parse(text) ?: LocalPlannerRequests.followUp(text, lastPlannerCall[conversation]))?.let { call ->
-                        plannerTools[call.tool]?.run(call.arguments)?.also { if (it.routes.isNotEmpty()) lastPlannerCall[conversation] = call } } }
+                        plannerTools[call.tool]?.run(call.arguments) } }
                 val result = interpretAssistant(repo, state, pack, backend, clarificationRequest ?: prompt, conversation, cloudEnabled = cloud, forbidHealth = forbidHealth,
                     localPlanner = if (cloud) null else localPlanner,
+                    routeContext = lastPlannerCall[conversation]?.takeIf { LocalPlannerRequests.refersToPrevious(prompt) }?.let { "outil ${it.tool}, arguments ${it.arguments}" },
                     clarificationSource = clarificationSource, persistedText = if(clarificationRequest!=null)prompt else null,
                     arbiter = null, // Intent routing is local; no invisible paid preflight request.
                     externalTools = cheminTools + if (!cloud) emptyList() else listOfNotNull<com.programmesport.ExternalTool>(WeatherTool(), RouteTool(routeController, locate = { sentPosition },
@@ -668,7 +674,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                         if (!forbidHealth && state.settings.assistantHealthAccess) HealthFactsTool(
                             open = { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { com.programmesport.healtharchive.HealthDataFiles.open(getApplication()) } },
                             permitted = healthReadAllowed,
-                            currentZone = healthReadZone, accessRevision = healthReadRevision) else null).map(AssistantToolProgress::wrap),
+                            currentZone = healthReadZone, accessRevision = healthReadRevision) else null).map(wrapTool),
                     health=AssistantHealthArchive.forApplication(getApplication(), accessRevision = healthReadRevision, currentZone = healthReadZone, permitted = healthReadAllowed),selectedContext=selectedContext, lease=lease,
                     resumeNote = resumeNote ?: assistantViewports.load(conversation)?.let { viewport ->
                         com.programmesport.experience.assistant.AssistantResume.plan(java.time.Instant.ofEpochMilli(viewport.lastSeen),

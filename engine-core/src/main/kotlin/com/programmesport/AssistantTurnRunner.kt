@@ -155,6 +155,8 @@ object AssistantTurnRunner {
         arbiter: (suspend (String, String?) -> IntentVerdict?)? = null,
         /** D-25 (IA-2) : connecteurs fournis par l'application (météo, archive Santé…), en plus de ceux du moteur. */
         externalTools: List<ExternalTool> = emptyList(),
+        /** La dernière demande d'itinéraire du fil (outil et arguments, sans coordonnées), pour « ce parcours ». */
+        routeContext: String? = null,
     ): Outcome {
         AssistantSelectedContext.missing(selectedContext, world)?.let { reason ->
             val unavailable = AssistantTurnPlan(AssistantTopic.ANALYSIS,
@@ -287,7 +289,8 @@ object AssistantTurnRunner {
             return failed(plan,backend.modelId,intent,AssistantFallbackReason.CONTEXT_TOO_SMALL,
                 "La sélection de capacité ne tient pas dans le contexte local ; aucune demande tronquée ni action exécutée.",0)
         } else ""
-        val head = capabilityPrompt + AssistantConversationPrompt.turn(text, plan) + (resumeNote?.let { "\n\nReprise temporelle : $it" } ?: "")
+        val head = capabilityPrompt + AssistantConversationPrompt.turn(text, plan) + (resumeNote?.let { "\n\nReprise temporelle : $it" } ?: "") +
+            (routeContext?.let { "\n\nDernière demande d'itinéraire de ce fil (« ce parcours », « ce trek ») : $it. Réutilise ces arguments en changeant seulement ce qui est demandé." } ?: "")
             // V1.1 lot 3 : « Salut » à chaque message. Après le premier échange, on ne salue plus.
             .let { if (permittedPrevious.any { it.answer.isNotBlank() }) "$it\n\nConversation déjà engagée : ne salue pas, réponds directement." else it }
         // D-30 : le modèle du téléphone n'a pas d'outils ; sur un sujet de terrain, il reçoit la fiche vérifiée et s'appuie dessus.

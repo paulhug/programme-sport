@@ -58,4 +58,18 @@ class LocalPlannerRequestsTest {
         assertNull("une vraie nouvelle question n'est pas une relance", LocalPlannerRequests.followUp("Comment va ma récupération ?", first))
         assertNull(LocalPlannerRequests.followUp("et en vélo ?", null))
     }
+
+    @Test fun theOneTapFollowUpPhrasesReuseThisRoute() {
+        val first = LocalPlannerRequests.parse("Un parcours de 10 km depuis Annecy")!!
+        assertEquals("7.0", arg(LocalPlannerRequests.followUp("Propose une variante plus courte de ce parcours.", first)!!, "distance_km"))
+        assertEquals("14.0", arg(LocalPlannerRequests.followUp("Propose une variante plus longue de ce parcours.", first)!!, "distance_km"))
+        assertEquals("velo", arg(LocalPlannerRequests.followUp("Propose la même chose à vélo.", first)!!, "pratique"))
+        val trek = LocalPlannerRequests.Call("preparer_trek", kotlinx.serialization.json.buildJsonObject {
+            put("depart", kotlinx.serialization.json.JsonPrimitive("Ceillac")); put("arrivee", kotlinx.serialization.json.JsonPrimitive("Briançon"))
+            put("km_par_jour", kotlinx.serialization.json.JsonPrimitive(20)) })
+        assertEquals("15.0", arg(LocalPlannerRequests.followUp("Refais ce trek avec des étapes plus courtes.", trek)!!, "km_par_jour"))
+        for (t in listOf("Propose une variante plus courte de ce parcours.", "Propose la même chose à vélo.", "Donne la météo de chaque étape de ce trek.",
+            "Quelle météo pour faire ce parcours aujourd'hui ?")) assertTrue(t, LocalPlannerRequests.refersToPrevious(t))
+        assertFalse(LocalPlannerRequests.refersToPrevious("Comment va ma récupération ?"))
+    }
 }
