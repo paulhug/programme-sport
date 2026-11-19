@@ -121,6 +121,7 @@ class RoutePlannerMapContinuityJourneyTest {
         val entered=CompletableDeferred<Unit>();val release=CompletableDeferred<Unit>();val returned=CompletableDeferred<Unit>()
         var calls=0
         val controller=RouteController(scope,RouteService {
+            if(it.contains("photon.komoot.io")) return@RouteService """{"features":[]}""" // recherche mondiale parallèle, hors sujet ici
             calls++;entered.complete(Unit)
             withContext(NonCancellable) {
                 release.await();returned.complete(Unit)

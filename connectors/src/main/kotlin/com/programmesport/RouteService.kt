@@ -272,9 +272,12 @@ class RouteService(private val get: suspend (String) -> String) {
             around?.let { params["lonlat"]="${it.lon},${it.lat}" }
             // V1.1 : une complétion IGN refusée ou illisible (hors France, service en panne) n'arrête pas la
             // recherche : le géocodeur mondial répond comme pour une liste vide.
-            val french=try { RouteGeography.completion(get("https://data.geopf.fr/geocodage/completion/?"+RouteMath.query(params))) }
-                catch (c: CancellationException) { throw c } catch (_: Exception) { emptyList() }
-            return french.ifEmpty { worldwide(query, around) }
+            return kotlinx.coroutines.coroutineScope {
+                val world = async { worldwide(query, around) }
+                val french=try { RouteGeography.completion(get("https://data.geopf.fr/geocodage/completion/?"+RouteMath.query(params))) }
+                    catch (c: CancellationException) { throw c } catch (_: Exception) { emptyList() }
+                mergeRanked(query, french, world.await(), around)
+            }
         }
         val params =
             linkedMapOf(
@@ -284,10 +287,43 @@ class RouteService(private val get: suspend (String) -> String) {
                 "autocomplete" to "0",
             )
         around?.let { params["lat"]=it.lat.toString();params["lon"]=it.lon.toString() }
-        val french=RouteGeography.disambiguate(RouteMath.parsePlaces(
-            get("https://data.geopf.fr/geocodage/search?" + RouteMath.query(params))
-        ))
-        return french.ifEmpty { worldwide(query, around) }.let { villageCentres(it) }
+        return kotlinx.coroutines.coroutineScope {
+            // Recherche mondiale en parallèle de l'IGN : « New York » ou « Moscou » ne deviennent jamais un hôtel de Chessy.
+            val world = async { worldwide(query, around) }
+            val french=RouteGeography.disambiguate(RouteMath.parsePlaces(
+                get("https://data.geopf.fr/geocodage/search?" + RouteMath.query(params))
+            ))
+            mergeRanked(query, french, world.await(), around)
+        }.let { villageCentres(it) }
+    }
+
+    /**
+     * Fusion des réponses IGN (France) et Photon (monde) : le nom exact d'abord, puis l'importance du lieu (pays, capitale,
+     * ville, village…), puis la proximité de la carte. L'IGN passe devant pour une adresse (un numéro dans la demande) ou
+     * quand son lieu porte exactement le nom demandé. Un même lieu reçu des deux côtés n'apparaît qu'une fois.
+     */
+    internal fun mergeRanked(query: String, french: List<PlaceResult>, world: List<PlaceResult>, around: GeoPoint?): List<PlaceResult> {
+        fun norm(t: String) = java.text.Normalizer.normalize(t, java.text.Normalizer.Form.NFD).replace(Regex("\\p{M}+"), "")
+            .lowercase().replace(Regex("[’'`-]"), " ").replace(Regex("\\s+"), " ").trim()
+        val q = norm(query).removeSuffix(" city").trim()
+        val address = query.any { it.isDigit() }
+        fun name(p: PlaceResult) = norm(p.label.substringBefore(","))
+        fun exact(p: PlaceResult) = name(p) == q
+        val fr = french.map { it.copy(countryCode = it.countryCode ?: "FR") }
+        if (address) return dedupe(fr + world, ::name)
+        // Devant l'IGN : un lieu mondial au nom exact (village et plus), ou une grande ville dont le nom commence par la demande.
+        val front = world.filter { val imp = it.importance ?: 1.0; (exact(it) && imp >= 4) || (imp >= 6 && name(it).startsWith(q)) }
+            .sortedWith(compareByDescending<PlaceResult> { if (exact(it)) 1 else 0 }.thenByDescending { it.importance ?: 1.0 }
+                .thenBy { p -> around?.let { RouteMath.distance(it, p.point) } ?: 0.0 })
+        val leadingCommune = fr.firstOrNull()?.takeIf { exact(it) && it.ignType == "municipality" && front.none { f -> (f.importance ?: 0.0) >= 8 } }
+        val ordered = if (leadingCommune != null) listOf(leadingCommune) + front + fr.drop(1) + world else front + fr + world
+        return dedupe(ordered, ::name)
+    }
+
+    private fun dedupe(list: List<PlaceResult>, name: (PlaceResult) -> String): List<PlaceResult> {
+        val kept = mutableListOf<PlaceResult>()
+        for (p in list) if (kept.none { it === p || (name(it) == name(p) && RouteMath.distance(it.point, p.point) < 3_000) }) kept += p
+        return kept.take(15)
     }
 
     /**

@@ -22,7 +22,8 @@ class RouteControllerPlaceContinuityTest {
         val scope = CoroutineScope(SupervisorJob() + queue)
         var oldResponse: Continuation<String>? = null
         val controller = RouteController(scope, RouteService { url ->
-            if (url.contains("q=ancienne")) suspendCoroutine { oldResponse = it }
+            if (url.contains("photon.komoot.io")) """{"features":[]}""" // recherche mondiale parallèle : rien hors de France ici
+            else if (url.contains("q=ancienne")) suspendCoroutine { oldResponse = it }
             else response("Lieu nouveau", 6.2)
         })
         try {

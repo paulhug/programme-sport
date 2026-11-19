@@ -11,6 +11,8 @@ class RouteServiceTest {
     fun autocompleteRetainsProviderPrecisionBeforePlaceAdmission() = runBlocking {
         val calls = mutableListOf<String>()
         val service = RouteService { url ->
+            // La recherche mondiale part en parallèle ; elle ne répond rien ici, l'IGN reste la seule source.
+            if (url.contains("photon.komoot.io")) return@RouteService """{"features":[]}"""
             calls += url
             """{"status":"OK","results":[{"x":5.3698,"y":43.2965,"fulltext":"Marseille","city":"Marseille","country":"PositionOfInterest","kind":"commune","poiType":["commune"]}]}"""
         }
