@@ -691,7 +691,7 @@ private fun PerformanceStage(f: Focus.Work, openExercise: (String) -> Unit) {
                 if (!large) ExerciseSketchPreview(step.exerciseId, Modifier.align(Alignment.TopEnd).padding(14.dp).size(118.dp, 150.dp)
                     .clip(RoundedCornerShape(22.dp)).clickable(onClickLabel = "Ouvrir la fiche") { openExercise(step.exerciseId) })
                 Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(listOfNotNull(f.stageFr, step.preparesFr?.let { "prépare $it" }).joinToString(" · ").uppercase(java.util.Locale.FRENCH),
+                    Text(listOfNotNull(f.stageFr, step.preparesFr?.let { "prépare $it" }).joinToString(" · ").replaceFirstChar { it.titlecase(java.util.Locale.FRENCH) },
                         style = SportType.overline, color = u.onHeroMuted, modifier = Modifier.padding(end = if (large) 0.dp else 128.dp))
                     Text(step.nameFr, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = u.onHero,
                         modifier = Modifier.padding(end = if (large) 0.dp else 128.dp).clickable { openExercise(step.exerciseId) }
@@ -719,7 +719,7 @@ private fun PerformanceStage(f: Focus.Work, openExercise: (String) -> Unit) {
                             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             Box(Modifier.size(width = 4.dp, height = 28.dp).clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = .45f)))
                             Column {
-                                Text("LA DERNIÈRE FOIS · ${prev.dateFr.uppercase(java.util.Locale.FRENCH)}", style = SportType.overline, color = u.onHeroMuted)
+                                Text("La dernière fois · ${prev.dateFr}", style = SportType.overline, color = u.onHeroMuted)
                                 Text("${prev.setsDone} série${if (prev.setsDone > 1) "s" else ""} · ${prev.lastSetFr}", style = MaterialTheme.typography.titleSmall,
                                     color = u.onHero, maxLines = 2)
                             }
@@ -1457,7 +1457,7 @@ private fun SessionTools(scene: LiveScene, tools: TrainingTools, busy: Boolean, 
 @Composable
 private fun ToolGroup(title: String, content: @Composable ColumnScope.() -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Text(title.uppercase(java.util.Locale.FRENCH), style = SportType.overline, color = MaterialTheme.colorScheme.onSurfaceVariant,
+        Text(title, style = SportType.overline, color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(top = 6.dp, bottom = 2.dp))
         Surface(shape = RoundedCornerShape(18.dp), color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = .5f), modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.padding(vertical = 4.dp), content = content)

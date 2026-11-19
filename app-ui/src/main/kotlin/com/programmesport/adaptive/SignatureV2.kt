@@ -191,7 +191,7 @@ internal enum class SignatureTone { AURORA, WARM, CALM }
     LaunchedEffect(Unit) { entered = true }
     val reveal by animateFloatAsState(if (entered) 1f else 0f, if (motion) tween(650) else snap(), label = "day-reveal")
     SignatureSurface(modifier = Modifier.testTag("today-signature-v2")) {
-        Text(today.format(DateTimeFormatter.ofPattern("EEEE · d MMMM", Locale.FRENCH)).uppercase(), style = SportType.overline)
+        Text(today.format(DateTimeFormatter.ofPattern("EEEE · d MMMM", Locale.FRENCH)).replaceFirstChar { it.titlecase(Locale.FRENCH) }, style = SportType.overline)
         Text("Bonjour", style = MaterialTheme.typography.displayMedium)
         Text("Votre rythme. Votre prochaine étape.", style = MaterialTheme.typography.bodyLarge)
         Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
