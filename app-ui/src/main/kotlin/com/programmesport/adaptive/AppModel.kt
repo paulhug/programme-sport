@@ -617,6 +617,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                 // La position est lue maintenant, application au premier plan, et seulement si la demande la désigne :
                 // un tour qui continue après le passage en arrière-plan ne lit plus jamais le GPS.
                 AssistantTurnService.start(getApplication())
+                AssistantToolProgress.begin()
                 val sentPosition = if (LocalPlannerRequests.mentionsHere(prompt)) runCatching { currentPosition(getApplication()) }.getOrNull() else null
                 val cheminTools = listOf(
                     CheminTool(repo, pack, com.programmesport.experience.ambition.AmbitionScenes::capacityName, cheminHealthAllowed, publicationAllowed = healthReadAllowed),
@@ -624,34 +625,34 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                 // Sans IA en ligne : les mêmes outils, appelés directement (calculs réseau, aucun modèle en ligne).
                 val plannerTools by lazy { listOf(
                     RouteTool(routeController, locate = { sentPosition },
-                        geocode = { q -> placeSearch.resolvePlace(q)?.let { it.label to it.point } },
-                        geocodeIn = { q, country -> placeSearch.resolvePlace(q, country = country)?.let { it.label to it.point } },
+                        geocode = { q -> assistantPlace(q) },
+                        geocodeIn = { q, country -> assistantPlace(q, country) },
                         searchNear = { query, around -> placeSearch.search(query, placesOnly = true, around = around) },
-                        osmNear = { category, box -> osmAssistant.lookup(box, category, java.time.LocalDate.now(java.time.ZoneOffset.UTC).toString()) }),
-                    PlacesTool(geocode = { q -> placeSearch.resolvePlace(q)?.let { it.label to it.point } }, locate = { sentPosition },
-                        osmNear = { category, box -> osmAssistant.lookup(box, category, java.time.LocalDate.now(java.time.ZoneOffset.UTC).toString()) }),
+                        osmNear = { category, box -> assistantOsm(category, box) }),
+                    PlacesTool(geocode = { q -> assistantPlace(q) }, locate = { sentPosition },
+                        osmNear = { category, box -> assistantOsm(category, box) }),
                     TrekTool(leg = { request -> placeSearch.compute(request).firstOrNull() },
-                        geocode = { q -> placeSearch.resolvePlace(q)?.let { it.label to it.point } }, locate = { sentPosition },
-                        osmNear = { category, box -> osmAssistant.lookup(box, category, java.time.LocalDate.now(java.time.ZoneOffset.UTC).toString()) })
-                ).associateBy { it.spec.name } }
+                        geocode = { q -> assistantPlace(q) }, locate = { sentPosition },
+                        osmNear = { category, box -> assistantOsm(category, box) })
+                ).map(AssistantToolProgress::wrap).associateBy { it.spec.name } }
                 val localPlanner: suspend (String) -> com.programmesport.ToolOutput? = { text ->
                     LocalPlannerRequests.parse(text)?.let { call -> plannerTools[call.tool]?.run(call.arguments) } }
                 val result = interpretAssistant(repo, state, pack, backend, clarificationRequest ?: prompt, conversation, cloudEnabled = cloud, forbidHealth = forbidHealth,
                     localPlanner = if (cloud) null else localPlanner,
                     clarificationSource = clarificationSource, persistedText = if(clarificationRequest!=null)prompt else null,
                     arbiter = null, // Intent routing is local; no invisible paid preflight request.
-                    externalTools = cheminTools + if (!cloud) emptyList() else listOfNotNull(WeatherTool(), RouteTool(routeController, locate = { sentPosition },
-                        geocode = { q -> placeSearch.resolvePlace(q)?.let { it.label to it.point } },
-                        geocodeIn = { q, country -> placeSearch.resolvePlace(q, country = country)?.let { it.label to it.point } },
+                    externalTools = cheminTools + if (!cloud) emptyList() else listOfNotNull<com.programmesport.ExternalTool>(WeatherTool(), RouteTool(routeController, locate = { sentPosition },
+                        geocode = { q -> assistantPlace(q) },
+                        geocodeIn = { q, country -> assistantPlace(q, country) },
                         searchNear = { query, around -> placeSearch.search(query, placesOnly = true, around = around) },
-                        osmNear = { category, box -> osmAssistant.lookup(box, category, java.time.LocalDate.now(java.time.ZoneOffset.UTC).toString()) }),
-                        PlacesTool(geocode = { q -> placeSearch.resolvePlace(q)?.let { it.label to it.point } }, locate = { sentPosition },
-                            osmNear = { category, box -> osmAssistant.lookup(box, category, java.time.LocalDate.now(java.time.ZoneOffset.UTC).toString()) },
-                            osmNearIn = { category, box, country -> osmAssistant.lookup(box, category, java.time.LocalDate.now(java.time.ZoneOffset.UTC).toString(), country) }),
+                        osmNear = { category, box -> assistantOsm(category, box) }),
+                        PlacesTool(geocode = { q -> assistantPlace(q) }, locate = { sentPosition },
+                            osmNear = { category, box -> assistantOsm(category, box) },
+                            osmNearIn = { category, box, country -> assistantOsm(category, box, country) }),
                         TrekTool(leg = { request -> placeSearch.compute(request).firstOrNull() },
-                            geocode = { q -> placeSearch.resolvePlace(q)?.let { it.label to it.point } },
+                            geocode = { q -> assistantPlace(q) },
                             locate = { sentPosition },
-                            osmNear = { category, box -> osmAssistant.lookup(box, category, java.time.LocalDate.now(java.time.ZoneOffset.UTC).toString()) }),
+                            osmNear = { category, box -> assistantOsm(category, box) }),
                         TraceTool({ runCatching { (getApplication<android.app.Application>() as SportApplication).outdoorRecording.store }.getOrNull() }),
                         OutingTool(routeController,
                             water = { box -> osmSearch.lookup(box, OsmPlaces.Category.WATER, java.time.LocalDate.now(java.time.ZoneOffset.UTC).toString()) },
@@ -665,7 +666,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                         if (!forbidHealth && state.settings.assistantHealthAccess) HealthFactsTool(
                             open = { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { com.programmesport.healtharchive.HealthDataFiles.open(getApplication()) } },
                             permitted = healthReadAllowed,
-                            currentZone = healthReadZone, accessRevision = healthReadRevision) else null),
+                            currentZone = healthReadZone, accessRevision = healthReadRevision) else null).map(AssistantToolProgress::wrap),
                     health=AssistantHealthArchive.forApplication(getApplication(), accessRevision = healthReadRevision, currentZone = healthReadZone, permitted = healthReadAllowed),selectedContext=selectedContext, lease=lease,
                     resumeNote = resumeNote ?: assistantViewports.load(conversation)?.let { viewport ->
                         com.programmesport.experience.assistant.AssistantResume.plan(java.time.Instant.ofEpochMilli(viewport.lastSeen),
@@ -699,6 +700,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                 }
             } finally {
                 AssistantTurnService.stop(getApplication())
+                AssistantToolProgress.end()
                 // V1.1 lot 9 : Gemma reste chargé pour enchaîner les messages, puis libère la mémoire après 5 min sans tour.
                 repo.closeAssistantCommit(lease)
                 if (assistantLease === lease) assistantLease = null
@@ -778,6 +780,15 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     /** OpenStreetMap pour l'Assistant : même porte qu'Explorer (un appel toutes les 2 s au plus, sans cache en clair). */
     private val osmSearch by lazy { MapHttp(java.io.File(app.cacheDir, "osm-gate"), minimumIntervalMillis = 2000).let { http ->
         OsmSearch { url -> http.text(url, ttlSeconds = 0, cacheResponse = false, retryTransient = false, channel = MapChannel.PLACES) } } }
+    private val placeMemo = SessionMemo<Pair<String, GeoPoint>>()
+    private val osmMemo = SessionMemo<OsmPlaces.Parse>()
+    /** Lieu nommé (avec pays éventuel), mémorisé pour la session. */
+    private suspend fun assistantPlace(query: String, country: String? = null): Pair<String, GeoPoint>? =
+        placeMemo.get("${country.orEmpty()}|${query.trim().lowercase()}") { placeSearch.resolvePlace(query, country = country)?.let { it.label to it.point } }
+    /** Lieux OpenStreetMap d'une catégorie dans une boîte, mémorisés pour la session (succès seulement). */
+    private suspend fun assistantOsm(category: OsmPlaces.Category, box: OsmPlaces.Box, country: String? = null): OsmPlaces.Parse? =
+        osmMemo.get("${category.name}|${box.key}|${country.orEmpty()}", keepIf = { !it.failed }) {
+            osmAssistant.lookup(box, category, java.time.LocalDate.now(java.time.ZoneOffset.UTC).toString(), country) }
     /** L'Assistant : une demande Overpass en erreur transitoire (408, 5xx) est retentée une fois, après le délai de politesse. */
     private val osmAssistant by lazy { MapHttp(java.io.File(app.cacheDir, "osm-gate"), minimumIntervalMillis = 2000).let { http ->
         OsmSearch { url -> http.text(url, ttlSeconds = 0, cacheResponse = false, retryTransient = true, channel = MapChannel.PLACES) } } }
