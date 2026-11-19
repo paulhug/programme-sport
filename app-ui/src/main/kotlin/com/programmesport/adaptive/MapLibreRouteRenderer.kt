@@ -1061,12 +1061,12 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
     }
     val styleSdkEpoch=sdkEpoch
     // Structural style is independent of private route/live geometry. Those sources update in place.
-    val styleCalc = computed(styleSdkEpoch,layers,local,offlineManifest,rasterTile,regionalMode,regionalFile?.path,regionalAttribution,resources,darkBasemap,motion,themes,terrain3D) {
+    val styleCalc = computed(styleSdkEpoch,layers,local,offlineManifest,rasterTile,regionalMode,regionalFile?.path,regionalAttribution,resources,darkBasemap,motion,terrain3D) {
         routeMapStyle(layers, null, emptyList(), null, null,
             emptyList(),
             if (local) offlineManifest?.bounds else null, local, rasterTile, if(local)offlineManifest?.let(OfflineMapGeometry::coverage).orEmpty() else emptyList(),
             emptyList(), emptyList(), if (regionalMode) regionalFile?.absolutePath else null, if (regionalMode) regionalAttribution else null,
-            emptyList(),regionalMode,{url->resources.tileUrl(url,styleSdkEpoch)},darkBasemap, motion=motion, themes=themes, terrain3D=terrain3D)
+            emptyList(),regionalMode,{url->resources.tileUrl(url,styleSdkEpoch)},darkBasemap, motion=motion, themes=themes, terrain3D=terrain3D, allThemes=true)
     }
     val styleJson = styleCalc.value
     LaunchedEffect(regionalMode, regionalFile, local) {
@@ -1254,6 +1254,15 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
         val selection=searchPlacePoint?.takeIf {it.valid()}?.let {NativeSearchMarker.Selection(it,searchPlaceLabelFr)}
         val source=style.getSourceAs<GeoJsonSource>(NativeSearchMarker.SOURCE)
         if(source!=null)searchMarker.publish(style,selection) {source.setGeoJson(it)}
+    }
+    // Recette 19/11 : un calque se montre ou se cache sur le style en place ; plus de rechargement ni d'à-coup.
+    NativeMapStyleEffect(actualStyle,admittedStyle,foreground,themes,
+        allowed=currentStyleOwner,currentStyle={map?.style}) { style ->
+        style.layers.forEach { layer ->
+            val theme = mapThemeOfLayer(layer.id) ?: return@forEach
+            runCatching { layer.setProperties(org.maplibre.android.style.layers.PropertyFactory.visibility(
+                if (theme in themes) org.maplibre.android.style.layers.Property.VISIBLE else org.maplibre.android.style.layers.Property.NONE)) }
+        }
     }
     NativeMapStyleEffect(actualStyle,admittedStyle,foreground,communeOutlineJson to Unit,
         allowed=currentStyleOwner,currentStyle={map?.style}) { style ->
@@ -1484,7 +1493,11 @@ internal fun routeMapStyle(layers: List<MapLayer>, route: RunningRoute?, alterna
     measured: List<List<GeoPoint>> = emptyList(), measuredAnchors: List<GeoPoint> = emptyList(),
     regionalPath: String? = null, regionalAttribution: String? = null,
     regionalLabelPoints: List<Pair<GeoPoint, String>> = emptyList(),regionalMode:Boolean=false,
-    tileResource:(String)->String={it},dark:Boolean=false,regionalMetadataJson:String?=null,motion:Boolean=true, themes: Set<MapTheme> = emptySet(), terrain3D: Boolean = false): String {
+    tileResource:(String)->String={it},dark:Boolean=false,regionalMetadataJson:String?=null,motion:Boolean=true, themes: Set<MapTheme> = emptySet(), terrain3D: Boolean = false,
+    /** Tous les calques construits, masqués sauf [themes] : basculer un calque ne réinstalle plus le style. */
+    allThemes: Boolean = false): String {
+    val visibleThemes = themes
+    @Suppress("NAME_SHADOWING") val themes = if (allThemes) MapTheme.entries.toSet() else themes
     val sources = linkedMapOf<String, JsonElement>()
     val rendered = mutableListOf<JsonElement>()
     val buildingCandidates = mutableListOf<JsonObject>()
@@ -1700,13 +1713,36 @@ internal fun routeMapStyle(layers: List<MapLayer>, route: RunningRoute?, alterna
             "geometry" to JsonObject(mapOf("type" to literal("MultiLineString"),"coordinates" to JsonArray(rings.map { jsonArrayOf(it) })))))))
         line("coverage-border","coverage","#9483A6",1.5f,.75f)
     }
+    val shownLayers = if (!allThemes) rendered else rendered.map { el ->
+        val o = el.jsonObject
+        val theme = mapThemeOfLayer(o["id"]?.jsonPrimitive?.content.orEmpty())
+        if (theme == null || theme in visibleThemes) el
+        else JsonObject(o + ("layout" to JsonObject((o["layout"]?.jsonObject ?: JsonObject(emptyMap())) + ("visibility" to literal("none")))))
+    }
     val document=linkedMapOf<String,JsonElement>("version" to JsonPrimitive(8),"name" to literal("Programme Sport · Outdoor"),
-        "sources" to JsonObject(sources),"layers" to JsonArray(rendered),
+        "sources" to JsonObject(sources),"layers" to JsonArray(shownLayers),
         "transition" to JsonObject(mapOf("duration" to JsonPrimitive(0),"delay" to JsonPrimitive(0))))
     if ("terrain-dem" in sources) document["terrain"]=JsonObject(mapOf("source" to literal("terrain-dem"),"exaggeration" to JsonPrimitive(1.6)))
     glyphs?.let {document["glyphs"]=literal(it)}
     regionalAttribution?.let { document["metadata"]=JsonObject(mapOf("attribution" to literal(it))) }
     return JsonObject(document).toString()
+}
+
+/** Le calque auquel appartient une couche du style (theme-*, overlay-*), ou null pour le fond et le tracé. */
+internal fun mapThemeOfLayer(id: String): MapTheme? = when {
+    id == "overlay-cycle" -> MapTheme.CYCLE
+    id == "overlay-cycle-routes" -> MapTheme.CYCLE_ROUTES
+    id == "overlay-hiking" -> MapTheme.HIKING
+    id == "overlay-mtb" -> MapTheme.MTB
+    id == "overlay-ski" -> MapTheme.SKI
+    id.startsWith("theme-run") -> MapTheme.RUN
+    id.startsWith("theme-water") -> MapTheme.WATER
+    id.startsWith("theme-boundaries") -> MapTheme.BOUNDARIES
+    id.startsWith("theme-huts") -> MapTheme.HUTS
+    id.startsWith("theme-peaks") -> MapTheme.PEAKS
+    id.startsWith("theme-toilets") -> MapTheme.TOILETS
+    id.startsWith("theme-camping") -> MapTheme.CAMPING
+    else -> null
 }
 
 /** Same confirmation component as the planner; the renderer never commits on gesture release. */
