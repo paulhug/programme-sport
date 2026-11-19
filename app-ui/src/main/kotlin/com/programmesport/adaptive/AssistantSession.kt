@@ -294,7 +294,9 @@ internal suspend fun interpretAssistant(
         userText = persistedText ?: requestText,
         answer = outcome.answer,
         model = model,
-        engineReport = outcome.report,
+        // La ligne de temps des outils (nom, durée, issue) rejoint le diagnostic du tour : jamais d'argument ni de lieu.
+        engineReport = AssistantToolProgress.timeline().takeIf { it.isNotEmpty() }?.let { t ->
+            outcome.report.copy(detail = (outcome.report.detail + " Outils : " + t.joinToString(" ; ")).trim().take(1_000)) } ?: outcome.report,
         engineFacts = outcome.plan.facts,
         actions = outcome.plan.actions,
         recalibration = outcome.plan.recalibration,

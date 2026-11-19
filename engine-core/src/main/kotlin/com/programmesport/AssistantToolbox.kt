@@ -69,16 +69,27 @@ class AssistantToolbox(
             ToolOutput("Ce résultat utilise des faits de santé privés. Il reste dans l'application ; aucun détail n'est transmis au modèle.")
             else bounded
         ensureCurrent()
-        collectedActions += output.actions
-        collectedRoutes += output.routes
-        output.navigation?.let { navigation = it }
         val body = output.text.take(MAX_RESULT_CHARACTERS)
         val text = if(healthRead && !body.trimStart().startsWith("Santé —")) "Santé — $body" else body
-        canonicalNarration += text
-        if(healthRead) healthReadPublished = true
-        transcript += "Outil $name — $text"
+        // Des outils indépendants d'un même round peuvent finir en même temps : la publication reste atomique.
+        synchronized(this) {
+            collectedActions += output.actions
+            collectedRoutes += output.routes
+            output.navigation?.let { navigation = it }
+            canonicalNarration += text
+            if(healthRead) healthReadPublished = true
+            transcript += "Outil $name — $text"
+        }
         return text
     }
+
+    /**
+     * Les appels d'un même round qui peuvent tourner ensemble : des outils différents, sans deux outils qui pilotent le
+     * planificateur d'Explorer ni deux lectures Santé. Sinon l'ordre reste séquentiel.
+     */
+    fun parallelizable(names: List<String>): Boolean = names.size > 1 && names.distinct().size == names.size &&
+        names.count { it in PLANNER_TOOLS } <= 1 && names.none { n -> external.firstOrNull { it.spec.name == n } == null } &&
+        names.none { it.startsWith("lire_sante") }
 
     private fun str(a: JsonObject, k: String) = (a[k] as? JsonPrimitive)?.contentOrNull?.trim()?.takeIf { it.isNotEmpty() }
 
@@ -88,7 +99,9 @@ class AssistantToolbox(
             return ToolOutput("L'accès Santé du modèle est désactivé. Ce calcul privé reste disponible dans l'application.")
         if (!AssistantModelPrivacy.toolAllowed(name, context.world))
             return ToolOutput("Cette préparation utilise des contraintes de santé privées. Demande-la dans l'application : le calcul local les respecte sans les transmettre au modèle.")
-        if (name.startsWith("preparer_") && positive == null)
+        // La garde vise les propositions d'écriture du moteur ; un connecteur de l'application (preparer_trek, preparer_sortie)
+        // ne fait que calculer et lire : une question (« tu peux me préparer un trek ? ») doit l'atteindre.
+        if (name.startsWith("preparer_") && positive == null && external.none { it.spec.name == name })
             return ToolOutput("Cette demande est une question, une négation ou une condition non évaluée. Les lectures restent disponibles ; aucune modification n’est préparée.")
         fun capability(request: CapabilityRequest): ToolOutput {
             val r = CapabilityCatalog.execute(request, context.copy(world=world,
@@ -173,6 +186,8 @@ class AssistantToolbox(
     companion object {
         const val MAX_RESULT_CHARACTERS = 4000
         const val MAX_ROUNDS = 4
+        /** Les outils qui pilotent l'état partagé du planificateur d'Explorer : jamais deux à la fois. */
+        val PLANNER_TOOLS = setOf("calculer_itineraire", "preparer_sortie", "commenter_sortie")
 
         private fun obj(vararg props: Pair<String, JsonObject>, required: List<String> = emptyList()) = buildJsonObject {
             put("type", "object")

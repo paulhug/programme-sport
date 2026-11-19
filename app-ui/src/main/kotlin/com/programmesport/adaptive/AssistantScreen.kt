@@ -1506,7 +1506,9 @@ private fun StreamingBubble(text: String, onStop: (() -> Unit)? = null) {
             if (text.isBlank()) Column(Modifier.padding(horizontal = 16.dp, vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     AssistantOrb2027(Modifier.size(22.dp), thinking = true, description = "Réponse en préparation")
-                    if (prolonged) Text(
+                    val step = AssistantToolProgress.current.collectAsState().value
+                    if (step != null) Text(step, style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("assistant-streaming-step"))
+                    else if (prolonged) Text(
                         "Le modèle local prépare sa réponse (un premier démarrage peut être lent). " +
                             "Tu peux arrêter l'attente et réessayer.",
                         style = MaterialTheme.typography.bodySmall,
