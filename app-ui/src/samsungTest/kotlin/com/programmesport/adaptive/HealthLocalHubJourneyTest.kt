@@ -48,7 +48,7 @@ class HealthLocalHubJourneyTest {
         compose.setContent {MaterialTheme {SamsungRecordDetail(record) {}}}
         compose.onNodeWithText("Données techniques brutes").performScrollTo().performClick()
         compose.awaitOrDump("Limite de vue JSON explicite") {compose.onAllNodesWithTag("health-technical-limit").fetchSemanticsNodes().isNotEmpty()}
-        compose.onNodeWithText("Retour à la fiche lisible").performScrollTo().performClick()
+        compose.onNodeWithText("Revenir à la fiche lisible").performScrollTo().performClick()
         compose.onNodeWithText("SYNTHETIC_ARRAY",substring=true).performScrollTo().performClick()
         compose.onNodeWithText("Élément 1 : 0",substring=true).performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("Page suivante").performScrollTo().performClick()

@@ -40,7 +40,7 @@ internal fun healthPeriodState(run: HealthImportRun, task: HealthImportTask, bus
     if(opened) Dialog({opened=false}, DialogProperties(usePlatformDefaultWidth=false)) {
         Surface(Modifier.fillMaxSize()) {
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
-                TextButton({opened=false}) {Text("Retour à la synchronisation")}
+                TextButton({opened=false}) {Text("Revenir à la synchronisation")}
                 Text("État par période",style=MaterialTheme.typography.headlineMedium)
                 Text("Dernière synchronisation : ${date(confirmed?.finishedAt ?: confirmed?.startedAt)}")
                 Text(if(background) "Android poursuit la sélection autorisée écran fermé." else "Reste sur cet écran pour poursuivre la lecture.")

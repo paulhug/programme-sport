@@ -111,7 +111,7 @@ internal fun ProgressRestActivity2027(
                     read.rest.providedNights < read.rest.nightsCount -> Text("Durée de sommeil fournie pour ${read.rest.providedNights} ; fenêtre coucher → réveil seule pour les autres.",
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                TextButton(openHealth, Modifier.testTag("progress-rest-open-health")) { Text("Ouvrir Santé →") }
+                TextButton(openHealth, Modifier.testTag("progress-rest-open-health")) { Text("Ouvrir Santé") }
             }
         }
         // Calendrier commun : ce que chaque jour porte réellement. Une case vide ne dit ni « repos »

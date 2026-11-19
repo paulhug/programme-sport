@@ -227,7 +227,7 @@ fun HealthAutoContent(
             }
         }
         }
-        TextButton(onClick = dismiss) { Text("Retour à Health Connect") }
+        TextButton(onClick = dismiss) { Text("Revenir à Health Connect") }
         Disclosure("Comment c’est calculé", tag = "auto-technical") {
             Text("Tes données de santé restent sur ce téléphone. Android peut retarder une lecture pour préserver la batterie ; les horaires sont approximatifs, sans alarme exacte.")
             Text("Avec ton accord, les lectures peuvent reprendre à l’ouverture, après une séance et au retour du réseau quand l’application est ouverte. Health Connect peut être lu hors connexion ; les nouvelles données dépendent des applications sources.")

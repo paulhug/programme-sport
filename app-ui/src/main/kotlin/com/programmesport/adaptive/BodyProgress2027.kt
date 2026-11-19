@@ -195,7 +195,7 @@ private fun BodyProgress2027Content(
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
-        TextButton(openHealth) { Text("Ouvrir Santé →") }
+        TextButton(openHealth) { Text("Ouvrir Santé") }
         HorizontalDivider()
         // Le panneau des mesures déclarées du journal : corrections et suppressions conservées.
         SectionHeader("Mesures déclarées du journal")
