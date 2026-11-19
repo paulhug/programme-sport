@@ -39,7 +39,7 @@ internal object AssistantToolProgress {
     }
 
     /** Un connecteur de l'application, avec sa progression et sa durée. */
-    fun wrap(inner: ExternalTool): ExternalTool = object : ExternalTool {
+    fun wrap(inner: ExternalTool, onResult: (String, JsonObject, ToolOutput) -> Unit = { _, _, _ -> }): ExternalTool = object : ExternalTool {
         override val spec = inner.spec
         override fun requiresHealthAccess(arguments: JsonObject) = inner.requiresHealthAccess(arguments)
         override suspend fun run(arguments: JsonObject): ToolOutput {
@@ -47,7 +47,7 @@ internal object AssistantToolProgress {
             val started = System.nanoTime()
             var outcome = "échec"
             try {
-                return inner.run(arguments).also { outcome = if (it.routes.isNotEmpty()) "${it.routes.size} résultat(s)" else "réponse" }
+                return inner.run(arguments).also { outcome = if (it.routes.isNotEmpty()) "${it.routes.size} résultat(s)" else "réponse"; onResult(spec.name, arguments, it) }
             } catch (c: kotlinx.coroutines.CancellationException) { outcome = "annulé"; throw c }
             finally {
                 record("${spec.name} · ${(System.nanoTime() - started) / 1_000_000} ms · $outcome")
