@@ -1753,11 +1753,15 @@ internal fun RoutePlannerScreen(
                     }},
                     actions={if (advancedSection == null || advancedSection == "Circuit ou aller-retour") Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     // V1.1 : un bouton grisé dit pourquoi.
-                    if (!operationBusy && usableSelection == null && !outingActive && !trackingRoute)
+                    val nothingYet = !operationBusy && usableSelection == null && !outingActive && !trackingRoute && state.selected == null
+                    // Recette 19/11 : aucun parcours encore → pas deux gros boutons grisés, une phrase suffit.
+                    if (nothingYet) Text("Indique un départ et une distance ou une arrivée : le parcours s'affichera ici, prêt à démarrer.",
+                        style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    else if (!operationBusy && usableSelection == null && !outingActive && !trackingRoute)
                         Text("Choisis ou calcule un parcours pour pouvoir commencer.", style = MaterialTheme.typography.bodySmall)
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Button({ enterOuting() }, Modifier.weight(1f).heightIn(min = 48.dp).testTag("recording-start"), enabled = !operationBusy && (usableSelection != null || outingActive || trackingRoute)) { Text(if (outingActive || trackingRoute) startEntry.labelFr else "Commencer") }
-                        if (advancedSection == null) OutlinedButton({ usableSelection?.let { vm.save("route", it.id, Codec.json.encodeToString(it), it.computedAt) } },
+                        if (advancedSection == null && !nothingYet) OutlinedButton({ usableSelection?.let { vm.save("route", it.id, Codec.json.encodeToString(it), it.computedAt) } },
                             Modifier.weight(1f).heightIn(min = 48.dp).testTag("outdoor-save"), enabled = !operationBusy && usableSelection != null) { Text("Enregistrer") }
                     } }},
                     onDismiss={plannerOpen=false}, scrollState=pageScroll,actionsWhenPeek=true) else null,
