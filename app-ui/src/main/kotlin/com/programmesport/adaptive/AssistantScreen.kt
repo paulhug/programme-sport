@@ -671,7 +671,18 @@ private fun AssistantScreenWithSwitch(
             AssistantActions.CONFIGURE -> navigate(AssistantNavigation("assistant-settings"))
             AssistantActions.OPEN_ROUTES -> {
                 // Une carte d'itinéraire du fil : ouvrir CETTE proposition, pas la dernière liste.
-                action.target?.substringBefore("#")?.let { id -> vm.routeController.state.value.routes.firstOrNull { it.id == id }?.let(vm.routeController::select) }
+                action.target?.let { target ->
+                    val known = vm.routeController.state.value.routes.firstOrNull { it.id == target.substringBefore("#") }
+                    if (known != null) vm.routeController.select(known)
+                    else AssistantRouteMemory.byTurn[turn.id]?.let { all ->
+                        // Étapes calculées hors du planificateur (trek) : on montre le trek entier, l'étape touchée sélectionnée.
+                        val shown = all.filter { it.points.size >= 2 }.map(AssistantRouteMemory::asRoute)
+                        if (shown.isNotEmpty()) {
+                            vm.routeController.showImported(shown)
+                            shown.firstOrNull { it.id == target }?.let(vm.routeController::select)
+                        }
+                    }
+                }
                 navigate(AssistantNavigation("routes"))
             }
             AssistantActions.OPEN_AMBITION -> action.target?.let { phrase ->

@@ -31,6 +31,13 @@ import java.util.Locale
 internal object AssistantRouteMemory {
     val byTurn = mutableStateMapOf<String, List<RouteProposal>>()
     fun remember(turnId: String, routes: List<RouteProposal>) { if (routes.isNotEmpty()) byTurn[turnId] = routes }
+
+    /** Un parcours affichable sur la carte à partir d'une proposition (tracé réduit, non enregistré). */
+    fun asRoute(r: RouteProposal): com.programmesport.RunningRoute = com.programmesport.RunningRoute(
+        id = r.id, name = (r.stage?.let { "Jour $it · " } ?: "") + r.titleFr, origin = r.points.first(), points = r.points,
+        distanceM = r.distanceM, requestedDistanceM = null, durationEstimateSeconds = r.durationMin?.times(60), ascentM = r.ascentM,
+        mode = com.programmesport.RunMode.TRAIL, source = "Assistant · OpenStreetMap", computedAt = System.currentTimeMillis(),
+        notes = r.warningsFr)
 }
 
 internal fun routeKmFr(m: Double): String =
