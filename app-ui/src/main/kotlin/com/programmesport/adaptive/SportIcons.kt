@@ -435,6 +435,7 @@ object SportIcons {
     val Check: ImageVector by lazy { stroked("check") { moveTo(5f, 12.5f); lineTo(10f, 17.5f); lineTo(19f, 7f) } }
 
     /** Information. */
+    val Warning: ImageVector by lazy { stroked("warning") { moveTo(12f, 4f); lineTo(20.5f, 19f); lineTo(3.5f, 19f); close(); moveTo(12f, 9.5f); lineTo(12f, 13.5f); moveTo(12f, 16.2f); lineTo(12f, 16.4f) } }
     val Info: ImageVector by lazy { stroked("info") { circle(12f, 12f, 8.5f); moveTo(12f, 11f); lineTo(12f, 16.5f); moveTo(12f, 7.8f); lineTo(12f, 8f) } }
 
     /** Question, ce qui manque : un point d'interrogation dans un cercle. */
