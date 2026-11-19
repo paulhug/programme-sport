@@ -263,16 +263,19 @@ class CloudAssistantTest {
         assertEquals("local", reply.text)
         assertTrue(reply.stats.backend, reply.stats.backend.startsWith("repli : ") && reply.stats.backend.contains("Authentification Mistral refusée"))
         val label = AssistantResponderChoice.responderFr("LOCAL_MODEL", reply.modelId ?: "gemma4-e4b", reply.stats.backend)
-        assertEquals("",label)
+        // Toujours un nom honnête : le téléphone a pris le relais d'un échec en ligne.
+        assertEquals("Modèle du téléphone · relais après un échec en ligne",label)
     }
 
     @Test fun everyResponderHasItsName() {
-        assertEquals("", AssistantResponderChoice.responderFr("LOCAL_MODEL", "mistral-large-4", ""))
-        assertEquals("Claude", AssistantResponderChoice.responderFr("LOCAL_MODEL", AnthropicProtocol.SONNET, "cloud:anthropic"))
-        assertEquals("", AssistantResponderChoice.responderFr("LOCAL_MODEL", "gemini-nano-aicore", ""))
-        assertEquals("Calcul local", AssistantResponderChoice.responderFr("DETERMINISTIC", "", ""))
-        assertEquals("Mistral", AssistantResponderChoice.responderFr("LOCAL_MODEL", "mistral-large-4", "cloud:mistral"))
-        assertEquals("Gemma 4", AssistantResponderChoice.responderFr("LOCAL_MODEL", "gemma4-e4b", "CPU"))
+        // Un nom non prouvé n'est jamais affiché, mais la ligne n'est jamais vide.
+        assertEquals("Origine non confirmée", AssistantResponderChoice.responderFr("LOCAL_MODEL", "mistral-large-4", ""))
+        assertEquals("Claude · en ligne", AssistantResponderChoice.responderFr("LOCAL_MODEL", AnthropicProtocol.SONNET, "cloud:anthropic"))
+        assertEquals("Origine non confirmée", AssistantResponderChoice.responderFr("LOCAL_MODEL", "gemini-nano-aicore", ""))
+        assertEquals("Application · sans IA", AssistantResponderChoice.responderFr("DETERMINISTIC", "", ""))
+        assertEquals("Mistral · en ligne", AssistantResponderChoice.responderFr("LOCAL_MODEL", "mistral-large-4", "cloud:mistral"))
+        assertEquals("Gemma 4 · sur le téléphone", AssistantResponderChoice.responderFr("LOCAL_MODEL", "gemma4-e4b", "CPU"))
+        assertEquals("Modèle du téléphone", AssistantResponderChoice.responderFr("LOCAL_MODEL", "qwen3-0-6b", "CPU"))
         assertTrue(AssistantResponderChoice.noteFr("AUTO", "NO_NETWORK", true, true, true).contains("connexion Internet validée"))
         assertTrue(AssistantResponderChoice.noteFr("CLAUDE", "ONLINE_READY", true, false, true).contains("sans clé"))
     }
@@ -293,11 +296,11 @@ class CloudAssistantTest {
     }
 
     @Test fun nanoNativeNameStillShowsNanoAndForcedOfflineNotesKeepTheActualCause() {
-        assertEquals("Gemini Nano",
+        assertEquals("Gemini Nano · sur le téléphone",
             AssistantResponderChoice.responderFr("LOCAL_MODEL", "native-base-model", "AICore · native-base-model"))
-        assertEquals("Gemini Nano",
+        assertEquals("Gemini Nano · sur le téléphone",
             AssistantResponderChoice.responderFr("LOCAL_MODEL", "gemma4-e4b", "AICore · native-base-model"))
-        assertEquals("Gemini Nano",
+        assertEquals("Gemini Nano · sur le téléphone",
             AssistantResponderChoice.responderFr("LOCAL_MODEL", "native-base-model", "repli : réseau absent · AICore · native-base-model"))
         assertTrue(AssistantResponderChoice.noteFr("MISTRAL", "NO_NETWORK", true, true, true).contains("connexion Internet validée"))
         assertTrue(AssistantResponderChoice.noteFr("CLAUDE", "CEILINGS_REACHED", true, true, true).contains("plafond du mois"))

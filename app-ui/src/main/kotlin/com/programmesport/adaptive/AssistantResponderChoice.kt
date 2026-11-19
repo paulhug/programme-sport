@@ -16,13 +16,19 @@ internal object AssistantResponderChoice {
     fun labelFr(id: String) = options.firstOrNull { it.id == id }?.labelFr ?: options.first().labelFr
 
     /** Compact attribution from the recorded engine/backend, never the selected mode or a file name. */
+    /**
+     * Qui a écrit la réponse, toujours affiché (décision du propriétaire, 19/11 : « je dois toujours savoir qui parle »).
+     * Jamais un nom qui n'est pas prouvé : faute de preuve, un libellé honnête plutôt qu'un vide ou un faux nom.
+     */
     fun responderFr(engine: String, modelId: String?, backend: String?): String = when {
-        engine == "DETERMINISTIC" -> "Calcul local"
-        engine in setOf("LOCAL_MODEL", "CLOUD") && backend == "cloud:anthropic" && !modelId.isNullOrBlank() -> "Claude"
-        engine in setOf("LOCAL_MODEL", "CLOUD") && backend == "cloud:mistral" && !modelId.isNullOrBlank() -> "Mistral"
-        engine == "LOCAL_MODEL" && backend?.split(" · ")?.contains("AICore") == true -> "Gemini Nano"
-        engine == "LOCAL_MODEL" && backend in setOf("CPU", "GPU") && modelId?.startsWith("gemma4-") == true -> "Gemma 4"
-        else -> ""
+        engine == "DETERMINISTIC" -> "Application · sans IA"
+        engine in setOf("LOCAL_MODEL", "CLOUD") && backend == "cloud:anthropic" && !modelId.isNullOrBlank() -> "Claude · en ligne"
+        engine in setOf("LOCAL_MODEL", "CLOUD") && backend == "cloud:mistral" && !modelId.isNullOrBlank() -> "Mistral · en ligne"
+        engine == "LOCAL_MODEL" && backend?.split(" · ")?.contains("AICore") == true -> "Gemini Nano · sur le téléphone"
+        engine == "LOCAL_MODEL" && backend in setOf("CPU", "GPU") && modelId?.startsWith("gemma4-") == true -> "Gemma 4 · sur le téléphone"
+        engine == "LOCAL_MODEL" && backend?.startsWith("repli") == true -> "Modèle du téléphone · relais après un échec en ligne"
+        engine == "LOCAL_MODEL" && backend in setOf("CPU", "GPU") -> "Modèle du téléphone"
+        else -> "Origine non confirmée"
     }
 
     /** Ce qu'Auto a décidé, et pourquoi, en clair ; ou l'IA imposée et ce qui lui manque. */
