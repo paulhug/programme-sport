@@ -30,6 +30,6 @@ class PlacesToolTest {
         assertTrue(PlacesTool().run(buildJsonObject { put("categorie", "parc") }).text.contains("Position du téléphone indisponible"))
         val failed = PlacesTool(locate = { home }, osmNear = { _, _ -> OsmPlaces.Parse(emptyList(), 0, "", "", failed = true) })
             .run(buildJsonObject { put("categorie", "parc") })
-        assertEquals(OsmPlaces.FAILURE_FR, failed.text); assertTrue(failed.routes.isEmpty())
+        assertTrue(failed.text.startsWith(OsmPlaces.FAILURE_FR) && failed.text.contains("AUCUN lieu")); assertTrue(failed.routes.isEmpty())
     }
 }

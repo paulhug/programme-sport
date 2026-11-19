@@ -36,3 +36,15 @@ class ResolvePlaceAbroadTest {
         assertEquals(44.895, t.resolvePlace("Briancon")!!.point.lat, 0.01)
     }
 }
+
+class ResolvePlaceCountryTest {
+    @Test fun aFrenchVillageIsRefusedWhenBelgiumIsAsked() = runBlocking {
+        val s = RouteService(get = { url -> if (url.contains("photon"))
+            """{"features":[{"geometry":{"coordinates":[3.2479,50.6086]},"properties":{"name":"Baisieux","countrycode":"FR","country":"France","osm_value":"village","type":"city"}}]}"""
+            else """{"features":[]}""" })
+        assertNull(s.resolvePlace("Baisieux", country = "BE"))
+        assertEquals("FR", s.resolvePlace("Baisieux")!!.countryCode)
+        val t = RouteService(get = { """{"features":[{"geometry":{"coordinates":[3.2795,50.6117]},"properties":{"name":"Estaimpuis","countrycode":"BE","country":"Belgique","osm_value":"village","type":"city"}}]}""" })
+        assertEquals("BE", t.resolvePlace("Estaimpuis", country = "BE")!!.countryCode)
+    }
+}
