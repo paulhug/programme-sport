@@ -98,7 +98,7 @@ fun AdaptiveRoadmapScreen(
         // Upcoming 4-5 Probable Sessions
         if (roadmap.upcomingProbableSessions.isNotEmpty()) {
             Panel("Prochaines séances probables") {
-                Empty("Aperçu prévisionnel ajusté en continu par le moteur selon ta récupération réelle.")
+                Empty("Un aperçu qui s'ajuste à ta récupération, au fil des jours.")
                 roadmap.upcomingProbableSessions.forEach { session ->
                     Surface(
                         shape = RoundedCornerShape(12.dp),

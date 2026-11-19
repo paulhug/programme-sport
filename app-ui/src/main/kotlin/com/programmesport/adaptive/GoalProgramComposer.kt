@@ -386,7 +386,7 @@ private fun FreeGoalForm(old: Goal?, dismiss: () -> Unit, save: (Goal) -> Unit) 
             Checkbox(lower, { lower = it })
             Text("Une valeur plus faible est meilleure", Modifier.weight(1f))
         }
-        Empty("Sans cible, l’objectif reste qualitatif. Aucune performance ni prescription spécifique n’est inventée.")
+        Empty("Sans chiffre à atteindre, l’objectif reste une intention : rien n’est inventé à ta place.")
     }
     if (discard) Confirm("Abandonner cet objectif ?", "Les valeurs non ajoutées au brouillon seront abandonnées.",
         "Abandonner", { discard = false }, dismiss)

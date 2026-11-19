@@ -78,7 +78,7 @@ fun PerformanceReferences(review: PerformanceReview, metric: PerformanceMetric, 
     Panel("Référence de travail") {
         val ref = review.workingReference
         if (ref == null)
-            Empty("Aucune séance avec dose complète, technique et marge confirmées à cette charge.")
+            Empty("Aucune séance complète et bien exécutée à cette charge pour l'instant.")
         else {
             Text("${date(ref.at)} · ${ref.key.load.label()}")
             ref.target?.let { t ->
@@ -223,7 +223,7 @@ fun QualityProgressScreen(
                     }
                 }
             }
-            if (review.events.isEmpty()) Empty("Aucune activité contributrice enregistrée.")
+            if (review.events.isEmpty()) Empty("Aucune activité ne compte encore pour cette qualité.")
             if (review.events.size > 20)
                 Empty(
                     "Les 20 dernières activités sont affichées ; le calcul utilise tout l’historique."

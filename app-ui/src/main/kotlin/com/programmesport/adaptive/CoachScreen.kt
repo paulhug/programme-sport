@@ -241,7 +241,7 @@ fun CoachScreen(vm: AppModel, state: Snapshot, back: () -> Unit, preview: (Plan)
                         Text("${row.completePlans}/${row.compatiblePlans} proposition(s) complète(s) compatible(s)")
                         row.missing.forEach { Empty(it) }
                     }
-                    Empty("Ce contrôle décrit les prescriptions disponibles maintenant ; il ne transforme pas une cible en capacité actuelle.")
+                    Empty("Voici ce qui peut t'être proposé aujourd'hui. Un objectif n'est pas encore une capacité.")
                 } }
                 Secondary(if(withoutEquipment) "Rétablir mon matériel habituel" else "Sans matériel / ailleurs") { withoutEquipment=!withoutEquipment }
                 Empty("Durées estimées hors transitions ; les répétitions non chronométrées sont estimées à 4 s chacune.")
@@ -313,7 +313,7 @@ fun CoachScreen(vm: AppModel, state: Snapshot, back: () -> Unit, preview: (Plan)
                 if(matchingGoals.size>limit) Secondary("Afficher 20 objectifs de plus") {limit+=20}
             }
             "analysis" -> {
-                if(state.goals.isEmpty()) Empty("Crée un objectif pour retrouver ici ses repères, sa tendance et sa projection.")
+                if(state.goals.isEmpty()) Empty("Crée un objectif pour suivre ici tes repères et ta progression.")
                 val goal = coachAnalysisGoal(selectedAnalysis, GoalListMetadata.sorted(goalMetadata, "priority").map { it.source })
                 LaunchedEffect(goal?.id) { if (selectedAnalysis == null && goal != null) selectedAnalysis = goal.id }
                 if (selectedAnalysis != null && goal == null) {
