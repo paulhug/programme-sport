@@ -1,3 +1,4 @@
+@file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 package com.programmesport.adaptive
 
 import androidx.compose.foundation.horizontalScroll
@@ -103,6 +104,28 @@ private fun RouteCard(r: RouteProposal, modifier: Modifier, onOpen: (RoutePropos
                 }
             }
             FilledTonalButton({ onOpen(r) }, Modifier.testTag("assistant-route-open-${r.id}")) { Text("Ouvrir sur la carte") }
+        }
+    }
+}
+
+/** Relances sous des propositions d'itinéraire : on affine sans retaper une phrase. */
+@Composable
+internal fun AssistantRouteFollowUps2027(trek: Boolean, ask: (String, String) -> Unit) {
+    val chips = if (trek) listOf(
+        "Étapes plus courtes" to "Refais ce trek avec des étapes plus courtes.",
+        "Météo des étapes" to "Donne la météo de chaque étape de ce trek.",
+        "Liste de matériel" to "Fais-moi la liste de matériel pour ce trek, en tenant compte des refuges et de l'eau.",
+    ) else listOf(
+        "Plus court" to "Propose une variante plus courte de ce parcours.",
+        "Plus long" to "Propose une variante plus longue de ce parcours.",
+        "Plus nature" to "Propose une variante avec plus de sentiers et moins de routes.",
+        "En vélo" to "Propose la même chose à vélo.",
+        "Météo" to "Quelle météo pour faire ce parcours aujourd'hui ?",
+    )
+    androidx.compose.foundation.layout.FlowRow(Modifier.fillMaxWidth().testTag("assistant-route-followups"),
+        horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        chips.forEach { (label, question) ->
+            androidx.compose.material3.SuggestionChip({ ask(label, question) }, label = { Text(label) })
         }
     }
 }
