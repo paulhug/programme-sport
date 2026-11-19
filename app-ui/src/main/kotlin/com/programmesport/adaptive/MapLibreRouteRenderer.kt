@@ -312,7 +312,7 @@ internal class GuardedTileRequest(
                     (com.programmesport.map.VectorBasemapSource.resource(resource?.second.orEmpty())?.kind !=
                         com.programmesport.map.VectorBasemapSource.Kind.GLYPH) &&
                     // Altitude tiles only add relief: a missing one never reads as a failed basemap.
-                    !resource?.second.orEmpty().let { it.contains("elevation-tiles-prod") || it.contains("tile-cyclosm") || it.contains("waymarkedtrails") || it.contains("tiles.maps.eox.at") }
+                    !resource?.second.orEmpty().let { it.contains("elevation-tiles-prod") || it.contains("tile-cyclosm") || it.contains("waymarkedtrails") || it.contains("tiles.maps.eox.at") || com.programmesport.OpenOrthophotos.ALL.any { o -> it.contains(o.host) } }
                 val attempt = MapLoadCenter.retries.value
                 var queued = 0L
                 var observation: TileObservation? = null
@@ -338,7 +338,7 @@ internal class GuardedTileRequest(
                         com.programmesport.map.VectorBasemapSource.resource(url) != null -> TileProvider.OPEN_FREE_MAP
                         url.startsWith("https://tile.openstreetmap.org/") -> TileProvider.OSM
                         url.startsWith("https://s3.amazonaws.com/elevation-tiles-prod/") -> TileProvider.TERRAIN
-                        url.contains("tile-cyclosm") || url.contains("waymarkedtrails") || url.contains("tiles.maps.eox.at") -> TileProvider.OVERLAY
+                        url.contains("tile-cyclosm") || url.contains("waymarkedtrails") || url.contains("tiles.maps.eox.at") || com.programmesport.OpenOrthophotos.ALL.any { url.contains(it.host) } -> TileProvider.OVERLAY
                         else -> TileProvider.IGN
                     }
                     if(admitted==null) {
@@ -576,7 +576,7 @@ internal fun nativeTileRequestAllowed(value:String):Boolean =
     com.programmesport.map.VectorBasemapSource.resource(value) != null || runCatching {
     MapNetworkPolicy.url(value,tile=true)
     val uri=URI(value)
-    if(MapNetworkPolicy.terrainTile(uri) || MapNetworkPolicy.overlayTile(uri) || MapNetworkPolicy.satelliteTile(uri)) true
+    if(MapNetworkPolicy.terrainTile(uri) || MapNetworkPolicy.overlayTile(uri) || MapNetworkPolicy.satelliteTile(uri) || com.programmesport.OpenOrthophotos.tile(uri)) true
     else if(uri.host=="tile.openstreetmap.org") {
         val match=Regex("/([0-9]{1,2})/([0-9]{1,6})/([0-9]{1,6})\\.png").matchEntire(uri.path) ?: return@runCatching false
         val (zText,xText,yText)=match.destructured
@@ -1545,6 +1545,16 @@ internal fun routeMapStyle(layers: List<MapLayer>, route: RunningRoute?, alterna
             sources["world-satellite"]=JsonObject(mapOf("type" to literal("raster"),"tiles" to JsonArray(listOf(literal(tileResource(MapNetworkPolicy.SATELLITE_TILES)))),
                 "tileSize" to JsonPrimitive(256),"maxzoom" to JsonPrimitive(15)))
             layer("world-satellite","raster","world-satellite",paint("raster-saturation" to JsonPrimitive(.08f),"raster-fade-duration" to JsonPrimitive(if(motion)150 else 0)))
+            // Orthophotos nationales ouvertes (10–60 cm) : chacune bornée à son emprise, donc aucune requête ailleurs.
+            com.programmesport.OpenOrthophotos.ALL.forEach { o ->
+                sources[o.id]=JsonObject(buildMap {
+                    put("type",literal("raster")); put("tiles",JsonArray(listOf(literal(tileResource(o.template)))))
+                    put("tileSize",JsonPrimitive(256)); put("maxzoom",JsonPrimitive(o.maxzoom))
+                    put("bounds",JsonArray(o.bounds.map { JsonPrimitive(it) }))
+                    if (o.tms) put("scheme",literal("tms"))
+                })
+                layer(o.id,"raster",o.id,paint("raster-fade-duration" to JsonPrimitive(if(motion)150 else 0)))
+            }
         }
         layers.filter {it!=MapLayer.OSM}.distinct().forEach { choice ->
         val id="tiles-${choice.name}"
