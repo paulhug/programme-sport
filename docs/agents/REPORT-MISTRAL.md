@@ -128,3 +128,8 @@ Commits du lot 4 sur `mistral/lot2` :
 3. `700358d8cdceb504509a640efc261786dd5d955c` — Formats d'allure, de vitesse et de durée (PaceFormat + test, 8 tests)
 
 Vérification finale : INBOX consulté après chaque push (aucune correction), arbre propre, seuls les fichiers indiqués créés. Tests Gradle non exécutables dans la sandbox (pas de JDK) ; validés par portage Python. À confirmer en CI (JDK 17+) : `./gradlew :engine-core:test --tests '*WaterNeed*' --tests '*DaylightMargin*' --tests '*PaceFormat*' -Dorg.gradle.jvmargs=-Xmx3g`. Lot 5 annulé (fait par GLM) → lot 6 ensuite.
+
+### Lot 6, tâche 14 — TrekTool (CloudAssistant.kt) : eau + matériel
+- Commit : `d9ca5a260ace1211e4b64d4ca0b784ed4db64fd7` — « Trek : eau et matériel dans la réponse de l'assistant »
+- Modification exacte de `app-ui/.../adaptive/CloudAssistant.kt` (classe TrekTool uniquement) : ligne « Eau à prévoir : X L » par étape via `WaterNeed.liters(minutes/60.0, null, st.ascentM ?: 0.0)`, et section « Matériel conseillé : … » en fin de texte via `TrekPackingList.build(TrekFacts(days, withoutLodging, maxDryKm, maxAltM, null, false))` ; variables existantes réutilisées (`days`, `near`, `st`, `waters`/`waterPool`, `TrekPlanning.longestDryKm/waterKms`, élévation des points).
+- Compile `./gradlew :app-ui:compileDebugKotlin -Dorg.gradle.jvmargs=-Xmx4g -Pkotlin.compiler.execution.strategy=in-process` et test `--tests '*Trek*'` : **non exécutables dans la sandbox** (pas de JDK, erreur « JAVA_HOME is not set »). À rejouer en CI. Édition relue au diff : aucune autre valeur modifiée.
