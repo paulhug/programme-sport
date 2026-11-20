@@ -138,3 +138,20 @@ Vérification finale : INBOX consulté après chaque push (aucune correction), a
 - Commit : `967fa4f84982ca25cb25721ff39819c4e79420d2` — « Assistant : formats d'allure et de durée unifiés »
 - Modifications exactes (classe RouteTool) : durée des propositions affichée via `PaceFormat.duration(minutesFor(...) * 60L)`, allure personnelle affichée via `PaceFormat.perKm(3600.0 / p.kmh)`. Aucune valeur changée, seul le format.
 - Test `./gradlew :app-ui:testDebugUnitTest --tests '*CloudAssistant*'` : non exécutable dans la sandbox (pas de JDK, « JAVA_HOME is not set »). À rejouer en CI.
+
+### Lot 6, tâche 16 — RouteCard (AssistantRouteCards2027.kt)
+- Commit : `ad7aba28b4e3ffcb9a8fe44dec54ad74e41f3a46` — « Cartes d'itinéraire : format de durée unifié »
+- Modification exacte : `r.durationMin?.let(::routeDurationFr)` → `r.durationMin?.let { com.programmesport.PaceFormat.duration(it * 60L) }`.
+- Test `./gradlew :app-ui:testDebugUnitTest --tests '*AssistantRoute*'` : non exécutable dans la sandbox (pas de JDK, « JAVA_HOME is not set »). À rejouer en CI.
+
+## TOUS LES LOTS TERMINÉS
+
+Lots réalisés sur `mistral/lot2` (lot 5 annulé par Claude — fait par GLM) :
+- Lot 2 (4 tâches) : commits `f9d5be6c`, `29fb1001`, `cb3d4213`, `14f6ce24`
+- Lot 3 (tâches 5–7) : commits `35546f76`, `2561ee77`, `780a4884`
+- Lot 4 (tâches 8–10) : commits `9132b291`, `1b6c3c13`, `700358d8`
+- Lot 6 (tâches 14–16, seules modifications de fichiers existants) : commits `d9ca5a26`, `967fa4f8`, `ad7aba28b4e3ffcb9a8fe44dec54ad74e41f3a46`
+
+Vérification finale : INBOX consulté après chaque push — aucune correction demandée. Arbre propre. Tous les tests Gradle (engine-core et app-ui) sont **non exécutables dans cette sandbox** (aucun JDK, réseau bloqué : « ERROR: JAVA_HOME is not set and no 'java' command could be found in your PATH. ») ; chaque moteur engine-core a été validé par portage Python fidèle (tous les scénarios conformes), et les 3 modifications app-ui ont été relues au diff (modifications exactes, aucune autre valeur touchée). À confirmer en CI avec JDK 17+ + Android SDK : `./gradlew :engine-core:test --tests '*GhostSplits*' --tests '*TrekPackingList*' --tests '*RouteDifficulty*' --tests '*IntervalTrackPlan*' --tests '*OsmOpeningHours*' --tests '*OsmPathSurface*' --tests '*HikingDifficultyFr*' --tests '*WaterNeed*' --tests '*DaylightMargin*' --tests '*PaceFormat*' -Dorg.gradle.jvmargs=-Xmx3g` puis `./gradlew :app-ui:compileDebugKotlin :app-ui:testDebugUnitTest --tests '*Trek*' --tests '*CloudAssistant*' --tests '*AssistantRoute*' -Dorg.gradle.jvmargs=-Xmx4g`.
+
+Questions : aucune. Hypothèse notée : « vérification finale » = relecture du diff + consultation INBOX + rapport (le message « d'habitude » de Claude n'était pas disponible).
