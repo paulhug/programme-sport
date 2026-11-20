@@ -1330,7 +1330,7 @@ internal class TrekTool(
             val lastPoint = st.points.last()
             val near = nearest(lodgings, lastPoint, 1000)
             val waters = waterPool?.map { com.programmesport.GeoPoint(it.lat, it.lon) }
-            if (near == null) withoutLodging++
+            if (near == null && n < days) withoutLodging++
             maxDryKm = maxOf(maxDryKm, com.programmesport.TrekPlanning.longestDryKm(st.distanceM / 1000, com.programmesport.TrekPlanning.waterKms(st.points, waters.orEmpty())))
             st.points.mapNotNull { it.elevation }.maxOrNull()?.let { a -> maxAltM = maxOf(maxAltM ?: a, a) }
             val margin = com.programmesport.OutingPrep.sun(date, lastPoint, zone)?.let { sun ->
@@ -1357,7 +1357,7 @@ internal class TrekTool(
             " : ${com.programmesport.TrekPlanning.km(totalM)} km calculés (non enregistré).\n" + text.joinToString("\n") +
             (if (note.isEmpty()) "" else "\n$note") +
             "\nLieux : ${com.programmesport.OsmPlaces.LICENCE} ; cartographié ne veut pas dire ouvert. Dates connues : propose la météo de chaque jour." +
-                "\nMatériel conseillé : " + com.programmesport.TrekPackingList.build(com.programmesport.TrekFacts(days, withoutLodging, maxDryKm, maxAltM, null, false)).joinToString(", "),
+                "\nMatériel conseillé : " + com.programmesport.TrekPackingList.build(com.programmesport.TrekFacts(days - 1, withoutLodging, maxDryKm, maxAltM, null, false)).joinToString(", "),
             listOf(com.programmesport.AssistantAction(com.programmesport.AssistantActions.OPEN_ROUTES, "Voir le trek sur la carte")), routes = proposals)
     }
 }

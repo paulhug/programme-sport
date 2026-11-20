@@ -8,7 +8,7 @@ class OsmOpeningHoursTest {
     private val tuesday10 = LocalDateTime.of(2026, 11, 24, 10, 0)
     private val sunday10 = LocalDateTime.of(2026, 11, 29, 10, 0)
 
-    @Test fun `24/7 is always open`() {
+    @Test fun `24-7 is always open`() {
         assertEquals(true, OsmOpeningHours.isOpen("24/7", LocalDateTime.of(2026, 11, 29, 3, 0)))
     }
 

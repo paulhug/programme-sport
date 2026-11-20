@@ -58,8 +58,6 @@ internal object AssistantRouteMemory {
 internal fun routeKmFr(m: Double): String =
     if (m < 10_000) String.format(Locale.FRANCE, "%.1f km", m / 1000) else "${Math.round(m / 1000)} km"
 
-internal fun routeDurationFr(min: Int): String = if (min < 60) "$min min" else "${min / 60} h ${"%02d".format(min % 60)}"
-
 /** Les cartes d'itinéraire sous une réponse : côte à côte pour des variantes, en colonne pour un trek par étapes. */
 @Composable
 internal fun AssistantRouteCards2027(routes: List<RouteProposal>, onOpen: (RouteProposal) -> Unit) {
