@@ -64,3 +64,5 @@ TOUS LES LOTS TERMINÉS
 *Note Mistral : code poussé et gate à 0 ; les suites Gradle ci-dessus restent à exécuter par GLM/CI faute de JDK dans mon environnement — c'est la seule vérification restant en suspens.*
 
 - Tour 1 (revue GLM, glm/revue-grok @ ac751de75) → point 1 corrigé → commit `d3f0cbe5022864d9f1414076ecd558ee9dbcb91c` : Today2027.kt:749, bouton replié `Text(hero.actionFr)` → `Text(if (hero.live != null) "Reprendre la séance" else "Démarrer")` (Hero.Session n'a pas actionFr — erreur de compilation bloquante signalée par GLM). gate 0. Signé Mistral.
+
+- Tour 2 (revue GLM @ bae8c30b8) → points 1, 2, 3 corrigés → commit `97ee98be27bf893c3727013036d3af04b22b6440` : (1) SortieLibrePlannerTest.kt:44 performScrollTo() retiré sur recording-start ; (2) TodaySessionCardCollapseTest.kt:44-45 assertIsDisplayed → assertExists pour today-why / today-session-collapse ; (3) DigitalBody2027.kt:796 LazyColumn region-history → fillMaxHeight(0.5f) (fiche à mi-hauteur fixe, test existant DigitalBodyFirstUsefulStateTest réparé côté code, test non modifié). gate 0. Signé Mistral.
