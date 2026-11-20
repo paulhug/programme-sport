@@ -788,6 +788,8 @@ internal class RouteTool(
     private val now: () -> java.time.ZonedDateTime = { java.time.ZonedDateTime.now() },
     /** Un lieu nommé dans un pays donné (ISO alpha-2), avec son pays ; null s'il n'existe pas dans ce pays. */
     private val geocodeIn: (suspend (String, String) -> Pair<String, com.programmesport.GeoPoint>?)? = null,
+    /** Revêtement et éclairage d'un tracé d'après la base locale « Données détaillées » ; null hors couverture. */
+    private val surfaceOf: (List<com.programmesport.GeoPoint>) -> com.programmesport.osmdata.RouteSurfaceReading? = { null },
 ) : com.programmesport.ExternalTool {
     override val spec = com.programmesport.ToolSpec("calculer_itineraire",
         "Calcule de vrais parcours (IGN, OpenStreetMap) et les montre sur la carte d'Explorer. Départ : un lieu nommé, ou « ma position » " +
@@ -813,6 +815,8 @@ internal class RouteTool(
                 put("arrivee", prop("string", "Lieu d'arrivée nommé pour un trajet d'un point à un autre (aller simple), en France ou à l'étranger"))
                 put("pays", prop("string", "Code pays ISO à 2 lettres où doit se trouver l'arrivée (BE, DE…), si la personne le précise : l'arrivée est vérifiée dans ce pays"))
                 put("nouveaute", prop("boolean", "true pour privilégier des rues jamais parcourues"))
+                put("sans_bitume", prop("boolean", "true pour privilégier les chemins, sentiers et pistes non revêtus (classe les propositions selon la part sans bitume ; données détaillées téléchargées seulement)"))
+                put("eclaire", prop("boolean", "true pour privilégier les chemins éclairés (sortie de nuit ; données détaillées téléchargées seulement)"))
             })
             put("required", kotlinx.serialization.json.buildJsonArray { add(kotlinx.serialization.json.JsonPrimitive("depart")) })
         })
@@ -896,9 +900,16 @@ internal class RouteTool(
         } ?: return com.programmesport.ToolOutput("Le calcul prend plus de temps que prévu ; les parcours apparaîtront dans Explorer.",
             listOf(com.programmesport.AssistantAction(com.programmesport.AssistantActions.OPEN_ROUTES, "Voir sur la carte")))
         if (done.routes.isEmpty()) return com.programmesport.ToolOutput("Aucun parcours trouvé : ${done.error ?: "raison inconnue"}.")
-        val lines = done.routes.take(3).mapIndexed { i, r ->
+        // Filtres « sans bitume » et « éclairé » : la base locale mesure chaque variante, on classe, on ne cache rien.
+        val wantUnpaved = (arguments["sans_bitume"] as? kotlinx.serialization.json.JsonPrimitive)?.content == "true"
+        val wantLit = (arguments["eclaire"] as? kotlinx.serialization.json.JsonPrimitive)?.content == "true"
+        val surfaces = if (wantUnpaved || wantLit) done.routes.take(6).associate { r -> r.id to runCatching { surfaceOf(r.points) }.getOrNull() } else emptyMap()
+        val routes = if (surfaces.isEmpty()) done.routes else SurfaceRanking.order(done.routes, surfaces, wantUnpaved, wantLit)
+        val surfaceNote = if (surfaces.isEmpty()) "" else SurfaceRanking.footnoteFr(surfaces.values, wantUnpaved, wantLit)
+        val lines = routes.take(3).mapIndexed { i, r ->
             "${i + 1}. ${"%.1f".format(java.util.Locale.FRANCE, r.distanceM / 1000)} km" + (r.ascentM?.let { " · D+ ${it.toInt()} m" } ?: "") +
                 (r.trailShare?.let { " · sentier ${(it * 100).toInt()} %" } ?: "") +
+                (if (surfaces.isEmpty()) "" else " · " + SurfaceRanking.noteFr(surfaces[r.id], wantUnpaved, wantLit)) +
                 " · environ ${com.programmesport.PaceFormat.duration(RouteComposition.minutesFor(r.distanceM / 1000, pratique, r.durationEstimateSeconds) * 60L)}" +
                 // « X % de rues nouvelles » : un pourcentage, jamais de coordonnées.
                 (done.noveltyReadings[r.id]?.let { " · ${RouteNoveltyHistory.label(it)}" } ?: "") + " · source ${r.source}"
@@ -912,14 +923,14 @@ internal class RouteTool(
         val target = when { minutes != null -> "\nDemandé : ${minutes.toInt()} min (≈ ${"%.1f".format(java.util.Locale.FRANCE, km)} km). Compare et dis-le si l'écart est grand."
             km != null && found.isNotEmpty() -> "\nDemandé : ${"%.1f".format(java.util.Locale.FRANCE, km)} km. Compare et dis-le si l'écart est grand."
             else -> "" }
-        done.routes.take(3).forEach { AssistantRouteMemory.keepGeometry(it.id, it.points) }
-        val structured = done.routes.take(3).map { r -> com.programmesport.RouteProposal(r.id, r.name, r.distanceM, r.ascentM,
+        routes.take(3).forEach { AssistantRouteMemory.keepGeometry(it.id, it.points) }
+        val structured = routes.take(3).map { r -> com.programmesport.RouteProposal(r.id, r.name, r.distanceM, r.ascentM,
             RouteComposition.minutesFor(r.distanceM / 1000, pratique, r.durationEstimateSeconds),
             mapOf("course" to "Course","trail" to "Trail","marche" to "Marche","randonnee" to "Randonnée","velo" to "Vélo")[pratique], com.programmesport.RouteProposal.reduce(r.points)) }
-        val vigilance = longOutingVigilance(done.routes.first(), structured.first().durationMin ?: 0)
+        val vigilance = longOutingVigilance(routes.first(), structured.first().durationMin ?: 0)
         val structuredWarned = if (vigilance.isEmpty()) structured else listOf(structured.first().copy(warningsFr = vigilance)) + structured.drop(1)
-        return com.programmesport.ToolOutput("Parcours calculés depuis $name (${done.routes.size} proposition(s), non enregistrés) :\n" + lines.joinToString("\n") + stops + target + paceNote +
-            noveltyNote + (if (vigilance.isEmpty()) "" else "\nVigilance (proposition 1, plus de 3 h) : " + vigilance.joinToString(" ")),
+        return com.programmesport.ToolOutput("Parcours calculés depuis $name (${routes.size} proposition(s), non enregistrés) :\n" + lines.joinToString("\n") + stops + target + paceNote +
+            noveltyNote + (if (vigilance.isEmpty()) "" else "\nVigilance (proposition 1, plus de 3 h) : " + vigilance.joinToString(" ")) + surfaceNote,
             listOf(com.programmesport.AssistantAction(com.programmesport.AssistantActions.OPEN_ROUTES, "Voir les parcours sur la carte")), routes = structuredWarned)
     }
 
@@ -1083,6 +1094,49 @@ internal class CompareOutingTool(private val store: () -> com.programmesport.out
     }
 }
 
+/**
+ * Classement des variantes d'un itinéraire selon le revêtement et l'éclairage mesurés sur la base locale « Données détaillées ».
+ * Pur et testé. Une variante dont la surface n'est pas assez connue passe après celles qui la connaissent : on ne l'écarte pas
+ * (elle reste proposée), on ne lui prête pas non plus un pourcentage inventé.
+ */
+internal object SurfaceRanking {
+    /** En dessous, la surface n'est connue que sur moins d'un tiers du tracé : le pourcentage serait trompeur. */
+    const val MIN_KNOWN = 0.34
+
+    private fun score(r: com.programmesport.osmdata.RouteSurfaceReading?, unpaved: Boolean, lit: Boolean): Double {
+        if (r == null) return -1.0
+        var total = 0.0; var any = false
+        val u = r.unpavedShare; val l = r.litShare
+        if (unpaved && r.knownSurfaceShare >= MIN_KNOWN && u != null) { total += u; any = true }
+        if (lit && l != null) { total += l; any = true }
+        return if (any) total else -1.0
+    }
+
+    fun order(routes: List<com.programmesport.RunningRoute>, readings: Map<String, com.programmesport.osmdata.RouteSurfaceReading?>,
+        unpaved: Boolean, lit: Boolean): List<com.programmesport.RunningRoute> {
+        val head = routes.take(6); val rest = routes.drop(6)
+        return head.sortedByDescending { score(readings[it.id], unpaved, lit) } + rest // tri stable : à égalité, l'ordre d'origine
+    }
+
+    private fun pct(x: Double) = "${Math.round(x * 100)} %"
+
+    fun noteFr(r: com.programmesport.osmdata.RouteSurfaceReading?, unpaved: Boolean, lit: Boolean): String {
+        if (r == null) return "revêtement non évalué (aucune région téléchargée ne couvre ce tracé)"
+        val parts = ArrayList<String>()
+        val u = r.unpavedShare; val l = r.litShare
+        if (unpaved) parts += if (u != null && r.knownSurfaceShare >= MIN_KNOWN)
+            pct(u) + " sans bitume" + (if (r.knownSurfaceShare < 0.6) " (surface connue sur ${pct(r.knownSurfaceShare)} du tracé)" else "")
+            else "revêtement mal connu sur ce tracé"
+        if (lit) parts += if (l != null) pct(l) + " éclairé" else "éclairage inconnu sur ce tracé"
+        return parts.joinToString(" · ")
+    }
+
+    fun footnoteFr(readings: Collection<com.programmesport.osmdata.RouteSurfaceReading?>, unpaved: Boolean, lit: Boolean): String =
+        if (readings.all { it == null }) "\nRevêtement et éclairage : non évalués, aucune région téléchargée ne couvre ce parcours (Cartes téléchargées → Données détaillées). Ne dis pas qu'il est sans bitume ou éclairé."
+        else "\nClassement ${listOfNotNull("sans bitume".takeIf { unpaved }, "éclairé".takeIf { lit }).joinToString(" et ")} : mesuré sur la base locale OpenStreetMap (ODbL), seulement là où la surface est renseignée ; " +
+            "les propositions sans mesure passent après les autres."
+}
+
 /** Les règles chiffrées de l'itinéraire composé, pures et testées (DIRECTION-IA §10). */
 internal object RouteComposition {
     /** Vitesses prudentes, en km/h, pour convertir une durée en distance (randonnée : 4 km/h hors pauses). */
@@ -1158,6 +1212,9 @@ internal class PlacesTool(
     private val osmNearIn: suspend (com.programmesport.OsmPlaces.Category, com.programmesport.OsmPlaces.Box, String?) -> com.programmesport.OsmPlaces.Parse? = { c, b, _ -> osmNear(c, b) },
     /** Hors couverture des données détaillées téléchargées : la phrase qui propose le module de la région, sinon null. */
     private val moduleHint: (com.programmesport.GeoPoint) -> String? = { null },
+    /** Lecture des horaires OSM pour « ouvert_maintenant » (provisoire, voir [com.programmesport.osmdata.OpeningHoursChecker]). */
+    private val hours: com.programmesport.osmdata.OpeningHoursChecker = com.programmesport.osmdata.OpeningHoursChecker.DEFAULT,
+    private val now: () -> java.time.ZonedDateTime = { java.time.ZonedDateTime.now() },
 ) : com.programmesport.ExternalTool {
     private val kinds = mapOf("village" to com.programmesport.OsmPlaces.Category.VILLAGE,"piste" to com.programmesport.OsmPlaces.Category.TRACK, "stade" to com.programmesport.OsmPlaces.Category.STADIUM,
         "parc" to com.programmesport.OsmPlaces.Category.PARK, "agres" to com.programmesport.OsmPlaces.Category.FITNESS,
@@ -1178,6 +1235,8 @@ internal class PlacesTool(
                     put("description", kotlinx.serialization.json.JsonPrimitive("Rayon de recherche, 1 à 30 km (5 par défaut)")) })
                 put("pays", kotlinx.serialization.json.buildJsonObject { put("type", kotlinx.serialization.json.JsonPrimitive("string"))
                     put("description", kotlinx.serialization.json.JsonPrimitive("Code pays ISO à 2 lettres (BE, DE, IT…) si les lieux doivent être dans ce pays, par ex. un village belge près de la frontière")) })
+                put("ouvert_maintenant", kotlinx.serialization.json.buildJsonObject { put("type", kotlinx.serialization.json.JsonPrimitive("boolean"))
+                    put("description", kotlinx.serialization.json.JsonPrimitive("true pour ne garder que les lieux dont les horaires OpenStreetMap disent qu'ils sont ouverts maintenant (les lieux sans horaires lisibles sont écartés et comptés)")) })
             })
             put("required", kotlinx.serialization.json.buildJsonArray { add(kotlinx.serialization.json.JsonPrimitive("categorie")) })
         })
@@ -1202,16 +1261,26 @@ internal class PlacesTool(
         val parse = box?.let { runCatching { osmNearIn(category, it, country) }.getOrNull() }
         if (parse == null || parse.failed) return com.programmesport.ToolOutput(com.programmesport.OsmPlaces.FAILURE_FR +
             " Service OpenStreetMap indisponible ou saturé : ne cite AUCUN lieu de mémoire ; propose de réessayer dans une minute.")
-        val found = parse.places.map { it to com.programmesport.GeoPoint(it.lat, it.lon) }
+        val wantOpen = (arguments["ouvert_maintenant"] as? kotlinx.serialization.json.JsonPrimitive)?.content == "true"
+        val nearby = parse.places.map { it to com.programmesport.GeoPoint(it.lat, it.lon) }
             .map { (p, g) -> Triple(p, g, com.programmesport.RouteMath.distance(center, g)) }
-            .filter { it.third <= radius }.sortedBy { it.third }.distinctBy { it.first.name to (it.third / 50).toInt() }.take(8)
-        if (found.isEmpty()) return com.programmesport.ToolOutput("Aucun lieu « ${category.label} » cartographié à moins de ${radius / 1000} km de $name. " +
-            "Cela ne veut pas dire qu'il n'en existe pas ; propose un rayon plus large ou une autre catégorie.")
-        val lines = found.mapIndexed { i, (p, _, d) -> "${i + 1}. ${p.name} · ${category.label} · à ${MapPoiReading.distanceFr(d)}" }
+            .filter { it.third <= radius }.sortedBy { it.third }.distinctBy { it.first.name to (it.third / 50).toInt() }
+        // « Ouvert maintenant » : seulement des horaires lus et ouverts ; sans horaires lisibles on ne dit jamais « ouvert ».
+        val at = now()
+        fun openNow(p: com.programmesport.OsmPlaces.Place): Boolean? = p.openingHours?.let { runCatching { hours.isOpen(it, at) }.getOrNull() }
+        val found = (if (wantOpen) nearby.filter { openNow(it.first) == true } else nearby).take(8)
+        val unreadable = if (wantOpen) nearby.count { openNow(it.first) == null } else 0
+        if (found.isEmpty()) return com.programmesport.ToolOutput(
+            if (wantOpen && nearby.isNotEmpty()) "Aucun lieu « ${category.label} » dont les horaires disent qu'il est ouvert maintenant à moins de ${radius / 1000} km de $name " +
+                "(${nearby.size} cartographié(s) : ${nearby.size - unreadable} fermé(s), $unreadable sans horaires lisibles). Ne dis pas qu'un lieu est ouvert sans horaires."
+            else "Aucun lieu « ${category.label} » cartographié à moins de ${radius / 1000} km de $name. " +
+                "Cela ne veut pas dire qu'il n'en existe pas ; propose un rayon plus large ou une autre catégorie.")
+        val lines = found.mapIndexed { i, (p, _, d) -> "${i + 1}. ${p.name} · ${category.label} · à ${MapPoiReading.distanceFr(d)}" + (if (wantOpen) " · ouvert maintenant d'après ses horaires (${p.openingHours})" else "") }
         val proposals = found.mapIndexed { i, (p, g, _) -> com.programmesport.RouteProposal("lieu-${category.name.lowercase()}-$i-${g.lat.hashCode() xor g.lon.hashCode()}",
             p.name, 0.0, practiceFr = category.label, points = listOf(g)) }
         return com.programmesport.ToolOutput("Lieux « ${category.label} »${country?.let { " en $it (frontière OpenStreetMap)" } ?: ""} à moins de ${radius / 1000} km de $name, du plus proche au plus loin :\n" +
             lines.joinToString("\n") + "\nSource : ${com.programmesport.OsmPlaces.LICENCE}. Cartographié ne veut pas dire ouvert ou accessible." +
+                (if (wantOpen && unreadable > 0) "\n$unreadable autre(s) lieu(x) sans horaires lisibles ont été écartés." else "") +
                 (moduleHint(center)?.let { "\n$it" } ?: ""),
             listOf(com.programmesport.AssistantAction(com.programmesport.AssistantActions.OPEN_ROUTES, "Voir sur la carte")), routes = proposals)
     }

@@ -27,6 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.programmesport.osmdata.OsmModuleState
 import com.programmesport.osmdata.OsmModules
 import com.programmesport.osmdata.OsmRegion
@@ -122,6 +123,11 @@ private fun RegionRow(region: OsmRegion, state: OsmModuleState, modules: OsmModu
             fraction?.let { LinearProgressIndicator(progress = { it.coerceIn(0f, 1f) }, Modifier.fillMaxWidth()) }
             if (state is OsmModuleState.Ready) Text("${state.places} lieux · ${state.paths} chemins · ${state.routes} itinéraires balisés",
                 style = MaterialTheme.typography.labelSmall, color = c.onSurfaceVariant)
+            // Mesures de la région (durée du traitement, taille, latence de la dernière requête de l'IA) : lecture seule, petite police.
+            if (state is OsmModuleState.Ready) modules.diagnosticFr(region.id)?.let {
+                Text(it, style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp), color = c.onSurfaceVariant,
+                    modifier = Modifier.testTag("region-diagnostic-${region.id.substringAfterLast('/')}"))
+            }
             if (dem != null) ReliefRow(region, dem, demState, modules.installedBytes())
         }
     }

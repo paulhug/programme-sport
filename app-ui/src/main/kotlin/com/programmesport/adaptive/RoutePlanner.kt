@@ -1766,7 +1766,11 @@ internal fun RoutePlannerScreen(
                         onDismiss={if(screenOwner.get() && vm.routePlannerPrivateDraft.current===privateDraft)mapState.dismiss(place)},
                         sourceIdentity=PlaceSearchSelection.key(place)) }
                 } ?: mapControls.tappedPoi?.takeIf { !plannerOpen && !pickOnMap }?.let { poi ->
-                    { OutdoorPoiNotice2027(poi) { mapControls.tappedPoi = null } }
+                    { val facts by localFactsAt(vm, poi.point); OutdoorPoiNotice2027(poi, { mapControls.tappedPoi = null }, facts) }
+                } ?: inspectedRoutePoint?.takeIf { !plannerOpen && !pickOnMap }?.let { touched ->
+                    // Le chemin touché sur le tracé : surface et difficulté si la base locale connaît ce chemin (sinon aucune fiche).
+                    { val facts by localFactsAt(vm, touched)
+                        facts?.path?.takeIf { MapPoiReading.pathFactsFr(it).size > 1 }?.let { path -> OutdoorPathNotice2027(path) { inspectedRoutePoint = null } } }
                 },
                 panel=if(plannerOpen) OutdoorPanel2027(outdoorSheet, {outdoorSheet=it},
                     header={
@@ -2151,3 +2155,10 @@ internal fun outdoorOnlineAllowed(online:Boolean,privateViewport:Boolean,liveTil
 /** The dashboard deliberately excludes route geometry. Read only this page and the open expedition. */
 internal suspend fun readOutdoorRoutes(repo: Repository, pageIds: List<String>, referencedIds: Set<String>): List<RunningRoute> =
     (pageIds + referencedIds).distinct().mapNotNull { repo.route(it) }
+
+/** Ce que la base locale « Données détaillées » sait autour d'un point ; null tant que la lecture n'est pas faite ou hors couverture. */
+@Composable
+private fun localFactsAt(vm: AppModel, point: GeoPoint): androidx.compose.runtime.State<com.programmesport.osmdata.LocalFacts?> =
+    androidx.compose.runtime.produceState<com.programmesport.osmdata.LocalFacts?>(null, point) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { runCatching { vm.osmModules.index.facts(point) }.getOrNull() }
+    }

@@ -173,7 +173,8 @@ class LocalOsmIndex(private val databases: () -> List<Pair<SQLiteDatabase, com.p
                 val detail = listOfNotNull(c.getString(4)?.let { "Horaires : $it" }, c.getString(5)?.let { "Accès : $it" }, c.getString(6)?.let { "Payant : $it" })
                     .joinToString(" · ")
                 val water = if (kind == "WATER") (c.getString(7)?.takeIf { "drinking_water=yes" in it }?.let { "Potabilité indiquée : oui." } ?: "Potabilité inconnue.") else ""
-                out += com.programmesport.OsmPlaces.Place(name.take(80), kind, c.getDouble(2), c.getDouble(3), "Données détaillées hors ligne (OpenStreetMap, ODbL)", water, detail)
+                out += com.programmesport.OsmPlaces.Place(name.take(80), kind, c.getDouble(2), c.getDouble(3), "Données détaillées hors ligne (OpenStreetMap, ODbL)", water, detail,
+                    openingHours = c.getString(4)?.trim()?.take(400)?.takeIf { it.isNotEmpty() })
             }
         }
         return com.programmesport.OsmPlaces.Parse(out, 0, com.programmesport.OsmPlaces.LICENCE + " · base locale", "")
@@ -205,5 +206,126 @@ class LocalOsmIndex(private val databases: () -> List<Pair<SQLiteDatabase, com.p
             }
             MarkedRoute(osmId, f[0] ?: "hiking", f[1], f[2], f[3], segments, length)
         }
+    }
+
+    /** La base qui couvre ce point (une petite boîte autour), sinon null. */
+    private fun databaseAt(lat: Double, lon: Double): SQLiteDatabase? =
+        databases().firstOrNull { (_, b) -> b.south <= lat - 0.0005 && b.west <= lon - 0.0007 && b.north >= lat + 0.0005 && b.east >= lon + 0.0007 }?.first
+
+    /**
+     * Ce que la base locale sait du lieu et du chemin au plus près de ce point (lecture seule). Null si aucune base ne couvre
+     * le point ; un [LocalFacts] vide si la base le couvre sans rien connaître là. Les rayons sont ceux d'un toucher du doigt.
+     */
+    fun facts(point: com.programmesport.GeoPoint, placeRadiusM: Double = 40.0, pathRadiusM: Double = 25.0): LocalFacts? {
+        if (!point.valid()) return null
+        val db = databaseAt(point.lat, point.lon) ?: return null
+        val dLat = 0.00015 * (maxOf(placeRadiusM, pathRadiusM) / 15.0)
+        val dLon = dLat / kotlin.math.cos(Math.toRadians(point.lat)).coerceAtLeast(0.2)
+        val cells = cellsAround(point.lat - dLat, point.lat + dLat, point.lon - dLon, point.lon + dLon) ?: return null
+        // Un chemin n'est rangé que dans la cellule de son milieu : on lit aussi les cellules voisines pour les chemins longs.
+        val pathCells = cellsAround(point.lat - dLat - PATH_MARGIN, point.lat + dLat + PATH_MARGIN, point.lon - dLon - PATH_MARGIN, point.lon + dLon + PATH_MARGIN) ?: return null
+        var place: LocalPlaceFacts? = null; var placeD = Double.MAX_VALUE
+        db.rawQuery("SELECT name, kind, lat, lon, opening_hours, access, fee, extra FROM places WHERE cell IN (${cells.joinToString(",")}) " +
+            "AND lat BETWEEN ? AND ? AND lon BETWEEN ? AND ?",
+            arrayOf((point.lat - dLat).toString(), (point.lat + dLat).toString(), (point.lon - dLon).toString(), (point.lon + dLon).toString())).use { c ->
+            while (c.moveToNext()) {
+                val d = com.programmesport.RouteMath.distance(point, com.programmesport.GeoPoint(c.getDouble(2), c.getDouble(3)))
+                if (d <= placeRadiusM && d < placeD) {
+                    val extra = c.getString(7).orEmpty().split(';').mapNotNull { kv -> kv.split('=', limit = 2).takeIf { it.size == 2 }?.let { it[0] to it[1] } }.toMap()
+                    place = LocalPlaceFacts(c.getString(0), c.getString(1), c.getString(4)?.trim()?.takeIf { it.isNotEmpty() },
+                        c.getString(5), c.getString(6), extra["surface"], extra["lit"])
+                    placeD = d
+                }
+            }
+        }
+        var path: LocalPathFacts? = null; var pathD = Double.MAX_VALUE
+        db.rawQuery("SELECT highway, surface, sac_scale, lit, name, geometry FROM paths WHERE cell IN (${pathCells.joinToString(",")}) " +
+            "AND max_lat >= ? AND min_lat <= ? AND max_lon >= ? AND min_lon <= ? LIMIT 400",
+            arrayOf((point.lat - dLat).toString(), (point.lat + dLat).toString(), (point.lon - dLon).toString(), (point.lon + dLon).toString())).use { c ->
+            while (c.moveToNext()) {
+                val d = nearestVertexM(point, c.getString(5))
+                if (d <= pathRadiusM && d < pathD) {
+                    path = LocalPathFacts(c.getString(0), c.getString(1), c.getString(2), c.getString(3), c.getString(4)); pathD = d
+                }
+            }
+        }
+        return LocalFacts(place, path)
+    }
+
+    /**
+     * Le revêtement et l'éclairage d'un tracé, d'après les chemins de la base locale. Le tracé est échantillonné tous les ~40 m ;
+     * un point compte pour le chemin connu le plus proche à moins de [matchRadiusM]. Null si aucune base ne couvre tout le tracé,
+     * ou si la zone est trop dense pour une lecture rapide.
+     */
+    fun routeSurface(points: List<com.programmesport.GeoPoint>, classifier: PathSurfaceClassifier = PathSurfaceClassifier.DEFAULT,
+        matchRadiusM: Double = 20.0): RouteSurfaceReading? {
+        val valid = points.filter { it.valid() }
+        if (valid.size < 2) return null
+        val south = valid.minOf { it.lat } - 0.0004; val north = valid.maxOf { it.lat } + 0.0004
+        val west = valid.minOf { it.lon } - 0.0006; val east = valid.maxOf { it.lon } + 0.0006
+        val db = databases().firstOrNull { (_, b) -> b.south <= south && b.west <= west && b.north >= north && b.east >= east }?.first ?: return null
+        val cells = cellsAround(south - PATH_MARGIN, north + PATH_MARGIN, west - PATH_MARGIN, east + PATH_MARGIN) ?: return null
+        // Échantillon : un point tous les ~40 m le long du tracé.
+        val samples = ArrayList<com.programmesport.GeoPoint>()
+        var since = Double.MAX_VALUE; var previous: com.programmesport.GeoPoint? = null
+        for (p in valid) {
+            since = if (previous == null) Double.MAX_VALUE else since + com.programmesport.RouteMath.distance(previous, p)
+            if (since >= 40.0) { samples += p; since = 0.0 }
+            previous = p
+        }
+        if (samples.isEmpty()) return null
+        // Les sommets des chemins de la zone, rangés par cellule de ~25 m, avec leur surface et leur éclairage.
+        class V(val lat: Double, val lon: Double, val surface: String?, val lit: String?)
+        val grid = HashMap<Long, MutableList<V>>()
+        fun key(lat: Double, lon: Double) = kotlin.math.floor(lat / 0.00025).toLong() * 1_000_000L + kotlin.math.floor(lon / 0.00035).toLong()
+        var rows = 0
+        db.rawQuery("SELECT surface, lit, geometry FROM paths WHERE cell IN (${cells.joinToString(",")}) AND max_lat >= ? AND min_lat <= ? AND max_lon >= ? AND min_lon <= ? LIMIT 60001",
+            arrayOf(south.toString(), north.toString(), west.toString(), east.toString())).use { c ->
+            while (c.moveToNext()) {
+                if (++rows > 60_000) return null
+                val s = c.getString(0); val lit = c.getString(1)
+                c.getString(2).split(';').forEach { pt ->
+                    val xy = pt.split(','); if (xy.size == 2) { val la = xy[0].toDoubleOrNull(); val lo = xy[1].toDoubleOrNull()
+                        if (la != null && lo != null) grid.getOrPut(key(la, lo)) { ArrayList(2) } += V(la, lo, s, lit) } }
+            }
+        }
+        var matched = 0; var known = 0; var unpaved = 0; var litKnown = 0; var litYes = 0
+        for (p in samples) {
+            var best: V? = null; var bestD = matchRadiusM
+            val kl = kotlin.math.floor(p.lat / 0.00025).toLong(); val ko = kotlin.math.floor(p.lon / 0.00035).toLong()
+            for (dy in -1L..1L) for (dx in -1L..1L) grid[(kl + dy) * 1_000_000L + (ko + dx)]?.forEach { v ->
+                val d = com.programmesport.RouteMath.distance(p, com.programmesport.GeoPoint(v.lat, v.lon))
+                if (d <= bestD) { best = v; bestD = d }
+            }
+            val v = best ?: continue
+            matched++
+            classifier.unpaved(v.surface)?.let { known++; if (it) unpaved++ }
+            v.lit?.trim()?.lowercase()?.takeIf { it == "yes" || it == "no" }?.let { litKnown++; if (it == "yes") litYes++ }
+        }
+        val n = samples.size.toDouble()
+        return RouteSurfaceReading(if (known > 0) unpaved.toDouble() / known else null, if (litKnown > 0) litYes.toDouble() / litKnown else null,
+            matched / n, known / n)
+    }
+
+    private companion object { const val PATH_MARGIN = 2 * OsmLocalSchema.CELL }
+
+    private fun cellsAround(south: Double, north: Double, west: Double, east: Double): List<Long>? {
+        val cells = ArrayList<Long>()
+        var lat = floor(south / OsmLocalSchema.CELL)
+        while (lat <= floor(north / OsmLocalSchema.CELL)) {
+            var lon = floor(west / OsmLocalSchema.CELL)
+            while (lon <= floor(east / OsmLocalSchema.CELL)) { cells += lat.toLong() * 100_000L + lon.toLong(); lon++ }
+            lat++
+        }
+        return cells.takeIf { it.size <= 4_000 }
+    }
+
+    private fun nearestVertexM(p: com.programmesport.GeoPoint, geometry: String?): Double {
+        var best = Double.MAX_VALUE
+        geometry?.split(';')?.forEach { pt ->
+            val xy = pt.split(','); if (xy.size == 2) { val la = xy[0].toDoubleOrNull(); val lo = xy[1].toDoubleOrNull()
+                if (la != null && lo != null) best = minOf(best, com.programmesport.RouteMath.distance(p, com.programmesport.GeoPoint(la, lo))) }
+        }
+        return best
     }
 }

@@ -70,6 +70,45 @@ internal object MapPoiReading {
     fun distanceFr(meters: Double): String =
         if (meters >= 1000) "%.1f km".format(java.util.Locale.FRENCH, meters / 1000) else "${((meters / 10).roundToInt() * 10).coerceAtLeast(10)} m"
 
+    private val SURFACES = mapOf("gravel" to "gravier", "fine_gravel" to "gravier fin", "asphalt" to "asphalte", "paved" to "revêtu", "unpaved" to "non revêtu",
+        "dirt" to "terre", "ground" to "sol naturel", "earth" to "terre", "grass" to "herbe", "compacted" to "terre compactée", "sand" to "sable",
+        "concrete" to "béton", "paving_stones" to "pavés", "cobblestone" to "pavés", "sett" to "pavés", "wood" to "bois", "mud" to "boue",
+        "pebblestone" to "galets", "rock" to "roche")
+    private val ACCESS = mapOf("yes" to "accès libre", "public" to "accès libre", "permissive" to "accès toléré", "customers" to "réservé aux clients",
+        "private" to "accès privé", "permit" to "sur autorisation", "no" to "accès interdit")
+    private val HIGHWAYS = mapOf("path" to "sentier", "footway" to "chemin piéton", "track" to "piste", "cycleway" to "piste cyclable",
+        "bridleway" to "chemin cavalier", "steps" to "escaliers", "pedestrian" to "voie piétonne")
+
+    /** « gravier (non revêtu) » : la surface OSM en français, avec ce qu'elle dit du bitume quand on sait la classer. */
+    fun surfaceFr(surface: String?, classifier: com.programmesport.osmdata.PathSurfaceClassifier = com.programmesport.osmdata.PathSurfaceClassifier.DEFAULT): String? {
+        val raw = surface?.trim()?.takeIf { it.isNotEmpty() }?.take(40) ?: return null
+        val label = SURFACES[raw.lowercase()] ?: raw
+        return when (classifier.unpaved(raw)) { true -> "$label (non revêtu)"; false -> "$label (revêtu)"; null -> label }
+    }
+
+    /**
+     * Ce que la base locale « Données détaillées » sait d'un lieu : horaires avec « ouvert maintenant » ou « fermé » seulement
+     * quand les horaires sont lisibles, accès, frais, surface. Rien d'inventé : un champ absent n'est pas rendu.
+     */
+    fun placeFactsFr(place: com.programmesport.osmdata.LocalPlaceFacts, at: java.time.ZonedDateTime = java.time.ZonedDateTime.now(),
+        hours: com.programmesport.osmdata.OpeningHoursChecker = com.programmesport.osmdata.OpeningHoursChecker.DEFAULT): List<String> = listOfNotNull(
+        place.openingHours?.let { h ->
+            "Horaires : ${h.take(120)}" + when (runCatching { hours.isOpen(h, at) }.getOrNull()) { true -> " · ouvert maintenant"; false -> " · fermé en ce moment"; null -> "" }
+        },
+        place.access?.trim()?.takeIf { it.isNotEmpty() }?.let { "Accès : " + (ACCESS[it.lowercase()] ?: it.take(40)) },
+        when (place.fee?.trim()?.lowercase()) { "yes" -> "Payant"; "no" -> "Gratuit"; else -> null },
+        surfaceFr(place.surface)?.let { "Surface : $it" },
+    )
+
+    /** Le chemin touché : type, surface, difficulté (échelle SAC), éclairage. */
+    fun pathFactsFr(path: com.programmesport.osmdata.LocalPathFacts,
+        difficulty: com.programmesport.osmdata.HikingDifficulty = com.programmesport.osmdata.HikingDifficulty.DEFAULT): List<String> = listOfNotNull(
+        path.highway?.let { HIGHWAYS[it] }?.let { kind -> kind.replaceFirstChar { c -> c.uppercase() } + (path.name?.takeIf { it.isNotBlank() }?.let { n -> " · ${n.take(60)}" } ?: "") },
+        surfaceFr(path.surface)?.let { "Surface : $it" },
+        difficulty.labelFr(path.sacScale)?.let { "Difficulté : $it" },
+        when (path.lit?.trim()?.lowercase()) { "yes" -> "Éclairé"; "no" -> "Non éclairé"; else -> null },
+    )
+
     /** La ligne sous le nom : catégorie, altitude, distance (seulement ce qui est connu). */
     fun detailFr(poi: MapPoi): String = listOfNotNull(
         poi.categoryFr.takeIf { poi.nameFr != null },
@@ -99,7 +138,7 @@ internal fun mapPoiWebUrl(poi: MapPoi): String = poi.nameFr?.let { name ->
 
 /** La fiche d'un point touché, posée au-dessus des actions de la carte ; une croix la ferme. */
 @Composable
-internal fun OutdoorPoiNotice2027(poi: MapPoi, onDismiss: () -> Unit) {
+internal fun OutdoorPoiNotice2027(poi: MapPoi, onDismiss: () -> Unit, facts: com.programmesport.osmdata.LocalFacts? = null) {
     Card(Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite }.testTag("outdoor-poi")) {
         Row(Modifier.padding(start = 14.dp, end = 4.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -110,6 +149,11 @@ internal fun OutdoorPoiNotice2027(poi: MapPoi, onDismiss: () -> Unit) {
                 MapPoiReading.detailFr(poi).takeIf { it.isNotEmpty() }?.let {
                     Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("outdoor-poi-detail"))
                 }
+                // Horaires, accès, frais, surface : seulement si la base locale connaît le lieu (région téléchargée).
+                facts?.place?.let { MapPoiReading.placeFactsFr(it) }?.takeIf { it.isNotEmpty() }?.let { lines ->
+                    Text(lines.joinToString("\n"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.testTag("outdoor-poi-facts"))
+                }
             }
             if (poi.kind in setOf(MapPoi.Kind.TRACK, MapPoi.Kind.PITCH, MapPoi.Kind.FITNESS)) {
                 val context = androidx.compose.ui.platform.LocalContext.current
@@ -118,6 +162,26 @@ internal fun OutdoorPoiNotice2027(poi: MapPoi, onDismiss: () -> Unit) {
                     Modifier.testTag("outdoor-poi-web")) { Text("Voir sur le web") }
             }
             IconButton(onDismiss, Modifier.testTag("outdoor-poi-dismiss")) { Icon(SportIcons.Close, "Fermer la fiche du lieu", Modifier.size(22.dp)) }
+        }
+    }
+}
+
+/** Le chemin touché sur la carte : surface, difficulté, éclairage d'après la base locale ; une croix la ferme. */
+@Composable
+internal fun OutdoorPathNotice2027(path: com.programmesport.osmdata.LocalPathFacts, onDismiss: () -> Unit) {
+    val lines = MapPoiReading.pathFactsFr(path)
+    Card(Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite }.testTag("outdoor-path")) {
+        Row(Modifier.padding(start = 14.dp, end = 4.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(lines.firstOrNull() ?: "Chemin", style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.testTag("outdoor-path-title"))
+                lines.drop(1).takeIf { it.isNotEmpty() }?.let {
+                    Text(it.joinToString("\n"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.testTag("outdoor-path-facts"))
+                }
+            }
+            IconButton(onDismiss, Modifier.testTag("outdoor-path-dismiss")) { Icon(SportIcons.Close, "Fermer la fiche du chemin", Modifier.size(22.dp)) }
         }
     }
 }

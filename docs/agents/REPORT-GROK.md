@@ -104,3 +104,61 @@ Voir les listes de chaque tâche. En résumé : (1) priorité du dénivelé / de
 - Base fusionnée dans `grok/lot2` (commit de fusion propre, sans conflit).
 - Vérifié : `OutdoorDepartureRetentionTest` 16/16, `RouteNoveltyPlannerTest` 4/4 sur l'état fusionné.
 - Précision : la relecture de l'INBOX a été faite avec un `origin/claude/sharp-knuth-ox64hf` périmé aux push précédents (fetch sans refspec explicite) ; la version à jour (base `9b0a3c025`) demande les lots 3 et 4, traités sur `grok/lot3` et `grok/lot4`.
+# Lot 3 — branche `grok/lot3` (issue de `origin/claude/sharp-knuth-ox64hf` = `9b0a3c025`)
+
+État d'avancement (mis à jour à chaque push) : voir le tableau en bas de cette section.
+
+Interdits respectés : aucune table ni schéma de base modifié (seulement des lectures de la base OSM publique), aucun stockage chiffré touché, aucune permission, rien dans `AndroidManifest`, signature, `tools/v2`, `docs/evidence`, aucun hôte réseau ajouté, aucun test existant modifié ou affaibli (tests ajoutés seulement ; dans `DownloadedMaps2027Test` le `Fake` gagne un paramètre optionnel et un test s'ajoute).
+
+## Tâches 8 et 9
+Déjà faites par le fil 1 (INBOX) : non refaites.
+
+## Tâche 10 — filtres `ouvert_maintenant`, `sans_bitume`, `eclaire`
+- `connectors/.../osmdata/OsmFacts.kt` (nouveau) : trois petites interfaces PROVISOIRES, à remplacer par les moteurs de Mistral dès qu'ils sont dans la base (marqués `TODO(Claude)`) :
+  - `OpeningHoursChecker` (→ `OsmOpeningHours.isOpen`) : lit « 24/7 » et les règles « Mo-Fr 08:00-18:00,19:00-21:00; Sa 09:00-12:00 », « off », créneaux de nuit ; tout le reste (mois, jours fériés, lever du soleil…) rend `null`, jamais « ouvert ».
+  - `PathSurfaceClassifier` (→ `OsmPathSurface.unpaved`) : non revêtu / revêtu / inconnu.
+  - `HikingDifficulty` (→ `HikingDifficultyFr`) : libellé français de l'échelle SAC (T1 à T6).
+- `LocalOsmIndex.routeSurface(points)` : échantillonne le tracé tous les 40 m, rattache chaque point au chemin connu le plus proche (≤ 20 m), rend la part sans bitume, la part éclairée, la part de tracé rattachée et la part à surface connue (`RouteSurfaceReading`). Null hors couverture ou si la zone est trop dense (> 60 000 chemins).
+- `calculer_itineraire` : paramètres booléens `sans_bitume` et `eclaire`. Les variantes sont classées (tri stable) par part mesurée ; chaque ligne dit « 78 % sans bitume » / « 62 % éclairé » ; sous 34 % de surface connue le chiffre n'est pas donné (« revêtement mal connu sur ce tracé ») et entre 34 et 60 % il est nuancé (« surface connue sur 50 % du tracé ») ; sans région téléchargée : « non évalués », avec consigne au modèle de ne pas affirmer. Câblé dans `AppModel` (`surfaceOf = osmModules.index::routeSurface`) pour les deux constructions de l'outil.
+- `trouver_lieux` : paramètre `ouvert_maintenant`. `OsmPlaces.Place` gagne `openingHours: String? = null` (dernier champ, valeur par défaut : aucun appel existant ne change), rempli par la base locale et par l'analyse OpenStreetMap en ligne. Seuls les lieux dont les horaires sont lus et ouverts sont gardés ; les lieux sans horaires lisibles sont écartés et comptés dans la réponse.
+- Tests : `OsmFactsTest` (connectors, 7), `SurfaceFiltersToolTest` (app-ui, 7), `LocalFactsTest` (app-ui, base SQLite synthétique, 4).
+- Limites : la surface se lit aux sommets des chemins (un chemin très long à sommets rares peut ne pas être rattaché : la part rattachée est mesurée et la lecture reste prudente) ; un chemin n'est rangé que dans la cellule de son milieu, la lecture élargit donc de 2 cellules (≈ 2 km) ; le classement ne tient pas compte du détour.
+
+## Tâche 11 — fiche du lieu et du chemin (`MapPoi2027.kt`)
+- `LocalOsmIndex.facts(point)` : lieu (40 m) et chemin (25 m) les plus proches dans la base locale ; null hors couverture.
+- Fiche d'un point de calque : sous le détail, horaires avec « ouvert maintenant » / « fermé en ce moment » (seulement si les horaires sont lisibles), accès, payant / gratuit, surface (avec « revêtu / non revêtu »).
+- Chemin touché : le toucher d'un point du tracé affiché (point inspecté) ouvre `OutdoorPathNotice2027` avec type, nom, surface, difficulté (`HikingDifficulty`), éclairage, seulement si la base locale connaît le chemin et a au moins un fait à montrer.
+- Tests : `MapPoiFactsTest` (app-ui, 5).
+- Limite : il n'existe pas de toucher « sur un chemin quelconque » de la carte (seuls les points de calque et les points du tracé réagissent) ; la fiche du chemin s'ouvre donc sur le tracé affiché. À décider : faut-il aussi une fiche pour un chemin hors tracé ?
+
+## Tâche 12 — diagnostic des régions (`DownloadedMaps2027.kt`)
+- Sous chaque région prête : `osmModules.diagnosticFr(id)` en petite police (10 sp, `onSurfaceVariant`), tag `region-diagnostic-<id>`. Test dans `DownloadedMaps2027Test`.
+
+## Tâches 6 et 7 (conditionnelles)
+`RouteDifficulty` et `TrekPackingList` absents de `claude/sharp-knuth-ox64hf` : non faites.
+
+## Fusion avec le lot 2
+Le lot 3 est issu de la base, pas du lot 2. Conflits attendus et faciles dans `CloudAssistant.kt` (`RouteTool.run`, les lignes `done.routes.take(3)` que le lot 2 remplace aussi pour la nouveauté) et `AppModel.kt` (constructions de `RouteTool`). Suggestion : appliquer le tri nouveauté d'abord, puis `SurfaceRanking.order` sur le résultat.
+
+## Tableau d'avancement lot 3
+| Tâche | État | Commit |
+|---|---|---|
+| 8–9 (déjà faites par Fil 1) | sautées | — |
+| 10 — filtres ouvert_maintenant / sans_bitume / eclaire | faite | (ce push) |
+| 11 — fiche lieu + chemin | faite | (ce push) |
+| 12 — ligne diagnosticFr | faite | (ce push) |
+| 13 — passe qualité + VÉRIFICATION FINALE | à faire | — |
+| 6–7 RouteDifficulty / TrekPackingList | absents de la base : non faites | — |
+
+Tests ciblés (tâches 10–12) : OsmFactsTest 7, LocalFactsTest 4, SurfaceFiltersToolTest 7, PlacesToolTest 2, CloudAssistantTest 21, DownloadedMaps2027Test 3, MapPoiFactsTest 5, MapPoiReadingTest 6 — 0 échec.
+
+## Tâche 13 — VÉRIFICATION FINALE LOT 3
+- `:engine-core:test` : 3 293 tests, 0 échec, 0 erreur.
+- `:connectors:testDebugUnitTest` : 297 tests, 0 échec (dont OsmFactsTest 7).
+- app-ui (classes touchées) : OsmFacts/LocalFacts/SurfaceFilters/PlacesTool/CloudAssistant/DownloadedMaps/MapPoiFacts/MapPoiReading — 0 échec sur la relance ciblée (voir commit).
+- Hors périmètre machine : `OsmLocalDatabaseTest` (@Config sdk=36) exige Java 21 ; seul le JDK 17 est installé ici (même classe d'échec que `OutdoorMapLocationTest` / `MapLayersTest`). Non exécutable ici, à lancer en CI.
+- `gate.py --strict` : 0.
+- Tâches 6–7 : toujours absentes (`RouteDifficulty`, `TrekPackingList`) → non faites.
+- Items 8–9 : déjà faits par Fil 1 → non refaits.
+
+### VÉRIFICATION FINALE LOT 3 : OK
