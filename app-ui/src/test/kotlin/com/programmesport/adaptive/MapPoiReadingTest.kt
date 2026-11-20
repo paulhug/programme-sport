@@ -48,4 +48,12 @@ class MapPoiReadingTest {
         val stadium = MapPoiReading.from(mapOf("class" to "athletics", "subclass" to "athletics", "name" to "Stade Charléty"), GeoPoint(48.818, 2.346))!!
         assertEquals("Stade Charléty", stadium.nameFr); assertEquals(MapPoi.Kind.TRACK, stadium.kind)
     }
+
+    @Test fun pitchesAndUnnamedTracksGetAUsefulWebLinkWithoutThePersonsPosition() {
+        val pitch = MapPoiReading.from(mapOf("class" to "pitch", "subclass" to "soccer", "name" to "Stade Léo Lagrange"), GeoPoint(48.83, 2.40))!!
+        assertEquals(MapPoi.Kind.PITCH, pitch.kind); assertEquals("Terrain de football", pitch.categoryFr)
+        assertTrue(mapPoiWebUrl(pitch).startsWith("https://duckduckgo.com/?q=Stade+L"))
+        val ring = MapPoiReading.from(mapOf("class" to "track"), GeoPoint(48.836, 2.381))!!
+        assertEquals("https://www.openstreetmap.org/?mlat=48.83600&mlon=2.38100#map=18/48.83600/2.38100", mapPoiWebUrl(ring))
+    }
 }

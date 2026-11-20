@@ -114,7 +114,11 @@ object OsmPlaces {
             "nwr[\"leisure\"=\"pitch\"][\"sport\"=\"athletics\"]", "nwr[\"leisure\"~\"stadium|sports_centre\"][\"sport\"~\"athletics\"]")),
         STADIUM("Stade", listOf("way[\"leisure\"=\"stadium\"]", "way[\"leisure\"=\"sports_centre\"][\"sport\"~\"athletics|multi\"]")),
         PARK("Parc", listOf("way[\"leisure\"=\"park\"][\"name\"]")),
-        FITNESS("Agrès en plein air", listOf("nwr[\"leisure\"=\"fitness_station\"]", "nwr[\"leisure\"=\"pitch\"][\"sport\"~\"fitness|calisthenics\"]")),
+        // Recette du 20/11 (Bercy Street Workout = way 629272043) : chaque agrès isolé est aussi un nœud fitness_station
+        // (fitness_station=hyperextension…) et saturait la limite de 40 réponses à Paris. Seuls les parcs sont demandés :
+        // surfaces et relations, nœuds qui ne décrivent pas un agrès isolé, terrains de street workout.
+        FITNESS("Agrès en plein air", listOf("way[\"leisure\"=\"fitness_station\"]", "relation[\"leisure\"=\"fitness_station\"]",
+            "node[\"leisure\"=\"fitness_station\"][!\"fitness_station\"]", "nwr[\"leisure\"=\"pitch\"][\"sport\"~\"fitness|calisthenics|street_workout\"]")),
         FOREST("Forêt", listOf("way[\"landuse\"=\"forest\"][\"name\"]", "way[\"natural\"=\"wood\"][\"name\"]")),
         VILLAGE("Village ou ville", listOf("node[\"place\"~\"^(village|town|city)$\"]")),
         LODGING("Hébergement de randonnée", listOf("nwr[\"tourism\"~\"alpine_hut|wilderness_hut|camp_site|guest_house|hostel\"]")),

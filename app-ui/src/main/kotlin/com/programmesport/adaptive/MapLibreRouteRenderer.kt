@@ -569,7 +569,7 @@ internal enum class MapTheme(val titleFr: String) {
     CYCLE("Pistes cyclables"), RUN("Chemins et sentiers"), WATER("Points d'eau"), BOUNDARIES("Régions et départements"),
     HUTS("Refuges et abris"), PEAKS("Sommets"), TOILETS("Toilettes"), CAMPING("Campings et bivouacs"),
     HIKING("Itinéraires de randonnée balisés"), MTB("Itinéraires VTT"), CYCLE_ROUTES("Véloroutes et EuroVelo"), SKI("Pistes de ski et ski de randonnée"),
-    TRACKS("Pistes d'athlétisme"), FITNESS("Parcs de sport (agrès, street workout)")
+    TRACKS("Pistes et terrains"), FITNESS("Parcs de sport (agrès, street workout)")
 }
 
 internal fun nativeTileRequestAllowed(value:String):Boolean =
@@ -1667,6 +1667,9 @@ internal fun routeMapStyle(layers: List<MapLayer>, route: RunningRoute?, alterna
                 layer("theme-tracks-fill","fill",dense,paint("fill-color" to literal("#C8553D"),"fill-opacity" to JsonPrimitive(.35)),ring,minzoom=13,sourceLayer="landuse")
                 layer("theme-tracks","line",dense,paint("line-color" to literal("#C8553D"),"line-width" to width(1.5f,3f)),ring,minzoom=13,sourceLayer="landuse")
                 marker("tracks-points","poi",JsonArray(listOf(literal("any"),field("class","athletics"),field("subclass","athletics"))),"#C8553D",6f,13,frName(),14,dense)
+                // Terrains de football nommés des tuiles (poi pitch, subclass soccer ou liste « soccer;… »).
+                marker("tracks-pitches","poi",JsonArray(listOf(literal("all"),field("class","pitch"),
+                    field("subclass","soccer","soccer;basketball","soccer;american_football","soccer;rugby","soccer;handball"))),"#2E7A28",5f,14,frName(),15,dense)
             }
         }
         // Surcouches complètes (monde entier, très fournies en Europe) : toutes peuvent s'empiler.
