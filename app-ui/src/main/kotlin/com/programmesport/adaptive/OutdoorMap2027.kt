@@ -577,7 +577,7 @@ private fun OutdoorPanelSurface2027(p: OutdoorPanel2027, docked: Boolean, fixed:
             stateDescription = when (p.state) { OutdoorSheet.PEEK -> "Panneau réduit"; OutdoorSheet.HALF -> "Panneau à moitié"; OutdoorSheet.FULL -> "Panneau déplié" }
         }) {
         Column(Modifier.fillMaxWidth()) {
-            if (!docked) PanelHandle2027(p.state, p.onState)
+            if (!docked) PanelHandle2027(p.state, p.onState, p.onDismiss)
             Column(Modifier.fillMaxWidth().weight(1f, fill = false).verticalScroll(p.scrollState ?: rememberScrollState())
                 .padding(start = 20.dp, end = 20.dp, top = if (docked) 16.dp else 0.dp, bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 p.header(this)
@@ -593,19 +593,22 @@ private fun OutdoorPanelSurface2027(p: OutdoorPanel2027, docked: Boolean, fixed:
 }
 
 @Composable
-private fun PanelHandle2027(sheet: OutdoorSheet, onSheet: (OutdoorSheet) -> Unit) {
+private fun PanelHandle2027(sheet: OutdoorSheet, onSheet: (OutdoorSheet) -> Unit, onDismiss: (() -> Unit)? = null) {
     var drag by remember { mutableFloatStateOf(0f) }
     val up = when (sheet) { OutdoorSheet.PEEK -> OutdoorSheet.HALF; OutdoorSheet.HALF -> OutdoorSheet.FULL; OutdoorSheet.FULL -> null }
     val down = when (sheet) { OutdoorSheet.FULL -> OutdoorSheet.HALF; OutdoorSheet.HALF -> OutdoorSheet.PEEK; OutdoorSheet.PEEK -> null }
     val threshold = with(LocalDensity.current) { 32.dp.toPx() }
     Box(Modifier.fillMaxWidth().heightIn(min = 32.dp)
         .draggable(rememberDraggableState { drag += it }, Orientation.Vertical, onDragStarted = { drag = 0f },
-            onDragStopped = { v -> if (drag < -threshold || v < -800f) up?.let(onSheet) else if (drag > threshold || v > 800f) down?.let(onSheet) })
+            // Recette du 20/11 : glisser vers le bas un panneau déjà réduit le ferme et rend la carte libre.
+            onDragStopped = { v -> if (drag < -threshold || v < -800f) up?.let(onSheet)
+                else if (drag > threshold || v > 800f) { if (down != null) onSheet(down) else onDismiss?.invoke() } })
         .clickable(onClickLabel = "Agrandir ou réduire") { onSheet(if (sheet == OutdoorSheet.PEEK) OutdoorSheet.HALF else OutdoorSheet.PEEK) }
         .semantics(mergeDescendants = true) {
             contentDescription = "Poignée du panneau"
             customActions = listOfNotNull(up?.let { CustomAccessibilityAction("Agrandir le panneau") { onSheet(it); true } },
-                down?.let { CustomAccessibilityAction("Réduire le panneau") { onSheet(it); true } })
+                down?.let { CustomAccessibilityAction("Réduire le panneau") { onSheet(it); true } },
+                onDismiss?.takeIf { down == null }?.let { CustomAccessibilityAction("Fermer le panneau") { it(); true } })
         }.testTag("outdoor-sheet-handle"), contentAlignment = Alignment.Center) {
         Box(Modifier.padding(vertical = 12.dp).size(width = 40.dp, height = 4.dp).clip(CircleShape)
             .background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = .45f)))

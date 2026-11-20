@@ -1743,6 +1743,9 @@ internal fun RoutePlannerScreen(
                                     }
                                 }
                             }
+                            // Recette du 20/11 : un geste clair pour revenir à la carte libre, le parcours restant affiché.
+                            if (advancedSection == null) IconButton({ plannerOpen = false },
+                                Modifier.testTag("outdoor-panel-minimize").semantics { contentDescription = "Réduire, revenir à la carte" }) { Icon(SportIcons.ChevronDown, null) }
                             IconButton({ if (advancedSection == null) requestClear("all") else { advancedSection = null } } /* V1.1 : « Fermer » ne ferme que la section */,
                                 Modifier.testTag("outdoor-panel-close").semantics { contentDescription = if (advancedSection == null) "Effacer l’itinéraire" else "Fermer" }) { Icon(SportIcons.Close, null) }
                         }

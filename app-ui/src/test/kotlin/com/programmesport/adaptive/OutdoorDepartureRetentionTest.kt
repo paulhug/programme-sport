@@ -66,6 +66,16 @@ class OutdoorDepartureRetentionTest {
         compose.onNodeWithText("Importer un parcours").assertExists()
     }
 
+    @Test fun theItineraryPanelCanAlwaysBeReducedBackToTheFreeMap() {
+        open(withPlanner = false) { "{}" }
+        compose.outdoorPrimary().performClick()
+        compose.onNodeWithTag("outdoor-panel-close").assertExists()
+        compose.onNodeWithTag("outdoor-panel-minimize").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithTag("outdoor-panel-close").assertDoesNotExist()
+        compose.outdoorPrimary().assertExists()
+    }
+
     @Test fun placeSearchShowsAtMostFiveRealPlacesWithOneGuillestreBeforeStreets() {
         val completions = listOf(
             "rue des Écoles, Guillestre" to 6.648,
