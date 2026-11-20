@@ -125,7 +125,7 @@ internal class DemModulesImpl private constructor(
         val constraints = Constraints.Builder().setRequiredNetworkType(if (wifiOnly) NetworkType.UNMETERED else NetworkType.CONNECTED)
             .setRequiresBatteryNotLow(true).setRequiresStorageNotLow(true).build()
         val request = OneTimeWorkRequestBuilder<DemModuleWorker>().setConstraints(constraints)
-            .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 5, TimeUnit.MINUTES)
+            .setBackoffCriteria(BackoffPolicy.LINEAR, 2, TimeUnit.MINUTES) // pause « carte utilisée » : reprise rapide, sans délai qui double (recette S21+ E2)
             .setInputData(workDataOf("region" to regionId)).addTag(TAG).build()
         workManager()?.enqueueUniqueWork("$TAG-${slug(regionId)}", ExistingWorkPolicy.KEEP, request)
     }

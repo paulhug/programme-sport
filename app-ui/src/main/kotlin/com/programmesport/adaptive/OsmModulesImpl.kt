@@ -70,7 +70,7 @@ internal class OsmModulesImpl private constructor(private val context: Context) 
         val constraints = Constraints.Builder().setRequiredNetworkType(if (wifiOnly) NetworkType.UNMETERED else NetworkType.CONNECTED)
             .setRequiresBatteryNotLow(true).setRequiresStorageNotLow(true).build()
         val request = OneTimeWorkRequestBuilder<OsmModuleWorker>().setConstraints(constraints)
-            .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 5, java.util.concurrent.TimeUnit.MINUTES)
+            .setBackoffCriteria(BackoffPolicy.LINEAR, 2, java.util.concurrent.TimeUnit.MINUTES) // reprise rapide après pause (recette S21+ E2)
             .setInputData(workDataOf("region" to regionId)).addTag(TAG).build()
         WorkManager.getInstance(context).enqueueUniqueWork("$TAG-$regionId", ExistingWorkPolicy.KEEP, request)
     }

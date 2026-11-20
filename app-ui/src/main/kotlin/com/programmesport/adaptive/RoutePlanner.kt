@@ -1838,7 +1838,10 @@ internal fun RoutePlannerScreen(
                     vm.routePlannerPrivateDraft.current===privateDraft && searchOpen && query==displayedQuery &&
                     fieldSearchTarget==displayedTarget && searchingStop==displayedStop && editingStopId==displayedEdit &&
                     searchingVenue==displayedVenue && searchAround==displayedAround && controller.isCurrent(renderedOperation)
-                OutdoorSearchOverlay2027(query, {if(currentSearch()) {
+                // Recette S21+ (C1) : frapper vite ne doit perdre aucune lettre. La saisie exige seulement que la recherche
+                // soit encore à cet écran ; l'égalité avec l'état affiché (qui retarde d'une recomposition) reste exigée au choix.
+                fun ownsSearch()=searchOwner.get() && screenOwner.get() && vm.routePlannerPrivateDraft.current===privateDraft && searchOpen
+                OutdoorSearchOverlay2027(query, {if(ownsSearch()) {
                     query=it;pendingIndex=-1;fieldPendingPlace=null;controller.dismissPlaces(renderedOperation)
                 }},
                     searchPlaces.map { p -> PlaceResult2027(PlaceSearchSelection.key(p),PlaceSearchPresentation.name(p),PlaceSearchPresentation.detail(p,searchPlaces),null,PlaceSearchPresentation.icon(p)) },
