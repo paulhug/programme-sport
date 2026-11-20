@@ -1,0 +1,80 @@
+package com.programmesport.osmdata
+
+import com.programmesport.MapChannel
+import com.programmesport.MapNetworkPolicy
+import java.io.File
+import java.io.InputStream
+import java.net.HttpURLConnection
+import java.security.MessageDigest
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+
+/**
+ * Téléchargement d'un extrait Geofabrik : reprise par en-tête Range depuis le fichier partiel, débit bridé, contrôle par
+ * la somme MD5 publiée à côté du fichier. Un fichier dont la somme ne correspond pas est supprimé, jamais traité.
+ */
+class GeofabrikDownload(
+    private val open: (java.net.URL) -> HttpURLConnection = { it.openConnection() as HttpURLConnection },
+    /** Débit maximal, en octets par seconde : la carte et l'appli restent fluides pendant le téléchargement. */
+    private val maxBytesPerSecond: Long = 4L * 1024 * 1024,
+    private val sleep: (Long) -> Unit = { Thread.sleep(it) },
+) {
+    sealed class Result {
+        data class Done(val file: File, val md5: String) : Result()
+        data class Failed(val reasonFr: String, val retryable: Boolean) : Result()
+    }
+
+    /** La somme MD5 publiée (première colonne du fichier .md5). */
+    fun publishedMd5(region: OsmRegion): String? = runCatching {
+        val c = open(MapNetworkPolicy.url(region.md5Url, MapChannel.OSM_EXTRACT)).apply { connectTimeout = 15_000; readTimeout = 30_000 }
+        try { c.inputStream.bufferedReader().use { it.readText() }.trim().split(Regex("\\s+")).firstOrNull()?.lowercase()
+            ?.takeIf { Regex("^[0-9a-f]{32}$").matches(it) } } finally { c.disconnect() }
+    }.getOrNull()
+
+    suspend fun fetch(region: OsmRegion, partial: File, onProgress: (Long, Long?) -> Unit): Result {
+        val expected = publishedMd5(region) ?: return Result.Failed("Somme de contrôle Geofabrik illisible : réessaie plus tard.", true)
+        val already = if (partial.isFile) partial.length() else 0L
+        val c = open(MapNetworkPolicy.url(region.pbfUrl, MapChannel.OSM_EXTRACT)).apply {
+            connectTimeout = 15_000; readTimeout = 60_000; instanceFollowRedirects = false
+            if (already > 0) setRequestProperty("Range", "bytes=$already-")
+        }
+        try {
+            val status = c.responseCode
+            val resumed = status == 206
+            if (status != 200 && !resumed) return Result.Failed("Geofabrik a répondu $status.", status >= 500 || status == 429)
+            val total = c.getHeaderField("Content-Length")?.toLongOrNull()?.let { if (resumed) it + already else it }
+            if (!resumed && partial.exists()) partial.delete()
+            partial.parentFile?.mkdirs()
+            var done = if (resumed) already else 0L
+            java.io.FileOutputStream(partial, resumed).use { out -> copyThrottled(c.inputStream, out) { n -> done += n; onProgress(done, total) } }
+            val got = md5(partial)
+            if (got != expected) { partial.delete(); return Result.Failed("Fichier reçu altéré (somme MD5 différente) : il a été supprimé.", true) }
+            return Result.Done(partial, got)
+        } catch (c: kotlinx.coroutines.CancellationException) { throw c }
+        catch (e: java.io.IOException) { return Result.Failed("Téléchargement interrompu : il reprendra où il s'est arrêté.", true) }
+        finally { c.disconnect() }
+    }
+
+    private suspend fun copyThrottled(input: InputStream, out: java.io.OutputStream, onChunk: (Int) -> Unit) {
+        val buffer = ByteArray(64 * 1024); var windowStart = System.nanoTime(); var windowBytes = 0L
+        input.use {
+            while (true) {
+                currentCoroutineContext().ensureActive()
+                val n = it.read(buffer); if (n < 0) break
+                out.write(buffer, 0, n); onChunk(n); windowBytes += n
+                val elapsedMs = (System.nanoTime() - windowStart) / 1_000_000
+                val allowedMs = windowBytes * 1000 / maxBytesPerSecond
+                if (allowedMs > elapsedMs) sleep(allowedMs - elapsedMs)
+                if (elapsedMs > 1000) { windowStart = System.nanoTime(); windowBytes = 0 }
+            }
+        }
+    }
+
+    companion object {
+        fun md5(file: File): String {
+            val d = MessageDigest.getInstance("MD5")
+            file.inputStream().use { s -> val b = ByteArray(256 * 1024); while (true) { val n = s.read(b); if (n < 0) break; d.update(b, 0, n) } }
+            return d.digest().joinToString("") { "%02x".format(it) }
+        }
+    }
+}

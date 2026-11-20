@@ -3,7 +3,7 @@ package com.programmesport
 import java.net.URI
 import java.net.URL
 
-enum class MapChannel { ROUTING, TILE, RELIEF, PLACES }
+enum class MapChannel { ROUTING, TILE, RELIEF, PLACES, OSM_EXTRACT }
 
 object MapNetworkPolicy {
     // photon.komoot.io : recherche mondiale de lieux (OpenStreetMap, sans clé). Absente jusqu’au 20/11, elle était refusée en silence.
@@ -37,6 +37,15 @@ object MapNetworkPolicy {
         MapChannel.TILE -> uri.host in tiles || terrainTile(uri) || overlayTile(uri) || satelliteTile(uri) || OpenOrthophotos.tile(uri)
         MapChannel.RELIEF -> relief(uri)
         MapChannel.PLACES -> places(uri)
+        MapChannel.OSM_EXTRACT -> osmExtract(uri)
+    }
+
+    /** Module « Données détaillées » : seulement les extraits régionaux Geofabrik du catalogue (.osm.pbf et sa somme .md5). */
+    private val extractPath = Regex("/(europe/[a-z-]+(/[a-z-]+)?)-latest\\.osm\\.pbf(\\.md5)?")
+    private fun osmExtract(uri: URI): Boolean {
+        if (uri.host != com.programmesport.osmdata.OsmModules.HOST || uri.rawQuery != null) return false
+        val id = extractPath.matchEntire(uri.path ?: "")?.groupValues?.get(1) ?: return false
+        return com.programmesport.osmdata.OsmRegionCatalog.byId(id) != null
     }
 
     /** Tuiles d'altitude mondiales libres (Terrarium, AWS Open Data) pour le relief 3D et l'ombrage, partout. */
