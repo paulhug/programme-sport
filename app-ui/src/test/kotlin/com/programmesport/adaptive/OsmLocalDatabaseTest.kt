@@ -82,4 +82,25 @@ class OsmLocalDatabaseTest {
         db.rawQuery("SELECT ref, min_lat FROM routes", null).use { c -> c.moveToFirst(); assertEquals("GR 121", c.getString(0)); assertEquals(50.62, c.getDouble(1), 1e-6) }
         db.close()
     }
+
+    @Test fun aReadyRegionIsListedReadByTheAssistantAndDeleted() {
+        val context = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
+        androidx.work.testing.WorkManagerTestInitHelper.initializeTestWorkManager(context)
+        val modules = OsmModulesImpl.get(context)
+        val id = "europe/france/nord-pas-de-calais"
+        val bytes = extract()
+        OsmImporter.open(modules.database(id)).use { OsmImporter(it).import({ ByteArrayInputStream(bytes) }, bytes.size.toLong()) }
+        modules.ready(id)
+        val ready = modules.states.value[id] as com.programmesport.osmdata.OsmModuleState.Ready
+        assertEquals(2_001, ready.places); assertEquals(1, ready.routes)
+        assertTrue(modules.installedBytes() > 0)
+        val water = modules.localPlaces(OsmPlaces.Category.WATER, OsmPlaces.Box(50.60, 3.00, 50.62, 3.02))!!
+        assertTrue(water.places.isNotEmpty())
+        assertTrue(modules.diagnosticFr(id)!!.contains("2001 lieux"))
+        assertTrue(modules.diagnosticFr(id)!!.contains("dernière requête de l'IA"))
+        assertNull("hors couverture", modules.localPlaces(OsmPlaces.Category.WATER, OsmPlaces.Box(43.0, 5.0, 43.02, 5.02)))
+        assertEquals("Nord-Pas-de-Calais", modules.regionHint(50.6, 3.06)!!.nameFr)
+        modules.delete(id)
+        assertNull(modules.states.value[id]); assertFalse(modules.database(id).exists())
+    }
 }
