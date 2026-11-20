@@ -114,3 +114,17 @@ Rapports poussés après chaque tâche. INBOX consulté après chaque push : auc
 - Commit : `1b6c3c13526a70d3e38d287985734074cdd156a0` — « Sortie : marge avant la nuit en clair »
 - Fichiers : `engine-core/src/main/kotlin/com/programmesport/DaylightMargin.kt`, `engine-core/src/test/kotlin/com/programmesport/DaylightMarginTest.kt` (4 tests)
 - Test `./gradlew :engine-core:test --tests '*DaylightMargin*' -Dorg.gradle.jvmargs=-Xmx3g` : non exécutable ici (pas de JDK). Validation Python : 18 h→20 h = 120 min → « Marge confortable (2 h 00) » ✓ ; 19 h 30→20 h = 30 → « Marge courte avant la nuit (30 min) » ✓ ; 21 h→20 h = −60 → « Arrivée après la nuit : prévoir une frontale » ✓ ; 60 min → « Marge confortable (1 h 00) », 0 min → « Marge courte avant la nuit (0 min) » ✓.
+
+### Lot 4, tâche 10 — PaceFormat
+- Commit : `700358d8cdceb504509a640efc261786dd5d955c` — « Formats d'allure, de vitesse et de durée »
+- Fichiers : `engine-core/src/main/kotlin/com/programmesport/PaceFormat.kt`, `engine-core/src/test/kotlin/com/programmesport/PaceFormatTest.kt` (8 tests)
+- Test `./gradlew :engine-core:test --tests '*PaceFormat*' -Dorg.gradle.jvmargs=-Xmx3g` : non exécutable ici (pas de JDK). Validation Python : 342 s/km → « 5:42/km » ✓ ; 60 → « 1:00/km » ✓ ; négatif/NaN/inf → « — » ✓ ; 18,54 km/h → « 18,5 km/h » (virgule FR, 1 décimale) ✓ ; 3 900 s → « 1 h 05 » ✓ ; 2 700 s → « 45 min » ✓ ; 183 600 s → « 2 j 3 h » ✓ ; −1 → « — » ✓.
+
+## LOT 4 TERMINÉ (vérification finale)
+
+Commits du lot 4 sur `mistral/lot2` :
+1. `9132b291aef4a0f8cafd301e6334bbb75a4d3e7f` — Trek : besoin en eau estimé (WaterNeed + test, 5 tests)
+2. `1b6c3c13526a70d3e38d287985734074cdd156a0` — Sortie : marge avant la nuit en clair (DaylightMargin + test, 4 tests)
+3. `700358d8cdceb504509a640efc261786dd5d955c` — Formats d'allure, de vitesse et de durée (PaceFormat + test, 8 tests)
+
+Vérification finale : INBOX consulté après chaque push (aucune correction), arbre propre, seuls les fichiers indiqués créés. Tests Gradle non exécutables dans la sandbox (pas de JDK) ; validés par portage Python. À confirmer en CI (JDK 17+) : `./gradlew :engine-core:test --tests '*WaterNeed*' --tests '*DaylightMargin*' --tests '*PaceFormat*' -Dorg.gradle.jvmargs=-Xmx3g`. Lot 5 annulé (fait par GLM) → lot 6 ensuite.
