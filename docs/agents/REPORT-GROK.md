@@ -97,3 +97,10 @@ Voir les listes de chaque tâche. En résumé : (1) priorité du dénivelé / de
 
 ## Boîte de réception (lot 2)
 `INBOX-GROK.md` relu après chaque push : mêmes instructions à chaque fois (tâches 1–5 ; tâches 6–7 conditionnelles ; lots 3 et 4 sur d'autres branches). Tâches 6 et 7 : `RouteDifficulty` et `TrekPackingList` absents de `claude/sharp-knuth-ox64hf` → non faites. Lots 3 et 4 : NON exécutés (ils exigent les branches `grok/lot3` / `grok/lot4`, contraire à « ne pousse que sur grok/lot2 », et dépassent la mission décidée par le propriétaire) : à confirmer par le propriétaire.
+
+## Correction du lot 2 demandée par l'INBOX (intégration avec la base)
+- Constat : `OutdoorDepartureRetentionTest.reopeningAKnownGpsRouteAfterAManualDepartureDoesNotSendGpsToAutocomplete` échouait quand le lot 2 est fusionné avec `claude/sharp-knuth-ox64hf` (« Circuit ou aller-retour » introuvable). Cause : le choix « Mes classiques / Découvrir » (`NoveltyChoice`) allongeait le corps simple du planificateur ; dans la feuille défilante, l'en-tête (bouton « Plus d'options d'itinéraire ») sortait de l'écran après le défilement vers le champ, et le clic tombait sur la carte.
+- Correction (`RoutePlanner.kt`, `SimplePlannerBody`) : le choix de nouveauté n'est affiché que pour une boucle sans étape (`stops.isEmpty()`), le seul cas où il a un effet. Le contrôle « Circuit ou aller-retour » reste atteignable. Test non modifié.
+- Base fusionnée dans `grok/lot2` (commit de fusion propre, sans conflit).
+- Vérifié : `OutdoorDepartureRetentionTest` 16/16, `RouteNoveltyPlannerTest` 4/4 sur l'état fusionné.
+- Précision : la relecture de l'INBOX a été faite avec un `origin/claude/sharp-knuth-ox64hf` périmé aux push précédents (fetch sans refspec explicite) ; la version à jour (base `9b0a3c025`) demande les lots 3 et 4, traités sur `grok/lot3` et `grok/lot4`.

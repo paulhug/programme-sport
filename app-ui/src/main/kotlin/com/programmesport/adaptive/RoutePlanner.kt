@@ -984,7 +984,10 @@ internal fun RoutePlannerScreen(
                             label = { Text(title) }, modifier = Modifier.weight(1f).testTag("travel-$id"))
                     }
                 }
-                NoveltyChoice()
+                // La nouveauté ne concerne que les boucles générées (sans arrivée) : avec une arrivée ou des étapes elle est sans effet,
+                // donc elle n'est pas affichée. Ajoutée dans tous les cas, elle allongeait le corps, l'en-tête (« Plus d’options »)
+                // sortait de l'écran au défilement et « Circuit ou aller-retour » devenait inatteignable (relecture Claude 20/11).
+                if (stops.isEmpty()) NoveltyChoice()
                 fieldPendingPlace?.let { place ->
                     PlaceConfirmation(place, { choose(it.point, it.label) }, { pickOnMap = true; searchOpen = false }, { fieldPendingPlace = null; fieldSearchTarget = null; searchingStop = null; editingStopId = null; pendingIndex = -1; controller.dismissPlaces() })
                 }
