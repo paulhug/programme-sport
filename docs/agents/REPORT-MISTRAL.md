@@ -51,3 +51,8 @@ Blocage environnemental constant : la sandbox n'a aucun JDK (`ERROR: JAVA_HOME i
 - Commit : `f9d5be6cdde4fce79239044b295c0e4556affd6e` — « Mode fantôme : temps par kilomètre »
 - Fichiers : `engine-core/src/main/kotlin/com/programmesport/outing/GhostSplits.kt`, `engine-core/src/test/kotlin/com/programmesport/outing/GhostSplitsTest.kt` (3 tests)
 - Test `./gradlew :engine-core:test --tests '*GhostSplits*' -Dorg.gradle.jvmargs=-Xmx3g` : non exécutable ici (pas de JDK). Validation Python : 3 000 m à vitesse constante → `[300000, 300000, 300000]` (3 splits, chacun à ±1 000 ms) ✓ ; 2 500 m → 2 splits ✓ ; 1 échantillon → liste vide ✓.
+
+### Tâche 2 — TrekPackingList (liste de matériel)
+- Commit : `29fb100110e0e0eaa29bab7cfbd1bbd8254c324a` — « Trek : liste de matériel calculée »
+- Fichiers : `engine-core/src/main/kotlin/com/programmesport/TrekPackingList.kt`, `engine-core/src/test/kotlin/com/programmesport/TrekPackingListTest.kt` (4 tests)
+- Test `./gradlew :engine-core:test --tests '*TrekPackingList*' -Dorg.gradle.jvmargs=-Xmx3g` : non exécutable ici (pas de JDK). Validation Python : rando sans nuit → exactement les 3 articles de base ✓ ; 2 nuits sans hébergement → Tente/Duvet/Matelas (+ rechange) ✓ ; 2 500 m et 2 °C → « Bonnet et gants » exactement 1 fois, doudoune et sac 0 °C présents ✓ ; pluie → veste imperméable + housse de sac ✓.
