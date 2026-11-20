@@ -42,9 +42,11 @@ internal object FitnessParks {
         .let { http -> com.programmesport.OsmSearch { url -> http.text(url, ttlSeconds = 0, cacheResponse = false, retryTransient = true,
             channel = com.programmesport.MapChannel.PLACES) } }.also { search = it }
 
-    suspend fun load(cacheDir: java.io.File, center: GeoPoint): List<OsmPlaces.Place>? {
+    suspend fun load(cacheDir: java.io.File, center: GeoPoint, local: ((OsmPlaces.Box) -> OsmPlaces.Parse?)? = null): List<OsmPlaces.Place>? {
         val (key, box) = cell(center)
         cached(key)?.let { return it }
+        // Données détaillées téléchargées d'abord : aucune requête réseau dans une région couverte.
+        local?.let { runCatching { it(box) }.getOrNull() }?.let { return it.places.also { p -> put(key, p) } }
         val parse = search(cacheDir).lookup(box, OsmPlaces.Category.FITNESS, java.time.LocalDate.now(java.time.ZoneOffset.UTC).toString())
         if (parse.failed) return null
         return parse.places.also { put(key, it) }
@@ -54,12 +56,13 @@ internal object FitnessParks {
 /** Les parcs de sport autour du centre de la carte, en GeoJSON ; null tant que le calque est éteint ou le zoom trop large. */
 @Composable
 internal fun rememberFitnessParksJson(enabled: Boolean, lat: Double, lon: Double, zoom: Double): String? {
-    val cacheDir = LocalContext.current.cacheDir
+    val context = LocalContext.current
+    val cacheDir = context.cacheDir
     val key = if (enabled && zoom >= FitnessParks.MIN_ZOOM && GeoPoint(lat, lon).valid()) FitnessParks.cell(GeoPoint(lat, lon)).first else null
     return produceState<String?>(null, key) {
         if (key == null) { value = null; return@produceState }
         kotlinx.coroutines.delay(600) // la carte s'est posée : une seule demande par cellule
-        val places = try { FitnessParks.load(cacheDir, GeoPoint(lat, lon)) }
+        val places = try { FitnessParks.load(cacheDir, GeoPoint(lat, lon)) { box -> OsmModulesImpl.get(context).localPlaces(OsmPlaces.Category.FITNESS, box) } }
             catch (c: kotlinx.coroutines.CancellationException) { throw c } catch (_: Exception) { null }
         value = places?.let(FitnessParks::geoJson)
     }.value

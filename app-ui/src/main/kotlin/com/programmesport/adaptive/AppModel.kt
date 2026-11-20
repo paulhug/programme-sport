@@ -645,6 +645,8 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                     PlacesTool(geocode = { q -> assistantPlace(q) }, moduleHint = ::osmModuleHint, locate = { sentPosition },
                         osmNear = { category, box -> assistantOsm(category, box) }),
                     WeatherTool(),
+                    MarkedRoutesTool(geocode = { q -> assistantPlace(q) }, locate = { sentPosition }, routes = { box, kinds -> osmModules.index.markedRoutes(box, kinds) },
+                        moduleHint = ::osmModuleHint),
                     TrekTool(leg = { request -> legMemo.get(request.toString()) { placeSearch.compute(request).firstOrNull() } },
                         geocode = { q -> assistantPlace(q) }, locate = { sentPosition },
                         osmNear = { category, box -> assistantOsm(category, box) })
@@ -663,7 +665,9 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                     routeContext = lastPlannerCall[conversation]?.takeIf { LocalPlannerRequests.refersToPrevious(prompt) }?.let { "outil ${it.tool}, arguments ${it.arguments}" },
                     clarificationSource = clarificationSource, persistedText = if(clarificationRequest!=null)prompt else null,
                     arbiter = null, // Intent routing is local; no invisible paid preflight request.
-                    externalTools = cheminTools + if (!cloud) emptyList() else listOfNotNull<com.programmesport.ExternalTool>(WeatherTool(), RouteTool(routeController, locate = { sentPosition },
+                    externalTools = cheminTools + if (!cloud) emptyList() else listOfNotNull<com.programmesport.ExternalTool>(WeatherTool(),
+                        MarkedRoutesTool(geocode = { q -> assistantPlace(q) }, locate = { sentPosition }, routes = { box, kinds -> osmModules.index.markedRoutes(box, kinds) },
+                            moduleHint = ::osmModuleHint), RouteTool(routeController, locate = { sentPosition },
                         geocode = { q -> assistantPlace(q) },
                         geocodeIn = { q, country -> assistantPlace(q, country) },
                         searchNear = { query, around -> placeSearch.search(query, placesOnly = true, around = around) },

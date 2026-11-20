@@ -64,6 +64,11 @@ internal object LocalPlannerRequests {
             else -> "course"
         }
 
+        // 0. Itinéraires balisés (GR, PR, véloroutes).
+        if (Regex("\\b(?:gr ?\\d*|pr|grp|balise|balises|veloroute|eurovelo|sentier balise|itineraire balise)\\b").containsMatchIn(clean) &&
+            !Regex("\\b(?:\\d+) (?:jours|etapes)\\b").containsMatchIn(clean))
+            return Call("parcours_balises", buildJsonObject { put("autour_de", place(original, clean) ?: "ma position")
+                put("pratique", when (pratique) { "velo" -> "velo"; "course" -> "randonnee"; else -> "randonnee" }) })
         // 1. Trek de plusieurs jours.
         if (Regex("\\b(?:trek|trekking|itinerance|bikepacking|tour de|(\\d+) (?:jours|etapes))\\b").containsMatchIn(clean)) {
             val days = Regex("(\\d+)\\s*(?:jours|j|etapes)\\b").find(clean)?.groupValues?.get(1)?.toIntOrNull()
