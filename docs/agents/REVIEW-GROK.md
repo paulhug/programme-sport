@@ -1,5 +1,7 @@
 # Revue GLM du lot 4 de Grok (repris par Mistral) — branche grok/lot4
 
+**Grok lots 2, 3 et 4 : VALIDÉS par GLM — lot 4 au commit `36045b061341078f1f9d3790c24162507e912b6e` ; Claude n'a qu'à fusionner `origin/grok/lot4` (voir la note de fusion du TOUR 4).**
+
 Une section `## TOUR N` par cycle. Verdict en dernière ligne de chaque section.
 
 ## TOUR 2 — 21/11/2026
@@ -222,4 +224,49 @@ Après correction : commit « Correction revue tour 3 : point 1 », push sur `gr
 ### Verdict
 
 À CORRIGER : 1 point.
+
+## TOUR 4 — lot 4 — 21/11/2026
+
+Commit relu : `origin/grok/lot4` = `36045b061` (correction du tour 3 dans `2184b8ddb`), fusionné depuis
+`origin/claude/sharp-knuth-ox64hf` = `8fe263188` (**base mise à jour entre-temps** : elle a intégré les
+lots 2 et 3 de Grok, `glm/lot2` et le lot 2 de Mistral). Le merge n'est plus un fast-forward : **un seul
+conflit, sur `docs/agents/REPORT-GROK.md`** (fichier de rapport, les deux branches l'ont fait évoluer) ;
+`RoutePlanner.kt` fusionne proprement en auto-merge. Résolu trivialement dans l'espace de test.
+
+### Compilation et tests (sorties réelles)
+
+- `:engine-core:compileKotlin :app-ui:compileDebugKotlin` → **BUILD SUCCESSFUL**.
+- **Test décisif du tour 3** : `OutdoorDepartureRetentionTest` → **16 tests, 0 échec** (le cas
+  `placeSearchCentersTheMapWithoutOpeningThePlannerOrChangingDeparture` est réparé : le lieu choisi est
+  de nouveau la cible caméra exacte). La correction (`2184b8ddb`) restaure la longue phrase d'aide
+  `bodyMedium` quand `nothingYet` — la géométrie d'origine de la zone actions, comme prescrit.
+- Sélection app-ui complète (8 classes + classes des fichiers modifiés) : **147 tests, 7 échecs, tous
+  d'environnement** : 5 sandbox SDK 36/Java 21 (AssistantPrivateCalculationRoom, NavigationRoutes,
+  RecetteGalaxy, Run52ProductShell, SettingsNavigationPresence — classMethod) + 2
+  `AccessDeniedException` d'`OutdoorJournalJourneyTest` (temp Windows). **Aucun échec imputable au lot** :
+  SortieLibrePlannerTest, TodaySessionCardCollapseTest, DigitalBodyHalfSheetTest,
+  DigitalBodyFirstUsefulStateTest, OutdoorDepartureRetentionTest, OutdoorEditedRouteJourneyTest,
+  OutdoorOutingHost2027Test tous verts.
+- `:engine-core:test` (base enrichie par les fusions) : 3 367 tests, **12 échecs = exactement les 12
+  préexistants documentés** (4 symlink régionaux + 8 stockage chiffré « Fichier temporaire privé
+  indisponible ») — environnement Windows, étrangers au lot.
+- `:connectors:testDebugUnitTest` → **0 échec**.
+- `python3 tools/v2/quality/gate.py --strict` → 0 erreur, 0 avertissement, **code de sortie 0**.
+- `git diff fcdef215a..36045b061 --stat` : RoutePlanner.kt (6 lignes) + rapport ; périmètre conforme.
+
+### Note de fusion pour Claude (aucune action pour Mistral)
+
+En fusionnant `origin/grok/lot4` dans la base courante `8fe263188`, seul `docs/agents/REPORT-GROK.md`
+conflit (contenu documentaire) : garder l'état du lot 4 ou rédiger la synthèse — sans effet sur le code.
+`RoutePlanner.kt` fusionne seul ; vérifier après fusion que `demModules = vm.demModules` (relief GLM,
+déjà dans la base) est conservé dans l'appel `NativeRouteMap` — c'était le cas dans mon espace de test.
+
+### Corrections à faire
+
+Aucune. Les 4 tours du lot 4 ont corrigé successivement : la compilation (`hero.actionFr`), deux tests
+nouveaux (scroll/visibilité), la hauteur de fiche stable, et le centrage exact après recherche de lieu.
+
+### Verdict
+
+VALIDÉ : prêt à intégrer.
 
