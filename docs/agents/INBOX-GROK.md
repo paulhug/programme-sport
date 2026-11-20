@@ -14,3 +14,16 @@ Le détail complet est dans le prompt de lancement du lot 2. Si une tâche bloqu
 ## Après le lot 2 (si tu as fini avant le retour de Claude)
 6. Fiche de difficulté : quand Mistral aura poussé RouteDifficulty (branche mistral/lot2), affiche « Moyen · 3 h 10 de marche » sur les cartes d'itinéraire du chat (AssistantRouteCards2027.kt) et dans le planificateur. Ne fusionne pas sa branche : copie seulement l'appel une fois son fichier présent dans claude/sharp-knuth-ox64hf ; sinon passe.
 7. Liste de matériel : quand TrekPackingList sera dans claude/sharp-knuth-ox64hf, utilise-la dans l'outil preparer_trek (section « Matériel conseillé »).
+
+## Lot 3 — après le lot 2 (branche grok/lot3 depuis origin/claude/sharp-knuth-ox64hf ; mêmes règles et interdits)
+Contexte : Fil 1 a construit le module « Données détaillées » (connectors/.../osmdata/ : OsmModules, LocalOsmIndex, OsmImporter, OsmLocalSchema ; app-ui OsmModulesImpl, AppModel.osmModules). Base SQLite locale (tables places, paths, routes, route_ways ; index par cellules de 0,01°). Lis ces fichiers d'abord.
+8. Parcs de sport sur la carte depuis la base locale : app-ui/.../FitnessParks2027.kt appelle d'abord osmModules.localPlaces(FITNESS, box) quand la zone est couverte, Overpass seulement sinon. Test.
+9. Outil assistant « parcours_balises » (CloudAssistant.kt + branchement AppModel, outils cloud ET outils locaux du planificateur) : GR, PR, boucles de course et véloroutes autour d'un lieu ou de « ma position », depuis la table routes/route_ways ; renvoie des RouteProposal avec leur géométrie (≤ 200 points, RouteProposal.reduce) et un texte sans coordonnées. Hors couverture : repli vers les relations Overpass route=hiking|bicycle|running dans la boîte, sinon message clair. Ajoute la consigne dans AssistantPlannerPrompt : « Pour des parcours tout faits ou balisés, appelle parcours_balises. » Tests avec base SQLite synthétique.
+10. Filtres pour trouver_lieux et calculer_itineraire :
+    - « ouvert_maintenant » utilise OsmOpeningHours.isOpen (Mistral, lot 3). S'il n'est pas encore dans claude/sharp-knuth-ox64hf, écris un appel provisoire derrière une petite interface et laisse un TODO ; Claude branchera.
+    - « sans_bitume » utilise OsmPathSurface.unpaved sur la table paths pour pénaliser ou exclure les tronçons revêtus dans le choix des variantes, et dit « 78 % sans bitume » dans le texte.
+    - « eclaire » utilise paths.lit.
+    Tests.
+11. Fiches : la fiche du point touché (MapPoi2027.kt) affiche, quand la base locale connaît le lieu, horaires (avec « ouvert maintenant » ou « fermé »), accès, frais et revêtement. Le chemin touché affiche son revêtement et sa difficulté (HikingDifficultyFr de Mistral).
+12. Sous chaque région prête dans DownloadedMaps2027.kt, ajoute la ligne osmModules.diagnosticFr(id) (petite police, couleur onSurfaceVariant).
+13. Passe qualité et REPORT-GROK.md complet.

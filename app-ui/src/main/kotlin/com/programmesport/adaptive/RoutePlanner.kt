@@ -72,6 +72,8 @@ internal fun RoutePlannerScreen(
     val keyboard = LocalSoftwareKeyboardController.current
     val operationBusy by vm.busy.collectAsStateWithLifecycle()
     val state by controller.state.collectAsStateWithLifecycle()
+    // Pendant que la carte est à l'écran, le traitement des cartes téléchargées attend : la fluidité d'abord.
+    DisposableEffect(Unit) { vm.osmModules.mapInUse = true; onDispose { vm.osmModules.mapInUse = false } }
     val renderedOperation=state.operation
     val renderedSegments=state.segments
     val screenOwner=remember(vm,state.selected?.id,consultedTraceId,openSavedRouteId,openSavedRouteRequest,openRecordingId,openRecordingRequest) {
