@@ -56,3 +56,8 @@ Blocage environnemental constant : la sandbox n'a aucun JDK (`ERROR: JAVA_HOME i
 - Commit : `29fb100110e0e0eaa29bab7cfbd1bbd8254c324a` — « Trek : liste de matériel calculée »
 - Fichiers : `engine-core/src/main/kotlin/com/programmesport/TrekPackingList.kt`, `engine-core/src/test/kotlin/com/programmesport/TrekPackingListTest.kt` (4 tests)
 - Test `./gradlew :engine-core:test --tests '*TrekPackingList*' -Dorg.gradle.jvmargs=-Xmx3g` : non exécutable ici (pas de JDK). Validation Python : rando sans nuit → exactement les 3 articles de base ✓ ; 2 nuits sans hébergement → Tente/Duvet/Matelas (+ rechange) ✓ ; 2 500 m et 2 °C → « Bonnet et gants » exactement 1 fois, doudoune et sac 0 °C présents ✓ ; pluie → veste imperméable + housse de sac ✓.
+
+### Tâche 3 — RouteDifficulty (difficulté et temps de marche)
+- Commit : `cb3d4213d07709557e02be3d06e7bae1061b8c8c` — « Parcours : difficulté et temps de marche estimés »
+- Fichiers : `engine-core/src/main/kotlin/com/programmesport/RouteDifficulty.kt`, `engine-core/src/test/kotlin/com/programmesport/RouteDifficultyTest.kt` (5 tests)
+- Test `./gradlew :engine-core:test --tests '*RouteDifficulty*' -Dorg.gradle.jvmargs=-Xmx3g` : non exécutable ici (pas de JDK). Validation Python : 5 km plat → EASY (effort 5.0) ✓ ; 12 km + 600 m D+ → MEDIUM, effortKm = 18.0 ✓ ; 20 km + 1 200/1 200 → effortKm = 36.0 donc **VERY_HARD** (36 ≥ 35, assertion écrite selon la formule) ✓ ; 9 km plat → 120 min ✓ ; distance/D+ /D− négatifs → IllegalArgumentException ✓.
