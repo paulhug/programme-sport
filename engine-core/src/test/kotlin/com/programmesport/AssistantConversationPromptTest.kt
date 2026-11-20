@@ -149,4 +149,16 @@ class AssistantConversationPromptTest {
         assertNotEquals(a, b)
         assertEquals(a, AssistantConversationPrompt.key("conv", preface()))
     }
+
+    @Test
+    fun `ou j en suis voit aussi les objectifs simples actifs`() {
+        val base = profile.world()
+        val g = Goal("g-cooper", "Cooper 12 minutes", null, "distance", 2800.0, "m", 1.0, null, GoalStatus.ACTIVE, base.now, base.now)
+        val done = g.copy(id = "g-old", name = "Ancien objectif clos", status = GoalStatus.values().first { !Coach.active(g.copy(status = it)) })
+        val world = base.copy(goals = base.goals + g + done, input = base.input.copy(goals = base.input.goals + g + done))
+        val q = "Où j'en suis de mes objectifs ?"
+        val facts = AssistantConversationPrompt.contextualize(q, AssistantTurnPlanner.plan(q, world), world).facts.joinToString("\n")
+        assertTrue(facts, facts.contains("Cooper 12 minutes · cible 2800 m"))
+        assertFalse(facts, facts.contains("Ancien objectif clos"))
+    }
 }
