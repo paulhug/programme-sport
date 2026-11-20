@@ -47,28 +47,7 @@ Quand c'est fini : « LOT 3 TERMINÉ » dans REPORT-MISTRAL.md.
    - Formats : "5:42/km", "18,5 km/h" (virgule française, 1 décimale), "1 h 05", "45 min", "2 j 3 h" (au-delà de 24 h). Valeurs non finies ou négatives → "—".
    - Test, 8 cas. Commit : "Formats d'allure, de vitesse et de durée"
 
-## Lot 5 — module « Relief » hors ligne (repris de GLM, qui n'a pas commencé) — après la vérification finale du lot 4
-Mêmes règles : tu CRÉES seulement les fichiers indiqués, code pur engine-core, JUnit 4, push après chaque tâche, rapport.
-Lis d'abord (sans les modifier) : engine-core/src/main/kotlin/com/programmesport/regional/PmTiles.kt, RegionalVectorDownloadPlan.kt, RegionalVectorDownloader.kt.
-11. engine-core/src/main/kotlin/com/programmesport/regional/DemModulePlan.kt
-   - data class DemTile(val z: Int, val x: Int, val y: Int)
-   - data class DemModulePlan(val tiles: List<DemTile>, val estimatedBytes: Long)
-   - object DemModulePlanner { fun plan(west: Double, south: Double, east: Double, north: Double, maxZoom: Int = 12): DemModulePlan }
-     Tuiles z 0..maxZoom qui couvrent la boîte (projection Web Mercator, même calcul que RegionalVectorDownloadPlan) ; estimatedBytes = nombre de tuiles × 90 000.
-     require(maxZoom in 0..14). Refus (IllegalArgumentException, message en français) au-delà de 60 000 tuiles ou de 1,5 Go estimés.
-   - Test DemModulePlanTest.kt : boîte Chamonix (6.80, 45.85, 6.95, 45.97) à maxZoom 10 → nombre de tuiles exact (calcule-le et vérifie-le) ; boîte France entière à maxZoom 14 → refus ; maxZoom 15 → refus.
-   - Commit : "Relief hors ligne : plan de téléchargement"
-12. engine-core/src/main/kotlin/com/programmesport/regional/DemModuleDownloader.kt
-   - class DemModuleDownloader(val stagingDir: java.io.File)
-   - suspend fun download(plan: DemModulePlan, target: java.io.File, fetch: suspend (DemTile) -> ByteArray, checkActive: () -> Unit): java.io.File
-     Écrit une archive PMTiles (type raster, PNG) avec PmTiles du projet. Appelle checkActive() avant chaque tuile. Reprise : un fichier d'avancement dans stagingDir liste les tuiles déjà reçues, qui ne sont pas redemandées. Publication atomique : écriture dans stagingDir puis renommage vers target.
-   - Test DemModuleDownloaderTest.kt (avec kotlinx.coroutines.runBlocking, déjà disponible dans le projet) : 5 tuiles factices, archive relue identique tuile par tuile ; interruption à la 3e tuile (checkActive lève une exception), puis reprise qui ne redemande que les tuiles 3 à 5 ; target absent tant que ce n'est pas fini.
-   - Commit : "Relief hors ligne : téléchargement avec reprise"
-13. engine-core/src/main/kotlin/com/programmesport/regional/DemSource.kt
-   - data class InstalledDem(val path: String, val west: Double, val south: Double, val east: Double, val north: Double)
-   - object DemSource { fun forViewport(west: Double, south: Double, east: Double, north: Double, installed: List<InstalledDem>): String? }
-     Renvoie "pmtiles://" + path du premier module qui contient ENTIÈREMENT la vue, sinon null.
-   - Test, 3 cas. Commit : "Relief hors ligne : choix de la source locale"
+## Lot 5 — ANNULÉ (GLM l'a fait : DemModulePlan, DemModuleDownloader, DemModuleSource sont intégrés). Passe directement au lot 6.
 
 ## Lot 6 — utiliser tes outils dans l'application (MODIFICATIONS EXACTES, rien d'autre)
 Ici, et seulement ici, tu modifies des fichiers existants, uniquement aux endroits indiqués. Après chaque tâche, lance la compilation :
