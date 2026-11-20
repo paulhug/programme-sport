@@ -694,21 +694,6 @@ internal fun NativeRouteMap(
             layerName = choice.name;offlineSelected=false;regionalMaps?.disable();MapLoadCenter.retry();GuardedMapResources.reset()
         }
         if(offlineManifest!=null)FilterChip(local,{offlineSelected=true;regionalMaps?.disable()},label={Text("Zone téléchargée · sans réseau")},modifier=Modifier.testTag("offline-map-choice"))
-        // Chantier « cartes téléchargeables » (20/11) : les régions détaillées, leurs modules et leur budget.
-        run {
-            val appContext = androidx.compose.ui.platform.LocalContext.current.applicationContext
-            var downloadsOpen by remember { mutableStateOf(false) }
-            OutlinedButton({ downloadsOpen = true }, Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("downloaded-maps-open")) { Text("Cartes téléchargées") }
-            if (downloadsOpen) androidx.compose.ui.window.Dialog({ downloadsOpen = false },
-                androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)) {
-                Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-                    Column {
-                        TextButton({ downloadsOpen = false }, Modifier.padding(8.dp)) { Text("Fermer") }
-                        DownloadedMaps2027(OsmModulesImpl.get(appContext), DemModulesImpl.get(appContext))
-                    }
-                }
-            }
-        }
         if(regionalMaps!=null) {
             TextButton({importRegional.launch(arrayOf("*/*"))},enabled=!atlas.busy,modifier=Modifier.testTag("regional-map-import")) {Text("Ajouter une carte hors ligne")}
             Disclosure("Cartes hors ligne · ${atlas.regions.count {it.presence==RegionalMapStore.Presence.READY}}", tag="regional-map-management") {
@@ -784,6 +769,22 @@ internal fun NativeRouteMap(
         }
     }
     @Composable fun MapOptionsBottom() {
+        // Chantier « cartes téléchargeables » (20/11) : les régions détaillées, leurs modules et leur budget. Sous la carte : au-dessus, il
+        // écrasait la carte à 0 px dans les hôtes de hauteur fixe (OutdoorMapControlsOwnershipTest).
+        run {
+            val appContext = androidx.compose.ui.platform.LocalContext.current.applicationContext
+            var downloadsOpen by remember { mutableStateOf(false) }
+            OutlinedButton({ downloadsOpen = true }, Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("downloaded-maps-open")) { Text("Cartes téléchargées") }
+            if (downloadsOpen) androidx.compose.ui.window.Dialog({ downloadsOpen = false },
+                androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)) {
+                Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+                    Column {
+                        TextButton({ downloadsOpen = false }, Modifier.padding(8.dp)) { Text("Fermer") }
+                        DownloadedMaps2027(OsmModulesImpl.get(appContext), DemModulesImpl.get(appContext))
+                    }
+                }
+            }
+        }
         if(locationEnabled) {
             if (positionDiagnosticOffered(locationEnabled, diagnosticsEnabled)) TextButton({positionDiagnostic=true},Modifier.heightIn(min=48.dp).testTag("outdoor-position-diagnostic")) {Text("Diagnostic de position local")}
             Text(if(following) "Caméra en suivi · fais glisser la carte pour explorer librement" else "Carte libre · la position continue à s’actualiser",Modifier.testTag("outdoor-camera-mode"),style=MaterialTheme.typography.labelMedium)
