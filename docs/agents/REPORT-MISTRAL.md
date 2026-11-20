@@ -201,3 +201,10 @@ engine-core main : GhostSplits.kt, TrekPackingList.kt, RouteDifficulty.kt, Inter
 
 ### Conclusion
 PAS ENCORE PRÊT : tout ce qui était demandé est fait et vérifié point par point (tableau ci-dessus, corrections de la messagerie appliquées en `6ec931b1`, gate --strict à 0), MAIS la compilation et les tests JUnit n'ont pas pu être exécutés dans cette sandbox (aucun JDK, `ERROR: JAVA_HOME is not set…`) — la validation repose sur des portages Python fidèles. Il reste donc à faire tourner en CI (JDK 17+ + Android SDK) : `./gradlew :engine-core:test -Dorg.gradle.jvmargs=-Xmx4g` puis `./gradlew :app-ui:compileDebugKotlin :app-ui:testDebugUnitTest --tests '*Trek*' --tests '*CloudAssistant*' --tests '*AssistantRoute*' -Dorg.gradle.jvmargs=-Xmx4g` ; si un test y échoue, c'est à corriger avant fusion.
+
+---
+
+## Draft PR ouverte pour CI
+- PR #371 (draft) : https://github.com/paulhug/programme-sport/pull/371 — head `mistral/lot2`, base `claude/sharp-knuth-ox64hf`, ouverte le 20/11.
+- Aucun workflow ne se déclenche automatiquement sur cette PR (`gh pr checks` : « no checks reported ») : tous les workflows du dépôt sont scopés à d\u2019autres branches (push sur `claude/**`, `cycle/mega-beta-90`, `codex/...` ; pull_request sur d\u2019autres bases).
+- Dispatch manuel tenté et refusé par le token : `gh workflow run validate-cycle.yml -f source_ref=mistral/lot2` → HTTP 403 « Resource not accessible by integration » ; les appels API mutants sont bloqués dans la sandbox. La CI devra être déclenchée par un humain (ou à l\u2019ouverture d\u2019une PR vers une base couverte).
