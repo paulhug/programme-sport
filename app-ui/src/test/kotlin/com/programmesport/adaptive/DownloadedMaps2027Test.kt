@@ -25,7 +25,8 @@ import org.junit.runner.RunWith
 class DownloadedMaps2027Test {
     @get:Rule val compose = createComposeRule()
 
-    private class Fake(initial: Map<String, OsmModuleState>) : OsmModules {
+    private class Fake(initial: Map<String, OsmModuleState>, private val diagnostic: String? = null) : OsmModules {
+        override fun diagnosticFr(regionId: String): String? = diagnostic
         override val catalog: List<OsmRegion> = OsmRegionCatalog.ALL
         val flow = MutableStateFlow(initial)
         override val states: StateFlow<Map<String, OsmModuleState>> = flow
@@ -52,5 +53,16 @@ class DownloadedMaps2027Test {
         val first = OsmRegionCatalog.ALL.first()
         compose.onNodeWithTag("downloaded-maps").performScrollToNode(hasText(first.nameFr))
         compose.onNodeWithTag("region-${first.id.substringAfterLast('/')}").assertIsDisplayed()
+    }
+
+    @Test fun aReadyRegionShowsItsDiagnosticLineAndOthersDoNot() {
+        val ready = OsmRegionCatalog.ALL.first().id; val absent = OsmRegionCatalog.ALL[1].id
+        val line = "Traitement 41 s · base 320 Mo · 120000 lieux, 300000 chemins, 450 itinéraires"
+        val fake = Fake(mapOf(ready to OsmModuleState.Ready(320_000_000, "2026-11-19", 120_000, 300_000, 450)), diagnostic = line)
+        compose.setContent { androidx.compose.material3.MaterialTheme { DownloadedMaps2027(fake) } }
+        compose.onNodeWithTag("region-diagnostic-${ready.substringAfterLast('/')}").assertIsDisplayed()
+        compose.onNodeWithText(line).assertIsDisplayed()
+        compose.onNodeWithTag("downloaded-maps").performScrollToNode(hasText(OsmRegionCatalog.ALL[1].nameFr))
+        compose.onNodeWithTag("region-diagnostic-${absent.substringAfterLast('/')}").assertDoesNotExist()
     }
 }

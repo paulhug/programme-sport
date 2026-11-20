@@ -43,6 +43,8 @@ object OsmPlaces {
         val sourceFr: String,
         val waterFr: String,
         val detailFr: String,
+        /** Tag opening_hours brut, tel que reçu ; null s'il n'est pas renseigné. Jamais interprété ici. */
+        val openingHours: String? = null,
     ) {
         override fun toString() = "OsmPlace(kind=$kind)"
     }
@@ -220,7 +222,7 @@ object OsmPlaces {
             }
             append("Aucune réservation n'est connue.")
         }
-        return Place(name.take(80), kind, lat, lon, source.take(200), water.take(200), detail.take(4_000))
+        return Place(name.take(80), kind, lat, lon, source.take(200), water.take(200), detail.take(4_000), map["opening_hours"]?.trim()?.take(400)?.takeIf { it.isNotEmpty() })
     }
 
     private fun kindOf(tags: Map<String, String>): String = when {
