@@ -16,6 +16,8 @@ import java.util.zip.GZIPOutputStream
 object PmTiles {
     const val HEADER_BYTES = 127
     const val TILE_MVT = 1
+    const val TILE_PNG = 2
+    const val COMPRESSION_NONE = 1
     const val GZIP = 2
 
     data class Header(
@@ -261,6 +263,95 @@ object PmTiles {
         } finally { data.delete() }
     }
 
+    /** Archive PMTiles raster (PNG d'altitude Terrarium). Les tuiles sont déjà des PNG encodés :
+     * elles sont recopiées telles quelles, sans recompression (compression interne « aucune »),
+     * seuls les répertoires restent gzippés comme l'exige le format. Mêmes garanties que
+     * [buildToFile] : écriture en flux, une seule tuile en mémoire, cible de staging uniquement. */
+    fun buildRasterToFile(
+        tiles: List<FileTile>, target: File, metadataJson: String,
+        minLon: Double, minLat: Double, maxLon: Double, maxLat: Double,
+        centerZoom: Int, centerLon: Double, centerLat: Double,
+        maxTiles: Int, maxDataBytes: Long,
+        checkActive: () -> Unit = {},
+    ) {
+        require(tiles.size in 1..maxTiles)
+        require(metadataJson.toByteArray(Charsets.UTF_8).size <= MAX_METADATA)
+        require(com.programmesport.MapBounds(minLon,minLat,maxLon,maxLat).valid())
+        val parent = requireNotNull(target.parentFile)
+        require(parent.isDirectory && !java.nio.file.Files.isSymbolicLink(parent.toPath()))
+        require(!java.nio.file.Files.isSymbolicLink(target.toPath()) && !target.exists())
+        val ordered = tiles.sortedBy { zxyToTileId(it.z,it.x,it.y) }
+        require(ordered.map { zxyToTileId(it.z,it.x,it.y) }.distinct().size == ordered.size)
+        val data = File.createTempFile("pmtiles-raster-", ".partial", target.parentFile)
+        try {
+            val entries = ArrayList<Entry>(tiles.size)
+            var dataBytes = 0L
+            data.outputStream().use { stream ->
+                ordered.forEach { tile ->
+                    checkActive()
+                    require(!java.nio.file.Files.isSymbolicLink(tile.mvt.toPath()) && tile.mvt.isFile)
+                    val size = tile.mvt.length()
+                    require(size in 1..MAX_TILE.toLong() && Math.addExact(dataBytes, size) <= maxDataBytes)
+                    dataBytes = Math.addExact(dataBytes, size)
+                    val bytes = tile.mvt.inputStream().use { input ->
+                        val buffer = ByteArray(size.toInt())
+                        var offset = 0
+                        while (offset < buffer.size) {
+                            checkActive()
+                            val count = input.read(buffer,offset,minOf(16*1024,buffer.size-offset))
+                            require(count > 0) { "Tuile de relief interrompue pendant la préparation." }
+                            offset += count
+                        }
+                        require(input.read() == -1) { "Tuile de relief modifiée pendant la préparation." }
+                        buffer
+                    }
+                    val offset = entries.lastOrNull()?.let { it.offset+it.length } ?: 0L
+                    entries += Entry(zxyToTileId(tile.z,tile.x,tile.y),offset,size.toInt(),1)
+                    stream.write(bytes)
+                }
+                stream.fd.sync()
+            }
+            var root = gzip(directory(entries))
+            val leaves = ByteArrayOutputStream()
+            if(root.size > MAX_ROOT_DIRECTORY) {
+                val pointers=entries.chunked(4096).map { chunk ->
+                    val compressed=gzip(directory(chunk))
+                    require(compressed.size <= MAX_DIRECTORY)
+                    Entry(chunk.first().tileId,leaves.size().toLong(),compressed.size,0).also { leaves.write(compressed) }
+                }
+                root=gzip(directory(pointers))
+            }
+            require(root.size <= MAX_ROOT_DIRECTORY)
+            val metadata=gzip(metadataJson.toByteArray(Charsets.UTF_8))
+            require(metadata.size <= MAX_METADATA)
+            val metadataOffset=HEADER_BYTES.toLong()+root.size
+            val leafOffset=metadataOffset+metadata.size
+            val tileOffset=leafOffset+leaves.size()
+            val header=headerBytes(HEADER_BYTES.toLong(),root.size.toLong(),metadataOffset,metadata.size.toLong(),
+                if(leaves.size()==0)0L else leafOffset,leaves.size().toLong(),tileOffset,data.length(),
+                entries.size.toLong(),entries.size.toLong(),entries.size.toLong(),
+                tiles.minOf {it.z},tiles.maxOf {it.z},minLon,minLat,maxLon,maxLat,centerZoom,centerLon,centerLat,
+                TILE_PNG, COMPRESSION_NONE)
+            checkActive()
+            target.outputStream().use { stream ->
+                stream.write(header); stream.write(root); stream.write(metadata); leaves.writeTo(stream)
+                data.inputStream().use { input ->
+                    val buffer=ByteArray(16*1024)
+                    while(true) {
+                        checkActive()
+                        val count=input.read(buffer)
+                        if(count<0)break
+                        stream.write(buffer,0,count)
+                    }
+                }
+                stream.fd.sync()
+            }
+        } catch(error:Throwable) {
+            target.delete()
+            throw error
+        } finally { data.delete() }
+    }
+
     class Archive(private val file: File) {
         init {
             require(file.isFile && file.length() >= HEADER_BYTES)
@@ -393,13 +484,13 @@ object PmTiles {
         }
 
         /** Validate every tile and bounded directory before publishing an import. */
-        fun validate() {
+        fun validate(expectedTileType: Int = TILE_MVT) {
             val header = header()
             require(header.minZoom in 0..26 && header.maxZoom in header.minZoom..26 &&
                 com.programmesport.MapBounds(header.minLon, header.minLat, header.maxLon, header.maxLat).valid()) {
                 "Emprise ou zooms régionaux invalides."
             }
-            require(header.tileType == TILE_MVT && header.tileCompression in setOf(1, GZIP)) { "Compression régionale non prise en charge." }
+            require(header.tileType == expectedTileType && header.tileCompression in setOf(COMPRESSION_NONE, GZIP)) { "Compression régionale non prise en charge." }
             metadataJson()
             val head = rawHeader()
             val entries = tileIndex(head, rootIndex(head))
@@ -551,6 +642,8 @@ object PmTiles {
         centerZoom: Int,
         centerLon: Double,
         centerLat: Double,
+        tileType: Int = TILE_MVT,
+        tileCompression: Int = GZIP,
     ): ByteArray {
         val buf = ByteBuffer.allocate(HEADER_BYTES).order(ByteOrder.LITTLE_ENDIAN)
         buf.put("PMTiles".toByteArray(Charsets.US_ASCII))
@@ -568,8 +661,8 @@ object PmTiles {
         buf.putLong(contents)
         buf.put(1) // clustered
         buf.put(GZIP.toByte())
-        buf.put(GZIP.toByte())
-        buf.put(TILE_MVT.toByte())
+        buf.put(tileCompression.toByte())
+        buf.put(tileType.toByte())
         buf.put(minZoom.toByte())
         buf.put(maxZoom.toByte())
         buf.putInt(e7(minLon))
