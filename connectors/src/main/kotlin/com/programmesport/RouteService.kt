@@ -354,8 +354,16 @@ class RouteService(private val get: suspend (String) -> String) {
     private suspend fun worldwide(query: String, around: GeoPoint?): List<PlaceResult> = try {
         val params=linkedMapOf("q" to query.trim(),"limit" to "10","lang" to "fr")
         around?.let { params["lat"]=it.lat.toString();params["lon"]=it.lon.toString() }
-        parsePhoton(get("https://photon.komoot.io/api/?"+RouteMath.query(params)))
-    } catch (c: CancellationException) { throw c } catch (_: Exception) { emptyList() }
+        parsePhoton(get("https://photon.komoot.io/api/?"+RouteMath.query(params))).also { lastSearchFailureFr = null }
+    } catch (c: CancellationException) { throw c } catch (e: Exception) {
+        // Jamais muet : la cause lisible reste disponible pour le diagnostic (recette du 20/11).
+        lastSearchFailureFr = "Recherche mondiale (Photon) indisponible : " + (if (e is IllegalArgumentException) "adresse refusée par la politique réseau" else e.javaClass.simpleName)
+        emptyList()
+    }
+
+    /** La dernière cause d'échec de la recherche mondiale, pour le diagnostic de la carte et du tour ; null après un succès. */
+    @Volatile var lastSearchFailureFr: String? = null
+        private set
 
     /**
      * Un lieu nommé pour l'Assistant, partout dans le monde : Photon (OpenStreetMap) d'abord, qui classe les villes par
