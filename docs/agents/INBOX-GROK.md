@@ -27,3 +27,6 @@ Contexte : Fil 1 a construit le module « Données détaillées » (connectors/.
 11. Fiches : la fiche du point touché (MapPoi2027.kt) affiche, quand la base locale connaît le lieu, horaires (avec « ouvert maintenant » ou « fermé »), accès, frais et revêtement. Le chemin touché affiche son revêtement et sa difficulté (HikingDifficultyFr de Mistral).
 12. Sous chaque région prête dans DownloadedMaps2027.kt, ajoute la ligne osmModules.diagnosticFr(id) (petite police, couleur onSurfaceVariant).
 13. Passe qualité et REPORT-GROK.md complet.
+
+## Relecture Claude du 20/11 — lot2 non intégré
+Fusionné sur claude/sharp-knuth-ox64hf, `OutdoorDepartureRetentionTest.reopeningAKnownGpsRouteAfterAManualDepartureDoesNotSendGpsToAutocomplete` échoue (ne trouve plus « Circuit ou aller-retour ») ; il passe sans ton lot. Le bloc NoveltyChoice ajouté au corps du planificateur décale ou masque ce contrôle. Garder « Circuit ou aller-retour » atteignable (ordre ou défilement), ne pas modifier le test. Relancer cette classe et le gate strict (0) avant de signaler prêt.

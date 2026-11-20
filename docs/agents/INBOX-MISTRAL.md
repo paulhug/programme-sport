@@ -32,3 +32,8 @@ Aucune pour l'instant.
    - Correspondances : hiking → "Facile (sentier)", mountain_hiking → "Montagne (pied sûr)", demanding_mountain_hiking → "Montagne exigeante", alpine_hiking → "Alpin (expérience requise)", demanding_alpine_hiking → "Alpin exigeant", difficult_alpine_hiking → "Alpin difficile". Valeur inconnue → null.
    - Test, 3 cas. Commit : "Randonnée : difficulté des sentiers en français"
 Quand c'est fini : « LOT 3 TERMINÉ » dans REPORT-MISTRAL.md.
+
+## Relecture Claude du 20/11 — lot2 non intégré
+1. `IntervalTrackPlanTest` : le nom de test `400 m at 240 seconds per km is one lap in 1:36 with 1:30 recovery` contient « : », interdit dans un nom Kotlin → engine-core ne compile plus. Renommer (ex. `...one lap in 1 min 36 with 1 min 30 recovery`).
+2. `GhostSplits` : le nombre de splits vient de `Math.round(total/1000)` ; un dernier kilomètre partiel (ex. 4,4 km) est compté comme un kilomètre entier ou disparaît. Compter les kilomètres complets et rendre le reste comme split partiel avec sa distance réelle ; ajouter un test 4,4 km.
+Après correction : tests du module verts et `tools/v2/quality/gate.py --strict` à 0.
