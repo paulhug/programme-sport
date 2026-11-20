@@ -213,6 +213,6 @@ PAS ENCORE PRÊT : tout ce qui était demandé est fait et vérifié point par p
 
 ## Revue GLM (branche glm/revue-mistral)
 - Tour 1 → points corrigés 1, 2, 3 → commit `83a338373c0985445810452f16922e7b41fafb1c` (« Correction revue tour 1 : points 1 à 3 ») :
-  1. (bloquant)  : nom `24/7 is always open` → `24-7 is always open` (« / » interdit dans un nom JVM, bloquait compileTestKotlin) ;
-  2.  TrekTool : `TrekFacts(days - 1, …)` et `if (near == null && n < days) withoutLodging++` (nuits = jours − 1, sans compter l'arrivée) ;
-  3.  : fonction morte `routeDurationFr` supprimée (plus aucun appel).
+  1. (bloquant) `engine-core/.../OsmOpeningHoursTest.kt:11` : nom `24/7 is always open` → `24-7 is always open` (« / » interdit dans un nom JVM, bloquait compileTestKotlin) ;
+  2. `app-ui/.../CloudAssistant.kt` (TrekTool) : `TrekFacts(days - 1, …)` et `if (near == null && n < days) withoutLodging++` (nuits = jours − 1, sans compter l'arrivée) ;
+  3. `app-ui/.../AssistantRouteCards2027.kt` : fonction morte `routeDurationFr` supprimée (plus aucun appel).
