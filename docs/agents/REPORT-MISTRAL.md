@@ -85,3 +85,8 @@ INBOX consulté après chaque push : aucune correction demandée à ce stade.
 - Commit : `35546f765dcaf745e2e1c0237c5a83e3a2589b9e` — « Carte : lecture des horaires d'ouverture OSM »
 - Fichiers : `engine-core/src/main/kotlin/com/programmesport/OsmOpeningHours.kt`, `engine-core/src/test/kotlin/com/programmesport/OsmOpeningHoursTest.kt` (9 tests, 13 assertions)
 - Test `./gradlew :engine-core:test --tests '*OsmOpeningHours*' -Dorg.gradle.jvmargs=-Xmx3g` : non exécutable ici (pas de JDK). Validation Python : 24/7 ✓ ; Mo-Fr 08:00-20:00 mardi 10 h → true, dimanche → false, 7 h 30 → false ✓ ; « Su off » dimanche → false ✓ ; deux plages, pause 13 h → false, 15 h → true ✓ ; 22:00-02:00 à 23 h 30 / 1 h → true, 12 h → false ✓ ; règles « ; » ✓ ; « sunrise-sunset » → null ✓.
+
+### Lot 3, tâche 6 — OsmPathSurface
+- Commit : `2561ee772d7b610c2327b53ac5be459801320d7f` — « Carte : revêtement des chemins (avec ou sans bitume) »
+- Fichiers : `engine-core/src/main/kotlin/com/programmesport/OsmPathSurface.kt`, `engine-core/src/test/kotlin/com/programmesport/OsmPathSurfaceTest.kt` (7 tests)
+- Test `./gradlew :engine-core:test --tests '*OsmPathSurface*' -Dorg.gradle.jvmargs=-Xmx3g` : non exécutable ici (pas de JDK). Vérification : ensembles revêtu/non revêtu conformes à la spec ✓ ; asphalt/wood → false, gravel → true, surface null + track → true, footway/cycleway/residential → null, valeur inconnue → null ✓ ; labelFr : Bitume/Gravier/Terre/Herbe/Sable/Pavés/Rocher, inconnu → null ✓.
