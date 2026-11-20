@@ -27,3 +27,10 @@ Contexte : Fil 1 a construit le module « Données détaillées » (connectors/.
 11. Fiches : la fiche du point touché (MapPoi2027.kt) affiche, quand la base locale connaît le lieu, horaires (avec « ouvert maintenant » ou « fermé »), accès, frais et revêtement. Le chemin touché affiche son revêtement et sa difficulté (HikingDifficultyFr de Mistral).
 12. Sous chaque région prête dans DownloadedMaps2027.kt, ajoute la ligne osmModules.diagnosticFr(id) (petite police, couleur onSurfaceVariant).
 13. Passe qualité et REPORT-GROK.md complet.
+
+## Lot 4 — seulement APRÈS ta « VÉRIFICATION FINALE » du lot 3 (branche grok/lot4 depuis origin/claude/sharp-knuth-ox64hf ; mêmes règles et interdits ; vérification finale identique à la fin)
+Points restés ouverts dans les recettes du propriétaire (ergonomie, style Samsung Health, « 3 gestes maximum ») :
+14. Accueil (Today2027.kt) : la carte de la séance du jour fait « gros pavé ». Rends-la repliable (repliée = titre + durée + bouton Démarrer ; dépliée = détail), état mémorisé pendant la session. Test Robolectric.
+15. Corps (DigitalBody2027.kt, BodyProgress2027.kt) : au toucher d'une région, le texte explicatif s'ouvre en grand et masque la silhouette, et à la fermeture la région n'est plus en surbrillance. Fiche à mi-hauteur (feuille partielle) qui laisse voir la silhouette ; la région reste en surbrillance tant que la fiche est ouverte et après sa fermeture jusqu'à un autre toucher. Test.
+16. Planificateur (RoutePlanner.kt) : quand aucun parcours n'est choisi, le bouton « Commencer » grisé occupe une ligne entière. Remplace-le par un bouton « Sortie libre » actif qui démarre un enregistrement sans parcours (le chemin existe : enterOuting), et garde « Commencer » seulement quand un parcours est choisi. Mets à jour les tests qui attendaient « recording-start » sans parcours, SANS retirer leur vérification d'accès à l'enregistrement.
+17. Revue d'ergonomie de 3 écrans au choix parmi Entraîner, Santé, Réglages : liste dans REPORT-GROK.md ce qui demande plus de 3 gestes ou affiche du jargon, puis corrige les 5 points les plus utiles. Avant/après dans le rapport.

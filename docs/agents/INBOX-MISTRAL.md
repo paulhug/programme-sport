@@ -32,3 +32,17 @@ Aucune pour l'instant.
    - Correspondances : hiking → "Facile (sentier)", mountain_hiking → "Montagne (pied sûr)", demanding_mountain_hiking → "Montagne exigeante", alpine_hiking → "Alpin (expérience requise)", demanding_alpine_hiking → "Alpin exigeant", difficult_alpine_hiking → "Alpin difficile". Valeur inconnue → null.
    - Test, 3 cas. Commit : "Randonnée : difficulté des sentiers en français"
 Quand c'est fini : « LOT 3 TERMINÉ » dans REPORT-MISTRAL.md.
+
+## Lot 4 — seulement APRÈS ta « VÉRIFICATION FINALE » du lot 3 (même branche, mêmes règles : créer seulement ces fichiers, code pur engine-core, JUnit 4, push après chaque tâche, vérification finale identique à la fin)
+8. engine-core/src/main/kotlin/com/programmesport/WaterNeed.kt
+   - object WaterNeed { fun liters(effortHours: Double, tempC: Double?, ascentM: Double): Double }
+   - Base 0,5 L/h ; +0,25 L/h si tempC > 25 ; +0,5 L/h si tempC > 32 ; +0,1 L par tranche de 300 m de D+ ; arrondi au 0,25 L supérieur ; require(effortHours >= 0).
+   - Test, 4 cas. Commit : "Trek : besoin en eau estimé"
+9. engine-core/src/main/kotlin/com/programmesport/DaylightMargin.kt
+   - object DaylightMargin { fun minutes(arrival: java.time.LocalTime, sunset: java.time.LocalTime): Long ; fun labelFr(minutes: Long): String }
+   - labelFr : < 0 → "Arrivée après la nuit : prévoir une frontale" ; < 60 → "Marge courte avant la nuit (X min)" ; sinon → "Marge confortable (X h YY)".
+   - Test, 4 cas. Commit : "Sortie : marge avant la nuit en clair"
+10. engine-core/src/main/kotlin/com/programmesport/PaceFormat.kt
+   - object PaceFormat { fun perKm(secondsPerKm: Double): String ; fun speedKmh(kmh: Double): String ; fun duration(totalSeconds: Long): String }
+   - Formats : "5:42/km", "18,5 km/h" (virgule française, 1 décimale), "1 h 05", "45 min", "2 j 3 h" (au-delà de 24 h). Valeurs non finies ou négatives → "—".
+   - Test, 8 cas. Commit : "Formats d'allure, de vitesse et de durée"
