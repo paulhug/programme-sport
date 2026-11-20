@@ -824,7 +824,7 @@ internal class RouteTool(
             ?: minutes?.let { m -> personalPace(pratique)?.let { m / 60.0 * it.kmh } ?: RouteComposition.kmForDuration(m, pratique) }
         // Recette 19/11 : une durée se convertit avec l'allure habituelle de la personne quand le journal la connaît.
         val paceNote = if (minutes != null && s("distance_km") == null) personalPace(pratique)?.let { p ->
-            "\nDistance calculée sur ton allure habituelle (${if (pratique == "velo") "${"%.1f".format(java.util.Locale.FRANCE, p.kmh)} km/h" else p.paceFr}, ${p.samples} sorties récentes)."
+            "\nDistance calculée sur ton allure habituelle (${if (pratique == "velo") "${"%.1f".format(java.util.Locale.FRANCE, p.kmh)} km/h" else com.programmesport.PaceFormat.perKm(3600.0 / p.kmh)}, ${p.samples} sorties récentes)."
         } ?: "\nPas d'allure personnelle fiable (moins de 3 sorties comparables, ou aucune depuis 45 jours) : distance estimée sur une allure moyenne pour cette pratique ; dis-le à la personne." else ""
         val wanted = (arguments["etapes"] as? kotlinx.serialization.json.JsonArray).orEmpty()
             .mapNotNull { (it as? kotlinx.serialization.json.JsonPrimitive)?.content?.trim()?.takeIf { n -> n.length in 3..120 } }.distinct().take(6)
@@ -894,7 +894,7 @@ internal class RouteTool(
         val lines = done.routes.take(3).mapIndexed { i, r ->
             "${i + 1}. ${"%.1f".format(java.util.Locale.FRANCE, r.distanceM / 1000)} km" + (r.ascentM?.let { " · D+ ${it.toInt()} m" } ?: "") +
                 (r.trailShare?.let { " · sentier ${(it * 100).toInt()} %" } ?: "") +
-                " · environ ${RouteComposition.minutesFor(r.distanceM / 1000, pratique, r.durationEstimateSeconds)} min" + " · source ${r.source}"
+                " · environ ${com.programmesport.PaceFormat.duration(RouteComposition.minutesFor(r.distanceM / 1000, pratique, r.durationEstimateSeconds) * 60L)}" + " · source ${r.source}"
         }
         val stops = if (found.isEmpty()) "" else "\nÉtapes, dans l'ordre : " + found.joinToString(" → ") { it.label } + (if (loop) " → retour au départ" else "") +
             (if (missing.isEmpty()) "" else "\nÉtapes non trouvées près du départ : " + missing.joinToString(", ")) +
