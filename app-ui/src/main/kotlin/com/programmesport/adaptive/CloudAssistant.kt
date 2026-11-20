@@ -381,7 +381,7 @@ internal class MistralChatBackend(
             }
             if (status != 200) {
                 if (attempt.free) ledger.settle(reservation, 0)
-                throw unavailable(if (status == 401) "Authentification Mistral refusée (HTTP 401)." else if (status == 403) "Accès Mistral refusé (HTTP 403) ; vérifie les autorisations du compte." else "Mistral a répondu $status ; coût incertain.",
+                throw unavailable(if (status == 401) "Authentification Mistral refusée (HTTP 401)." else if (status == 403) "Accès Mistral refusé (HTTP 403) ; vérifie les autorisations du compte." else cloudStatusFr("Mistral", status),
                     IOException("HTTP $status"), !attempt.free || round > 0)
             }
             if (!acc.done) throw unavailable("Flux Mistral interrompu ; coût incertain.", IOException("Incomplete SSE"), true)
@@ -546,7 +546,7 @@ internal class AnthropicChatBackend(
             }
             if (status != 200) {
                 if (attempt.free) { ledger.settle(reserved, 0); finishMarker(false) }
-                throw unavailable(if (status == 401) "Authentification Claude refusée (HTTP 401)." else if (status == 403) "Accès Claude refusé (HTTP 403) ; vérifie les autorisations du compte." else "Claude a répondu $status ; coût incertain.",
+                throw unavailable(if (status == 401) "Authentification Claude refusée (HTTP 401)." else if (status == 403) "Accès Claude refusé (HTTP 403) ; vérifie les autorisations du compte." else cloudStatusFr("Claude", status),
                     IOException("HTTP $status"), !attempt.free || round > 0)
             }
             acc.error?.let { throw unavailable("Claude : $it ; coût incertain.", IOException("SSE error"), true) }
@@ -1570,4 +1570,13 @@ internal class MarkedRoutesTool(
             "\nLa longueur est celle des tronçons présents dans la région téléchargée.",
             listOf(com.programmesport.AssistantAction(com.programmesport.AssistantActions.OPEN_ROUTES, "Voir sur la carte")), routes = proposals)
     }
+}
+
+
+/** Libellé lisible d'un refus HTTP du fournisseur cloud ; garde la mention de coût incertain. */
+internal fun cloudStatusFr(provider: String, status: Int): String = when {
+    status == 429 -> "$provider est saturé pour l'instant (trop de demandes) ; réessaie dans une minute. Coût incertain."
+    status in 500..599 -> "$provider est momentanément en panne (erreur $status) ; réessaie plus tard. Coût incertain."
+    status == 400 || status == 413 -> "$provider a refusé la demande, sans doute trop longue (erreur $status). Coût incertain."
+    else -> "$provider a répondu une erreur $status ; coût incertain."
 }
