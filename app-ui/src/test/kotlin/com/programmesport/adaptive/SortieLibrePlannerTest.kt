@@ -41,7 +41,7 @@ class SortieLibrePlannerTest {
             MaterialTheme { Surface { RoutePlannerScreen(app, snapshot, null, "Retour", {}) } }
         }
         openOutdoorPlannerForTest(compose)
-        compose.onNodeWithTag("recording-start").performScrollTo().assertIsDisplayed().assertIsEnabled()
+        compose.onNodeWithTag("recording-start").assertIsDisplayed().assertIsEnabled()
             .assertTextContains(OutdoorStart.FREE_TITLE_FR)
         compose.onNodeWithTag("recording-start").performClick()
         compose.waitUntil(15_000) {
