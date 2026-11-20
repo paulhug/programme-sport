@@ -1,3 +1,23 @@
+# Reprise — 20/11/2026 (état de passation avant pause longue)
+
+**Branche de référence** : `claude/sharp-knuth-ox64hf`. Livraison APK : procédure CI ci-dessous (Fil 1 ou Fil 2), poussée vers `codex/convergence-experience-20261102`.
+
+**Organisation multi-agents** (docs/agents/) : chaque agent a une boîte aux lettres `INBOX-<AGENT>.md` (sur la branche de référence, écrite par Claude) et un rapport `REPORT-<AGENT>.md` (sur sa branche). Mistral n'a pas de JDK : GLM compile et relit son travail (`glm/revue-mistral`, `glm/revue-grok`, fichiers `REVIEW-*.md`). Rien n'est fusionné sans « VALIDÉ » ou « PRÊT À INTÉGRER » plus tests ciblés et gate à 0.
+
+**Livré du 18 au 20/11** (détails : KNOWN_ISSUES, section du 20/11) :
+- Assistant planificateur : cartes d'itinéraire dans le fil (RouteProposal, mémoire de session), outils calculer_itineraire (arrivée, pays, nouveauté, sans bitume, éclairé), trouver_lieux, preparer_trek (par tronçons, en parallèle, vigilance eau/hébergement/nuit, eau et matériel), parcours_balises, comparer_sortie, chercher_conversations, recherche web (Claude et Mistral, liens filtrés), allure personnelle (PersonalPace : 3 sorties récentes minimum, sinon générique).
+- Routage : Auto = Gemma d'abord (outils locaux LocalToolRouter, planificateur sans IA), relais vers l'IA en ligne en cas de refus, d'échec ou de rejet du garde-fou ; Mistral toujours avant Claude ; « qui parle » toujours affiché ; mémoire en ligne 24 échanges ; champ « Ce que l'assistant doit savoir de moi » (réglage chiffré, rétrocompatible).
+- Carte : calques complets cumulables sans rechargement (visibilité sur le style en place), satellite mondial (Sentinel-2 et orthophotos ouvertes US/ES/NL/NRW/AT/CH), Rando bascule sur OpenStreetMap hors de France, tuiles fines dès z14 seulement, 60 images/s, recherche mondiale (photon.komoot.io ajouté à la politique réseau), légende, fiches de lieu, pistes et terrains, parcs de sport, campings.
+- Cartes téléchargées : module « Données détaillées » (Geofabrik PBF → base SQLite locale, lue par l'IA avant Overpass), module « Relief et 3D » (PMTiles Terrarium), budget 15 Go, traitement suspendu quand la carte est à l'écran.
+- Mode fantôme, option « Nouveauté » (rues jamais parcourues), service de premier plan court pour terminer une réponse en arrière-plan.
+
+**Limites connues à ne pas oublier** :
+- Geofabrik est injoignable depuis les conteneurs de développement : téléchargement, traitement et mesures réelles des « Données détaillées » non vérifiés hors téléphone.
+- Le fond de carte n'est PAS encore dessiné hors ligne depuis les régions téléchargées (elles servent à l'IA, aux fiches et au relief).
+- Satellite net seulement là où un État publie ses orthophotos ; ailleurs, Sentinel-2 (environ 10 m par pixel).
+- Choix du modèle local : comparatif dans Réglages › Avancé › « Comparer les modèles locaux » ; Gemma 4 E4B reste le défaut tant que les chiffres du téléphone n'ont pas tranché.
+- Import GPX depuis le menu Partager d'Android : non fait (demande l'accord du propriétaire, car il faut modifier le manifeste).
+
 # Reprise — 18/11/2026
 
 **Organisation.** Fil 1 : refonte de l'interface et livraison APK, sur `claude/sharp-knuth-ox64hf` (seul à pousser vers `codex/convergence-experience-20261102`, qui déclenche la CI quand `docs/evidence/private-final/claude-review.json` change). Fil 2 : soupçons moteur de l'audit Fable, sur sa propre branche, intégrée après relecture. MiniMax : guides V2 candidats sur `v2/illustrations-minimax`.
