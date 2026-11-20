@@ -1445,3 +1445,55 @@ internal class ConversationSearchTool(
         } + "\nCes extraits datent de leur échange ; ils ne décrivent pas forcément la situation actuelle.")
     }
 }
+
+/**
+ * Parcours balisés (GR, PR, boucles de course, véloroutes) autour d'un lieu, lus dans les données détaillées téléchargées.
+ * Sans module couvrant la zone, l'outil le dit et propose le téléchargement : aucun itinéraire n'est inventé.
+ */
+internal class MarkedRoutesTool(
+    private val geocode: suspend (String) -> Pair<String, com.programmesport.GeoPoint>?,
+    private val locate: suspend () -> com.programmesport.GeoPoint? = { null },
+    private val routes: (com.programmesport.OsmPlaces.Box, Set<String>) -> List<com.programmesport.osmdata.LocalOsmIndex.MarkedRoute>?,
+    private val moduleHint: (com.programmesport.GeoPoint) -> String? = { null },
+) : com.programmesport.ExternalTool {
+    override val spec = com.programmesport.ToolSpec("parcours_balises",
+        "Itinéraires balisés autour d'un lieu ou de « ma position » : GR, PR, boucles de course, véloroutes et VTT, depuis les données détaillées hors ligne. " +
+            "Rend nom, numéro, longueur et tracé.",
+        kotlinx.serialization.json.buildJsonObject {
+            put("type", kotlinx.serialization.json.JsonPrimitive("object"))
+            put("properties", kotlinx.serialization.json.buildJsonObject {
+                put("autour_de", kotlinx.serialization.json.buildJsonObject { put("type", kotlinx.serialization.json.JsonPrimitive("string")) })
+                put("pratique", kotlinx.serialization.json.buildJsonObject { put("type", kotlinx.serialization.json.JsonPrimitive("string"))
+                    put("enum", kotlinx.serialization.json.buildJsonArray { listOf("randonnee", "course", "velo", "vtt").forEach { add(kotlinx.serialization.json.JsonPrimitive(it)) } }) })
+                put("rayon_km", kotlinx.serialization.json.buildJsonObject { put("type", kotlinx.serialization.json.JsonPrimitive("number")) })
+            })
+        })
+
+    override suspend fun run(arguments: kotlinx.serialization.json.JsonObject): com.programmesport.ToolOutput {
+        fun s(k: String) = (arguments[k] as? kotlinx.serialization.json.JsonPrimitive)?.content?.trim()?.takeIf { it.isNotEmpty() }
+        val place = s("autour_de") ?: "ma position"
+        val (name, center) = if (RouteComposition.meansHere(place) || place.equals("chez moi", true))
+            (runCatching { locate() }.getOrNull()?.let { "ta position" to it } ?: return com.programmesport.ToolOutput("Position du téléphone indisponible : indique un lieu."))
+            else geocode(place) ?: return com.programmesport.ToolOutput("Lieu introuvable : « $place ».")
+        val kinds = when (s("pratique")) { "velo" -> setOf("bicycle"); "vtt" -> setOf("mtb"); "course" -> setOf("running", "foot", "hiking"); else -> setOf("hiking", "foot") }
+        val radius = ((s("rayon_km")?.toDoubleOrNull() ?: 8.0).coerceIn(1.0, 20.0)) * 1000
+        val dLat = radius / 111_320.0; val dLon = radius / (111_320.0 * kotlin.math.cos(Math.toRadians(center.lat)).coerceAtLeast(.1))
+        val box = com.programmesport.OsmPlaces.Box(center.lat - dLat, center.lon - dLon, center.lat + dLat, center.lon + dLon)
+        val found = routes(box, kinds) ?: return com.programmesport.ToolOutput("Les parcours balisés se lisent dans les données détaillées hors ligne, absentes pour cette zone. " +
+            (moduleHint(center) ?: "Télécharge le module de la région dans Cartes téléchargées.") + " Ne cite aucun itinéraire de mémoire.")
+        val usable = found.filter { it.segments.any { s -> s.size >= 2 } }
+        if (usable.isEmpty()) return com.programmesport.ToolOutput("Aucun parcours balisé (${kinds.joinToString("/")}) cartographié à moins de ${(radius / 1000).toInt()} km de $name.")
+        val label = mapOf("hiking" to "Randonnée", "foot" to "Pédestre", "running" to "Course", "bicycle" to "Vélo", "mtb" to "VTT")
+        val proposals = usable.map { r ->
+            val title = listOfNotNull(r.ref, r.name).joinToString(" · ").ifBlank { label[r.route] ?: "Parcours balisé" }
+            val all = r.segments.flatten()
+            AssistantRouteMemory.keepGeometry("balise-${r.osmId}", all)
+            com.programmesport.RouteProposal("balise-${r.osmId}", title.take(120), r.lengthM, practiceFr = label[r.route], points = com.programmesport.RouteProposal.reduce(all))
+        }
+        val lines = usable.mapIndexed { i, r -> "${i + 1}. ${listOfNotNull(r.ref, r.name).joinToString(" · ").ifBlank { "Sans nom" }} · ${label[r.route]} · " +
+            "${com.programmesport.TrekPlanning.km(r.lengthM)} km cartographiés dans la région" }
+        return com.programmesport.ToolOutput("Parcours balisés autour de $name (données détaillées hors ligne, ${com.programmesport.OsmPlaces.LICENCE}) :\n" + lines.joinToString("\n") +
+            "\nLa longueur est celle des tronçons présents dans la région téléchargée.",
+            listOf(com.programmesport.AssistantAction(com.programmesport.AssistantActions.OPEN_ROUTES, "Voir sur la carte")), routes = proposals)
+    }
+}

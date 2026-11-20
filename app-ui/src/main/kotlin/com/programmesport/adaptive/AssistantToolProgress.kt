@@ -32,6 +32,7 @@ internal object AssistantToolProgress {
                 "agres" -> "des agrès"; "foret" -> "des forêts"; "hebergement" -> "des hébergements"; "point_eau" -> "des points d'eau"
                 "village" -> "des villages"; else -> "des lieux" }}${where.replace(" depuis ", " autour de ")}…"
             "preparer_trek" -> "Je prépare le trek étape par étape…"
+            "parcours_balises" -> "Je cherche les parcours balisés$where…"
             "preparer_sortie" -> "Je prépare la sortie : lumière, météo, eau…"
             "meteo", "lire_meteo" -> "Je lis la météo…"
             else -> "Je consulte l'application…"
