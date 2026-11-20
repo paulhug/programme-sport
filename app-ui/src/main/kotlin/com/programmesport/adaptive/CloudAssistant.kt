@@ -1309,7 +1309,7 @@ internal class TrekTool(
             routes.filterNotNull().flatMap { r -> r.points.filterIndexed { k, _ -> k % 25 == 0 } + r.points.last() }, 600)
 
         val proposals = mutableListOf<com.programmesport.RouteProposal>(); val text = mutableListOf<String>()
-        var failures = 0; var totalM = 0.0
+        var failures = 0; var totalM = 0.0; var withoutLodging = 0; var maxDryKm = 0.0; var maxAltM: Double? = null
         for ((i, e) in ends.withIndex()) {
             val n = first + i
             val route = routes[i]
@@ -1330,6 +1330,9 @@ internal class TrekTool(
             val lastPoint = st.points.last()
             val near = nearest(lodgings, lastPoint, 1000)
             val waters = waterPool?.map { com.programmesport.GeoPoint(it.lat, it.lon) }
+            if (near == null) withoutLodging++
+            maxDryKm = maxOf(maxDryKm, com.programmesport.TrekPlanning.longestDryKm(st.distanceM / 1000, com.programmesport.TrekPlanning.waterKms(st.points, waters.orEmpty())))
+            st.points.mapNotNull { it.elevation }.maxOrNull()?.let { a -> maxAltM = maxOf(maxAltM ?: a, a) }
             val margin = com.programmesport.OutingPrep.sun(date, lastPoint, zone)?.let { sun ->
                 com.programmesport.OutingPrep.daylightMarginMinutes(date.atTime(8, 0).atZone(zone), minutes, sun) }
             val warnings = com.programmesport.TrekPlanning.warnings(st, minutes, near?.first, lodgings != null, waters, margin)
@@ -1338,6 +1341,7 @@ internal class TrekTool(
                 com.programmesport.RouteProposal.reduce(st.points), stage = n, endFr = near?.first ?: e.second, warningsFr = warnings)
             text += "$label : ${com.programmesport.TrekPlanning.km(st.distanceM)} km" + (st.ascentM?.let { " · D+ ${it.toInt()} m" } ?: "") +
                 " · environ ${minutes / 60} h ${"%02d".format(minutes % 60)}" + " · fin : ${near?.first ?: e.second ?: "point de la ligne, sans hébergement"}" +
+                "\n  Eau à prévoir : " + String.format(java.util.Locale.FRANCE, "%.2f", com.programmesport.WaterNeed.liters(minutes / 60.0, null, st.ascentM ?: 0.0)).trimEnd('0').trimEnd(',') + " L" +
                 "\n  Vigilance : " + warnings.joinToString(" ")
         }
         if (failures == ends.size && first == 1) return com.programmesport.ToolOutput("Aucune étape n'a pu être calculée de $startName à ${end.first}. " +
@@ -1352,7 +1356,8 @@ internal class TrekTool(
             (if (vias.isEmpty()) "" else " via " + vias.joinToString(", ") { it.first }) +
             " : ${com.programmesport.TrekPlanning.km(totalM)} km calculés (non enregistré).\n" + text.joinToString("\n") +
             (if (note.isEmpty()) "" else "\n$note") +
-            "\nLieux : ${com.programmesport.OsmPlaces.LICENCE} ; cartographié ne veut pas dire ouvert. Dates connues : propose la météo de chaque jour.",
+            "\nLieux : ${com.programmesport.OsmPlaces.LICENCE} ; cartographié ne veut pas dire ouvert. Dates connues : propose la météo de chaque jour." +
+                "\nMatériel conseillé : " + com.programmesport.TrekPackingList.build(com.programmesport.TrekFacts(days, withoutLodging, maxDryKm, maxAltM, null, false)).joinToString(", "),
             listOf(com.programmesport.AssistantAction(com.programmesport.AssistantActions.OPEN_ROUTES, "Voir le trek sur la carte")), routes = proposals)
     }
 }
