@@ -3700,7 +3700,7 @@ D58_FIX = {'files': {'.claude/settings.json': {'mode': '100644',
            'app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorDeleteQuestionJourneyTest.kt': {'mode': '100644',
                                                                                                       'sha256': '98e76ce640a5e9f0a6244f62781a7225abb3f067a9d0b7e93d43ce2e45991c1f'},
            'app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorDepartureRetentionTest.kt': {'mode': '100644',
-                                                                                                   'sha256': '1cef4c430db89ac02bb9a3cbfc2ffc0cd705a237cbcecfc510c6ee2e272b2cca'},
+                                                                                                   'sha256': 'e773ab631fd76addc4267d5b25de2810df74ce7d5c028265f4d54a3968e1ee5f'},
            'app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorEditedRouteJourneyTest.kt': {'mode': '100644',
                                                                                                    'sha256': '7ae4ba45abc8ddaa1a89ff6b009c42f04bcb03176659cefbec9427dc10a91b8d'},
            'app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorFinishWithoutMapJourneyTest.kt': {'mode': '100644',
@@ -5339,7 +5339,7 @@ D58_FIX = {'files': {'.claude/settings.json': {'mode': '100644',
                                                                 'sha256': '4d6b29c9013a2cb100de53e241b60e3b0d8fbe3eea43373f8b3a02f9a2a48168'},
            'tools/v2/quality/refresh_motion_pins.py': {'mode': '100644',
                                                        'sha256': 'e1ab8feeb310bd71017b18b4ebd08d1dc277d8e59b0b840088dcb1af59e3faf6'}},
- 'source': 'aaa1d04f8b3de5a292aedb046c8e1829c29374d8'}
+ 'source': '4a59896f0ef1ba12c47a66d968a02f24e7c144f4'}
 D57_CAPTURE_PATHS = frozenset({
     'docs/evidence/d57-readable/synthetic-jvm-d57-current-light.png',
     'docs/evidence/d57-readable/synthetic-jvm-d57-current-dark.png',
