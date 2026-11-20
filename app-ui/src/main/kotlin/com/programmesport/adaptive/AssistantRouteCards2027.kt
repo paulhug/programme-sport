@@ -92,7 +92,7 @@ private fun RouteCard(r: RouteProposal, modifier: Modifier, onOpen: (RoutePropos
             val facts = listOfNotNull(
                 r.distanceM.takeIf { it > 0 }?.let(::routeKmFr),
                 r.ascentM?.let { "${Math.round(it)} m D+" },
-                r.durationMin?.let(::routeDurationFr),
+                r.durationMin?.let { com.programmesport.PaceFormat.duration(it * 60L) },
                 r.practiceFr,
             )
             if (facts.isNotEmpty()) Text(facts.joinToString(" · "), style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant)
