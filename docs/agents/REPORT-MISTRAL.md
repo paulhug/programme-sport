@@ -186,7 +186,7 @@ Aucune tâche marquée « DÉJÀ FAIT »/« ANNULÉ » chez moi (lot 5 annulé �
 ### 2. Sorties réelles des commandes
 - Fusion : `git merge origin/claude/sharp-knuth-ox64hf` → merge propre `f08df6a5`, aucun conflit, rien perdu.
 - Tests Gradle (`:engine-core:test --tests …` pour mes 10 classes, puis `:app-ui:compileDebugKotlin` / `:app-ui:testDebugUnitTest --tests '*Trek*'/'*CloudAssistant*'/'*AssistantRoute*`) : **non exécutables dans cette sandbox**, sortie réelle :
-  `ERROR: JAVA_HOME is not set and no 'java' command could be found in your PATH.` (aucun JDK installé, réseau bloqué, Gradle non téléchargeable). 59 tests écrits au total dans mes 10 classes ; logique de chacune validée par portage Python fidèle (tous les سن scénarios conformes, y compris les corrections).
+  `ERROR: JAVA_HOME is not set and no 'java' command could be found in your PATH.` (aucun JDK installé, réseau bloqué, Gradle non téléchargeable). 59 tests écrits au total dans mes 10 classes ; logique de chacune validée par portage Python fidèle (tous les scénarios conformes, y compris les corrections).
 - Gate : `python3 tools/v2/quality/gate.py --strict` → **code de sortie 0**, sortie réelle : `gate V2 (arbre de travail) : 0 erreur(s), 0 avertissement(s), 277 fichiers d'interface inventories`.
 
 ### 3. Propres bugs / cas limites / interdits
