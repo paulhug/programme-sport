@@ -397,8 +397,14 @@ class RouteController(private val scope: CoroutineScope, private val service: Ro
         }
     }
 
-    fun calculate(request:RouteRequest)=calculateFrozen(request.copy(waypoints=request.waypoints.toList()))
-    private fun calculateFrozen(request: RouteRequest): Unit = synchronized(publicationBoundary) {
+    /**
+     * [noveltyPreference] : valeur propre à CE calcul (l'assistant, par exemple) ; null = le choix de la
+     * session ([RouteController.noveltyPreference], « Mes classiques » par défaut).
+     */
+    fun calculate(request:RouteRequest, noveltyPreference: Double? = null)=
+        calculateFrozen(request.copy(waypoints=request.waypoints.toList()), noveltyPreference?.takeIf { it.isFinite() }?.coerceIn(0.0, 1.0))
+    private fun calculateFrozen(request: RouteRequest, novelty: Double? = null): Unit = synchronized(publicationBoundary) {
+        val chosenNovelty = novelty ?: noveltyPreference
         val atlasId = pendingAtlas
         pendingAtlas = null
         if (atlasId == null) atlasDesk.current()?.id?.let { atlasDesk.abandon(it)?.let { publication -> mutableAtlas.value = publication } }
@@ -409,7 +415,7 @@ class RouteController(private val scope: CoroutineScope, private val service: Ro
             explicitSelection = explicitSelection && mutableState.value.selected?.let(RouteMath::valid) == true
         }
         lastRequest = request
-        retryAction = { calculate(request) }
+        retryAction = { calculate(request, novelty) }
         mutate {
                 it.copy(
                     requestActive = true,
@@ -430,7 +436,7 @@ class RouteController(private val scope: CoroutineScope, private val service: Ro
             val previous = if (keepPrevious) state.value.routes else emptyList()
             val published = hashSetOf<String>()
             var latest: List<RunningRoute> = emptyList()
-            val preference = noveltyPreference
+            val preference = chosenNovelty
             // Lecture seule de l'historique, hors du fil principal ; un échec ne bloque pas le calcul.
             val history = if (preference > 0.0) {
                 try { noveltyHistory?.invoke() } catch (c: CancellationException) { throw c } catch (_: Exception) { null }

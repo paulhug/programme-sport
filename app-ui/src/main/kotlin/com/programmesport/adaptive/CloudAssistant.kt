@@ -793,7 +793,8 @@ internal class RouteTool(
         "Calcule de vrais parcours (IGN, OpenStreetMap) et les montre sur la carte d'Explorer. Départ : un lieu nommé, ou « ma position » " +
             "(position du téléphone si la localisation est autorisée). Longueur : distance OU durée. Étapes : des lieux à traverser dans l'ordre " +
             "(« Calanque de Sugiton », « boulangerie », « point d'eau », « toilettes », « point de vue », « plage »…), cherchés près du départ : un nom propre par le géocodeur IGN, une catégorie dans OpenStreetMap ; choisis-les avec tes connaissances ou la " +
-            "recherche web quand la personne veut des coins remarquables. Rend les propositions, les étapes trouvées ou non, et une carte à ouvrir.",
+            "recherche web quand la personne veut des coins remarquables. Rend les propositions, les étapes trouvées ou non, et une carte à ouvrir. " +
+            "Avec nouveaute=true, les boucles privilégient des rues jamais parcourues d'après les traces enregistrées, et chaque proposition indique « X % de rues nouvelles ».",
         kotlinx.serialization.json.buildJsonObject {
             fun prop(type: String, d: String, enum: List<String>? = null) = kotlinx.serialization.json.buildJsonObject {
                 put("type", kotlinx.serialization.json.JsonPrimitive(type)); put("description", kotlinx.serialization.json.JsonPrimitive(d))
@@ -811,6 +812,7 @@ internal class RouteTool(
                 put("retour", prop("string", "Revenir au départ (boucle) ou finir à la dernière étape", listOf("boucle", "aller_simple")))
                 put("arrivee", prop("string", "Lieu d'arrivée nommé pour un trajet d'un point à un autre (aller simple), en France ou à l'étranger"))
                 put("pays", prop("string", "Code pays ISO à 2 lettres où doit se trouver l'arrivée (BE, DE…), si la personne le précise : l'arrivée est vérifiée dans ce pays"))
+                put("nouveaute", prop("boolean", "true pour privilégier des rues jamais parcourues"))
             })
             put("required", kotlinx.serialization.json.buildJsonArray { add(kotlinx.serialization.json.JsonPrimitive("depart")) })
         })
@@ -885,7 +887,10 @@ internal class RouteTool(
         val request = if (found.isEmpty()) com.programmesport.RouteRequest(origin, mode = mode, distanceM = km!! * 1000, desiredAscentM = ascent, travel = travel)
             else com.programmesport.RouteRequest(origin, mode = mode, desiredAscentM = ascent, travel = travel,
                 shape = if (loop) com.programmesport.RouteShape.CIRCUIT else com.programmesport.RouteShape.ORDERED, waypoints = found)
-        controller.calculate(request)
+        // nouveaute=true : « Découvrir » pour ce calcul seulement ; absent : le choix du planificateur (« Mes classiques » par défaut).
+        val novelty = (arguments["nouveaute"] as? kotlinx.serialization.json.JsonPrimitive)?.content?.trim()?.lowercase()
+            ?.let { it == "true" || it == "oui" }
+        controller.calculate(request, if (novelty == true) RouteNoveltyHistory.DISCOVER_PREFERENCE else if (novelty == false) 0.0 else null)
         val done = kotlinx.coroutines.withTimeoutOrNull(timeoutMs) {
             controller.state.first { !it.loading && (it.routes.isNotEmpty() || it.error != null) }
         } ?: return com.programmesport.ToolOutput("Le calcul prend plus de temps que prévu ; les parcours apparaîtront dans Explorer.",
@@ -894,8 +899,12 @@ internal class RouteTool(
         val lines = done.routes.take(3).mapIndexed { i, r ->
             "${i + 1}. ${"%.1f".format(java.util.Locale.FRANCE, r.distanceM / 1000)} km" + (r.ascentM?.let { " · D+ ${it.toInt()} m" } ?: "") +
                 (r.trailShare?.let { " · sentier ${(it * 100).toInt()} %" } ?: "") +
-                " · environ ${RouteComposition.minutesFor(r.distanceM / 1000, pratique, r.durationEstimateSeconds)} min" + " · source ${r.source}"
+                " · environ ${RouteComposition.minutesFor(r.distanceM / 1000, pratique, r.durationEstimateSeconds)} min" +
+                // « X % de rues nouvelles » : un pourcentage, jamais de coordonnées.
+                (done.noveltyReadings[r.id]?.let { " · ${RouteNoveltyHistory.label(it)}" } ?: "") + " · source ${r.source}"
         }
+        val noveltyNote = if (novelty == true && loopRequested(request) && done.noveltyReadings.isEmpty())
+            "\nNouveauté non évaluée : aucune trace enregistrée exploitable sur cet appareil. Dis-le simplement à la personne." else ""
         val stops = if (found.isEmpty()) "" else "\nÉtapes, dans l'ordre : " + found.joinToString(" → ") { it.label } + (if (loop) " → retour au départ" else "") +
             (if (missing.isEmpty()) "" else "\nÉtapes non trouvées près du départ : " + missing.joinToString(", ")) +
             (if (notes.isEmpty()) "" else "\nEau : " + notes.joinToString(" ; ")) +
@@ -910,9 +919,12 @@ internal class RouteTool(
         val vigilance = longOutingVigilance(done.routes.first(), structured.first().durationMin ?: 0)
         val structuredWarned = if (vigilance.isEmpty()) structured else listOf(structured.first().copy(warningsFr = vigilance)) + structured.drop(1)
         return com.programmesport.ToolOutput("Parcours calculés depuis $name (${done.routes.size} proposition(s), non enregistrés) :\n" + lines.joinToString("\n") + stops + target + paceNote +
-            (if (vigilance.isEmpty()) "" else "\nVigilance (proposition 1, plus de 3 h) : " + vigilance.joinToString(" ")),
+            noveltyNote + (if (vigilance.isEmpty()) "" else "\nVigilance (proposition 1, plus de 3 h) : " + vigilance.joinToString(" ")),
             listOf(com.programmesport.AssistantAction(com.programmesport.AssistantActions.OPEN_ROUTES, "Voir les parcours sur la carte")), routes = structuredWarned)
     }
+
+    /** La nouveauté ne s'applique qu'aux boucles générées (distance sans étape ni arrivée). */
+    private fun loopRequested(request: com.programmesport.RouteRequest) = request.shape == com.programmesport.RouteShape.GENERATED_LOOP && request.venue == null
 
     /** Sortie de plus de 3 h : eau le long du tracé (OpenStreetMap) et marge avant la nuit pour un départ maintenant. */
     private suspend fun longOutingVigilance(route: com.programmesport.RunningRoute, minutes: Int): List<String> {

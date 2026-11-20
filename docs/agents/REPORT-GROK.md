@@ -54,3 +54,10 @@ Je n'ai pas touché au contrôleur ni à l'interface (consigne).
 - Constat important : la fusion `RouteCollection.merge` du contrôleur retrie les propositions par écart de distance, ce qui annulait le classement de `compute`. Avec « Découvrir » le contrôleur retrie maintenant par `RouteNovelty.score` (la proposition retenue par défaut est la plus nouvelle). Avec « Mes classiques » rien ne change.
 - La nouveauté ne concerne que les boucles générées (`GENERATED_LOOP`) ; pour un itinéraire A → B ou par étapes, le choix est sans effet (la phrase d'aide le dit).
 - Tests : `RouteNoveltyPlannerTest` (app-ui, Robolectric : le choix existe, « Découvrir » → 0.8, retour à 0.0 ; historique borné à 200, cache, traces illisibles ; libellé) et `RouteControllerNoveltyTest` (connectors : préférence transmise, lectures publiées, tri, repli).
+
+## Tâche 2 — Nouveauté pour l'assistant
+- `CloudAssistant.kt`, `RouteTool` (calculer_itineraire) : paramètre booléen `nouveaute` au schéma (« true pour privilégier des rues jamais parcourues »), facultatif. `true` → « Découvrir » (0.8) pour CE calcul seulement ; `false` → 0.0 ; absent → le choix du planificateur (« Mes classiques » par défaut). La session du planificateur n'est jamais modifiée par l'outil.
+- Pour cela `RouteController.calculate(request, noveltyPreference: Double? = null)` accepte une préférence propre au calcul (le retry la conserve).
+- Texte de l'outil : `· 72 % de rues nouvelles` sur chaque proposition quand une lecture existe ; sans trace exploitable, une phrase « Nouveauté non évaluée… » plutôt qu'un pourcentage inventé. Jamais de coordonnées.
+- `AssistantPlannerPrompt.kt` : ligne « Si la personne veut changer, découvrir ou éviter ses parcours habituels, appelle calculer_itineraire avec nouveaute=true. »
+- Test : `RouteToolNoveltyTest` (6 tests, réponses IGN simulées : schéma, pourcentages sans coordonnées, tri, repli sans historique, session inchangée, consigne du prompt). `CloudAssistantTest`, `CloudConnectorTest`, `AnthropicWebSourcesTest` et `*Route*` (connectors) restent verts.
