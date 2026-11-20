@@ -18,6 +18,8 @@ class GeofabrikDownload(
     /** Débit maximal, en octets par seconde : la carte et l'appli restent fluides pendant le téléchargement. */
     private val maxBytesPerSecond: Long = 4L * 1024 * 1024,
     private val sleep: (Long) -> Unit = { Thread.sleep(it) },
+    /** Espace libre réel du disque qui reçoit le fichier : on n'entame jamais la marge du téléphone. */
+    private val freeBytes: (File) -> Long = { dir -> generateSequence(dir) { it.parentFile }.firstOrNull { it.exists() }?.usableSpace ?: Long.MAX_VALUE },
 ) {
     sealed class Result {
         data class Done(val file: File, val md5: String) : Result()
@@ -40,10 +42,17 @@ class GeofabrikDownload(
         }
         try {
             val status = c.responseCode
+            if (status == 416) {
+                // Partiel déjà complet ou extrait republié plus court : on repart de zéro au prochain essai.
+                partial.delete(); return Result.Failed("Extrait Geofabrik mis à jour entre-temps : le téléchargement repart de zéro.", true)
+            }
             val resumed = status == 206
             if (status != 200 && !resumed) return Result.Failed("Geofabrik a répondu $status.", status >= 500 || status == 429)
             val total = c.getHeaderField("Content-Length")?.toLongOrNull()?.let { if (resumed) it + already else it }
             if (!resumed && partial.exists()) partial.delete()
+            val remaining = total?.let { it - (if (resumed) already else 0L) } ?: 0L
+            if (freeBytes(partial.parentFile ?: partial) < remaining + HEADROOM_BYTES)
+                return Result.Failed("Pas assez de place libre sur le téléphone : il faut ${(remaining + HEADROOM_BYTES) / (1024 * 1024)} Mo libres.", false)
             partial.parentFile?.mkdirs()
             var done = if (resumed) already else 0L
             java.io.FileOutputStream(partial, resumed).use { out -> copyThrottled(c.inputStream, out) { n -> done += n; onProgress(done, total) } }
@@ -71,6 +80,8 @@ class GeofabrikDownload(
     }
 
     companion object {
+        /** Marge laissée libre sur le téléphone, en plus du fichier : base SQLite à construire, sauvegardes, système. */
+        const val HEADROOM_BYTES = 1024L * 1024 * 1024
         fun md5(file: File): String {
             val d = MessageDigest.getInstance("MD5")
             file.inputStream().use { s -> val b = ByteArray(256 * 1024); while (true) { val n = s.read(b); if (n < 0) break; d.update(b, 0, n) } }

@@ -57,4 +57,23 @@ class GeofabrikDownloadTest {
         assertTrue(r is GeofabrikDownload.Result.Failed)
         assertFalse(partial.exists())
     }
+
+    @Test fun aFullPhoneIsNeverFilledAndKeepsItsPartial(): Unit = runBlocking {
+        val partial = tmp.newFile("corse3.part").apply { writeBytes(payload.copyOfRange(0, 1000)) }
+        val r = GeofabrikDownload(open = { Wire(it) }, sleep = {}, freeBytes = { GeofabrikDownload.HEADROOM_BYTES }).fetch(region, partial) { _, _ -> }
+        r as GeofabrikDownload.Result.Failed
+        assertFalse(r.retryable); assertTrue(r.reasonFr, r.reasonFr.contains("place libre"))
+        assertEquals(1000L, partial.length())
+    }
+
+    @Test fun aRangeRefusedAfterRepublicationRestartsFromZero(): Unit = runBlocking {
+        val partial = tmp.newFile("corse4.part").apply { writeBytes(payload) }
+        val r = GeofabrikDownload(open = { object : HttpURLConnection(it) {
+            override fun getResponseCode() = if (url.path.endsWith(".md5")) 200 else 416
+            override fun getInputStream() = ByteArrayInputStream("$md5  x\n".toByteArray())
+            override fun connect() {}; override fun disconnect() {}; override fun usingProxy() = false
+        } }, sleep = {}).fetch(region, partial) { _, _ -> }
+        assertTrue((r as GeofabrikDownload.Result.Failed).retryable)
+        assertFalse(partial.exists())
+    }
 }
