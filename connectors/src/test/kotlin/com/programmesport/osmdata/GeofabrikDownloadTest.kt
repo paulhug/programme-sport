@@ -1,0 +1,60 @@
+package com.programmesport.osmdata
+
+import com.programmesport.MapChannel
+import com.programmesport.MapNetworkPolicy
+import java.io.ByteArrayInputStream
+import java.io.ByteArrayOutputStream
+import java.net.HttpURLConnection
+import java.net.URL
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.*
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+
+class GeofabrikDownloadTest {
+    @get:Rule val tmp = TemporaryFolder()
+    private val region = OsmRegionCatalog.byId("europe/france/corse")!!
+    private val payload = ByteArray(300_000) { (it % 251).toByte() }
+    private val md5 = java.security.MessageDigest.getInstance("MD5").digest(payload).joinToString("") { "%02x".format(it) }
+    private val ranges = mutableListOf<String?>()
+
+    private inner class Wire(url: URL) : HttpURLConnection(url) {
+        private fun from() = getRequestProperty("Range")?.removePrefix("bytes=")?.removeSuffix("-")?.toInt() ?: 0
+        override fun getResponseCode(): Int = if (url.path.endsWith(".md5")) 200 else if (getRequestProperty("Range") != null) 206 else 200
+        override fun getInputStream() = if (url.path.endsWith(".md5")) ByteArrayInputStream("$md5  corse-latest.osm.pbf\n".toByteArray()) else {
+            ranges += getRequestProperty("Range")
+            ByteArrayInputStream(payload.copyOfRange(from(), payload.size))
+        }
+        override fun getHeaderField(name: String?): String? =
+            if (name == "Content-Length" && !url.path.endsWith(".md5")) (payload.size - from()).toString() else null
+        override fun connect() {}
+        override fun disconnect() {}
+        override fun usingProxy() = false
+        override fun getOutputStream() = ByteArrayOutputStream()
+    }
+
+    @Test fun onlyCatalogExtractsArePermitted() {
+        assertEquals(OsmModules.HOST, MapNetworkPolicy.url(region.pbfUrl, MapChannel.OSM_EXTRACT).host)
+        assertEquals(OsmModules.HOST, MapNetworkPolicy.url(region.md5Url, MapChannel.OSM_EXTRACT).host)
+        for (bad in listOf("https://download.geofabrik.de/europe/france/inconnue-latest.osm.pbf", "https://download.geofabrik.de/index-v1.json",
+            "https://example.org/europe/france/corse-latest.osm.pbf", "https://download.geofabrik.de/europe/france/corse-latest.osm.pbf?x=1"))
+            assertThrows(bad, IllegalArgumentException::class.java) { MapNetworkPolicy.url(bad, MapChannel.OSM_EXTRACT) }
+        for (r in OsmRegionCatalog.ALL) MapNetworkPolicy.url(r.pbfUrl, MapChannel.OSM_EXTRACT)
+    }
+
+    @Test fun aPartialFileResumesWithRangeAndIsCheckedByMd5(): Unit = runBlocking {
+        val partial = tmp.newFile("corse.part").apply { writeBytes(payload.copyOfRange(0, 100_000)) }
+        val r = GeofabrikDownload(open = { Wire(it) }, sleep = {}).fetch(region, partial) { _, _ -> } as GeofabrikDownload.Result.Done
+        assertEquals(listOf<String?>("bytes=100000-"), ranges)
+        assertEquals(md5, r.md5)
+        assertArrayEquals(payload, partial.readBytes())
+    }
+
+    @Test fun aWrongSumDeletesTheFile(): Unit = runBlocking {
+        val partial = tmp.newFile("corse2.part").apply { writeBytes(ByteArray(10) { 7 }) } // préfixe faux : la somme finale diffère
+        val r = GeofabrikDownload(open = { Wire(it) }, sleep = {}).fetch(region, partial) { _, _ -> }
+        assertTrue(r is GeofabrikDownload.Result.Failed)
+        assertFalse(partial.exists())
+    }
+}
