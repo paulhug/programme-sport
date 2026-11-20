@@ -136,6 +136,14 @@ internal fun RoutePlannerScreen(
     val mapControls = remember { OutdoorMapControls() }
     var plannerOpen by rememberSaveable { mutableStateOf(false) }
     var searchOpen by rememberSaveable { mutableStateOf(false) }
+    // Option « Nouveauté » : « Mes classiques » (0.0, comportement actuel) ou « Découvrir » (0.8). RAM seulement.
+    var discover by remember(controller) { mutableStateOf(controller.noveltyPreference > 0.0) }
+    val setDiscover: (Boolean) -> Unit = { on ->
+        discover = on
+        controller.noveltyPreference = if (on) RouteNoveltyHistory.DISCOVER_PREFERENCE else 0.0
+    }
+    // Un contrôleur sans source d'historique (écran ouvert hors AppModel) reçoit celle des traces enregistrées.
+    LaunchedEffect(controller, vm) { if (controller.noveltyHistory == null) controller.noveltyHistory = { vm.routeNoveltyHistory.index() } }
     // A searched place is a camera destination, never an implicitly retained departure.
     var focusedSearchPlace by mapState.place
     var searchPlaceNoticeVisible by mapState.noticeVisible
@@ -921,6 +929,20 @@ internal fun RoutePlannerScreen(
                         }
                     })
         }
+        @OptIn(ExperimentalMaterial3Api::class)
+        @Composable fun NoveltyChoice() {
+            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().testTag("route-novelty")) {
+                    SegmentedButton(!discover, { setDiscover(false) }, SegmentedButtonDefaults.itemShape(0, 2),
+                        modifier = Modifier.heightIn(min = 48.dp).testTag("route-novelty-classics")) { Text("Mes classiques") }
+                    SegmentedButton(discover, { setDiscover(true) }, SegmentedButtonDefaults.itemShape(1, 2),
+                        modifier = Modifier.heightIn(min = 48.dp).testTag("route-novelty-discover")) { Text("Découvrir") }
+                }
+                Text(if (discover) "Les boucles générées favorisent les rues que tu n'as jamais parcourues, d'après tes traces enregistrées sur cet appareil."
+                    else "Les boucles générées restent celles qui collent le mieux à la distance demandée.",
+                    style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("route-novelty-hint"))
+            }
+        }
         @Composable fun SimplePlannerBody() {
             RecordingControls(false)
             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -953,6 +975,7 @@ internal fun RoutePlannerScreen(
                             label = { Text(title) }, modifier = Modifier.weight(1f).testTag("travel-$id"))
                     }
                 }
+                NoveltyChoice()
                 fieldPendingPlace?.let { place ->
                     PlaceConfirmation(place, { choose(it.point, it.label) }, { pickOnMap = true; searchOpen = false }, { fieldPendingPlace = null; fieldSearchTarget = null; searchingStop = null; editingStopId = null; pendingIndex = -1; controller.dismissPlaces() })
                 }
@@ -966,6 +989,9 @@ internal fun RoutePlannerScreen(
                     val climb = route.ascentM?.let { "+${number(it)} m" } ?: "D+ inconnu"
                     Text("${number(route.distanceM / 1000)} km · $duration · $climb", Modifier.testTag("route-simple-result"),
                         style = MaterialTheme.typography.bodyMedium, maxLines = 1)
+                    state.noveltyReadings[route.id]?.let {
+                        Text(RouteNoveltyHistory.label(it), Modifier.testTag("route-novelty-share"), style = MaterialTheme.typography.bodySmall)
+                    }
                 }
                 RouteSearchStatus(state, {controller.cancel(renderedOperation)}, {controller.retry(renderedOperation)})
                 localError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
@@ -1042,6 +1068,7 @@ internal fun RoutePlannerScreen(
                         )
                     }
                 }
+                NoveltyChoice()
                 val modeReading = com.programmesport.outing.OutdoorUse.modes().let { modes ->
                     modes.firstOrNull { it.travel.name == travel && it.mode.name == mode }
                         ?: modes.firstOrNull { it.travel.name == travel }
@@ -1172,6 +1199,9 @@ internal fun RoutePlannerScreen(
                             Modifier.fillMaxWidth().heightIn(min = 48.dp),
                         ) {
                             Text("$mark$qualifier${r.name} · ${number(r.distanceM/1000)} km")
+                        }
+                        state.noveltyReadings[r.id]?.let {
+                            Text(RouteNoveltyHistory.label(it), Modifier.testTag("route-novelty-share-${r.id}"), style = MaterialTheme.typography.bodySmall)
                         }
                     }
                     Text(

@@ -31,6 +31,8 @@ data class PlannerState(
     val requestActive: Boolean = false,
     val currentRouteIds: Set<String> = emptySet(),
     val operation:RouteOperation?=null,
+    /** Part de rues nouvelles (0.0..1.0) par identifiant de parcours, en mémoire seulement. */
+    val noveltyReadings: Map<String, Double> = emptyMap(),
 ) {
     fun kind(route: RunningRoute): RouteProposalKind = when {
         route.id in currentRouteIds -> RouteProposalKind.CURRENT
@@ -64,6 +66,16 @@ class RouteController(private val scope: CoroutineScope, private val service: Ro
     private var job: Job? = null
     private var generation = 0L
     private var retryAction: (() -> Unit)? = null
+    /**
+     * Option « Nouveauté » de la session (mémoire seulement, jamais stockée) : 0.0 = « Mes classiques »,
+     * valeur actuelle de l'application ; > 0 = « Découvrir ». Lue à chaque calcul.
+     */
+    @Volatile var noveltyPreference: Double = 0.0
+        set(value) { field = value.takeIf { it.isFinite() }?.coerceIn(0.0, 1.0) ?: 0.0 }
+    /** Préférence réellement appliquée au calcul en cours (0.0 sans historique exploitable). */
+    @Volatile private var appliedNovelty: Double = 0.0
+    /** Fournit l'index des traces déjà parcourues, hors du fil principal. Null : pas d'historique. */
+    @Volatile var noveltyHistory: (suspend () -> NoveltyIndex?)? = null
     private var lastRequest: RouteRequest? = null
     // Arrival order is independent of the ranking used to display the proposals.
     private val alternativeOrder = linkedSetOf<String>()
@@ -228,6 +240,16 @@ class RouteController(private val scope: CoroutineScope, private val service: Ro
                     alternativeOrder.firstOrNull { it != retained?.id } ?: alternativeOrder.first())
                 alternativeNames.keys.retainAll(alternativeOrder)
                 merged.filter { it.id in alternativeOrder }.map { it.copy(name = alternativeNames[it.id] ?: it.name) }
+                    .let { named ->
+                        // « Découvrir » : la fusion trie par écart de distance ; avec des lectures de nouveauté, le tri
+                        // stable par score (écart + nouveauté) reprend la main. « Mes classiques » : rien ne change.
+                        val preference = appliedNovelty
+                        if (preference <= 0.0 || s.noveltyReadings.isEmpty()) named
+                        else {
+                            val target = RouteItinerary.target(request) ?: 0.0
+                            named.sortedBy { RouteNovelty.score(preference, it.distanceM, target, s.noveltyReadings[it.id] ?: 0.0) }
+                        }
+                    }
             } else merged
             // A previous explicit choice stays a separate, honestly identified proposal.
             // Partial legs remain inspectable, but never silently replace that choice.
@@ -394,6 +416,7 @@ class RouteController(private val scope: CoroutineScope, private val service: Ro
                     currentRouteIds = if (keepPrevious) it.currentRouteIds else emptySet(),
                     routes = if (keepPrevious) it.routes else listOfNotNull(retained),
                     alternativesRemoved = if (keepPrevious) it.alternativesRemoved else 0,
+                    noveltyReadings = if (keepPrevious) it.noveltyReadings else emptyMap(),
                     selected = retained,
                     places = emptyList(),
                     segments = emptyList(),
@@ -407,10 +430,23 @@ class RouteController(private val scope: CoroutineScope, private val service: Ro
             val previous = if (keepPrevious) state.value.routes else emptyList()
             val published = hashSetOf<String>()
             var latest: List<RunningRoute> = emptyList()
+            val preference = noveltyPreference
+            // Lecture seule de l'historique, hors du fil principal ; un échec ne bloque pas le calcul.
+            val history = if (preference > 0.0) {
+                try { noveltyHistory?.invoke() } catch (c: CancellationException) { throw c } catch (_: Exception) { null }
+            } else null
+            appliedNovelty = if (history != null) preference else 0.0
             val routes =
                 try {
                     service.compute(
                         request,
+                        noveltyPreference = if (history != null) preference else 0.0,
+                        noveltyHistory = history,
+                        onNovelty = { readings ->
+                            update(token) { s ->
+                                s.copy(noveltyReadings = s.noveltyReadings + readings.associate { it.routeId to it.newShare })
+                            }
+                        },
                         onRoutes = {
                             latest = it
                             try {

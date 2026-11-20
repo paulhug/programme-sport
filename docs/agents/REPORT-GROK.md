@@ -42,3 +42,15 @@ Je n'ai pas touché au contrôleur ni à l'interface (consigne).
 
 ## Boîte de réception
 `docs/agents/INBOX-GROK.md` n'existait pas sur `origin/claude/sharp-knuth-ox64hf` à chaque vérification (après chaque push) : aucune instruction reçue.
+
+---
+
+# Lot 2 — branche `grok/lot2` (depuis `origin/claude/sharp-knuth-ox64hf`, 96b3b9184)
+
+## Tâche 1 — Interface « Nouveauté » dans le planificateur
+- Fichiers : `connectors/.../RouteController.kt` (préférence de session `noveltyPreference`, source d'historique `noveltyHistory`, `PlannerState.noveltyReadings`, tri « Découvrir » dans `results()`), `app-ui/.../RoutePlanner.kt` (choix `route-novelty` : « Mes classiques » / « Découvrir » en SegmentedButton Material 3, présent dans le corps simple ET dans le corps « Circuit ou aller-retour » ; « X % de rues nouvelles » sous le résultat et sous chaque proposition), `app-ui/.../RouteNoveltyHistory.kt` (nouveau), `AppModel.kt` (branchement de l'historique sur `routeController`).
+- « Découvrir » = `noveltyPreference` 0.8 ; « Mes classiques » = 0.0 (comportement actuel, l'historique n'est même pas lu). Mémoire vive seulement, rien n'est stocké.
+- Historique : traces enregistrées relues par `outdoorRecording.measuredReading` (lecture seule, comme la carte), 200 plus récentes au plus, index construit sur `Dispatchers.Default`, mis en cache tant que la liste des sorties ne change pas. Une trace illisible est ignorée ; sans trace, le calcul reste celui d'avant.
+- Constat important : la fusion `RouteCollection.merge` du contrôleur retrie les propositions par écart de distance, ce qui annulait le classement de `compute`. Avec « Découvrir » le contrôleur retrie maintenant par `RouteNovelty.score` (la proposition retenue par défaut est la plus nouvelle). Avec « Mes classiques » rien ne change.
+- La nouveauté ne concerne que les boucles générées (`GENERATED_LOOP`) ; pour un itinéraire A → B ou par étapes, le choix est sans effet (la phrase d'aide le dit).
+- Tests : `RouteNoveltyPlannerTest` (app-ui, Robolectric : le choix existe, « Découvrir » → 0.8, retour à 0.0 ; historique borné à 200, cache, traces illisibles ; libellé) et `RouteControllerNoveltyTest` (connectors : préférence transmise, lectures publiées, tri, repli).

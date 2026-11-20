@@ -804,7 +804,9 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     }
 
     private val assistantGateway = AssistantGateway(cloudBudget=cloudBudget)
-    val routeController = RouteController(viewModelScope, app.cacheDir)
+    /** Option « Découvrir » : index des traces enregistrées (200 au plus, lecture seule, en cache, hors fil principal). */
+    internal val routeNoveltyHistory = RouteNoveltyHistory.forRuntime { (app as SportApplication).outdoorRecording }
+    val routeController = RouteController(viewModelScope, app.cacheDir).also { it.noveltyHistory = { routeNoveltyHistory.index() } }
     /** La recherche de lieux de l'Assistant (étapes d'un itinéraire), séparée de celle d'Explorer pour ne pas effacer son état. */
     /** OpenStreetMap pour l'Assistant : même porte qu'Explorer (un appel toutes les 2 s au plus, sans cache en clair). */
     private val osmSearch by lazy { MapHttp(java.io.File(app.cacheDir, "osm-gate"), minimumIntervalMillis = 2000).let { http ->
