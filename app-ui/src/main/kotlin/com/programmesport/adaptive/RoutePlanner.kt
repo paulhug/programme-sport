@@ -1760,8 +1760,10 @@ internal fun RoutePlannerScreen(
                     // Aucun parcours : « Sortie libre » démarre un enregistrement sans itinéraire (enterOuting). « Commencer » seulement avec un parcours choisi.
                     val nothingYet = !operationBusy && usableSelection == null && !outingActive && !trackingRoute && state.selected == null
                     val canStartRoute = !operationBusy && (usableSelection != null || outingActive || trackingRoute)
-                    if (!nothingYet && !canStartRoute && !operationBusy)
-                        Text("Choisis ou calcule un parcours pour pouvoir commencer, ou utilise Sortie libre sans parcours.", style = MaterialTheme.typography.bodySmall)
+                    if (nothingYet) Text("Indique un départ et une distance ou une arrivée : le parcours s'affichera ici, prêt à démarrer.",
+                        style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    else if (!canStartRoute && !operationBusy)
+                        Text("Choisis ou calcule un parcours pour pouvoir commencer.", style = MaterialTheme.typography.bodySmall)
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Button({ enterOuting() }, Modifier.weight(1f).heightIn(min = 48.dp).testTag("recording-start"),
                             enabled = canStartRoute || nothingYet) {
