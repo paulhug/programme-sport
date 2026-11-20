@@ -1,107 +1,113 @@
-# Rapport GLM — module « Relief et 3D » téléchargeable par région
+# Rapport GLM — modules « Relief et 3D »
 
-Branche : `glm/module-relief` (créée depuis `origin/claude/sharp-knuth-ox64hf` @ `18c712fa0`).
-Date : 20 novembre 2026.
+Branche du lot 1 : `glm/module-relief` (intégré par Claude le 20/11 — merci).
+Branche du lot 2 : `glm/lot2`, créée depuis `origin/claude/sharp-knuth-ox64hf` @ `c9dafad5a`.
+Mise à jour finale : 20 novembre 2026.
 
-## Fait
+## Lot 2 — brancher le relief téléchargé dans l'application
 
-1. **`engine-core/src/main/kotlin/com/programmesport/regional/DemModulePlan.kt`** (nouveau)
-   - `DemModulePlan.plan(bounds: MapBounds, maxZoom: Int = 12)` : pyramide complète z0..maxZoom
-     couvrant l'emprise (même maths slippy que `RegionalVectorDownloadPlan`), `tileCount`,
-     `estimatedBytes` (≈ 90 Ko = 92 160 octets par tuile), `maximumNoticeFr`.
-   - Refus au-delà de **1,5 Go estimés** (`MAX_MODULE_BYTES = 1_500_000_000`) ou de
-     **60 000 tuiles** (`MAX_TILES`), messages français clairs avec l'estimation réelle
-     (« Zone trop étendue : environ X,X Go … 1,5 Go maximum. Réduisez la zone ou le niveau de détail. »).
-   - Refus des emprises invalides (antiméridien, NaN, hors Mercator) et de maxZoom > 15
-     (la source Terrarium admise par `MapNetworkPolicy.terrainTile` s'arrête à z15).
+### 1. Gestion du module dans l'app — `app-ui/.../DemModulesImpl.kt` (nouveau)
 
-2. **`engine-core/src/main/kotlin/com/programmesport/regional/DemModuleDownloader.kt`** (nouveau)
-   - Sur le modèle de `RegionalVectorDownloader` : **aucun client HTTP dans engine-core**,
-     `fetch(tile, maximumResponseBytes)` fourni par l'appelant ; action explicite exigée
-     avant toute requête ; `checkActive()` **avant chaque tuile** (et après chaque fetch,
-     avant assemblage et avant publication).
-   - Spool par tuile dans `stagingRoot/<slug>/z-x-y.png` (écriture `.partial` + renommage :
-     un fichier `.png` final est toujours complet). **Reprise après coupure : les tuiles
-     déjà écrites sont sautées** sans nouvelle requête. Un marqueur `plan.json` vide le
-     staging si le plan (emprise, zoom, compte) change pour le même slug.
-   - Archive PMTiles **raster PNG** (type 2, compression tuiles « aucune ») construite en
-     flux par `PmTiles.buildRasterToFile` dans le staging, relue en entier
-     (`validate(TILE_PNG)`), puis **publiée atomiquement** (copie + `ATOMIC_MOVE` dans le
-     répertoire des modules, remplacement ou fallback `renameTo`).
-   - Vérification signature PNG, plafonds réels alignés sur le plan (tuile ≤ 2 Mio, spool
-     ≤ 1,495 Go, archive publiée ≤ 1,5 Go) ; métadonnées honnêtes (attribution Terrain
-     Tiles/Mapzen/AWS Open Data, `dataDateKind=source-date-unknown`, date de téléchargement).
-   - `installed()` : modules publiés relus depuis l'en-tête PMTiles + métadonnées (le slug
-     des métadonnées doit concorder avec le nom de fichier). `delete(slug)` : retrait explicite.
+- **`connectors/.../osmdata/RegionBounds.kt`** (nouveau) : table id → bbox des 48 régions du
+  catalogue `OsmRegionCatalog`, enveloppes approximatives documentées (marge ~0,2°, volontairement
+  larges). **`OsmModules.kt` n'est pas modifié.** Test : `RegionBoundsTest` (table = catalogue
+  exactement, boîtes valides, extrêmes connus contenus — Ajaccio/cap Corse, Oslo/Tromsø).
+- **`demPlanFor(region)`** (pur) : pyramide **z0..12** ; si la région ne tient pas dans les limites
+  du module (1,5 Go / 60 000 tuiles), repli au zoom le plus fin qui y entre (jusqu'à z8).
+  Résultat sur le catalogue réel (calcul slippy indépendant) : presque toutes les régions à z12 ;
+  Allemagne, Italie, Royaume-Uni, Pologne à **z11** ; Norvège et Suède à **z10** (≈ 0,9 Go et 0,4 Go).
+  Aucune région sans plan. Tests : `DemModulesPlanTest` (toutes régions couvertes, limites
+  respectées, corse z12 = 536 tuiles, mayotte z12, germany/italy z11, norway/sweden z10).
+- **`DemModulesImpl`** : états `NotInstalled / Waiting / Downloading(fraction) / Ready(taille, maxZoom)
+  / Failed`, fichiers **`filesDir/dem/<slug>.pmtiles`** (+ staging `filesDir/dem/staging/<slug>`,
+  reprise tuile par tuile du lot 1), `installed()` relu depuis les archives auto-descriptives.
+- **WorkManager** (`DemModuleWorker`) : Wi-Fi exigé par défaut (`UNMETERED`), batterie et stockage
+  non faibles, backoff exponentiel, une requête à la fois. *Priorité basse* : WorkManager n'a pas de
+  priorité explicite pour un travail non expédié ; traduite par ces contraintes, le séquencement
+  une-tuile-à-la fois et la cession à la carte. `checkActive()` avant chaque tuile lit
+  **`OsmModulesImpl.mapInUse`** → pause immédiate (`Waiting` + `Result.retry`), reprise sans rien
+  retélécharger. Le mécanisme d'annulation avant chaque tuile est prouvé par
+  `DemModuleDownloaderTest.cancellationBeforeEachTilePublishesNothingAndKeepsTheSpool` (lot 1) ;
+  le câblage ouvrier suit le modèle d'`OsmModuleWorker`.
+- **Fetch** : `MapTileHttp().response(url)` (transport existant, **canal TILE**, `terrainTile` déjà
+  admis — aucun hôte ajouté), gabarit `MapNetworkPolicy.TERRAIN_TILES` complété par tuile.
+- **Budget commun 15 Go** : `remainingBudgetBytes(osm)` = `OsmModules.BUDGET_BYTES − OSM − relief` ;
+  refus net avant tout travail. Tests : `DemModulesImplTest.budgetRefusalIsVisibleBeforeAnyScheduling`
+  (message « 15 Go », non retentable, zéro requête) et, côté écran, la barre commune
+  (320 Mo OSM + 51 Mo relief affichés).
+- `DemModulesImplTest.aPublishedModuleReadsReadyCoversItsViewAndCountsInTheSharedBudget` :
+  module réel publié par le moteur → état Prêt (taille, zoom), couverture de vue entière
+  (`covering`, `sourceUrl` en `pmtiles://…`), Paris/non-couverture → null, budget partagé exact,
+  suppression honnête (état, couverture et octets retombent à zéro).
+- Engine-core : seul ajout au lot 1, un crochet `onProgress(reçues, total)` sur
+  `DemModuleDownloader.download` (paramètre par défaut ; les tests du lot 1 restent verts).
 
-3. **`engine-core/src/main/kotlin/com/programmesport/regional/DemModuleSource.kt`** (nouveau)
-   - `InstalledDem` (slug, emprise, min/max zoom, fichier) et la **fonction pure**
-     `demSourceFor(viewport, installed): String?` → `"pmtiles://<chemin absolu>"` si un
-     module **couvre toute la vue**, sinon `null` (couverture partielle = null, liste
-     vide = null, viewport invalide = null). Aucune lecture disque, aucun branchement carte :
-     c'est la seule surface exposée pour Claude.
+### 2. Écran — `DownloadedMaps2027.kt`
 
-4. **`PmTiles.kt` modifié (compatibilité conservée)**
-   - Ajouts : `TILE_PNG = 2`, `COMPRESSION_NONE = 1`, `buildRasterToFile(...)` (écriture en
-     flux pour archives raster, plafonds passés par l'appelant), `headerBytes` et
-     `validate` prennent `tileType`/`tileCompression` **en paramètres par défaut**
-     (`TILE_MVT`/`GZIP`) — tous les appelants existants (tests compris) sont inchangés et
-     vérifient toujours `TILE_MVT` ; `RegionalMapStore` reste exclusivement vectoriel.
+Sous chaque région, `ReliefRow` : « Relief et 3D · environ X Mo » (estimation du plan, bouton
+Télécharger désactivé sans budget) ; en cours : pourcentage + barre + Pause ; prêt :
+« Relief prêt · X Mo · zooms 0 à N » + Supprimer ; échec : cause + Réessayer si retentable.
+La barre d'en-tête compte désormais **données détaillées + relief** sur le budget commun.
+Branché en production dans `NativeMap` (`DownloadedMaps2027(osm, dem)`).
+**Les deux cas existants de `DownloadedMaps2027Test` restent verts, inchangés** ; deux cas
+ajoutés : ligne Relief sous la région (téléchargement puis suppression) et barre de budget commune.
 
-5. **Tests** (`engine-core/src/test/kotlin/com/programmesport/regional/`)
-   - `DemModulePlanTest` : pyramide de Chamonix (6,80/45,85/6,95/45,98) = 24 tuiles
-     (z10 : 1 tuile `10/531/364`, z11 : 4, z12 : 9 — comptes vérifiés par un calcul slippy
-     indépendant du code) ; Alpes acceptées (8 235 tuiles ≈ 0,76 Go) ; France refusée
-     (3,7 Go estimés, message « 1,5 Go ») ; Europe refusée ; emprises/zooms invalides refusés.
-   - `DemModuleDownloaderTest` (6) : action explicite exigée (zéro fetch) ; module publié
-     **relu tuile par tuile identique aux octets fournis** (en-tête PNG, compression none,
-     bornes, 24 tuiles) + `demSourceFor` couverture ; **reprise après coupure réseau**
-     (6 tuiles spoolées, seules les 18 manquantes sont retéléchargées, archive complète) ;
-     annulation via `checkActive` (rien publié, spool conservé, reprise termine) ; changement
-     de plan pour un même slug → staging vidé et tout retéléchargé ; tuile non-PNG →
-     aucun module partiel publié.
-   - `DemModuleSourceTest` : couverture complète → URL `pmtiles://…`, tout le reste → null,
-     premier module couvrant de la liste gagne.
+### 3. Carte — `MapLibreRouteRenderer.kt` / `NativeMap.kt` / `RoutePlanner.kt`
 
-## Commits
+- `NativeRouteMap` calcule, pour l'enveloppe visible (`coverageEnvelope`), le module couvrant via
+  `DemModulesImpl.covering()` — construit sur la fonction pure **`demSourceFor`** du moteur — et
+  fabrique l'URL par `RegionalMapStyle.fileUrl` : **`pmtiles://file://<chemin>`**, schéma que
+  MapLibre Android lit depuis 11.7.0 (projet en 13.6.1, cf. `RegionalMapStyle.kt`). Aucune URL
+  réseau n'est émise pour ce relief.
+- `routeMapStyle` crée la source `terrain-dem` (raster-dem, terrarium, 256) : **module local
+  prioritaire** (maxzoom = zoom du module, ≤ 12) dès qu'il couvre la vue, **sinon le serveur
+  Terrarium admis** (maxzoom 14, comportement inchangé) ; hors ligne (zone IGN téléchargée ou carte
+  régionale) sans module couvrant : **aucune** source de relief plutôt qu'une requête cachée.
+  Toujours rien à plat (terrain3D seul quand la caméra est inclinée).
+- **Pas de rechargement au déplacement** : l'URL du relief est une clé du calcul de style
+  (`computed(...)`), elle ne change que quand la couverture bascule ; glisser dans la zone couverte
+  ne réinstalle pas le style.
+- Branché en production : `RoutePlanner` passe `vm.demModules` (`AppModel.demModules`).
+- Tests : `RouteMapStyleTerrainDemTest` (4) — URL locale exacte/maxzoom/terrarium et aucune trace
+  réseau dans la source locale ; serveur admis sinon ; hors ligne sans module = rien, avec module =
+  relief local ; rien à plat.
 
-- `glm/module-relief` : « Module Relief et 3D : plan, téléchargeur reprenable, source carte » (voir `git log` de la branche).
+### Commits (glm/lot2)
 
-## Tests
+1. `4b9da0ad5` Relief par région : boîtes du catalogue, planificateur, module applicatif WorkManager avec budget commun
+2. `908ba56f6` Écran Cartes téléchargées : ligne Relief et 3D par région, budget commun affiché
+3. `4a6b14344` Carte : le relief local couvre la vue via pmtiles, sinon le serveur admis, sans rechargement au glissement
 
-- `./gradlew :engine-core:test --tests "*Dem*"` : **verts** (DemModuleDownloaderTest 6/6,
-  DemModulePlanTest 3/3, DemModuleSourceTest 1/1 ; les classes « …OnDemand… » attrapées par
-  le filtre sont également vertes).
-- `./gradlew :engine-core:test --tests "com.programmesport.regional.*"` : 38/42 verts ;
-  **les 4 rouges existent à l'identique sur le commit de base `18c712fa0`** (vérifié en
-  stashant mes changements) : `symlinkHostileArchiveAndWideHashStayHonest`,
-  `realLegacyArchiveReopens…`, `openMapTilesArchiveImports…`,
-  `streamingWriterMatchesExistingCodecAndRejectsSymlinkInput` — échecs d'environnement
-  Windows local (privilège symlink manquant, fixtures), **aucun lien avec mes changements**,
-  aucun test existant affaibli ni assertion retirée.
+## VÉRIFICATION FINALE — 20/11/2026
 
-## Limites et remarques
+Chaque exigence relue et prouvée :
 
-- **60 000 tuiles vs 1,5 Go** : avec l'estimation demandée de 90 Ko/tuile, le plafond
-  d'octets (≈ 16 276 tuiles) est toujours atteint avant celui des tuiles. Les deux limites
-  sont implémentées comme demandé ; celle des tuiles est une ceinture de sécurité si
-  l'estimation change.
-- Le `delete(slug)` du téléchargeur est un retrait fichier minimal (le module a son propre
-  répertoire, hors du stockage chiffré et des budgets `.omap`/régional existants) — aucun
-  branchement UI fait, conformément à la mission.
-- L'archive raster utilise la compression de tuiles « aucune » (PNG déjà compressés) :
-  relecture plus simple côté carte, cohérent avec les lecteurs PMTiles raster. Claude
-  branchera `demSourceFor` sur la source `raster-dem` (encoding terrarium) de
-  `MapLibreRouteRenderer` — le format d'URL `pmtiles://<chemin absolu>` (trois slashes
-  effectifs sur chemin Unix) est documenté dans `DemModuleSource.kt`.
-- Assemblage : le staging des tuiles + l'archive en construction coexistent (≈ 2× la
-  taille des données en pointe) avant publication atomique ; acceptable pour 1,5 Go max.
+| Exigence | Preuve |
+|---|---|
+| Région du catalogue + bbox sans modifier OsmModules.kt | `RegionBoundsTest` (2) ; diff sans OsmModules.kt |
+| Plan maxZoom 12 (repli documenté pour vastes régions) | `DemModulesPlanTest` (2) |
+| WorkManager Wi-Fi/basse priorité, pause quand la carte est utilisée | code `DemModuleWorker` (contraintes, `mapInUse` lu avant chaque tuile) ; mécanisme d'annulation prouvé par `DemModuleDownloaderTest` |
+| Fetch par MapTileHttp canal TILE, aucun hôte nouveau | code ouvrier ; `NetworkPolicyHostsAuditTest`/`MapOverlayPolicyTest` verts |
+| filesDir/dem/<slug>.pmtiles | `DemModulesImplTest.aPublishedModule…` |
+| États (fraction, taille, échec) + budget commun | `DemModulesImplTest` (2), `DownloadedMaps2027Test` (4) |
+| Écran : deuxième ligne + Télécharger/Pause/Supprimer + progression, test existant intact | `DownloadedMaps2027Test` : 2 cas anciens verts inchangés + 2 nouveaux |
+| Carte : source locale pmtiles://… sinon en ligne, sans rechargement au déplacement | `RouteMapStyleTerrainDemTest` (4) ; clé de style = URL de couverture |
+| Compilation | `:app-ui:compileDebugKotlin` BUILD SUCCESSFUL ; modules engine-core/connectors compilés via leurs tests |
+| Tests | engine-core `regional.*` : 38/42 (les 4 rouges **préexistants, re-prouvés identiques sur `c9dafad5a` base** : privilège symlink Windows + fixtures — aucune altitude de mes changements) ; **connectors complet vert** ; app-ui ciblé : Dem/DownloadedMaps/RouteMapStyle **12/12 verts** ; lot 1 Dem engine-core 10/10 verts |
+| Gate | `python3 tools/v2/quality/gate.py --strict` → « 0 erreur, 0 avertissement », **exit 0** |
+| Fichiers interdits | `git diff --name-only c9dafad5..glm/lot2` : 13 fichiers, tous dans engine-core/connectors/app-ui (mes modules + branchemments demandés) ; **rien sous tools/v2, docs/evidence, stockage chiffré, schémas, permissions, signature** |
 
-## Questions
+Limites honnêtes :
+- les 4 tests régionaux rouges sont un fait d'environnement Windows local (symlink), re-vérifiés
+  sur le commit de base sans mes changements ;
+- la pause « carte utilisée » suit le modèle `OsmModuleWorker` (pas de test WorkManager dédié :
+  WorkManager n'est pas initialisé en test unitaire — documenté ci-dessus) ;
+- « priorité basse » WorkManager : contraintes + séquencement + cession à la carte (pas d'API de
+  priorité non expédiée) ;
+- zoom < 12 pour les vastes régions (jamais < z10 sur le catalogue), estimations toutes ≤ 1,35 Go.
 
-1. La vue « couvre la vue » est interprétée comme **containement complet** de la vue dans
-   l'emprise du module (couverture partielle → null, retour au réseau). Confirmer si une
-   couverture partielle avec bascule locale/réseau est souhaitée un jour.
-2. Budget disque : les modules de relief vivent dans leur propre répertoire, sans plafond
-   global multi-modules (chaque module ≤ 1,5 Go, mais N modules possibles). Faut-il un
-   plafond d'ensemble côté intégration Android ?
+**PRÊT À INTÉGRER**
+
+## TOUS LES LOTS TERMINÉS
+
+(Lot 1 `glm/module-relief` intégré par Claude le 20/11 ; lot 2 `glm/lot2` : rapport ci-dessus.)
