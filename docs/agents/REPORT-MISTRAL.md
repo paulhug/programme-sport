@@ -216,3 +216,10 @@ PAS ENCORE PRÊT : tout ce qui était demandé est fait et vérifié point par p
   1. (bloquant) `engine-core/.../OsmOpeningHoursTest.kt:11` : nom `24/7 is always open` → `24-7 is always open` (« / » interdit dans un nom JVM, bloquait compileTestKotlin) ;
   2. `app-ui/.../CloudAssistant.kt` (TrekTool) : `TrekFacts(days - 1, …)` et `if (near == null && n < days) withoutLodging++` (nuits = jours − 1, sans compter l'arrivée) ;
   3. `app-ui/.../AssistantRouteCards2027.kt` : fonction morte `routeDurationFr` supprimée (plus aucun appel).
+
+---
+
+## Revue GLM — résultat final
+- Tour 2 (commit revue `d2dbbecbf`) : verdict « VALIDÉ : prêt à intégrer » — `:engine-core:test` 65 tests 0 échec, `:app-ui:testDebugUnitTest` (Trek/CloudAssistant/AssistantRoute) 36 tests 0 échec, compilations BUILD SUCCESSFUL, `gate.py --strict` exit 0, corrections du tour 1 toutes vérifiées dans `83a338373`, aucun fichier hors liste.
+
+TOUS LES LOTS TERMINÉS — VALIDÉ PAR GLM (commit ad9956882fe9c366c2c0be83e01d7f0bb0827248)
