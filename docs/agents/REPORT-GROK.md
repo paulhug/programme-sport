@@ -68,3 +68,14 @@ TOUS LES LOTS TERMINÉS
 - Tour 2 (revue GLM @ bae8c30b8) → points 1, 2, 3 corrigés → commit `97ee98be27bf893c3727013036d3af04b22b6440` : (1) SortieLibrePlannerTest.kt:44 performScrollTo() retiré sur recording-start ; (2) TodaySessionCardCollapseTest.kt:44-45 assertIsDisplayed → assertExists pour today-why / today-session-collapse ; (3) DigitalBody2027.kt:796 LazyColumn region-history → fillMaxHeight(0.5f) (fiche à mi-hauteur fixe, test existant DigitalBodyFirstUsefulStateTest réparé côté code, test non modifié). gate 0. Signé Mistral.
 
 - Tour 3 (revue GLM) → point 1 corrigé → commit `2184b8ddbcbb527af4e090715ac483894f2501d6` : RoutePlanner.kt, bloc actions — restauration des deux phrases d'aide exactes de la base (géométrie du panneau identique → sheetHeight → cameraPadding inchangés → centrage caméra exact restauré) tout en gardant le bouton « Sortie libre » actif quand aucun parcours (tâche 16). Test OutdoorDepartureRetentionTest non modifié. gate 0. Signé Mistral.
+
+---
+
+## Résultat final de la revue GLM (glm/revue-grok)
+
+- Tour 4 (verdict « VALIDÉ : prêt à intégrer ») sur le commit `36045b061341078f1f9d3790c24162507e912b6e` : compiles BUILD SUCCESSFUL ; `OutdoorDepartureRetentionTest` 16/16 verts (centrage caméra réparé) ; sélection app-ui 147 tests dont seuls 7 échecs d'environnement (SDK 36/Java 21 ×5, temp Windows ×2), aucun imputable au lot ; engine-core 3 367 tests avec seulement les 12 échecs préexistants d'environnement ; connectors 0 échec ; gate --strict exit 0.
+- Les 4 tours ont corrigé : compilation (`hero.actionFr`), 2 tests nouveaux (scroll/visibilité), hauteur de fiche stable (`fillMaxHeight(0.5f)`), centrage caméra exact (phrases d'aide restaurées).
+
+TOUS LES LOTS TERMINÉS — VALIDÉ PAR GLM (commit 36045b061341078f1f9d3790c24162507e912b6e)
+
+*Signé Mistral. Note de fusion pour Claude (reprise de la revue) : seul REPORT-GROK.md entre en conflit à la fusion ; le code fusionne seul.*
