@@ -629,6 +629,8 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
     externalChrome: Boolean = false,
     /** Contour d'une commune recherchée (GeoJSON), tracé seulement après une recherche de commune. */
     communeOutlineJson: String? = null,
+    /** Mode fantôme : le point gris de la sortie de référence (source « ghost-point »), absent hors mode fantôme. */
+    ghostPoint: GeoPoint? = null,
     themes: Set<MapTheme> = emptySet(),
     /** Parcs de sport lus à la demande (GeoJSON), null tant qu'il n'y a rien à montrer. */
     fitnessJson: String? = null,
@@ -1282,6 +1284,10 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
         allowed=currentStyleOwner,currentStyle={map?.style}) { style ->
         style.getSourceAs<GeoJsonSource>("commune-outline")?.setGeoJson(communeOutlineJson ?: """{"type":"FeatureCollection","features":[]}""")
     }
+    NativeMapStyleEffect(actualStyle,admittedStyle,foreground,ghostPoint to Unit,
+        allowed=currentStyleOwner,currentStyle={map?.style}) { style ->
+        style.getSourceAs<GeoJsonSource>("ghost-point")?.setGeoJson(mapPointsJson(listOfNotNull(ghostPoint)))
+    }
     NativeMapStyleEffect(actualStyle,admittedStyle,foreground,inspected to pointDraft,
         allowed=currentStyleOwner,currentStyle={map?.style}) { style ->
         style.getSourceAs<GeoJsonSource>("inspection")?.setGeoJson(mapPointsJson(listOfNotNull(pointDraft ?: inspected)))
@@ -1757,6 +1763,9 @@ internal fun routeMapStyle(layers: List<MapLayer>, route: RunningRoute?, alterna
         "circle-stroke-width" to JsonPrimitive(2.5),"circle-stroke-color" to literal("#FFFDF7")))
     data("waypoints",mapPointsJson(route?.waypoints?.map {it.point}.orEmpty()))
     data("origin",mapPointsJson(listOfNotNull(origin)));data("venue",mapPointsJson(listOfNotNull(venue)));data("inspection",mapPointsJson(emptyList()))
+    data("ghost-point",mapPointsJson(emptyList()))
+    layer("ghost-point-marker","circle","ghost-point",paint("circle-radius" to JsonPrimitive(7),"circle-color" to literal("#8A8F98"),
+        "circle-stroke-width" to JsonPrimitive(2.5),"circle-stroke-color" to literal("#FFFDF7")))
     listOf("waypoints" to "#FFFDF7","origin" to "#237E73","venue" to "#C06D45","inspection" to "#7051CA").forEach { (id,color)->
         layer("$id-marker","circle",id,paint("circle-radius" to JsonPrimitive(if(id=="inspection")7 else if(id=="origin")9 else 5),"circle-color" to literal(color),
             "circle-stroke-width" to JsonPrimitive(2.5),"circle-stroke-color" to literal("#FFFDF7")))

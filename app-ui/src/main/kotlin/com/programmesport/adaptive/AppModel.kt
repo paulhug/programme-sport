@@ -687,6 +687,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                             }
                         }),
                         TraceTool({ runCatching { (getApplication<android.app.Application>() as SportApplication).outdoorRecording.store }.getOrNull() }),
+                        CompareOutingTool({ runCatching { (getApplication<android.app.Application>() as SportApplication).outdoorRecording.store }.getOrNull() }),
                         OutingTool(routeController,
                             water = { box -> osmSearch.lookup(box, OsmPlaces.Category.WATER, java.time.LocalDate.now(java.time.ZoneOffset.UTC).toString()) },
                             get = { url -> kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { runCatching {
@@ -808,7 +809,11 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     }
 
     private val assistantGateway = AssistantGateway(cloudBudget=cloudBudget)
-    val routeController = RouteController(viewModelScope, app.cacheDir)
+    /** Option « Découvrir » : index des traces enregistrées (200 au plus, lecture seule, en cache, hors fil principal). */
+    internal val routeNoveltyHistory = RouteNoveltyHistory.forRuntime { (app as SportApplication).outdoorRecording }
+    /** Référence du mode fantôme : en mémoire seulement, jamais enregistrée. */
+    internal val ghostSession = GhostSession()
+    val routeController = RouteController(viewModelScope, app.cacheDir).also { it.noveltyHistory = { routeNoveltyHistory.index() } }
     /** La recherche de lieux de l'Assistant (étapes d'un itinéraire), séparée de celle d'Explorer pour ne pas effacer son état. */
     /** OpenStreetMap pour l'Assistant : même porte qu'Explorer (un appel toutes les 2 s au plus, sans cache en clair). */
     private val osmSearch by lazy { MapHttp(java.io.File(app.cacheDir, "osm-gate"), minimumIntervalMillis = 2000).let { http ->
@@ -2863,7 +2868,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     internal suspend fun noteUnifiedJournalCommitted() {
         journalRecoveryGeneration++;journalRecoveryPoints.value=null;journalRecoveryError.value=null
         invalidateAssistantPresentation();discardBackupPreview();health.discardPreview()
-        routeController.invalidate();routePlannerPrivateDraft.clear();closeShuttleAudio();globalSearchContext=GlobalSearchContext()
+        routeController.invalidate();routePlannerPrivateDraft.clear();ghostSession.clear();closeShuttleAudio();globalSearchContext=GlobalSearchContext()
         try {healthAuto.disable();unifiedRestoreAutoStopFailed=false}catch(t:Exception) {
             unifiedRestoreAutoStopFailed=true
             message.value="Le journal est restauré. Vérifie les réglages de synchronisation automatique."
@@ -2911,7 +2916,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         val previewCleanupIncomplete = !releaseBackupPreview()
         health.discardPreview()
         routeController.invalidate()
-        routePlannerPrivateDraft.clear()
+        routePlannerPrivateDraft.clear();ghostSession.clear()
         closeShuttleAudio()
         globalSearchContext = GlobalSearchContext()
         dataEpoch.value++
@@ -2952,7 +2957,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         longExport = null
         healthAuto.disable()
         routeController.invalidate()
-        routePlannerPrivateDraft.clear()
+        routePlannerPrivateDraft.clear();ghostSession.clear()
         val atelier = if (ambitionAtelierOwner.isInitialized()) ambitionAtelierOwner.value else null
         atelier?.pauseForReset()
         try {

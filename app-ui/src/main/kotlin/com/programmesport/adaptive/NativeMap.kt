@@ -270,6 +270,8 @@ internal fun NativeRouteMap(
     onCameraSettled: (com.programmesport.experience.outdoor.OutdoorCameraPose) -> Unit = {},
     searchPlacePoint: GeoPoint? = null,
     communeOutlineJson: String? = null,
+    /** Mode fantôme : où serait la sortie de référence maintenant ; un point gris, jamais écrit. */
+    ghostPoint: GeoPoint? = null,
     searchPlaceLabelFr: String = "",
     onSearchPlaceTap: () -> Unit = {},
     onMapInteraction: () -> Unit = {},
@@ -962,7 +964,7 @@ internal fun NativeRouteMap(
                     pendingFit=false;frameDeparture=false
                     mapInteraction.value();freeCamera()
                 },positionProbe=positionProbe,
-                communeOutlineJson=communeOutlineJson,themes=themes,fitnessJson=fitnessJson,searchPlacePoint=searchPlacePoint,searchPlaceLabelFr=searchPlaceLabelFr,onSearchPlaceTap=onSearchPlaceTap,
+                communeOutlineJson=communeOutlineJson,ghostPoint=ghostPoint,themes=themes,fitnessJson=fitnessJson,searchPlacePoint=searchPlacePoint,searchPlaceLabelFr=searchPlaceLabelFr,onSearchPlaceTap=onSearchPlaceTap,
                 onPoiTap={ poi -> controls?.takeIf { it.owns(controlsOwner) }?.tappedPoi =
                     liveFix?.point?.let { from -> poi.copy(distanceM = com.programmesport.RouteMath.distance(from, poi.point)) } ?: poi },
                 cameraPadding=inset, externalChrome=bare, northReset=northReset, onBearing={ controls?.bearing=it }, cameraRequest=cameraTarget.request,

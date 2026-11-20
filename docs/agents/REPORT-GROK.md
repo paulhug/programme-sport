@@ -42,3 +42,65 @@ Je n'ai pas touché au contrôleur ni à l'interface (consigne).
 
 ## Boîte de réception
 `docs/agents/INBOX-GROK.md` n'existait pas sur `origin/claude/sharp-knuth-ox64hf` à chaque vérification (après chaque push) : aucune instruction reçue.
+
+---
+
+# Lot 2 — branche `grok/lot2` (depuis `origin/claude/sharp-knuth-ox64hf`, 96b3b9184)
+
+## Tâche 1 — Interface « Nouveauté » dans le planificateur
+- Fichiers : `connectors/.../RouteController.kt` (préférence de session `noveltyPreference`, source d'historique `noveltyHistory`, `PlannerState.noveltyReadings`, tri « Découvrir » dans `results()`), `app-ui/.../RoutePlanner.kt` (choix `route-novelty` : « Mes classiques » / « Découvrir » en SegmentedButton Material 3, présent dans le corps simple ET dans le corps « Circuit ou aller-retour » ; « X % de rues nouvelles » sous le résultat et sous chaque proposition), `app-ui/.../RouteNoveltyHistory.kt` (nouveau), `AppModel.kt` (branchement de l'historique sur `routeController`).
+- « Découvrir » = `noveltyPreference` 0.8 ; « Mes classiques » = 0.0 (comportement actuel, l'historique n'est même pas lu). Mémoire vive seulement, rien n'est stocké.
+- Historique : traces enregistrées relues par `outdoorRecording.measuredReading` (lecture seule, comme la carte), 200 plus récentes au plus, index construit sur `Dispatchers.Default`, mis en cache tant que la liste des sorties ne change pas. Une trace illisible est ignorée ; sans trace, le calcul reste celui d'avant.
+- Constat important : la fusion `RouteCollection.merge` du contrôleur retrie les propositions par écart de distance, ce qui annulait le classement de `compute`. Avec « Découvrir » le contrôleur retrie maintenant par `RouteNovelty.score` (la proposition retenue par défaut est la plus nouvelle). Avec « Mes classiques » rien ne change.
+- La nouveauté ne concerne que les boucles générées (`GENERATED_LOOP`) ; pour un itinéraire A → B ou par étapes, le choix est sans effet (la phrase d'aide le dit).
+- Tests : `RouteNoveltyPlannerTest` (app-ui, Robolectric : le choix existe, « Découvrir » → 0.8, retour à 0.0 ; historique borné à 200, cache, traces illisibles ; libellé) et `RouteControllerNoveltyTest` (connectors : préférence transmise, lectures publiées, tri, repli).
+
+## Tâche 2 — Nouveauté pour l'assistant
+- `CloudAssistant.kt`, `RouteTool` (calculer_itineraire) : paramètre booléen `nouveaute` au schéma (« true pour privilégier des rues jamais parcourues »), facultatif. `true` → « Découvrir » (0.8) pour CE calcul seulement ; `false` → 0.0 ; absent → le choix du planificateur (« Mes classiques » par défaut). La session du planificateur n'est jamais modifiée par l'outil.
+- Pour cela `RouteController.calculate(request, noveltyPreference: Double? = null)` accepte une préférence propre au calcul (le retry la conserve).
+- Texte de l'outil : `· 72 % de rues nouvelles` sur chaque proposition quand une lecture existe ; sans trace exploitable, une phrase « Nouveauté non évaluée… » plutôt qu'un pourcentage inventé. Jamais de coordonnées.
+- `AssistantPlannerPrompt.kt` : ligne « Si la personne veut changer, découvrir ou éviter ses parcours habituels, appelle calculer_itineraire avec nouveaute=true. »
+- Test : `RouteToolNoveltyTest` (6 tests, réponses IGN simulées : schéma, pourcentages sans coordonnées, tri, repli sans historique, session inchangée, consigne du prompt). `CloudAssistantTest`, `CloudConnectorTest`, `AnthropicWebSourcesTest` et `*Route*` (connectors) restent verts.
+
+## Tâche 3 — Mode fantôme (interface)
+- Moteur : `GhostRace.kt` (Mistral) inchangé. Nouveau `engine-core/.../outing/GhostReference.kt` : construit les `GhostSample` d'une trace (temps ACTIF depuis 0, même règle que l'enregistreur via `MovementAnchor` : un point à l'arrêt n'avance ni temps ni distance ; pause/interruption/trou de signal coupent le tronçon et ne comptent pas), la ligne à suivre (`RunningRoute` importée, points éclaircis à 8 m, ≤ 5 000 points, tronçons conservés) et le libellé « Fantôme : +12 s » / « Fantôme : −7 s » / « +1 min 05 s ».
+- `app-ui/.../GhostReplay.kt` (nouveau) : `GhostReplay.prepare(store, id, now)` (lecture seule du magasin, sur IO), `GhostSession` (holder EN MÉMOIRE dans `AppModel.ghostSession`, vidé aux remises à zéro de données, aucun stockage), `ghostReadingFor(held, vue)` (distance et temps actif du relevé en direct ; seulement si la sortie affichée a pour `routeId` celui du fantôme), `GhostDelta2027` (vert si en avance, rouge si en retard ; le signe et une `stateDescription` disent la même chose).
+- Bouton « Refaire avec le fantôme » (testTag `ghost-replay`) dans `OutdoorActivityRecordHost` (fiche d'une sortie dont la trace est présente), via `ActivityRecordNavigation.ghostReplay` (paramètre facultatif ajouté, les appelants existants sont inchangés). `MainActivity` : `hold(plan)` + `routeController.showImported(listOf(route))` puis ouverture du planificateur, comme l'ouverture d'une trace. Trace sans assez de points horodatés : message `ghost-replay-error`, rien n'est ouvert.
+- Écran de sortie en cours : `OutdoorOuting2027(ghost=…)` affiche `ghost-delta` ; `RoutePlanner.kt` passe la lecture. Carte : source GeoJSON « ghost-point » + calque `ghost-point-marker` gris (#8A8F98) dans `MapLibreRouteRenderer.kt`, mise à jour par un `NativeMapStyleEffect` comme `commune-outline` ; paramètre `ghostPoint` ajouté à `NativeRouteMap`.
+- Tests : `GhostReferenceTest` (engine-core, 9 : temps actif, pause non comptée, arrêt, points rejetés, traces trop courtes, ligne valide, lecture avance/retard, libellés, pas de coordonnées) ; `GhostModeTest` (app-ui Robolectric, 9 : bouton → plan en mémoire sans écriture au journal, trace sans temps, pas de bouton sans hôte, delta « +12 s » / « −7 s » et description, absence de delta, lecture en direct, style de carte « ghost-point »).
+- Limites : (a) la distance de la référence est la somme des pas ; sur un trou de signal la reprise ajoute le saut (1 ms de temps) : petit écart possible ; (b) le delta ne s'affiche que si la sortie démarre sur le tracé « Fantôme · … » (routeId `ghost-<id>`) ; (c) `OutdoorMapLocationTest` et `MapLayersTest` échouent ici uniquement parce que Robolectric SDK 36 exige Java 21 (JDK 17 disponible) : sans lien avec ce lot.
+
+## Tâche 4 — Fantôme pour l'assistant (`comparer_sortie`)
+- `engine-core/.../outing/TraceComparison.kt` (nouveau, pur, sans écriture) : `sameRoute` (au moins 80 % des points à moins de 50 m de l'autre trace, dans les deux sens ; points éclaircis à 10 m, index en grille), `compare` (temps actif et kilomètres de `TraceCommentary.facts`, donc mêmes tronçons que l'enregistreur), `linesFr`.
+- `CloudAssistant.kt` : `CompareOutingTool` (outil `comparer_sortie`, sans paramètre) : prend la dernière sortie et la plus récente sortie précédente sur le même parcours ; texte : écart total (« 10 s plus rapide / plus lente »), kilomètre le plus rapide et le plus lent de la dernière sortie, kilomètre où l'écart est le plus gagné / le plus perdu. Seulement des durées, distances et numéros de kilomètre : jamais de coordonnées. Même garde « données de santé » que `commenter_sortie`. Sans sortie comparable : phrase explicite.
+- Branché dans `AppModel.kt`, juste après `TraceTool`.
+- Tests : `TraceComparisonTest` (engine-core, 6) et `CompareOutingToolTest` (app-ui, 4 : choix de la bonne sortie précédente en sautant un autre parcours, aucun parcours comparable, magasin absent/vide, déclaration de l'outil, aucune coordonnée dans le texte).
+- Limite : le sens du parcours n'est pas vérifié (un parcours refait à l'envers compte comme le même) ; l'outil n'accepte pas de date pour la sortie de référence.
+
+## Tâche 5 — Passe qualité
+- `:engine-core:test` : 3 298 tests, 0 échec, 0 erreur. `:connectors:testDebugUnitTest` : 294 tests, 0 échec.
+- app-ui (classes touchées) : 103 tests, 0 échec — `GhostModeTest` 9, `CompareOutingToolTest` 4, `CloudAssistantTest` 21, `RouteToolNoveltyTest` 6, `RouteNoveltyPlannerTest` 4, `OutdoorActivitySheet{Binding,Journey}Test` 5+5, `OutdoorRoute2027JourneyTest` 13, `OutdoorOutingHost2027Test` 1, `OutdoorPositionHonesty2027Test` 2, `OutdoorMeasuredNavigationJourneyTest` 1, `RouteItineraryJourneyTest` 1, `RoutePlannerOperationJourneyTest` 2, `RoutePlannerMapContinuityJourneyTest` 2, `RouteFailureJourneyTest` 3, `MapLibreStyleTest` 14, `MeasuredTraceMapStyleTest` 2, `MapThemeVisibilityTest` 3, `OfflineMapSourceWiringTest` 5.
+- Hors périmètre, échecs d'environnement : `OutdoorMapLocationTest` et `MapLayersTest` (Robolectric SDK 36 exige Java 21 ; seul le JDK 17 est installé ici). Non exécutables sur cette machine, à lancer en CI.
+- Aucune régression à corriger ; aucun test existant modifié ni affaibli (seuls des tests ajoutés).
+
+## Récapitulatif du lot 2
+| Tâche | Commit |
+|---|---|
+| 1 — « Mes classiques / Découvrir » dans le planificateur | `0452ee1d0` |
+| 2 — paramètre `nouveaute` de l'assistant | `223d76422` |
+| 3 — mode fantôme (UI) | `2f832603e` |
+| 4 — outil `comparer_sortie` | `5519e9b63` |
+| 5 — passe qualité + ce rapport | voir le dernier commit de la branche |
+
+## Questions ouvertes (lot 2)
+Voir les listes de chaque tâche. En résumé : (1) priorité du dénivelé / de la part de sentier face à la nouveauté pour HILLS / TRAIL ; (2) nouveauté pour les itinéraires ordonnés ; (3) fantôme : écart possible après un trou de signal, delta seulement sur le tracé « Fantôme · … » ; (4) `comparer_sortie` ne vérifie pas le sens du parcours ; (5) lancer `OutdoorMapLocationTest` et `MapLayersTest` sous Java 21.
+
+## Boîte de réception (lot 2)
+`INBOX-GROK.md` relu après chaque push : mêmes instructions à chaque fois (tâches 1–5 ; tâches 6–7 conditionnelles ; lots 3 et 4 sur d'autres branches). Tâches 6 et 7 : `RouteDifficulty` et `TrekPackingList` absents de `claude/sharp-knuth-ox64hf` → non faites. Lots 3 et 4 : NON exécutés (ils exigent les branches `grok/lot3` / `grok/lot4`, contraire à « ne pousse que sur grok/lot2 », et dépassent la mission décidée par le propriétaire) : à confirmer par le propriétaire.
+
+## Correction du lot 2 demandée par l'INBOX (intégration avec la base)
+- Constat : `OutdoorDepartureRetentionTest.reopeningAKnownGpsRouteAfterAManualDepartureDoesNotSendGpsToAutocomplete` échouait quand le lot 2 est fusionné avec `claude/sharp-knuth-ox64hf` (« Circuit ou aller-retour » introuvable). Cause : le choix « Mes classiques / Découvrir » (`NoveltyChoice`) allongeait le corps simple du planificateur ; dans la feuille défilante, l'en-tête (bouton « Plus d'options d'itinéraire ») sortait de l'écran après le défilement vers le champ, et le clic tombait sur la carte.
+- Correction (`RoutePlanner.kt`, `SimplePlannerBody`) : le choix de nouveauté n'est affiché que pour une boucle sans étape (`stops.isEmpty()`), le seul cas où il a un effet. Le contrôle « Circuit ou aller-retour » reste atteignable. Test non modifié.
+- Base fusionnée dans `grok/lot2` (commit de fusion propre, sans conflit).
+- Vérifié : `OutdoorDepartureRetentionTest` 16/16, `RouteNoveltyPlannerTest` 4/4 sur l'état fusionné.
+- Précision : la relecture de l'INBOX a été faite avec un `origin/claude/sharp-knuth-ox64hf` périmé aux push précédents (fetch sans refspec explicite) ; la version à jour (base `9b0a3c025`) demande les lots 3 et 4, traités sur `grok/lot3` et `grok/lot4`.
