@@ -20,6 +20,10 @@ class DaylightMarginTest {
         assertEquals("Arrivée après la nuit : prévoir une frontale", DaylightMargin.labelFr(-60))
     }
 
+    @Test fun `fifty nine minutes is still a short margin`() {
+        assertEquals("Marge courte avant la nuit (59 min)", DaylightMargin.labelFr(59))
+    }
+
     @Test fun `exactly sixty minutes switches to the comfortable label`() {
         assertEquals("Marge confortable (1 h 00)", DaylightMargin.labelFr(60))
         assertEquals(0L, DaylightMargin.minutes(LocalTime.of(20, 0), LocalTime.of(20, 0)))

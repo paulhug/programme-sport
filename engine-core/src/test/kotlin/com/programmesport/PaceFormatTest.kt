@@ -4,12 +4,20 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class PaceFormatTest {
-    @Test fun `342 seconds per km is 5:42/km`() {
+    @Test fun `342 seconds per km is five minutes forty two per km`() {
         assertEquals("5:42/km", PaceFormat.perKm(342.0))
     }
 
-    @Test fun `one minute per km is 1:00/km`() {
+    @Test fun `sixty seconds per km is one minute per km`() {
         assertEquals("1:00/km", PaceFormat.perKm(60.0))
+    }
+
+    @Test fun `fractional seconds per km are rounded to the nearest second`() {
+        assertEquals("5:43/km", PaceFormat.perKm(342.6))
+    }
+
+    @Test fun `one exact day is one day zero hours`() {
+        assertEquals("1 j 0 h", PaceFormat.duration(86400))
     }
 
     @Test fun `negative or non finite pace is a dash`() {

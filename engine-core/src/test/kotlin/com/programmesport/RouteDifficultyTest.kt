@@ -27,6 +27,13 @@ class RouteDifficultyTest {
         assertEquals(120, RouteDifficulty.read(9000.0, 0.0, 0.0).hikingMinutes)
     }
 
+    @Test fun `zero distance is easy with zero minutes`() {
+        val reading = RouteDifficulty.read(0.0, 0.0, 0.0)
+        assertEquals(DifficultyLevel.EASY, reading.level)
+        assertEquals(0, reading.hikingMinutes)
+        assertEquals(0.0, reading.effortKm, 1e-9)
+    }
+
     @Test fun `negative distance is rejected`() {
         assertThrows(IllegalArgumentException::class.java) { RouteDifficulty.read(-1.0, 0.0, 0.0) }
         assertThrows(IllegalArgumentException::class.java) { RouteDifficulty.read(1000.0, -1.0, 0.0) }

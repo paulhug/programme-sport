@@ -20,6 +20,10 @@ class WaterNeedTest {
         assertEquals(1.75, WaterNeed.liters(3.0, 20.0, 100.0), 1e-9)
     }
 
+    @Test fun `zero effort with ascent only counts the ascent term`() {
+        assertEquals(0.25, WaterNeed.liters(0.0, null, 600.0), 1e-9)
+    }
+
     @Test fun `negative effort is rejected`() {
         assertThrows(IllegalArgumentException::class.java) { WaterNeed.liters(-1.0, null, 0.0) }
     }

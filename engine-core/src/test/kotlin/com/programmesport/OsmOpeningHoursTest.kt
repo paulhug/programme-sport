@@ -12,15 +12,15 @@ class OsmOpeningHoursTest {
         assertEquals(true, OsmOpeningHours.isOpen("24/7", LocalDateTime.of(2026, 11, 29, 3, 0)))
     }
 
-    @Test fun `Mo-Fr 08:00-20:00 is open on tuesday at 10h`() {
+    @Test fun `Mo-Fr 8h-20h is open on tuesday at 10h`() {
         assertEquals(true, OsmOpeningHours.isOpen("Mo-Fr 08:00-20:00", tuesday10))
     }
 
-    @Test fun `Mo-Fr 08:00-20:00 is closed on sunday`() {
+    @Test fun `Mo-Fr 8h-20h is closed on sunday`() {
         assertEquals(false, OsmOpeningHours.isOpen("Mo-Fr 08:00-20:00", sunday10))
     }
 
-    @Test fun `Mo-Fr 08:00-20:00 is closed at 7h30`() {
+    @Test fun `Mo-Fr 8h-20h is closed at 7h30`() {
         assertEquals(false, OsmOpeningHours.isOpen("Mo-Fr 08:00-20:00", LocalDateTime.of(2026, 11, 24, 7, 30)))
     }
 
@@ -48,5 +48,9 @@ class OsmOpeningHoursTest {
 
     @Test fun `unknown syntax returns null`() {
         assertNull(OsmOpeningHours.isOpen("sunrise-sunset", tuesday10))
+    }
+
+    @Test fun `blank specification returns null`() {
+        assertNull(OsmOpeningHours.isOpen("   ", tuesday10))
     }
 }

@@ -3,8 +3,10 @@ package com.programmesport.outing
 import com.programmesport.GeoPoint
 import kotlin.math.*
 
+data class KmSplit(val distanceM: Double, val durationMs: Long)
+
 object GhostSplits {
-    fun kmSplits(samples: List<GhostSample>): List<Long> {
+    fun kmSplits(samples: List<GhostSample>): List<KmSplit> {
         if (samples.size < 2) return emptyList()
         val cumulativeM = DoubleArray(samples.size)
         var acc = 0.0
@@ -13,14 +15,22 @@ object GhostSplits {
             cumulativeM[i] = acc
         }
         val totalM = cumulativeM.last()
-        val kmCount = Math.round(totalM / 1000.0).toInt()
-        if (kmCount < 1) return emptyList()
-        val splits = ArrayList<Long>(kmCount)
+        if (totalM <= 0.0) return emptyList()
+        val completeKm = (totalM / 1000.0).toInt()
+        val splits = mutableListOf<KmSplit>()
         var previousCrossingMs = crossingMs(samples, cumulativeM, totalM, 0.0)
-        for (km in 1..kmCount) {
-            val crossingMs = crossingMs(samples, cumulativeM, totalM, km * 1000.0)
-            splits.add(Math.round(crossingMs - previousCrossingMs))
+        var previousBoundaryM = 0.0
+        for (km in 1..completeKm) {
+            val boundaryM = km * 1000.0
+            val crossingMs = crossingMs(samples, cumulativeM, totalM, boundaryM)
+            splits.add(KmSplit(boundaryM - previousBoundaryM, Math.round(crossingMs - previousCrossingMs)))
             previousCrossingMs = crossingMs
+            previousBoundaryM = boundaryM
+        }
+        val remainderM = totalM - previousBoundaryM
+        if (remainderM > 0.0) {
+            val crossingMs = crossingMs(samples, cumulativeM, totalM, totalM)
+            splits.add(KmSplit(remainderM, Math.round(crossingMs - previousCrossingMs)))
         }
         return splits
     }
