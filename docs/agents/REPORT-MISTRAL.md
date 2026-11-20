@@ -42,3 +42,12 @@ Vérification de secours effectuée : portage fidèle de l'algorithme `GhostRace
 
 1. La sandbox n'ayant pas de JDK, faut-il que je laisse le lot en l'état (tests à valider en CI) ou as-tu un environnement avec Java pour rejouer la commande ?
 2. Aucun besoin de dépendance ajoutée : JUnit 4.13.2 est déjà déclaré dans `engine-core/build.gradle.kts`.
+
+## LOT 2 — branche `mistral/lot2` (depuis `origin/claude/sharp-knuth-ox64hf`)
+
+Blocage environnemental constant : la sandbox n'a aucun JDK (`ERROR: JAVA_HOME is not set and no 'java' command could be found in your PATH.`), donc chaque commande `./gradlew :engine-core:test ...` échoue avant compilation. Chaque tâche est validée par un portage Python fidèle de l'algorithme (mêmes formules, mêmes arrondis) ; à confirmer en CI avec JDK 17+.
+
+### Tâche 1 — GhostSplits (temps par kilomètre)
+- Commit : `f9d5be6cdde4fce79239044b295c0e4556affd6e` — « Mode fantôme : temps par kilomètre »
+- Fichiers : `engine-core/src/main/kotlin/com/programmesport/outing/GhostSplits.kt`, `engine-core/src/test/kotlin/com/programmesport/outing/GhostSplitsTest.kt` (3 tests)
+- Test `./gradlew :engine-core:test --tests '*GhostSplits*' -Dorg.gradle.jvmargs=-Xmx3g` : non exécutable ici (pas de JDK). Validation Python : 3 000 m à vitesse constante → `[300000, 300000, 300000]` (3 splits, chacun à ±1 000 ms) ✓ ; 2 500 m → 2 splits ✓ ; 1 échantillon → liste vide ✓.
