@@ -57,8 +57,8 @@ interface OsmModules {
 
     companion object {
         const val HOST = "download.geofabrik.de"
-        /** Budget disque total des cartes et données hors ligne, décidé par le propriétaire : 15 Go au plus. */
-        const val BUDGET_BYTES = 15L * 1024 * 1024 * 1024
+        /** Budget disque total des cartes et données hors ligne, décidé par le propriétaire : 25 Go au plus. */
+        const val BUDGET_BYTES = 25L * 1024 * 1024 * 1024
     }
 }
 

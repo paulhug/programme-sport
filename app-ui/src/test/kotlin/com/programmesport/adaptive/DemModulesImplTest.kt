@@ -33,7 +33,7 @@ class DemModulesImplTest {
         val state = modules.states.value[id]
         assertTrue("état $state", state is DemModuleState.Failed)
         state as DemModuleState.Failed
-        assertTrue(state.reasonFr.contains("15 Go"))
+        assertTrue(state.reasonFr.contains("25 Go"))
         assertFalse(state.retryable)
     }
 
