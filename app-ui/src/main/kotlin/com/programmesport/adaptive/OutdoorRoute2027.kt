@@ -389,6 +389,8 @@ internal fun OutdoorOuting2027(
     onRecord: (() -> Unit)? = null,
     hasPlannedRoute: Boolean = true,
     onDeleteRecording: (() -> Unit)? = null,
+    /** Mode fantôme : l'écart avec la sortie de référence, seulement pendant l'enregistrement sur son tracé. */
+    ghost: com.programmesport.outing.GhostReading? = null,
     map: @Composable (Modifier) -> Unit,
 ) {
     var cursor by remember(scene.profile) { mutableStateOf<ProfileSample?>(null) }
@@ -410,6 +412,7 @@ internal fun OutdoorOuting2027(
                         fontWeight = FontWeight.Bold, modifier = Modifier.semantics { heading(); liveRegion = LiveRegionMode.Polite }.testTag("outing-headline"))
                     scene.detailFr?.let { Text(it, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("outing-detail")) }
                 }
+                ghost?.let { GhostDelta2027(it) }
                 scene.doneFraction?.let { f ->
                     Box(Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(4.dp)).background(MaterialTheme.colorScheme.surfaceVariant)
                         .semantics { contentDescription = "Position dans le tracé"; progressBarRangeInfo = ProgressBarRangeInfo(f.toFloat(), 0f..1f) }.testTag("outing-progress")) {

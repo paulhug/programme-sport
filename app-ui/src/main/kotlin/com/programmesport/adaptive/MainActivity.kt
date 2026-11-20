@@ -1480,6 +1480,12 @@ fun SportApp(
         restoreTrace={saved ->
             openedOutingId=null;measuredReturnActivityId=saved.id;measuredTraceId=null;openTraceRestore=true;modal=null
             if(!routeOpen) {routeOriginTab=tab;routeOpen=true;tab=3}
+        },
+        // Fantôme : la trace devient le tracé du planificateur ; la référence reste en mémoire, rien n'est écrit.
+        ghostReplay={_,plan,done ->
+            vm.ghostSession.hold(plan);vm.routeController.showImported(listOf(plan.route))
+            done();openedOutingId=null;measuredTraceId=null;measuredReturnActivityId=null;modal=null
+            if(!routeOpen) {routeOriginTab=tab;routeOpen=true;tab=3}
         })
     // P1/P2 — le monde de soi, la lentille « Demander » et ses actions (aucune n'écrit : elles ouvrent des écrans).
     var weekReviewOpen by rememberSaveable { mutableStateOf(false) }

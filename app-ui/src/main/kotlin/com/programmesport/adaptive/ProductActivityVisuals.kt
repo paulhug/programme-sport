@@ -177,7 +177,8 @@ internal fun ActivityCourseSummary(activity: Activity) {
             onCorrect ?: navigation?.let { owner -> {fresh:Activity -> dismiss();owner.correct(fresh)} },
             onRemove ?: navigation?.let { owner -> {owner.remove(activity,dismiss)} },
             onOpenTrace ?: navigation?.let { owner -> {id:String -> owner.openTrace(activity,id,dismiss)} },
-            onRestoreTrace ?: navigation?.let { owner -> {dismiss();owner.restoreTrace(activity)} },dismiss)
+            onRestoreTrace ?: navigation?.let { owner -> {dismiss();owner.restoreTrace(activity)} },dismiss,
+            onGhostReplay=navigation?.ghostReplay?.let { open -> {plan:GhostReplayPlan -> open(activity,plan,dismiss)} })
         return
     }
     val navigation=LocalActivityRecordNavigation.current

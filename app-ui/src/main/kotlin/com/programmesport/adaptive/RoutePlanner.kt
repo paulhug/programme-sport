@@ -96,6 +96,11 @@ internal fun RoutePlannerScreen(
     val location = rememberOutdoorLocationSession()
     val recordingRuntime=(androidx.compose.ui.platform.LocalContext.current.applicationContext as SportApplication).outdoorRecording
     val recordingState by recordingRuntime.state.collectAsStateWithLifecycle()
+    // Mode fantôme : la référence vit en mémoire dans l'AppModel ; l'écart se relit à chaque point du relevé.
+    val ghostHeld by vm.ghostSession.current.collectAsStateWithLifecycle()
+    val ghostReading = remember(ghostHeld,recordingState.phase,recordingState.metadata?.routeId,recordingState.report) {
+        ghostReadingFor(ghostHeld,recordingState)
+    }
     val recordingExperience = recordingInput(recordingRuntime)
     val recordingBadge = com.programmesport.experience.outdoor.OutingRecording.badge(recordingExperience, System.currentTimeMillis(), java.time.ZoneId.systemDefault())
 
@@ -695,6 +700,7 @@ internal fun RoutePlannerScreen(
                     inspectedPoint = inspectedRoutePoint,
                     onInspectPoint = { inspectedRoutePoint=it },
                     communeOutlineJson = searchedCommune?.lineJson(),
+                    ghostPoint = ghostReading?.ghostPoint,
                     searchPlacePoint = searchedCommune?.chefLieu ?: displayedSearchPlace?.point,
                     searchPlaceLabelFr = displayedSearchPlace?.label.orEmpty(),
                     onSearchPlaceTap = {displayedSearchPlace?.let(mapState::reopen)},
@@ -758,6 +764,7 @@ internal fun RoutePlannerScreen(
             terrain = terrain,
             recording=line,recordingId=displayedRecording?.metadata?.id,onCommand=outingCommand,
             onDeleteRecording={if(sourceCurrent())displayedRecording?.metadata?.id?.let {id->discardSequence++;discardRecordingRequest=id to discardSequence}},
+            ghost=ghostReading,
             hasPlannedRoute=state.selected!=null && (line==null || recordingState.metadata?.routeId==state.selected?.id),
             onRecord={if(sourceCurrent()) {showingOuting=false;plannerOpen=true;outdoorSheet=OutdoorSheet.FULL;startRecordingRequest++}},
             recordingControls = if(displayedRecording!=null) ({
