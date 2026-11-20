@@ -12,6 +12,7 @@ import com.programmesport.experience.actions.ActionPhase
 import java.time.*
 import kotlinx.coroutines.*
 import kotlinx.serialization.encodeToString
+import kotlinx.coroutines.cancelAndJoin
 import org.junit.Assert.*
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -138,7 +139,12 @@ class D37PlacementTransactionTest {
             val receipt = repo.confirmAmbition(adoption, gateway, gateway.approveReviewed(adoption.request, false), pack)
             live.wall += 10
             Fixture(repo, pack, live, receipt.entity, this, context, name).body()
-        } finally { db.close(); context.deleteDatabase(name) }
+        } finally {
+            // dispose() annule les observateurs Room sans les attendre : fermer la base pendant leur dernière requête
+            // la fait échouer (« connection pool has been closed »). On attend leur arrêt réel avant de fermer.
+            coroutineContext[kotlinx.coroutines.Job]!!.children.toList().forEach { it.cancelAndJoin() }
+            db.close(); context.deleteDatabase(name)
+        }
     }
 
     @Test fun realConditionsAndC7AdoptionReopenThenPlaceOneExactActivityAndUndo() = runCase {
