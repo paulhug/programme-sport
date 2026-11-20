@@ -31,10 +31,12 @@ import com.programmesport.osmdata.OsmModuleState
 import com.programmesport.osmdata.OsmModules
 import com.programmesport.osmdata.OsmRegion
 import java.util.Locale
+import kotlinx.coroutines.flow.MutableStateFlow
 
 /**
  * Cartes téléchargées (chantier OsmAnd, 20/11) : les régions et leurs modules, leur taille, leur état.
  * Le téléchargement et le traitement tournent en arrière-plan ; cet écran ne fait que montrer et commander.
+ * Sous chaque région, le module « Relief et 3D » a sa propre ligne, son état et ses commandes.
  */
 internal fun bytesFr(b: Long): String = when {
     b >= 1_000_000_000 -> String.format(Locale.FRANCE, "%.1f Go", b / 1e9)
@@ -43,10 +45,11 @@ internal fun bytesFr(b: Long): String = when {
 }
 
 @Composable
-internal fun DownloadedMaps2027(modules: OsmModules, modifier: Modifier = Modifier) {
+internal fun DownloadedMaps2027(modules: OsmModules, dem: DemModuleControls? = null, modifier: Modifier = Modifier) {
     val states by modules.states.collectAsState()
+    val demStates by (dem?.states ?: remember { MutableStateFlow(emptyMap<String, DemModuleState>()) }).collectAsState()
     var query by remember { mutableStateOf("") }
-    val used = modules.installedBytes()
+    val used = modules.installedBytes() + (dem?.installedBytes() ?: 0L)
     val c = MaterialTheme.colorScheme
     val installed = modules.catalog.filter { states[it.id] != null && states[it.id] !is OsmModuleState.NotInstalled }
     val others = modules.catalog.filter { it !in installed && (query.isBlank() || it.nameFr.contains(query, ignoreCase = true)) }
@@ -62,7 +65,7 @@ internal fun DownloadedMaps2027(modules: OsmModules, modifier: Modifier = Modifi
         }
         if (installed.isNotEmpty()) {
             item { SectionTitle("Sur ce téléphone") }
-            items(installed, key = { it.id }) { RegionRow(it, states[it.id] ?: OsmModuleState.NotInstalled, modules) }
+            items(installed, key = { it.id }) { RegionRow(it, states[it.id] ?: OsmModuleState.NotInstalled, modules, dem, demStates[it.id] ?: DemModuleState.NotInstalled) }
         }
         item {
             Column(Modifier.padding(horizontal = 16.dp)) {
@@ -73,7 +76,7 @@ internal fun DownloadedMaps2027(modules: OsmModules, modifier: Modifier = Modifi
         }
         others.groupBy { it.groupFr }.forEach { (group, regions) ->
             item(key = "group-$group") { SectionTitle(group) }
-            items(regions, key = { it.id }) { RegionRow(it, OsmModuleState.NotInstalled, modules) }
+            items(regions, key = { it.id }) { RegionRow(it, OsmModuleState.NotInstalled, modules, dem, demStates[it.id] ?: DemModuleState.NotInstalled) }
         }
     }
 }
@@ -83,7 +86,8 @@ private fun SectionTitle(t: String) =
     Text(t, Modifier.padding(start = 16.dp, top = 8.dp), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 
 @Composable
-private fun RegionRow(region: OsmRegion, state: OsmModuleState, modules: OsmModules) {
+private fun RegionRow(region: OsmRegion, state: OsmModuleState, modules: OsmModules, dem: DemModuleControls?,
+    demState: DemModuleState = DemModuleState.NotInstalled) {
     val c = MaterialTheme.colorScheme
     Surface(shape = RoundedCornerShape(20.dp), color = c.surfaceContainer, modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)
         .testTag("region-${region.id.substringAfterLast('/')}")) {
@@ -118,6 +122,39 @@ private fun RegionRow(region: OsmRegion, state: OsmModuleState, modules: OsmModu
             fraction?.let { LinearProgressIndicator(progress = { it.coerceIn(0f, 1f) }, Modifier.fillMaxWidth()) }
             if (state is OsmModuleState.Ready) Text("${state.places} lieux · ${state.paths} chemins · ${state.routes} itinéraires balisés",
                 style = MaterialTheme.typography.labelSmall, color = c.onSurfaceVariant)
+            if (dem != null) ReliefRow(region, dem, demState, modules.installedBytes())
+        }
+    }
+}
+
+/** Le module « Relief et 3D » d'une région : estimation avant, état pendant, taille une fois prêt. */
+@Composable
+private fun ReliefRow(region: OsmRegion, dem: DemModuleControls, state: DemModuleState, osmInstalledBytes: Long) {
+    val c = MaterialTheme.colorScheme
+    val estimate = dem.estimateBytes(region)
+    Row(verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.fillMaxWidth().testTag("dem-${region.id.substringAfterLast('/')}")) {
+        Column(Modifier.weight(1f)) {
+            Text(when (state) {
+                is DemModuleState.NotInstalled -> if (estimate != null) "Relief et 3D · environ ${bytesFr(estimate)}" else "Relief et 3D · région trop étendue"
+                is DemModuleState.Waiting -> "Relief : en attente — ${state.reasonFr}"
+                is DemModuleState.Downloading -> "Relief et 3D · ${Math.round(state.fraction * 100)} %"
+                is DemModuleState.Ready -> "Relief prêt · ${bytesFr(state.bytes)} · zooms 0 à ${state.maxZoom}"
+                is DemModuleState.Failed -> "Relief : échec — ${state.reasonFr}"
+            }, style = MaterialTheme.typography.bodySmall, color = if (state is DemModuleState.Failed) c.error else c.onSurfaceVariant)
+            if (state is DemModuleState.Downloading)
+                LinearProgressIndicator(progress = { state.fraction.coerceIn(0f, 1f) }, Modifier.fillMaxWidth().padding(top = 4.dp))
+        }
+        when (state) {
+            is DemModuleState.NotInstalled -> if (estimate != null)
+                FilledTonalButton({ dem.download(region.id) }, modifier = Modifier.testTag("dem-download-${region.id}"),
+                    enabled = dem.remainingBudgetBytes(osmInstalledBytes) > estimate) { Text("Télécharger") }
+            is DemModuleState.Waiting, is DemModuleState.Downloading ->
+                TextButton({ dem.pause(region.id) }, modifier = Modifier.testTag("dem-pause-${region.id}")) { Text("Pause") }
+            is DemModuleState.Failed -> if (state.retryable)
+                FilledTonalButton({ dem.download(region.id) }, modifier = Modifier.testTag("dem-retry-${region.id}")) { Text("Réessayer") }
+            is DemModuleState.Ready ->
+                TextButton({ dem.delete(region.id) }, modifier = Modifier.testTag("dem-delete-${region.id}")) { Text("Supprimer") }
         }
     }
 }

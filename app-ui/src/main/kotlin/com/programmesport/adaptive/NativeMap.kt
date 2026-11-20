@@ -695,7 +695,7 @@ internal fun NativeRouteMap(
                 Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
                     Column {
                         TextButton({ downloadsOpen = false }, Modifier.padding(8.dp)) { Text("Fermer") }
-                        DownloadedMaps2027(OsmModulesImpl.get(appContext))
+                        DownloadedMaps2027(OsmModulesImpl.get(appContext), DemModulesImpl.get(appContext))
                     }
                 }
             }
