@@ -109,3 +109,8 @@ Rapports poussés après chaque tâche. INBOX consulté après chaque push : auc
 - Commit : `9132b291aef4a0f8cafd301e6334bbb75a4d3e7f` — « Trek : besoin en eau estimé »
 - Fichiers : `engine-core/src/main/kotlin/com/programmesport/WaterNeed.kt`, `engine-core/src/test/kotlin/com/programmesport/WaterNeedTest.kt` (5 tests)
 - Test `./gradlew :engine-core:test --tests '*WaterNeed*' -Dorg.gradle.jvmargs=-Xmx3g` : non exécutable ici (pas de JDK). Validation Python : (2 h, null, 0) → 1,0 L ✓ ; (2 h, 30 °C, 0) → 1,5 L ✓ ; (1 h, 35 °C, 600 m) → 1,5 L (1,45 arrondi au 0,25 L sup) ✓ ; (3 h, 20 °C, 100 m) → 1,75 L ✓ ; effort négatif → IllegalArgumentException ✓.
+
+### Lot 4, tâche 9 — DaylightMargin
+- Commit : `1b6c3c13526a70d3e38d287985734074cdd156a0` — « Sortie : marge avant la nuit en clair »
+- Fichiers : `engine-core/src/main/kotlin/com/programmesport/DaylightMargin.kt`, `engine-core/src/test/kotlin/com/programmesport/DaylightMarginTest.kt` (4 tests)
+- Test `./gradlew :engine-core:test --tests '*DaylightMargin*' -Dorg.gradle.jvmargs=-Xmx3g` : non exécutable ici (pas de JDK). Validation Python : 18 h→20 h = 120 min → « Marge confortable (2 h 00) » ✓ ; 19 h 30→20 h = 30 → « Marge courte avant la nuit (30 min) » ✓ ; 21 h→20 h = −60 → « Arrivée après la nuit : prévoir une frontale » ✓ ; 60 min → « Marge confortable (1 h 00) », 0 min → « Marge courte avant la nuit (0 min) » ✓.
