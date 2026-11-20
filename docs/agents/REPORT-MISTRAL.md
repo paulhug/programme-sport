@@ -104,3 +104,8 @@ Commits du lot 3 sur `mistral/lot2` :
 3. `780a4884052199fe67a6878fc5c90a50bea1fa17` — Randonnée : difficulté des sentiers en français (HikingDifficultyFr + test, 3 tests)
 
 Rapports poussés après chaque tâche. INBOX consulté après chaque push : aucune correction. Tests Gradle non exécutables dans la sandbox (pas de JDK) ; chaque tâche validée par portage/vérification Python fidèle. À confirmer en CI (JDK 17+) : `./gradlew :engine-core:test --tests '*OsmOpeningHours*' --tests '*OsmPathSurface*' --tests '*HikingDifficultyFr*' -Dorg.gradle.jvmargs=-Xmx3g`.
+
+### Lot 4, tâche 8 — WaterNeed
+- Commit : `9132b291aef4a0f8cafd301e6334bbb75a4d3e7f` — « Trek : besoin en eau estimé »
+- Fichiers : `engine-core/src/main/kotlin/com/programmesport/WaterNeed.kt`, `engine-core/src/test/kotlin/com/programmesport/WaterNeedTest.kt` (5 tests)
+- Test `./gradlew :engine-core:test --tests '*WaterNeed*' -Dorg.gradle.jvmargs=-Xmx3g` : non exécutable ici (pas de JDK). Validation Python : (2 h, null, 0) → 1,0 L ✓ ; (2 h, 30 °C, 0) → 1,5 L ✓ ; (1 h, 35 °C, 600 m) → 1,5 L (1,45 arrondi au 0,25 L sup) ✓ ; (3 h, 20 °C, 100 m) → 1,75 L ✓ ; effort négatif → IllegalArgumentException ✓.
