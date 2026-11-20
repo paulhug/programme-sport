@@ -89,8 +89,8 @@ class DownloadedMaps2027Test {
         val fake = Fake(mapOf(id to OsmModuleState.Ready(320_000_000, "2026-11-19", 120_000, 300_000, 450)))
         val dem = FakeDem(mapOf(id to DemModuleState.Ready(51_000_000, 12)))
         compose.setContent { androidx.compose.material3.MaterialTheme { DownloadedMaps2027(fake, dem) } }
-        // 320 Mo de données détaillées + 51 Mo de relief sur le budget commun (15 Gio ≈ 16,1 Go affichés).
-        compose.onNodeWithText("371 Mo utilisés sur 16,1 Go").assertIsDisplayed()
+        // 320 Mo de données détaillées + 51 Mo de relief sur le budget commun (25 Gio ≈ 26,8 Go affichés).
+        compose.onNodeWithText("371 Mo utilisés sur 26,8 Go").assertIsDisplayed()
     }
 
     @Test fun aReadyRegionShowsItsDiagnosticLineAndOthersDoNot() {

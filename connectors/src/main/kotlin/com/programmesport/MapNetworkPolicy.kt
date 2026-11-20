@@ -40,8 +40,8 @@ object MapNetworkPolicy {
         MapChannel.OSM_EXTRACT -> osmExtract(uri)
     }
 
-    /** Module « Données détaillées » : seulement les extraits régionaux Geofabrik du catalogue (.osm.pbf et sa somme .md5). */
-    private val extractPath = Regex("/(europe/[a-z-]+(/[a-z-]+)?)-latest\\.osm\\.pbf(\\.md5)?")
+    /** Module « Données détaillées » : seulement les extraits régionaux Geofabrik du catalogue (.osm.pbf et sa somme .md5), « -latest » ou daté (redirection 301 de Geofabrik). */
+    private val extractPath = Regex("/(europe/[a-z-]+(/[a-z-]+)?)-(latest|[0-9]{6})\\.osm\\.pbf(\\.md5)?")
     private fun osmExtract(uri: URI): Boolean {
         if (uri.host != com.programmesport.osmdata.OsmModules.HOST || uri.rawQuery != null) return false
         val id = extractPath.matchEntire(uri.path ?: "")?.groupValues?.get(1) ?: return false

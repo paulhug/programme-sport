@@ -17,6 +17,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -48,6 +49,11 @@ internal fun bytesFr(b: Long): String = when {
 @Composable
 internal fun DownloadedMaps2027(modules: OsmModules, dem: DemModuleControls? = null, modifier: Modifier = Modifier) {
     val states by modules.states.collectAsState()
+    // Recette S21+ (E2) : cet écran masque la carte ; le traitement mis en pause « carte utilisée » doit pouvoir reprendre.
+    if (modules is OsmModulesImpl) DisposableEffect(modules) {
+        val before = modules.mapInUse; modules.mapInUse = false
+        onDispose { modules.mapInUse = before }
+    }
     val demStates by (dem?.states ?: remember { MutableStateFlow(emptyMap<String, DemModuleState>()) }).collectAsState()
     var query by remember { mutableStateOf("") }
     val used = modules.installedBytes() + (dem?.installedBytes() ?: 0L)
@@ -110,7 +116,9 @@ private fun RegionRow(region: OsmRegion, state: OsmModuleState, modules: OsmModu
                 when (state) {
                     is OsmModuleState.NotInstalled -> FilledTonalButton({ modules.download(region.id) }, enabled = modules.remainingBudgetBytes() > region.approxDownloadBytes) { Text("Télécharger") }
                     is OsmModuleState.Downloading, is OsmModuleState.Waiting -> TextButton({ modules.pause(region.id) }) { Text("Pause") }
+                    // Recette S21+ (E1) : un échec ne doit jamais laisser l'utilisateur sans geste ; un nouvel essai ne coûte rien.
                     is OsmModuleState.Failed -> if (state.retryable) FilledTonalButton({ modules.download(region.id) }) { Text("Réessayer") }
+                        else TextButton({ modules.download(region.id) }) { Text("Réessayer") }
                     is OsmModuleState.Ready -> TextButton({ modules.delete(region.id) }) { Text("Supprimer") }
                     else -> Unit
                 }
@@ -159,6 +167,7 @@ private fun ReliefRow(region: OsmRegion, dem: DemModuleControls, state: DemModul
                 TextButton({ dem.pause(region.id) }, modifier = Modifier.testTag("dem-pause-${region.id}")) { Text("Pause") }
             is DemModuleState.Failed -> if (state.retryable)
                 FilledTonalButton({ dem.download(region.id) }, modifier = Modifier.testTag("dem-retry-${region.id}")) { Text("Réessayer") }
+            else TextButton({ dem.download(region.id) }, modifier = Modifier.testTag("dem-retry-${region.id}")) { Text("Réessayer") }
             is DemModuleState.Ready ->
                 TextButton({ dem.delete(region.id) }, modifier = Modifier.testTag("dem-delete-${region.id}")) { Text("Supprimer") }
         }

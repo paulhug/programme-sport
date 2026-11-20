@@ -789,9 +789,11 @@ private fun RegionSheet(story: RegionStory?, knownName: String, error: String?, 
     val colors = MaterialTheme.colorScheme
     val ask = LocalAsk.current
     // À mi-hauteur : la silhouette et sa surbrillance restent visibles ; on tire vers le haut pour tout lire.
-    ModalBottomSheet(onDismissRequest = dismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = false), modifier = Modifier.graphicsLayer { alpha = opacity() }.testTag("region-sheet")) {
+    // Pas de fillMaxHeight : la feuille s'ouvre en PartiallyExpanded (~50 %) et n'occupe pas tout l'écran d'emblée.
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = false)
+    ModalBottomSheet(onDismissRequest = dismiss, sheetState = sheetState, modifier = Modifier.graphicsLayer { alpha = opacity() }.testTag("region-sheet")) {
         // Keep the opening anchor stable while background history arrives.
-        LazyColumn(Modifier.fillMaxWidth().fillMaxHeight().testTag("region-history"),
+        LazyColumn(Modifier.fillMaxWidth().fillMaxHeight(0.5f).testTag("region-history"),
             contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 28.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)) {
             item(key = "title") {

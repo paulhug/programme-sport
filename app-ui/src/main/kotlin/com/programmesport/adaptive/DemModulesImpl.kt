@@ -64,7 +64,7 @@ internal interface DemModuleControls {
     fun delete(regionId: String)
     /** Octets occupés par les modules de relief publiés et en cours. */
     fun installedBytes(): Long
-    /** Budget commun aux cartes et données hors ligne : 15 Go, somme OSM + relief. */
+    /** Budget commun aux cartes et données hors ligne : 25 Go, somme OSM + relief. */
     fun remainingBudgetBytes(osmInstalledBytes: Long): Long =
         (OsmModules.BUDGET_BYTES - osmInstalledBytes - installedBytes()).coerceAtLeast(0)
 
@@ -118,14 +118,14 @@ internal class DemModulesImpl private constructor(
             set(regionId, DemModuleState.Failed("Région trop étendue pour le relief local.", false)); return
         }
         if (plan.estimatedBytes > remainingBudgetBytes(osmInstalledBytes())) {
-            set(regionId, DemModuleState.Failed("Pas assez de place dans le budget de 15 Go : supprime une autre région ou un relief.", false))
+            set(regionId, DemModuleState.Failed("Pas assez de place dans le budget de 25 Go : supprime une autre région ou un relief.", false))
             return
         }
         set(regionId, DemModuleState.Waiting(if (wifiOnly) "En attente du Wi-Fi et d'une batterie suffisante." else "En attente d'une batterie suffisante."))
         val constraints = Constraints.Builder().setRequiredNetworkType(if (wifiOnly) NetworkType.UNMETERED else NetworkType.CONNECTED)
             .setRequiresBatteryNotLow(true).setRequiresStorageNotLow(true).build()
         val request = OneTimeWorkRequestBuilder<DemModuleWorker>().setConstraints(constraints)
-            .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 5, TimeUnit.MINUTES)
+            .setBackoffCriteria(BackoffPolicy.LINEAR, 2, TimeUnit.MINUTES) // pause « carte utilisée » : reprise rapide, sans délai qui double (recette S21+ E2)
             .setInputData(workDataOf("region" to regionId)).addTag(TAG).build()
         workManager()?.enqueueUniqueWork("$TAG-${slug(regionId)}", ExistingWorkPolicy.KEEP, request)
     }

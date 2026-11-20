@@ -1191,7 +1191,7 @@ private fun SanteHcDailyTotals(env:SanteEnv,from:LocalDate,through:LocalDate) {
                     Text(value,Modifier.testTag("health-hc-total-${HealthConnectDailyPresentation.types[index]}"),style=santeMono())
                 }
             }
-            if(day==env.today)Text("Journée en cours · mise à jour à la prochaine synchronisation.",style=MaterialTheme.typography.bodySmall)
+            if(day==env.today)Text("Journée en cours · mise à jour à la prochaine actualisation.",style=MaterialTheme.typography.bodySmall)
             readAt?.let {Text("Lu le "+it.atZone(env.zone).format(DateTimeFormatter.ofPattern("d MMM à HH:mm",Locale.FRENCH)),style=MaterialTheme.typography.bodySmall)}
             if(failed)Text("Lecture actuelle indisponible. Les totaux enregistrés sont conservés.",style=MaterialTheme.typography.bodySmall)
             if(labels.all {it.second=="Non reçu"})Text("Total journalier non reçu pour cette date.",style=MaterialTheme.typography.bodySmall)

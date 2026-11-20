@@ -64,13 +64,13 @@ internal class OsmModulesImpl private constructor(private val context: Context) 
         val current = states.value[regionId]
         if (current is OsmModuleState.Ready || current is OsmModuleState.Downloading || current is OsmModuleState.Processing) return
         if (region.approxDownloadBytes * 2 > remainingBudgetBytes()) {
-            set(regionId, OsmModuleState.Failed("Pas assez de place dans le budget de 15 Go : supprime une autre région.", false)); return
+            set(regionId, OsmModuleState.Failed("Pas assez de place dans le budget de 25 Go : supprime une autre région.", false)); return
         }
         set(regionId, OsmModuleState.Waiting(if (wifiOnly) "En attente du Wi-Fi et d'une batterie suffisante." else "En attente d'une batterie suffisante."))
         val constraints = Constraints.Builder().setRequiredNetworkType(if (wifiOnly) NetworkType.UNMETERED else NetworkType.CONNECTED)
             .setRequiresBatteryNotLow(true).setRequiresStorageNotLow(true).build()
         val request = OneTimeWorkRequestBuilder<OsmModuleWorker>().setConstraints(constraints)
-            .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 5, java.util.concurrent.TimeUnit.MINUTES)
+            .setBackoffCriteria(BackoffPolicy.LINEAR, 2, java.util.concurrent.TimeUnit.MINUTES) // reprise rapide après pause (recette S21+ E2)
             .setInputData(workDataOf("region" to regionId)).addTag(TAG).build()
         WorkManager.getInstance(context).enqueueUniqueWork("$TAG-$regionId", ExistingWorkPolicy.KEEP, request)
     }

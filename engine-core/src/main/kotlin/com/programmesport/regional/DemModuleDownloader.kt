@@ -19,6 +19,8 @@ import kotlinx.serialization.json.*
 class DemModuleDownloader(
     private val modulesDirectory: File,
     private val stagingRoot: File,
+    /** Espace libre réel : un relief ne remplit jamais le téléphone. */
+    private val freeBytes: (File) -> Long = { it.usableSpace },
 ) {
     data class FetchedTile(val png: ByteArray, val transferredBytes: Int)
 
@@ -44,6 +46,11 @@ class DemModuleDownloader(
         alignStagingWithPlan(staging, plan, slug)
         val planned = plan.tiles()
         var spooled = spoolBytes(staging)
+        // Tuiles en staging puis archive publiée : deux fois l'estimation restante, plus 1 Go laissé au téléphone.
+        val needed = 2 * (plan.estimatedBytes - spooled).coerceAtLeast(0) + HEADROOM_BYTES
+        require(freeBytes(staging) >= needed) {
+            "Pas assez de place libre sur le téléphone : il faut ${needed / (1024 * 1024)} Mo libres."
+        }
         var received = staging.listFiles().orEmpty().count { it.isFile && it.name.endsWith(".png") }
         onProgress(received, planned.size)
         for (tile in planned) {
@@ -212,6 +219,7 @@ class DemModuleDownloader(
     private fun realFile(file: File) = file.isFile && !Files.isSymbolicLink(file.toPath())
 
     companion object {
+        const val HEADROOM_BYTES = 1024L * 1024 * 1024
         const val MODULE_NAME = "module.pmtiles"
         private const val MARKER = "plan.json"
         private val SLUG = Regex("[a-z0-9][a-z0-9-]{1,40}")

@@ -145,11 +145,26 @@ class DemModuleDownloaderTest {
         assertTrue(downloader.installed().isEmpty())
     }
 
+    @Test fun aFullPhoneRefusesBeforeAnyReliefFetch() {
+        val root = Files.createTempDirectory("dem-full").toFile()
+        try {
+            val downloader = DemModuleDownloader(File(root, "modules"), File(root, "staging"), freeBytes = { DemModuleDownloader.HEADROOM_BYTES })
+            var calls = 0
+            val e = assertThrows(IllegalArgumentException::class.java) { immediate {
+                downloader.download(DemModulePlan.plan(chamonix()), "chamonix-relief", "Chamonix", date, true, {}, { _, _ ->
+                    calls++; error("aucune requête attendue")
+                })
+            } }
+            assertTrue(e.message!!.contains("place libre"))
+            assertEquals(0, calls)
+        } finally { root.deleteRecursively() }
+    }
+
     private fun withRoot(test: (File, File, DemModuleDownloader) -> Unit) {
         val root = Files.createTempDirectory("dem-module-test").toFile()
         try {
             val modules = File(root, "modules")
-            test(root, modules, DemModuleDownloader(modules, File(root, "staging")))
+            test(root, modules, DemModuleDownloader(modules, File(root, "staging"), freeBytes = { Long.MAX_VALUE }))
         } finally { root.deleteRecursively() }
     }
 
