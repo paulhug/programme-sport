@@ -28,17 +28,44 @@ class GeofabrikDownload(
 
     /** La somme MD5 publiée (première colonne du fichier .md5). */
     fun publishedMd5(region: OsmRegion): String? = runCatching {
-        val c = open(MapNetworkPolicy.url(region.md5Url, MapChannel.OSM_EXTRACT)).apply { connectTimeout = 15_000; readTimeout = 30_000 }
-        try { c.inputStream.bufferedReader().use { it.readText() }.trim().split(Regex("\\s+")).firstOrNull()?.lowercase()
+        val c = (openChecked(region.md5Url, 30_000, 0) as? Opened.Ready)?.connection ?: return@runCatching null
+        try { if (c.responseCode != 200) return@runCatching null
+            c.inputStream.bufferedReader().use { it.readText() }.trim().split(Regex("\\s+")).firstOrNull()?.lowercase()
             ?.takeIf { Regex("^[0-9a-f]{32}$").matches(it) } } finally { c.disconnect() }
     }.getOrNull()
+
+    private sealed class Opened {
+        class Ready(val connection: HttpURLConnection) : Opened()
+        class Refused(val failure: Result.Failed) : Opened()
+    }
+
+    /** Ouvre une adresse du catalogue ; Geofabrik redirige « -latest » (301) : chaque saut est revérifié par la politique réseau, trois au plus. */
+    private fun openChecked(url: String, readTimeoutMs: Int, rangeFrom: Long): Opened {
+        var target = MapNetworkPolicy.url(url, MapChannel.OSM_EXTRACT)
+        var hops = 0
+        while (true) {
+            val c = open(target).apply {
+                connectTimeout = 15_000; readTimeout = readTimeoutMs; instanceFollowRedirects = false
+                if (rangeFrom > 0) setRequestProperty("Range", "bytes=$rangeFrom-")
+            }
+            val code = try { c.responseCode } catch (e: java.io.IOException) {
+                c.disconnect(); return Opened.Refused(Result.Failed("Téléchargement interrompu : il reprendra où il s'est arrêté.", true))
+            }
+            if (code !in REDIRECTS) return Opened.Ready(c)
+            val location = c.getHeaderField("Location"); c.disconnect()
+            if (location == null || ++hops > 3) return Opened.Refused(Result.Failed("Geofabrik redirige sans fin : réessaie plus tard.", true))
+            val next = runCatching { java.net.URL(target, location) }.getOrNull()
+            target = next?.let { runCatching { MapNetworkPolicy.url(it.toString(), MapChannel.OSM_EXTRACT) }.getOrNull() }
+                ?: return Opened.Refused(Result.Failed("Geofabrik renvoie vers une adresse non autorisée (${next?.host ?: "?"}).", false))
+        }
+    }
 
     suspend fun fetch(region: OsmRegion, partial: File, onProgress: (Long, Long?) -> Unit): Result {
         val expected = publishedMd5(region) ?: return Result.Failed("Somme de contrôle Geofabrik illisible : réessaie plus tard.", true)
         val already = if (partial.isFile) partial.length() else 0L
-        val c = open(MapNetworkPolicy.url(region.pbfUrl, MapChannel.OSM_EXTRACT)).apply {
-            connectTimeout = 15_000; readTimeout = 60_000; instanceFollowRedirects = false
-            if (already > 0) setRequestProperty("Range", "bytes=$already-")
+        val c = when (val opened = openChecked(region.pbfUrl, 60_000, already)) {
+            is Opened.Ready -> opened.connection
+            is Opened.Refused -> return opened.failure
         }
         try {
             val status = c.responseCode
@@ -81,6 +108,7 @@ class GeofabrikDownload(
 
     companion object {
         /** Marge laissée libre sur le téléphone, en plus du fichier : base SQLite à construire, sauvegardes, système. */
+        private val REDIRECTS = setOf(301, 302, 303, 307, 308)
         const val HEADROOM_BYTES = 1024L * 1024 * 1024
         fun md5(file: File): String {
             val d = MessageDigest.getInstance("MD5")

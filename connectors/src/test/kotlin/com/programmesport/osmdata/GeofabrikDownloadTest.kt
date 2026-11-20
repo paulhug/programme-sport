@@ -4,6 +4,7 @@ import com.programmesport.MapChannel
 import com.programmesport.MapNetworkPolicy
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
+import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
 import kotlinx.coroutines.runBlocking
@@ -75,5 +76,30 @@ class GeofabrikDownloadTest {
         } }, sleep = {}).fetch(region, partial) { _, _ -> }
         assertTrue((r as GeofabrikDownload.Result.Failed).retryable)
         assertFalse(partial.exists())
+    }
+
+    @Test fun theLatestRedirectToADatedExtractIsFollowedAndRechecked(): Unit = runBlocking {
+        val partial = File(tmp.root, "corse5.part")
+        val seen = mutableListOf<String>()
+        val r = GeofabrikDownload(open = { u -> seen += u.path
+            if (u.path.endsWith("-latest.osm.pbf")) object : HttpURLConnection(u) {
+                override fun getResponseCode() = 301
+                override fun getHeaderField(name: String?) = if (name == "Location") "/europe/france/corse-251120.osm.pbf" else null
+                override fun connect() {}; override fun disconnect() {}; override fun usingProxy() = false
+            } else Wire(u) }, sleep = {}, freeBytes = { Long.MAX_VALUE }).fetch(region, partial) { _, _ -> }
+        assertTrue(r.toString(), r is GeofabrikDownload.Result.Done)
+        assertTrue(seen.toString(), "/europe/france/corse-251120.osm.pbf" in seen)
+    }
+
+    @Test fun aRedirectOutsideTheCatalogIsRefused(): Unit = runBlocking {
+        val partial = File(tmp.root, "corse6.part")
+        val r = GeofabrikDownload(open = { u ->
+            if (u.path.endsWith("-latest.osm.pbf")) object : HttpURLConnection(u) {
+                override fun getResponseCode() = 302
+                override fun getHeaderField(name: String?) = if (name == "Location") "https://example.org/corse.osm.pbf" else null
+                override fun connect() {}; override fun disconnect() {}; override fun usingProxy() = false
+            } else Wire(u) }, sleep = {}, freeBytes = { Long.MAX_VALUE }).fetch(region, partial) { _, _ -> }
+        r as GeofabrikDownload.Result.Failed
+        assertFalse(r.retryable); assertTrue(r.reasonFr, r.reasonFr.contains("example.org"))
     }
 }
