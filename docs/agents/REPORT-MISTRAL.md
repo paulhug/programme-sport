@@ -90,3 +90,17 @@ INBOX consulté après chaque push : aucune correction demandée à ce stade.
 - Commit : `2561ee772d7b610c2327b53ac5be459801320d7f` — « Carte : revêtement des chemins (avec ou sans bitume) »
 - Fichiers : `engine-core/src/main/kotlin/com/programmesport/OsmPathSurface.kt`, `engine-core/src/test/kotlin/com/programmesport/OsmPathSurfaceTest.kt` (7 tests)
 - Test `./gradlew :engine-core:test --tests '*OsmPathSurface*' -Dorg.gradle.jvmargs=-Xmx3g` : non exécutable ici (pas de JDK). Vérification : ensembles revêtu/non revêtu conformes à la spec ✓ ; asphalt/wood → false, gravel → true, surface null + track → true, footway/cycleway/residential → null, valeur inconnue → null ✓ ; labelFr : Bitume/Gravier/Terre/Herbe/Sable/Pavés/Rocher, inconnu → null ✓.
+
+### Lot 3, tâche 7 — HikingDifficultyFr
+- Commit : `780a4884052199fe67a6878fc5c90a50bea1fa17` — « Randonnée : difficulté des sentiers en français »
+- Fichiers : `engine-core/src/main/kotlin/com/programmesport/HikingDifficultyFr.kt`, `engine-core/src/test/kotlin/com/programmesport/HikingDifficultyFrTest.kt` (3 tests)
+- Test `./gradlew :engine-core:test --tests '*HikingDifficultyFr*' -Dorg.gradle.jvmargs=-Xmx3g` : non exécutable ici (pas de JDK). Les 6 correspondances SAC + null/inconnu → null sont des correspondances directes vérifiées à la relecture ✓.
+
+## LOT 3 TERMINÉ
+
+Commits du lot 3 sur `mistral/lot2` :
+1. `35546f765dcaf745e2e1c0237c5a83e3a2589b9e` — Carte : lecture des horaires d'ouverture OSM (OsmOpeningHours + test, 9 tests)
+2. `2561ee772d7b610c2327b53ac5be459801320d7f` — Carte : revêtement des chemins (OsmPathSurface + test, 7 tests)
+3. `780a4884052199fe67a6878fc5c90a50bea1fa17` — Randonnée : difficulté des sentiers en français (HikingDifficultyFr + test, 3 tests)
+
+Rapports poussés après chaque tâche. INBOX consulté après chaque push : aucune correction. Tests Gradle non exécutables dans la sandbox (pas de JDK) ; chaque tâche validée par portage/vérification Python fidèle. À confirmer en CI (JDK 17+) : `./gradlew :engine-core:test --tests '*OsmOpeningHours*' --tests '*OsmPathSurface*' --tests '*HikingDifficultyFr*' -Dorg.gradle.jvmargs=-Xmx3g`.
