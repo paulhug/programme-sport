@@ -762,8 +762,9 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
             creationProbe?.record(NativeMapCreationEvent.VIEW_CONSTRUCTOR_RETURN,System.identityHashCode(this),lifetime.alive)
             creationProbe?.record(NativeMapCreationEvent.APP_ON_CREATE_ENTER,System.identityHashCode(this),lifetime.alive)
             onCreate(Bundle())
-            // Chauffe : 30 images/s suffisent à une carte ; le GPU ne tourne plus à 60-120 Hz pour rien.
-            runCatching { setMaximumFps(30) }
+            // Recette 20/11 : 30 images/s rendaient le glissement saccadé. 60 reste fluide au doigt et deux fois
+            // moins coûteux qu'un écran à 120 Hz ; la carte ne redessine rien à l'arrêt.
+            runCatching { setMaximumFps(60) }
             creationProbe?.record(NativeMapCreationEvent.APP_ON_CREATE_RETURN,System.identityHashCode(this),lifetime.alive)
             positionProbe?.renderer?.attach()
             addOnDidFinishRenderingFrameListener(renderWitness)
