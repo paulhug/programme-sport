@@ -57,7 +57,7 @@ class OutdoorDepartureRetentionTest {
         compose.onNode(hasSetTextAction() and hasText("Arrivée")).assertIsDisplayed()
         compose.onNodeWithText("+ Ajouter une étape").assertExists()
         compose.onNodeWithText("À pied").assertExists()
-        compose.onNodeWithText("Commencer").assertExists()
+        compose.onNodeWithText("Sortie libre").assertExists()
         // b0c66c7d7 : sans parcours calculé, plus de bouton « Enregistrer » grisé ; il n'apparaît qu'avec un parcours.
         compose.onNodeWithText("Enregistrer").assertDoesNotExist()
         compose.onNodeWithContentDescription("Plus d’options d’itinéraire").performClick()
