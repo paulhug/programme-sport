@@ -155,3 +155,49 @@ Lots réalisés sur `mistral/lot2` (lot 5 annulé par Claude — fait par GLM) :
 Vérification finale : INBOX consulté après chaque push — aucune correction demandée. Arbre propre. Tous les tests Gradle (engine-core et app-ui) sont **non exécutables dans cette sandbox** (aucun JDK, réseau bloqué : « ERROR: JAVA_HOME is not set and no 'java' command could be found in your PATH. ») ; chaque moteur engine-core a été validé par portage Python fidèle (tous les scénarios conformes), et les 3 modifications app-ui ont été relues au diff (modifications exactes, aucune autre valeur touchée). À confirmer en CI avec JDK 17+ + Android SDK : `./gradlew :engine-core:test --tests '*GhostSplits*' --tests '*TrekPackingList*' --tests '*RouteDifficulty*' --tests '*IntervalTrackPlan*' --tests '*OsmOpeningHours*' --tests '*OsmPathSurface*' --tests '*HikingDifficultyFr*' --tests '*WaterNeed*' --tests '*DaylightMargin*' --tests '*PaceFormat*' -Dorg.gradle.jvmargs=-Xmx3g` puis `./gradlew :app-ui:compileDebugKotlin :app-ui:testDebugUnitTest --tests '*Trek*' --tests '*CloudAssistant*' --tests '*AssistantRoute*' -Dorg.gradle.jvmargs=-Xmx4g`.
 
 Questions : aucune. Hypothèse notée : « vérification finale » = relecture du diff + consultation INBOX + rapport (le message « d'habitude » de Claude n'était pas disponible).
+
+---
+
+## VÉRIFICATION FINALE (avant relecture Claude)
+
+### 0. Messagerie relue en entier (INBOX-MISTRAL, INBOX-GROK, INBOX-GLM — `git show origin/claude/sharp-knuth-ox64hf:docs/agents/INBOX-*.md`)
+Corrections trouvées et **appliquées avant tout le reste** (commit `6ec931b1`, poussé) :
+1. `IntervalTrackPlanTest` : nom de test contenant « : » → renommé en `` `400 m at 240 seconds per km is one lap in 1 min 36 with 1 min 30 recovery` `` ; audit de tous mes noms de test entre backticks : plus aucun « : » ni guillemet (renommés aussi dans `OsmOpeningHoursTest` ×3 et `PaceFormatTest` ×2). Preuve : grep `fun \`[^`]*[:"][^`]*\`` → 0 résultat ; commit `6ec931b1`.
+2. `GhostSplits` comptait les splits avec `Math.round(total/1000)` → un dernier km partiel était compté entier ou disparaissait. Corrigé : km complets au `floor`, et le reste rendu comme **split partiel avec sa distance réelle** via `data class KmSplit(distanceM, durationMs)` et `kmSplits(...): List<KmSplit>` (`GhostSplits.kt:6,9`). Test 4,4 km ajouté (`GhostSplitsTest.kt` « four point four kilometres… » : 4 splits de 1000 m + 1 partiel ≈ 400 m / ≈ 120 000 ms) ; test 2 500 m mis à jour (2 complets + 1 partiel ≈ 500 m). Preuve : portage Python fidèle → 3000 m = [(1000, 300000), (1000, 300000), (999,998, 300000)], 2500 m = 2×1000 + 499,998, 4400 m = 4×1000 + 399,997/119 999 ms, tous conformes ; aucun autre fichier du dépôt n'appelle `kmSplits` (grep) donc le changement de type est sûr.
+Aucune tâche marquée « DÉJÀ FAIT »/« ANNULÉ » chez moi (lot 5 annulé → non fait, conforme). Aucune autre correction dans les messageries.
+
+### 1. Tableau exigence → fichier:ligne → test → verdict
+| Exigence | Fichier:ligne | Test qui la prouve | Verdict |
+|---|---|---|---|
+| Lot 2 tâche 1 : `GhostSplits.kmSplits(List<GhostSample>)` haversine R=6 371 000, <2 éch. → vide | `outing/GhostSplits.kt:9` + correction Claude (floor + partiel) :6,9 | `GhostSplitsTest` 4 tests (3000 m/2500 m/4400 m/1 éch.) | conforme (corrigé selon relecture) |
+| Lot 2 tâche 2 : `TrekFacts` + `TrekPackingList.build`, ordre prioritaire, sans doublon, FR | `TrekPackingList.kt:3,13` | `TrekPackingListTest` 4 tests | conforme |
+| Lot 2 tâche 3 : `DifficultyLevel(labelFr)` 4 niveaux, `RouteDifficulty.read`, effortKm, hikingMinutes, require ≥ 0 | `RouteDifficulty.kt:3,10,13,14` | `RouteDifficultyTest` 6 tests (incl. 36,0 → VERY_HARD et distance 0) | conforme |
+| Lot 2 tâche 4 : `IntervalRep`, `IntervalTrackPlan.laps`, format « 1. 400 m (1 tour) en 1:36 — récup 1:30 », tours à 2 déc., require 200..500 | `IntervalTrackPlan.kt:5,8,9` | `IntervalTrackPlanTest` 4 tests (incl. « 2.5 tours », 2 répétitions numérotées, piste 100 m rejetée) | conforme (nom de test corrigé) |
+| Lot 3 tâche 5 : `OsmOpeningHours.isOpen(spec, LocalDateTime): Boolean?`, 24/7, jours/plages/listes, plages horaires multiples, « ; », off, après minuit, null si inconnu | `OsmOpeningHours.kt:18` | `OsmOpeningHoursTest` 10 tests (13 assertions, dont mardi/dimanche, pause 13 h, 22:00-02:00, « sunrise-sunset » → null, spec vide → null) | conforme |
+| Lot 3 tâche 6 : `OsmPathSurface.unpaved(surface, highway)` + `labelFr`, revêtus/non revêtus, track→true, footway/cycleway/residential→null | `OsmPathSurface.kt:8,20` | `OsmPathSurfaceTest` 7 tests | conforme |
+| Lot 3 tâche 7 : `HikingDifficultyFr.fromSacScale`, 6 correspondances SAC, inconnu→null | `HikingDifficultyFr.kt:4` | `HikingDifficultyFrTest` 3 tests | conforme |
+| Lot 4 tâche 8 : `WaterNeed.liters(effortHours, tempC, ascentM)`, 0,5 L/h + seuils 25/32 °C + 0,1 L/300 m, arrondi 0,25 L sup, require(effortHours ≥ 0) | `WaterNeed.kt:6,7` | `WaterNeedTest` 6 tests (incl. 0 h + 600 m → 0,25 L) | conforme |
+| Lot 4 tâche 9 : `DaylightMargin.minutes` + `labelFr` (<0 / <60 / sinon, « X h YY ») | `DaylightMargin.kt:8,11` | `DaylightMarginTest` 5 tests (59/60 min, 0 min, −60 min) | conforme |
+| Lot 4 tâche 10 : `PaceFormat.perKm/speedKmh/duration`, « 5:42/km », « 18,5 km/h », « 1 h 05 », « 45 min », « 2 j 3 h », non fini/négatif → « — » | `PaceFormat.kt:6,12,17` | `PaceFormatTest` 10 tests (incl. 342,6 → « 5:43/km », 86 400 s → « 1 j 0 h ») | conforme (2 noms de test corrigés) |
+| Lot 6 tâche 14 : TrekTool — ligne « Eau à prévoir : X L » par étape + section « Matériel conseillé : … » | `CloudAssistant.kt:1344,1360` | test indiqué `--tests '*Trek*'` (non exécutable ici, voir §2) | conforme au diff (variables existantes : days, near, st, waters/waterPool, élévation) |
+| Lot 6 tâche 15 : RouteTool — durée via `PaceFormat.duration`, allure via `PaceFormat.perKm`, aucune valeur changée | `CloudAssistant.kt:827,897` | `--tests '*CloudAssistant*'` (idem) | conforme au diff |
+| Lot 6 tâche 16 : `RouteCard` — `routeDurationFr(it)` → `PaceFormat.duration(it * 60L)` | `AssistantRouteCards2027.kt:95` | `--tests '*AssistantRoute*'` (idem) | conforme au diff |
+
+### 2. Sorties réelles des commandes
+- Fusion : `git merge origin/claude/sharp-knuth-ox64hf` → merge propre `f08df6a5`, aucun conflit, rien perdu.
+- Tests Gradle (`:engine-core:test --tests …` pour mes 10 classes, puis `:app-ui:compileDebugKotlin` / `:app-ui:testDebugUnitTest --tests '*Trek*'/'*CloudAssistant*'/'*AssistantRoute*`) : **non exécutables dans cette sandbox**, sortie réelle :
+  `ERROR: JAVA_HOME is not set and no 'java' command could be found in your PATH.` (aucun JDK installé, réseau bloqué, Gradle non téléchargeable). 59 tests écrits au total dans mes 10 classes ; logique de chacune validée par portage Python fidèle (tous les سن scénarios conformes, y compris les corrections).
+- Gate : `python3 tools/v2/quality/gate.py --strict` → **code de sortie 0**, sortie réelle : `gate V2 (arbre de travail) : 0 erreur(s), 0 avertissement(s), 277 fichiers d'interface inventories`.
+
+### 3. Propres bugs / cas limites / interdits
+- Cas limites ajoutés en tests (commit `6ec931b1`) : liste vide (GhostSplits), spec vide → null (OsmOpeningHours), effort 0 + D+ seul → 0,25 L (WaterNeed), distance 0 → EASY/0 min (RouteDifficulty), 59 min vs 60 min (DaylightMargin), arrondi 342,6 s/km (PaceFormat), 2 répétitions numérotées (IntervalTrackPlan), dernier km partiel 4,4 km (GhostSplits, correction Claude).
+- Noms de tests : plus aucun « : »/guillemet entre backticks (grep de contrôle = 0).
+- Branchement : lot 6 branche WaterNeed/TrekPackingList/PaceFormat dans app-ui aux endroits demandés ; `kmSplits` non appelé ailleurs (grep) donc le changement de signature est sans impact.
+- Interdits : `git diff origin/claude/sharp-knuth-ox64hf --stat` = exactement 23 fichiers : 10 moteurs engine-core + 10 tests + `CloudAssistant.kt` + `AssistantRouteCards2027.kt` (modifications exactes lot 6) + `REPORT-MISTRAL.md`. Aucun fichier interdit (stockage chiffré, schémas, manifest, permissions, tools/v2, docs/evidence), aucun test existant modifié/affaibli, aucun hôte réseau, aucune donnée personnelle.
+- Textes visibles : français, sans jargon (« Eau à prévoir : X L », « Matériel conseillé : … », libellés FR des modules).
+
+### Fichiers créés/modifiés (liste exacte, cf. diff ci-dessus)
+engine-core main : GhostSplits.kt, TrekPackingList.kt, RouteDifficulty.kt, IntervalTrackPlan.kt, OsmOpeningHours.kt, OsmPathSurface.kt, HikingDifficultyFr.kt, WaterNeed.kt, DaylightMargin.kt, PaceFormat.kt ; tests : les 10 `*Test.kt` correspondants ; app-ui : CloudAssistant.kt, AssistantRouteCards2027.kt (lot 6) ; docs/agents/REPORT-MISTRAL.md.
+
+### Conclusion
+PAS ENCORE PRÊT : tout ce qui était demandé est fait et vérifié point par point (tableau ci-dessus, corrections de la messagerie appliquées en `6ec931b1`, gate --strict à 0), MAIS la compilation et les tests JUnit n'ont pas pu être exécutés dans cette sandbox (aucun JDK, `ERROR: JAVA_HOME is not set…`) — la validation repose sur des portages Python fidèles. Il reste donc à faire tourner en CI (JDK 17+ + Android SDK) : `./gradlew :engine-core:test -Dorg.gradle.jvmargs=-Xmx4g` puis `./gradlew :app-ui:compileDebugKotlin :app-ui:testDebugUnitTest --tests '*Trek*' --tests '*CloudAssistant*' --tests '*AssistantRoute*' -Dorg.gradle.jvmargs=-Xmx4g` ; si un test y échoue, c'est à corriger avant fusion.
