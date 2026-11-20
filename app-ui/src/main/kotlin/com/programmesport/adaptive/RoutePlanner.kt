@@ -1809,7 +1809,8 @@ internal fun RoutePlannerScreen(
                         }
                     } },
                     onClose={if(currentSearch()) {searchOwner.set(false);closePlaceSearch()}},
-                    statusFr=if(state.loading) "Recherche…" else state.error,
+                    // Recette 20/11 : un échec de la recherche mondiale se dit, au lieu d'une liste seulement française.
+                    statusFr=if(state.loading) "Recherche…" else state.error ?: controller.searchFailureFr?.takeIf { query.length >= 3 },
                 )
             }
             longPressPoint?.let { point ->
