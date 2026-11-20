@@ -92,3 +92,14 @@ Le lot 3 est issu de la base, pas du lot 2. Conflits attendus et faciles dans `C
 | 6–7 RouteDifficulty / TrekPackingList | absents de la base : non faites | — |
 
 Tests ciblés (tâches 10–12) : OsmFactsTest 7, LocalFactsTest 4, SurfaceFiltersToolTest 7, PlacesToolTest 2, CloudAssistantTest 21, DownloadedMaps2027Test 3, MapPoiFactsTest 5, MapPoiReadingTest 6 — 0 échec.
+
+## Tâche 13 — VÉRIFICATION FINALE LOT 3
+- `:engine-core:test` : 3 293 tests, 0 échec, 0 erreur.
+- `:connectors:testDebugUnitTest` : 297 tests, 0 échec (dont OsmFactsTest 7).
+- app-ui (classes touchées) : OsmFacts/LocalFacts/SurfaceFilters/PlacesTool/CloudAssistant/DownloadedMaps/MapPoiFacts/MapPoiReading — 0 échec sur la relance ciblée (voir commit).
+- Hors périmètre machine : `OsmLocalDatabaseTest` (@Config sdk=36) exige Java 21 ; seul le JDK 17 est installé ici (même classe d'échec que `OutdoorMapLocationTest` / `MapLayersTest`). Non exécutable ici, à lancer en CI.
+- `gate.py --strict` : 0.
+- Tâches 6–7 : toujours absentes (`RouteDifficulty`, `TrekPackingList`) → non faites.
+- Items 8–9 : déjà faits par Fil 1 → non refaits.
+
+### VÉRIFICATION FINALE LOT 3 : OK
