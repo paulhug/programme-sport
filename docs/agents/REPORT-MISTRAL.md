@@ -61,3 +61,22 @@ Blocage environnemental constant : la sandbox n'a aucun JDK (`ERROR: JAVA_HOME i
 - Commit : `cb3d4213d07709557e02be3d06e7bae1061b8c8c` — « Parcours : difficulté et temps de marche estimés »
 - Fichiers : `engine-core/src/main/kotlin/com/programmesport/RouteDifficulty.kt`, `engine-core/src/test/kotlin/com/programmesport/RouteDifficultyTest.kt` (5 tests)
 - Test `./gradlew :engine-core:test --tests '*RouteDifficulty*' -Dorg.gradle.jvmargs=-Xmx3g` : non exécutable ici (pas de JDK). Validation Python : 5 km plat → EASY (effort 5.0) ✓ ; 12 km + 600 m D+ → MEDIUM, effortKm = 18.0 ✓ ; 20 km + 1 200/1 200 → effortKm = 36.0 donc **VERY_HARD** (36 ≥ 35, assertion écrite selon la formule) ✓ ; 9 km plat → 120 min ✓ ; distance/D+ /D− négatifs → IllegalArgumentException ✓.
+
+### Tâche 4 — IntervalTrackPlan (plan des tours sur piste)
+- Commit : `14f6ce248cd965689f0932c21a865b5df696ac8b` — « Fractionné : plan des tours sur piste »
+- Fichiers : `engine-core/src/main/kotlin/com/programmesport/IntervalTrackPlan.kt`, `engine-core/src/test/kotlin/com/programmesport/IntervalTrackPlanTest.kt` (3 tests)
+- Test `./gradlew :engine-core:test --tests '*IntervalTrackPlan*' -Dorg.gradle.jvmargs=-Xmx3g` : non exécutable ici (pas de JDK). Validation Python (chaînes exactes) : 400 m à 240 s/km, récup 90 s → « 1. 400 m (1 tour) en 1:36 — récup 1:30 » ✓ ; 1 000 m → « 1. 1000 m (2.5 tours) en 4:00 — récup 1:30 » ✓ ; trackLengthM = 100 → IllegalArgumentException ✓.
+
+## LOT 2 TERMINÉ
+
+Commits du lot 2 sur `mistral/lot2` (dans l'ordre) :
+1. `f9d5be6cdde4fce79239044b295c0e4556affd6e` — Mode fantôme : temps par kilomètre (GhostSplits + test, 3 tests)
+2. `29fb100110e0e0eaa29bab7cfbd1bbd8254c324a` — Trek : liste de matériel calculée (TrekPackingList + test, 4 tests)
+3. `cb3d4213d07709557e02be3d06e7bae1061b8c8c` — Parcours : difficulté et temps de marche estimés (RouteDifficulty + test, 5 tests)
+4. `14f6ce248cd965689f0932c21a865b5df696ac8b` — Fractionné : plan des tours sur piste (IntervalTrackPlan + test, 3 tests)
+
+Rapports poussés après chaque tâche : `34657b5e`, `a78ff0a5`, `9b044b6d` et celui-ci.
+
+Résultats des tests : commande Gradle non exécutable dans la sandbox (aucun JDK, réseau bloqué — erreur exacte « JAVA_HOME is not set and no 'java' command could be found in your PATH. »). Chaque tâche a été validée par portage Python fidèle : 15 scénarios au total, tous conformes aux assertions attendues. À confirmer en CI (JDK 17+) : `./gradlew :engine-core:test --tests '*GhostSplits*' --tests '*TrekPackingList*' --tests '*RouteDifficulty*' --tests '*IntervalTrackPlan*' -Dorg.gradle.jvmargs=-Xmx3g`.
+
+INBOX consulté après chaque push : aucune correction demandée à ce stade.
