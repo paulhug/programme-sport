@@ -76,3 +76,24 @@ Je n'ai pas touché au contrôleur ni à l'interface (consigne).
 - Branché dans `AppModel.kt`, juste après `TraceTool`.
 - Tests : `TraceComparisonTest` (engine-core, 6) et `CompareOutingToolTest` (app-ui, 4 : choix de la bonne sortie précédente en sautant un autre parcours, aucun parcours comparable, magasin absent/vide, déclaration de l'outil, aucune coordonnée dans le texte).
 - Limite : le sens du parcours n'est pas vérifié (un parcours refait à l'envers compte comme le même) ; l'outil n'accepte pas de date pour la sortie de référence.
+
+## Tâche 5 — Passe qualité
+- `:engine-core:test` : 3 298 tests, 0 échec, 0 erreur. `:connectors:testDebugUnitTest` : 294 tests, 0 échec.
+- app-ui (classes touchées) : 103 tests, 0 échec — `GhostModeTest` 9, `CompareOutingToolTest` 4, `CloudAssistantTest` 21, `RouteToolNoveltyTest` 6, `RouteNoveltyPlannerTest` 4, `OutdoorActivitySheet{Binding,Journey}Test` 5+5, `OutdoorRoute2027JourneyTest` 13, `OutdoorOutingHost2027Test` 1, `OutdoorPositionHonesty2027Test` 2, `OutdoorMeasuredNavigationJourneyTest` 1, `RouteItineraryJourneyTest` 1, `RoutePlannerOperationJourneyTest` 2, `RoutePlannerMapContinuityJourneyTest` 2, `RouteFailureJourneyTest` 3, `MapLibreStyleTest` 14, `MeasuredTraceMapStyleTest` 2, `MapThemeVisibilityTest` 3, `OfflineMapSourceWiringTest` 5.
+- Hors périmètre, échecs d'environnement : `OutdoorMapLocationTest` et `MapLayersTest` (Robolectric SDK 36 exige Java 21 ; seul le JDK 17 est installé ici). Non exécutables sur cette machine, à lancer en CI.
+- Aucune régression à corriger ; aucun test existant modifié ni affaibli (seuls des tests ajoutés).
+
+## Récapitulatif du lot 2
+| Tâche | Commit |
+|---|---|
+| 1 — « Mes classiques / Découvrir » dans le planificateur | `0452ee1d0` |
+| 2 — paramètre `nouveaute` de l'assistant | `223d76422` |
+| 3 — mode fantôme (UI) | `2f832603e` |
+| 4 — outil `comparer_sortie` | `5519e9b63` |
+| 5 — passe qualité + ce rapport | voir le dernier commit de la branche |
+
+## Questions ouvertes (lot 2)
+Voir les listes de chaque tâche. En résumé : (1) priorité du dénivelé / de la part de sentier face à la nouveauté pour HILLS / TRAIL ; (2) nouveauté pour les itinéraires ordonnés ; (3) fantôme : écart possible après un trou de signal, delta seulement sur le tracé « Fantôme · … » ; (4) `comparer_sortie` ne vérifie pas le sens du parcours ; (5) lancer `OutdoorMapLocationTest` et `MapLayersTest` sous Java 21.
+
+## Boîte de réception (lot 2)
+`INBOX-GROK.md` relu après chaque push : mêmes instructions à chaque fois (tâches 1–5 ; tâches 6–7 conditionnelles ; lots 3 et 4 sur d'autres branches). Tâches 6 et 7 : `RouteDifficulty` et `TrekPackingList` absents de `claude/sharp-knuth-ox64hf` → non faites. Lots 3 et 4 : NON exécutés (ils exigent les branches `grok/lot3` / `grok/lot4`, contraire à « ne pousse que sur grok/lot2 », et dépassent la mission décidée par le propriétaire) : à confirmer par le propriétaire.
