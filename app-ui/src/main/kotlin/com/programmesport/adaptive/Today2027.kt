@@ -746,7 +746,7 @@ private fun SessionHeroContent(hero: Hero.Session, ui: TodayUi, anatomy: TodayAn
         Text(hero.durationFr, style = SportType.metric.copy(fontSize = 36.sp, lineHeight = 40.sp), modifier = Modifier.testTag("today-session-duration"))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Button({ dispatch(TodayEvent.TapHero) }, enabled = !busy, colors = ButtonDefaults.buttonColors(containerColor = d.ink, contentColor = d.colors.first()),
-                modifier = Modifier.testTag("today-open-session")) { Text(if (hero.live != null) "Reprendre la séance" else "Démarrer") }
+                modifier = Modifier.testTag("today-open-session")) { Text(hero.actionFr) }
             TextButton({ TodaySessionCardMemory.set(hero.planId, true) }, Modifier.testTag("today-session-expand")) { Text("Voir le détail", color = d.ink) }
         }
         return
