@@ -100,4 +100,46 @@ class RouteNoveltyTest {
         assertTrue("index trop lent : $ms ms", ms < 300)
         assertEquals(0.0, RouteNovelty.newShare(history[0].take(500), index), 0.01)
     }
+
+    private fun route(id: String, distanceM: Double, points: List<GeoPoint>) = RunningRoute(
+        id, id, start, points, distanceM, 1000.0, null, mode = RunMode.EASY, computedAt = 0L,
+    )
+
+    @Test fun scoreCombinesDistanceGapAndNovelty() {
+        // p = 0 : seule la distance compte ; p = 1 : seule la nouveauté.
+        assertEquals(0.0, RouteNovelty.score(0.0, 1000.0, 1000.0, 0.0), 1e-9)
+        assertEquals(0.5, RouteNovelty.score(0.0, 1050.0, 1000.0, 1.0), 1e-9)
+        assertEquals(0.0, RouteNovelty.score(1.0, 1090.0, 1000.0, 1.0), 1e-9)
+        assertEquals(1.0, RouteNovelty.score(1.0, 1000.0, 1000.0, 0.0), 1e-9)
+        assertEquals(0.5, RouteNovelty.score(0.5, 1000.0, 1000.0, 0.0), 1e-9)
+    }
+
+    @Test fun preferenceZeroKeepsTheReceivedOrderAndPreferenceOneSortsByNovelty() {
+        val index = RouteNovelty.index(listOf(line(1000.0)))
+        val old = route("ancienne", 1000.0, line(1000.0))
+        val half = route("moitie", 1010.0, line(1000.0).take(70) + line(500.0, offsetNorthM = 300.0))
+        val fresh = route("nouvelle", 1080.0, line(1000.0, offsetNorthM = 500.0))
+        val received = listOf(old, half, fresh)
+        assertEquals(received, RouteNovelty.rank(received, 1000.0, 0.0, index))
+        assertTrue(RouteNovelty.rank(received, 1000.0, 0.0, index) === received)
+        assertEquals(listOf("nouvelle", "moitie", "ancienne"), RouteNovelty.rank(received, 1000.0, 1.0, index).map { it.id })
+        // Préférence intermédiaire : la distance pèse encore, le classement reste stable en cas d'égalité.
+        val tie = listOf(route("a", 1000.0, line(1000.0, offsetNorthM = 500.0)), route("b", 1000.0, line(1000.0, offsetNorthM = 700.0)))
+        assertEquals(listOf("a", "b"), RouteNovelty.rank(tie, 1000.0, 0.5, index).map { it.id })
+    }
+
+    @Test fun explorationSeedMovesAwayFromKnownDirections() {
+        val target = 5000.0
+        val sameSeed = RouteNovelty.explorationSeed(start, target, 0, RouteNovelty.index(emptyList()))
+        assertEquals("sans historique, la graine est inchangée", 0, sameSeed)
+        // Historique : les cinq triangles de la graine 0 sont déjà parcourus.
+        val history = (0 until 5).map { RouteMath.waypoints(start, target, 0, it) }
+        val index = RouteNovelty.index(history)
+        val chosen = RouteNovelty.explorationSeed(start, target, 0, index)
+        assertTrue("graine explorée : $chosen", chosen != 0)
+        fun mean(seed: Int) = (0 until 5).map { RouteNovelty.newShare(RouteMath.waypoints(start, target, seed, it), index, 50.0) }.average()
+        assertTrue(mean(chosen) > mean(0) + 0.1)
+        // Déterministe.
+        assertEquals(chosen, RouteNovelty.explorationSeed(start, target, 0, index))
+    }
 }

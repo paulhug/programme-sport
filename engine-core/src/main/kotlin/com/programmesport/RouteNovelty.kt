@@ -1,5 +1,6 @@
 package com.programmesport
 
+import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.cos
 import kotlin.math.floor
@@ -267,6 +268,76 @@ object RouteNovelty {
             return if (index.isEmpty || !hasPassageWithin(index, p.lat, p.lon, toleranceMeters, ring)) 1.0 else 0.0
         }
         return (fresh / total).coerceIn(0.0, 1.0)
+    }
+
+    /** Écart à la distance demandée, ramené à 0..1 sur la tolérance de ±10 % de l'application. */
+    private fun gapRatio(distanceM: Double, targetM: Double): Double =
+        if (targetM > 0.0) (abs(distanceM - targetM) / (0.10 * targetM)).coerceIn(0.0, 1.0) else 0.0
+
+    /**
+     * Score de classement, plus petit = meilleur :
+     * `(1 − p) × écart_distance + p × (1 − newShare)`, avec `p` = [preference] bornée à 0..1 et
+     * `écart_distance` = |distance − cible| / (10 % de la cible), plafonné à 1.
+     * p = 0 : seul l'écart de distance compte. p = 1 : seule la nouveauté compte.
+     */
+    fun score(preference: Double, distanceM: Double, targetM: Double, newShare: Double): Double {
+        val p = preference.coerceIn(0.0, 1.0)
+        return (1.0 - p) * gapRatio(distanceM, targetM) + p * (1.0 - newShare.coerceIn(0.0, 1.0))
+    }
+
+    /**
+     * Classe [routes] par [score] croissant. Tri stable : à score égal, l'ordre reçu est conservé
+     * (l'ordre actuel de l'application sert donc de départage). [preference] ≤ 0 : [routes] est
+     * renvoyée telle quelle, STRICTEMENT identique à l'existant.
+     */
+    fun rank(
+        routes: List<RunningRoute>,
+        targetM: Double,
+        preference: Double,
+        index: NoveltyIndex,
+        toleranceMeters: Double = 25.0,
+    ): List<RunningRoute> {
+        if (!(preference > 0.0)) return routes
+        return routes
+            .map { it to score(preference, it.distanceM, targetM, newShare(it.points, index, toleranceMeters)) }
+            .sortedBy { it.second } // stable
+            .map { it.first }
+    }
+
+    /** Tolérance du proxy en ligne droite : plus large que celle du tracé réel routé. */
+    private const val PROXY_TOLERANCE_METERS = 50.0
+
+    /**
+     * Graine de génération qui explore d'autres directions. Les cinq boucles de [RouteMath.waypoints]
+     * partent à `graine × 47° + variante × 72°`. On compare [candidates] graines consécutives
+     * (graine, graine + 1…) sur la nouveauté moyenne de leurs triangles de départ (en ligne droite,
+     * avant routage) et on garde la meilleure. À égalité, la graine demandée est conservée ; avec un
+     * index vide ou sans nouveauté à gagner, elle est donc inchangée. Aucune requête réseau.
+     */
+    fun explorationSeed(
+        origin: GeoPoint,
+        targetM: Double,
+        seed: Int,
+        index: NoveltyIndex,
+        candidates: Int = 8,
+        variants: Int = 5,
+    ): Int {
+        if (index.isEmpty || candidates < 2 || variants < 1) return seed
+        var best = seed
+        var bestShare = -1.0
+        for (k in 0 until candidates) {
+            val candidate = seed + k
+            var sum = 0.0
+            for (v in 0 until variants) {
+                sum += newShare(RouteMath.waypoints(origin, targetM, candidate, v), index, PROXY_TOLERANCE_METERS)
+            }
+            val mean = sum / variants
+            if (mean > bestShare + 1e-9) {
+                bestShare = mean
+                best = candidate
+            }
+        }
+        return best
     }
 
     /** Lectures de nouveauté pour une liste de parcours, dans le même ordre (non persistées). */

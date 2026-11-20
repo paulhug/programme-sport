@@ -366,7 +366,18 @@ class RouteService(private val get: suspend (String) -> String) {
         onNotice: (String) -> Unit = {},
         onAttempt: (RouteAttempt) -> Unit = {},
         onSegments: (List<RouteSegmentResult>) -> Unit = {},
+        /**
+         * Option « Nouveauté » : 0.0 = comportement historique, strictement inchangé ; 1.0 = priorité
+         * aux rues jamais parcourues d'après [noveltyHistory]. Sans historique, aucun effet.
+         */
+        noveltyPreference: Double = 0.0,
+        noveltyHistory: NoveltyIndex? = null,
+        /** Lectures « X % de rues nouvelles », appelées avec chaque présentation (non persistées). */
+        onNovelty: (List<NoveltyReading>) -> Unit = {},
     ): List<RunningRoute> {
+        require(noveltyPreference.isFinite() && noveltyPreference in 0.0..1.0) {
+            "La préférence de nouveauté doit être comprise entre 0 et 1"
+        }
         require(request.origin.valid()) { "Choisis le point de départ" }
         if (!onlineAllowed) {
             throw RouteFailure(
@@ -420,6 +431,11 @@ class RouteService(private val get: suspend (String) -> String) {
         if(request.shape!=RouteShape.GENERATED_LOOP)
             return computeItinerary(request,onRoutes,progress,onAttempt,onSegments,alternativeBudget)
         val target = RouteMath.target(request)
+        val novelty = noveltyHistory?.takeIf { noveltyPreference > 0.0 }?.let { Novelty(it, noveltyPreference) }
+        // Nouveauté > 0 : on explore d'autres directions (graine) ; sinon la graine demandée, inchangée.
+        val seed =
+            novelty?.let { RouteNovelty.explorationSeed(request.origin, target, request.seed, it.index) }
+                ?: request.seed
         val result = mutableListOf<RunningRoute>()
         var lastError: Exception? = null
         var interruptedCandidates = 0
@@ -446,7 +462,7 @@ class RouteService(private val get: suspend (String) -> String) {
             onAttempt(RouteAttempt(variant, RouteAttemptStatus.RUNNING))
             try {
                 suspend fun compute(scale: Double): RunningRoute {
-                    val shape = RouteMath.waypoints(request.origin, target, request.seed, variant, scale)
+                    val shape = RouteMath.waypoints(request.origin, target, seed, variant, scale)
                     val abroad = request.travel != TravelMode.BIKE && shape.any { !FranceCoverage.contains(it.lat, it.lon) }
                     if (alternativeBudget.stopped) throw MapServiceUnavailable("Recherche interrompue après une indisponibilité du service.")
                     val primary = RouteMath.routeUrl(shape, request.mode, request.travel, abroadOnFoot = abroad)
@@ -548,7 +564,7 @@ class RouteService(private val get: suspend (String) -> String) {
                 if (result.none { similar(it, route) }) {
                     result += route
                     currentCoroutineContext().ensureActive()
-                    onRoutes(present(result, request, target))
+                    onRoutes(present(result, request, target, novelty, onNovelty))
                     onAttempt(RouteAttempt(variant, RouteAttemptStatus.FOUND))
                 } else {
                     onAttempt(
@@ -680,14 +696,35 @@ class RouteService(private val get: suspend (String) -> String) {
                             "Moins de trois boucles distinctes restent dans ±10 % de la distance demandée. Aucune n'est inventée.",
                 )
         }
-        return present(result, request, target).also {
+        return present(result, request, target, novelty, onNovelty).also {
             currentCoroutineContext().ensureActive()
             onRoutes(it)
         }
     }
 
     /** Présente une variante déjà reçue plus à pied devant, sans en retirer ni en fabriquer. */
-    private fun present(result: List<RunningRoute>, request: RouteRequest, target: Double): List<RunningRoute> {
+    private class Novelty(val index: NoveltyIndex, val preference: Double)
+
+    /**
+     * Sans [novelty] : ordre historique, strictement inchangé. Avec : tri stable par score
+     * (écart de distance + nouveauté) appliqué à l'ordre historique, qui sert de départage, puis
+     * lecture « X % de rues nouvelles » remise à [onNovelty].
+     */
+    private fun present(
+        result: List<RunningRoute>,
+        request: RouteRequest,
+        target: Double,
+        novelty: Novelty?,
+        onNovelty: (List<NoveltyReading>) -> Unit,
+    ): List<RunningRoute> {
+        val ordered = presentByHistoricalOrder(result, request, target)
+        if (novelty == null) return ordered
+        val ranked = RouteNovelty.rank(ordered, target, novelty.preference, novelty.index)
+        onNovelty(RouteNovelty.readings(ranked, novelty.index))
+        return ranked
+    }
+
+    private fun presentByHistoricalOrder(result: List<RunningRoute>, request: RouteRequest, target: Double): List<RunningRoute> {
         val base = sorted(result, request.mode, target)
         val practice = RouteNetworkRank.practice(request.travel, request.mode)
         if (base.size < 2 || (practice != RouteNetworkRank.Practice.HIKE && practice != RouteNetworkRank.Practice.TRAIL_RUN))
