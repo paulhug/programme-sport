@@ -54,6 +54,8 @@ class RouteController(private val scope: CoroutineScope, private val service: Ro
     private val publicationBoundary = Any()
     private val mutableState = MutableStateFlow(PlannerState())
     val state = mutableState.asStateFlow()
+    /** Cause lisible du dernier échec de la recherche mondiale (Photon), pour l'écran de recherche. */
+    val searchFailureFr: String? get() = service.lastSearchFailureFr
     private val atlasDesk = AtlasRun.Desk()
     private val mutableAtlas = MutableStateFlow<AtlasRun.Publication?>(null)
     /** Lecture Atlas de la dernière demande encore valable. Null tant qu'aucune intention n'a été posée. */
