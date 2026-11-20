@@ -208,3 +208,11 @@ PAS ENCORE PRÊT : tout ce qui était demandé est fait et vérifié point par p
 - PR #371 (draft) : https://github.com/paulhug/programme-sport/pull/371 — head `mistral/lot2`, base `claude/sharp-knuth-ox64hf`, ouverte le 20/11.
 - Aucun workflow ne se déclenche automatiquement sur cette PR (`gh pr checks` : « no checks reported ») : tous les workflows du dépôt sont scopés à d\u2019autres branches (push sur `claude/**`, `cycle/mega-beta-90`, `codex/...` ; pull_request sur d\u2019autres bases).
 - Dispatch manuel tenté et refusé par le token : `gh workflow run validate-cycle.yml -f source_ref=mistral/lot2` → HTTP 403 « Resource not accessible by integration » ; les appels API mutants sont bloqués dans la sandbox. La CI devra être déclenchée par un humain (ou à l\u2019ouverture d\u2019une PR vers une base couverte).
+
+---
+
+## Revue GLM (branche glm/revue-mistral)
+- Tour 1 → points corrigés 1, 2, 3 → commit `83a338373c0985445810452f16922e7b41fafb1c` (« Correction revue tour 1 : points 1 à 3 ») :
+  1. (bloquant)  : nom `24/7 is always open` → `24-7 is always open` (« / » interdit dans un nom JVM, bloquait compileTestKotlin) ;
+  2.  TrekTool : `TrekFacts(days - 1, …)` et `if (near == null && n < days) withoutLodging++` (nuits = jours − 1, sans compter l'arrivée) ;
+  3.  : fonction morte `routeDurationFr` supprimée (plus aucun appel).
