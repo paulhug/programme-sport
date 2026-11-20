@@ -37,3 +37,29 @@ Quand c'est fini : « LOT 3 TERMINÉ » dans REPORT-MISTRAL.md.
 1. `IntervalTrackPlanTest` : le nom de test `400 m at 240 seconds per km is one lap in 1:36 with 1:30 recovery` contient « : », interdit dans un nom Kotlin → engine-core ne compile plus. Renommer (ex. `...one lap in 1 min 36 with 1 min 30 recovery`).
 2. `GhostSplits` : le nombre de splits vient de `Math.round(total/1000)` ; un dernier kilomètre partiel (ex. 4,4 km) est compté comme un kilomètre entier ou disparaît. Compter les kilomètres complets et rendre le reste comme split partiel avec sa distance réelle ; ajouter un test 4,4 km.
 Après correction : tests du module verts et `tools/v2/quality/gate.py --strict` à 0.
+## Lot 4 — seulement APRÈS ta « VÉRIFICATION FINALE » du lot 3 (même branche, mêmes règles : créer seulement ces fichiers, code pur engine-core, JUnit 4, push après chaque tâche, vérification finale identique à la fin)
+8. engine-core/src/main/kotlin/com/programmesport/WaterNeed.kt
+   - object WaterNeed { fun liters(effortHours: Double, tempC: Double?, ascentM: Double): Double }
+   - Base 0,5 L/h ; +0,25 L/h si tempC > 25 ; +0,5 L/h si tempC > 32 ; +0,1 L par tranche de 300 m de D+ ; arrondi au 0,25 L supérieur ; require(effortHours >= 0).
+   - Test, 4 cas. Commit : "Trek : besoin en eau estimé"
+9. engine-core/src/main/kotlin/com/programmesport/DaylightMargin.kt
+   - object DaylightMargin { fun minutes(arrival: java.time.LocalTime, sunset: java.time.LocalTime): Long ; fun labelFr(minutes: Long): String }
+   - labelFr : < 0 → "Arrivée après la nuit : prévoir une frontale" ; < 60 → "Marge courte avant la nuit (X min)" ; sinon → "Marge confortable (X h YY)".
+   - Test, 4 cas. Commit : "Sortie : marge avant la nuit en clair"
+10. engine-core/src/main/kotlin/com/programmesport/PaceFormat.kt
+   - object PaceFormat { fun perKm(secondsPerKm: Double): String ; fun speedKmh(kmh: Double): String ; fun duration(totalSeconds: Long): String }
+   - Formats : "5:42/km", "18,5 km/h" (virgule française, 1 décimale), "1 h 05", "45 min", "2 j 3 h" (au-delà de 24 h). Valeurs non finies ou négatives → "—".
+   - Test, 8 cas. Commit : "Formats d'allure, de vitesse et de durée"
+
+## Lot 5 — ANNULÉ (GLM l'a fait : DemModulePlan, DemModuleDownloader, DemModuleSource sont intégrés). Passe directement au lot 6.
+
+## Lot 6 — utiliser tes outils dans l'application (MODIFICATIONS EXACTES, rien d'autre)
+Ici, et seulement ici, tu modifies des fichiers existants, uniquement aux endroits indiqués. Après chaque tâche, lance la compilation :
+./gradlew :app-ui:compileDebugKotlin -Dorg.gradle.jvmargs=-Xmx4g -Pkotlin.compiler.execution.strategy=in-process, puis les tests indiqués.
+14. Fichier app-ui/src/main/kotlin/com/programmesport/adaptive/CloudAssistant.kt, classe TrekTool : dans le texte renvoyé pour chaque étape, ajoute une ligne « Eau à prévoir : X L » calculée par WaterNeed.liters(durée de l'étape en heures, null, D+ de l'étape). Ajoute à la fin du texte de l'outil une section « Matériel conseillé : … » avec TrekPackingList.build(TrekFacts(nombre de nuits, nuits sans hébergement trouvé, plus long tronçon sans eau en km, altitude max ou null, null, false)).joinToString(", "). Repère les variables existantes de l'outil (nuits, hébergements, eau, D+) en lisant la classe ; n'en invente aucune.
+   Test : ./gradlew :app-ui:testDebugUnitTest --tests '*Trek*'. Commit : "Trek : eau et matériel dans la réponse de l'assistant"
+15. Même fichier, classe RouteTool : là où le texte affiche la durée d'une proposition, utilise PaceFormat.duration(secondes). Là où une allure est affichée, utilise PaceFormat.perKm. Ne change aucune valeur, seulement le format.
+   Test : --tests '*CloudAssistant*'. Commit : "Assistant : formats d'allure et de durée unifiés"
+16. Fichier app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantRouteCards2027.kt, fonction RouteCard : remplace l'appel routeDurationFr(it) par PaceFormat.duration(it * 60L).
+   Test : --tests '*AssistantRoute*'. Commit : "Cartes d'itinéraire : format de durée unifié"
+Puis la VÉRIFICATION FINALE (même message que d'habitude) sur les lots 5 et 6, et « TOUS LES LOTS TERMINÉS » dans REPORT-MISTRAL.md.

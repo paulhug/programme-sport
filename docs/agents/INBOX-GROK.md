@@ -30,3 +30,12 @@ Contexte : Fil 1 a construit le module « Données détaillées » (connectors/.
 
 ## Relecture Claude du 20/11 — lot2 non intégré
 Fusionné sur claude/sharp-knuth-ox64hf, `OutdoorDepartureRetentionTest.reopeningAKnownGpsRouteAfterAManualDepartureDoesNotSendGpsToAutocomplete` échoue (ne trouve plus « Circuit ou aller-retour ») ; il passe sans ton lot. Le bloc NoveltyChoice ajouté au corps du planificateur décale ou masque ce contrôle. Garder « Circuit ou aller-retour » atteignable (ordre ou défilement), ne pas modifier le test. Relancer cette classe et le gate strict (0) avant de signaler prêt.
+## Lot 4 — seulement APRÈS ta « VÉRIFICATION FINALE » du lot 3 (branche grok/lot4 depuis origin/claude/sharp-knuth-ox64hf ; mêmes règles et interdits ; vérification finale identique à la fin)
+Points restés ouverts dans les recettes du propriétaire (ergonomie, style Samsung Health, « 3 gestes maximum ») :
+14. Accueil (Today2027.kt) : la carte de la séance du jour fait « gros pavé ». Rends-la repliable (repliée = titre + durée + bouton Démarrer ; dépliée = détail), état mémorisé pendant la session. Test Robolectric.
+15. Corps (DigitalBody2027.kt, BodyProgress2027.kt) : au toucher d'une région, le texte explicatif s'ouvre en grand et masque la silhouette, et à la fermeture la région n'est plus en surbrillance. Fiche à mi-hauteur (feuille partielle) qui laisse voir la silhouette ; la région reste en surbrillance tant que la fiche est ouverte et après sa fermeture jusqu'à un autre toucher. Test.
+16. Planificateur (RoutePlanner.kt) : quand aucun parcours n'est choisi, le bouton « Commencer » grisé occupe une ligne entière. Remplace-le par un bouton « Sortie libre » actif qui démarre un enregistrement sans parcours (le chemin existe : enterOuting), et garde « Commencer » seulement quand un parcours est choisi. Mets à jour les tests qui attendaient « recording-start » sans parcours, SANS retirer leur vérification d'accès à l'enregistrement.
+17. Revue d'ergonomie de 3 écrans au choix parmi Entraîner, Santé, Réglages : liste dans REPORT-GROK.md ce qui demande plus de 3 gestes ou affiche du jargon, puis corrige les 5 points les plus utiles. Avant/après dans le rapport.
+
+## Fin de mission
+Après le lot 4 et sa VÉRIFICATION FINALE, écris « TOUS LES LOTS TERMINÉS » dans REPORT-GROK.md. Pas de nouveau lot : Claude assemble et teste à son retour. Relis seulement cette boîte toutes les 30 minutes pour d'éventuelles corrections.
