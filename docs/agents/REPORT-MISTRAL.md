@@ -80,3 +80,8 @@ Rapports poussés après chaque tâche : `34657b5e`, `a78ff0a5`, `9b044b6d` et c
 Résultats des tests : commande Gradle non exécutable dans la sandbox (aucun JDK, réseau bloqué — erreur exacte « JAVA_HOME is not set and no 'java' command could be found in your PATH. »). Chaque tâche a été validée par portage Python fidèle : 15 scénarios au total, tous conformes aux assertions attendues. À confirmer en CI (JDK 17+) : `./gradlew :engine-core:test --tests '*GhostSplits*' --tests '*TrekPackingList*' --tests '*RouteDifficulty*' --tests '*IntervalTrackPlan*' -Dorg.gradle.jvmargs=-Xmx3g`.
 
 INBOX consulté après chaque push : aucune correction demandée à ce stade.
+
+### Lot 3, tâche 5 — OsmOpeningHours
+- Commit : `35546f765dcaf745e2e1c0237c5a83e3a2589b9e` — « Carte : lecture des horaires d'ouverture OSM »
+- Fichiers : `engine-core/src/main/kotlin/com/programmesport/OsmOpeningHours.kt`, `engine-core/src/test/kotlin/com/programmesport/OsmOpeningHoursTest.kt` (9 tests, 13 assertions)
+- Test `./gradlew :engine-core:test --tests '*OsmOpeningHours*' -Dorg.gradle.jvmargs=-Xmx3g` : non exécutable ici (pas de JDK). Validation Python : 24/7 ✓ ; Mo-Fr 08:00-20:00 mardi 10 h → true, dimanche → false, 7 h 30 → false ✓ ; « Su off » dimanche → false ✓ ; deux plages, pause 13 h → false, 15 h → true ✓ ; 22:00-02:00 à 23 h 30 / 1 h → true, 12 h → false ✓ ; règles « ; » ✓ ; « sunrise-sunset » → null ✓.
