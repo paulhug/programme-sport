@@ -3970,7 +3970,7 @@ D58_FIX = {'files': {'.claude/settings.json': {'mode': '100644',
            'app-ui/src/test/kotlin/com/programmesport/adaptive/RouteItineraryJourneyTest.kt': {'mode': '100644',
                                                                                                'sha256': 'c2b00fb5c432f13eb1eaec4f437153115c3839aa403c28162bb1bf6e29c084da'},
            'app-ui/src/test/kotlin/com/programmesport/adaptive/RoutePlaceChainJourneyTest.kt': {'mode': '100644',
-                                                                                                'sha256': 'b66db6f2be2bb1567b53ef92e4c78816ef6efcaa7951d290afc6e5006f0cef87'},
+                                                                                                'sha256': '48ca169a991834db57ae21d92343e63de88b1b545887081cd0a34b003e9099cf'},
            'app-ui/src/test/kotlin/com/programmesport/adaptive/RoutePlannerAssistantDraftTest.kt': {'mode': '100644',
                                                                                                     'sha256': 'd921f7cc15fc21315b52521864da8df2e08ee25af66f413382903ac8c2b9f2e6'},
            'app-ui/src/test/kotlin/com/programmesport/adaptive/RoutePlannerMapContinuityJourneyTest.kt': {'mode': '100644',
@@ -5339,7 +5339,7 @@ D58_FIX = {'files': {'.claude/settings.json': {'mode': '100644',
                                                                 'sha256': '4d6b29c9013a2cb100de53e241b60e3b0d8fbe3eea43373f8b3a02f9a2a48168'},
            'tools/v2/quality/refresh_motion_pins.py': {'mode': '100644',
                                                        'sha256': 'e1ab8feeb310bd71017b18b4ebd08d1dc277d8e59b0b840088dcb1af59e3faf6'}},
- 'source': '4a59896f0ef1ba12c47a66d968a02f24e7c144f4'}
+ 'source': 'e8c63158fd7a64d5cfa7886225bddaaa5edd4d79'}
 D57_CAPTURE_PATHS = frozenset({
     'docs/evidence/d57-readable/synthetic-jvm-d57-current-light.png',
     'docs/evidence/d57-readable/synthetic-jvm-d57-current-dark.png',
