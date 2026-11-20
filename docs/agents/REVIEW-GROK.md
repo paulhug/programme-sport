@@ -91,3 +91,135 @@ et les 2 `AccessDeniedException` d'`OutdoorJournalJourneyTest` resteront signal�
 ### Verdict
 
 À CORRIGER : 3 points.
+
+## TOUR 1 — lot 2 — 21/11/2026
+
+Commit relu : `origin/grok/lot2` = `ecfb4a96d`, fusionné par fast-forward sans conflit depuis
+`origin/claude/sharp-knuth-ox64hf` = `9b0a3c025`.
+
+### Compilation et tests (sorties réelles)
+
+- `:engine-core:compileKotlin :app-ui:compileDebugKotlin` → **BUILD SUCCESSFUL**.
+- Sélection app-ui (8 classes du protocole + `*Novelty*` + `*CloudAssistant*`) : **52 tests, 2 échecs**,
+  tous deux `Failed to create a Robolectric sandbox: Android SDK 36 requires Java 21 (have Java 17)`
+  (`NavigationRoutesTest`, `RecetteGalaxyRegressionTest`) — environnement, classes non modifiées par le lot.
+- Complément lot 2 (`*GhostMode*`, `*CompareOuting*`) : **13 tests, 0 échec**.
+- engine-core ciblé (`*Ghost*`, `*TraceComparison*`, `*Novelty*`) : GhostReferenceTest 9, TraceComparisonTest 6,
+  GhostRaceTest 6, RouteNoveltyTest 13 — **0 échec**. connectors (`*Novelty*`) : RouteControllerNoveltyTest 4,
+  RouteNoveltyRankingTest 7 — **0 échec**.
+- `python3 tools/v2/quality/gate.py --strict` → 0 erreur, 0 avertissement, **exit 0**.
+- Périmètre (diff deux points) : 24 fichiers, tous liés aux tâches 1-4 + rapport ; aucun interdit touché.
+
+### Correction Fil 1 vérifiée (exigence de l'INBOX)
+
+`ecfb4a96d` : `if (stops.isEmpty()) NoveltyChoice()` — le choix « Mes classiques / Découvrir » n'est
+affiché que pour une boucle sans étape ; **`OutdoorDepartureRetentionTest` est VERT à l'exécution
+(16/16 en solo)**, y compris le cas `reopeningAKnownGpsRouteAfterAManualDepartureDoesNotSendGpsToAutocomplete`
+qui exige « Circuit ou aller-retour » atteignable. Le test n'a pas été modifié.
+
+### Exigences conformes
+
+- Tâche 1 : « Mes classiques / Découvrir » (segmentés 48 dp, tags route-novelty-*) et « X % de rues
+  nouvelles » sous chaque proposition (`RouteNoveltyHistory.label`, tags route-novelty-share*).
+- Tâche 2 : paramètre `nouveaute` de calculer_itineraire (vrai = « Découvrir » pour ce calcul seul) et
+  consigne ajoutée dans AssistantPlannerPrompt.
+- Tâche 3 : « Refaire avec le fantôme » (OutdoorActivityRecordHost, tag ghost-replay), écart « Fantôme : »
+  en direct (GhostReplay), point gris sur la carte (renderer/NativeMap) ; référence en mémoire seulement.
+- Tâche 4 : outil `comparer_sortie` (écart total, kilomètre le plus rapide/lent, sans coordonnées).
+- Tâche 5 : passe qualité + rapport complet ; tâches « après lot 2 » (6-7) correctement non faites
+  (RouteDifficulty/TrekPackingList n'étaient pas dans la base).
+
+### Verdict
+
+VALIDÉ : prêt à intégrer.
+
+## TOUR 1 — lot 3 — 21/11/2026
+
+Commit relu : `origin/grok/lot3` = `c6a7ba379`, fusionné par fast-forward sans conflit depuis
+`origin/claude/sharp-knuth-ox64hf` = `9b0a3c025`.
+
+### Compilation et tests (sorties réelles)
+
+- `:engine-core:compileKotlin :app-ui:compileDebugKotlin` → **BUILD SUCCESSFUL**.
+- Sélection app-ui (8 classes + `*Novelty*`, `*CloudAssistant*`, `*MapPoi*`, `*SurfaceFilters*`,
+  `*LocalFacts*`, `*DownloadedMaps*`) : **75 tests, 3 échecs** :
+  - 2 sandbox SDK 36/Java 21 (NavigationRoutesTest, RecetteGalaxyRegressionTest) — environnement ;
+  - `RestoreHealthConsentSafetyTest.explicitDeviceAgreementAllowsExactSnapshotWithoutMergingLocalFacts`
+    (attrapé par le joker `*LocalFacts*`) : `IllegalStateException: Fichier temporaire privé indisponible`
+    — même cause d'environnement Windows que les 8 échecs connus du stockage chiffré engine-core ;
+    classe non modifiée par le lot.
+- `:connectors:testDebugUnitTest` complet → **BUILD SUCCESSFUL** (OsmFactsTest 7/7, Overpass et
+  OsmTopology verts).
+- `python3 tools/v2/quality/gate.py --strict` → 0 erreur, 0 avertissement, **exit 0**.
+- Périmètre (diff deux points) : 13 fichiers ; **OsmPlaces.kt et OsmModules.kt ne sont pas modifiés**
+  (l'entrée OsmPlaces.kt du `--stat` trois-points est un artefact de merge-base) ; tâches 8-9
+  (déjà faites par Fil 1) correctement pas refaites.
+
+### Exigences conformes
+
+- Tâche 10 : filtres `ouvert_maintenant` (via `OpeningHoursChecker` provisoire + TODO(Claude) comme
+  demandé, OsmOpeningHours n'étant pas dans la base), `sans_bitume` (part mesurée sur la base, texte
+  « X % sans bitume » avec part de surface connue, message honnête hors couverture régionale), `eclaire`
+  (paths.lit) ; surfaces classées sans rien cacher.
+- Tâche 11 : fiche du lieu (MapPoi2027) affiche horaires avec « ouvert maintenant »/« fermé en ce
+  moment » seulement si lisibles, accès, frais, surface ; le chemin touché affiche revêtement et
+  difficulté (`HikingDifficulty` provisoire + TODO(Claude)) ; rien d'inventé (champ absent = rien).
+- Tâche 12 : `osmModules.diagnosticFr(id)` sous chaque région prête (DownloadedMaps2027) ; le test
+  existant n'est qu'enrichi (paramètre du Fake + un cas nouveau ; aucune assertion retirée).
+- Interfaces provisoires dans `OsmFacts.kt` : replis null honnêtes (jamais « ouvert » sans lecture).
+
+### Verdict
+
+VALIDÉ : prêt à intégrer.
+
+## TOUR 3 — lot 4 — 21/11/2026
+
+Commit relu : `origin/grok/lot4` = `fcdef215a` (corrections du tour 2 dans `97ee98be2`), fusionné par
+fast-forward sans conflit depuis `origin/claude/sharp-knuth-ox64hf` = `9b0a3c025`.
+
+### Compilation et tests (sorties réelles)
+
+- `:engine-core:compileKotlin :app-ui:compileDebugKotlin` → **BUILD SUCCESSFUL**.
+- Les 3 corrections du tour 2 sont appliquées exactement et **effectives** : `SortieLibrePlannerTest`
+  vert, `TodaySessionCardCollapseTest` vert, `DigitalBodyFirstUsefulStateTest.
+  regionKeepsItsViewportAndKnownTitlePositionWhenHistoryArrives` vert (fiche à hauteur fixe 0,5).
+- Sélection app-ui (8 classes + classes des fichiers modifiés) : **147 tests, 8 échecs** :
+  - 5 sandbox SDK 36/Java 21 (NavigationRoutes, RecetteGalaxy, AssistantPrivateCalculationRoom,
+    Run52ProductShell, SettingsNavigationPresenceJourney — classMethod) — environnement ;
+  - 2 `AccessDeniedException` d'`OutdoorJournalJourneyTest` (temp Windows) — environnement, préexistant ;
+  - **1 défaut réel du lot** : `OutdoorDepartureRetentionTest >
+    placeSearchCentersTheMapWithoutOpeningThePlannerOrChangingDeparture FAILED` :
+    `java.lang.AssertionError: expected:<5.3698> but was:<5.36932721>` (assertion à ±0,000001 sur le
+    centre caméra lu via « ouvrir chez IGN »).
+- `:engine-core:test` : 3 293 tests, 12 échecs — les 12 préexistants déjà documentés (4 symlink
+  régionaux + 8 stockage chiffré). `:connectors:testDebugUnitTest` → 0 échec.
+- `python3 tools/v2/quality/gate.py --strict` → 0 erreur, 0 avertissement, **exit 0**.
+- `git diff b57773c0a..fcdef215a --stat` : les 3 fichiers corrigés + rapport ; périmètre toujours conforme.
+
+### Preuve d'imputabilité du défaut (exécutée trois fois)
+
+Le cas `placeSearchCenters…` est **vert sur la base** (`origin/claude/sharp-knuth-ox64hf` :
+OutdoorDepartureRetentionTest 16/16) et **rouge de façon reproductible en solo** sur `b57773c0a`
+(tour 2) comme sur `fcdef215a` (tour 3) : le défaut est causé par le lot 4 lui-même (présent dès la
+première version, masqué au tour 1 par l'échec de compilation et au tour 2 par la sélection groupée),
+indépendant du correctif du tour 3.
+
+### Corrections à faire (une par ligne)
+
+1. `app-ui/src/main/kotlin/com/programmesport/adaptive/RoutePlanner.kt` (bloc actions modifié par la
+   tâche 16, ~lignes 1757-1776) : après une recherche de lieu, la caméra ne vise plus exactement le
+   lieu trouvé — lu par le test via l'action externe « ouvrir chez IGN » : attendu 5.3698, obtenu
+   5.36932721 (écart ~0,0005°, reproductible ; vert sur la base sans ton lot). Rétablis le centrage
+   exact du lieu choisi (égalité à ±0,000001 sur `c=` de l'URL externe) **sans modifier le test** :
+   compare ta zone actions avec l'ancienne (l'ancienne version affichait la longue phrase d'aide quand
+   `nothingYet`, la nouvelle une phrase courte) et regarde comment cette géométrie influe sur le
+   `cameraPadding`/l'inset focal du recentrage (`coveredMapInset`, `RoutePlannerScreen` → `NativeRouteMap
+   contentPadding`) ; le lieu choisi doit redevenir la cible caméra exacte. Reproduis avec :
+   `./gradlew :app-ui:testDebugUnitTest --tests "*OutdoorDepartureRetentionTest*" -Dorg.gradle.jvmargs=-Xmx4g`.
+
+Après correction : commit « Correction revue tour 3 : point 1 », push sur `grok/lot4`.
+
+### Verdict
+
+À CORRIGER : 1 point.
+
