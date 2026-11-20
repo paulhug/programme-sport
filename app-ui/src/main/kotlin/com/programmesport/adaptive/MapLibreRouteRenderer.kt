@@ -492,8 +492,8 @@ internal class GuardedTileRequest(
                     require(response.status!=304 || etag.isNotEmpty() || modified.isNotEmpty()) {"Tuile en cache absente"}
                     // Reused content is not a new HTTP exchange, even though JNI needs a response.
                     observation?.httpStatus?.let {NativeTileDiagnostics.response(it,observation!!.bytes)}
-                    if(visibleLoad && response.status>=400)GuardedMapResources.failures.update {it+1}
-                    if(visibleLoad && response.status<400)GuardedMapResources.successes.update {it+1}
+                    if(visibleLoad && response.status>=400 && response.status !in ABSENT_TILE_STATUSES)GuardedMapResources.failures.update {it+1}
+                    if(visibleLoad && (response.status<400 || response.status in ABSENT_TILE_STATUSES))GuardedMapResources.successes.update {it+1}
                     currentCoroutineContext().ensureActive()
                     synchronized(gate) {
                         if (isActive && GuardedMapResources.readable(admitted) &&
@@ -1684,10 +1684,8 @@ internal fun routeMapStyle(layers: List<MapLayer>, route: RunningRoute?, alterna
         if (terrain3D) sources["terrain-dem"]=JsonObject(mapOf("type" to literal("raster-dem"),
             "tiles" to JsonArray(listOf(literal(tileResource(MapNetworkPolicy.TERRAIN_TILES)))),
             "encoding" to literal("terrarium"),"tileSize" to JsonPrimitive(256),"maxzoom" to JsonPrimitive(14)))
-        // Incliné : un ombrage tiré du même relief donne de la profondeur aux versants (photo comme plan).
-        if (terrain3D) layer("terrain-depth","hillshade","terrain-dem",paint("hillshade-exaggeration" to JsonPrimitive(.5f),
-            "hillshade-shadow-color" to literal("#26332E"),"hillshade-highlight-color" to literal("#FFFFFF"),
-            "hillshade-illumination-anchor" to literal("map")))
+        // Recette 20/11 : plus d'ombrage tiré de ce relief. Il contient le fond marin et dessinait des taches sombres
+        // sur l'eau (New York) ; le volume du terrain suffit à la profondeur.
         // Sur le Plan IGN, ses propres noms suffisent : pas de deuxième jeu d'étiquettes.
         if (MapLayer.OSM in layers || MapLayer.PHOTO in layers) rendered.addAll(vectorLabels)
     }
@@ -1780,6 +1778,9 @@ internal fun routeMapStyle(layers: List<MapLayer>, route: RunningRoute?, alterna
 
 /** Zoom à partir duquel le fond raster passe aux tuiles fines sur écran dense. */
 internal const val SHARP_RASTER_FROM_ZOOM = 14
+
+/** Tuile absente (hors couverture, mer, zoom non publié) : ni panne ni refus — recette 20/11, satellite à l'étranger. */
+internal val ABSENT_TILE_STATUSES = setOf(204, 400, 404, 410)
 
 /** Le calque auquel appartient une couche du style (theme-*, overlay-*), ou null pour le fond et le tracé. */
 internal fun mapThemeOfLayer(id: String): MapTheme? = when {

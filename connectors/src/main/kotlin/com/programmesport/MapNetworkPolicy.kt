@@ -6,7 +6,8 @@ import java.net.URL
 enum class MapChannel { ROUTING, TILE, RELIEF, PLACES }
 
 object MapNetworkPolicy {
-    private val routing = setOf("data.geopf.fr", "brouter.de")
+    // photon.komoot.io : recherche mondiale de lieux (OpenStreetMap, sans clé). Absente jusqu’au 20/11, elle était refusée en silence.
+    private val routing = setOf("data.geopf.fr", "brouter.de", "photon.komoot.io")
     private val tiles = setOf("data.geopf.fr", "tile.openstreetmap.org")
     private val copernicusPath =
         Regex("/(Copernicus_DSM_COG_10_[NS]\\d{2}_00_[EW]\\d{3}_00_DEM)/(Copernicus_DSM_COG_10_[NS]\\d{2}_00_[EW]\\d{3}_00_DEM)\\.tif")
