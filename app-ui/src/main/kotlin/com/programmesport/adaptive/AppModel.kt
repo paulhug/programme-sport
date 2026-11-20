@@ -683,6 +683,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                             }
                         }),
                         TraceTool({ runCatching { (getApplication<android.app.Application>() as SportApplication).outdoorRecording.store }.getOrNull() }),
+                        CompareOutingTool({ runCatching { (getApplication<android.app.Application>() as SportApplication).outdoorRecording.store }.getOrNull() }),
                         OutingTool(routeController,
                             water = { box -> osmSearch.lookup(box, OsmPlaces.Category.WATER, java.time.LocalDate.now(java.time.ZoneOffset.UTC).toString()) },
                             get = { url -> kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { runCatching {

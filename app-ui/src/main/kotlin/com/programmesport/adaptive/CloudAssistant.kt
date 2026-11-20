@@ -1039,6 +1039,50 @@ internal class TraceTool(private val store: () -> com.programmesport.outing.Outi
     }
 }
 
+/**
+ * Mode fantôme pour l'assistant : compare la dernière sortie enregistrée à la plus récente sortie PRÉCÉDENTE sur le même
+ * parcours (au moins 80 % des points à moins de 50 m l'un de l'autre, dans les deux sens). Lecture seule, sur le téléphone ;
+ * seuls des durées, des distances et des numéros de kilomètre partent au modèle, jamais une position ([TraceComparison]).
+ */
+internal class CompareOutingTool(private val store: () -> com.programmesport.outing.OutingStore?,
+                                 private val zone: java.time.ZoneId = java.time.ZoneId.systemDefault()) : com.programmesport.ExternalTool {
+    override fun requiresHealthAccess(arguments: kotlinx.serialization.json.JsonObject) = true
+    override val spec = com.programmesport.ToolSpec("comparer_sortie",
+        "Compare la dernière sortie enregistrée avec le GPS de l'application à une sortie précédente sur le même parcours " +
+            "(traces dont 80 % des points sont à moins de 50 m l'une de l'autre) : écart total de temps, kilomètre le plus rapide et le plus lent, " +
+            "écart par kilomètre. Utile pour « suis-je plus rapide que la dernière fois ? ». Ne rend jamais de coordonnées.",
+        kotlinx.serialization.json.buildJsonObject {
+            put("type", kotlinx.serialization.json.JsonPrimitive("object"))
+            put("properties", kotlinx.serialization.json.buildJsonObject {})
+        })
+
+    override suspend fun run(arguments: kotlinx.serialization.json.JsonObject): com.programmesport.ToolOutput = withContext(Dispatchers.IO) {
+        val outings = store() ?: return@withContext com.programmesport.ToolOutput("Enregistrements de sorties indisponibles sur cet appareil.")
+        val read = outings.ids().mapNotNull { id ->
+            runCatching {
+                val samples = outings.readJournal(id)
+                val first = samples.firstOrNull() ?: return@runCatching null
+                com.programmesport.outing.TraceComparison.Outing(outings.metadata(id)?.title?.take(60), first.timeMs, samples,
+                    runCatching { outings.readMarks(id) }.getOrDefault(emptyList()))
+            }.getOrNull()
+        }.sortedByDescending { it.startMs }
+        val latest = read.firstOrNull() ?: return@withContext com.programmesport.ToolOutput("Aucune sortie enregistrée avec le GPS de l'application.")
+        val latestPoints = com.programmesport.outing.TraceComparison.points(latest.samples, latest.marks)
+        if (latestPoints.size < 5) return@withContext com.programmesport.ToolOutput("La trace de la dernière sortie ne contient aucun tronçon mesurable.")
+        val previous = read.drop(1).firstOrNull { other ->
+            com.programmesport.outing.TraceComparison.sameRoute(latestPoints, com.programmesport.outing.TraceComparison.points(other.samples, other.marks))
+        } ?: return@withContext com.programmesport.ToolOutput(
+            "Aucune sortie précédente sur le même parcours que la dernière (au moins 80 % des points à moins de 50 m l'un de l'autre).")
+        val result = com.programmesport.outing.TraceComparison.compare(latest, previous)
+            ?: return@withContext com.programmesport.ToolOutput("L'une des deux traces ne contient aucun tronçon mesurable.")
+        fun label(o: com.programmesport.outing.TraceComparison.Outing) =
+            "« ${o.title ?: "sans titre"} », " + java.time.format.DateTimeFormatter.ofPattern("EEEE d MMMM yyyy", java.util.Locale.FRENCH)
+                .format(java.time.Instant.ofEpochMilli(o.startMs).atZone(zone))
+        com.programmesport.ToolOutput("Comparaison de sorties — traces mesurées par le téléphone :\n" +
+            com.programmesport.outing.TraceComparison.linesFr(result, label(latest), label(previous)).joinToString("\n"))
+    }
+}
+
 /** Les règles chiffrées de l'itinéraire composé, pures et testées (DIRECTION-IA §10). */
 internal object RouteComposition {
     /** Vitesses prudentes, en km/h, pour convertir une durée en distance (randonnée : 4 km/h hors pauses). */
