@@ -1,0 +1,44 @@
+# Rapport — MISTRAL
+
+## Tâche : mode fantôme (moteur GhostRace + tests)
+
+- Branche : `mistral/moteur-fantome` (créée depuis `origin/claude/sharp-knuth-ox64hf`)
+- Commit : `a3482ad04a8eab756d3f73f4a5855c6bd61c7956` — « Mode fantôme : moteur GhostRace et ses tests »
+- Fichiers ajoutés (aucun fichier existant modifié) :
+  - `engine-core/src/main/kotlin/com/programmesport/outing/GhostRace.kt`
+  - `engine-core/src/test/kotlin/com/programmesport/outing/GhostRaceTest.kt` (6 tests JUnit 4, un `@Test` par cas obligatoire)
+
+## Résultat de la commande de test
+
+Commande exécutée :
+
+```
+./gradlew :engine-core:test --tests '*GhostRace*' -Dorg.gradle.jvmargs=-Xmx3g
+```
+
+Résultat exact dans ce bac à sable :
+
+```
+ERROR: JAVA_HOME is not set and no 'java' command could be found in your PATH.
+
+Please set the JAVA_HOME variable in your environment to match the
+location of your Java installation.
+```
+
+**Blocage environnemental** : la sandbox ne contient aucun JDK/JRE (`java`/`javac` introuvables), aucun Gradle mis en cache (`~/.gradle` inexistant) et aucun compilateur Kotlin, et les requêtes réseau sont bloquées (le wrapper Gradle ne peut pas télécharger Gradle 9.6.0). **Les 6 tests n'ont donc pas pu être exécutés ici.**
+
+Vérification de secours effectuée : portage fidèle de l'algorithme `GhostRace` en Python 3 (même haversine R = 6 371 000 m, mêmes interpolations, même arrondi `Math.round`) exécuté sur les 6 scénarios du test :
+
+- `read(500.0, 150000)` → deltaSeconds = 0 ✓
+- `read(500.0, 140000)` → deltaSeconds = 10 ✓
+- `read(500.0, 160000)` → deltaSeconds = -10 ✓
+- `read(1000.0, 290000)` → finished = true, deltaSeconds = 10 ✓
+- ghostPoint à mi-temps à 0,0 m du milieu géographique (attendu < 1 m) ✓
+- échantillon unique / temps égaux / temps décroissants → IllegalArgumentException ✓
+
+À confirmer sur une machine avec JDK 17+ : `./gradlew :engine-core:test --tests '*GhostRace*' -Dorg.gradle.jvmargs=-Xmx3g` (attendu : 6 tests, 6 succès).
+
+## Questions
+
+1. La sandbox n'ayant pas de JDK, faut-il que je laisse le lot en l'état (tests à valider en CI) ou as-tu un environnement avec Java pour rejouer la commande ?
+2. Aucun besoin de dépendance ajoutée : JUnit 4.13.2 est déjà déclaré dans `engine-core/build.gradle.kts`.
