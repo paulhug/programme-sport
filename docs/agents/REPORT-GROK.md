@@ -43,3 +43,22 @@ Tâches 6–7 : `RouteDifficulty` / `TrekPackingList` absents de la base → non
 5. « …prochaine synchronisation. » → « …prochaine actualisation. » (cohérent avec « Actualisation indisponible » déjà utilisé).
 
 Vérifié avant chaque changement qu'aucun test n'asserte les chaînes modifiées (grep dans app-ui/src/test et androidTest) ; « Test brut du modèle · diagnostic isolé » laissé tel quel car asserté par RecetteGalaxyRegressionTest. gate.py --strict : exit 0. Compilation/tests à confirmer par GLM/CI (pas de JDK ici).
+
+---
+
+## VÉRIFICATION FINALE du lot 4 — signée Mistral (grok/lot4)
+
+- Tâche 14 (carte repliable) : `493ff2db8` — symboles vérifiés un par un, ajustement `hero.actionFr` ; test `TodaySessionCardCollapseTest` présent.
+- Tâche 16 (« Sortie libre ») : ébauche `31d6a2039` vérifiée (logique nothingYet/canStartRoute, `OutdoorStart.FREE_TITLE_FR`, `enterOuting()` sans parcours, tags outing-start-*), test `SortieLibrePlannerTest` + `OutdoorDepartureRetentionTest` mis à jour sans retirer la vérification d'accès à l'enregistrement ; `OutdoorEditedRouteJourneyTest:164` (parcours partiel) volontairement inchangé.
+- Tâche 17 : 5 libellés de jargon corrigés (voir avant/après ci-dessus), aucune chaîne assertée par des tests modifiée.
+- Tâche 15 : faite par Grok (`ce22cb867`), non retouchée.
+- `python3 tools/v2/quality/gate.py --strict` → **exit 0** (« 0 erreur(s), 0 avertissement(s) ») avant chaque push.
+- **Suites Gradle non exécutables dans mon bac à sable (aucun JDK, réseau bloqué — `ERROR: JAVA_HOME is not set…`) : à lancer par GLM/CI** :
+  - `./gradlew :engine-core:test -Dorg.gradle.jvmargs=-Xmx4g`
+  - `./gradlew :connectors:testDebugUnitTest -Dorg.gradle.jvmargs=-Xmx4g`
+  - `./gradlew :app-ui:testDebugUnitTest --tests '*TodaySessionCardCollapseTest*' --tests '*SortieLibrePlannerTest*' --tests '*OutdoorDepartureRetentionTest*' --tests '*OutdoorEditedRouteJourneyTest*' --tests '*OutdoorOutingHost2027Test*' --tests '*DigitalBodyHalfSheetTest*' --tests '*NavigationRoutesTest*' --tests '*RecetteGalaxyRegressionTest*' -Dorg.gradle.jvmargs=-Xmx4g -Pkotlin.compiler.execution.strategy=in-process` (Robolectric SDK 36 exige Java 21 ; signaler sans contourner si absent).
+- INBOX-GROK relu : aucune correction pour le lot 4 (la note « Circuit ou aller-retour » concerne le lot 2 ; le bloc actions du planificateur que j'ai modifié ne change pas la condition d'affichage de ce contrôle).
+
+TOUS LES LOTS TERMINÉS
+
+*Note Mistral : code poussé et gate à 0 ; les suites Gradle ci-dessus restent à exécuter par GLM/CI faute de JDK dans mon environnement — c'est la seule vérification restant en suspens.*
