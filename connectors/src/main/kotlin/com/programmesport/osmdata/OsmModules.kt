@@ -52,6 +52,8 @@ interface OsmModules {
     fun installedBytes(): Long
     /** Octets encore libres dans le budget du chantier ([BUDGET_BYTES]). */
     fun remainingBudgetBytes(): Long = (BUDGET_BYTES - installedBytes()).coerceAtLeast(0)
+    /** Ligne de mesure lisible pour le diagnostic (durée du traitement, taille de la base, latence de la dernière requête de l'IA). */
+    fun diagnosticFr(regionId: String): String? = null
 
     companion object {
         const val HOST = "download.geofabrik.de"

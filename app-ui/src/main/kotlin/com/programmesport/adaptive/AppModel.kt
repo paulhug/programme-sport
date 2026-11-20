@@ -642,7 +642,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                         geocodeIn = { q, country -> assistantPlace(q, country) },
                         searchNear = { query, around -> placeSearch.search(query, placesOnly = true, around = around) },
                         osmNear = { category, box -> assistantOsm(category, box) }),
-                    PlacesTool(geocode = { q -> assistantPlace(q) }, locate = { sentPosition },
+                    PlacesTool(geocode = { q -> assistantPlace(q) }, moduleHint = ::osmModuleHint, locate = { sentPosition },
                         osmNear = { category, box -> assistantOsm(category, box) }),
                     WeatherTool(),
                     TrekTool(leg = { request -> legMemo.get(request.toString()) { placeSearch.compute(request).firstOrNull() } },
@@ -668,7 +668,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                         geocodeIn = { q, country -> assistantPlace(q, country) },
                         searchNear = { query, around -> placeSearch.search(query, placesOnly = true, around = around) },
                         osmNear = { category, box -> assistantOsm(category, box) }),
-                        PlacesTool(geocode = { q -> assistantPlace(q) }, locate = { sentPosition },
+                        PlacesTool(geocode = { q -> assistantPlace(q) }, moduleHint = ::osmModuleHint, locate = { sentPosition },
                             osmNear = { category, box -> assistantOsm(category, box) },
                             osmNearIn = { category, box, country -> assistantOsm(category, box, country) }),
                         TrekTool(leg = { request -> legMemo.get(request.toString()) { placeSearch.compute(request).firstOrNull() } },
@@ -811,6 +811,12 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         OsmSearch { url -> http.text(url, ttlSeconds = 0, cacheResponse = false, retryTransient = false, channel = MapChannel.PLACES) } } }
     /** La dernière demande de parcours, lieux ou trek par fil, pour reprendre une relance. Mémoire vive seulement. */
     private val lastPlannerCall = java.util.concurrent.ConcurrentHashMap<String, LocalPlannerRequests.Call>()
+    /** Hors couverture : propose le module de la région (une phrase), jamais quand il est déjà prêt. */
+    private fun osmModuleHint(p: GeoPoint): String? = osmModules.regionHint(p.lat, p.lon)
+        ?.takeIf { osmModules.states.value[it.id] !is com.programmesport.osmdata.OsmModuleState.Ready }
+        ?.let { "Pour plus de précision (surfaces, horaires), télécharge le module « Données détaillées » de ${it.nameFr} (Cartes téléchargées)." }
+    /** Module « Données détaillées » (cartes téléchargeables) : écran « Cartes téléchargées » et lecture par l'IA. */
+    internal val osmModules: OsmModulesImpl by lazy { OsmModulesImpl.get(app) }
     private val placeMemo = SessionMemo<Pair<String, GeoPoint>>()
     private val osmMemo = SessionMemo<OsmPlaces.Parse>()
     /** Étapes de trek déjà calculées dans la session (même départ, mêmes points, même pratique). */
@@ -820,7 +826,9 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         placeMemo.get("${country.orEmpty()}|${query.trim().lowercase()}") { placeSearch.resolvePlace(query, country = country)?.let { it.label to it.point } }
     /** Lieux OpenStreetMap d'une catégorie dans une boîte, mémorisés pour la session (succès seulement). */
     private suspend fun assistantOsm(category: OsmPlaces.Category, box: OsmPlaces.Box, country: String? = null): OsmPlaces.Parse? =
-        osmMemo.get("${category.name}|${box.key}|${country.orEmpty()}", keepIf = { !it.failed }) {
+        // Les données détaillées téléchargées d'abord ; Overpass seulement hors couverture (ou pour un filtre par pays).
+        (if (country == null) runCatching { osmModules.localPlaces(category, box) }.getOrNull()?.takeIf { it.places.isNotEmpty() } else null)
+            ?: osmMemo.get("${category.name}|${box.key}|${country.orEmpty()}", keepIf = { !it.failed }) {
             osmAssistant.lookup(box, category, java.time.LocalDate.now(java.time.ZoneOffset.UTC).toString(), country) }
     /** L'Assistant : une demande Overpass en erreur transitoire (408, 5xx) est retentée une fois, après le délai de politesse. */
     private val osmAssistant by lazy { MapHttp(java.io.File(app.cacheDir, "osm-gate"), minimumIntervalMillis = 2000).let { http ->

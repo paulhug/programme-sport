@@ -1100,6 +1100,8 @@ internal class PlacesTool(
     private val osmNear: suspend (com.programmesport.OsmPlaces.Category, com.programmesport.OsmPlaces.Box) -> com.programmesport.OsmPlaces.Parse? = { _, _ -> null },
     /** La même recherche limitée à un pays (ISO alpha-2) ; par défaut, sans limite. */
     private val osmNearIn: suspend (com.programmesport.OsmPlaces.Category, com.programmesport.OsmPlaces.Box, String?) -> com.programmesport.OsmPlaces.Parse? = { c, b, _ -> osmNear(c, b) },
+    /** Hors couverture des données détaillées téléchargées : la phrase qui propose le module de la région, sinon null. */
+    private val moduleHint: (com.programmesport.GeoPoint) -> String? = { null },
 ) : com.programmesport.ExternalTool {
     private val kinds = mapOf("village" to com.programmesport.OsmPlaces.Category.VILLAGE,"piste" to com.programmesport.OsmPlaces.Category.TRACK, "stade" to com.programmesport.OsmPlaces.Category.STADIUM,
         "parc" to com.programmesport.OsmPlaces.Category.PARK, "agres" to com.programmesport.OsmPlaces.Category.FITNESS,
@@ -1153,7 +1155,8 @@ internal class PlacesTool(
         val proposals = found.mapIndexed { i, (p, g, _) -> com.programmesport.RouteProposal("lieu-${category.name.lowercase()}-$i-${g.lat.hashCode() xor g.lon.hashCode()}",
             p.name, 0.0, practiceFr = category.label, points = listOf(g)) }
         return com.programmesport.ToolOutput("Lieux « ${category.label} »${country?.let { " en $it (frontière OpenStreetMap)" } ?: ""} à moins de ${radius / 1000} km de $name, du plus proche au plus loin :\n" +
-            lines.joinToString("\n") + "\nSource : ${com.programmesport.OsmPlaces.LICENCE}. Cartographié ne veut pas dire ouvert ou accessible.",
+            lines.joinToString("\n") + "\nSource : ${com.programmesport.OsmPlaces.LICENCE}. Cartographié ne veut pas dire ouvert ou accessible." +
+                (moduleHint(center)?.let { "\n$it" } ?: ""),
             listOf(com.programmesport.AssistantAction(com.programmesport.AssistantActions.OPEN_ROUTES, "Voir sur la carte")), routes = proposals)
     }
 }
