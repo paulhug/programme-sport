@@ -717,8 +717,20 @@ private fun HeroObject(hero: Hero, ui: TodayUi, anatomy: TodayAnatomy?, busy: Bo
     }
 }
 
+/** Carte de séance repliée ou dépliée : mémoire de session en RAM seulement (aucun stockage), par séance. */
+internal object TodaySessionCardMemory {
+    private val collapsed = androidx.compose.runtime.mutableStateMapOf<String, Boolean>()
+    fun expanded(planId: String): Boolean = collapsed[planId] != true
+    fun set(planId: String, expanded: Boolean) { if (expanded) collapsed.remove(planId) else collapsed[planId] = true }
+    internal fun resetForTest() = collapsed.clear()
+}
+
 @Composable
 private fun SessionHeroContent(hero: Hero.Session, ui: TodayUi, anatomy: TodayAnatomy?, d: Dawn, busy: Boolean, motion: Boolean, dispatch: (TodayEvent) -> Unit) {
+    // Repliable : repliée = titre + durée + Démarrer ; dépliée (par défaut, comportement d'avant) = détail.
+    // L'état est gardé pendant la session pour cette séance (planId).
+    val expanded = TodaySessionCardMemory.expanded(hero.planId)
+    val title = com.programmesport.SessionTitlePresentation.title(hero.nameFr)
     // Une séance est ouverte : le héros le dit et la reprend, au lieu d'en proposer une seconde.
     hero.live?.let { live ->
         Row(Modifier.background(d.ink.copy(alpha = .10f), RoundedCornerShape(50)).padding(horizontal = 12.dp, vertical = 6.dp).testTag("today-hero-live"),
@@ -728,10 +740,22 @@ private fun SessionHeroContent(hero: Hero.Session, ui: TodayUi, anatomy: TodayAn
                 maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
+    if (!expanded) {
+        Text(title, style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.ExtraBold), maxLines = 2, overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.testTag("today-session-title"))
+        Text(hero.durationFr, style = SportType.metric.copy(fontSize = 36.sp, lineHeight = 40.sp), modifier = Modifier.testTag("today-session-duration"))
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Button({ dispatch(TodayEvent.TapHero) }, enabled = !busy, colors = ButtonDefaults.buttonColors(containerColor = d.ink, contentColor = d.colors.first()),
+                modifier = Modifier.testTag("today-open-session")) { Text(if (hero.live != null) "Reprendre la séance" else "Démarrer") }
+            TextButton({ TodaySessionCardMemory.set(hero.planId, true) }, Modifier.testTag("today-session-expand")) { Text("Voir le détail", color = d.ink) }
+        }
+        return
+    }
     Text(hero.overlineFr, style = SportType.overline, color = d.muted)
-    Text(com.programmesport.SessionTitlePresentation.title(hero.nameFr), style = MaterialTheme.typography.displaySmall.copy(fontWeight = FontWeight.ExtraBold, lineHeight = 38.sp))
+    Text(title, style = MaterialTheme.typography.displaySmall.copy(fontWeight = FontWeight.ExtraBold, lineHeight = 38.sp),
+        modifier = Modifier.testTag("today-session-title"))
     FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(hero.durationFr, style = SportType.metric.copy(fontSize = 40.sp, lineHeight = 44.sp))
+        Text(hero.durationFr, style = SportType.metric.copy(fontSize = 40.sp, lineHeight = 44.sp), modifier = Modifier.testTag("today-session-duration"))
         Chip("Intensité ${hero.intensityFr}", d)
         Chip(hero.priorityFr, d)
     }
@@ -745,6 +769,7 @@ private fun SessionHeroContent(hero: Hero.Session, ui: TodayUi, anatomy: TodayAn
         TextButton({ dispatch(TodayEvent.ToggleWhy) }, Modifier.testTag("today-why")) {
             Text(if (ui.why) "Masquer le raisonnement" else "Pourquoi cette séance ?", color = d.ink)
         }
+        TextButton({ TodaySessionCardMemory.set(hero.planId, false) }, Modifier.testTag("today-session-collapse")) { Text("Replier", color = d.ink) }
     }
     AnimatedVisibility(ui.why, enter = if (motion) fadeIn() + expandVertically() else EnterTransition.None,
         exit = if (motion) fadeOut() + shrinkVertically() else ExitTransition.None) {
