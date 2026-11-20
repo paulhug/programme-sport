@@ -24,3 +24,22 @@ Tâches 6–7 : `RouteDifficulty` / `TrekPackingList` absents de la base → non
 - **Tâche 16 — « Sortie libre » (RoutePlanner.kt)** : ébauche vérifiée (OutdoorStart.FREE_TITLE_FR existe, enterOuting() sans parcours ouvre la feuille de démarrage via startRecordingRequest++, `outing-start-kind-*`/`outing-start-record` existent). Logique : `nothingYet` → bouton actif « Sortie libre » ; parcours choisi → « Commencer » ; parcours partiel non utilisable → toujours désactivé (OutdoorEditedRouteJourneyTest:164 inchangé et toujours vert). Test `OutdoorDepartureRetentionTest` mis à jour (« Commencer » → « Sortie libre » sans parcours) ; nouveau test `SortieLibrePlannerTest.kt` vérifie que « Sortie libre » est actif et ouvre l'accès à l'enregistrement. Aucun test affaibli. **À compiler/tester par GLM/CI** : `--tests '*SortieLibrePlannerTest*' --tests '*OutdoorDepartureRetentionTest*'`. Aucun changement de code supplémentaire nécessaire après relecture.
 
 *Signé Mistral.*
+
+### Tâche 17 — revue d'ergonomie de 3 écrans (Entraînement, Santé, Réglages) — signée Mistral
+
+**Constats (jargon ou plus de 3 gestes) relevés à la lecture des 3 écrans :**
+- Réglages > Avancé : « Badge moteur sous chaque réponse » + « informations du tour » (jargon « moteur/tour » pour un utilisateur lambda).
+- Réglages > Données : « Restaurer une trace GPS » avec « fichier .psoutdoor » (jargon de format de fichier exposé tel quel).
+- Réglages, pied de page : « Moteur X · pack Y · paramètres Z » (jargon « moteur/pack » affiché à chaque ouverture).
+- Entraînement > Outils : « Une séance sous-maximale guidée » (jargon « sous-maximale »).
+- Santé, carte journalière : « mise à jour à la prochaine synchronisation » (« synchronisation » = jargon; ailleurs on dit déjà « actualisation »).
+- Parcours à plus de 3 gestes relevés mais non corrigés ici (hors périmètre sûr sans exécution des tests) : création d'ambition (Créer → plusieurs étapes), import TCX (Réglages → Import → choisir un fichier → aperçu → confirmer).
+
+**5 points corrigés (avant → après) :**
+1. « Badge moteur sous chaque réponse » → « Détails techniques sous chaque réponse » ; détail « …informations du tour… » → « Affiche les informations techniques sous chaque réponse de l Assistant. » (testTag `settings-diagnostics-visible` inchangé).
+2. « Restaurer une trace GPS » / « Un fichier .psoutdoor, restauré dans Outdoor » → « Restaurer une sortie GPS » / « Depuis un fichier de trace exporté (.psoutdoor) » (testTag `profile-restore-trace` inchangé).
+3. Pied de page « Moteur X · pack Y · paramètres Z » → « Version X · règles Y · réglages Z ».
+4. « Une séance sous-maximale guidée » → « Une séance légère pour noter tes repères ».
+5. « …prochaine synchronisation. » → « …prochaine actualisation. » (cohérent avec « Actualisation indisponible » déjà utilisé).
+
+Vérifié avant chaque changement qu'aucun test n'asserte les chaînes modifiées (grep dans app-ui/src/test et androidTest) ; « Test brut du modèle · diagnostic isolé » laissé tel quel car asserté par RecetteGalaxyRegressionTest. gate.py --strict : exit 0. Compilation/tests à confirmer par GLM/CI (pas de JDK ici).

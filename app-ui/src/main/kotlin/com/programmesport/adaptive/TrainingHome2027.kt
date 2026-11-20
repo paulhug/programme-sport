@@ -169,7 +169,7 @@ internal fun TrainingHome2027(
             Place("Composer une séance", "Exercices, séries, charges, repos", SportIcons.Edit, Modifier.weight(1f), Universe.ASSISTANT) { navigate(TrainingPlaces.BUILDER) }
             Place("Tests physiques", "Course, force et qualités", SportIcons.Tests, Modifier.weight(1f), Universe.HEALTH) { navigate(TrainingPlaces.TESTS) }
             Place("Programme de course adaptatif", "Progression guidée, sans semaine à rattraper", SportIcons.Programs, Modifier.weight(1f), Universe.OUTDOOR) { navigate(TrainingPlaces.RUNNING) }
-            Place("Prendre des repères sur un exercice", "Une séance sous-maximale guidée", SportIcons.Tests, Modifier.weight(1f), Universe.TODAY, calibration)
+            Place("Prendre des repères sur un exercice", "Une séance légère pour noter tes repères", SportIcons.Tests, Modifier.weight(1f), Universe.TODAY, calibration)
             aquatic?.let { Place("Natation", "Préparer avant, bilan après", OutdoorIcons2027.Wave, Modifier.weight(1f), Universe.HEALTH, it) }
             Place("Historique des séances", "Bilans, corrections, reprises", SportIcons.Archive, Modifier.weight(1f), Universe.TODAY, history)
             Place("Activité libre", "Garder aussi les séances partielles", SportIcons.Today, Modifier.weight(1f), Universe.OUTDOOR, activity)

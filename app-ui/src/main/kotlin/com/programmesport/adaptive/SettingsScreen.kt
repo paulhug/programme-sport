@@ -120,7 +120,7 @@ fun SettingsScreen(
                 modifier = Modifier.testTag("settings-import-tcx")) { activityImportOpen = true }
             restoreTrace?.let {
                 HorizontalDivider(Modifier.padding(start = 56.dp, end = 16.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = .5f))
-                ListRow("", "Restaurer une trace GPS", "Un fichier .psoutdoor, restauré dans Outdoor", icon = SportIcons.Archive,
+                ListRow("", "Restaurer une sortie GPS", "Depuis un fichier de trace exporté (.psoutdoor)", icon = SportIcons.Archive,
                     modifier = Modifier.testTag("profile-restore-trace"), onClick = it)
             }
         }
@@ -150,8 +150,8 @@ fun SettingsScreen(
             if (settings.developerDiagnosticsEnabled) {
                 HorizontalDivider(Modifier.padding(start = 56.dp, end = 16.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = .5f))
                 SettingsToggle(
-                    title = "Badge moteur sous chaque réponse",
-                    detail = "Affichage des informations du tour dans l’Assistant.",
+                    title = "Détails techniques sous chaque réponse",
+                    detail = "Affiche les informations techniques sous chaque réponse de l’Assistant.",
                     checked = settings.assistantDiagnosticsVisible,
                     modifier = Modifier.testTag("settings-diagnostics-visible"),
                 ) { checked -> update { copy(assistantDiagnosticsVisible = checked) } }
@@ -180,7 +180,7 @@ fun SettingsScreen(
             )
         }
         Text(RecipeIdentity.label, style = MaterialTheme.typography.titleSmall)
-        Text("Moteur ${Versions.ENGINE} · pack ${vm.pack.version} · paramètres ${vm.pack.policy.version}.",
+        Text("Version ${Versions.ENGINE} · règles ${vm.pack.version} · réglages ${vm.pack.policy.version}.",
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text("Application native hors ligne. Aucune donnée ne quitte l’appareil sans un geste explicite de ta part.",
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
