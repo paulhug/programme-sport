@@ -130,6 +130,7 @@ class RoutePlaceChainJourneyTest {
         val owner = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
         var calls = 0
         val routeController = RouteController(owner, RouteService {
+            if (it.contains("photon.komoot.io")) return@RouteService """{"features":[]}"""
             calls++
             """{"features":[${feature("12 rue de la Gare", "Ceillac", 6.78, 44.66, "housenumber", "address", null)}]}"""
         })
@@ -196,7 +197,8 @@ class RoutePlaceChainJourneyTest {
     private fun open(body: suspend (String) -> String) {
         app = AppModel(ApplicationProvider.getApplicationContext())
         scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
-        controller = RouteController(scope!!, RouteService { url -> """{"features":[${body(url)}]}""" })
+        // La recherche mondiale part en parallèle de l'IGN : elle ne répond rien ici et ne compte pas comme appel IGN.
+        controller = RouteController(scope!!, RouteService { url -> if (url.contains("photon.komoot.io")) """{"features":[]}""" else """{"features":[${body(url)}]}""" })
         val snapshot = runBlocking {
             app.repo.reset()
             app.repo.put("settings", "preferences", Codec.json.encodeToString(Settings(departure = GeoPoint(44.668, 6.777), departureLabel = "Ceillac")))
