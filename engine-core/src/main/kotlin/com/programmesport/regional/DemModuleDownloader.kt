@@ -31,6 +31,8 @@ class DemModuleDownloader(
         checkActive: () -> Unit,
         fetch: suspend (DemModulePlan.Tile, maximumResponseBytes: Int) -> FetchedTile,
         onPublishing: () -> Unit = {},
+        /** Progression honnête : tuiles complètes en staging (reprises comprises) sur total du plan. */
+        onProgress: (receivedTiles: Int, totalTiles: Int) -> Unit = { _, _ -> },
     ): InstalledDem {
         require(explicitUserAction) { "Un téléchargement de relief nécessite une action explicite après affichage du maximum." }
         require(slug.matches(SLUG))
@@ -42,6 +44,8 @@ class DemModuleDownloader(
         alignStagingWithPlan(staging, plan, slug)
         val planned = plan.tiles()
         var spooled = spoolBytes(staging)
+        var received = staging.listFiles().orEmpty().count { it.isFile && it.name.endsWith(".png") }
+        onProgress(received, planned.size)
         for (tile in planned) {
             checkActive()
             val spool = File(staging, "${tile.z}-${tile.x}-${tile.y}.png")
@@ -60,6 +64,7 @@ class DemModuleDownloader(
             }
             spooled += result.png.size
             writeSpool(spool, result.png)
+            onProgress(++received, planned.size)
         }
         checkActive()
         val metadata = buildJsonObject {
