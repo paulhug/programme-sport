@@ -103,4 +103,21 @@ class OsmLocalDatabaseTest {
         modules.delete(id)
         assertNull(modules.states.value[id]); assertFalse(modules.database(id).exists())
     }
+
+    @Test fun markedRoutesComeFromTheLocalDatabaseWithTheirGeometry(): Unit = kotlinx.coroutines.runBlocking {
+        val bytes = extract()
+        val file = java.io.File.createTempFile("osm-routes", ".db").apply { delete(); deleteOnExit() }
+        val db = OsmImporter.open(file); OsmImporter(db).import({ ByteArrayInputStream(bytes) }, bytes.size.toLong())
+        val index = LocalOsmIndex { listOf(db to OsmPlaces.Box(50.5, 2.9, 50.8, 3.3)) }
+        val lille = com.programmesport.GeoPoint(50.62, 3.02)
+        val tool = MarkedRoutesTool(geocode = { "Lille" to lille }, routes = { box, kinds -> index.markedRoutes(box, kinds) })
+        val out = tool.run(kotlinx.serialization.json.buildJsonObject { put("autour_de", kotlinx.serialization.json.JsonPrimitive("Lille")) })
+        assertTrue(out.text, out.text.contains("GR 121"))
+        assertEquals(1, out.routes.size); assertTrue(out.routes.single().points.size >= 2)
+        val none = MarkedRoutesTool(geocode = { "Marseille" to com.programmesport.GeoPoint(43.3, 5.4) }, routes = { box, kinds -> index.markedRoutes(box, kinds) },
+            moduleHint = { "Télécharge le module de Provence." }).run(kotlinx.serialization.json.buildJsonObject { put("autour_de", kotlinx.serialization.json.JsonPrimitive("Marseille")) })
+        assertTrue(none.text, none.text.contains("Télécharge le module de Provence.") && none.text.contains("Ne cite aucun itinéraire"))
+        assertEquals("parcours_balises", LocalPlannerRequests.parse("Un GR autour de Lille")!!.tool)
+        db.close()
+    }
 }

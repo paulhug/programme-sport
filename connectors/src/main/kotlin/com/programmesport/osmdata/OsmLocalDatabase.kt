@@ -178,4 +178,32 @@ class LocalOsmIndex(private val databases: () -> List<Pair<SQLiteDatabase, com.p
         }
         return com.programmesport.OsmPlaces.Parse(out, 0, com.programmesport.OsmPlaces.LICENCE + " · base locale", "")
     }
+
+    /** Un itinéraire balisé de la base : nom, référence, type, réseau, et son tracé (chemins connus, dans l'ordre). */
+    data class MarkedRoute(val osmId: Long, val route: String, val name: String?, val ref: String?, val network: String?,
+        val segments: List<List<com.programmesport.GeoPoint>>, val lengthM: Double)
+
+    /** Les itinéraires balisés qui traversent la boîte ; null si aucune base ne la couvre. Les plus proches du centre d'abord. */
+    fun markedRoutes(box: com.programmesport.OsmPlaces.Box, kinds: Set<String> = setOf("hiking", "foot", "running", "bicycle", "mtb"), limit: Int = 8): List<MarkedRoute>? {
+        val db = databases().firstOrNull { (_, b) -> b.south <= box.south && b.west <= box.west && b.north >= box.north && b.east >= box.east }?.first ?: return null
+        val cLat = (box.south + box.north) / 2; val cLon = (box.west + box.east) / 2
+        val found = ArrayList<Triple<Long, Long, Array<String?>>>()
+        db.rawQuery("SELECT id, osm_id, route, name, ref, network FROM routes WHERE route IN (${kinds.joinToString(",") { "'" + it.replace("'", "") + "'" }}) " +
+            "AND max_lat >= ? AND min_lat <= ? AND max_lon >= ? AND min_lon <= ? " +
+            "ORDER BY ABS((min_lat+max_lat)/2 - ?) + ABS((min_lon+max_lon)/2 - ?) LIMIT $limit",
+            arrayOf(box.south.toString(), box.north.toString(), box.west.toString(), box.east.toString(), cLat.toString(), cLon.toString())).use { c ->
+            while (c.moveToNext()) found += Triple(c.getLong(0), c.getLong(1), arrayOf(c.getString(2), c.getString(3), c.getString(4), c.getString(5)))
+        }
+        return found.map { (rowId, osmId, f) ->
+            val segments = ArrayList<List<com.programmesport.GeoPoint>>(); var length = 0.0
+            db.rawQuery("SELECT p.geometry, p.length_m FROM route_ways rw JOIN paths p ON p.osm_id = rw.way_osm_id WHERE rw.route_id = ? ORDER BY rw.seq",
+                arrayOf(rowId.toString())).use { c ->
+                while (c.moveToNext()) {
+                    segments += c.getString(0).split(';').mapNotNull { pt -> pt.split(',').takeIf { it.size == 2 }?.let { com.programmesport.GeoPoint(it[0].toDouble(), it[1].toDouble()) } }
+                    length += c.getDouble(1)
+                }
+            }
+            MarkedRoute(osmId, f[0] ?: "hiking", f[1], f[2], f[3], segments, length)
+        }
+    }
 }
