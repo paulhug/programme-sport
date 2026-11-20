@@ -579,7 +579,10 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                 val gemma = if (state.settings.localAssistantEnabled && runCatching { localAssistant.installed() }.getOrDefault(false)) localAssistant.backendForGeneration(localModelGeneration) else null
                 if (state.settings.localAssistantEnabled && (nanoAssistant.availability.value == NanoAssistant.Availability.UNKNOWN || forced == "PHONE" || forced == "AUTO" || !cloudUsable())) nanoAssistant.refresh()
                 val nano = if (state.settings.localAssistantEnabled && nanoAssistant.availability.value == NanoAssistant.Availability.AVAILABLE) nanoAssistant else null
-                val phone: LocalChatBackend? = gemma?.let { LocalChain(it, nano) } ?: nano
+                // Recette du 20/11 : en Auto, Gemma installé ne passe jamais la main à Gemini Nano quand l'IA en ligne peut
+                // relayer ; l'ordre est Gemma, puis Mistral (ou Claude). Nano ne reste qu'un secours sans IA en ligne.
+                val onlineRelay = forced == "AUTO" && cloudPreferences.enabled && (mistralOn() || claudeOn())
+                val phone: LocalChatBackend? = gemma?.let { if (onlineRelay) it else LocalChain(it, nano) } ?: nano
                 val routing = assistantRouting(phone != null, clarificationRequest ?: prompt)
                 assistantResponder = routing.responder
                 assistantRoutingNote.value = AssistantResponderChoice.noteFr(forced, routing.why.name, mistralOn(), claudeOn(), phone != null,
@@ -648,7 +651,8 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                 ).map(wrapTool).associateBy { it.spec.name } }
                 val localPlanner: suspend (String) -> com.programmesport.ToolOutput? = { text ->
                     // Une relance (« et en vélo ? », « plus court ») reprend la dernière demande de ce fil.
-                    (LocalPlannerRequests.parse(text) ?: LocalPlannerRequests.followUp(text, lastPlannerCall[conversation])
+                    (LocalPlannerRequests.parse(text)?.let { LocalPlannerRequests.withThreadPlace(it, text, lastPlannerCall[conversation]) }
+                        ?: LocalPlannerRequests.followUp(text, lastPlannerCall[conversation])
                         // Le modèle du téléphone choisit l'outil (JSON validé) quand les règles fixes n'ont pas compris.
                         ?: backend?.takeIf { LocalToolRouter.toolish(text) }?.let { LocalToolRouter.choose(it, text) })?.let { call ->
                         plannerTools[call.tool]?.run(call.arguments) } }

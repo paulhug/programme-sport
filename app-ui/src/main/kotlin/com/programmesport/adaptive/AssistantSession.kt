@@ -168,7 +168,12 @@ internal suspend fun interpretAssistant(
             explanation = resolved.explanation + " Saisis les informations sensibles uniquement dans le formulaire propriétaire ; elles ne sont pas reprises dans ce fil ni envoyées à un modèle.",
             facts = resolved.facts + "Texte sensible remplacé par la demande de navigation canonique, sans secret, chemin ou valeur personnelle.")
     } ?: correction?.resolution ?: if (healthAnswer == null) AssistantIntentOrchestrator.resolve(text,
-        permittedWorld, selectedContext) else null
+        permittedWorld, selectedContext)?.takeUnless { resolved ->
+            // Recette du 20/11 : avec l'IA en ligne choisie, une demande de parcours, de lieu ou une relance (« plus court »)
+            // que le moteur sans IA ne sait pas exécuter va à l'IA et à ses outils, au lieu d'une demande de précision.
+            cloudEnabled && backend?.supportsTools == true && resolved.intent == null &&
+                (com.programmesport.AssistantPlannerPrompt.wantsPublishedRoutes(text) || LocalPlannerRequests.refersToPrevious(text))
+        } else null
     if (executable == null && healthAnswer == null && selectedContext?.kind == "program" &&
         (!AssistantStructuredActions.localCandidate(text, selectedContext) ||
             !world.settings.assistantHealthAccess && world.programs.singleOrNull { it.id == selectedContext.id }?.let {

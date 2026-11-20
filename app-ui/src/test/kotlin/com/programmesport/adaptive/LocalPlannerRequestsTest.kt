@@ -72,4 +72,14 @@ class LocalPlannerRequestsTest {
             "Quelle météo pour faire ce parcours aujourd'hui ?")) assertTrue(t, LocalPlannerRequests.refersToPrevious(t))
         assertFalse(LocalPlannerRequests.refersToPrevious("Comment va ma récupération ?"))
     }
+
+    @Test fun aRequestWithoutPlaceReusesThePlaceAlreadyGivenInTheThread() {
+        val before = LocalPlannerRequests.parse("Un parcours de 10 km depuis Annecy")!!
+        val now = LocalPlannerRequests.parse("Un parcours de 15 km en trail")!!
+        assertEquals("Annecy", arg(LocalPlannerRequests.withThreadPlace(now, "Un parcours de 15 km en trail", before), "depart"))
+        val here = LocalPlannerRequests.parse("15 km depuis ma position")!!
+        assertEquals("ma position", arg(LocalPlannerRequests.withThreadPlace(here, "15 km depuis ma position", before), "depart"))
+        assertEquals("Chamonix", arg(LocalPlannerRequests.withThreadPlace(LocalPlannerRequests.parse("Une boucle de 8 km depuis Chamonix")!!,
+            "Une boucle de 8 km depuis Chamonix", before), "depart"))
+    }
 }

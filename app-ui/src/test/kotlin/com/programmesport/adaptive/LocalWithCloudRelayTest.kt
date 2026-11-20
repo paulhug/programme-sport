@@ -38,4 +38,12 @@ class LocalWithCloudRelayTest {
         assertTrue(LocalWithCloudRelay(backend("gemma", fail = true), { online }).chat(conv, "q") {}.text.startsWith("Réponse en ligne."))
         assertThrows(LocalInferenceUnavailable::class.java) { runBlocking { LocalWithCloudRelay(backend("gemma", fail = true), { null }).chat(conv, "q") {} } }
     }
+
+    @Test fun moreRefusalWordingsRelay() {
+        for (t in listOf("Je ne suis pas en mesure de calculer ce parcours.", "Je ne peux pas te proposer de boucle sans ta position.",
+            "Il m'est impossible de consulter la carte."))
+            assertTrue(t, LocalWithCloudRelay.refusal(t))
+        assertFalse(LocalWithCloudRelay.refusal("Garde une séance facile demain et dors bien."))
+        assertFalse(LocalWithCloudRelay.refusal("Voici une boucle de 10 km depuis ta position."))
+    }
 }

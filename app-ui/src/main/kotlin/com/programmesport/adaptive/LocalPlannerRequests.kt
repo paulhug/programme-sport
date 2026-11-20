@@ -33,6 +33,18 @@ internal object LocalPlannerRequests {
         return m
     }
 
+    /**
+     * Une demande sans lieu (« un parcours de 10 km ») reprend le lieu déjà donné dans le fil au lieu de redemander ou
+     * de supposer la position du téléphone. Une demande qui nomme un lieu ou « ma position » est gardée telle quelle.
+     */
+    fun withThreadPlace(call: Call, original: String, previous: Call?): Call {
+        val key = if (call.tool == "trouver_lieux") "autour_de" else "depart"
+        val prevPlace = previous?.arguments?.let { (it["depart"] ?: it["autour_de"]) as? kotlinx.serialization.json.JsonPrimitive }?.content ?: return call
+        val clean = flat(original)
+        if (place(original, clean) != null) return call
+        return Call(call.tool, JsonObject(call.arguments + (key to kotlinx.serialization.json.JsonPrimitive(prevPlace))))
+    }
+
     /** La demande désigne-t-elle la position du téléphone ? (lue alors une seule fois, à l'envoi) */
     fun mentionsHere(original: String): Boolean = Regex("\\b$HERE\\b").containsMatchIn(flat(original))
 
