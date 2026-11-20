@@ -62,3 +62,5 @@ Vérifié avant chaque changement qu'aucun test n'asserte les chaînes modifiée
 TOUS LES LOTS TERMINÉS
 
 *Note Mistral : code poussé et gate à 0 ; les suites Gradle ci-dessus restent à exécuter par GLM/CI faute de JDK dans mon environnement — c'est la seule vérification restant en suspens.*
+
+- Tour 1 (revue GLM, glm/revue-grok @ ac751de75) → point 1 corrigé → commit `d3f0cbe5022864d9f1414076ecd558ee9dbcb91c` : Today2027.kt:749, bouton replié `Text(hero.actionFr)` → `Text(if (hero.live != null) "Reprendre la séance" else "Démarrer")` (Hero.Session n'a pas actionFr — erreur de compilation bloquante signalée par GLM). gate 0. Signé Mistral.
