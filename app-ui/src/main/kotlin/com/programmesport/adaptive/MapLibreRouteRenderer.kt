@@ -660,6 +660,9 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
     perspectiveControl: NativeMapPerspectiveControl? = null,
     onPerspectiveRequest: () -> Unit = {},
     onPerspectiveChanged: (Double) -> Unit = {},
+    /** URL locale « pmtiles://… » du module de relief couvrant la vue ; null garde le serveur en ligne. */
+    terrainDemTiles: String? = null,
+    terrainDemTilesMaxZoom: Int = 14,
 ) {
     // SDK ambient clearing owns the renderer admission until its real callback.
     val cachePurging by GuardedMapResources.cachePurge.collectAsState()
@@ -1066,12 +1069,14 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
     }
     val styleSdkEpoch=sdkEpoch
     // Structural style is independent of private route/live geometry. Those sources update in place.
-    val styleCalc = computed(styleSdkEpoch,layers,local,offlineManifest,rasterTile,regionalMode,regionalFile?.path,regionalAttribution,resources,darkBasemap,motion,terrain3D) {
+    // The relief source is keyed by its URL only: panning inside a covered area never reinstalls the style.
+    val styleCalc = computed(styleSdkEpoch,layers,local,offlineManifest,rasterTile,regionalMode,regionalFile?.path,regionalAttribution,resources,darkBasemap,motion,terrain3D,terrainDemTiles,terrainDemTilesMaxZoom) {
         routeMapStyle(layers, null, emptyList(), null, null,
             emptyList(),
             if (local) offlineManifest?.bounds else null, local, rasterTile, if(local)offlineManifest?.let(OfflineMapGeometry::coverage).orEmpty() else emptyList(),
             emptyList(), emptyList(), if (regionalMode) regionalFile?.absolutePath else null, if (regionalMode) regionalAttribution else null,
-            emptyList(),regionalMode,{url->resources.tileUrl(url,styleSdkEpoch)},darkBasemap, motion=motion, themes=themes, terrain3D=terrain3D, allThemes=true)
+            emptyList(),regionalMode,{url->resources.tileUrl(url,styleSdkEpoch)},darkBasemap, motion=motion, themes=themes, terrain3D=terrain3D, allThemes=true,
+            terrainDemTiles=terrainDemTiles, terrainDemTilesMaxZoom=terrainDemTilesMaxZoom)
     }
     val styleJson = styleCalc.value
     LaunchedEffect(regionalMode, regionalFile, local) {
@@ -1503,6 +1508,10 @@ internal fun routeMapStyle(layers: List<MapLayer>, route: RunningRoute?, alterna
     regionalPath: String? = null, regionalAttribution: String? = null,
     regionalLabelPoints: List<Pair<GeoPoint, String>> = emptyList(),regionalMode:Boolean=false,
     tileResource:(String)->String={it},dark:Boolean=false,regionalMetadataJson:String?=null,motion:Boolean=true, themes: Set<MapTheme> = emptySet(), terrain3D: Boolean = false,
+    /** URL « pmtiles://… » du module de relief couvrant la vue, sinon null (serveur admis en ligne). */
+    terrainDemTiles: String? = null,
+    /** Zoom maximal du module local ; sans module, le serveur en ligne sert jusqu'à z14. */
+    terrainDemTilesMaxZoom: Int = 14,
     /** Tous les calques construits, masqués sauf [themes] : basculer un calque ne réinstalle plus le style. */
     allThemes: Boolean = false): String {
     val visibleThemes = themes
@@ -1685,9 +1694,7 @@ internal fun routeMapStyle(layers: List<MapLayer>, route: RunningRoute?, alterna
         overlay(MapTheme.CYCLE_ROUTES,"overlay-cycle-routes",MapNetworkPolicy.CYCLE_ROUTE_TILES,17,.9f)
         overlay(MapTheme.SKI,"overlay-ski",MapNetworkPolicy.SKI_TILES,17,.9f)
         // Terrain 3D seulement quand la caméra est inclinée : à plat, ni grille d'altitude ni calcul GPU.
-        if (terrain3D) sources["terrain-dem"]=JsonObject(mapOf("type" to literal("raster-dem"),
-            "tiles" to JsonArray(listOf(literal(tileResource(MapNetworkPolicy.TERRAIN_TILES)))),
-            "encoding" to literal("terrarium"),"tileSize" to JsonPrimitive(256),"maxzoom" to JsonPrimitive(14)))
+        // (La source elle-même est choisie plus bas : module local couvrant la vue, sinon ce serveur.)
         // Recette 20/11 : plus d'ombrage tiré de ce relief. Il contient le fond marin et dessinait des taches sombres
         // sur l'eau (New York) ; le volume du terrain suffit à la profondeur.
         // Sur le Plan IGN, ses propres noms suffisent : pas de deuxième jeu d'étiquettes.
@@ -1718,6 +1725,19 @@ internal fun routeMapStyle(layers: List<MapLayer>, route: RunningRoute?, alterna
         sources.putAll(regional.sources)
         rendered.addAll(regional.layers)
         buildingCandidates.addAll(regional.layers.map { it.jsonObject })
+    }
+    // Terrain 3D seulement quand la caméra est inclinée : à plat, ni grille d'altitude ni calcul GPU.
+    // Le module de relief local prime dès qu'il couvre toute la vue (« pmtiles://… », aucune requête
+    // réseau) ; sinon le serveur Terrarium déjà admis — mais seulement tant qu'un fond en ligne est
+    // possible. Hors ligne sans module couvrant : pas de relief du tout, jamais de requête cachée.
+    if (terrain3D) {
+        val localTiles = terrainDemTiles
+        if (localTiles != null || (!local && !regionalMode && regionalPath == null)) {
+            sources["terrain-dem"] = JsonObject(mapOf("type" to literal("raster-dem"),
+                "tiles" to JsonArray(listOf(literal(localTiles ?: tileResource(MapNetworkPolicy.TERRAIN_TILES)))),
+                "encoding" to literal("terrarium"), "tileSize" to JsonPrimitive(256),
+                "maxzoom" to JsonPrimitive(if (localTiles != null) terrainDemTilesMaxZoom else 14)))
+        }
     }
     // Use the already admitted building source. The field filter keeps missing heights as flat footprints.
     // Private routes, measured traces and markers remain after this native volume layer.

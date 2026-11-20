@@ -697,6 +697,7 @@ internal fun RoutePlannerScreen(
                     // The foreground recording owns this fix; the stopped consultation
                     // controller cannot supply acquisition timings for another provider session.
                     acquisitionProbe=if(recordingOwnsPosition)null else location.acquisitionProbe,regionalMaps=vm.regionalMaps,
+                    demModules=vm.demModules,
                     onAllowLiveTiles={ online = true },
                     liveTilesConsentNeeded=online && retainedPrivateViewport && !liveTilesConsent,
                     onConsentLiveTiles={ liveTilesConsent = true },

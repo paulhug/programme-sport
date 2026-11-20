@@ -821,6 +821,8 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         ?.let { "Pour plus de précision (surfaces, horaires), télécharge le module « Données détaillées » de ${it.nameFr} (Cartes téléchargées)." }
     /** Module « Données détaillées » (cartes téléchargeables) : écran « Cartes téléchargées » et lecture par l'IA. */
     internal val osmModules: OsmModulesImpl by lazy { OsmModulesImpl.get(app) }
+    /** Module « Relief et 3D » : relief hors ligne par région, pour l'écran des cartes et la source terrain. */
+    internal val demModules: DemModulesImpl by lazy { DemModulesImpl.get(app) }
     private val placeMemo = SessionMemo<Pair<String, GeoPoint>>()
     private val osmMemo = SessionMemo<OsmPlaces.Parse>()
     /** Étapes de trek déjà calculées dans la session (même départ, mêmes points, même pratique). */

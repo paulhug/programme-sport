@@ -257,6 +257,8 @@ internal fun NativeRouteMap(
     frameMeasured: Boolean = false,
     optionsExtra: @Composable ColumnScope.() -> Unit = {},
     regionalMaps: RegionalMapController? = null,
+    /** Modules de relief téléchargeables ; null coupe le relief local (le serveur en ligne reste). */
+    demModules: DemModuleControls? = null,
     pickTarget: String = "point",
     editableWaypoints: List<RouteWaypoint> = emptyList(),
     // Carte rando par défaut : Plan IGN (sentiers nommés, refuges, sommets cotés) + relief + courbes.
@@ -464,6 +466,11 @@ internal fun NativeRouteMap(
     val regionalAttribution=regional?.card?.attribution
     val storedCoverageHere = regionalPath != null || local && offlineManifest?.let { manifest ->
         OfflineMapGeometry.coverage(manifest).any { it.contains(GeoPoint(lat, lon)) } } == true
+    // Relief 3D local : le module doit couvrir toute la vue (même règle que la source en ligne),
+    // et l'URL ne change que quand la couverture change — le style n'est pas réinstallé au glissement.
+    val demTerrain = if (viewportKnown) demModules?.covering(coverageEnvelope) else null
+    val demTerrainTiles = demTerrain?.let {
+        com.programmesport.regional.RegionalMapStyle.fileUrl(it.file.absolutePath) }
     val currentCoverage = regionalPath != null && regionalReadableAtZoom || local && storedCoverageHere
     SideEffect { onLocalCoverageChanged(storedCoverageHere) }
     LaunchedEffect(online, networkAvailable, lat, lon, atlas.regions, atlas.selected, atlas.enabled, atlas.busy, viewportKnown, coverageEnvelope) {
@@ -695,7 +702,7 @@ internal fun NativeRouteMap(
                 Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
                     Column {
                         TextButton({ downloadsOpen = false }, Modifier.padding(8.dp)) { Text("Fermer") }
-                        DownloadedMaps2027(OsmModulesImpl.get(appContext))
+                        DownloadedMaps2027(OsmModulesImpl.get(appContext), DemModulesImpl.get(appContext))
                     }
                 }
             }
@@ -965,6 +972,7 @@ internal fun NativeRouteMap(
                 initialCamera=restoredCamera, creationProbe=creationProbe, onOpeningUnavailable={openingUnavailable=it},
                 perspectiveControl=perspectiveControl, onPerspectiveRequest={restoreAwaitingAck=false},
                 onPerspectiveChanged=onPerspectiveChanged,
+                terrainDemTiles=demTerrainTiles, terrainDemTilesMaxZoom=demTerrain?.maxZoom ?: 14,
                 onCameraSnapshot=snapshot@{pose ->
                     val initial=restoredCamera
                     if(cameraTarget.request>0L)restoreAwaitingAck=false // a newer explicit recenter owns the view
