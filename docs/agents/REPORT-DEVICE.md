@@ -604,3 +604,67 @@ W/HealthImport(10857): 	at kotlinx.coroutines.scheduling.CoroutineScheduler$Work
 - 31 permissions Health Connect.
 - Run Santé `68d2d9fe…` toujours PAUSED.
 - Itinéraire : boucle 1 de Ceillac.
+
+---
+
+# Passe 9 : 21/11/2026, 17 h
+
+Build `a4ebac94f` (D-62 : une famille complète reste publiable quand le run est en pause). Aucun code modifié, aucune clé saisie. Journal complet : [`logcat-p9-healthimport.txt`](logcat-p9-healthimport.txt) (76 lignes).
+
+## Synthèse passe 9
+
+| # | Test | Résultat |
+|---|---|---|
+| 1a | L'import se termine-t-il ? | **OUI** : « Bilan de la sélection précédente : À jour · 21 nov. · 17 h 05 », environ 10 min après « Reprendre » |
+| 1b | Aperçu « activités sportives » à confirmer | **Absent** : aucun aperçu ni bouton de confirmation n'est apparu ; la publication s'est faite sans étape visible |
+| 1c | Courses Samsung dans Le Fil, avec distance | **Inchangé** : 11 activités, courses du 18 nov. (52 min) et du 9 nov. (27 min) ; **distance toujours « Non renseignée »** |
+| 1d | Fiche de course | Inchangée : liste Durée / Distance / Effort / Charge, ni grille ni allure |
+| 1e | Assistant « À quelle allure je cours un 10 km ? » | **Partiel** : Mistral voit la course du 18 nov. (52 min) mais pas sa distance, et la demande |
+| 2 | « Voir Boucle 1 » : panneau réduit, boucle visible ? | **Partiel** : panneau plus bas (environ 1520 px au lieu de 1070), mais le cadrage ne suit pas ; seuls le départ et le haut de la boucle sont visibles ([p9-2](device-captures/passe9/p9-2-voir-boucle1.jpg)) |
+
+## 1. Import Santé
+
+**Note de méthode.** Mes premiers touchers sur « Importer » (passes 7 et 8, et le premier de cette passe) tombaient à côté du bouton : la page se réorganise pendant la lecture de l'arbre. L'absence de ligne « click » en passe 8 venait donc de ma méthode, pas de l'appli. En visant le bouton parent (`[45,1321][1035,1456]`, enabled, clickable), le clic est bien journalisé.
+
+**« 30 jours », puis « Importer » (16:53:29) :**
+```
+click Importer pending=68d2d9fe31c8473abb0c3c1b8a0523e5 issue=false
+permissions required=30 missing=0
+click start from=2026-10-23 until=2026-11-22
+startManual from=2026-10-23 until=2026-11-22 types=31
+ticket=FAILED run=68d2d9fe31c8473abb0c3c1b8a0523e5
+pending=[68d2d9fe31c8473abb0c3c1b8a0523e5:PAUSED]
+cancel 68d2d9fe31c8473abb0c3c1b8a0523e5: refused HEALTH_IMPORT_ALREADY_CONFIRMED
+```
+Message à l'écran : « Une lecture est déjà en attente. Reprends-la ici ou vérifie Sources et imports avant de choisir une autre période ou sélection. »
+
+**« Reprendre la synchronisation » (16:55:48) :**
+```
+click start from=2026-08-22 until=2026-11-22
+startManual from=2026-08-22 until=2026-11-22 types=31
+ticket=FAILED run=68d2d9fe…
+pending=[68d2d9fe…:PAUSED]
+cancel 68d2d9fe…: refused HEALTH_IMPORT_ALREADY_CONFIRMED
+decision adopted=68d2d9fe…:PAUSED resumed=true retry=31
+16:55:49  confirmFamily … status=PAUSED  (ActiveCalories → HeartRateRecord : 13 familles)
+16:58:10–17:01:47  confirmFamily … status=READING  (HeartRateVariability → TotalCaloriesBurnedRecord)
+17:02:49–17:02:50  confirmFamily … status=PAUSED  (nouvelle reprise, les 30 familles en 1 s)
+17:05:36  confirmFamily … status=READING type=Vo2MaxRecord
+17:05:38  confirmFamily … status=REVIEW  type=WeightRecord
+```
+- Aucune ligne `Manual import failed` : le blocage `HEALTH_IMPORT_RUN_NOT_PUBLISHABLE` sur `HeartRateRecord` a disparu.
+- Pendant la lecture, l'écran affiche « Synchronisation en cours », puis « Ouverture des données locales… » et enfin « À jour · 21 nov. · 17 h 05 ».
+- La période reprise est toujours celle de l'ancien run (22 août → 22 nov.), et non les 30 jours choisis.
+- **Après l'import :** Le Fil affiche toujours « 11 activités · 3 familles ». La fiche de la course du 18 nov. indique « Distance : Non renseignée » et « effort et distance non fournis ». Les séances déjà présentes au journal ne reçoivent pas la distance relue (`DistanceRecord` est confirmé dans le run).
+- **Assistant (Mistral en ligne) :** « Appliquée sur 10 km, ça donne environ 43 minutes. Attention : c'est une extrapolation… Tu as une idée de ce que tu as parcouru en 52 min le 18 novembre ? » Il voit donc la sortie, mais sans distance.
+
+## 2. Boucle
+- Déroulé : nouvelle conversation, « Préparer ce parcours », « Ceillac 1 », « Calculer », puis « Voir Boucle 1 » (9,07 km).
+- La carte est sur Ceillac. Le panneau arrive en position basse : son poignée est à 1 565 px, contre 1 110 px en passe 8.
+- Mais le cadrage ne tient pas compte du panneau : la boucle reste sous lui, on ne voit que le point de départ, le début du tracé et le départ du lacet.
+
+## État laissé (passe 9)
+- Build `a4ebac94f`.
+- Import Health Connect « À jour » (run `68d2d9fe…`).
+- 31 permissions.
+- Itinéraire : boucle 1 de Ceillac.

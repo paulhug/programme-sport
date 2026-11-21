@@ -1,0 +1,74 @@
+﻿--------- beginning of main
+11-21 16:53:29.636 I/HealthImport(13164): click Importer pending=68d2d9fe31c8473abb0c3c1b8a0523e5 issue=false
+11-21 16:53:29.684 I/HealthImport(13164): permissions required=30 missing=0
+11-21 16:53:29.686 I/HealthImport(13164): click start from=2026-10-23 until=2026-11-22
+11-21 16:53:29.687 I/HealthImport(13164): startManual from=2026-10-23 until=2026-11-22 types=31
+11-21 16:53:29.689 I/HealthImport(13164): ticket=FAILED run=68d2d9fe31c8473abb0c3c1b8a0523e5
+11-21 16:53:29.706 I/HealthImport(13164): pending=[68d2d9fe31c8473abb0c3c1b8a0523e5:PAUSED]
+11-21 16:53:29.725 I/HealthImport(13164): cancel 68d2d9fe31c8473abb0c3c1b8a0523e5: refused HEALTH_IMPORT_ALREADY_CONFIRMED
+11-21 16:55:48.904 I/HealthImport(13164): click start from=2026-08-22 until=2026-11-22
+11-21 16:55:48.904 I/HealthImport(13164): startManual from=2026-08-22 until=2026-11-22 types=31
+11-21 16:55:48.906 I/HealthImport(13164): ticket=FAILED run=68d2d9fe31c8473abb0c3c1b8a0523e5
+11-21 16:55:48.922 I/HealthImport(13164): pending=[68d2d9fe31c8473abb0c3c1b8a0523e5:PAUSED]
+11-21 16:55:48.939 I/HealthImport(13164): cancel 68d2d9fe31c8473abb0c3c1b8a0523e5: refused HEALTH_IMPORT_ALREADY_CONFIRMED
+11-21 16:55:48.960 I/HealthImport(13164): decision adopted=68d2d9fe31c8473abb0c3c1b8a0523e5:PAUSED resumed=true retry=31
+11-21 16:55:49.125 I/HealthImport(13164): confirmFamily run=68d2d9fe31c8473abb0c3c1b8a0523e5 status=PAUSED type=ActiveCaloriesBurnedRecord
+11-21 16:55:49.144 I/HealthImport(13164): confirmFamily run=68d2d9fe31c8473abb0c3c1b8a0523e5 status=PAUSED type=BasalMetabolicRateRecord
+11-21 16:55:49.157 I/HealthImport(13164): confirmFamily run=68d2d9fe31c8473abb0c3c1b8a0523e5 status=PAUSED type=BloodPressureRecord
+11-21 16:55:49.170 I/HealthImport(13164): confirmFamily run=68d2d9fe31c8473abb0c3c1b8a0523e5 status=PAUSED type=BodyFatRecord
+11-21 16:55:49.182 I/HealthImport(13164): confirmFamily run=68d2d9fe31c8473abb0c3c1b8a0523e5 status=PAUSED type=BodyTemperatureRecord
+11-21 16:55:49.195 I/HealthImport(13164): confirmFamily run=68d2d9fe31c8473abb0c3c1b8a0523e5 status=PAUSED type=BodyWaterMassRecord
+11-21 16:55:49.207 I/HealthImport(13164): confirmFamily run=68d2d9fe31c8473abb0c3c1b8a0523e5 status=PAUSED type=BoneMassRecord
+11-21 16:55:49.219 I/HealthImport(13164): confirmFamily run=68d2d9fe31c8473abb0c3c1b8a0523e5 status=PAUSED type=CyclingPedalingCadenceRecord
+11-21 16:55:49.232 I/HealthImport(13164): confirmFamily run=68d2d9fe31c8473abb0c3c1b8a0523e5 status=PAUSED type=DistanceRecord
+11-21 16:55:49.244 I/HealthImport(13164): confirmFamily run=68d2d9fe31c8473abb0c3c1b8a0523e5 status=PAUSED type=ElevationGainedRecord
+11-21 16:55:49.257 I/HealthImport(13164): confirmFamily run=68d2d9fe31c8473abb0c3c1b8a0523e5 status=PAUSED type=ExerciseSessionRecord
+11-21 16:55:49.270 I/HealthImport(13164): confirmFamily run=68d2d9fe31c8473abb0c3c1b8a0523e5 status=PAUSED type=FloorsClimbedRecord
+11-21 16:55:49.282 I/HealthImport(13164): confirmFamily run=68d2d9fe31c8473abb0c3c1b8a0523e5 status=PAUSED type=HeartRateRecord
+11-21 16:58:10.234 I/HealthImport(13164): confirmFamily run=68d2d9fe31c8473abb0c3c1b8a0523e5 status=READING type=HeartRateVariabilityRmssdRecord
+11-21 16:58:11.084 I/HealthImport(13164): confirmFamily run=68d2d9fe31c8473abb0c3c1b8a0523e5 status=READING type=HeightRecord
+11-21 16:58:11.975 I/HealthImport(13164): confirmFamily run=68d2d9fe31c8473abb0c3c1b8a0523e5 status=READING type=HydrationRecord
+11-21 16:58:12.815 I/HealthImport(13164): confirmFamily run=68d2d9fe31c8473abb0c3c1b8a0523e5 status=READING type=LeanBodyMassRecord
+11-21 16:58:13.698 I/HealthImport(13164): confirmFamily run=68d2d9fe31c8473abb0c3c1b8a0523e5 status=READING type=MindfulnessSessionRecord
+11-21 16:58:14.569 I/HealthImport(13164): confirmFamily run=68d2d9fe31c8473abb0c3c1b8a0523e5 status=READING type=NutritionRecord
+11-21 16:58:15.475 I/HealthImport(13164): confirmFamily run=68d2d9fe31c8473abb0c3c1b8a0523e5 status=READING type=OxygenSaturationRecord
+11-21 16:58:16.360 I/HealthImport(13164): confirmFamily run=68d2d9fe31c8473abb0c3c1b8a0523e5 status=READING type=PowerRecord
+11-21 16:58:17.198 I/HealthImport(13164): confirmFamily run=68d2d9fe31c8473abb0c3c1b8a0523e5 status=READING type=RespiratoryRateRecord
+11-21 16:58:18.135 I/HealthImport(13164): confirmFamily run=68d2d9fe31c8473abb0c3c1b8a0523e5 status=READING type=RestingHeartRateRecord
+11-21 16:58:19.072 I/HealthImport(13164): confirmFamily run=68d2d9fe31c8473abb0c3c1b8a0523e5 status=READING type=SkinTemperatureRecord
+11-21 16:58:19.971 I/HealthImport(13164): confirmFamily run=68d2d9fe31c8473abb0c3c1b8a0523e5 status=READING type=SleepSessionRecord
+11-21 16:58:22.670 I/HealthImport(13164): confirmFamily run=68d2d9fe31c8473abb0c3c1b8a0523e5 status=READING type=SpeedRecord
+11-21 16:58:23.627 I/HealthImport(13164): confirmFamily run=68d2d9fe31c8473abb0c3c1b8a0523e5 status=READING type=StepsCadenceRecord
+11-21 16:58:51.246 I/HealthImport(13164): confirmFamily run=68d2d9fe31c8473abb0c3c1b8a0523e5 status=READING type=StepsRecord
+11-21 17:01:47.654 I/HealthImport(13164): confirmFamily run=68d2d9fe31c8473abb0c3c1b8a0523e5 status=READING type=TotalCaloriesBurnedRecord
+11-21 17:02:49.635 I/HealthImport(13164): confirmFamily run=68d2d9fe31c8473abb0c3c1b8a0523e5 status=PAUSED type=ActiveCaloriesBurnedRecord
+11-21 17:02:49.654 I/HealthImport(13164): confirmFamily run=68d2d9fe31c8473abb0c3c1b8a0523e5 status=PAUSED type=BasalMetabolicRateRecord
+11-21 17:02:49.672 I/HealthImport(13164): confirmFamily run=68d2d9fe31c8473abb0c3c1b8a0523e5 status=PAUSED type=BloodPressureRecord
+11-21 17:02:49.691 I/HealthImport(13164): confirmFamily run=68d2d9fe31c8473abb0c3c1b8a0523e5 status=PAUSED type=BodyFatRecord
+11-21 17:02:49.714 I/HealthImport(13164): confirmFamily run=68d2d9fe31c8473abb0c3c1b8a0523e5 status=PAUSED type=BodyTemperatureRecord
+11-21 17:02:49.734 I/HealthImport(13164): confirmFamily run=68d2d9fe31c8473abb0c3c1b8a0523e5 status=PAUSED type=BodyWaterMassRecord
+11-21 17:02:49.757 I/HealthImport(13164): confirmFamily run=68d2d9fe31c8473abb0c3c1b8a0523e5 status=PAUSED type=BoneMassRecord
+11-21 17:02:49.779 I/HealthImport(13164): confirmFamily run=68d2d9fe31c8473abb0c3c1b8a0523e5 status=PAUSED type=CyclingPedalingCadenceRecord
+11-21 17:02:49.798 I/HealthImport(13164): confirmFamily run=68d2d9fe31c8473abb0c3c1b8a0523e5 status=PAUSED type=DistanceRecord
+11-21 17:02:49.818 I/HealthImport(13164): confirmFamily run=68d2d9fe31c8473abb0c3c1b8a0523e5 status=PAUSED type=ElevationGainedRecord
+11-21 17:02:49.837 I/HealthImport(13164): confirmFamily run=68d2d9fe31c8473abb0c3c1b8a0523e5 status=PAUSED type=ExerciseSessionRecord
+11-21 17:02:49.857 I/HealthImport(13164): confirmFamily run=68d2d9fe31c8473abb0c3c1b8a0523e5 status=PAUSED type=FloorsClimbedRecord
+11-21 17:02:49.877 I/HealthImport(13164): confirmFamily run=68d2d9fe31c8473abb0c3c1b8a0523e5 status=PAUSED type=HeartRateRecord
+11-21 17:02:49.897 I/HealthImport(13164): confirmFamily run=68d2d9fe31c8473abb0c3c1b8a0523e5 status=PAUSED type=HeartRateVariabilityRmssdRecord
+11-21 17:02:49.916 I/HealthImport(13164): confirmFamily run=68d2d9fe31c8473abb0c3c1b8a0523e5 status=PAUSED type=HeightRecord
+11-21 17:02:49.936 I/HealthImport(13164): confirmFamily run=68d2d9fe31c8473abb0c3c1b8a0523e5 status=PAUSED type=HydrationRecord
+11-21 17:02:49.956 I/HealthImport(13164): confirmFamily run=68d2d9fe31c8473abb0c3c1b8a0523e5 status=PAUSED type=LeanBodyMassRecord
+11-21 17:02:49.976 I/HealthImport(13164): confirmFamily run=68d2d9fe31c8473abb0c3c1b8a0523e5 status=PAUSED type=MindfulnessSessionRecord
+11-21 17:02:49.996 I/HealthImport(13164): confirmFamily run=68d2d9fe31c8473abb0c3c1b8a0523e5 status=PAUSED type=NutritionRecord
+11-21 17:02:50.016 I/HealthImport(13164): confirmFamily run=68d2d9fe31c8473abb0c3c1b8a0523e5 status=PAUSED type=OxygenSaturationRecord
+11-21 17:02:50.036 I/HealthImport(13164): confirmFamily run=68d2d9fe31c8473abb0c3c1b8a0523e5 status=PAUSED type=PowerRecord
+11-21 17:02:50.055 I/HealthImport(13164): confirmFamily run=68d2d9fe31c8473abb0c3c1b8a0523e5 status=PAUSED type=RespiratoryRateRecord
+11-21 17:02:50.075 I/HealthImport(13164): confirmFamily run=68d2d9fe31c8473abb0c3c1b8a0523e5 status=PAUSED type=RestingHeartRateRecord
+11-21 17:02:50.094 I/HealthImport(13164): confirmFamily run=68d2d9fe31c8473abb0c3c1b8a0523e5 status=PAUSED type=SkinTemperatureRecord
+11-21 17:02:50.114 I/HealthImport(13164): confirmFamily run=68d2d9fe31c8473abb0c3c1b8a0523e5 status=PAUSED type=SleepSessionRecord
+11-21 17:02:50.133 I/HealthImport(13164): confirmFamily run=68d2d9fe31c8473abb0c3c1b8a0523e5 status=PAUSED type=SpeedRecord
+11-21 17:02:50.153 I/HealthImport(13164): confirmFamily run=68d2d9fe31c8473abb0c3c1b8a0523e5 status=PAUSED type=StepsCadenceRecord
+11-21 17:02:50.173 I/HealthImport(13164): confirmFamily run=68d2d9fe31c8473abb0c3c1b8a0523e5 status=PAUSED type=StepsRecord
+11-21 17:02:50.192 I/HealthImport(13164): confirmFamily run=68d2d9fe31c8473abb0c3c1b8a0523e5 status=PAUSED type=TotalCaloriesBurnedRecord
+11-21 17:05:36.898 I/HealthImport(13164): confirmFamily run=68d2d9fe31c8473abb0c3c1b8a0523e5 status=READING type=Vo2MaxRecord
+11-21 17:05:38.091 I/HealthImport(13164): confirmFamily run=68d2d9fe31c8473abb0c3c1b8a0523e5 status=REVIEW type=WeightRecord
