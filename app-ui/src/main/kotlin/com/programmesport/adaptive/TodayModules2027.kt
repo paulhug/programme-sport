@@ -205,7 +205,14 @@ internal fun CapModule(cap: Cap, dispatch: (TodayEvent) -> Unit) {
             Text(invite, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             FilledTonalButton({ dispatch(TodayEvent.TapGoal(null)) }, Modifier.testTag("today-cap-start")) { Text("Construire ma trajectoire") }
         }
+        var shownProgram: String? = null
         cap.goals.forEach { g ->
+            // Recette S21+ (G1) : le programme qui regroupe ces objectifs est nommé au-dessus d'eux.
+            if (g.programFr != null && g.programFr != shownProgram) {
+                Text("Programme « ${g.programFr} »", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.testTag("today-cap-program"))
+            }
+            shownProgram = g.programFr
             Surface(onClick = { dispatch(TodayEvent.TapGoal(g.id)) }, shape = RoundedCornerShape(18.dp), color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = .45f),
                 modifier = Modifier.fillMaxWidth().testTag("today-goal-${g.id}")) {
                 Row(Modifier.padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
