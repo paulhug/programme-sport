@@ -730,7 +730,10 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
                 owner["runId"]?.jsonPrimitive?.content==id && owner["phase"]?.jsonPrimitive?.content=="RUNNING") { "HEALTH_MANUAL_IMPORT_RETIRED" }
         }
         val r=requireNotNull(run(id))
-        check(r.status==HealthImportStatus.REVIEW || r.status==HealthImportStatus.CONFIRMED || selectedFamilies!=null && r.status==HealthImportStatus.READING) {
+        // Accord du propriétaire du 21/11/2026 (D-62) : une famille en échec met le run en PAUSED ; la publication d'une AUTRE
+        // famille, complète, restait refusée. La publication sélective vaut en READING comme en PAUSED.
+        check(r.status==HealthImportStatus.REVIEW || r.status==HealthImportStatus.CONFIRMED ||
+            selectedFamilies!=null && r.status in setOf(HealthImportStatus.READING,HealthImportStatus.PAUSED)) {
             "HEALTH_IMPORT_RUN_NOT_PUBLISHABLE"
         }
         check(!commit || samsungTicket!=null || "samsungManualToken" !in r.request) { "HEALTH_MANUAL_IMPORT_RETIRED" }
