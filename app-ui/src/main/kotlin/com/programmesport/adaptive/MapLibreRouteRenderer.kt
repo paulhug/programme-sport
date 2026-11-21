@@ -1581,9 +1581,12 @@ internal fun routeMapStyle(layers: List<MapLayer>, route: RunningRoute?, alterna
         // Recette 19/11 : tuiles fines (écran dense) seulement à partir du zoom rue, où la netteté compte ; en vue d'ensemble,
         // des tuiles 256 quatre fois moins nombreuses gardent le glissement fluide et ménagent le serveur. Pas de rechargement.
         val fineFrom = SHARP_RASTER_FROM_ZOOM
-        val split = tileSize < 256 && choice.maxZoom > fineFrom
+        // Recette S21+ passe 4 : le relief ombré (semi-transparent, mélangé à chaque image) faisait 49 % d'images saccadées
+        // et 44 °C ; un ombrage est flou par nature, il reste en tuiles 256 à tous les zooms (quatre fois moins de tuiles).
+        val coarse = choice == MapLayer.RELIEF
+        val split = !coarse && tileSize < 256 && choice.maxZoom > fineFrom
         sources[id]=JsonObject(mapOf("type" to literal("raster"),"tiles" to JsonArray(listOf(literal(tileResource(template)))),
-            "tileSize" to JsonPrimitive(tileSize.coerceIn(64, 512)),"minzoom" to JsonPrimitive(choice.minZoom),"maxzoom" to JsonPrimitive(choice.maxZoom)))
+            "tileSize" to JsonPrimitive(if (coarse) 256 else tileSize.coerceIn(64, 512)),"minzoom" to JsonPrimitive(choice.minZoom),"maxzoom" to JsonPrimitive(choice.maxZoom)))
         if (split) {
             sources["$id-wide"]=JsonObject(mapOf("type" to literal("raster"),"tiles" to JsonArray(listOf(literal(tileResource(template)))),
                 "tileSize" to JsonPrimitive(256),"minzoom" to JsonPrimitive(choice.minZoom),"maxzoom" to JsonPrimitive(choice.maxZoom)))

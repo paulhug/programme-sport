@@ -67,7 +67,7 @@ class GeofabrikDownload(
             if (location == null || ++hops > 3) return Opened.Refused(Result.Failed("Geofabrik redirige sans fin : réessaie plus tard.", true))
             val next = runCatching { java.net.URL(target, location) }.getOrNull()
             target = next?.let { runCatching { MapNetworkPolicy.url(it.toString(), MapChannel.OSM_EXTRACT) }.getOrNull() }
-                ?: return Opened.Refused(Result.Failed("Geofabrik renvoie vers une adresse non autorisée (${next?.host ?: "?"}).", false))
+                ?: return Opened.Refused(Result.Failed("Geofabrik renvoie vers une adresse non autorisée (${next?.host ?: "?"}${next?.path ?: ""}).", false))
         }
     }
 

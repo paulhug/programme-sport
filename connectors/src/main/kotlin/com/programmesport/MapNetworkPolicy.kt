@@ -41,7 +41,7 @@ object MapNetworkPolicy {
     }
 
     /** Module « Données détaillées » : seulement les extraits régionaux Geofabrik du catalogue (.osm.pbf et sa somme .md5), « -latest » ou daté (redirection 301 de Geofabrik). */
-    private val extractPath = Regex("/(europe/[a-z-]+(/[a-z-]+)?)-(latest|[0-9]{6})\\.osm\\.pbf(\\.md5)?")
+    private val extractPath = Regex("/(europe/[a-z-]+(/[a-z-]+)?)-(latest|[0-9a-z]{1,24}(-[0-9a-z]{1,24})?)\\.osm\\.pbf(\\.md5)?")
     private fun osmExtract(uri: URI): Boolean {
         // Hôte du catalogue, ou un sous-domaine du même éditeur (miroir ou CDN vers lequel Geofabrik redirige).
         val host = uri.host ?: return false
