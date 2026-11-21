@@ -458,3 +458,68 @@ I/SurfaceFlinger: destroyed Surface(… MainActivity)/@0x5550a5f - animation-lea
 - 31 permissions Health Connect sur 31.
 - Itinéraire : départ Ceillac 1, boucle 1 sélectionnée.
 - Aucun réglage système modifié.
+
+---
+
+# Passe 7 : 21/11/2026 fin d'après-midi (dernière avant l'APK)
+
+Build `91682b23e`. Aucun code modifié, aucune clé saisie. Captures : [`device-captures/passe7/`](device-captures/passe7/). Santé, Le Fil et Assistant sont protégés à la capture ; leur texte est relevé dans l'arbre d'accessibilité.
+
+## Synthèse passe 7
+
+| # | Test | Résultat |
+|---|---|---|
+| 1 | Import Santé « 30 jours », puis « Importer » | **PROBLÈME** : aucun import neuf visible ; « Reprendre » échoue sur `HEALTH_IMPORT_RUN_NOT_PUBLISHABLE` |
+| 1 | Aperçu « activités sportives » | **Absent** |
+| 1 | 5 courses Samsung dans Le Fil, avec distance | **3 sur 5, sans distance** (cumul 0,0 km) |
+| 1 | Assistant « À quelle allure je cours un 10 km ? » | **Partiel** : il liste les sorties mais ne calcule aucune allure (aucune distance) |
+| 2a | Boucle Ceillac, puis « Voir Boucle 1 » (sans recherche avant) | **PROBLÈME** : la carte reste sur l'Ubaye, aucune boucle visible ([p7-2a](device-captures/passe7/p7-2a-voir-boucle1.jpg), [réduit](device-captures/passe7/p7-2a-panneau-reduit.jpg)) |
+| 2b | Après une recherche « Nimègue » | **OK** : boucle tracée, cadrée sur Ceillac, entièrement visible ([p7-2b](device-captures/passe7/p7-2b-boucle1-apres-nimegue.jpg)) |
+| 3 | Explorer avec relief | **OK** : relief présent (`files/dem/europe-andorra.pmtiles`), aucun plantage (tampon crash vide) |
+| 3 | GPX partagé | **OK** ([p7-3-gpx](device-captures/passe7/p7-3-gpx.jpg)) |
+| 3 | Accueil 2 min | **OK** : 78 captures identiques (luminance 237), écran allumé, 26 images rendues, aucune ligne WindowManager ou SurfaceFlinger de l'appli |
+| 3 | Andorre | **OK** : « Prête · 1 Mo · données du 2026-11-20 » ([p7-3-andorre](device-captures/passe7/p7-3-andorre.jpg)) |
+
+## Détails
+
+**1. Import Santé.** 31 permissions sur 31. `logcat -s HealthImport` tourne en arrière-plan (`logcat-p7-healthimport.txt`).
+- **« 30 jours » (23 oct. → 22 nov.), puis « Importer mes données Santé » :**
+  - Aucune ligne au journal en 40 s.
+  - L'écran garde « Le bilan conservé concerne une autre sélection. Ce nouveau choix n'a pas encore été lu. » et le bilan précédent `…/HEALTH_IMPORT_RUN_NOT_PUBLISHABLE`.
+  - « Détail de cet import » : « Aucune cause technique conservée pour cet import. »
+- **« Reprendre la synchronisation » :** échec quelques secondes plus tard.
+```
+W/HealthImport: Manual import failed
+java.lang.IllegalStateException: HEALTH_IMPORT_RUN_NOT_PUBLISHABLE
+  at com.programmesport.healtharchive.HealthDataStore.apply$lambda$1(HealthDataStore.kt:733)
+  at com.programmesport.healtharchive.HealthDataStore.tx(HealthDataStore.kt:180)
+  at com.programmesport.healtharchive.HealthDataStore.apply(HealthDataStore.kt:721)
+  at com.programmesport.healtharchive.HealthDataStore.confirmHealthConnectFamily(HealthDataStore.kt:712)
+  at com.programmesport.adaptive.HealthConnectDataImport$confirmFamily$4.invokeSuspend(HealthConnectDataImport.kt:316)
+```
+  Rien à l'écran ne permet de savoir si c'est un run neuf qui échoue à la confirmation ou l'ancien run repris. Le correctif `aa1362998` ne produit pas d'import réussi sur cet appareil.
+- **Le Fil :** inchangé, « 11 activités · 3 familles », journal sportif depuis le 28 octobre.
+- **Assistant (réponse « Application · sans IA »)** : liste des « Activités réalisées … 11 sur 90 jours ».
+  - Courses Samsung présentes : 18 nov. (52 min), 9 nov. (27 min) et **28 oct. (44 min)**. Les courses du 14 oct. et du 2 oct. sont absentes ; elles sont antérieures au début du journal.
+  - « Cumul de distance sur la période (ce n'est pas une séance) : 0,0 km. » Aucune allure n'est calculée.
+  - Contradiction dans la même réponse : « Journal local — course, 90 derniers jours : rien dans le journal pour cette période. »
+  - Elle mentionne aussi : « L'accès aux archives est désactivé dans Paramètres → Assistant / IA. »
+- **Fiche de course :** inchangée depuis la passe 5 (distance « Non renseignée », ni grille ni allure). Je ne l'ai pas rouverte, aucune nouvelle donnée n'étant arrivée.
+
+**2. Boucle.**
+- **Sans recherche préalable :** nouvelle conversation, « Préparer ce parcours », « Ceillac 1 », « Calculer », puis « Voir Boucle 1 » (9,07 km).
+  - Départ renseigné : « Ceillac 1, France ».
+  - La carte reste exactement sur la vue de la passe 6 (Ubaye : St-Antoine, Torrent de Chillol). Aucune boucle n'est visible, même panneau réduit et après un dézoom.
+  - Le correctif `91682b23e` ne couvre pas ce cas : la vue retenue lors de la session précédente prime toujours.
+- **Après une recherche « Nimègue » :** même enchaînement. La boucle est tracée, cadrée sur Ceillac et entièrement visible au-dessus des boutons (panneau en position réduite).
+
+**3. Non-régression.**
+- **Accueil :** une capture par seconde environ pendant 120 s, avec `mWakefulness=Awake` vérifié à la fin. Les 78 valeurs de luminance sont identiques. Seules 26 images ont été rendues sur la période. Aucun flash relevé.
+- **Andorre :** le fichier vide `europe_andorra.db.building-journal` est toujours présent à côté de la base.
+
+## État laissé (passe 7)
+- Build `91682b23e`.
+- Andorre : données détaillées et relief.
+- 31 permissions Health Connect.
+- Itinéraire : dernier GPX ouvert.
+- Aucun réglage système modifié.
