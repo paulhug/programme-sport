@@ -544,9 +544,17 @@ internal fun RoutePlannerScreen(
     LaunchedEffect(mapState.pendingCenter,cameraRead.value,mapControls.centerOwner) {
         if(cameraRead.value!=null)mapState.deliver(mapControls)
     }
-    LaunchedEffect(query,suggestions,searchAround,searchingStop,searchingVenue) {
-        if(suggestions && query.trim().length in 3..200) {
+    // Recette S21+ (D4, GPX partagé) : à la réouverture d'Outdoor, le texte de recherche restauré d'une visite précédente
+    // relançait une recherche 600 ms après l'ouverture, et cette recherche remplaçait l'état du contrôleur : la boucle
+    // transmise par l'Assistant ou le GPX importé disparaissaient. Seul un texte saisi depuis l'ouverture déclenche une recherche.
+    val openedQuery = remember { query }
+    var queryTypedSinceOpen by remember { mutableStateOf(false) }
+    LaunchedEffect(query) { if (query != openedQuery) queryTypedSinceOpen = true }
+    LaunchedEffect(query,suggestions,searchAround,searchingStop,searchingVenue,queryTypedSinceOpen) {
+        if(queryTypedSinceOpen && suggestions && query.trim().length in 3..200) {
+            val typed = query
             kotlinx.coroutines.delay(600)
+            if (!suggestions || query != typed || vm.routePlannerPrivateDraft.pendingAssistantRequest != null) return@LaunchedEffect
             pendingIndex = -1
             placeLookup = true
             controller.search(query,searchingVenue,if(searchAround && !originFromGps)origin else null,autocomplete=true)
@@ -567,7 +575,7 @@ internal fun RoutePlannerScreen(
     val sharedGpx by vm.pendingSharedGpx.collectAsState()
     LaunchedEffect(sharedGpx) {
         val uri = sharedGpx ?: return@LaunchedEffect
-        kotlinx.coroutines.delay(600)
+        // Plus de délai : la recherche restaurée qui effaçait l'import à l'ouverture ne part plus (voir plus haut).
         if (vm.pendingSharedGpx.value != uri) return@LaunchedEffect
         vm.pendingSharedGpx.value = null
         vm.importGpx(uri, TravelMode.valueOf(travel))

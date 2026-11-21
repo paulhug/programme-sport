@@ -272,7 +272,7 @@ class HealthEngineTest {
     @Test fun emptyAndLimitedHomesAreHonest() {
         val empty = HealthHomeComposer(zone).compose(HealthHomeInputs(now, today.minusDays(34), emptyList()))
         assertNotNull(empty.emptyFr); assertTrue(empty.objects.isEmpty())
-        assertTrue(empty.headlineFr.startsWith("Pas de donnée Santé enregistrée"))
+        assertTrue(empty.headlineFr.startsWith("Aucune donnée Santé reçue sur cette période"))
         val limited = HealthHomeComposer(zone).compose(HealthHomeInputs(now, today.minusDays(34), HealthDemo.everything(), limited = true))
         assertTrue(limited.objects.isEmpty()); assertEquals("Lecture limitée", limited.limitedFr)
         val read = HealthHomeComposer(zone).compose(HealthHomeInputs(now, today.minusDays(34), HealthDemo.resting(), readStatusFr = "Lecture partielle"))
