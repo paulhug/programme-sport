@@ -81,7 +81,11 @@ internal fun DownloadedMaps2027(modules: OsmModules, dem: DemModuleControls? = n
                     placeholder = { Text("Chercher une région ou un pays") }, singleLine = true, shape = RoundedCornerShape(28.dp))
             }
         }
-        others.groupBy { it.groupFr }.forEach { (group, regions) ->
+        // Par zone (France, Europe, puis les autres continents par ordre alphabétique), et dans chaque zone par nom.
+        val collator = java.text.Collator.getInstance(java.util.Locale.FRENCH).apply { strength = java.text.Collator.PRIMARY }
+        val zoneRank = { g: String -> when (g) { "France" -> "0"; "Europe" -> "1"; else -> "2$g" } }
+        others.groupBy { it.groupFr }.toSortedMap(compareBy(collator) { zoneRank(it) })
+            .mapValues { (_, list) -> list.sortedWith(compareBy(collator) { it.nameFr }) }.forEach { (group, regions) ->
             item(key = "group-$group") { SectionTitle(group) }
             items(regions, key = { it.id }) { RegionRow(it, OsmModuleState.NotInstalled, modules, dem, demStates[it.id] ?: DemModuleState.NotInstalled) }
         }

@@ -102,4 +102,16 @@ class GeofabrikDownloadTest {
         r as GeofabrikDownload.Result.Failed
         assertFalse(r.retryable); assertTrue(r.reasonFr, r.reasonFr.contains("example.org"))
     }
+
+    @Test fun the2026NestedLayoutAndTheWorldCatalogAreAdmitted() {
+        for (ok in listOf("https://download.geofabrik.de/europe/andorra/andorra-latest.osm.pbf.md5",
+            "https://download.geofabrik.de/europe/france/corse/corse-latest.osm.pbf",
+            "https://download.geofabrik.de/north-america/us/california-latest.osm.pbf"))
+            MapNetworkPolicy.url(ok, MapChannel.OSM_EXTRACT)
+        for (bad in listOf("https://download.geofabrik.de/europe/andorra/corse-latest.osm.pbf",
+            "https://download.geofabrik.de/europe/atlantis/atlantis-latest.osm.pbf"))
+            assertThrows(bad, IllegalArgumentException::class.java) { MapNetworkPolicy.url(bad, MapChannel.OSM_EXTRACT) }
+        assertTrue(OsmRegionCatalog.ALL.map { it.groupFr }.toSet().containsAll(setOf("Asie", "Afrique", "Amérique du Nord", "Océanie")))
+        assertEquals(OsmRegionCatalog.ALL.size, OsmRegionCatalog.ALL.map { it.id }.toSet().size)
+    }
 }

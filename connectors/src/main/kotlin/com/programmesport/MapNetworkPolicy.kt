@@ -41,13 +41,17 @@ object MapNetworkPolicy {
     }
 
     /** Module « Données détaillées » : seulement les extraits régionaux Geofabrik du catalogue (.osm.pbf et sa somme .md5), « -latest » ou daté (redirection 301 de Geofabrik). */
-    private val extractPath = Regex("/(europe/[a-z-]+(/[a-z-]+)?)-(latest|[0-9a-z]{1,24}(-[0-9a-z]{1,24})?)\\.osm\\.pbf(\\.md5)?")
+    private val extractPath = Regex("/((?:africa|asia|australia-oceania|central-america|europe|north-america|south-america|russia)/[a-z-]+(/[a-z-]+)?)-(latest|[0-9a-z]{1,24}(-[0-9a-z]{1,24})?)\\.osm\\.pbf(\\.md5)?")
+    /** Disposition 2026 de Geofabrik (recette S21+) : la redirection mène à /<région>/<dernier segment>-latest.osm.pbf(.md5). */
+    private val nestedPath = Regex("/((?:africa|asia|australia-oceania|central-america|europe|north-america|south-america|russia)/[a-z-]+(?:/[a-z-]+)?)/([a-z-]+)-(latest|[0-9a-z]{1,24}(-[0-9a-z]{1,24})?)\\.osm\\.pbf(\\.md5)?")
     private fun osmExtract(uri: URI): Boolean {
         // Hôte du catalogue, ou un sous-domaine du même éditeur (miroir ou CDN vers lequel Geofabrik redirige).
         val host = uri.host ?: return false
         if ((host != com.programmesport.osmdata.OsmModules.HOST && !host.endsWith(".geofabrik.de")) || uri.rawQuery != null) return false
-        val id = extractPath.matchEntire(uri.path ?: "")?.groupValues?.get(1) ?: return false
-        return com.programmesport.osmdata.OsmRegionCatalog.byId(id) != null
+        val path = uri.path ?: ""
+        val flat = extractPath.matchEntire(path)?.groupValues?.get(1)
+        val nested = nestedPath.matchEntire(path)?.groupValues?.takeIf { it[1].substringAfterLast('/') == it[2] }?.get(1)
+        return listOfNotNull(flat, nested).any { com.programmesport.osmdata.OsmRegionCatalog.byId(it) != null }
     }
 
     /** Tuiles d'altitude mondiales libres (Terrarium, AWS Open Data) pour le relief 3D et l'ombrage, partout. */
