@@ -124,6 +124,11 @@ object OsmPlaces {
         FOREST("Forêt", listOf("way[\"landuse\"=\"forest\"][\"name\"]", "way[\"natural\"=\"wood\"][\"name\"]")),
         VILLAGE("Village ou ville", listOf("node[\"place\"~\"^(village|town|city)$\"]")),
         LODGING("Hébergement de randonnée", listOf("nwr[\"tourism\"~\"alpine_hut|wilderness_hut|camp_site|guest_house|hostel\"]")),
+        // Propriétaire, 21/11 : bivouac et van life, partout dans le monde, à partir des seules données libres d'OpenStreetMap.
+        VAN("Bivouac, aire de camping-car ou de van", listOf(
+            "nwr[\"tourism\"=\"caravan_site\"]", "nwr[\"tourism\"=\"camp_site\"][\"camp_site\"~\"basic|backcountry\"]",
+            "nwr[\"tourism\"=\"camp_site\"][\"backcountry\"=\"yes\"]", "nwr[\"amenity\"=\"sanitary_dump_station\"]",
+            "nwr[\"amenity\"=\"parking\"][\"motorhome\"~\"yes|designated\"]")),
     }
 
     private val CATEGORY_WORDS = listOf(
@@ -213,6 +218,7 @@ object OsmPlaces {
         val detail = buildString {
             append("Cartographié dans OpenStreetMap. ")
             if (kind == "LODGING") append("Un refuge, un abri ou un camping cartographié n'est pas une ouverture. ")
+            if (kind == "VAN" || map["camp_site"] in setOf("basic", "backcountry")) append("Cartographié par OpenStreetMap : vérifie sur place la signalisation et la règle locale de stationnement de nuit. ")
             if (map["natural"] == "peak" || map["natural"] == "saddle") append("Difficulté non déduite. ")
             if (map["natural"] == "spring" || map["amenity"] == "drinking_water") {
                 append("La nature cartographiée ne rend pas l'eau potable à elle seule. ")
@@ -227,6 +233,8 @@ object OsmPlaces {
 
     private fun kindOf(tags: Map<String, String>): String = when {
         tags["amenity"] == "drinking_water" || tags["man_made"] == "water_tap" || tags["natural"] == "spring" -> "WATER"
+        tags["tourism"] == "caravan_site" || tags["amenity"] == "sanitary_dump_station" ||
+            (tags["amenity"] == "parking" && tags["motorhome"] in setOf("yes", "designated")) -> "VAN"
         tags["tourism"] in setOf("alpine_hut", "wilderness_hut", "camp_site", "guest_house", "hostel") || tags["amenity"] == "shelter" -> "LODGING"
         tags["shop"] in setOf("convenience", "supermarket", "general") -> "SUPPLY"
         else -> "PRACTICAL"
@@ -235,6 +243,9 @@ object OsmPlaces {
     private fun defaultName(kind: String, tags: Map<String, String>): String = when {
         kind == "WATER" && tags["natural"] == "spring" -> "Source cartographiée"
         kind == "WATER" -> "Point d'eau cartographié"
+        kind == "VAN" && tags["amenity"] == "sanitary_dump_station" -> "Borne de vidange cartographiée"
+        kind == "VAN" && tags["amenity"] == "parking" -> "Parking ouvert aux camping-cars"
+        kind == "VAN" -> "Aire de camping-car cartographiée"
         kind == "LODGING" -> "Abri ou refuge cartographié"
         kind == "SUPPLY" -> "Commerce cartographié"
         tags["natural"] == "peak" -> "Sommet cartographié"

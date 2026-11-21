@@ -34,6 +34,8 @@ object OsmLocalSchema {
     fun kind(t: Map<String, String>): String? = when {
         t["amenity"] == "drinking_water" || t["man_made"] == "water_tap" || t["natural"] == "spring" ||
             (t["amenity"] == "fountain" && t["drinking_water"] == "yes") -> "WATER"
+        t["tourism"] == "caravan_site" || t["amenity"] == "sanitary_dump_station" ||
+            (t["amenity"] == "parking" && t["motorhome"] in setOf("yes", "designated")) -> "VAN"
         t["tourism"] in setOf("alpine_hut", "wilderness_hut", "camp_site", "guest_house", "hostel") || t["amenity"] == "shelter" -> "LODGING"
         t["amenity"] == "toilets" -> "TOILETS"
         t["leisure"] == "track" && (t["sport"] == null || t["sport"]!!.contains("athletics") || t["sport"]!!.contains("running")) -> "TRACK"
@@ -160,6 +162,8 @@ class LocalOsmIndex(private val databases: () -> List<Pair<SQLiteDatabase, com.p
     fun places(category: com.programmesport.OsmPlaces.Category, box: com.programmesport.OsmPlaces.Box, limit: Int = 40): com.programmesport.OsmPlaces.Parse? {
         val db = databases().firstOrNull { (_, b) -> b.south <= box.south && b.west <= box.west && b.north >= box.north && b.east >= box.east }?.first ?: return null
         val kind = when (category) { com.programmesport.OsmPlaces.Category.PEAK -> "PEAK"; else -> category.name }
+        // Une base construite avant l'ajout d'une catégorie (VAN, 21/11) ne la contient pas : la recherche en ligne prend le relais.
+        db.rawQuery("SELECT 1 FROM places WHERE kind = ? LIMIT 1", arrayOf(kind)).use { if (!it.moveToFirst()) return null }
         val cells = ArrayList<Long>()
         var lat = floor(box.south / OsmLocalSchema.CELL); while (lat <= floor(box.north / OsmLocalSchema.CELL)) {
             var lon = floor(box.west / OsmLocalSchema.CELL); while (lon <= floor(box.east / OsmLocalSchema.CELL)) { cells += lat.toLong() * 100_000L + lon.toLong(); lon++ }; lat++ }

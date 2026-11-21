@@ -1,5 +1,8 @@
 package com.programmesport.adaptive
 
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -56,6 +59,8 @@ internal fun DownloadedMaps2027(modules: OsmModules, dem: DemModuleControls? = n
     }
     val demStates by (dem?.states ?: remember { MutableStateFlow(emptyMap<String, DemModuleState>()) }).collectAsState()
     var query by remember { mutableStateOf("") }
+    // Propriétaire, 21/11 : zones pliables, pas une liste sans fin. La France reste ouverte ; une recherche ouvre tout.
+    var openZones by remember { mutableStateOf(setOf("France")) }
     val used = modules.installedBytes() + (dem?.installedBytes() ?: 0L)
     val c = MaterialTheme.colorScheme
     val installed = modules.catalog.filter { states[it.id] != null && states[it.id] !is OsmModuleState.NotInstalled }
@@ -86,8 +91,16 @@ internal fun DownloadedMaps2027(modules: OsmModules, dem: DemModuleControls? = n
         val zoneRank = { g: String -> when (g) { "France" -> "0"; "Europe" -> "1"; else -> "2$g" } }
         others.groupBy { it.groupFr }.toSortedMap(compareBy(collator) { zoneRank(it) })
             .mapValues { (_, list) -> list.sortedWith(compareBy(collator) { it.nameFr }) }.forEach { (group, regions) ->
-            item(key = "group-$group") { SectionTitle(group) }
-            items(regions, key = { it.id }) { RegionRow(it, OsmModuleState.NotInstalled, modules, dem, demStates[it.id] ?: DemModuleState.NotInstalled) }
+            val open = query.isNotBlank() || group in openZones
+            item(key = "group-$group") {
+                Row(Modifier.fillMaxWidth().clickable { openZones = if (group in openZones) openZones - group else openZones + group }
+                    .heightIn(min = 48.dp).padding(horizontal = 16.dp).testTag("zone-$group").semantics { stateDescription = if (open) "ouverte" else "fermée" },
+                    verticalAlignment = Alignment.CenterVertically) {
+                    Text("$group · ${regions.size}", Modifier.weight(1f), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
+                    Text(if (open) "▲" else "▼", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+            if (open) items(regions, key = { it.id }) { RegionRow(it, OsmModuleState.NotInstalled, modules, dem, demStates[it.id] ?: DemModuleState.NotInstalled) }
         }
     }
 }

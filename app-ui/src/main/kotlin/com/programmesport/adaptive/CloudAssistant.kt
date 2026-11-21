@@ -1220,10 +1220,11 @@ internal class PlacesTool(
     private val kinds = mapOf("village" to com.programmesport.OsmPlaces.Category.VILLAGE,"piste" to com.programmesport.OsmPlaces.Category.TRACK, "stade" to com.programmesport.OsmPlaces.Category.STADIUM,
         "parc" to com.programmesport.OsmPlaces.Category.PARK, "agres" to com.programmesport.OsmPlaces.Category.FITNESS,
         "foret" to com.programmesport.OsmPlaces.Category.FOREST, "hebergement" to com.programmesport.OsmPlaces.Category.LODGING,
-        "point_eau" to com.programmesport.OsmPlaces.Category.WATER)
+        "point_eau" to com.programmesport.OsmPlaces.Category.WATER, "bivouac_van" to com.programmesport.OsmPlaces.Category.VAN)
     override val spec = com.programmesport.ToolSpec("trouver_lieux",
         "Trouve des lieux pour s'entraîner dans OpenStreetMap : piste d'athlétisme (fractionné, VMA, piste), stade, parc, agrès en plein air, forêt, hébergement de randonnée, " +
-            "point d'eau. Autour d'un lieu nommé ou de « ma position » (position du téléphone si la localisation est autorisée ; « chez moi » = ma position). " +
+            "point d'eau, bivouac ou aire de camping-car / van (bivouac_van : aires, campings basiques, bornes de vidange, parkings autorisés aux camping-cars). " +
+            "Les règles légales du camping sauvage ne sont pas dans ces données : cherche-les sur le web si on te les demande. Autour d'un lieu nommé ou de « ma position » (position du téléphone si la localisation est autorisée ; « chez moi » = ma position). " +
             "Rend les noms, types et distances, et les place sur la carte.",
         kotlinx.serialization.json.buildJsonObject {
             put("type", kotlinx.serialization.json.JsonPrimitive("object"))
