@@ -881,7 +881,10 @@ class AppModel(app: Application) : AndroidViewModel(app) {
      *  background) are never a source and must not void an open preview. */
     // The Studio draft is re-saved after its preview opens; a custom-studio start re-prepares from its verified
     // preparation and refuses any prescription that differs from the preview, so the draft row is not a source here.
-    internal fun previewHeadIds(entries: List<Entry>): Set<String> = entries.filterNot { it.kind == "editorial_shown" || it.kind == "workout_draft" }.map { it.id }.toSet()
+    // Audit du 21/11 (preuve : « heads={assistant_turn=29} ») : chaque tour de l'Assistant rendait la séance du jour non
+    // démarrable. Un tour de conversation n'entre pas dans la prescription ; il ne périme plus l'aperçu.
+    internal fun previewHeadIds(entries: List<Entry>): Set<String> = entries.filterNot {
+        it.kind == "editorial_shown" || it.kind == "workout_draft" || it.kind == "assistant_turn" }.map { it.id }.toSet()
     private fun requireSessionPreview(review: com.programmesport.experience.training.SessionPreviewReview, shown: Plan, heads: List<Entry>) {
         val settings = heads.singleOrNull { it.kind == "settings" }?.let { Codec.json.decodeFromString<Settings>(it.payload) } ?: Settings()
         val ids = previewHeadIds(heads); val now = System.currentTimeMillis(); val zone = AmbitionPathFeedClock.presentationZone(settings)
