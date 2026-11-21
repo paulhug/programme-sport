@@ -1,0 +1,39 @@
+﻿--------- beginning of main
+11-21 19:54:01.891 W/SessionStart( 7820): preview stale: plan=true heads={assistant_turn=29} day=2026-11-21/2026-11-21 zone=Europe/Paris/Europe/Paris catalogue=true epoch=0/0
+11-21 19:54:01.892 W/AppOperation( 7820): operation failed: com.programmesport.adaptive.AppModel$PublicOperationRefusal: java.lang.IllegalArgumentException: START_PREVIEW_STALE
+11-21 19:54:01.892 W/AppOperation( 7820): com.programmesport.adaptive.AppModel$PublicOperationRefusal: java.lang.IllegalArgumentException: START_PREVIEW_STALE
+11-21 19:54:01.892 W/AppOperation( 7820): 	at com.programmesport.adaptive.AppModel.requireSessionPreview(AppModel.kt:898)
+11-21 19:54:01.892 W/AppOperation( 7820): 	at com.programmesport.adaptive.AppModel.access$requireSessionPreview(AppModel.kt:209)
+11-21 19:54:01.892 W/AppOperation( 7820): 	at com.programmesport.adaptive.AppModel$start$3.invokeSuspend(AppModel.kt:2095)
+11-21 19:54:01.892 W/AppOperation( 7820): 	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+11-21 19:54:01.892 W/AppOperation( 7820): 	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)
+11-21 19:54:01.892 W/AppOperation( 7820): 	at android.os.Handler.handleCallback(Handler.java:959)
+11-21 19:54:01.892 W/AppOperation( 7820): 	at android.os.Handler.dispatchMessage(Handler.java:100)
+11-21 19:54:01.892 W/AppOperation( 7820): 	at android.os.Looper.loopOnce(Looper.java:257)
+11-21 19:54:01.892 W/AppOperation( 7820): 	at android.os.Looper.loop(Looper.java:342)
+11-21 19:54:01.892 W/AppOperation( 7820): 	at android.app.ActivityThread.main(ActivityThread.java:9634)
+11-21 19:54:01.892 W/AppOperation( 7820): 	at java.lang.reflect.Method.invoke(Native Method)
+11-21 19:54:01.892 W/AppOperation( 7820): 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:619)
+11-21 19:54:01.892 W/AppOperation( 7820): 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:929)
+11-21 19:54:01.892 W/AppOperation( 7820): Caused by: java.lang.IllegalArgumentException: START_PREVIEW_STALE
+11-21 19:54:01.892 W/AppOperation( 7820): 	at com.programmesport.adaptive.AppModel.requireSessionPreview(AppModel.kt:899)
+11-21 19:54:01.892 W/AppOperation( 7820): 	... 12 more
+11-21 19:54:30.080 W/SessionStart( 7820): preview stale: plan=true heads={assistant_turn=29} day=2026-11-21/2026-11-21 zone=Europe/Paris/Europe/Paris catalogue=true epoch=0/0
+11-21 19:54:30.080 W/AppOperation( 7820): operation failed: com.programmesport.adaptive.AppModel$PublicOperationRefusal: java.lang.IllegalArgumentException: START_PREVIEW_STALE
+11-21 19:54:30.080 W/AppOperation( 7820): com.programmesport.adaptive.AppModel$PublicOperationRefusal: java.lang.IllegalArgumentException: START_PREVIEW_STALE
+11-21 19:54:30.080 W/AppOperation( 7820): 	at com.programmesport.adaptive.AppModel.requireSessionPreview(AppModel.kt:898)
+11-21 19:54:30.080 W/AppOperation( 7820): 	at com.programmesport.adaptive.AppModel.access$requireSessionPreview(AppModel.kt:209)
+11-21 19:54:30.080 W/AppOperation( 7820): 	at com.programmesport.adaptive.AppModel$start$3.invokeSuspend(AppModel.kt:2095)
+11-21 19:54:30.080 W/AppOperation( 7820): 	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+11-21 19:54:30.080 W/AppOperation( 7820): 	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)
+11-21 19:54:30.080 W/AppOperation( 7820): 	at android.os.Handler.handleCallback(Handler.java:959)
+11-21 19:54:30.080 W/AppOperation( 7820): 	at android.os.Handler.dispatchMessage(Handler.java:100)
+11-21 19:54:30.080 W/AppOperation( 7820): 	at android.os.Looper.loopOnce(Looper.java:257)
+11-21 19:54:30.080 W/AppOperation( 7820): 	at android.os.Looper.loop(Looper.java:342)
+11-21 19:54:30.080 W/AppOperation( 7820): 	at android.app.ActivityThread.main(ActivityThread.java:9634)
+11-21 19:54:30.080 W/AppOperation( 7820): 	at java.lang.reflect.Method.invoke(Native Method)
+11-21 19:54:30.080 W/AppOperation( 7820): 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:619)
+11-21 19:54:30.080 W/AppOperation( 7820): 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:929)
+11-21 19:54:30.080 W/AppOperation( 7820): Caused by: java.lang.IllegalArgumentException: START_PREVIEW_STALE
+11-21 19:54:30.080 W/AppOperation( 7820): 	at com.programmesport.adaptive.AppModel.requireSessionPreview(AppModel.kt:899)
+11-21 19:54:30.080 W/AppOperation( 7820): 	... 12 more

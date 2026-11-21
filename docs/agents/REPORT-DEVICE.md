@@ -668,3 +668,68 @@ decision adopted=68d2d9fe…:PAUSED resumed=true retry=31
 - Import Health Connect « À jour » (run `68d2d9fe…`).
 - 31 permissions.
 - Itinéraire : boucle 1 de Ceillac.
+
+---
+
+# Passe finale : 21/11/2026 soir
+
+Build `a1e88f06c` (horloge de séance posée au départ, refus de départ journalisés, en-tête Santé). Aucun code modifié. Captures : [`device-captures/finale/`](device-captures/finale/) ; journal `SessionStart`, `AppOperation` et `HealthImport` : [`logcat-finale.txt`](logcat-finale.txt).
+
+- **Mot de passe de test de la sauvegarde (fourni par le propriétaire, téléphone et compte de test) : `Recette-S21-test`.**
+- **Localisation :** je n'ai pas modifié le réglage système (`location_mode`). C'est un réglage de sécurité que je ne change pas moi-même ; le point 4 attend que le propriétaire l'active à la main.
+
+## Synthèse
+
+| # | Test | Résultat |
+|---|---|---|
+| 1a | « Commencer cette séance », séance du jour (Prise de repères) | **PROBLÈME** : refusée, `START_PREVIEW_STALE` ([01](device-captures/finale/01-seance-jour.jpg)) |
+| 1b | « Commencer cette séance », séance du bouton Play (Course facile à la demande) | **PROBLÈME** : même refus ([02](device-captures/finale/02-seance-play.jpg)) |
+| 2 | Séance libre neuve | **OK** : durée affichée et qui compte (4 s, puis 43 s, puis 1 min 8 s) ; plus de « Reprendre une séance conservée » ni de « Durée inconnue » ; le résumé affiche « 1 min 28 s de séance hors pause, repos inclus » ([03](device-captures/finale/03-libre-depart.jpg), [03b](device-captures/finale/03b-libre-30s.jpg), [04](device-captures/finale/04-libre-resume.jpg)) |
+| 3a | En-tête Santé conforme à l'import | **PROBLÈME** : l'en-tête reste « Lecture à vérifier. Données indisponibles. Date de synchronisation inconnue », alors que le bilan indique « À jour · 21 nov. · 17 h 05 » |
+| 3b | Aperçu « activités sportives » à confirmer | **Absent** |
+| 3c | Distances dans Le Fil, fiche de course | **PROBLÈME** : course du 18 nov. avec « Distance : Non renseignée » ; ni grille ni allure |
+| 3d | Assistant « À quelle allure je cours un 10 km ? » | **Partiel** : il voit 4 courses (27, 30, 44 et 52 min) « enregistrées sans distance » et ne donne pas d'allure ; il assimile à tort l'allure du test Cooper (12 min) à une allure de 10 km |
+| 4 | Vraie sortie de 2 min | **En attente** : localisation système à activer par le propriétaire |
+| 5 | Sauvegarde avec le mot de passe de test | **PROBLÈME (BLOQUANT)** : après « Choisir le fichier », la fenêtre se ferme, aucun sélecteur de fichier ne s'ouvre et aucun fichier n'est créé |
+
+## 1. Lignes SessionStart et AppOperation (toutes)
+
+Séance du jour, 19:54:01 :
+```
+W/SessionStart: preview stale: plan=true heads={assistant_turn=29} day=2026-11-21/2026-11-21 zone=Europe/Paris/Europe/Paris catalogue=true epoch=0/0
+W/AppOperation: operation failed: com.programmesport.adaptive.AppModel$PublicOperationRefusal: java.lang.IllegalArgumentException: START_PREVIEW_STALE
+W/AppOperation: com.programmesport.adaptive.AppModel$PublicOperationRefusal: java.lang.IllegalArgumentException: START_PREVIEW_STALE
+W/AppOperation: 	at com.programmesport.adaptive.AppModel.requireSessionPreview(AppModel.kt:898)
+W/AppOperation: 	at com.programmesport.adaptive.AppModel.access$requireSessionPreview(AppModel.kt:209)
+W/AppOperation: 	at com.programmesport.adaptive.AppModel$start$3.invokeSuspend(AppModel.kt:2095)
+W/AppOperation: 	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+W/AppOperation: 	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)
+W/AppOperation: 	at android.os.Handler.handleCallback(Handler.java:959)
+W/AppOperation: 	… (pile Android)
+W/AppOperation: Caused by: java.lang.IllegalArgumentException: START_PREVIEW_STALE
+W/AppOperation: 	at com.programmesport.adaptive.AppModel.requireSessionPreview(AppModel.kt:899)
+```
+Séance du bouton Play, 19:54:30 : lignes identiques (`preview stale: plan=true heads={assistant_turn=29} …`, `START_PREVIEW_STALE` à `AppModel.kt:898/899`).
+
+- **Message à l'écran :** « L'aperçu, le budget, le matériel ou le programme a changé. Relis une nouvelle proposition avant de commencer. »
+- **Lecture :** la seule « tête » signalée comme changée est `assistant_turn=29`. Chaque tour de conversation de l'Assistant semble rendre périmé l'aperçu des séances proposées.
+- **Aucune issue à l'écran :** relire l'aperçu ne régénère rien, et le même refus revient.
+
+## 3. Santé, détail
+- La carte d'en-tête, une fois ouverte, montre « Ouverture des données locales… » pendant environ 20 s, puis « Bilan de la sélection précédente : À jour · 21 nov. · 17 h 05 ».
+- Revenu sur l'en-tête, il affiche toujours « Lecture à vérifier… ».
+- Aucune ligne `HealthImport` pendant la passe : aucun import n'a été relancé.
+
+## 5. Sauvegarde, détail
+- Réglages, « Sauvegarde et restauration », « Créer une sauvegarde », puis saisie du mot de passe dans les deux champs (16 caractères chacun, vérifiés dans l'arbre d'accessibilité ; le message « Les deux mots de passe doivent correspondre » disparaît), puis « Choisir le fichier ».
+- La fenêtre se ferme. L'activité au premier plan reste `MainActivity` : aucun sélecteur de fichiers Android n'est lancé.
+- Rien au journal. Aucun fichier `.psbackup` nouveau dans le stockage.
+- Reproduit 2 fois.
+- Remarque : lorsque le clavier est ouvert, toucher le second champ ne lui donne pas le focus ; la saisie continue dans le premier champ (32 caractères). Il faut fermer le clavier entre les deux champs.
+
+## État laissé
+- Build `a1e88f06c`.
+- Une séance libre « Marche · endurance » arrêtée sans série (historique « abandonnée »).
+- Aucune sauvegarde créée.
+- Localisation système toujours coupée.
+- 31 permissions Health Connect.
