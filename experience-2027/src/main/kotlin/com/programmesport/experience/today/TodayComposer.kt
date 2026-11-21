@@ -242,7 +242,7 @@ class TodayComposer(private val anatomy: ExerciseAnatomyCatalog? = null, private
                 days == 1L -> "échéance demain"
                 days == 0L -> "échéance aujourd'hui"
                 else -> "échéance passée de ${-days} jour${if (days < -1) "s" else ""}"
-            }, days != null && days <= 14)
+            }, days != null && days <= 14, g.programFr)
         }
         return Cap(lines, null, (goals.size - lines.size).takeIf { it > 0 }?.let { "et ${plural(it, "autre objectif", "autres objectifs")}" })
     }

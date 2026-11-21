@@ -693,6 +693,9 @@ internal fun NativeRouteMap(
         MapBasePicker2027(if (local || regionalOn) null else layer) { choice ->
             layerName = choice.name;offlineSelected=false;regionalMaps?.disable();MapLoadCenter.retry();GuardedMapResources.reset()
         }
+        // Recette S21+ (B1) : le fond Rando bascule sur OpenStreetMap hors de France ; on le dit.
+        if (abroad && chosenLayer == MapLayer.IGN) Text("Hors de France, Rando affiche le plan OpenStreetMap : la carte IGN ne couvre que la France. Elle revient d'elle-même en France.",
+            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("map-abroad-base"))
         if(offlineManifest!=null)FilterChip(local,{offlineSelected=true;regionalMaps?.disable()},label={Text("Zone téléchargée · sans réseau")},modifier=Modifier.testTag("offline-map-choice"))
         if(regionalMaps!=null) {
             TextButton({importRegional.launch(arrayOf("*/*"))},enabled=!atlas.busy,modifier=Modifier.testTag("regional-map-import")) {Text("Ajouter une carte hors ligne")}
@@ -822,6 +825,9 @@ internal fun NativeRouteMap(
         // Recette 19/11 : sections et interrupteurs, comme les applis de terrain ; tout reste cumulable.
         fun flip(t: MapTheme) { themeNames = if (t in themes) themeNames - t.name else themeNames + t.name }
         MapLayerSection2027("Relief et topographie") {
+            // Recette S21+ (B2) : hors de France, ces calques IGN sont coupés ; on le dit au lieu de laisser croire à une panne.
+            if (abroad) Text("Hors de France : relief ombré, courbes, pentes et pistes d'hiver viennent de l'IGN et ne couvrent que la France. Ils restent coupés ici.",
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("map-abroad-overlays"))
             MapLayerRow2027("Relief ombré", OutdoorIcons2027.Mountain, relief, "layer-relief") { relief = !relief }
             MapLayerRow2027("Courbes de niveau", OutdoorIcons2027.Trace, contours, "layer-contours") { contours = !contours }
             MapLayerRow2027(MapLayer.SLOPES.title, SportIcons.Mountain, slopes, "layer-slopes") { slopes = !slopes }

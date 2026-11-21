@@ -199,6 +199,13 @@ class TodayComposerTest {
     }
 
     @Test
+    fun capNamesTheProgrammeThatCarriesItsGoals() {
+        val goals = listOf(TodayGoal("g-cooper", "Cooper 12 min", today.plusDays(20), "Recette S21"), TodayGoal("g-free", "Gainage"))
+        val cap = composer.compose(input().copy(goals = goals)).cap!!
+        assertEquals(listOf("Recette S21", null), cap.goals.map { it.programFr })
+    }
+
+    @Test
     fun capAndQuickActionsKeepEveryCapabilityOfTheOldScreen() {
         val goals = listOf(TodayGoal("g-late", "Traction stricte"), TodayGoal("g-10k", "10 km en moins d'une heure", today.plusDays(9)),
             TodayGoal("g-old", "Gainage 2 min", today.minusDays(3)), TodayGoal("g-4", "Mobilité des hanches", today.plusDays(60)))

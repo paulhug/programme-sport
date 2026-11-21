@@ -51,4 +51,12 @@ class WorldSearchRankingTest {
             listOf(PlaceResult("Saint-Malo, France", GeoPoint(48.65, -2.02), countryCode = "FR", importance = 6.0)), null)
         assertEquals(1, merged.size); assertEquals("municipality", merged.single().ignType)
     }
+
+    @Test fun twoIdenticalLabelsAreOneLineEvenFarApart() {
+        val merged = service.mergeRanked("New York", emptyList(), listOf(
+            PlaceResult("New York, United States", GeoPoint(40.713, -74.006), countryCode = "US", importance = 9.0),
+            PlaceResult("New York, United States", GeoPoint(42.9, -75.5), countryCode = "US", importance = 7.0),
+            PlaceResult("New York, Lincolnshire, United Kingdom", GeoPoint(53.07, -0.14), countryCode = "GB", importance = 4.0)), null)
+        assertEquals(2, merged.size); assertEquals(40.713, merged.first().point.lat, 1e-6)
+    }
 }

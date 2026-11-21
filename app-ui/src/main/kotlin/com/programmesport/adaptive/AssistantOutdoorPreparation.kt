@@ -1,4 +1,4 @@
-@file:OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@file:OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class, androidx.compose.foundation.ExperimentalFoundationApi::class)
 
 package com.programmesport.adaptive
 
@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -124,7 +125,13 @@ internal fun AssistantOutdoorPreparation(
                 if (ownsOperation && !state.loading && state.error==null && state.places.isEmpty()) Text("Aucun lieu exact trouvé. Précise le lieu dans ton message.")
             }
             state.error?.takeIf { searched && ownsOperation }?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-            selectionError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+            selectionError?.let { message ->
+                // Recette S21+ (D3) : le refus d'un lieu tombait hors écran, en bas de la feuille ; il défile jusqu'à être vu.
+                val requester = remember { androidx.compose.foundation.relocation.BringIntoViewRequester() }
+                LaunchedEffect(message) { requester.bringIntoView() }
+                Text(message, color = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.bringIntoViewRequester(requester).testTag("assistant-outdoor-selection-error"))
+            }
             routes.forEach { route ->
                 OutlinedButton(onClick = { act action@{
                     val expected = preparedRequest

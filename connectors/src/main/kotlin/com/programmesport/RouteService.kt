@@ -323,7 +323,10 @@ class RouteService(private val get: suspend (String) -> String) {
 
     private fun dedupe(list: List<PlaceResult>, name: (PlaceResult) -> String): List<PlaceResult> {
         val kept = mutableListOf<PlaceResult>()
-        for (p in list) if (kept.none { it === p || (name(it) == name(p) && RouteMath.distance(it.point, p.point) < 3_000) }) kept += p
+        // Recette S21+ : « New York, United States » arrivait deux fois (la ville et l'État, à 200 km l'un de l'autre). Deux lignes
+        // au libellé identique ne se distinguent pas à l'écran : seule la première, la mieux classée, reste.
+        fun label(p: PlaceResult) = java.text.Normalizer.normalize(p.label, java.text.Normalizer.Form.NFD).replace(Regex("\\p{M}+"), "").lowercase().trim()
+        for (p in list) if (kept.none { it === p || label(it) == label(p) || (name(it) == name(p) && RouteMath.distance(it.point, p.point) < 3_000) }) kept += p
         return kept.take(15)
     }
 

@@ -250,7 +250,8 @@ internal fun Today2027(
         activities = activities, signals = signals, daily = editorial?.daily, weekTitle = editorial?.weekTitle,
         pastPhrases = editorial?.past.orEmpty(), retiredPhraseDays = editorial?.retiredDays.orEmpty(), activeGoalsFr = activeGoals.map { it.name },
         sections = state.settings.homeSections.toSet(), exerciseNames = names, pastDays = 2,
-        goals = activeGoals.map { g -> TodayGoal(g.id, g.name, g.deadline?.let { Instant.ofEpochMilli(it).atZone(zone).toLocalDate() }) },
+        goals = activeGoals.map { g -> TodayGoal(g.id, g.name, g.deadline?.let { Instant.ofEpochMilli(it).atZone(zone).toLocalDate() },
+            state.goalPrograms.firstOrNull { it.id == g.programId }?.title) },
         live = live,
         doneSession = doneSession,
     )

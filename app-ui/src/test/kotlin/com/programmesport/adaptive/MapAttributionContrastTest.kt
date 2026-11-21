@@ -96,7 +96,7 @@ class MapAttributionContrastTest {
             compose.runOnIdle { captureTheme.value=capture }
             val node=compose.onNodeWithTag("outdoor-attribution")
             node.performScrollTo().assertIsDisplayed()
-            val label=visibleCreditContent(hasTestTag("outdoor-attribution-label")).assertTextEquals("© OpenStreetMap").assertIsDisplayed()
+            val label=visibleCreditContent(hasTestTag("outdoor-attribution-label")).assertTextEquals("© OpenFreeMap · © OSM").assertIsDisplayed()
             val layout=compactCreditLayout(label)
             assertEquals(if(dark) Color(0xFFC9CDC9) else Color(0xFF4A4F4B),layout.layoutInput.style.color)
             val bitmap=node.captureToImage().asAndroidBitmap()
@@ -153,6 +153,7 @@ class MapAttributionContrastTest {
                     assertFalse("Credits must not cover the primary action",attribution.overlaps(primary.boundsInRoot))
                 }
                 val compact=when {
+                    "OpenFreeMap" in credit && "IGN" !in credit -> "© OpenFreeMap · © OSM"
                     "IGN" in credit && "OpenStreetMap" in credit -> "© IGN · © OSM"
                     "OpenStreetMap" in credit -> "© OpenStreetMap"
                     else -> "© IGN · Géoplateforme"

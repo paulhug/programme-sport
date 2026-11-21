@@ -434,7 +434,9 @@ object AssistantTurnPlanner {
             else listOf("Consigne — question de fond : explique vraiment, à la mesure de la question (définition, mécanismes, repères généraux, " +
                 "erreurs fréquentes ou moyens de progresser selon ce qui est demandé), avec des exemples si c'est utile. Rien n'est à enregistrer ni à planifier."),
             emptyList(),
-            if (AssistantSignals.aboutSport(text)) "Pour une question de fond comme celle-ci, il me faut le modèle local, indisponible pour l'instant. " +
+            // Recette S21+ (D1) : une notion centrale (VMA, seuil…) a sa fiche locale ; le refus ne vaut que pour le reste.
+            SportGlossary.lookup(text)?.let { "${it.titleFr} — ${it.textFr}" }
+                ?: if (AssistantSignals.aboutSport(text)) "Pour une question de fond comme celle-ci, il me faut le modèle local, indisponible pour l'instant. " +
                 "Sans lui, je peux calculer une allure, te donner ta séance du jour ou adapter une séance."
             // D-24 : une question hors sport n'est pas ramenée à l'entraînement.
             else "Je ne peux pas répondre à ça sans connexion.",

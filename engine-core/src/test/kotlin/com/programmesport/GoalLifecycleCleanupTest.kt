@@ -82,6 +82,12 @@ class GoalLifecycleCleanupTest {
         assertTrue(text.contains("ne peut pas être annulée"))
     }
 
+    @Test fun `a program deletion sentence does not deny the undo its banner offers`() {
+        val text = GoalLifecycle.deletionConsequences(program("p1"), emptyList())
+        assertFalse(text.contains("ne peut pas être annulée"))
+        assertTrue(text.contains("« Annuler »"))
+    }
+
     @Test fun `the deletion sentence counts the goals a program would release`() {
         val goals = listOf(goal("g1", "p1"), goal("g2", "p1"))
         assertTrue(GoalLifecycle.deletionConsequences(program("p1"), goals).contains("2 objectifs"))
