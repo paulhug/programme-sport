@@ -58,9 +58,17 @@ class BodyAmbition2027Test {
         }
     }
 
+    /** La figure se calcule hors du fil principal, que Compose n'attend pas : son arrivée (290 dp) déplace la liste.
+     * Sous charge elle arrivait après un défilement et rendait invisible le nœud visé. On attend la fin du calcul. */
+    private fun awaitFigure() = compose.waitUntil(30_000) {
+        compose.onAllNodesWithText("Figure en cours de chargement", substring = true).fetchSemanticsNodes().isEmpty()
+    }
+
     private fun journey(dark: Boolean) {
         show(dark)
+        awaitFigure()
         compose.onNodeWithTag("body-ambition-filter-b").performScrollTo().assertHeightIsAtLeast(48.dp).performClick()
+        awaitFigure()
         compose.onNodeWithTag("body-ambition-proof-b-run").performScrollTo().assertExists()
         compose.onAllNodesWithTag("body-ambition-proof-a-hip").assertCountEquals(0)
         compose.onNodeWithText("Pas de région précise sur le corps.").performScrollTo().assertIsDisplayed()
@@ -76,6 +84,7 @@ class BodyAmbition2027Test {
             assertEquals(BodyLayer.DEMANDS.name, navigation.layerName)
         }
         compose.onNodeWithTag("body-ambition-filter-a").performScrollTo().performClick()
+        awaitFigure()
         compose.onNodeWithTag("body-ambition-region-region:hip").performScrollTo().performClick()
         assertEquals("region:hip", region)
         compose.onNodeWithText("Validité non établie.").performScrollTo().assertIsDisplayed()
