@@ -269,3 +269,81 @@ Texte complet : « Échec : Somme de contrôle Geofabrik illisible (Geofabrik re
 - 29 permissions Health Connect accordées.
 - Itinéraire : dernier GPX ouvert, non enregistré.
 - Aucun fichier supprimé. Aucun réglage système modifié.
+
+---
+
+# Passe 5 : 21/11/2026 fin de matinée
+
+Builds `daed14b0a` (points 1 à 7), puis `0ccae0ec5` (point 8, pont Santé vers le journal D-61). Aucun code modifié, aucune clé saisie. Captures : [`device-captures/passe5/`](device-captures/passe5/). Les écrans Santé, Le Fil et Assistant sortent noirs (protection de capture) ; leur texte est relevé dans l'arbre d'accessibilité.
+
+## Synthèse passe 5
+
+| # | Test | Résultat |
+|---|---|---|
+| 1 | B3, relief ombré seul, 30 s | **Mieux** : 41,6 % saccadées (legacy), contre 49,4 % en passe 4 ; AP 28,4 → 36,7 °C (+8,3), contre 31,9 → 43,9 °C (+12,0) ([p5-b3](device-captures/passe5/p5-b3-relief.jpg)) |
+| 2 | Andorre, Données détaillées | **PROBLÈME** : chemin refusé désormais affiché ([p5-2](device-captures/passe5/p5-2-andorre.jpg)) |
+| 3 | Nimègue, puis Assistant, puis « Voir Boucle 1 » | **Partiel** : boucle tracée, carte sur Ceillac (plus sur Nimègue), mais le panneau masque l'essentiel de la boucle ([p5-3](device-captures/passe5/p5-3-boucle1-apres-nimegue.jpg)) |
+| 4 | Import Santé, avec logcat | **Cause trouvée** : `HEALTH_HISTORY_PERMISSION_REQUIRED` (pile ci-dessous) |
+| 5 | « Synchroniser maintenant » sans aucune permission | **Non fait** : exige de retirer toutes les permissions ; reporté |
+| 6 | Ouvrir une sortie du Fil | Voir point 8 |
+| 7 | Automatique, « Séances sportives », synchronisation | Catégorie déjà cochée (« Autorisé ») ; aucun aperçu ; même erreur |
+| 8 | Aperçu, courses Samsung dans Le Fil, fiche, assistant | **PROBLÈME** : 2 courses sur 5, sans distance ; pas d'aperçu ; l'assistant dit n'avoir aucune distance |
+
+## Détails
+
+**1. Méthode.** Point de départ identique à la passe 4 : carte centrée sur Ceillac par le GPX, puis relief ombré seul, même script. Un premier essai, sur une carte zoomée dans une zone vide, donnait 3,4 % : il n'est pas comparable et je ne le retiens pas.
+
+| Mesure | Passe 4 | Passe 5 |
+|---|---|---|
+| Saccadées (legacy) | 49,4 % | **41,6 %** |
+| p90 / p99 | 21 / 29 ms | 17 / 31 ms |
+| Slow UI thread | 905 | 737 |
+| AP avant → après | 31,9 → 43,9 °C | 28,4 → 36,7 °C |
+
+**2. Message exact entre parenthèses :**
+`Geofabrik renvoie vers une adresse non autorisée (download.geofabrik.de/europe/andorra/andorra-latest.osm.pbf.md5).`
+
+**4. Import Santé.**
+- **Aperçu « à vérifier » :** aucun aperçu n'attend de confirmation. L'écran indique : « Le bilan conservé concerne une autre sélection. Ce nouveau choix n'a pas encore été lu. » Cela confirme que le code vu en passe 4 était un état ancien.
+- **Lancement :** « Importer mes données Santé » (30 jours) seul ne produit rien pendant 90 s. L'import ne part qu'avec « Reprendre la synchronisation ».
+- **Message affiché ensuite :** « Lecture partielle : des totaux journaliers ont déjà été vérifiés. Les autres lectures restent à reprendre. (code : X:java.lang.IllegalStateException/HEALTH_HISTORY_PERMISSION_REQUIRED) »
+- **Diagnostic de l'import :** « Aucune cause technique conservée pour cet import. »
+- **Ligne Activités sportives :** « ✓ jusqu'au 18 novembre », alors que la lecture échoue.
+- **Pile complète (`logcat-p5-healthimport.txt`), identique sur `daed14b0a` et `0ccae0ec5` :**
+```
+W/HealthImport: Manual import failed
+java.lang.IllegalStateException: HEALTH_HISTORY_PERMISSION_REQUIRED
+  at com.programmesport.healtharchive.AndroidHealthConnectArchiveTransport.requirePublicationAccess(HealthConnectArchiveTransport.kt:102)
+  at com.programmesport.adaptive.HealthConnectDurableImport$execute$2$guarded$1.requirePublicationAccess(HealthConnectDurableImport.kt:214)
+  at com.programmesport.adaptive.HealthConnectDataImport.confirmFamily(HealthConnectDataImport.kt:313)
+  at com.programmesport.adaptive.HealthConnectDataImport$confirmFamily$1.invokeSuspend(Unknown Source:15)
+  at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)
+  …
+```
+- **État des permissions :** 29 accordées sur 31. `READ_HEALTH_DATA_HISTORY` et `READ_HEALTH_DATA_IN_BACKGROUND` sont à `granted=false`. « Tout autoriser » dans la fenêtre Health Connect ne les inclut pas : il faut aller dans Santé Connect > appli > « Accès supplémentaires ». Elles n'étaient toujours pas activées au moment du test.
+- **Anomalie :** l'import publie via `confirmFamily` et exige l'historique même pour des séances de moins de 30 jours (la course du 18 nov.). Sans cette permission, aucune séance n'est confirmée.
+
+**8. Le Fil et l'assistant (`0ccae0ec5`).**
+- **Le Fil :** « 11 activités · 3 familles », journal sportif depuis le 28 octobre. Semaine du 16 au 22 nov. : « 2 activités, 1 h 42 connues », c'est-à-dire Course 52 min et Marche 50 min, notées « Réalisé · Importé · Health Connect · com.sec.android.app.shealth ».
+- **Courses Samsung présentes : 2 sur 5.**
+  - 18 nov. (52 min) et 9 nov. (27 min) sont visibles.
+  - 28 oct. (44 min) n'a pas été vue.
+  - 14 oct. et 2 oct. sont absentes : « Avant le 28 octobre 2026, seules tes mesures de santé sont connues ».
+  - Elles viennent d'un import antérieur : l'import manuel du jour échoue.
+- **Distance :** aucune n'est affichée dans la liste.
+- **Fiche de la course du 18 nov.** (« Séance et sources ») :
+  - Durée « 52 min · 3120 secondes ».
+  - **Distance « Non renseignée »**, alors que Samsung a 10,00 km.
+  - Effort et charge « Non renseigné(e) ».
+  - Note : « effort et distance non fournis ».
+  - Ni grille de cartes, ni allure moyenne : une liste de 4 champs.
+  - La distance D-61 n'a pas pu s'appliquer, faute d'import réussi sur cette version.
+- **Aperçu « activités sportives » à confirmer :** aucun n'est apparu, ni avec « Synchroniser maintenant », ni avec « Reprendre la synchronisation ».
+- **Assistant (Mistral en ligne), question « À quelle allure je cours un 10 km ? »** Il **n'utilise pas les sorties** :
+  > « Je n'ai pas de distance enregistrée sur tes sorties récentes, donc je ne peux pas calculer ton allure réelle sur 10 km à partir de tes données. Par contre, ton objectif Cooper (2800 m en 12 min) donne une allure de référence : environ 14 km/h, soit un 10 km en ~43 min… »
+
+## État laissé (passe 5)
+- Build `0ccae0ec5` installé.
+- 29 permissions Health Connect sur 31 (historique et arrière-plan non accordés).
+- Itinéraire : boucle 1 de Ceillac affichée.
+- Aucun fichier supprimé, aucun réglage système modifié.

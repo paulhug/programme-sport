@@ -1,0 +1,13 @@
+﻿--------- beginning of main
+11-21 11:40:44.271 W/HealthImport( 1277): Manual import failed
+11-21 11:40:44.271 W/HealthImport( 1277): java.lang.IllegalStateException: HEALTH_HISTORY_PERMISSION_REQUIRED
+11-21 11:40:44.271 W/HealthImport( 1277): 	at com.programmesport.healtharchive.AndroidHealthConnectArchiveTransport.requirePublicationAccess(HealthConnectArchiveTransport.kt:102)
+11-21 11:40:44.271 W/HealthImport( 1277): 	at com.programmesport.adaptive.HealthConnectDurableImport$execute$2$guarded$1.requirePublicationAccess(HealthConnectDurableImport.kt:214)
+11-21 11:40:44.271 W/HealthImport( 1277): 	at com.programmesport.adaptive.HealthConnectDataImport.confirmFamily(HealthConnectDataImport.kt:313)
+11-21 11:40:44.271 W/HealthImport( 1277): 	at com.programmesport.adaptive.HealthConnectDataImport$confirmFamily$1.invokeSuspend(Unknown Source:15)
+11-21 11:40:44.271 W/HealthImport( 1277): 	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+11-21 11:40:44.271 W/HealthImport( 1277): 	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)
+11-21 11:40:44.271 W/HealthImport( 1277): 	at kotlinx.coroutines.scheduling.CoroutineScheduler.runSafely(CoroutineScheduler.kt:586)
+11-21 11:40:44.271 W/HealthImport( 1277): 	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.executeTask(CoroutineScheduler.kt:807)
+11-21 11:40:44.271 W/HealthImport( 1277): 	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:717)
+11-21 11:40:44.271 W/HealthImport( 1277): 	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:704)
