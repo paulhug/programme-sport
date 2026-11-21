@@ -115,4 +115,18 @@ class OutdoorRecordingMetricsTest {
             assertTrue("Live scalar reads must avoid whole-trace allocations: full=$fullBytes scalar=$scalarBytes", scalarBytes < fullBytes / 10)
         }
     }
+
+    @Test fun gpsAltitudeNoiseIsNotCountedAsClimbButARealClimbIs() {
+        fun walk(elevations: List<Double>): RecordingSummary {
+            val r = ActivityRecorder("synthetic-climb", OutdoorKind.WALK); r.start(start)
+            elevations.forEachIndexed { i, e -> r.accept(45.0 + i * 0.00002, 6.0, start.plusSeconds(i * 2L), 4.0, e) }
+            return r.summary()
+        }
+        // Plat avec ±3 m de bruit GPS (la montre de référence mesurait 11 m là où l'appli en annonçait 100).
+        val flat = walk(List(200) { i -> 100.0 + listOf(0.0, 3.0, -2.0, 2.5, -3.0)[i % 5] })
+        assertEquals(0.0, flat.ascentM!!, 0.001)
+        // Vraie montée régulière de 20 m.
+        val climb = walk(List(41) { i -> 100.0 + i * 0.5 })
+        assertEquals(20.0, climb.ascentM!!, 5.0)
+    }
 }
