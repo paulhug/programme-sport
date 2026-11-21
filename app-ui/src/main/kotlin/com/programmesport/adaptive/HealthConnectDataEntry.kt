@@ -174,6 +174,7 @@ internal fun healthConnectPageProvenance(run: HealthImportRun?, batch: ArchiveBa
     suspend fun startManual(selected:HealthConnectImportChoice) {
         permissionOwner.retire();permissionNotice=null
         withContext(Dispatchers.IO) {
+            if(BuildConfig.DEBUG)android.util.Log.i("HealthImport","click start from=${selected.from} until=${selected.until}")
             if(manualOverride!=null)manualOverride.startManual(selected) else requireNotNull(autoController).startManual(selected)
         }
         manualState=withContext(Dispatchers.IO) {data?.let(HealthConnectDurableImport::latestManual)}

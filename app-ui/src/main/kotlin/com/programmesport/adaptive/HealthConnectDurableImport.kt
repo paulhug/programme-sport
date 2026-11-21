@@ -109,11 +109,15 @@ internal class HealthConnectDurableImport(private val data:HealthDataStore,
         if(!data.compareManualImportTicket(old.first,raw))throw Retired()
         return raw to next
     }
+    /** Recette S21+ : journal d'étapes de l'import manuel, en debug seulement ; identifiants et statuts, aucune valeur de santé. */
+    private fun trace(message:String) { if(BuildConfig.DEBUG)android.util.Log.i("HealthImport",message) }
     suspend fun startManual(choice:HealthConnectImportChoice):String {
+        trace("startManual from=${choice.from} until=${choice.until} types=${choice.types.size}")
         val item=edits.withLock {
             val selected=canonical(choice)
             val old=load()
             if(old?.second?.active==true) {
+                trace("active ticket ${old.second.phase} step=${old.second.step} run=${old.second.runId}: reschedule only")
                 check(canonical(old.second.choice)==selected) {"HEALTH_IMPORT_ALREADY_PENDING"}
                 old.second
             } else {
@@ -122,9 +126,12 @@ internal class HealthConnectDurableImport(private val data:HealthDataStore,
                 // (HEALTH_IMPORT_RUN_NOT_PUBLISHABLE), ou bloquait un autre choix (HEALTH_IMPORT_ALREADY_PENDING). Aucun
                 // ticket n'est actif ici : rien ne lit ce run. Un appui explicite l'abandonne (s'il n'a rien publié, cancel
                 // le refuse sinon) et repart d'un import neuf. Un run publiable (REVIEW) reste adopté comme avant.
-                data.pendingImports(HealthImportSource.HEALTH_CONNECT).filter { item ->
-                    item.run?.status !in setOf(HealthImportStatus.REVIEW,HealthImportStatus.CONFIRMED)
-                }.forEach { stale -> runCatching {data.cancel(stale.id,true,HealthImportSource.HEALTH_CONNECT)} }
+                trace("ticket=${old?.second?.phase} run=${old?.second?.runId}")
+                data.pendingImports(HealthImportSource.HEALTH_CONNECT).also { trace("pending=${it.map { p -> "${p.id}:${p.run?.status ?: p.storedStatus}" }}") }
+                    .filter { item -> item.run?.status !in setOf(HealthImportStatus.REVIEW,HealthImportStatus.CONFIRMED) }
+                    .forEach { stale -> runCatching {data.cancel(stale.id,true,HealthImportSource.HEALTH_CONNECT)}
+                        .onSuccess { trace("cancel ${stale.id}: ok") }
+                        .onFailure { trace("cancel ${stale.id}: refused ${it.message}") } }
                 val pendingItems=data.pendingImports(HealthImportSource.HEALTH_CONNECT)
                 val pending=pendingItems.mapNotNull {it.run}
                 // Refuse an incompatible selection before publishing RUNNING. Otherwise
@@ -152,6 +159,7 @@ internal class HealthConnectDurableImport(private val data:HealthDataStore,
                 val failed=old?.second?.takeIf {it.phase==HealthManualImportPhase.FAILED &&
                     canonical(it.choice)==selected && it.runId==adopted?.id && it.failedTypes.isNotEmpty()}
                 val retry=failed?.failedTypes ?: selected.types.toSet()
+                trace("decision adopted=${adopted?.id}:${adopted?.status} resumed=${resumed!=null} retry=${retry.size}")
                 val ticket=ManualHealthTicket(UUID.randomUUID().toString().replace("-",""),selected,
                     HealthManualImportPhase.RUNNING,runId=adopted?.id,selected=retry,
                     dailyUntil=resumed?.dailyUntil.orEmpty())
@@ -262,6 +270,7 @@ internal class HealthConnectDurableImport(private val data:HealthDataStore,
                 owned=change(owned,owned.second.copy(phase=HealthManualImportPhase.RUNNING))
             suspend fun commitComplete(value:HealthImportRun,type:String) {
                 runnable()
+                trace("confirmFamily run=${value.id} status=${data.run(value.id)?.status} type=$type")
                 // Owner decision (14/11): a manual import always waits for the person's confirmation;
                 // complete families stay in the preview and are published only by the explicit review.
                 if(MANUAL_IMPORT_REQUIRES_CONFIRMATION)return

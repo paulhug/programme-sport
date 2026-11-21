@@ -763,7 +763,10 @@ internal fun RoutePlannerScreen(
                         if (regionalDownloadOpen) RegionalDownloadNotice(regionalState.message, regionalState.error)
                         cameraProblem?.let {Text(it)}
                     },
-                    restoredCamera = mapState.restoredCamera(cameraAccess.snapshot?.pose, state.selected?.id),
+                    // Passe 7 (D4) : une boucle reçue de l'Assistant est toujours cadrée, quelle que soit la vue mémorisée (même d'une
+                    // session antérieure, sans identifiant de parcours).
+                    restoredCamera = if (vm.routePlannerPrivateDraft.pendingAssistantRequest != null) null
+                        else mapState.restoredCamera(cameraAccess.snapshot?.pose, state.selected?.id),
                     onPerspectiveChanged = mapState::requestPerspective,
                     onCameraSettled = {pose -> if(mapState.settled(pose,mapControls.centerOwner,retainedPrivateViewport))vm.outdoorCamera.save(cameraAccess,
                         com.programmesport.experience.outdoor.OutdoorCameraSnapshot(pose,retainedPrivateViewport))},
