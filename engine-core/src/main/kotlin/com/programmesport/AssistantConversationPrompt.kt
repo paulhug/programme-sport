@@ -69,7 +69,18 @@ object AssistantConversationPrompt {
                 sheet.goals.joinToString("\n") { "- " + com.programmesport.programme.ProgramSheet.lineFr(it) } +
                 (if (refs.isEmpty()) "" else "\nRepères actuels :\n" + refs.joinToString("\n") { "- " + com.programmesport.programme.ProgramReferences.lineFr(it) })
         }
-        val withPrograms = if (programs.isEmpty()) safePlan else safePlan.copy(facts = safePlan.facts + programs)
+        // Recette S21+ : les objectifs simples (hors ambitions) restaient invisibles de l'IA ; « où j'en suis ? » doit les voir.
+        val visible = AssistantModelPrivacy.modelGoals(model.goals, model.settings.assistantHealthAccess)
+        val titles = AssistantModelPrivacy.modelPrograms(model.programs, model.goals, model.settings.assistantHealthAccess).associate { it.id to it.title }
+        val plain = visible.filter { Coach.active(it) && !com.programmesport.chemin.c6.AmbitionAdoption.isAmbition(it) }
+            .sortedByDescending { it.priority }.take(8)
+        val goalsFact = if (!aboutProgress || plain.isEmpty()) null else "Objectifs actifs :\n" + plain.joinToString("\n") { g ->
+            "- " + g.name.take(80) + (g.target?.let { t -> " · cible ${if (t % 1.0 == 0.0) t.toLong().toString() else t.toString()} ${g.unit}".trimEnd() } ?: "") +
+                (g.deadline?.let { d -> " · échéance ${java.time.Instant.ofEpochMilli(d).atZone(model.zone).toLocalDate()}" } ?: "") +
+                (g.programId?.let(titles::get)?.let { " · programme « ${it.take(60)} »" } ?: "")
+        }
+        val withPrograms = (if (programs.isEmpty()) safePlan else safePlan.copy(facts = safePlan.facts + programs))
+            .let { if (goalsFact == null) it else it.copy(facts = it.facts + goalsFact) }
         return if (profile.isBlank()) withPrograms else withPrograms.copy(facts = withPrograms.facts + "Contexte personnel au $date (${model.zone}) :\n$profile")
     }
 
