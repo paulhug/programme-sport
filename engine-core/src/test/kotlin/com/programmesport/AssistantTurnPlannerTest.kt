@@ -301,6 +301,15 @@ class AssistantTurnPlannerTest {
     }
 
     @Test
+    fun `sans IA la VMA recoit sa fiche locale au lieu d un refus`() {
+        for (q in listOf("C'est quoi la VMA ?", "Pourquoi la VMA est-elle utile ?", "Explique-moi le seuil")) {
+            val p = plan(q)
+            assertFalse(q + " → " + p.fallback, p.fallback.contains("il me faut le modèle local"))
+        }
+        assertTrue(plan("C'est quoi la VMA ?").fallback.startsWith("VMA"))
+    }
+
+    @Test
     fun `une question de fond sportive ne recoit plus de bilan proactif ni de plan`() {
         val p = plan("Pourquoi la VMA est-elle utile ?")
         assertEquals(AssistantTopic.KNOWLEDGE, p.topic)
