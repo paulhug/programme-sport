@@ -498,18 +498,6 @@ fun SportApp(
     var trainingRecapId by rememberSaveable { mutableStateOf<String?>(null) }
     val chosenPlan = navigationMemory.previewPlan.value?.takeIf { it.id == chosenPlanId }
     val chosenPreviewReview = navigationMemory.previewReview.value?.takeIf { it.shown == chosenPlan }
-    // Passe de clôture du S21+ : après une sortie (nouvelle activité au journal), l'aperçu ouvert devenait périmé et
-    // « Commencer » était refusé sans issue. La garantie reste (on ne démarre pas un aperçu périmé), mais l'aperçu se ferme
-    // aussitôt avec une explication : la carte du jour, recalculée, se rouvre en un toucher et démarre.
-    val livePreviewHeads = remember(state.entries) { vm.previewHeadIds(state.entries) }
-    LaunchedEffect(livePreviewHeads, chosenPreviewReview) {
-        val review = chosenPreviewReview ?: return@LaunchedEffect
-        if (state.loaded && state.live == null && review.headIds != livePreviewHeads) {
-            chosenPlanId = null
-            navigationMemory.previewPlan.value = null; navigationMemory.previewReview.value = null
-            vm.message.value = "La séance a été mise à jour après ta dernière activité : rouvre-la pour la vérifier, puis commence."
-        }
-    }
     var detailId by rememberSaveable { mutableStateOf<String?>(null) }
     var detailShowEnglishName by rememberSaveable { mutableStateOf(false) }
     var originTab by rememberSaveable { mutableIntStateOf(0) }
