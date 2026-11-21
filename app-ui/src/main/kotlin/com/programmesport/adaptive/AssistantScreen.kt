@@ -313,7 +313,12 @@ private fun AssistantScreenWithSwitch(
             val correctionPayload = AssistantProposalCorrections.decode(correctedAction?.target)
             val resolution = if (correctedAction != null) correctionPayload?.let {
                 AssistantProposalCorrections.replay(it, turn, AssistantModelPrivacy.world(world), rows)
-            } else if (payload == null) AssistantIntentOrchestrator.resolve(entityReplays[turn.id]?.takeIf {it.first==saved}?.second?.text ?: turn.userText,
+            } else if (payload == null) AssistantIntentOrchestrator.resolve(entityReplays[turn.id]?.takeIf {it.first==saved}?.second?.text
+                // Recette S21+ (D5) : « Plus court » a été compris avec la boucle du tour précédent ; le bouton la rejoue pareil.
+                ?: AssistantOutdoorRequests.followUp(turn.userText, rows.asSequence().filter { it.kind == "assistant_turn" }
+                    .mapNotNull { row -> runCatching { Codec.json.decodeFromString<AssistantTurn>(row.payload) }.getOrNull() }
+                    .filter { it.conversation == turn.conversation && it.at < turn.at }.maxByOrNull { it.at }?.userText)
+                ?: turn.userText,
                 AssistantModelPrivacy.world(world), turn.selectedContext) else AssistantStructuredActions.resolve(payload.arguments,
                 turn.userText, AssistantModelPrivacy.world(world), turn.selectedContext)
             val bound = action.takeIf { it.target?.startsWith("v11-intent:") == true }
