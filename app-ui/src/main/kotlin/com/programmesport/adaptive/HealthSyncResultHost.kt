@@ -310,6 +310,14 @@ internal fun healthSyncResultFacts(data: HealthDataStore, snapshot: Snapshot, fa
     val slot=remember(scopedFacts,snapshot.entries,opened,storeRevision,presentation,civil.resumed,refreshToken) {
         mutableStateOf(unavailable("Vérification des données locales…"))
     }
+    // Passe 9 du S21+ : le pont D-61 ne tournait qu'à l'ouverture de l'écran. Dès qu'un import manuel se termine (ou que
+    // l'archive change), les séances de l'archive rejoignent l'aperçu à confirmer, sans attendre une réouverture.
+    val finished=opened?.let {store -> remember(store,storeRevision) {HealthConnectDurableImport.latestManual(store)?.takeIf {
+        it.phase==HealthManualImportPhase.SUCCEEDED || it.phase==HealthManualImportPhase.FAILED }?.finishedAt}}
+    LaunchedEffect(finished) {
+        if(finished!=null && dataOverride==null) runCatching {vm.refreshHealthPreview()}
+            .onFailure {if(it is CancellationException)throw it}
+    }
     LaunchedEffect(slot) {
         if(!civil.resumed)return@LaunchedEffect
         try {
