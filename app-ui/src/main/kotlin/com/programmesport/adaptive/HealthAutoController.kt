@@ -310,6 +310,18 @@ class HealthAutoController(
             if(!current())return@launch
             error.value=null
             guarded(publishFailure={if(current())error.value=it}) {
+                // Recette S21+ (F1, passe 2) : toutes permissions retirées, aucune catégorie choisie, la lecture « réussissait »
+                // à vide et rien ne s'affichait. L'appui explicite vérifie d'abord l'accès réel et le dit.
+                if (force) {
+                    val access = gateway.access()
+                    val blocked = when {
+                        access.availability != HealthAvailability.AVAILABLE -> SYNC_UNAVAILABLE_FR
+                        access.granted.isEmpty() || state.config.categories.isEmpty() ||
+                            !access.granted.containsAll(state.config.categories) -> SYNC_BLOCKED_FR
+                        else -> null
+                    }
+                    if (blocked != null) { if (current()) error.value = blocked; return@guarded }
+                }
                 val result =
                     reader.run(
                         state.generation,

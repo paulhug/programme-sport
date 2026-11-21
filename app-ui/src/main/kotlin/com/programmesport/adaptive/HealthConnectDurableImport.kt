@@ -248,7 +248,7 @@ internal class HealthConnectDurableImport(private val data:HealthDataStore,
             val firstAttempt=!owned.second.reserved
             if(firstAttempt)owned=change(owned,owned.second.copy(phase=HealthManualImportPhase.RUNNING,reserved=true,
                 attempts=owned.second.attempts+owned.second.selected.associateWith {type->
-                    ((owned.second.attempts[type] ?: 0)+1).also {check(it<=3)}
+                    ((owned.second.attempts[type] ?: 0)+1).also {check(it<=3) {"HEALTH_IMPORT_ATTEMPTS_EXHAUSTED"}}
                 }))
             else if(owned.second.phase!=HealthManualImportPhase.RUNNING)
                 owned=change(owned,owned.second.copy(phase=HealthManualImportPhase.RUNNING))
@@ -377,8 +377,13 @@ internal class HealthConnectDurableImport(private val data:HealthDataStore,
         } catch(cancelled:CancellationException) {throw cancelled}
         catch(error:Throwable) {
             if(com.programmesport.ScreenFailures.fatal(error) || error is HealthManualSchedulingFailure)throw error
+            // Recette S21+ : « X:java.lang.IllegalStateException » ne disait pas quel contrôle avait échoué. Nos propres
+            // contrôles portent un code fermé HEALTH_* sans donnée personnelle : il rejoint le code affiché. La pile complète
+            // ne va qu'au journal système, et seulement en debug.
+            val ownCode=error.message?.takeIf {Regex("^HEALTH_[A-Z_]{3,60}$").matches(it)}
+            if(BuildConfig.DEBUG)android.util.Log.w("HealthImport","Manual import failed",error)
             val code="X:"+healthExceptionClass(error).className+
-                ((error as? HealthImportFailure)?.fault?.let {"/${it.stage}/${it.reason}"} ?: "")
+                ((error as? HealthImportFailure)?.fault?.let {"/${it.stage}/${it.reason}"} ?: "")+(ownCode?.let {"/$it"} ?: "")
             try {change(owned,owned.second.copy(phase=HealthManualImportPhase.FAILED,faultCode=code,finishedAt=now().toString()))} catch(_:Retired) {}
         }
     }
