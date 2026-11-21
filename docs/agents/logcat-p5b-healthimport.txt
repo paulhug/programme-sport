@@ -1,0 +1,18 @@
+﻿--------- beginning of main
+11-21 12:35:09.454 W/HealthImport(16958): Manual import failed
+11-21 12:35:09.454 W/HealthImport(16958): java.lang.IllegalStateException: Check failed.
+11-21 12:35:09.454 W/HealthImport(16958): 	at com.programmesport.healtharchive.HealthDataStore.apply$lambda$1(HealthDataStore.kt:733)
+11-21 12:35:09.454 W/HealthImport(16958): 	at com.programmesport.healtharchive.HealthDataStore$$ExternalSyntheticLambda60.invoke(D8$$SyntheticClass:0)
+11-21 12:35:09.454 W/HealthImport(16958): 	at com.programmesport.healtharchive.HealthDataStore.tx(HealthDataStore.kt:180)
+11-21 12:35:09.454 W/HealthImport(16958): 	at com.programmesport.healtharchive.HealthDataStore.apply(HealthDataStore.kt:721)
+11-21 12:35:09.454 W/HealthImport(16958): 	at com.programmesport.healtharchive.HealthDataStore.apply$default(HealthDataStore.kt:720)
+11-21 12:35:09.454 W/HealthImport(16958): 	at com.programmesport.healtharchive.HealthDataStore.confirmHealthConnectFamily(HealthDataStore.kt:712)
+11-21 12:35:09.454 W/HealthImport(16958): 	at com.programmesport.adaptive.HealthConnectDataImport$confirmFamily$4.invokeSuspend(HealthConnectDataImport.kt:316)
+11-21 12:35:09.454 W/HealthImport(16958): 	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+11-21 12:35:09.454 W/HealthImport(16958): 	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)
+11-21 12:35:09.454 W/HealthImport(16958): 	at kotlinx.coroutines.internal.LimitedDispatcher$Worker.run(LimitedDispatcher.kt:124)
+11-21 12:35:09.454 W/HealthImport(16958): 	at kotlinx.coroutines.scheduling.TaskImpl.run(Tasks.kt:89)
+11-21 12:35:09.454 W/HealthImport(16958): 	at kotlinx.coroutines.scheduling.CoroutineScheduler.runSafely(CoroutineScheduler.kt:586)
+11-21 12:35:09.454 W/HealthImport(16958): 	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.executeTask(CoroutineScheduler.kt:798)
+11-21 12:35:09.454 W/HealthImport(16958): 	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:717)
+11-21 12:35:09.454 W/HealthImport(16958): 	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:704)

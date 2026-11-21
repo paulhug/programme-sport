@@ -347,3 +347,31 @@ java.lang.IllegalStateException: HEALTH_HISTORY_PERMISSION_REQUIRED
 - 29 permissions Health Connect sur 31 (historique et arrière-plan non accordés).
 - Itinéraire : boucle 1 de Ceillac affichée.
 - Aucun fichier supprimé, aucun réglage système modifié.
+
+## Passe 5, complément : historique et arrière-plan accordés (`0ccae0ec5`)
+
+`READ_HEALTH_DATA_HISTORY` et `READ_HEALTH_DATA_IN_BACKGROUND` sont passés à `granted=true` après validation manuelle du propriétaire (31 permissions sur 31).
+
+- **« Synchroniser maintenant » :** aucun import ne part. La carte garde l'ancien message `…/HEALTH_HISTORY_PERMISSION_REQUIRED`.
+- **« Reprendre la synchronisation » sur la sélection 30 jours :** rien ne se passe en 60 s, et rien n'apparaît au journal.
+- **« 3 mois », puis « Importer mes données Santé » :** le bilan « de cet échec » affiche aussitôt `…/HEALTH_HISTORY_PERMISSION_REQUIRED`, sans nouvelle ligne `HealthImport`. C'est le bilan conservé de cette sélection, pas une nouvelle lecture.
+  - Diagnostic affiché : « Aucun détail technique n'a été conservé pour cet échec. »
+  - Le redémarrage forcé de l'appli ne change rien.
+- **« Reprendre la synchronisation » sur la sélection 3 mois :** l'import part vraiment et échoue autrement. Le message devient « (code : X:java.lang.IllegalStateException) », sans suffixe.
+  - Pile (`logcat-p5b-healthimport.txt`) :
+```
+W/HealthImport: Manual import failed
+java.lang.IllegalStateException: Check failed.
+  at com.programmesport.healtharchive.HealthDataStore.apply$lambda$1(HealthDataStore.kt:733)
+  at com.programmesport.healtharchive.HealthDataStore.tx(HealthDataStore.kt:180)
+  at com.programmesport.healtharchive.HealthDataStore.apply(HealthDataStore.kt:721)
+  at com.programmesport.healtharchive.HealthDataStore.confirmHealthConnectFamily(HealthDataStore.kt:712)
+  at com.programmesport.adaptive.HealthConnectDataImport$confirmFamily$4.invokeSuspend(HealthConnectDataImport.kt:316)
+  …
+```
+  - Lecture du code (`data-local/…/HealthDataStore.kt:733`) : `check(r.status==REVIEW || r.status==CONFIRMED || selectedFamilies!=null && r.status==READING)`.
+  - Le run repris est celui qui avait échoué. Son statut n'est donc aucun des trois, et la confirmation de famille est refusée.
+  - Aucun moyen visible de repartir d'un import neuf : « Importer » réaffiche le bilan d'échec, « Reprendre » relance le run en échec.
+- **Aperçu « activités sportives » :** toujours aucun.
+- **Le Fil :** inchangé (11 activités ; 2 courses Samsung sur 5, sans distance).
+- **Assistant :** inchangé (pas de distance connue).
