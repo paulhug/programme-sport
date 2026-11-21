@@ -175,3 +175,29 @@ Saisies à la main dans Samsung Health > Ajout rapide :
 3. GPX partagé : brancher l'intent `SEND` sur l'écran Itinéraire (tracé, départ et arrivée).
 4. E1 : contrôle de la somme Geofabrik après redirection ; libellé d'attente Wi-Fi faux.
 5. D : message de localisation (système coupé ou permission refusée) ; D3 et D4 toujours ouverts ; libellé « Santé avec l'Assistant en ligne ».
+
+---
+
+# Passe 3 — 21/11/2026 (consignes Fil 2, items 1 à 5)
+
+- **Build** : `28d10a8a6` (`:app-ui:installDebug`, 3 min 1 s). Depuis `b27dd12fb` (passe 2), seuls D3 (défilement du refus) et le plafond Mistral ont changé. Les items GPX, D1, D5, B1, F1 et F2 de la consigne étaient déjà dans `b27dd12fb` ; je les ai rejoués sur `28d10a8a6`.
+- La section « Passe 2 » existait déjà (ma passe précédente) ; celle-ci s'appelle donc « Passe 3 ».
+- Captures : [`device-captures/passe3/`](device-captures/passe3/).
+
+| Item | Verdict | Détail |
+|---|---|---|
+| 1. GPX partagé | **PROBLÈME** | Mes fichiers > Download > `recette-ceillac.gpx` > Partager > « Programme Sport · essai » : l'écran Itinéraire s'ouvre et la carte saute vers une zone zoomée, mais **aucun tracé**, Départ et Arrivée vides. Une bulle « Afficher la carte autour de toi ? » masque la carte ; répondu « Plus tard ». `P3-GPX-resultat`, `P3-GPX-apres-plustard`. |
+| 2. D4 « Cette proposition n'est plus actuelle… » | **NON** | Le message n'apparaît nulle part dans la feuille, que j'ai parcourue en entier. « Voir Boucle 1 · 9,13 km » remplit Départ (les Baladins), laisse Arrivée vide, et la carte **ne se centre sur aucun tracé visible**. `P3-D4-voir-boucle`. |
+| 3. B3 fluidité, 5 calques (relief ombré, courbes, pentes ≥ 30°, itinéraires de randonnée, pistes cyclables) | voir chiffres | 30 s : 1 749 images, **Janky 70,38 %**, mais **legacy 6,52 %**. p50 8 ms, p90 10 ms, p95 12 ms, p99 23 ms. GPU p99 7 ms. High input latency 244, Slow UI thread 99. AP 30,8 → 33,6 °C, statut 0. |
+| 3. B3 fluidité, 0 calque | **OK** | 30 s : 1 901 images, **Janky 10,36 %**, legacy 4,63 %. p50 6 ms, p90 7 ms, p95 9 ms, p99 23 ms. GPU p99 4 ms. High input latency 45, Slow UI thread 102. AP 31,5 → 33,2 °C, statut 0. |
+| 4. F1 Synchroniser sans permission | **PROBLÈME** | Les 31 permissions Health Connect ont été retirées (`pm revoke`), puis Santé > carte d'état > « Synchroniser maintenant » : **aucun message**. Rien de nouveau dans l'arbre d'accessibilité à 0,6 s ni à 2,6 s ; l'écran est protégé, la capture sort noire. La carte affiche « Accès à autoriser. Données indisponibles ». |
+| 4. F2 protection limitée | **OK** | Après Santé : Jour, Entraîner, Explorer et Corps se capturent normalement (414, 200, 211, 495 Ko). Santé et Le Fil restent protégés (noir). |
+| 4. D1 VMA sans IA | **OK** | Assistant en ligne coupé le temps du test : fiche locale complète (définition, 4 à 7 min, tests terrain, 95-105 % / 80-90 % / 60-70 %), « Application · sans IA », 17 s. Assistant en ligne réactivé ensuite (« Actif · repli… »). |
+| 4. D5 « Plus court » après une boucle | **PROBLÈME** | Juste après « Voir Boucle 1 · 9,13 km » : réponse générique « Je peux rechercher « Ceillac », puis calculer une boucle… », sans distance réduite. Le bouton « Préparer ce parcours » de cette réponse **n'ouvre rien** (2 essais). |
+| D3 (nouveau commit) | **OK partiel** | Le refus « Ce résultat désigne une rue ou une zone… » est désormais visible à l'écran sans défilement manuel. Le village « Ceillac, Hautes-Alpes » reste refusé comme départ. |
+| 5. E Données détaillées Andorre | **PROBLÈME** | « Réessayer », puis en 5 s « Échec : Somme de contrôle Geofabrik illisible : réessaie plus tard. ». La 301 est suivie ; c'est la somme de contrôle qui échoue. Taille 0, état Échec. |
+| 5. E Relief Andorre | **OK, mais crash** | 25 % → 53 % → 80 % → « Relief prêt · 17 Mo · zooms 0 à 12 » en **21 s** (le compteur « utilisés » est resté à 1 Ko cette fois). **Crash d'Explorer reproduit sur `28d10a8a6`** dès le relief installé (`DemModulesImpl.kt:103`, init avant `idBySlug`). Relief remis de côté (`files/dem-sauvegarde-recette`). |
+
+**Remarque B3.** Les deux compteurs de gfxinfo divergent fortement avec 5 calques (70 % contre 6,5 %), alors que les centiles restent bons. Le compteur récent compte les échéances manquées par rapport au rafraîchissement de l'écran (120 Hz) ; le *legacy* reflète mieux la saccade perçue. En passe 2, sur `b27dd12fb`, avec 2 calques actifs, l'écart était moindre (20,3 % contre 10,4 %).
+
+**État après passe 3.** Permissions Health Connect **retirées** pour le test F1 : il faudra les réaccorder à la main (écran Health Connect) avant la suite (synchronisation, allure, fantôme). Assistant en ligne actif. Relief de côté. Calques tous désactivés.
