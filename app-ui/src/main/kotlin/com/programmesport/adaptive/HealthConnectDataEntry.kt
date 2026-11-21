@@ -662,7 +662,11 @@ internal fun healthConnectPageProvenance(run: HealthImportRun?, batch: ArchiveBa
         if(actionFailure && manualActive)
             TextButton(enabled=job==null,onClick={scope.launch {manualControl {resumeManual()};tick++}}) {Text("Réessayer")}
         if(!manualActive)pendingState?.item?.run?.let { pending ->
-            TextButton(enabled=job==null,onClick={action {startManual(HealthConnectImportChoice.decode(pending.request).copy(automatic=false))}}) {Text("Reprendre la synchronisation")}
+            // Passe 8 : la reprise relit la période de l'import en attente, pas celle choisie plus haut ; on la montre.
+            val resumed=runCatching {HealthConnectImportChoice.decode(pending.request)}.getOrNull()
+            TextButton(enabled=job==null && resumed!=null,onClick={action {startManual(requireNotNull(resumed).copy(automatic=false))}}) {
+                Text("Reprendre la synchronisation" + (resumed?.let {" · ${importDisplayDate(it.from,civil.zone)} → ${importDisplayDate(it.until,civil.zone)}"} ?: ""))
+            }
         }
         if(!form)OutlinedButton(enabled=!busy,onClick={form=true}) { Text("Importer / choisir la période") }
         if(form) {
@@ -690,7 +694,13 @@ internal fun healthConnectPageProvenance(run: HealthImportRun?, batch: ArchiveBa
             }
             Text("${importDisplayDate(from,civil.zone)} → ${importDisplayDate(until,civil.zone)} (fin exclue) · ${civil.zone.id}",style=MaterialTheme.typography.bodySmall,modifier=Modifier.testTag("health-import-window"))
             if(historyPermission)Text("Cette période demande l’autorisation distincte d’historique étendu. Un refus restera indiqué ; les autres familles autorisées pourront être enregistrées.",style=MaterialTheme.typography.bodySmall)
-            Button(enabled=!busy && data!=null && pendingState!=null && pendingState?.item==null && pendingIssue==null && types.isNotEmpty(),onClick={action {
+            // Passe 8 du S21+ : avec un import en attente (run en pause), le bouton était désactivé et le toucher restait muet.
+            // Il reste actif : startManual abandonne ou reprend l'import en attente. Chaque sortie anticipée le dit à l'écran.
+            Button(enabled=!busy && data!=null && types.isNotEmpty(),onClick={action {
+                fun trace(m:String) { if(BuildConfig.DEBUG)android.util.Log.i("HealthImport",m) }
+                trace("click Importer pending=${pendingState?.item?.id} issue=${pendingIssue!=null}")
+                if(pendingState==null) { trace("exit: état local en lecture");permissionMessage("Lecture de l’état local en cours. Réessaie dans un instant.");return@action }
+                if(pendingIssue!=null) trace("pending issue present: startManual will retire it")
                 val selected=choice();val wantsHistory=historyPermission;val source=data;val epoch=source?.archivePresentationEpoch()
                 status="Préparation de la lecture…"
                 if(transportOverride!=null) {
@@ -713,11 +723,17 @@ internal fun healthConnectPageProvenance(run: HealthImportRun?, batch: ArchiveBa
                     currentCoroutineContext().ensureActive()
                     if(selected!=choice() || wantsHistory!=historyPermission || source!==data || source?.archivePresentationEpoch()!=epoch ||
                         selected.zone!=ZoneId.systemDefault().id || !lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
+                        trace("exit: sélection ou données changées")
                         permissionMessage("La sélection ou les données ont changé. Relis la période puis appuie à nouveau sur Importer.")
                         return@action
                     }
-                    if(granted.containsAll(required))startManual(selected)
-                    else requestPermissions(required,selected)
+                    val missing=required-granted
+                    trace("permissions required=${required.size} missing=${missing.size}")
+                    if(missing.isEmpty())startManual(selected)
+                    else {
+                        status="Autorisations Health Connect à accorder : ${missing.size}. La fenêtre de Health Connect s’ouvre."
+                        requestPermissions(required,selected)
+                    }
                 }
             }},modifier=Modifier.fillMaxWidth()) { Text("Importer mes données Santé") }
             TextButton(onClick={advanced=!advanced},enabled=!busy) { Text(if(advanced)"Masquer les réglages avancés" else "Réglages avancés") }
