@@ -117,6 +117,23 @@ open class SportApplication : Application() {
     val healthAuto by lazy {
         HealthAutoController(this, healthGateway, repo, healthStore, healthGate)
     }
+
+    /** Pont archive Santé → aperçu du journal (accord du propriétaire du 21/11/2026) : voir HealthArchiveExerciseBridge. */
+    internal val archiveExerciseBridge by lazy {
+        val prefs = getSharedPreferences("health-archive-bridge", MODE_PRIVATE)
+        HealthArchiveExerciseBridge(healthStore, repo::healthSnapshot,
+            sessions = { from, until -> kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                com.programmesport.healtharchive.HealthDataFiles.open(this@SportApplication)
+                    .current(from, until, limit = 2000, types = setOf("ExerciseSessionRecord")).records.map { it.raw } } },
+            distances = { from, until -> kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                com.programmesport.healtharchive.HealthDataFiles.open(this@SportApplication)
+                    .current(from, until, limit = 5000, types = setOf("DistanceRecord")).records.map { it.raw } } },
+            watermark = { prefs.getLong("through", -1L).takeIf { it >= 0 } },
+            setWatermark = { prefs.edit().putLong("through", it).apply() })
+    }
+    /** Sous le même verrou que les lectures Health Connect : l'aperçu n'est jamais écrit par deux chemins à la fois. */
+    internal suspend fun offerArchiveExercises(now: Long, zone: String): Int =
+        healthGate.withLock { archiveExerciseBridge.offer(now, zone) }
 }
 
 /**
@@ -998,6 +1015,13 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         }
     }
     val health = (app as SportApplication).healthImporter()
+    /** Les séances de l'archive Santé rejoignent l'aperçu à confirmer, puis l'aperçu est relu. Rien n'est écrit au journal. */
+    suspend fun refreshHealthPreview() {
+        runCatching { (getApplication<Application>() as SportApplication)
+            .offerArchiveExercises(System.currentTimeMillis(), java.time.ZoneId.systemDefault().id) }
+            .onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }
+        health.refresh()
+    }
     val healthAuto = (app as SportApplication).healthAuto
     val message = MutableStateFlow<String?>(null)
     internal val trajectoryController by lazy { TrajectorySimulationController(viewModelScope,pack,

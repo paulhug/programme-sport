@@ -99,7 +99,7 @@ fun SyncHubScreen(
     // Même une actualisation d'ouverture passe par la frontière : `LaunchedEffect` lance dans
     // la portée de la composition, et une exception y ferme l'application aussi sûrement que
     // dans un `onClick`.
-    LaunchedEffect(Unit) { runGuarded(vm, "l'ouverture du centre") { vm.health.refresh() } }
+    LaunchedEffect(Unit) { runGuarded(vm, "l'ouverture du centre") { vm.refreshHealthPreview() } }
 
     val healthRun = SyncRuns.latest(state.syncRuns, "health_connect")
     // Synchronisation lisible (WC-G46-SYNC-01) : lecture → aperçu → confirmation → journal, et trois arrêts distincts.
@@ -137,7 +137,7 @@ fun SyncHubScreen(
     val context = LocalContext.current
     val permissionLauncher = rememberLauncherForActivityResult(PermissionController.createRequestPermissionResultContract()) {
         scope.launchGuarded(vm, "les autorisations Santé") {
-            vm.health.refresh(); vm.healthAuto.refresh(); syncRevision++
+            vm.refreshHealthPreview(); vm.healthAuto.refresh(); syncRevision++
             if (autoState.config.enabled) vm.healthAuto.readNow()
         }
     }
@@ -548,7 +548,7 @@ private fun ColumnScope.Diagnostics(
 private suspend fun checkHealthConnect(vm: AppModel): SyncRun? {
     var failure: String? = null
     val outcome = try {
-        vm.health.refresh()
+        vm.refreshHealthPreview()
         val state = vm.health.state.value
         // La lecture n'a pas eu lieu : ne rien affirmer. Voir HealthImportState.skipped.
         if (state.skipped) return null

@@ -260,7 +260,8 @@ internal fun healthSyncResultFacts(data: HealthDataStore, snapshot: Snapshot, fa
             val unsupported = !permissionLost && familyTasks.isNotEmpty() && familyTasks.all {
                 it.effectiveResult == HealthTaskResult.UNAVAILABLE && it.diagnostic?.fault?.reason == HealthFailureReason.SDK_UNSUPPORTED_OPERATION
             }
-            val complete = type !in scopeMismatch && (familyTasks.isNotEmpty() && familyTasks.all { syncTaskReason(it) == null } && dailyFault==null ||
+            // Recette S21+ : sans permission, Calories actives et Distance gardaient « ✓ jusqu'au… » d'une ancienne lecture.
+            val complete = access?.granted != false && type !in scopeMismatch && (familyTasks.isNotEmpty() && familyTasks.all { syncTaskReason(it) == null } && dailyFault==null ||
                 (dailyFault==null && familyTasks.isEmpty() && access?.granted == true && facts.lastSuccess != null && facts.error == null && facts.autoStatus == HealthAutoStatus.NO_CHANGES))
             val permissionReason = if (permissionLost) {
                 if (familyTasks.any { it.diagnostic?.fault?.reason == HealthFailureReason.PERMISSION_REVOKED }) "autorisation retirée" else "non autorisé"
@@ -279,6 +280,9 @@ internal fun healthSyncResultFacts(data: HealthDataStore, snapshot: Snapshot, fa
     }
     facts.lastSuccess?.let(successes::add)
     facts.error?.let(errors::add)
+    // Recette S21+ (F1) : le résumé reflète le dernier essai. Un refus tout juste rendu par « Synchroniser maintenant »
+    // passe devant l'état d'un ancien import manuel (« Lecture partielle… IllegalStateException »).
+    if (facts.error != null && manualSummaryPriority < 2) { manualSummary = facts.error; manualSummaryIsSuccess = false }
     return facts.copy(openingSync = openings.channels, samsungDirectActive = openings.samsungDirectActive,
         readingNow = reading, manualReview = reviewWaiting, result = SyncResultFacts(activeSources.distinct().joinToString(" · ").ifEmpty { "Health Connect" },
             dates.values.maxOrNull(), successes.maxOrNull(), rows, pending, errors.distinct().joinToString(" ; ").takeIf { it.isNotEmpty() },

@@ -616,7 +616,14 @@ internal fun NativeRouteMap(
     LaunchedEffect(origin?.lat, origin?.lon, route?.id, venue) {
         if(initialFraming) {
             initialFraming=false
-            if(restoredCamera!=null) {pendingFit=false;return@LaunchedEffect}
+            // Recette S21+ (D4) : une vue restaurée (ex. une recherche « Nimègue ») primait sur une boucle déjà sélectionnée
+            // ailleurs (Ceillac) : rien n'était cadré. La vue restaurée ne reste que si elle montre déjà le parcours.
+            val shown = route?.points?.takeIf { it.isNotEmpty() }?.let { pts ->
+                val c = restoredCamera?.center
+                c != null && c.lat in (pts.minOf { it.lat } - .2)..(pts.maxOf { it.lat } + .2) &&
+                    c.lon in (pts.minOf { it.lon } - .2)..(pts.maxOf { it.lon } + .2)
+            } ?: true
+            if(restoredCamera!=null && shown) {pendingFit=false;return@LaunchedEffect}
         }
         val key = origin?.lat to origin?.lon
         if (origin != null && key != seenOrigin) {

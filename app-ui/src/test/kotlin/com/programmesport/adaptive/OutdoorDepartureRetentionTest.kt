@@ -522,7 +522,7 @@ class OutdoorDepartureRetentionTest {
         compose.awaitOrDump("actual commune search result") {compose.onAllNodes(result).fetchSemanticsNodes().isNotEmpty()}
         compose.onNode(result).performClick()
         compose.onNodeWithTag("outdoor-search-place-start").performClick()
-        compose.onNodeWithText("Touche la carte pour placer le point").assertExists()
+        compose.onNodeWithText("« Marseille » désigne une commune entière, pas un point précis. Touche la carte pour placer le départ exact.").assertExists()
         compose.onNodeWithTag("outdoor-sheet").assertDoesNotExist()
         assertEquals(before,compose.repositoryFixture {app.repo.backup().entries})
         compose.onNodeWithTag("map-gestures").performTouchInput {click(center)}
@@ -553,7 +553,7 @@ class OutdoorDepartureRetentionTest {
         compose.onNode(result).performClick()
         compose.onNodeWithTag("place-confirm").assertDoesNotExist()
         compose.onNodeWithTag("place-on-map").performScrollTo().performClick()
-        compose.onNodeWithText("Touche la carte pour placer le point").assertExists()
+        compose.onNodeWithText("« Marseille » désigne une commune entière, pas un point précis. Touche la carte pour placer le départ exact.").assertExists()
         // Read the actual camera, without admitting the imprecise provider point or substituting a test renderer.
         compose.onNodeWithTag("outdoor-layers-button").performClick()
         compose.onNodeWithTag("map-about").performScrollTo().performClick()
