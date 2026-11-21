@@ -518,7 +518,7 @@ private fun CloudAssistantPanel(vm: AppModel) {
                 modifier = Modifier.testTag("assistant-cloud-enabled"))
         }
         Empty("La conversation courante passe par Mistral Large 4 (entreprise française, hébergement en Europe). Les questions qui demandent le plus de justesse (santé, plan, analyse de tes données, objectifs) passent par Claude Sonnet, puis Claude Haiku près du plafond. Les échanges partent en direct et chiffrés ; tes clés restent chiffrées sur ce téléphone.")
-        ProviderBlock(gestures,"Mistral", "mistral", vm.cloudKeys, vm.cloudPreferences, vm.cloudBudget, listOf(2, 5, 10, 25, 50), 2, { vm.pauseCloudProvider("mistral", it) }) { anyKey = vm.cloudKeys.present() || vm.claudeKeys.present() }
+        ProviderBlock(gestures,"Mistral", "mistral", vm.cloudKeys, vm.cloudPreferences, vm.cloudBudget, listOf(10, 25, 30, 50), 30, { vm.pauseCloudProvider("mistral", it) }) { anyKey = vm.cloudKeys.present() || vm.claudeKeys.present() }
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
         ProviderBlock(gestures,"Claude", "anthropic", vm.claudeKeys, vm.cloudPreferences, vm.claudeBudget, listOf(2, 5, 10, 20), 2, { vm.pauseCloudProvider("anthropic", it) }) { anyKey = vm.cloudKeys.present() || vm.claudeKeys.present() }
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)

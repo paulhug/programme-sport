@@ -16,7 +16,10 @@
 - Le fond de carte n'est PAS encore dessiné hors ligne depuis les régions téléchargées (elles servent à l'IA, aux fiches et au relief).
 - Satellite net seulement là où un État publie ses orthophotos ; ailleurs, Sentinel-2 (environ 10 m par pixel).
 - Choix du modèle local : comparatif dans Réglages › Avancé › « Comparer les modèles locaux » ; Gemma 4 E4B reste le défaut tant que les chiffres du téléphone n'ont pas tranché.
-- Import GPX depuis le menu Partager d'Android : non fait (demande l'accord du propriétaire, car il faut modifier le manifeste).
+- Import GPX par « Partager » : fait le 21/11 (accord du propriétaire). Seul filtre SEND GPX/XML sur MainActivity, vérifié exactement par `tools/audit_apk_security.py` (`gpx_share_filter_exact`).
+
+**Recette sur téléphone réel (S21+ de test, 20-21/11)** : `docs/agents/REPORT-DEVICE.md` sur la branche `device/recette-20261120`, conduite par une session Claude Code locale branchée en USB. Corrigé depuis : redirection Geofabrik 301 suivie et revérifiée ; bouton Réessayer toujours proposé ; pause « carte utilisée » levée hors de la carte, reprise toutes les 2 min ; frappe rapide sans perte de lettres ; marge d'1 Go d'espace libre pour les données et le relief ; écran protégé seulement pendant l'affichage des signaux santé ; message après « Synchroniser » sans permission ; fiches locales VMA et autres notions ; « plus court » ou « plus long » après une boucle ; ligne d'explication hors de France ; doublons de recherche supprimés. Encore ouverts : boucle de l'assistant invisible après « Voir Boucle » (D4) et fluidité de la carte avec 5 calques (B3).
+**Budget IA** : plafond Mistral par défaut 30 €/mois (25 € de crédit inclus dans l'abonnement du propriétaire, plus 5 €), Claude 2 €. Refus 429/5xx dits en clair. Risques en cas de pause longue : `docs/RISQUES-FUTURS.md`.
 
 # Reprise — 18/11/2026
 
