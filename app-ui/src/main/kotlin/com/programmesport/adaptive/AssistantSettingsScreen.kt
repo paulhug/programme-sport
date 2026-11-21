@@ -504,6 +504,13 @@ private fun CloudAssistantPanel(vm: AppModel) {
     val gestures=rememberConsentSettingsGestures(listOf(vm,epoch,policyRevision,mistralRevision,claudeRevision)) {
         listOf(vm,vm.dataEpoch.value,vm.cloudPreferences.accessRevision(),vm.cloudKeys.accessRevision(),vm.claudeKeys.accessRevision())
     }
+    // Recette S21+ : après l'enregistrement d'une première clé, l'interrupteur restait éteint et l'Assistant « sans IA »
+    // sans explication. Enregistrer la première clé vaut demande d'activation ; la santé garde son consentement à part.
+    fun keysChanged() {
+        val had = anyKey
+        anyKey = vm.cloudKeys.present() || vm.claudeKeys.present()
+        if (!had && anyKey && !vm.cloudPreferences.enabled) vm.cloudPreferences.enabled = true
+    }
     Panel("Assistant en ligne") {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -518,14 +525,17 @@ private fun CloudAssistantPanel(vm: AppModel) {
                 modifier = Modifier.testTag("assistant-cloud-enabled"))
         }
         Empty("La conversation courante passe par Mistral Large 4 (entreprise française, hébergement en Europe). Les questions qui demandent le plus de justesse (santé, plan, analyse de tes données, objectifs) passent par Claude Sonnet, puis Claude Haiku près du plafond. Les échanges partent en direct et chiffrés ; tes clés restent chiffrées sur ce téléphone.")
-        ProviderBlock(gestures,"Mistral", "mistral", vm.cloudKeys, vm.cloudPreferences, vm.cloudBudget, listOf(10, 25, 30, 50), 30, { vm.pauseCloudProvider("mistral", it) }) { anyKey = vm.cloudKeys.present() || vm.claudeKeys.present() }
+        ProviderBlock(gestures,"Mistral", "mistral", vm.cloudKeys, vm.cloudPreferences, vm.cloudBudget, listOf(10, 25, 30, 50), 30, { vm.pauseCloudProvider("mistral", it) }) { keysChanged() }
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-        ProviderBlock(gestures,"Claude", "anthropic", vm.claudeKeys, vm.cloudPreferences, vm.claudeBudget, listOf(2, 5, 10, 20), 2, { vm.pauseCloudProvider("anthropic", it) }) { anyKey = vm.cloudKeys.present() || vm.claudeKeys.present() }
+        ProviderBlock(gestures,"Claude", "anthropic", vm.claudeKeys, vm.cloudPreferences, vm.claudeBudget, listOf(2, 5, 10, 20), 2, { vm.pauseCloudProvider("anthropic", it) }) { keysChanged() }
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text("Santé avec l'Assistant en ligne", style = MaterialTheme.typography.titleMedium)
-                Text("Désactivé : aucune donnée de santé ne part en ligne", style = MaterialTheme.typography.bodyMedium)
+                // Recette S21+ : le libellé restait « Désactivé » interrupteur coché ; il suit maintenant l'état réel.
+                Text(if (health) "Activé : les données de santé utiles à ta question peuvent partir vers l'Assistant en ligne"
+                    else "Désactivé : aucune donnée de santé ne part en ligne", style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.testTag("assistant-cloud-health-state"))
             }
             Switch(health, gestures.bind<Boolean> { checked -> vm.cloudPreferences.healthConsent = checked }, modifier = Modifier.testTag("assistant-cloud-health"))
         }

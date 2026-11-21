@@ -78,6 +78,7 @@ open class SportApplication : Application() {
 
     private val assistantHolder=lazy { LocalAssistantRuntime(this) }
     internal val assistantRuntime: LocalAssistantRuntime get()=assistantHolder.value
+
     /** V1.1 : une sortie GPS démarre ; le modèle local rend sa mémoire (il se recharge à la prochaine demande). */
     internal fun releaseLocalModel() { if (assistantHolder.isInitialized()) runCatching { assistantHolder.value.releaseEngine() } }
 
@@ -637,19 +638,19 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                     PourquoiCheminTool(repo, pack, com.programmesport.experience.ambition.AmbitionScenes::capacityName, cheminHealthAllowed, publicationAllowed = healthReadAllowed))
                 // Sans IA en ligne : les mêmes outils, appelés directement (calculs réseau, aucun modèle en ligne).
                 val plannerTools by lazy { listOf(
-                    RouteTool(routeController, personalPace = { practice -> com.programmesport.PersonalPace.read(state.activities, practice, System.currentTimeMillis()) }, locate = { sentPosition },
+                    RouteTool(routeController, personalPace = { practice -> com.programmesport.PersonalPace.read(state.activities, practice, System.currentTimeMillis()) }, locate = { sentPosition ?: throw java.lang.IllegalStateException(positionIssueFr(getApplication())) },
                         geocode = { q -> assistantPlace(q) },
                         geocodeIn = { q, country -> assistantPlace(q, country) },
                         searchNear = { query, around -> placeSearch.search(query, placesOnly = true, around = around) },
                         osmNear = { category, box -> assistantOsm(category, box) },
                         surfaceOf = { points -> osmModules.index.routeSurface(points) }),
-                    PlacesTool(geocode = { q -> assistantPlace(q) }, moduleHint = ::osmModuleHint, locate = { sentPosition },
+                    PlacesTool(geocode = { q -> assistantPlace(q) }, moduleHint = ::osmModuleHint, locate = { sentPosition ?: throw java.lang.IllegalStateException(positionIssueFr(getApplication())) },
                         osmNear = { category, box -> assistantOsm(category, box) }),
                     WeatherTool(),
-                    MarkedRoutesTool(geocode = { q -> assistantPlace(q) }, locate = { sentPosition }, routes = { box, kinds -> osmModules.index.markedRoutes(box, kinds) },
+                    MarkedRoutesTool(geocode = { q -> assistantPlace(q) }, locate = { sentPosition ?: throw java.lang.IllegalStateException(positionIssueFr(getApplication())) }, routes = { box, kinds -> osmModules.index.markedRoutes(box, kinds) },
                         moduleHint = ::osmModuleHint),
                     TrekTool(leg = { request -> legMemo.get(request.toString()) { placeSearch.compute(request).firstOrNull() } },
-                        geocode = { q -> assistantPlace(q) }, locate = { sentPosition },
+                        geocode = { q -> assistantPlace(q) }, locate = { sentPosition ?: throw java.lang.IllegalStateException(positionIssueFr(getApplication())) },
                         osmNear = { category, box -> assistantOsm(category, box) })
                 ).map(wrapTool).associateBy { it.spec.name } }
                 val localPlanner: suspend (String) -> com.programmesport.ToolOutput? = { text ->
@@ -667,19 +668,19 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                     clarificationSource = clarificationSource, persistedText = if(clarificationRequest!=null)prompt else null,
                     arbiter = null, // Intent routing is local; no invisible paid preflight request.
                     externalTools = cheminTools + if (!cloud) emptyList() else listOfNotNull<com.programmesport.ExternalTool>(WeatherTool(),
-                        MarkedRoutesTool(geocode = { q -> assistantPlace(q) }, locate = { sentPosition }, routes = { box, kinds -> osmModules.index.markedRoutes(box, kinds) },
-                            moduleHint = ::osmModuleHint), RouteTool(routeController, locate = { sentPosition },
+                        MarkedRoutesTool(geocode = { q -> assistantPlace(q) }, locate = { sentPosition ?: throw java.lang.IllegalStateException(positionIssueFr(getApplication())) }, routes = { box, kinds -> osmModules.index.markedRoutes(box, kinds) },
+                            moduleHint = ::osmModuleHint), RouteTool(routeController, locate = { sentPosition ?: throw java.lang.IllegalStateException(positionIssueFr(getApplication())) },
                         geocode = { q -> assistantPlace(q) },
                         geocodeIn = { q, country -> assistantPlace(q, country) },
                         searchNear = { query, around -> placeSearch.search(query, placesOnly = true, around = around) },
                         osmNear = { category, box -> assistantOsm(category, box) },
                         surfaceOf = { points -> osmModules.index.routeSurface(points) }),
-                        PlacesTool(geocode = { q -> assistantPlace(q) }, moduleHint = ::osmModuleHint, locate = { sentPosition },
+                        PlacesTool(geocode = { q -> assistantPlace(q) }, moduleHint = ::osmModuleHint, locate = { sentPosition ?: throw java.lang.IllegalStateException(positionIssueFr(getApplication())) },
                             osmNear = { category, box -> assistantOsm(category, box) },
                             osmNearIn = { category, box, country -> assistantOsm(category, box, country) }),
                         TrekTool(leg = { request -> legMemo.get(request.toString()) { placeSearch.compute(request).firstOrNull() } },
                             geocode = { q -> assistantPlace(q) },
-                            locate = { sentPosition },
+                            locate = { sentPosition ?: throw java.lang.IllegalStateException(positionIssueFr(getApplication())) },
                             osmNear = { category, box -> assistantOsm(category, box) }),
                         ConversationSearchTool(search = { q ->
                             val words = q.lowercase().split(Regex("\\s+")).filter { it.length >= 3 }
@@ -3003,5 +3004,19 @@ class AppModel(app: Application) : AndroidViewModel(app) {
             // Data deletion is already committed; cache cleanup cannot turn it into a refusal.
             message.value = incompleteCleanup
         }
+    }
+}
+
+/** Recette S21+ : « non autorisée » s'affichait alors que seule la localisation du téléphone était coupée. */
+internal fun positionIssueFr(app: android.content.Context): String {
+    val granted = androidx.core.content.ContextCompat.checkSelfPermission(app, android.Manifest.permission.ACCESS_FINE_LOCATION) ==
+        android.content.pm.PackageManager.PERMISSION_GRANTED || androidx.core.content.ContextCompat.checkSelfPermission(app,
+        android.Manifest.permission.ACCESS_COARSE_LOCATION) == android.content.pm.PackageManager.PERMISSION_GRANTED
+    val systemOn = runCatching { androidx.core.location.LocationManagerCompat.isLocationEnabled(
+        app.getSystemService(android.location.LocationManager::class.java)) }.getOrDefault(true)
+    return when {
+        !granted -> "localisation non autorisée pour l'application"
+        !systemOn -> "localisation du téléphone coupée dans les réglages Android"
+        else -> "pas encore de position GPS"
     }
 }

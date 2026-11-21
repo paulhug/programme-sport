@@ -48,6 +48,12 @@ class HealthAutoAndroidTest {
         try {
             controller.onVisible();controller.readNow()
             assertEquals(HealthAutoController.SYNC_BLOCKED_FR, withTimeout(10_000) {controller.error.first {it!=null}})
+            // Passe 2 du S21+ : aucune catégorie choisie, toutes permissions retirées. La lecture ne « réussit » plus à vide.
+            controller.onHidden();controller.error.value=null
+            assertTrue(controller.preferences.save(controller.preferences.load().generation,
+                controller.preferences.load().copy(config=HealthAutoConfig(false,false,emptySet()))))
+            controller.onVisible();controller.readNow()
+            assertEquals(HealthAutoController.SYNC_BLOCKED_FR, withTimeout(10_000) {controller.error.first {it!=null}})
         } finally {controller.onHidden();controller.disable();db.close();resetPreferences()}
     }
 
