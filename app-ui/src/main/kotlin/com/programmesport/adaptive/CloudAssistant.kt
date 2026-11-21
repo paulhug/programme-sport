@@ -838,8 +838,9 @@ internal class RouteTool(
         if (km == null && wanted.isEmpty() && arrival == null) return com.programmesport.ToolOutput("Indique une distance (1 à 200 km), une durée, des étapes ou une arrivée.")
         val place = s("depart")?.take(80) ?: "ma position"
         val (name, origin) = if (RouteComposition.meansHere(place)) {
-            val here = runCatching { locate() }.getOrNull()
-                ?: return com.programmesport.ToolOutput("Position du téléphone indisponible (localisation non autorisée ou pas de signal). Demande un lieu de départ.")
+            val located = runCatching { locate() }
+            val here = located.getOrNull()
+                ?: return com.programmesport.ToolOutput("Position du téléphone indisponible (${located.exceptionOrNull()?.message ?: "localisation non autorisée ou pas de signal"}). Demande un lieu de départ.")
             "ta position" to here
         } else geocode(place) ?: return com.programmesport.ToolOutput("Lieu introuvable : « $place ».")
         val ascent = s("denivele_m")?.toDoubleOrNull()?.takeIf { it in 0.0..5000.0 }
@@ -1247,8 +1248,9 @@ internal class PlacesTool(
         val place = s("autour_de")?.take(80) ?: "ma position"
         val here = RouteComposition.meansHere(place) || Regex("""(?i)^\s*chez moi\s*$""").matches(place)
         val (name, center) = if (here) {
-            val p = runCatching { locate() }.getOrNull()
-                ?: return com.programmesport.ToolOutput("Position du téléphone indisponible (localisation non autorisée ou pas de signal). Demande un lieu nommé.")
+            val located = runCatching { locate() }
+            val p = located.getOrNull()
+                ?: return com.programmesport.ToolOutput("Position du téléphone indisponible (${located.exceptionOrNull()?.message ?: "localisation non autorisée ou pas de signal"}). Demande un lieu nommé.")
             "ta position" to p
         } else geocode(place) ?: return com.programmesport.ToolOutput("Lieu introuvable : « $place ».")
         var radius = ((s("rayon_km")?.replace(',', '.')?.toDoubleOrNull() ?: 5.0).coerceIn(1.0, 30.0) * 1000).toInt()
