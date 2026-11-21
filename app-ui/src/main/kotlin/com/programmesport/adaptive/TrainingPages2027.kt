@@ -563,7 +563,7 @@ private fun RecapHero(report: com.programmesport.experience.training.SessionRepo
                 style = MaterialTheme.typography.bodySmall, color = muted, modifier = Modifier.testTag("training-recap-work-breakdown"))
             // Texte agrandi : les chiffres passent l'un sous l'autre au lieu de s'écraser en colonne.
             FlowRow(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(28.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                RecapFigure("${report.totals.setsDone}", "séries sur ${report.totals.setsPlanned}", ink, muted)
+                RecapFigure("${report.totals.setsDone}", "${if (report.totals.setsDone <= 1) "série" else "séries"} sur ${report.totals.setsPlanned}", ink, muted)
                 report.totals.loadVolumeKg?.let { RecapFigure(com.programmesport.number(Math.round(it).toDouble()), "kg de volume calculé", ink, muted) }
             }
         }

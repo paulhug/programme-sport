@@ -1715,7 +1715,7 @@ fun SportApp(
             val live = state.live?.takeIf { state.liveBenchmark == null }
             val orb = live?.let { l ->
                 val planned = l.plan.steps.sumOf { it.sets }.coerceAtLeast(1)
-                OrbState.Resume(l.actual.size.toFloat() / planned, "${l.actual.size} séries sur $planned")
+                OrbState.Resume(l.actual.size.toFloat() / planned, "${l.actual.size} ${if (l.actual.size <= 1) "série" else "séries"} sur $planned")
             } ?: OrbState.Start
             val startOrResume = { if (live != null) resumeLive() else { goToTab(5); orbRequest = System.currentTimeMillis() } }
             // Appui long sur l'orbe : les gestes les plus fréquents, à un pouce, depuis n'importe quel espace.

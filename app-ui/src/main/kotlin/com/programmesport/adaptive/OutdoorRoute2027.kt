@@ -397,7 +397,7 @@ internal fun OutdoorOuting2027(
     val secondaryActions: @Composable (Modifier)->Unit = { modifier ->
         Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Button(onStop, Modifier.weight(1f).heightIn(min = 48.dp).testTag("outing-stop")) { Text(if(recording==null) "Arrêter le suivi" else "Ne plus suivre le tracé") }
-            OutlinedButton(onShowRoute, Modifier.weight(1f).heightIn(min = 48.dp).testTag("outing-route")) { Text(if(hasPlannedRoute) "Voir le parcours" else "Revenir à Outdoor") }
+            OutlinedButton(onShowRoute, Modifier.weight(1f).heightIn(min = 48.dp).testTag("outing-route")) { Text(if(hasPlannedRoute) "Voir le parcours" else "Revenir à la carte") }
         }
     }
     Column(Modifier.fillMaxSize().navigationBarsPadding().testTag("outing")) {

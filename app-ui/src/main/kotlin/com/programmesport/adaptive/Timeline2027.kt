@@ -263,7 +263,7 @@ private fun River(scene: LifeTimelineScene, focus: Int, motion: Boolean, select:
     Box(Modifier.padding(horizontal = 16.dp).fillMaxWidth().height(248.dp).clip(RoundedCornerShape(28.dp)).background(RIVER_BG)
         .semantics {
             val paths = pathCounts[focus] ?: 0
-            val pathLabel = if (paths == 1) "1 décision de chemin" else "$paths décisions de chemin"
+            val pathLabel = if (paths == 1) "1 ajustement du plan" else "$paths ajustements du plan"
             val description = if (focused.isEmpty && paths > 0) "${focused.labelFr}, $pathLabel, aucune activité sportive enregistrée."
                 else LifeTimeline.describeFr(focused) + if (paths > 0) ", $pathLabel" else ""
             contentDescription = "Le fil du temps, échelle ${scene.scale.labelFr.lowercase()}. $description"
