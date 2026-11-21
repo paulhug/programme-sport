@@ -34,4 +34,17 @@ class TodaySignalsPrivacyTest {
         compose.waitForIdle()
         assertTrue(secure())
     }
+
+    @Test fun aSignalsRefreshDoesNotToggleTheProtection() {
+        val ready = SignalsView.Ready(listOf(SignalCard("rhr", "Fréquence au repos", "52 bpm", "ce matin", "Montre", Freshness.TODAY)), secureWindow = true)
+        var signals by mutableStateOf<SignalsView>(ready)
+        compose.setContent { SignalsBlock(signals) {} }
+        compose.waitForIdle(); assertTrue(secure())
+        compose.runOnIdle { signals = SignalsView.Loading }
+        compose.waitForIdle()
+        assertTrue("un rafraîchissement ne retire pas la protection (pas de clignotement)", secure())
+        compose.runOnIdle { signals = ready }; compose.waitForIdle(); assertTrue(secure())
+        compose.runOnIdle { signals = SignalsView.Hidden }; compose.waitForIdle()
+        assertFalse("signaux retirés : protection levée", secure())
+    }
 }
