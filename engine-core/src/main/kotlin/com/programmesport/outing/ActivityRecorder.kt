@@ -80,12 +80,19 @@ class MovementAnchor {
     fun start(sample: GpsSample) { anchor = sample }
 
     /** Vrai si ce point, mesuré depuis l'ancre, est un déplacement réel. Sans ancre : premier point d'un tronçon. */
-    fun moving(point: GeoPoint, timeMs: Long): Boolean {
+    fun moving(point: GeoPoint, timeMs: Long, accuracyM: Double? = null): Boolean {
         val from = anchor ?: return true
         val seconds = (timeMs - from.timeMs) / 1000.0
         val step = RouteMath.distance(GeoPoint(from.lat, from.lon), GeoPoint(point.lat, point.lon))
-        return step >= MIN_STEP_M && seconds > 0 && step / seconds >= MIN_SPEED_MPS
+        return step >= requiredStep(from.accuracyM, accuracyM) && seconds > 0 && step / seconds >= MIN_SPEED_MPS
     }
+
+    /**
+     * Recette S21+ : téléphone immobile, précision de 30 à 60 m, 18 m comptés en 1 min 20. Le pas exigé suit la précision
+     * annoncée (la moitié de la plus mauvaise des deux), jamais moins de [MIN_STEP_M] : un bon signal ne change rien.
+     */
+    private fun requiredStep(a: Double?, b: Double?): Double =
+        maxOf(MIN_STEP_M, 0.5 * maxOf(a ?: 0.0, b ?: 0.0))
 
     /** Avance avec un échantillon retenu. Rend l'origine de l'intervalle compté pour un ACCEPTED, sinon null. */
     fun advance(sample: GpsSample): GpsSample? {
@@ -282,7 +289,7 @@ class ActivityRecorder(val id: String, val kind: OutdoorKind) {
         if (dt > 30.0) return SampleUse.GAP
         if (dt > 0 && step / dt > capMps(kind)) return SampleUse.JUMP
         // Le mouvement se juge depuis l'ancre, pas sur ce seul pas : voir MovementAnchor.
-        return if (movement.moving(point, timeMs)) SampleUse.ACCEPTED else SampleUse.STILL
+        return if (movement.moving(point, timeMs, accuracyM)) SampleUse.ACCEPTED else SampleUse.STILL
     }
 
     private fun apply(sample: GpsSample, use: SampleUse) {
