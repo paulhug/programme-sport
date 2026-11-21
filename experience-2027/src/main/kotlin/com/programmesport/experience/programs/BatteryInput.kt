@@ -18,7 +18,7 @@ import java.time.ZoneId
  * L'Experience ne recalcule jamais la batterie : elle nomme, ordonne et émet des intentions ([BatteryIntent]). Les phrases
  * du moteur (`briefing`, `preparation`, `summary`, `overall`, `evolutions`) sont recopiées pour le diagnostic mais ne
  * s'affichent pas : l'écran réécrit tout depuis les champs typés. Seuls les blocages inconnus de [BatteryBlocks] gardent
- * les mots du moteur (« Le moteur indique : « … » », ENGINES-FOR-EXPERIENCE §2.5).
+ * les mots du moteur (« Le Coach précise : « … » », ENGINES-FOR-EXPERIENCE §2.5).
  */
 
 /**

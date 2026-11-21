@@ -69,7 +69,7 @@ internal fun AssistantSettingsScreen(
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text("IA locale", style = MaterialTheme.typography.titleMedium)
                     Text(
-                        if (settings.localAssistantEnabled) "Inférence locale activée ; le moteur est vérifié à l’utilisation"
+                        if (settings.localAssistantEnabled) "Assistant sur le téléphone activé ; il est vérifié à chaque utilisation"
                         else "Désactivée · aucun modèle du téléphone ne répond",
                         style = MaterialTheme.typography.bodyMedium,
                     )

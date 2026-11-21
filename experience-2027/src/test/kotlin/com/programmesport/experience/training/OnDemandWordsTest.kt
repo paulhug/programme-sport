@@ -199,7 +199,7 @@ class OnDemandWordsTest {
         val report = OnDemandReport2027(req(OnDemandKind2027.STRENGTH), 45, 45, notices = (details + coverage) + (details + coverage))
         val l = OnDemandWords.lines(report, zone, now)
         assertTrue(l.linesFr.isEmpty())
-        assertEquals("une seule fois, malgré la liste passée deux fois", listOf("Le moteur indique : « $coverage »"), l.engineFr)
+        assertEquals("une seule fois, malgré la liste passée deux fois", listOf("Le Coach précise : « $coverage »"), l.engineFr)
         assertTrue(l.diagnosticFr.isEmpty())
         assertEquals((details + coverage), OnDemandWords.lines(report, zone, now, diagnostics = true).diagnosticFr)
         // Une phrase connue dont le fait n'est pas fourni reste les mots du moteur : rien ne disparaît sans être dit.
@@ -291,7 +291,7 @@ class OnDemandWordsTest {
         val anatomy = "Charge anatomique récente élevée sur Épaule : le travail difficile demandé recouvre ces zones aujourd'hui. Une mobilité légère reste possible sur demande."
         val unknown = scene(anatomy)
         assertEquals(listOf("Aucune séance compatible pour l'instant : rien n'est inventé, rien n'est à rattraper."), unknown.linesFr)
-        assertEquals(listOf("Le moteur indique : « $anatomy »"), unknown.engineFr)
+        assertEquals(listOf("Le Coach précise : « $anatomy »"), unknown.engineFr)
         assertTrue(unknown.actions.isEmpty())
         assertFalse(unknown.predictable)
         val red = scene("Termine ou interromps explicitement la séance en cours avant d'en préparer une autre.", "Signal d'alerte actif : aucune proposition d'effort.")

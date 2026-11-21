@@ -19,7 +19,7 @@ import java.time.ZoneId
  * Work) restent seuls juges : ils composent la séance ou la refusent. Ici, l'Experience nomme la séance et ses étapes,
  * écrit « À savoir » à partir de faits, et associe à un refus connu sa phrase et son action, sans plus. Les phrases des
  * moteurs servent au diagnostic ; une phrase non reconnue s'affiche une seule fois, en petit, comme leurs mots :
- * « Le moteur indique : « … » » (ENGINES §2.5 ; c'est le seul « moteur » admis à l'écran, CV-COMMUN-3).
+ * « Le Coach précise : « … » » (ENGINES §2.5 ; c'est le seul « moteur » admis à l'écran, CV-COMMUN-3).
  *
  * Tant que les moteurs n'exposent pas de causes typées (CV-MOTEURS-1 §1, CW-ENGINES-002), [OnDemandPhrases] reconnaît
  * leurs phrases, comme `CoachDecisions` : chaque reconnaissance est couverte par un test, toute autre phrase reste ses mots.
@@ -124,7 +124,7 @@ data class OnDemandLines2027(
     val titleFr: String,
     /** Vide : le bloc ne s'affiche pas. */
     val linesFr: List<String>,
-    /** « Le moteur indique : « … » », une fois par phrase non reconnue, en petit. */
+    /** « Le Coach précise : « … » », une fois par phrase non reconnue, en petit. */
     val engineFr: List<String>,
     /** Les phrases du moteur telles quelles, seulement si `developerDiagnosticsEnabled` est actif. */
     val diagnosticFr: List<String>,
@@ -192,7 +192,7 @@ data class RefusalScene2027(
     val titleFr: String,
     val linesFr: List<String>,
     val actions: List<RefusalAction2027>,
-    /** « Le moteur indique : « … » », en petit. */
+    /** « Le Coach précise : « … » », en petit. */
     val engineFr: List<String>,
     /** Les phrases du moteur telles quelles, seulement avec les diagnostics développeur. */
     val diagnosticFr: List<String>,
@@ -477,7 +477,7 @@ object OnDemandWords {
         return "Allures estimées depuis ton test de Cooper du $date (approximation). Un 10 km chronométré les rendra plus justes."
     }
 
-    fun engineSaysFr(text: String): String = "Le moteur indique : « ${text.trim()} »"
+    fun engineSaysFr(text: String): String = "Le Coach précise : « ${text.trim()} »"
 
     /**
      * « À savoir » : trois lignes au plus, dans l'ordre base, écart, portée ou sac, séance prévue. Au-delà de trois, la base

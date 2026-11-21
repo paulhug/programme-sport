@@ -25,7 +25,7 @@ internal fun SessionRecoveryCard(review: SessionRecoveryState, busy: Boolean, cl
         modifier = Modifier.fillMaxWidth().testTag("training-recovery")) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("Reprendre une séance conservée", style = MaterialTheme.typography.titleLarge)
-            Text("${review.source.actual.size} série(s) enregistrée(s) conservée(s). Aucun résultat n’est créé par la reprise.")
+            Text("${review.source.actual.size.let { n -> if (n <= 1) "$n série enregistrée conservée" else "$n séries enregistrées conservées" }}. Aucun résultat n’est créé par la reprise.")
             review.duration.issue?.let {
                 Text("Durée totale inconnue : ${SessionClockWording.reasonFr(it.name)}.", modifier = Modifier.testTag("training-recovery-total-unknown"))
                 if (review.duration.measuredMillis > 0) Text("Segments chronométrés conservés : ${seconds(review.duration.measuredMillis)} s. Ils ne couvrent pas l’interruption inconnue.")

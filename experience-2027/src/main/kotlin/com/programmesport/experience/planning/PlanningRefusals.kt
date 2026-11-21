@@ -77,7 +77,7 @@ object PlanningRefusals {
 
     /** Les phrases de `SessionOnDemand`, citées comme le refus du moteur de séance (ENGINES §2.5 : la seule citation). */
     private fun quoted(blockers: List<String>?) = blockers.orEmpty().map { it.trim() }.filter { it.isNotEmpty() }.distinct()
-        .map { "Le moteur indique : « $it »" }
+        .map { "Le Coach précise : « $it »" }
 
     /** La phrase d'un refus d'objectif ; [goalName] nomme l'objectif qui tient un jour (« une par jour »). */
     fun sayFr(r: PlanningRefusal2027, goalName: (String) -> String?): String {

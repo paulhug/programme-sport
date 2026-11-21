@@ -708,7 +708,7 @@ private fun LiveEditStepCard(title: String, step: Step, pack: Pack, related: Lis
         Text(step.rir?.let { "RIR cible : $it" } ?: "RIR cible : non renseigné")
         step.paceLow?.let { Text("Allure : ${pace(it)} à ${pace(step.paceHigh ?: it)}") }
         if (step.hard) Text("Effort exigeant · soumis au contrôle des contraintes", style = MaterialTheme.typography.bodySmall)
-        recordedCount?.let { Text("$it série(s) enregistrée(s) · ${(step.sets - it).coerceAtLeast(0)} prévue(s) restante(s)",
+        recordedCount?.let { Text("${if (it <= 1) "$it série enregistrée" else "$it séries enregistrées"} · ${(step.sets - it).coerceAtLeast(0).let { r -> if (r <= 1) "$r prévue restante" else "$r prévues restantes" }}",
             style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary) }
         if (step.dependsOn.isNotEmpty()) Text("Prérequis : " + step.dependsOn.map { id ->
             related.find { it.id == id }?.let { prerequisite -> pack.exercises.find { it.id == prerequisite.exercise }?.fr }

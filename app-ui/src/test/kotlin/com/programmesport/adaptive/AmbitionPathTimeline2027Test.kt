@@ -50,7 +50,7 @@ class AmbitionPathTimeline2027Test {
                 }
             }
         }
-        compose.onNodeWithTag("timeline-river").performScrollTo().assertContentDescriptionContains("1 décision de chemin", substring = true)
+        compose.onNodeWithTag("timeline-river").performScrollTo().assertContentDescriptionContains("1 ajustement du plan", substring = true)
         compose.onNodeWithText("Aucune activité sportive enregistrée sur cette période.").performScrollTo().assertIsDisplayed()
         compose.onNodeWithTag("path-event-real-decision-open").performScrollTo().assertIsDisplayed().performClick()
         assertEquals("exact-canonical-goal", opened)

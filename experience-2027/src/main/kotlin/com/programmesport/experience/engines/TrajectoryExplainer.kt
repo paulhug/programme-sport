@@ -95,7 +95,7 @@ object TrajectoryExplainer {
                 (if (r.confirmedExposures != null && r.exposuresNeeded != null) ", ${r.confirmedExposures} séance${if (r.confirmedExposures > 1) "s" else ""} confirmée${if (r.confirmedExposures > 1) "s" else ""} sur ${r.exposuresNeeded}" else "") + "$cap."
             RecoveryStage.RENEW_REFERENCES -> "$g : ${r.gapDays?.let { "$it jours sans activité liée" } ?: "longue interruption"} — un nouveau repère d'abord."
             RecoveryStage.BUILD_REFERENCE -> "$g : pas encore de repère — on commence prudemment."
-            RecoveryStage.UNKNOWN -> r.engineText?.let { "$g : le moteur indique « $it »" } ?: "$g : étape de reprise non fournie par le moteur."
+            RecoveryStage.UNKNOWN -> r.engineText?.let { "$g : le Coach précise « $it »" } ?: "$g : étape de reprise non fournie par le moteur."
         }
         return head + if (r.blocksHardWork && r.stage != RecoveryStage.UNKNOWN) " Pas d'effort difficile ou spécifique d'ici là. Rien à rattraper." else ""
     }
@@ -110,7 +110,7 @@ object TrajectoryExplainer {
         BlockerKind.RED_FLAG -> "Un signal d'alerte est actif : aucune proposition d'effort." to null
         BlockerKind.RESTRICTION -> "Une restriction active concerne ce sport." to null
         BlockerKind.TEST_TOO_OLD -> "Le dernier test a 28 jours ou plus : le refaire donnera un repère à jour." to PendingAction.PLAN_TEST
-        BlockerKind.UNKNOWN -> (b.engineText?.let { "Le moteur indique : « $it »" } ?: "Raison non fournie par le moteur.") to null
+        BlockerKind.UNKNOWN -> (b.engineText?.let { "Le Coach précise : « $it »" } ?: "Raison non fournie par le moteur.") to null
     }
 
     private fun actionFr(a: PendingAction) = when (a) {

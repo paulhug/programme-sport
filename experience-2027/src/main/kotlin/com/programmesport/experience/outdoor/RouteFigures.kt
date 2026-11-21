@@ -119,11 +119,11 @@ object RouteFigures {
         kinds.all { it == FigureKind2027.MEASURED || it == FigureKind2027.JUSTIFIED_ESTIMATE }
 
     /**
-     * « Le moteur indique : « … » » (ENGINES §2.5) : une phrase que l'Experience ne reconnaît pas, citée telle quelle ;
+     * « Le Coach précise : « … » » (ENGINES §2.5) : une phrase que l'Experience ne reconnaît pas, citée telle quelle ;
      * null si elle contient un mot de laboratoire ([LAB_WORDS]), qui reste au diagnostic.
      */
     fun engineSaysFr(textFr: String): String? =
-        textFr.trim().takeIf { t -> t.isNotEmpty() && LAB_WORDS.none { t.contains(it, ignoreCase = true) } }?.let { "Le moteur indique : « $it »" }
+        textFr.trim().takeIf { t -> t.isNotEmpty() && LAB_WORDS.none { t.contains(it, ignoreCase = true) } }?.let { "Le Coach précise : « $it »" }
 
     /** Une note de durée du parcours (`RouteDuration`) : elle passe au diagnostic, sa cause est lue par [missingCause]. */
     fun isDurationNote(note: String): Boolean = note.trim().replace('\'', '’').let {

@@ -71,7 +71,7 @@ object BatteryJournalBinding {
             BatteryCauseCode.NO_GUIDANCE, BatteryCauseCode.EXERCISE_SHEET_MISSING, BatteryCauseCode.TECHNICAL_SHEET_MISSING,
             BatteryCauseCode.UNKNOWN_PROTOCOL -> BatteryBlocker(BatteryBlock.NOT_GUIDED, "Cette épreuve n'a pas encore de déroulé guidé disponible.")
             BatteryCauseCode.VERIFICATION_FAILED -> BatteryBlocker(BatteryBlock.CHECK_FAILED, "Cette épreuve n'a pas pu être vérifiée. Réessaie plus tard.")
-            BatteryCauseCode.UNKNOWN -> BatteryBlocker(BatteryBlock.UNKNOWN, "Le moteur indique : « ${c.engineText.trimEnd('.')} »")
+            BatteryCauseCode.UNKNOWN -> BatteryBlocker(BatteryBlock.UNKNOWN, "Le Coach précise : « ${c.engineText.trimEnd('.')} »")
         }
     }
 }
