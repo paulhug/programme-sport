@@ -441,6 +441,8 @@ internal fun RoutePlannerScreen(
         undoRoute=null;undoMode=null;localError=null;calculateRevision=0
         searchingVenue=false;searchOpen=false;placeLookup=false;pickOnMap=false;suggestions=false
         pendingIndex=-1;fieldSearchTarget=null;fieldPendingPlace=null;mapState.clear()
+        // Recette S21+ (D4) : le panneau plein écran restauré cachait la boucle reçue ; elle s'affiche au-dessus du panneau mi-hauteur.
+        outdoorSheet=OutdoorSheet.HALF
     }
     val special = mode in setOf("INTERVALS", "SHUTTLE")
     val origin =
