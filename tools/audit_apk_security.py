@@ -192,9 +192,26 @@ def manifest_checks(manifest):
     privacy = [n['attrs'] for n in components if n['attrs'].get('name') == 'com.programmesport.adaptive.HealthPrivacyActivity']
     alias = [n['attrs'] for n in components if n['attrs'].get('name') == 'com.programmesport.adaptive.ViewHealthPermissionsActivity']
     check('privacy_only_via_protected_alias', len(privacy) == 1 and privacy[0].get('exported') == 'false' and len(alias) == 1 and alias[0].get('targetActivity') == privacy[0].get('name'), {'target': privacy, 'alias': alias})
-    intents = [child['attrs'] for node in components for f in node['children'] if f['tag'] == 'intent-filter' for child in f['children'] if child['tag'] == 'data']
+    # Owner decision 20/11/2026: GPX import through Android "Share" only. One exact filter on MainActivity is
+    # admitted: action SEND, category DEFAULT, data restricted to GPX/XML mime types. No VIEW, scheme, host or path.
+    def gpx_share(node, f):
+        if node['attrs'].get('name') != 'com.programmesport.adaptive.MainActivity': return False
+        kids = f['children']
+        actions = [k['attrs'] for k in kids if k['tag'] == 'action']
+        cats = [k['attrs'] for k in kids if k['tag'] == 'category']
+        data = [k['attrs'] for k in kids if k['tag'] == 'data']
+        return (actions == [{'name': 'android.intent.action.SEND'}] and cats == [{'name': 'android.intent.category.DEFAULT'}] and
+                data and all(set(d) == {'mimeType'} and d['mimeType'] in GPX_SHARE_MIME_TYPES for d in data) and
+                len(kids) == len(actions) + len(cats) + len(data))
+    shares = [(node, f) for node in components for f in node['children'] if f['tag'] == 'intent-filter' and gpx_share(node, f)]
+    check('gpx_share_filter_exact', len(shares) <= 1, [n['attrs'].get('name') for n, _ in shares])
+    intents = [child['attrs'] for node in components for f in node['children'] if f['tag'] == 'intent-filter' and not gpx_share(node, f)
+               for child in f['children'] if child['tag'] == 'data']
     check('no_deep_link_or_file_intent_entry', not intents, intents)
     return checks
+
+
+GPX_SHARE_MIME_TYPES = {'application/gpx+xml', 'application/gpx', 'application/xml', 'text/xml', 'application/octet-stream'}
 
 
 def audit(apk, aapt):

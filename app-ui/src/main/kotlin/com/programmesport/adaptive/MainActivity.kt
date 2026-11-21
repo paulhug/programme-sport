@@ -74,6 +74,14 @@ class MainActivity : ComponentActivity() {
     private var openTodayRequest by mutableLongStateOf(0L)
     private var openOutingRequest by mutableLongStateOf(0L)
     private var openOutingId by mutableStateOf<String?>(null)
+    /** Tracé GPX reçu par « Partager » (décision du propriétaire, 20/11/2026) : ouvert dans Itinéraire puis importé. */
+    private var sharedGpx by mutableStateOf<android.net.Uri?>(null)
+
+    private fun takeSharedGpx(intent: android.content.Intent?) {
+        if (intent?.action != android.content.Intent.ACTION_SEND) return
+        sharedGpx = intent.getParcelableExtra(android.content.Intent.EXTRA_STREAM, android.net.Uri::class.java)
+            ?.takeIf { it.scheme == "content" }
+    }
 
     private fun takeOutingIntent(intent: android.content.Intent?) {
         val id = OutingNotification.openRequest(intent?.action, intent?.getStringExtra(OutingNotification.EXTRA_ID))
@@ -89,6 +97,7 @@ class MainActivity : ComponentActivity() {
         if (intent.action == ActiveSessionNotification.OPEN_SESSION) openLiveRequest++
         if (intent.action == HomeWidgets.OPEN_TODAY) openTodayRequest++
         takeOutingIntent(intent)
+        takeSharedGpx(intent)
     }
     private val sessionNotificationPermission = registerForActivityResult(
         androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { granted ->
@@ -197,6 +206,7 @@ class MainActivity : ComponentActivity() {
         if (savedInstanceState == null && intent?.action == ActiveSessionNotification.OPEN_SESSION) openLiveRequest++
         if (savedInstanceState == null && intent?.action == HomeWidgets.OPEN_TODAY) openTodayRequest++
         if (savedInstanceState == null) takeOutingIntent(intent)
+        if (savedInstanceState == null) takeSharedGpx(intent)
         RecipeCapture.load(this)
         if (appLock.controller.state.value.enabled)
             window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
@@ -292,7 +302,8 @@ class MainActivity : ComponentActivity() {
                         else
                             contentHolder.SaveableStateProvider("sport-content") {
                                 SportApp(vm, state, openLiveRequest, { openLiveRequest = 0L }, openOutingRequest, openOutingId,
-                                    openTodayRequest = openTodayRequest, consumeOpenToday = { openTodayRequest = 0L }) {
+                                    openTodayRequest = openTodayRequest, consumeOpenToday = { openTodayRequest = 0L },
+                                    sharedGpx = sharedGpx, consumeSharedGpx = { sharedGpx = null }) {
                                     openOutingRequest = 0L
                                 }
                             }
@@ -438,6 +449,8 @@ fun SportApp(
     openOutingId: String? = null,
     openTodayRequest: Long = 0L,
     consumeOpenToday: () -> Unit = {},
+    sharedGpx: android.net.Uri? = null,
+    consumeSharedGpx: () -> Unit = {},
     consumeOpenOuting: () -> Unit = {},
 ) {
     val protectedAction=rememberProtectedAction {vm.message.value=it;vm.cancelBackupExport()}
@@ -535,6 +548,14 @@ fun SportApp(
         routeOriginTab = tab
         routeOpen = true
         tab = 3
+    }
+    // GPX partagé : Itinéraire d'abord (son ouverture peut vider le planificateur), puis l'import borné et vérifié.
+    LaunchedEffect(sharedGpx) {
+        val uri = sharedGpx ?: return@LaunchedEffect
+        modal = null
+        showRoutes(null)
+        vm.importGpx(uri)
+        consumeSharedGpx()
     }
     // Séance active (recette 0.46, WC-G46-TRAINING-01) : une surface qu'on ouvre et qu'on réduit, jamais
     // un remplacement d'Aujourd'hui. Une séance nouvelle et récente s'ouvre d'elle-même ; une séance restée

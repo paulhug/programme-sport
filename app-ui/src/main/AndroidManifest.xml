@@ -86,6 +86,17 @@
   </provider>
   <activity android:name=".MainActivity" android:exported="true" android:windowSoftInputMode="adjustResize">
    <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+   <!-- Décision du propriétaire (20/11/2026) : importer un tracé GPX par « Partager » (Strava, AllTrails, fichiers).
+        Seule entrée fichier admise, vérifiée exactement par tools/audit_apk_security.py ; le fichier est lu borné puis analysé. -->
+   <intent-filter>
+    <action android:name="android.intent.action.SEND"/>
+    <category android:name="android.intent.category.DEFAULT"/>
+    <data android:mimeType="application/gpx+xml"/>
+    <data android:mimeType="application/gpx"/>
+    <data android:mimeType="application/xml"/>
+    <data android:mimeType="text/xml"/>
+    <data android:mimeType="application/octet-stream"/>
+   </intent-filter>
   </activity>
   <activity android:name=".HealthPrivacyActivity" android:exported="false"/>
   <activity-alias android:name=".ViewHealthPermissionsActivity" android:targetActivity=".HealthPrivacyActivity" android:exported="true" android:permission="android.permission.START_VIEW_PERMISSION_USAGE">

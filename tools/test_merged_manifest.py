@@ -184,6 +184,21 @@ class MergedManifestPolicyTest(unittest.TestCase):
         ET.SubElement(intent, 'data', {A+'scheme': 'file'})
         self.assertFalse(self.check()['passed'])
 
+    def test_gpx_share_is_the_only_admitted_file_entry(self):
+        main = self.node.find('application').find('activity')
+        self.assertTrue(main.get(A+'name').endswith('.MainActivity'))
+        names = {c['check']: c['passed'] for c in manifest_checks(tree(self.node))}
+        self.assertTrue(names['gpx_share_filter_exact'] and names['no_deep_link_or_file_intent_entry'])
+        share = [f for f in main.findall('intent-filter') if f.find('action').get(A+'name') == 'android.intent.action.SEND'][0]
+        for attrs in [{A+'mimeType': 'image/*'}, {A+'mimeType': 'application/gpx+xml', A+'scheme': 'file'}]:
+            with self.subTest(attrs=attrs):
+                extra = ET.SubElement(share, 'data', attrs)
+                self.assertFalse({c['check']: c['passed'] for c in manifest_checks(tree(self.node))}['no_deep_link_or_file_intent_entry'])
+                share.remove(extra)
+        view = ET.SubElement(share, 'action', {A+'name': 'android.intent.action.VIEW'})
+        self.assertFalse({c['check']: c['passed'] for c in manifest_checks(tree(self.node))}['no_deep_link_or_file_intent_entry'])
+        share.remove(view)
+
     def test_user_ca_and_device_transfer_include_fail(self):
         p = self.xml / 'network_security_config.xml'
         original = p.read_text()
