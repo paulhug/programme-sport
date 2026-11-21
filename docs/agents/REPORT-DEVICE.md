@@ -98,3 +98,80 @@ Fichier brut : [`logcat-erreurs.txt`](logcat-erreurs.txt), 2 534 lignes, 216 li�
 - **E** : suivre les redirections Geofabrik (OkHttp `followRedirects`, ou nouvelle URL) et ajouter Réessayer ; revoir la condition « carte utilisée ».
 - **H** : enregistrer une vraie sortie, ou fournir une fixture de sortie en debug.
 - **D/F** : refaire avec la localisation et Health Connect autorisés par le propriétaire, et une clé IA en ligne si on veut tester le routage Mistral/Claude.
+
+---
+
+# Passe 2 — 21/11/2026 (nuit)
+
+- **Builds testés** : `6fb6ad8c3` (installé à 01:30, 6 min 40 s) puis **`b27dd12fb`** (installé à 03:00, 6 min 51 s). Les corrections E1, E2 et C1 sont arrivées sur la branche *après* mon premier pull. Tout ce qui suit porte sur `b27dd12fb`, sauf mention contraire.
+- **Permissions accordées** (consigne du propriétaire) : `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION`, `POST_NOTIFICATIONS` via `pm grant`. Health Connect : 29 lectures, puis historique étendu et arrière-plan, **validés à la main par le propriétaire**.
+- **Clés IA** : saisies par le propriétaire (Mistral, Claude). Je n'ai saisi aucune clé.
+- **Localisation système désactivée** sur le téléphone (`location_mode = 0`). Je ne l'ai pas activée, puisque c'est un réglage système : la position reste indisponible pour toutes les applis.
+- Captures : [`device-captures/passe2/`](device-captures/passe2/) ; comparatif Samsung dans [INSPIRATION-SAMSUNG.md](INSPIRATION-SAMSUNG.md).
+
+## Synthèse passe 2
+
+| Scénario | Verdict | Détail |
+|---|---|---|
+| A. Démarrage à froid | **OK** | 1 814 / 1 651 / 1 654 ms. |
+| **CRASH Explorer** | **PROBLÈME BLOQUANT** | Dès qu'un relief est installé, ouvrir Explorer plante, **de façon systématique et toujours sur `b27dd12fb`**. `NullPointerException` à [DemModulesImpl.kt:103](../../app-ui/src/main/kotlin/com/programmesport/adaptive/DemModulesImpl.kt). `init { refresh() }` (l. 94) s'exécute avant l'initialisation de `idBySlug` (l. 160), qui vaut donc `null`. Correctif : déclarer `idBySlug` avant le bloc `init`, ou le rendre `lazy`. Trace complète : [`crash-explorer-p2.txt`](crash-explorer-p2.txt). Contournement pour la recette : `files/dem` déplacé en `files/dem-sauvegarde-recette` (via `run-as`, accord du propriétaire). |
+| B. Carte | **OK (amélioré)** | B1 corrigé : « Hors de France, Rando affiche le plan OpenStreetMap : la carte IGN ne couvre que la France. Elle revient d'elle-même en France. » Fluidité sur 30 s : **20,3 % d'images saccadées** (32,4 % en passe 1), p90 11 ms, p99 34 ms, **GPU p99 7 ms** (4 950 ms en passe 1). AP 33,6 → 36,2 °C, statut thermique 0. |
+| C. Recherche | **OK** | C1 corrigé : frappe rapide sans perte (New York, Berlin, Ceillac entiers ; bonne ville en premier). |
+| D. Assistant Auto | **PROBLÈME** | Voir D-P2 ci-dessous. |
+| E. Cartes téléchargées | **PROBLÈME** | E1 : la 301 est suivie, mais l'échec devient **« Somme de contrôle Geofabrik illisible : réessaie plus tard. »** (4 s). « Réessayer » est présent ; il affiche « En attente du Wi-Fi et d'une batterie suffisante » (Wi-Fi non facturé validé, batterie 99 %), puis le même échec 70 s plus tard. E2 **OK** : Relief Andorre 27 % → 55 % → 81 % → « Relief prêt · 17 Mo · zooms 0 à 12 » en **21 s**, carte masquée. Ensuite, crash d'Explorer (voir ligne CRASH). |
+| F. Santé / Health Connect | **PROBLÈME** | Voir F-P2. |
+| H. Mode fantôme | **BLOQUÉ** | Aucune sortie importée dans le journal (« Ton journal sportif commence aujourd'hui · ta santé remonte au 22 août 2026 »). Aucune course GPS réelle possible sans déplacer le téléphone. |
+| GPX (partage) | **PROBLÈME** | Mes fichiers > Download > `recette-ceillac.gpx` (5 points, Ceillac) > Partager > « Programme Sport · essai » : l'appli s'ouvre sur l'écran **Itinéraire vide**. Départ et Arrivée vides, aucun tracé, carte restée sur Nimègue (attente de 10 s, rien dans le logcat). Captures `P2-GPX-2` à `P2-GPX-5`. Le filtre `SEND` déclare bien `application/gpx+xml`, `application/octet-stream`, etc. |
+
+### D-P2 — Assistant (Mistral actif)
+- **D-a. Clé enregistrée mais assistant en ligne éteint.** Il faut un second interrupteur, « Assistant en ligne · Désactivé · l'Assistant reste sur le téléphone ». Sans lui, la réponse reste « Application · sans IA ». Activé pendant la recette.
+- **VMA** (Mistral, 21 s) : réponse juste et contextualisée (Cooper, objectif 2 800 m). Mais elle se termine par « tu n'as aucune séance enregistrée », alors que l'import Santé a ramené des séances.
+- **Boucle « depuis ma position »** : « la localisation du téléphone n'est pas autorisée ». Faux : la permission Android est accordée, c'est la localisation système qui est coupée. Le message devrait distinguer « permission refusée » de « localisation Android désactivée ». L'interrupteur « Ma position » de l'appli a été activé en plus, sans effet.
+- **Boucle depuis Ceillac** : D3 toujours présent (« Ce résultat désigne une rue ou une zone » pour le village). D4 toujours présent : « Voir Boucle 1 · 9,13 km » (8 s) ouvre Itinéraire sur Nimègue, sans tracé, Départ rempli et Arrivée vide. Nouvelle bulle « Afficher la carte autour de toi ? Elle se charge depuis internet. » ; répondu « Plus tard ».
+- **« Plus court »** : sur `6fb6ad8c3`, « Assistant en ligne injoignable ; coût éventuellement réservé » (compteur à 0,00 € sur 2,00 €), puis proposition de séance. Sur `b27dd12fb` (D5), juste après une boucle calculée, la réponse reprend mot pour mot la première (« Je peux rechercher « les Baladins Ceillac »… »), sans distance réduite visible ; à confirmer.
+- **« À quelle allure je cours un 10 km »** : santé en ligne coupée, puis activée. Les deux fois : « aucune course enregistrée ces 90 derniers jours ». Les 5 sorties Samsung ne sont pas visibles pour l'assistant, ce qui est cohérent avec F-P2.
+- **Interrupteur « Santé avec l'Assistant en ligne »** : une fois activé (état « coché »), le libellé reste « Désactivé : aucune donnée de santé ne part en ligne » (capture `P2-D-sante-en-ligne`). Libellé faux, ou état faux : à vérifier, c'est un sujet de confidentialité.
+
+### F-P2 — Santé / Health Connect
+1. Avant l'autorisation, « Synchroniser maintenant » ne fait toujours rien. Seul un toucher sur la carte « Accès à autoriser » ouvre l'écran Health Connect. Le correctif F1 (`b0c4bbe76`) n'est pas présent dans `6fb6ad8c3` ; sur `b27dd12fb`, la permission était déjà accordée et je n'ai pas pu retester ce cas.
+2. Après les 29 permissions : synchronisation automatique, « Lecture incomplète. Pas encore de données. Synchronisé · 21 nov. 2 h 26 ». « Synchroniser maintenant » ne change rien.
+3. Pourtant, **Health Connect contient bien les données** (Données et accès > Exercice > 18 nov. : « Jogging · 52 min · Samsung Health »).
+4. Le vrai import passe par la carte d'état, puis « La période à importer » (3 mois), puis « Importer mes données Santé ». Il demande l'historique étendu (validé par le propriétaire). Résultat : « Synchronisation en cours », puis en environ 25 s **« Lecture partielle : des totaux journaliers ont déjà été vérifiés. Les autres lectures restent à reprendre. (code : X:java.lang.IllegalStateException) »**. « Reprendre la synchronisation » donne le même échec en 10 s.
+5. Exception avalée sans trace : [HealthConnectDurableImport.kt:378](../../app-ui/src/main/kotlin/com/programmesport/adaptive/HealthConnectDurableImport.kt) attrape `Throwable` et ne garde que le nom de classe. Rien dans le logcat ; il faudrait au moins un `Log.w` avec la pile en debug.
+6. Données réellement reçues : totaux journaliers (18 nov. : distance 10 km, énergie totale 2 204 kcal ; 21 nov. : 1 559 kcal), « 52 min · 2 séances cette semaine ». **Aucune sortie** n'arrive au journal, d'où H bloqué et l'allure inconnue de l'assistant.
+7. Incohérence : avant l'import, l'écran Santé affiche « Pas de donnée Santé enregistrée depuis le 18 oct. » alors qu'il n'a aucune donnée.
+8. Protection de capture : Le Fil, Corps, Santé et Progrès sortent noirs une fois des données santé présentes. C'est cohérent avec F2, mais Le Fil n'affiche que des séances.
+
+## Données fictives créées (téléphone et compte de test dédiés, accord du propriétaire)
+
+Saisies à la main dans Samsung Health > Ajout rapide :
+
+| Type | Date | Détail |
+|---|---|---|
+| Course | mer. 18 nov., 07:30 | 10,00 km · 52:00 · 5'12"/km |
+| Course | lun. 9 nov., 06:45 | 5,50 km · 27:00 · 4'54"/km |
+| Course | mer. 28 oct., 18:10 | 8,00 km · 44:00 · 5'30"/km |
+| Course | mer. 14 oct., 09:00 | 12,00 km · 1:08:00 · 5'40"/km |
+| Course | ven. 2 oct., 08:15 | 7,00 km · 33:00 · 4'42"/km |
+| Marche | lun. 16 nov., 17:00 | 4,20 km · 50:00 |
+| Sommeil | nuit du 19 au 20 nov. | 23:04 → 06:04 (7 h) |
+| Poids | sam. 21 nov., 01:50 | 72,4 kg |
+
+- **Erreurs de saisie supprimées** : 6 courses enregistrées par erreur à 0,50 km (27 oct., 28 oct., 12 oct., 14 oct., 27 sept., 2 oct.) et une course à 7 km datée du 25 août. Toutes ont été supprimées du journal Samsung (vérifié semaine par semaine). Une course de test de 14 s (démarrage chronométré pour le comparatif) a aussi été supprimée.
+- **FC au repos** : pas de saisie manuelle possible dans cette version de Samsung Health ; rien créé.
+- **Données déjà présentes avant moi** : FC (58-82 bpm, repos 63 bpm le 9 nov.), poids précédent environ 65 kg, marches du 2 et du 8 nov., course de 4 km le 7 nov.
+- Fichier `recette-ceillac.gpx` (5 points) poussé dans `Download/`.
+
+## État laissé sur le téléphone (passe 2)
+
+- `b27dd12fb` installé ; Health Connect autorisé (lecture, historique, arrière-plan) ; Assistant en ligne **activé** ; Santé avec l'Assistant en ligne **activé** (libellé contradictoire) ; « Ma position » de l'appli activé.
+- Relief Andorre **déplacé** en `files/dem-sauvegarde-recette` (la sauvegarde de la passe 1 a été remplacée par le nouveau relief, identique). Pour le remettre : `adb shell run-as com.programmesport.adaptive.debug mv files/dem-sauvegarde-recette files/dem`, mais **seulement après correction du crash**.
+- Samsung Health : refus du partage de position pour la météo. Mode modification de l'accueil ouvert puis quitté par Retour, sans retrait volontaire de tuile.
+
+## Pour la suite
+
+1. Crash `DemModulesImpl` : ordre d'initialisation, correctif trivial et prioritaire.
+2. Import Health Connect : exposer la pile de l'`IllegalStateException`, puis relancer l'import des sorties (exercices).
+3. GPX partagé : brancher l'intent `SEND` sur l'écran Itinéraire (tracé, départ et arrivée).
+4. E1 : contrôle de la somme Geofabrik après redirection ; libellé d'attente Wi-Fi faux.
+5. D : message de localisation (système coupé ou permission refusée) ; D3 et D4 toujours ouverts ; libellé « Santé avec l'Assistant en ligne ».
