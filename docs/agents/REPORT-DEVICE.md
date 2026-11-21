@@ -775,3 +775,67 @@ Le propriétaire précise s'être arrêté environ 10 min sans appuyer sur Pause
 3. **Un arrêt sans Pause disqualifie la sortie :** « Données interrompues… Hors comparaison ». Un arrêt immobile devrait compter comme une pause automatique (la montre le traite ainsi), pas comme une interruption de trace.
 4. **Assistant :** il doit utiliser la durée et l'allure actives (10:44/km), pas la durée totale. Il présente aujourd'hui une marche à 5,6 km/h comme « une allure de balade ».
 5. **Absents chez nous, présents sur la montre :** vitesse moyenne et maximale, rythme maximal, pas, cadence, fréquence cardiaque moyenne et maximale, calories. Ce sont les pistes pour la future fiche de sortie (voir INSPIRATION-SAMSUNG, grille de cartes).
+
+---
+
+# Passe de clôture : 21-22/11/2026, nuit
+
+Build `66fdc7dec` (en-tête Santé, journal du pont HealthBridge). Aucun code modifié. Mot de passe de test de la sauvegarde : `Recette-S21-test`. Localisation active. Journal complet : [`logcat-cloture.txt`](logcat-cloture.txt) (`SessionStart`, `AppOperation`, `Backup`, `HealthBridge`, `HealthImport`).
+
+## Synthèse
+
+| # | Test | Résultat |
+|---|---|---|
+| 1a | Séance du jour, « Commencer cette séance » | **PROBLÈME** : refusée, `START_PREVIEW_STALE` ; la tête changée est désormais `outdoor_activity_link=1, raw_activity=1` (la sortie du soir) ([01](device-captures/cloture/01-seance-jour.jpg)) |
+| 1b | Séance du bouton Play | **Non testable** : le bouton central n'est plus « Voir la séance proposée » mais « Vérifier. Une décision t'attend. Un import attend ta vérification » ; il ouvre la fiche de la marche du soir |
+| 2 | Sauvegarde avec le mot de passe de test | **PROBLÈME (BLOQUANT)** : deux champs remplis (16 caractères chacun, clavier fermé entre les deux), puis « Choisir le fichier » : la fenêtre se ferme, **aucun sélecteur** ne s'ouvre (`MainActivity` reste au premier plan), aucun fichier n'est créé |
+| 3a | En-tête Santé | **Corrigé après synchronisation** : « Lecture à vérifier… » à l'ouverture, puis, après « Synchroniser maintenant », « 37 à valider. Mesures · 21 nov. 1 h 50. Synchronisé · 21 nov. 17 h 05 ». « 37 à valider » n'ouvre aucune liste d'éléments à valider. |
+| 3b | Aperçu « activités sportives » | **Absent** : le pont ne propose rien (`offered=0`) |
+| 3c | Distances dans Le Fil | **PROBLÈME** : les courses importées restent sans distance (`withoutDistance=11`) ; seule la marche GPS du soir a une distance (1,7 km) |
+| 4 | Sortie de 1 min, puis « Terminer » | **OK** : 1 appui, fenêtre de confirmation en 2,4 s au plus ; 1 appui sur « Terminer » dans la fenêtre, résumé en 7,1 s au plus (mesures incluant environ 2 s de relecture d'écran par cycle). Résumé : « Marche · 18 m · 1 min 20 s », 18 m alors que le téléphone était **immobile** (bruit GPS compté comme distance). Sortie de test supprimée. |
+
+## Toutes les lignes des journaux
+```
+11-21 23:43:25.172 W/SessionStart( 4884): preview stale: plan=true heads={outdoor_activity_link=1, raw_activity=1} day=2026-11-21/2026-11-21 zone=Europe/Paris/Europe/Paris catalogue=true epoch=0/0
+11-21 23:43:25.173 W/AppOperation( 4884): operation failed: com.programmesport.adaptive.AppModel$PublicOperationRefusal: java.lang.IllegalArgumentException: START_PREVIEW_STALE
+11-21 23:43:25.173 W/AppOperation( 4884): com.programmesport.adaptive.AppModel$PublicOperationRefusal: java.lang.IllegalArgumentException: START_PREVIEW_STALE
+11-21 23:43:25.173 W/AppOperation( 4884): 	at com.programmesport.adaptive.AppModel.requireSessionPreview(AppModel.kt:902)
+11-21 23:43:25.173 W/AppOperation( 4884): 	at com.programmesport.adaptive.AppModel.access$requireSessionPreview(AppModel.kt:210)
+11-21 23:43:25.173 W/AppOperation( 4884): 	at com.programmesport.adaptive.AppModel$start$3.invokeSuspend(AppModel.kt:2101)
+11-21 23:43:25.173 W/AppOperation( 4884): 	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+11-21 23:43:25.173 W/AppOperation( 4884): 	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)
+11-21 23:43:25.173 W/AppOperation( 4884): 	at android.os.Handler.handleCallback(Handler.java:959)
+11-21 23:43:25.173 W/AppOperation( 4884): 	at android.os.Handler.dispatchMessage(Handler.java:100)
+11-21 23:43:25.173 W/AppOperation( 4884): 	at android.os.Looper.loopOnce(Looper.java:257)
+11-21 23:43:25.173 W/AppOperation( 4884): 	at android.os.Looper.loop(Looper.java:342)
+11-21 23:43:25.173 W/AppOperation( 4884): 	at android.app.ActivityThread.main(ActivityThread.java:9634)
+11-21 23:43:25.173 W/AppOperation( 4884): 	at java.lang.reflect.Method.invoke(Native Method)
+11-21 23:43:25.173 W/AppOperation( 4884): 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:619)
+11-21 23:43:25.173 W/AppOperation( 4884): 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:929)
+11-21 23:43:25.173 W/AppOperation( 4884): Caused by: java.lang.IllegalArgumentException: START_PREVIEW_STALE
+11-21 23:43:25.173 W/AppOperation( 4884): 	at com.programmesport.adaptive.AppModel.requireSessionPreview(AppModel.kt:903)
+11-21 23:43:25.173 W/AppOperation( 4884): 	... 12 more
+11-21 23:46:42.935 I/Backup  ( 4884): prepare export scope=BOTH activity=true
+11-21 23:47:24.621 I/HealthBridge( 4884): archive sessions=17 candidates=2 known=2 alreadyOffered=0 withoutDistance=11 additions=0
+11-21 23:47:24.622 I/HealthBridge( 4884): offered=0
+11-21 23:47:25.434 I/HealthBridge( 4884): archive sessions=17 candidates=2 known=2 alreadyOffered=0 withoutDistance=11 additions=0
+11-21 23:47:25.435 I/HealthBridge( 4884): offered=0
+```
+Aucune ligne `HealthImport` : aucun import manuel n'a été relancé.
+
+## Lecture des journaux
+- **Séances proposées :** l'aperçu est déclaré périmé dès qu'une autre « tête » du journal change (tour de l'Assistant en passe finale ; activité Outdoor ou brute ici). Toute activité nouvelle bloque donc la séance du jour, jusqu'à régénération de la proposition, qu'aucun bouton ne déclenche.
+- **Sauvegarde :** le seul signe de vie est `prepare export scope=BOTH activity=true`. Le lancement du sélecteur de fichiers (création de document) ne suit pas.
+- **Pont Santé vers journal :** 17 séances dans l'archive, 2 candidates déjà connues, **11 sans distance**, 0 ajout, 0 proposition. Les distances de Samsung Health (saisie manuelle, 10 km, 5,5 km…) ne sont pas rattachées aux séances.
+
+## Autres constats
+- **« Voir le bilan » bloque le départ d'une sortie :** après la sortie du soir, le menu « Partir » ne propose plus « Démarrer une sortie », seulement « Tracer un parcours » et « Voir le bilan », même après « Fermer ». Seul un arrêt forcé de l'appli rend le bouton. C'est probablement la cause des « plusieurs appuis » ressentis par le propriétaire.
+- **Dénivelé de la marche du soir recalculé :** 19,12 m sur le bilan (100,57 m affichés le soir même ; 11 m mesurés par la montre).
+- **Sortie immobile :** 18 m comptés en 1 min 20 s. Le bruit GPS à l'arrêt devient de la distance.
+
+## État laissé
+- Build `66fdc7dec`.
+- Marche du soir gardée au journal (1,7 km).
+- Sortie de test de 1 min supprimée.
+- Aucune sauvegarde créée.
+- Ambition « Faire 50 pompes d'affilée en mars » (créée pendant l'audit) toujours présente.

@@ -1,0 +1,25 @@
+﻿--------- beginning of main
+11-21 23:43:25.172 W/SessionStart( 4884): preview stale: plan=true heads={outdoor_activity_link=1, raw_activity=1} day=2026-11-21/2026-11-21 zone=Europe/Paris/Europe/Paris catalogue=true epoch=0/0
+11-21 23:43:25.173 W/AppOperation( 4884): operation failed: com.programmesport.adaptive.AppModel$PublicOperationRefusal: java.lang.IllegalArgumentException: START_PREVIEW_STALE
+11-21 23:43:25.173 W/AppOperation( 4884): com.programmesport.adaptive.AppModel$PublicOperationRefusal: java.lang.IllegalArgumentException: START_PREVIEW_STALE
+11-21 23:43:25.173 W/AppOperation( 4884): 	at com.programmesport.adaptive.AppModel.requireSessionPreview(AppModel.kt:902)
+11-21 23:43:25.173 W/AppOperation( 4884): 	at com.programmesport.adaptive.AppModel.access$requireSessionPreview(AppModel.kt:210)
+11-21 23:43:25.173 W/AppOperation( 4884): 	at com.programmesport.adaptive.AppModel$start$3.invokeSuspend(AppModel.kt:2101)
+11-21 23:43:25.173 W/AppOperation( 4884): 	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+11-21 23:43:25.173 W/AppOperation( 4884): 	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)
+11-21 23:43:25.173 W/AppOperation( 4884): 	at android.os.Handler.handleCallback(Handler.java:959)
+11-21 23:43:25.173 W/AppOperation( 4884): 	at android.os.Handler.dispatchMessage(Handler.java:100)
+11-21 23:43:25.173 W/AppOperation( 4884): 	at android.os.Looper.loopOnce(Looper.java:257)
+11-21 23:43:25.173 W/AppOperation( 4884): 	at android.os.Looper.loop(Looper.java:342)
+11-21 23:43:25.173 W/AppOperation( 4884): 	at android.app.ActivityThread.main(ActivityThread.java:9634)
+11-21 23:43:25.173 W/AppOperation( 4884): 	at java.lang.reflect.Method.invoke(Native Method)
+11-21 23:43:25.173 W/AppOperation( 4884): 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:619)
+11-21 23:43:25.173 W/AppOperation( 4884): 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:929)
+11-21 23:43:25.173 W/AppOperation( 4884): Caused by: java.lang.IllegalArgumentException: START_PREVIEW_STALE
+11-21 23:43:25.173 W/AppOperation( 4884): 	at com.programmesport.adaptive.AppModel.requireSessionPreview(AppModel.kt:903)
+11-21 23:43:25.173 W/AppOperation( 4884): 	... 12 more
+11-21 23:46:42.935 I/Backup  ( 4884): prepare export scope=BOTH activity=true
+11-21 23:47:24.621 I/HealthBridge( 4884): archive sessions=17 candidates=2 known=2 alreadyOffered=0 withoutDistance=11 additions=0
+11-21 23:47:24.622 I/HealthBridge( 4884): offered=0
+11-21 23:47:25.434 I/HealthBridge( 4884): archive sessions=17 candidates=2 known=2 alreadyOffered=0 withoutDistance=11 additions=0
+11-21 23:47:25.435 I/HealthBridge( 4884): offered=0
