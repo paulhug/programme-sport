@@ -100,8 +100,11 @@ class PrivateSurfaceSavedStateJourneyTest {
                 android=LocalSaveableStateRegistry.current
                 MaterialTheme {HealthConnectDataEntry(db.data,transport,browseOnly=true) {}}
             }
+            // L'attente porte sur ce qu'elle annonce : le champ de date est modifiable (lecture initiale terminée), pas seulement
+            // le texte d'introduction, qui paraît avant la fin de la lecture et laissait la saisie échouer sous charge.
             compose.awaitOrDump("Archive navigation editable") {
-                compose.onAllNodesWithText("Samsung et Health Connect partagent les mêmes épisodes, avec toutes les sources conservées.").fetchSemanticsNodes().isNotEmpty()
+                compose.onAllNodesWithText("Samsung et Health Connect partagent les mêmes épisodes, avec toutes les sources conservées.").fetchSemanticsNodes().isNotEmpty() &&
+                    compose.onAllNodes(hasTestTag("health-browse-date") and isEnabled()).fetchSemanticsNodes().isNotEmpty()
             }
             compose.onNodeWithTag("health-browse-date").performScrollTo().performTextReplacement(secret)
             noPrivateSavedState();restore.emulateSavedInstanceStateRestore()
