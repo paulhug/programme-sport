@@ -2258,9 +2258,16 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         run(onError) {
             val snapshot = Snapshot(repo.current(), true)
             val fresh = onDemandFacts(snapshot, facts.declinedToday)
-            require(dataEpoch.value == expectedDataEpoch && sessionContextFingerprint(facts, bodyweightOnly) == sessionContextFingerprint(fresh, bodyweightOnly)) {
-                "Les faits de cet aperçu ont changé. Relance la consultation avant de commencer."
+            if (dataEpoch.value != expectedDataEpoch || sessionContextFingerprint(facts, bodyweightOnly) != sessionContextFingerprint(fresh, bodyweightOnly)) {
+                if (BuildConfig.DEBUG) android.util.Log.w("SessionStart", "on-demand facts changed: epoch=${dataEpoch.value == expectedDataEpoch}")
+                throw PublicOperationRefusal("Les faits de cet aperçu ont changé. Relance la consultation avant de commencer.",
+                    IllegalArgumentException("ON_DEMAND_FACTS_CHANGED"))
             }
+            // Audit du 21/11 (n° 5) : la séance à la demande partait sans horloge de séance, d'où « Reprendre une séance
+            // conservée » et « Durée inconnue » dès le départ. Elle reçoit la même ancre que toute séance démarrée.
+            val clock = activeSession.runtime.clock.now()
+            val session = if (session.timing != null) session else session.copy(started = clock.wall,
+                timing = SessionTiming(clock, issue = if (clock.boot == "unknown") SessionClockIssue.UNKNOWN_ORIGIN else null))
             val refusal = SessionChange.guardedWrite(
                 onDemandGate, pack, fresh, view, session, bodyweightOnly,
             ) {
@@ -2275,7 +2282,10 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                     require(dataEpoch.value == expectedDataEpoch) { "Les données ont été remplacées. Relis une nouvelle proposition." }
                 })
             }
-            if (refusal != null) error(refusal)
+            if (refusal != null) {
+                if (BuildConfig.DEBUG) android.util.Log.w("SessionStart", "on-demand refused: $refusal")
+                throw PublicOperationRefusal(refusal, IllegalStateException("ON_DEMAND_START_REFUSED"))
+            }
             if (!activeSession.startFromVisibleUi(session.id)) message.value = "Séance enregistrée ; service de fond indisponible."
             onSaved()
         }
