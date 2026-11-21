@@ -284,7 +284,13 @@ internal fun healthSyncResultFacts(data: HealthDataStore, snapshot: Snapshot, fa
     // 17 h 05 » affichait encore « Lecture à vérifier »).
     if (!manualSummaryIsSuccess) facts.error?.let(errors::add)
     if (facts.error != null && manualSummaryPriority < 2 && !manualSummaryIsSuccess) { manualSummary = facts.error; manualSummaryIsSuccess = false }
-    return facts.copy(openingSync = openings.channels, samsungDirectActive = openings.samsungDirectActive,
+    // Passe finale du S21+ : l'en-tête lisait l'erreur et la date de la synchronisation AUTOMATIQUE seules ; un import
+    // manuel réussi (« À jour · 17 h 05 ») restait « Lecture à vérifier · date inconnue ». Il compte désormais pour les deux.
+    val manualSuccessAt = hcManual?.takeIf { manualSummaryIsSuccess && it.phase == HealthManualImportPhase.SUCCEEDED }?.finishedAt
+        ?.let { runCatching { java.time.Instant.parse(it).toEpochMilli() }.getOrNull() }
+    return facts.copy(error = if (manualSummaryIsSuccess) null else facts.error,
+        lastSuccess = listOfNotNull(facts.lastSuccess, manualSuccessAt).maxOrNull(),
+        openingSync = openings.channels, samsungDirectActive = openings.samsungDirectActive,
         readingNow = reading, manualReview = reviewWaiting, result = SyncResultFacts(activeSources.distinct().joinToString(" · ").ifEmpty { "Health Connect" },
             dates.values.maxOrNull(), successes.maxOrNull(), rows, pending, errors.distinct().joinToString(" ; ").takeIf { it.isNotEmpty() },
             automatic = openings.channels.isNotEmpty(), reviewSource = reviewSource, manualConfirmed = manualConfirmed, summaryFr=manualSummary, summaryIsSuccess=manualSummaryIsSuccess))
