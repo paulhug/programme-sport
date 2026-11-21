@@ -732,3 +732,26 @@ Séance du bouton Play, 19:54:30 : lignes identiques (`preview stale: plan=true 
 - Une séance libre « Marche · endurance » arrêtée sans série (historique « abandonnée »).
 - Aucune sauvegarde créée.
 - 31 permissions Health Connect.
+
+## Passe finale, complément : vraie sortie dehors (propriétaire, 21/11 à 20:45)
+
+Sortie faite par le propriétaire, téléphone débranché, en marchant. Constats du propriétaire, puis relevés sur le téléphone. Aucune capture de carte ni aucune coordonnée n'est mise dans le dépôt.
+
+| Point | Résultat |
+|---|---|
+| Position reçue, distance qui avance | **OK** : 1,7 km mesurés |
+| Allure pendant la sortie | **OK** : elle varie en direct (propriétaire) |
+| Écran éteint | **OK** : l'enregistrement continue (propriétaire) |
+| Arrêt | **GÊNANT** : il faut appuyer plusieurs fois sur « Terminer », environ 10 à 13 s avant que la sortie s'arrête (propriétaire). Le journal de ce moment n'est plus disponible (tampon écrasé). |
+| Écran de fin | « Marche · 1,7 km · 28 min 2 s · Trace incomplète », avec Distance 1,7 km, Durée 28 min 2 s, Dénivelé 100,57 m et **Allure 10:44/km**. Bouton « Garder dans mon journal ». |
+| Le Fil | Sortie présente : « Marche · **19 min** · 1,7 km · Réalisé · Mesuré · Outdoor GPS · trace incomplète ou non qualifiée ». La semaine affiche 1,7 km et 13 activités au total. |
+| Fiche de la sortie | Distance mesurée 1,7 km ; Durée totale **28 min** (pauses comprises) ; Durée active **18 min** ; « Données interrompues : cette sortie ne sert pas de référence. Hors comparaison ». **Pas d'allure** sur la fiche, ni de grille de cartes. |
+| Assistant (Mistral) | **Utilise la sortie** : « D'après ta dernière sortie, aujourd'hui : 1,73 km en 28 minutes, soit environ **16 min 10 au kilomètre**, ce qui fait environ 3,7 km/h. C'est une allure de balade… » |
+
+**Incohérences relevées**
+- **Trois durées pour la même sortie :** 28 min 2 s sur l'écran de fin, 19 min dans Le Fil, 18 min actives sur la fiche. Le Fil arrondit l'active à 19 au lieu de 18, ou utilise une autre base.
+- **Deux allures :** 10:44/km à l'écran de fin (sur la durée active, 1,73 km en environ 18,6 min) contre 16:10/km pour l'assistant (sur la durée totale de 28 min). L'assistant en conclut « allure de balade », alors que l'allure active correspond à une marche rapide (environ 5,6 km/h).
+- **Trace « incomplète » :** la sortie est marquée « Données interrompues… Hors comparaison », alors que le propriétaire a marché sans interruption volontaire. Sans le journal de la sortie, impossible de dire quelles coupures GPS ont été détectées.
+- **« Outdoor GPS »** dans Le Fil : nom interne.
+
+**À corriger en priorité :** l'arrêt de la sortie qui ne répond pas, l'allure à afficher sur la fiche, et une seule durée et une seule allure de référence (active) partagées par l'écran de fin, Le Fil, la fiche et l'assistant.
