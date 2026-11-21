@@ -154,7 +154,8 @@ class AssistantToolbox(
         if (rows.isEmpty()) return "Aucune activité réalisée enregistrée sur les $days derniers jours."
         val lines = rows.take(40).map { act ->
             listOfNotNull(day(act.at), act.sport, act.distanceM?.let { "%.1f km".format(java.util.Locale.FRANCE, it / 1000) },
-                act.duration?.let { "${it / 60} min" }, "id ${act.id}").joinToString(" · ")
+                act.duration?.let { "${it / 60} min" }, act.activeDuration?.takeIf { it != act.duration }?.let { "${it / 60} min en mouvement" },
+                movingPaceFr(act)?.let { "allure $it" }, "id ${act.id}").joinToString(" · ")
         }
         val total = rows.sumOf { it.distanceM ?: 0.0 } / 1000
         return "Activités réalisées (une ligne = une séance), ${rows.size} sur $days jours" + (if (rows.size > 40) ", 40 plus récentes affichées" else "") + " :\n" +
@@ -221,4 +222,13 @@ class AssistantToolbox(
                 obj("phrase" to string("L'ambition telle que dite."), required = listOf("phrase"))),
         )
     }
+}
+
+/** L'allure d'une séance, toujours sur le temps EN MOUVEMENT (recette S21+ : l'assistant divisait par la durée totale, arrêts compris). */
+internal fun movingPaceFr(a: Activity): String? {
+    val d = a.distanceM?.takeIf { it >= 200 } ?: return null
+    val s = (a.activeDuration ?: a.duration)?.toDouble() ?: return null
+    val perKm = s / (d / 1000)
+    if (perKm !in 120.0..1800.0) return null
+    return "${perKm.toInt() / 60}'${"%02d".format(perKm.toInt() % 60)}\"/km" + if (a.activeDuration != null) " en mouvement" else ""
 }

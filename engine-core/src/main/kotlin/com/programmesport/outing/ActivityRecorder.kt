@@ -125,6 +125,8 @@ class ActivityRecorder(val id: String, val kind: OutdoorKind) {
     private var ascent = 0.0
     private var descent = 0.0
     private var climbPairs = 0
+    /** Palier d'altitude retenu : le bruit vertical du GPS (quelques mètres) ne s'additionne plus en dénivelé. */
+    private var climbReference: Double? = null
     private var missingClimb = 0
     /** Dernier échantillon retenu : ordre, doublon, trou et saut se lisent d'un point au suivant. */
     private var lastAccepted: GpsSample? = null
@@ -303,13 +305,21 @@ class ActivityRecorder(val id: String, val kind: OutdoorKind) {
         val eb = sample.elevationM
         if (ea == null || eb == null) missingClimb += 1
         else {
-            val d = eb - ea
-            if (d > 0) ascent += d else descent -= d
+            // Recette S21+ (montre de référence) : 100 m comptés pour 11 m réels sur du plat. Une variation ne compte
+            // qu'une fois dépassé ELEVATION_STEP_M depuis le dernier palier retenu (hystérésis, comme les montres GPS).
+            val reference = climbReference ?: ea
+            val d = eb - reference
+            if (kotlin.math.abs(d) >= ELEVATION_STEP_M) {
+                if (d > 0) ascent += d else descent -= d
+                climbReference = eb
+            } else climbReference = reference
             climbPairs += 1
         }
     }
 
     companion object {
+        /** Seuil d'hystérésis du dénivelé GPS, en mètres. */
+        const val ELEVATION_STEP_M = 5.0
         fun capMps(kind: OutdoorKind): Double = when (kind) {
             OutdoorKind.WALK -> 3.0
             OutdoorKind.HIKE -> 4.0
