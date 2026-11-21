@@ -267,7 +267,12 @@ internal fun RoutePlannerScreen(
         onFailure={recordingOpenError=it})
     val outingActive=recordingState.phase in setOf(OutdoorRecordingPhase.RECORDING,OutdoorRecordingPhase.PAUSED,OutdoorRecordingPhase.INTERRUPTED)
     val startEntry=com.programmesport.experience.outdoor.OutdoorStart.entry(usableSelection!=null,outingActive || trackingRoute)
-    val retainedRecap=recordingState.metadata!=null && recordingState.phase==OutdoorRecordingPhase.FINISHED
+    // Recette S21+ : une sortie terminée ET déjà gardée au journal ne doit plus remplacer « Démarrer une sortie » par
+    // « Voir le bilan » (il fallait un arrêt forcé). Un bilan pas encore gardé reste prioritaire : rien n'est perdu.
+    val finishedRecap=recordingState.metadata!=null && recordingState.phase==OutdoorRecordingPhase.FINISHED
+    val recapKept=finishedRecap && recordingState.metadata?.id?.let { id ->
+        snapshot.activities.any { a -> a.sources.any { it.recordId == "outdoor:$id" } } } == true
+    val retainedRecap=finishedRecap && !recapKept
     val mapEntryLabel=if(retainedRecap) "Voir le bilan" else startEntry.labelFr
     fun enterOuting() {
         if(retainedRecap) {openOuting();return}
