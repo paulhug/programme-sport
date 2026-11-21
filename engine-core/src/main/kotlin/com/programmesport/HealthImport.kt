@@ -113,7 +113,9 @@ object HealthImport {
                     require(
                         a.rpe == null &&
                             a.carriedKg == null &&
-                            a.distanceM == null &&
+                            // D-61 : une distance mesurée par la source (DistanceRecord de la même application pendant
+                            // la séance) est admise ; jamais une distance calculée, et toujours finie, positive, plausible.
+                            (a.distanceM == null || a.distanceM!!.let { it.isFinite() && it > 0 && it <= 1_000_000 }) &&
                             a.targets.isEmpty()
                     )
                 }

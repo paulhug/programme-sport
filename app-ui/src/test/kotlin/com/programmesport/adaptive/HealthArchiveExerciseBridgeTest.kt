@@ -51,7 +51,7 @@ class HealthArchiveExerciseBridgeTest {
             val store = MemoryStore()
             var archive = listOf(jog("hc-1", "2026-11-18T07:00:00Z", 52), jog("hc-2", "2026-11-19T07:00:00Z", 30))
             var through: Long? = null
-            val bridge = HealthArchiveExerciseBridge(store, repo::healthSnapshot, { from, until -> archive.filter { Instant.parse(it.time.end!!) > from && Instant.parse(it.time.start) < until } }, { through }, { through = it })
+            val bridge = HealthArchiveExerciseBridge(store, repo::healthSnapshot, sessions = { from, until -> archive.filter { Instant.parse(it.time.end!!) > from && Instant.parse(it.time.start) < until } }, watermark = { through }, setWatermark = { through = it })
 
             assertEquals(2, bridge.offer(now, "Europe/Paris"))
             assertTrue("rien au journal avant confirmation", repo.current().none { it.kind == "activity" })
@@ -81,6 +81,36 @@ class HealthArchiveExerciseBridgeTest {
             store.save(store.checkpoint.revision, store.checkpoint.state.copy(records = emptyList()))
             assertEquals(0, bridge.offer(now + 7_200_000, "Europe/Paris"))
             assertEquals(2, repo.current().count { it.kind == "activity" && !it.deleted })
+        } finally { db.close() }
+    }
+
+    private fun distance(id: String, start: String, end: String, metres: Double, app: String = "com.sec.android.app.shealth") = RawHealthRecord(
+        RecordKey("health_connect", "DistanceRecord", id), MeasureTime(start, end, 3600),
+        Provenance(app, sdkVersion = "SYNTHETIC"), "2026-11-21T08:00:00Z",
+        buildJsonObject { put("distance", buildJsonObject { put("value", metres); put("unit", "m") }) })
+
+    @Test fun theSourceDistanceOfTheSameAppInsideTheSessionIsKeptOtherDistancesAreIgnored() = runBlocking {
+        val db = Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext<Context>(), LocalDatabase::class.java)
+            .build().also(restoreOwner::attach)
+        val repo = Repository(db, clock)
+        try {
+            val store = MemoryStore()
+            val sessions = listOf(jog("hc-1", "2026-11-18T07:00:00Z", 52), jog("hc-2", "2026-11-19T07:00:00Z", 30))
+            val archiveDistances = listOf(
+                distance("d1", "2026-11-18T07:00:00Z", "2026-11-18T07:30:00Z", 5_100.0),
+                distance("d2", "2026-11-18T07:30:00Z", "2026-11-18T07:52:00Z", 3_900.0),
+                distance("autre-app", "2026-11-18T07:10:00Z", "2026-11-18T07:20:00Z", 2_000.0, app = "com.strava"),
+                distance("hors-intervalle", "2026-11-18T07:50:00Z", "2026-11-18T08:10:00Z", 1_000.0),
+                // Séance hc-2 : seule une autre application a mesuré une distance.
+                distance("hc2-autre", "2026-11-19T07:00:00Z", "2026-11-19T07:30:00Z", 4_000.0, app = "com.strava"))
+            val bridge = HealthArchiveExerciseBridge(store, repo::healthSnapshot, { _, _ -> sessions },
+                { from, until -> archiveDistances.filter { Instant.parse(it.time.end!!) > from && Instant.parse(it.time.start) < until } },
+                { null }, { })
+            assertEquals(2, bridge.offer(now, "Europe/Paris"))
+            fun activity(id: String) = Codec.json.decodeFromString<Activity>(store.checkpoint.state.records.first { it.sourceId == id }.payload)
+            assertEquals("même application, dans l'intervalle", 9_000.0, activity("record/hc-1").distanceM!!, 0.0)
+            assertTrue(activity("record/hc-1").notes!!.contains("somme des enregistrements Distance"))
+            assertNull("aucune distance de la même application : absente", activity("record/hc-2").distanceM)
         } finally { db.close() }
     }
 }

@@ -125,6 +125,9 @@ open class SportApplication : Application() {
             sessions = { from, until -> kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
                 com.programmesport.healtharchive.HealthDataFiles.open(this@SportApplication)
                     .current(from, until, limit = 2000, types = setOf("ExerciseSessionRecord")).records.map { it.raw } } },
+            distances = { from, until -> kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                com.programmesport.healtharchive.HealthDataFiles.open(this@SportApplication)
+                    .current(from, until, limit = 5000, types = setOf("DistanceRecord")).records.map { it.raw } } },
             watermark = { prefs.getLong("through", -1L).takeIf { it >= 0 } },
             setWatermark = { prefs.edit().putLong("through", it).apply() })
     }

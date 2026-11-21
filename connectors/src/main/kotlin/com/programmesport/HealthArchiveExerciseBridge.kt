@@ -5,7 +5,9 @@ import com.programmesport.healtharchive.RawHealthRecord
 import java.time.Duration
 import java.time.Instant
 import java.time.ZoneOffset
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.doubleOrNull
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonPrimitive
 
@@ -43,10 +45,31 @@ class HealthArchiveExerciseBridge(
     private val store: HealthSyncStore,
     private val journal: suspend () -> HealthJournalSnapshot,
     private val sessions: suspend (from: Instant, until: Instant) -> List<RawHealthRecord>,
+    /** Les DistanceRecord de l'archive sur l'intervalle d'une séance (lecture bornée à cette séance). */
+    private val distances: suspend (from: Instant, until: Instant) -> List<RawHealthRecord> = { _, _ -> emptyList() },
     private val watermark: () -> Long?,
     private val setWatermark: (Long) -> Unit,
 ) {
-    fun record(raw: RawHealthRecord, zone: String): IncomingHealthRecord? {
+    /**
+     * Distance de la séance telle que la source l'a mesurée : somme des DistanceRecord de la MÊME application, entièrement
+     * contenus dans [début, fin]. Samsung Health range la distance d'une séance ainsi. Sans tel enregistrement : absente.
+     */
+    fun distanceM(session: RawHealthRecord, others: List<RawHealthRecord>): Double? {
+        val start = runCatching { Instant.parse(session.time.start) }.getOrNull() ?: return null
+        val end = session.time.end?.let { runCatching { Instant.parse(it) }.getOrNull() } ?: return null
+        val origin = session.provenance.application?.ifBlank { null } ?: return null
+        val parts = others.filter { it.key.provider == "health_connect" && it.key.type == "DistanceRecord" && it.provenance.application == origin }
+            .mapNotNull { d ->
+                val from = runCatching { Instant.parse(d.time.start) }.getOrNull() ?: return@mapNotNull null
+                val until = d.time.end?.let { runCatching { Instant.parse(it) }.getOrNull() } ?: return@mapNotNull null
+                val q = d.fields["distance"] as? JsonObject ?: return@mapNotNull null
+                val metres = q["value"]?.jsonPrimitive?.doubleOrNull?.takeIf { q["unit"]?.jsonPrimitive?.contentOrNull == "m" && it.isFinite() && it >= 0 }
+                metres?.takeIf { !from.isBefore(start) && !until.isAfter(end) }
+            }
+        return parts.takeIf { it.isNotEmpty() }?.sum()?.takeIf { it > 0 }
+    }
+
+    fun record(raw: RawHealthRecord, zone: String, distanceM: Double? = null): IncomingHealthRecord? {
         if (raw.key.provider != "health_connect" || raw.key.type != "ExerciseSessionRecord" || raw.key.externalId.isBlank()) return null
         val start = runCatching { Instant.parse(raw.time.start) }.getOrNull() ?: return null
         val end = raw.time.end?.let { runCatching { Instant.parse(it) }.getOrNull() } ?: return null
@@ -56,9 +79,14 @@ class HealthArchiveExerciseBridge(
         val sport = HealthExerciseSports.of(type)
         val offset = raw.time.startOffsetSeconds?.let { ZoneOffset.ofTotalSeconds(it).id }
         val updated = (raw.provenance.modifiedAt ?: raw.importedAt).let { runCatching { Instant.parse(it).toEpochMilli() }.getOrNull() } ?: start.toEpochMilli()
-        return HealthImport.activity("record/${raw.key.externalId}", sport, start.toEpochMilli(), offset ?: zone, seconds,
-            raw.provenance.application?.ifBlank { null } ?: "origine non renseignée", updated,
-            HealthExerciseSports.notes(raw.fields["title"]?.jsonPrimitive?.contentOrNull, sport, type, offset == null, zone))
+        val notes = HealthExerciseSports.notes(raw.fields["title"]?.jsonPrimitive?.contentOrNull, sport, type, offset == null, zone)
+        val base = HealthImport.activity("record/${raw.key.externalId}", sport, start.toEpochMilli(), offset ?: zone, seconds,
+            raw.provenance.application?.ifBlank { null } ?: "origine non renseignée", updated, notes)
+        if (distanceM == null) return base
+        val activity = Codec.json.decodeFromString(Activity.serializer(), base.payload)
+        val withDistance = activity.copy(distanceM = distanceM, notes = notes.replace("effort et distance non fournis",
+            "distance : somme des enregistrements Distance de la même application pendant la séance ; effort non fourni"))
+        return base.copy(payload = Codec.json.encodeToString(Activity.serializer(), withDistance))
     }
 
     /** Ajoute à l'aperçu les séances de l'archive inconnues du journal ; rend leur nombre. */
@@ -74,7 +102,12 @@ class HealthArchiveExerciseBridge(
         val known = snapshot.knownSourceIds + snapshot.historicalLinks.keys +
             snapshot.heads.filter { it.source in setOf(HealthImport.SOURCE, HealthSourcePriority.SEPARATE) }.mapNotNull { it.sourceId } +
             checkpoint.state.records.map { it.sourceId } + checkpoint.state.deletions.map { it.sourceId }
-        val fresh = raw.mapNotNull { record(it, zone) }.filter { it.at < now && HealthImport.validate(it) && it.sourceId !in known }
+        val fresh = raw.filter { it.key.type == "ExerciseSessionRecord" }.mapNotNull { session ->
+            val start = runCatching { Instant.parse(session.time.start) }.getOrNull()
+            val end = session.time.end?.let { runCatching { Instant.parse(it) }.getOrNull() }
+            val metres = if (start != null && end != null && end > start) distanceM(session, distances(start, end)) else null
+            record(session, zone, metres)
+        }.filter { it.at < now && HealthImport.validate(it) && it.sourceId !in known }
             .distinctBy { it.sourceId }
         if (fresh.isNotEmpty()) {
             require(checkpoint.state.records.size + checkpoint.state.deletions.size + fresh.size <= 5000) {
