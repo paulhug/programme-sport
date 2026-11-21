@@ -25,6 +25,28 @@ object HealthExerciseSports {
         else -> "other"
     }
 
+    /** Une distance de source : un DistanceRecord avec son intervalle, son application d'origine et sa valeur en mètres. */
+    data class DistancePart(val start: Instant, val end: Instant, val origin: String, val metres: Double)
+
+    /**
+     * Distance d'une séance telle que la source l'a mesurée, IDENTIQUE pour la synchronisation automatique et l'archive :
+     * somme des DistanceRecord de la même application, entièrement contenus dans [début, fin]. Aucun : absente.
+     */
+    fun sessionDistance(start: Instant, end: Instant, origin: String?, parts: List<DistancePart>): Double? {
+        if (origin.isNullOrBlank() || !end.isAfter(start)) return null
+        return parts.filter { it.origin == origin && !it.start.isBefore(start) && !it.end.isAfter(end) && it.metres.isFinite() && it.metres >= 0 }
+            .takeIf { it.isNotEmpty() }?.sumOf { it.metres }?.takeIf { it > 0 }
+    }
+
+    /** La même activité, avec la distance de la source et une note qui dit d'où elle vient. */
+    fun withDistance(record: IncomingHealthRecord, metres: Double?): IncomingHealthRecord {
+        if (metres == null) return record
+        val activity = Codec.json.decodeFromString(Activity.serializer(), record.payload)
+        val notes = activity.notes?.replace("effort et distance non fournis",
+            "distance : somme des enregistrements Distance de la même application pendant la séance ; effort non fourni")
+        return record.copy(payload = Codec.json.encodeToString(Activity.serializer(), activity.copy(distanceM = metres, notes = notes)))
+    }
+
     fun notes(title: String?, sport: String, type: Int, offsetMissing: Boolean, zone: String): String = listOfNotNull(
         title?.take(160),
         "Durée écoulée entre début et fin, pauses comprises ; effort et distance non fournis.",
@@ -57,16 +79,14 @@ class HealthArchiveExerciseBridge(
     fun distanceM(session: RawHealthRecord, others: List<RawHealthRecord>): Double? {
         val start = runCatching { Instant.parse(session.time.start) }.getOrNull() ?: return null
         val end = session.time.end?.let { runCatching { Instant.parse(it) }.getOrNull() } ?: return null
-        val origin = session.provenance.application?.ifBlank { null } ?: return null
-        val parts = others.filter { it.key.provider == "health_connect" && it.key.type == "DistanceRecord" && it.provenance.application == origin }
-            .mapNotNull { d ->
-                val from = runCatching { Instant.parse(d.time.start) }.getOrNull() ?: return@mapNotNull null
-                val until = d.time.end?.let { runCatching { Instant.parse(it) }.getOrNull() } ?: return@mapNotNull null
-                val q = d.fields["distance"] as? JsonObject ?: return@mapNotNull null
-                val metres = q["value"]?.jsonPrimitive?.doubleOrNull?.takeIf { q["unit"]?.jsonPrimitive?.contentOrNull == "m" && it.isFinite() && it >= 0 }
-                metres?.takeIf { !from.isBefore(start) && !until.isAfter(end) }
-            }
-        return parts.takeIf { it.isNotEmpty() }?.sum()?.takeIf { it > 0 }
+        val parts = others.filter { it.key.provider == "health_connect" && it.key.type == "DistanceRecord" }.mapNotNull { d ->
+            val from = runCatching { Instant.parse(d.time.start) }.getOrNull() ?: return@mapNotNull null
+            val until = d.time.end?.let { runCatching { Instant.parse(it) }.getOrNull() } ?: return@mapNotNull null
+            val q = d.fields["distance"] as? JsonObject ?: return@mapNotNull null
+            val metres = q["value"]?.jsonPrimitive?.doubleOrNull?.takeIf { q["unit"]?.jsonPrimitive?.contentOrNull == "m" } ?: return@mapNotNull null
+            HealthExerciseSports.DistancePart(from, until, d.provenance.application ?: return@mapNotNull null, metres)
+        }
+        return HealthExerciseSports.sessionDistance(start, end, session.provenance.application, parts)
     }
 
     fun record(raw: RawHealthRecord, zone: String, distanceM: Double? = null): IncomingHealthRecord? {
@@ -82,11 +102,7 @@ class HealthArchiveExerciseBridge(
         val notes = HealthExerciseSports.notes(raw.fields["title"]?.jsonPrimitive?.contentOrNull, sport, type, offset == null, zone)
         val base = HealthImport.activity("record/${raw.key.externalId}", sport, start.toEpochMilli(), offset ?: zone, seconds,
             raw.provenance.application?.ifBlank { null } ?: "origine non renseignée", updated, notes)
-        if (distanceM == null) return base
-        val activity = Codec.json.decodeFromString(Activity.serializer(), base.payload)
-        val withDistance = activity.copy(distanceM = distanceM, notes = notes.replace("effort et distance non fournis",
-            "distance : somme des enregistrements Distance de la même application pendant la séance ; effort non fourni"))
-        return base.copy(payload = Codec.json.encodeToString(Activity.serializer(), withDistance))
+        return HealthExerciseSports.withDistance(base, distanceM)
     }
 
     /** Ajoute à l'aperçu les séances de l'archive inconnues du journal ; rend leur nombre. */

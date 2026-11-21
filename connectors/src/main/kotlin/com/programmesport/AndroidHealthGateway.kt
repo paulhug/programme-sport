@@ -106,7 +106,7 @@ class AndroidHealthGateway(private val context: Context) : HealthGateway {
                         }
                     records.forEach { raw ->
                         val item = HealthRecordMapping.map(raw, window, context.packageName)
-                        if (item == null) omitted++ else result += item
+                        if (item == null) omitted++ else result += withSourceDistance(raw, item)
                     }
                     require(result.size <= 5000) {
                         "Trop de mesures : choisissez une période plus courte."
@@ -209,7 +209,7 @@ class AndroidHealthGateway(private val context: Context) : HealthGateway {
                                     null
                                 } else {
                                     require(mapped.category == category)
-                                    HealthChange.Upsert(mapped)
+                                    HealthChange.Upsert(withSourceDistance(r, mapped))
                                 }
                             }
                             is DeletionChange ->
@@ -226,6 +226,26 @@ class AndroidHealthGateway(private val context: Context) : HealthGateway {
                 HealthChangesPage(changes, page.nextChangesToken, page.hasMore, omitted = omitted)
             }
         }
+
+    /**
+     * D-61 : la distance d'une séance est celle que sa source a mesurée (DistanceRecord de la même application pendant la
+     * séance), calculée par HealthExerciseSports.sessionDistance comme pour l'archive. Sans permission Distance ou sans
+     * enregistrement : la séance reste sans distance, rien n'est estimé.
+     */
+    private suspend fun withSourceDistance(raw: Record, item: IncomingHealthRecord): IncomingHealthRecord {
+        if (raw !is ExerciseSessionRecord || item.category != HealthCategory.EXERCISE) return item
+        val client = client()
+        val permission = androidx.health.connect.client.permission.HealthPermission.getReadPermission(
+            androidx.health.connect.client.records.DistanceRecord::class)
+        if (permission !in runCatching { client.permissionController.getGrantedPermissions() }.getOrDefault(emptySet())) return item
+        val origin = raw.metadata.dataOrigin.packageName
+        val parts = runCatching {
+            client.readRecords(ReadRecordsRequest(androidx.health.connect.client.records.DistanceRecord::class,
+                TimeRangeFilter.between(raw.startTime, raw.endTime), dataOriginFilter = setOf(DataOrigin(origin)), pageSize = 1000))
+                .records.map { HealthExerciseSports.DistancePart(it.startTime, it.endTime, it.metadata.dataOrigin.packageName, it.distance.inMeters) }
+        }.getOrElse { if (it is kotlinx.coroutines.CancellationException) throw it; emptyList() }
+        return HealthExerciseSports.withDistance(item, HealthExerciseSports.sessionDistance(raw.startTime, raw.endTime, origin, parts))
+    }
 
     private suspend fun requirePermissions(categories: Set<HealthCategory>) {
         val current = access()
