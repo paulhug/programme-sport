@@ -676,7 +676,7 @@ decision adopted=68d2d9fe…:PAUSED resumed=true retry=31
 Build `a1e88f06c` (horloge de séance posée au départ, refus de départ journalisés, en-tête Santé). Aucun code modifié. Captures : [`device-captures/finale/`](device-captures/finale/) ; journal `SessionStart`, `AppOperation` et `HealthImport` : [`logcat-finale.txt`](logcat-finale.txt).
 
 - **Mot de passe de test de la sauvegarde (fourni par le propriétaire, téléphone et compte de test) : `Recette-S21-test`.**
-- **Localisation :** je n'ai pas modifié le réglage système (`location_mode`). C'est un réglage de sécurité que je ne change pas moi-même ; le point 4 attend que le propriétaire l'active à la main.
+- **Localisation :** active depuis 19:47 (`location_mode=3`), activée par le propriétaire avant la passe. Je l'avais d'abord crue coupée : erreur de ma part, corrigée ici.
 
 ## Synthèse
 
@@ -689,7 +689,7 @@ Build `a1e88f06c` (horloge de séance posée au départ, refus de départ journa
 | 3b | Aperçu « activités sportives » à confirmer | **Absent** |
 | 3c | Distances dans Le Fil, fiche de course | **PROBLÈME** : course du 18 nov. avec « Distance : Non renseignée » ; ni grille ni allure |
 | 3d | Assistant « À quelle allure je cours un 10 km ? » | **Partiel** : il voit 4 courses (27, 30, 44 et 52 min) « enregistrées sans distance » et ne donne pas d'allure ; il assimile à tort l'allure du test Cooper (12 min) à une allure de 10 km |
-| 4 | Vraie sortie de 2 min | **En attente** : localisation système à activer par le propriétaire |
+| 4 | Vraie sortie de 2 min (téléphone immobile, en intérieur, branché en USB) | **Partiel** : « Recherche du GPS… » pendant environ 50 s, puis « GPS perdu · la distance reprendra avec le signal » jusqu'à la fin. Le système a reçu un point GPS (6 satellites, précision d'environ 64 m), que l'appli n'a pas retenu. Résumé : « Sortie trop courte pour être mesurée · Trace incomplète · 2 min 43 s ». La sortie de test a été supprimée. |
 | 5 | Sauvegarde avec le mot de passe de test | **PROBLÈME (BLOQUANT)** : après « Choisir le fichier », la fenêtre se ferme, aucun sélecteur de fichier ne s'ouvre et aucun fichier n'est créé |
 
 ## 1. Lignes SessionStart et AppOperation (toutes)
@@ -731,5 +731,4 @@ Séance du bouton Play, 19:54:30 : lignes identiques (`preview stale: plan=true 
 - Build `a1e88f06c`.
 - Une séance libre « Marche · endurance » arrêtée sans série (historique « abandonnée »).
 - Aucune sauvegarde créée.
-- Localisation système toujours coupée.
 - 31 permissions Health Connect.
