@@ -30,4 +30,13 @@ class HealthExerciseSportsTest {
         assertTrue(HealthImport.validate(with))
         assertSame(base, HealthExerciseSports.withDistance(base, null))
     }
+
+    @Test fun aManualEntryWhoseBoundsDriftByLessThanAMinuteIsKept() {
+        // Saisie manuelle Samsung : la distance déborde de 30 s de chaque côté de la séance.
+        val parts = listOf(HealthExerciseSports.DistancePart(Instant.parse("2026-11-18T06:59:30Z"), Instant.parse("2026-11-18T08:00:30Z"), samsung, 10_000.0))
+        assertEquals(10_000.0, HealthExerciseSports.sessionDistance(t("07:00"), t("08:00"), samsung, parts)!!, 0.0)
+        // Une distance qui ne recouvre la séance qu'à moitié reste refusée.
+        val half = listOf(HealthExerciseSports.DistancePart(t("07:30"), t("08:30"), samsung, 5_000.0))
+        assertNull(HealthExerciseSports.sessionDistance(t("07:00"), t("08:00"), samsung, half))
+    }
 }

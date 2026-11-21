@@ -32,10 +32,29 @@ object HealthExerciseSports {
      * Distance d'une séance telle que la source l'a mesurée, IDENTIQUE pour la synchronisation automatique et l'archive :
      * somme des DistanceRecord de la même application, entièrement contenus dans [début, fin]. Aucun : absente.
      */
-    fun sessionDistance(start: Instant, end: Instant, origin: String?, parts: List<DistancePart>): Double? {
+    fun sessionDistance(start: Instant, end: Instant, origin: String?, parts: List<DistancePart>, trace: ((String) -> Unit)? = null): Double? {
         if (origin.isNullOrBlank() || !end.isAfter(start)) return null
-        return parts.filter { it.origin == origin && !it.start.isBefore(start) && !it.end.isAfter(end) && it.metres.isFinite() && it.metres >= 0 }
-            .takeIf { it.isNotEmpty() }?.sumOf { it.metres }?.takeIf { it > 0 }
+        // Passe de clôture du S21+ : les saisies manuelles Samsung ont une distance dont les bornes ne coïncident pas
+        // exactement avec la séance. Admis : bornes à 1 min près, ou au moins 90 % de l'enregistrement dans la séance.
+        val tolerance = java.time.Duration.ofMinutes(1)
+        val rejected = mutableMapOf<String, Int>()
+        val kept = parts.filter { p ->
+            val reason = when {
+                p.origin != origin -> "autre application"
+                !p.metres.isFinite() || p.metres < 0 -> "valeur invalide"
+                !p.end.isAfter(p.start) -> if (!p.start.isBefore(start.minus(tolerance)) && !p.start.isAfter(end.plus(tolerance))) null else "hors séance"
+                else -> {
+                    val inside = java.time.Duration.between(maxOf(p.start, start), minOf(p.end, end)).toMillis().coerceAtLeast(0)
+                    val total = java.time.Duration.between(p.start, p.end).toMillis()
+                    val nearBounds = !p.start.isBefore(start.minus(tolerance)) && !p.end.isAfter(end.plus(tolerance))
+                    if (nearBounds || inside >= total * 0.9) null else "hors séance"
+                }
+            }
+            if (reason != null) rejected[reason] = (rejected[reason] ?: 0) + 1
+            reason == null
+        }
+        trace?.invoke("distance parts=${parts.size} kept=${kept.size} rejected=$rejected")
+        return kept.takeIf { it.isNotEmpty() }?.sumOf { it.metres }?.takeIf { it > 0 }
     }
 
     /** La même activité, avec la distance de la source et une note qui dit d'où elle vient. */
@@ -89,7 +108,7 @@ class HealthArchiveExerciseBridge(
             val metres = q["value"]?.jsonPrimitive?.doubleOrNull?.takeIf { q["unit"]?.jsonPrimitive?.contentOrNull == "m" } ?: return@mapNotNull null
             HealthExerciseSports.DistancePart(from, until, d.provenance.application ?: return@mapNotNull null, metres)
         }
-        return HealthExerciseSports.sessionDistance(start, end, session.provenance.application, parts)
+        return HealthExerciseSports.sessionDistance(start, end, session.provenance.application, parts, trace)
     }
 
     fun record(raw: RawHealthRecord, zone: String, distanceM: Double? = null): IncomingHealthRecord? {
