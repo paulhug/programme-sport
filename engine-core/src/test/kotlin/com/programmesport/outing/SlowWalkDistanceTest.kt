@@ -79,4 +79,15 @@ class SlowWalkDistanceTest {
         }
         assertEquals(0.0, recorder.stop(start.plusSeconds(600)).distanceM, 0.0)
     }
+
+    @Test fun `standing still indoors with poor accuracy counts nothing`() {
+        // Recette S21+ : précision de 30 à 60 m en intérieur, dérive de ±8 m ; 18 m étaient comptés en 1 min 20.
+        val recorder = ActivityRecorder("synthetic-still-indoor", OutdoorKind.WALK)
+        recorder.start(start)
+        for (i in 0..80) {
+            val drift = listOf(8.0, -6.0, 4.0, -8.0, 6.0)[i % 5]
+            recorder.accept(45.0 + drift / metresPerDegreeLat, 6.0, start.plusSeconds(i * 1L), 40.0, 100.0)
+        }
+        assertEquals(0.0, recorder.stop(start.plusSeconds(81)).distanceM, 0.0)
+    }
 }
