@@ -321,23 +321,7 @@ object HealthRecordMapping {
                     return null
                 val seconds = Duration.between(record.startTime, record.endTime).seconds
                 if (seconds <= 0) return null
-                val sport =
-                    when (record.exerciseType) {
-                        ExerciseSessionRecord.EXERCISE_TYPE_RUNNING,
-                        ExerciseSessionRecord.EXERCISE_TYPE_RUNNING_TREADMILL -> "run"
-                        ExerciseSessionRecord.EXERCISE_TYPE_BIKING,
-                        ExerciseSessionRecord.EXERCISE_TYPE_BIKING_STATIONARY -> "bike"
-                        ExerciseSessionRecord.EXERCISE_TYPE_WALKING,
-                        ExerciseSessionRecord.EXERCISE_TYPE_HIKING -> "walk"
-                        ExerciseSessionRecord.EXERCISE_TYPE_SWIMMING_POOL,
-                        ExerciseSessionRecord.EXERCISE_TYPE_SWIMMING_OPEN_WATER -> "swim"
-                        ExerciseSessionRecord.EXERCISE_TYPE_STRENGTH_TRAINING,
-                        ExerciseSessionRecord.EXERCISE_TYPE_WEIGHTLIFTING,
-                        ExerciseSessionRecord.EXERCISE_TYPE_CALISTHENICS -> "strength"
-                        ExerciseSessionRecord.EXERCISE_TYPE_ROCK_CLIMBING -> "climb"
-                        ExerciseSessionRecord.EXERCISE_TYPE_STRETCHING -> "mobility"
-                        else -> "other"
-                    }
+                val sport = HealthExerciseSports.of(record.exerciseType)
                 HealthImport.activity(
                     sourceId,
                     sport,
@@ -346,17 +330,7 @@ object HealthRecordMapping {
                     seconds,
                     origin,
                     updated,
-                    listOfNotNull(
-                            record.title?.take(160),
-                            "Durée écoulée entre début et fin, pauses comprises ; effort et distance non fournis.",
-                            if (sport == "other")
-                                "Type Health Connect ${record.exerciseType} : activité conservée sans transfert sportif supposé."
-                            else null,
-                            if (record.startZoneOffset == null)
-                                "Décalage horaire source absent ; affichage dans ${window.zone}."
-                            else null,
-                        )
-                        .joinToString(" "),
+                    HealthExerciseSports.notes(record.title, sport, record.exerciseType, record.startZoneOffset == null, window.zone),
                 )
             }
             else -> null

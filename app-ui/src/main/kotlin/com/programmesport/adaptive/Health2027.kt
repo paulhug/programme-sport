@@ -2014,7 +2014,7 @@ internal fun Health2027Connected(
     val now = remember(importState, autoState, autoAccess, autoError) { System.currentTimeMillis() }
     LaunchedEffect(Unit) {
         runGuarded(vm, "l'état des lectures Santé") {
-            vm.health.refresh()
+            vm.refreshHealthPreview()
             vm.healthAuto.refresh()
         }
     }
