@@ -257,13 +257,6 @@ internal fun Today2027(
     val composer = remember(anatomy, gestureFacts) { TodayComposer(anatomy?.catalog, GestureSource { gestureFacts[it] }) }
     val scene = remember(inputs, composer) { composer.compose(inputs) }
 
-    // Mesures de santé visibles : capture d'écran bloquée (politique de Work), seulement pendant l'affichage.
-    val secure = (scene.signals as? SignalsView.Ready)?.secureWindow == true
-    val window = context.healthActivity()?.window
-    DisposableEffect(window, secure) {
-        val release = if (secure) HealthWindowPrivacy.acquire(window) else ({})
-        onDispose { release() }
-    }
 
     val pagerState = rememberPagerState(initialPage = scene.todayPage) { scene.pages.size }
     val savedKey = "today-v1-$today"
@@ -893,7 +886,15 @@ private fun compileFocus(renderer: AnatomyRenderer2027, highlights: List<Highlig
 // ------------------------------------------------------------------------------- rythme, signaux, cap
 
 @Composable
-private fun SignalsBlock(signals: SignalsView, dispatch: (TodayEvent) -> Unit) {
+internal fun SignalsBlock(signals: SignalsView, dispatch: (TodayEvent) -> Unit) {
+    // Mesures de santé visibles : capture d'écran bloquée (politique de Work), seulement pendant leur affichage réel.
+    // Recette S21+ (F2) : posée au niveau de l'accueil, la protection restait active pli fermé et noircissait toute l'app.
+    val secure = (signals as? SignalsView.Ready)?.secureWindow == true
+    val window = LocalContext.current.healthActivity()?.window
+    DisposableEffect(window, secure) {
+        val release = if (secure) HealthWindowPrivacy.acquire(window) else ({})
+        onDispose { release() }
+    }
     when (signals) {
         SignalsView.Hidden -> Unit
         SignalsView.Loading -> Unit
