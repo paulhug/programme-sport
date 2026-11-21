@@ -4,6 +4,26 @@ import com.programmesport.*
 
 /** One comprehension contract for local requests and structured model proposals. */
 internal object AssistantOutdoorRequests {
+    /**
+     * Recette S21+ (D5) : « plus court » ou « plus long » juste après une demande de boucle reprend cette demande
+     * avec une distance réduite ou allongée d'un quart, au lieu de devenir une séance. Rien d'autre n'est deviné.
+     */
+    fun followUp(text: String, previousText: String?): String? {
+        val clean = AssistantSignals.flatten(text).trim(' ', '.', '!', '?')
+        val factor = when {
+            Regex("^(?:(?:un peu|un|plutot|encore)\\s+)*(?:plus court|moins long|plus courte|moins loin)$").matches(clean) -> 0.75
+            Regex("^(?:(?:un peu|un|plutot|encore)\\s+)*(?:plus long|plus longue|plus loin)$").matches(clean) -> 1.25
+            else -> return null
+        }
+        val source = previousText ?: return null
+        val resolved = resolve(source)?.intent as? AssistantExecutableIntent.Outdoor ?: return null
+        val metres = resolved.distanceM ?: return null
+        val km = Regex("(\\d+(?:[.,]\\d+)?)\\s*(km|kilometres?|kilomètres?)\\b", RegexOption.IGNORE_CASE).find(source) ?: return null
+        val next = (metres * factor / 1000).let { kotlin.math.round(it * 2) / 2 }.coerceAtLeast(1.0)
+        if (next * 1000 == metres) return null
+        return source.replaceRange(km.range, "${number(next)} km")
+    }
+
     fun resolve(original: String): AssistantIntentResolution? {
         val clean = AssistantSignals.flatten(original)
         if (!(Regex("\\b(?:itineraire|parcours|trajet|boucle|sortie|circuit|aller[ -]retour)\\b").containsMatchIn(clean) ||
