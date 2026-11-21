@@ -72,6 +72,8 @@ class HealthArchiveExerciseBridge(
     /** Clés déjà proposées (« record/<id> » pour un ajout, « record/<id>#distance » pour une mise à jour), sans valeur. */
     private val offered: () -> Set<String>,
     private val remember: (Set<String>) -> Unit,
+    /** Journal de diagnostic (comptes seulement), branché en debug. */
+    private val trace: ((String) -> Unit)? = null,
 ) {
     /**
      * Distance de la séance telle que la source l'a mesurée : somme des DistanceRecord de la MÊME application, entièrement
@@ -130,6 +132,9 @@ class HealthArchiveExerciseBridge(
             record(session, zone, metres)
         }.filter { it.at < now && HealthImport.validate(it) && it.sourceId !in pending }.distinctBy { it.sourceId }
         val additions = candidates.filter { it.sourceId !in known && it.sourceId !in already }
+        trace?.invoke("archive sessions=${raw.count { it.key.type == "ExerciseSessionRecord" }} candidates=${candidates.size} " +
+            "known=${candidates.count { it.sourceId in known }} alreadyOffered=${candidates.count { it.sourceId in already }} " +
+            "withoutDistance=${withoutDistance.size} additions=${additions.size}")
         val updates = candidates.filter { it.sourceId in withoutDistance && "${it.sourceId}#distance" !in already &&
             runCatching { Codec.json.decodeFromString(Activity.serializer(), it.payload).distanceM != null }.getOrDefault(false) }
         val fresh = additions + updates

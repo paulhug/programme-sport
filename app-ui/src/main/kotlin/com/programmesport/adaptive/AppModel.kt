@@ -129,7 +129,8 @@ open class SportApplication : Application() {
                 com.programmesport.healtharchive.HealthDataFiles.open(this@SportApplication)
                     .current(from, until, limit = 5000, types = setOf("DistanceRecord")).records.map { it.raw } } },
             offered = { prefs.getStringSet("offered", emptySet()).orEmpty().toSet() },
-            remember = { keys -> prefs.edit().putStringSet("offered", keys.toList().takeLast(20_000).toSet()).remove("through").apply() })
+            remember = { keys -> prefs.edit().putStringSet("offered", keys.toList().takeLast(20_000).toSet()).remove("through").apply() },
+            trace = if (BuildConfig.DEBUG) { m -> android.util.Log.i("HealthBridge", m) } else null)
     }
     /** Sous le même verrou que les lectures Health Connect : l'aperçu n'est jamais écrit par deux chemins à la fois. */
     internal suspend fun offerArchiveExercises(now: Long, zone: String): Int =
@@ -1031,7 +1032,9 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     suspend fun refreshHealthPreview() {
         runCatching { (getApplication<Application>() as SportApplication)
             .offerArchiveExercises(System.currentTimeMillis(), java.time.ZoneId.systemDefault().id) }
-            .onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }
+            .onSuccess { if (BuildConfig.DEBUG) android.util.Log.i("HealthBridge", "offered=$it") }
+            .onFailure { if (it is kotlinx.coroutines.CancellationException) throw it
+                if (BuildConfig.DEBUG) android.util.Log.w("HealthBridge", "bridge failed: ${it::class.java.simpleName}: ${it.message?.take(160)}", it) }
         health.refresh()
     }
     val healthAuto = (app as SportApplication).healthAuto
