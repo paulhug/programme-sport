@@ -146,15 +146,28 @@ class MainActivity : ComponentActivity() {
     }
     internal fun launchUnifiedBackupExportPicker(operation:String) {
         val handoff=cameraModel.unifiedBackupHandoff
-        if(!handoff.exportChoosing(operation))return
-        val prepared=handoff.state.value?.prepared ?: return
+        // Passe finale du S21+ : « Choisir le fichier » fermait la fenêtre sans ouvrir de sélecteur, sans trace. Chaque sortie
+        // est maintenant dite à l'écran et journalisée en debug (Backup), sans aucun contenu.
+        fun trace(m:String) {if(BuildConfig.DEBUG)android.util.Log.i("Backup",m)}
+        trace("export picker requested step=${handoff.state.value?.step} sameOperation=${handoff.state.value?.operation==operation}")
+        if(!handoff.exportChoosing(operation)) {
+            trace("exit: not EXPORT_READY")
+            cameraModel.message.value="La sauvegarde n’est plus prête. Recommence depuis « Créer une sauvegarde »."
+            return
+        }
+        val prepared=handoff.state.value?.prepared ?: run {
+            trace("exit: nothing prepared")
+            handoff.clearIf(operation)
+            cameraModel.message.value="La sauvegarde n’a pas pu être préparée. Recommence depuis « Créer une sauvegarde »."
+            return
+        }
         val filename=when(prepared.scope) {
             UnifiedBackupScope.BOTH -> "Programme-Sport-${LocalDate.now()}.psbackup"
             UnifiedBackupScope.JOURNAL -> "Programme-Sport-Journal-${LocalDate.now()}.psbackup"
             UnifiedBackupScope.HEALTH -> "Programme-Sport-Sante-${LocalDate.now()}.pshealth"
         }
-        try {registerBackupExportPicker(operation).launch(filename)}
-        catch(t:RuntimeException) {handoff.clearIf(operation);cameraModel.message.value="Le fichier n’a pas pu être choisi. Réessaie."}
+        try {registerBackupExportPicker(operation).launch(filename);trace("picker launched")}
+        catch(t:RuntimeException) {trace("launch failed: ${t::class.java.simpleName}");handoff.clearIf(operation);cameraModel.message.value="Le fichier n’a pas pu être choisi. Réessaie."}
     }
     internal fun launchUnifiedBackupRestorePicker() {
         val operation=cameraModel.unifiedBackupHandoff.beginRestorePicker()

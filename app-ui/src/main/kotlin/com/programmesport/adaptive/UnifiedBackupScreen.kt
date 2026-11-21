@@ -236,9 +236,12 @@ import kotlinx.coroutines.*
                     val copy=chars.copyOf()
                     erasePassword()
                     try {
+                        if(BuildConfig.DEBUG)android.util.Log.i("Backup","prepare export scope=$exportScope activity=${activity!=null}")
                         val prepared=service.prepareExport(copy,exportScope)
                         handoff.prepared(prepared)
-                        activity?.launchUnifiedBackupExportPicker(requireNotNull(handoff.state.value).operation)
+                        if(BuildConfig.DEBUG)android.util.Log.i("Backup","prepared step=${handoff.state.value?.step}")
+                        if(activity==null) {status="Le sélecteur de fichier n’est pas disponible depuis cet écran. Rouvre la sauvegarde.";failed=true}
+                        else activity.launchUnifiedBackupExportPicker(requireNotNull(handoff.state.value).operation)
                     } finally {copy.fill('\u0000');chars.fill('\u0000')}
                 }
             } else preview(chars)
