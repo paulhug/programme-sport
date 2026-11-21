@@ -279,4 +279,17 @@ class HealthImportTest {
         assertEquals(end, w.until)
         assertThrows(IllegalArgumentException::class.java) { HealthWindow.recent(30, end, "UTC") }
     }
+
+    @Test
+    fun aWatchSessionAutoStartedTenMinutesLateIsAPossibleDuplicateOfTheAppOuting() {
+        // L'appli enregistre 28 min ; Samsung Health démarre seul 10 min plus tard et s'arrête 7 min après l'appli.
+        val app = HealthImport.activity("record/app", "walk", now, "UTC", 28 * 60, "app", now, "elapsed")
+        val watch = HealthImport.activity("record/watch", "walk", now + 10 * 60000, "UTC", 25 * 60, "watch", now, "elapsed")
+        assertEquals(HealthImportStatus.POSSIBLE_DUPLICATE, status(watch, listOf(entry(app, "manual"))))
+        // Un autre sport, ou deux séances qui ne font que se toucher, restent distincts.
+        val ride = HealthImport.activity("record/ride", "bike", now + 10 * 60000, "UTC", 25 * 60, "watch", now, "elapsed")
+        assertEquals(HealthImportStatus.NEW, status(ride, listOf(entry(app, "manual"))))
+        val later = HealthImport.activity("record/later", "walk", now + 25 * 60000, "UTC", 30 * 60, "watch", now, "elapsed")
+        assertEquals(HealthImportStatus.NEW, status(later, listOf(entry(app, "manual"))))
+    }
 }
