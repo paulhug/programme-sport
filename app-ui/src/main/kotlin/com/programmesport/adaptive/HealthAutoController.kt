@@ -283,6 +283,11 @@ class HealthAutoController(
     suspend fun disable() =
         configure(preferences.load().config.copy(enabled = false, background = false))
 
+    companion object {
+        const val SYNC_BLOCKED_FR = "Health Connect ne donne pas encore l'accès à tes données : touche « Autoriser » sous la catégorie voulue, ou ouvre Health Connect pour accorder la lecture."
+        const val SYNC_UNAVAILABLE_FR = "Health Connect n'est pas disponible sur ce téléphone pour l'instant : vérifie qu'il est installé et à jour, puis réessaie."
+    }
+
     @Synchronized
     fun readNow(force: Boolean = true) {
         if (!visible || foregroundRead?.isActive == true) return
@@ -314,6 +319,13 @@ class HealthAutoController(
                         force,
                     )
                 if(!current())return@guarded
+                // Recette S21+ (F1) : sans permission, « Synchroniser maintenant » ne disait rien. L'appui explicite
+                // reçoit une réponse claire, avec le chemin pour autoriser.
+                if (force) when {
+                    result == HealthAutoResult.BLOCKED -> error.value = SYNC_BLOCKED_FR
+                    result == HealthAutoResult.RETRY && preferences.load().status == HealthAutoStatus.UNAVAILABLE ->
+                        error.value = SYNC_UNAVAILABLE_FR
+                }
                 if (result in setOf(HealthAutoResult.DONE, HealthAutoResult.THROTTLED))
                     refreshRecentDailyTotals(state, explicitForeground = force)
                 if (result in setOf(HealthAutoResult.RETRY, HealthAutoResult.BUSY)) {

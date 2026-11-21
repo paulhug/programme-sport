@@ -25,6 +25,32 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34, 35, 36], application = TestSportApplication::class)
 class HealthAutoAndroidTest {
+    @Test fun anExplicitSyncWithoutPermissionSaysSoInsteadOfStayingSilent() = runBlocking {
+        resetPreferences()
+        WorkManagerTestInitHelper.initializeTestWorkManager(context, Configuration.Builder().setExecutor(SynchronousExecutor()).build())
+        val db=androidx.room.Room.inMemoryDatabaseBuilder(context,LocalDatabase::class.java).build()
+        var checkpoint=HealthSyncCheckpoint("start",HealthSyncState())
+        val pending=object:HealthSyncStore {
+            override suspend fun load()=checkpoint
+            override suspend fun save(expectedRevision:String,state:HealthSyncState)=HealthSyncCheckpoint("next",state).also {checkpoint=it}
+            override suspend fun clear()=Unit
+        }
+        val gateway=object:HealthGateway {
+            override suspend fun access()=HealthAccess(HealthAvailability.AVAILABLE, emptySet())
+            override suspend fun changesToken(category:HealthCategory)="SYNTHETIC-token"
+            override suspend fun changes(category:HealthCategory,token:String,window:HealthWindow,knownSources:Set<String>)=
+                HealthChangesPage(emptyList(),"SYNTHETIC-next",false)
+            override suspend fun read(categories:Set<HealthCategory>,window:HealthWindow):HealthReadResult = throw SecurityException("SYNTHETIC-denied")
+            override suspend fun disconnect()=Unit
+        }
+        val controller=HealthAutoController(context,gateway,Repository(db),pending,kotlinx.coroutines.sync.Mutex())
+        controller.preferences.save("initial",enabled().copy(config=HealthAutoConfig(false,false,setOf(HealthCategory.WEIGHT))))
+        try {
+            controller.onVisible();controller.readNow()
+            assertEquals(HealthAutoController.SYNC_BLOCKED_FR, withTimeout(10_000) {controller.error.first {it!=null}})
+        } finally {controller.onHidden();controller.disable();db.close();resetPreferences()}
+    }
+
     @Test fun aForegroundReturnWaitsForCancelledProviderCleanupEvenWhenBackgroundSyncIsDisabled() = runBlocking {
         resetPreferences()
         WorkManagerTestInitHelper.initializeTestWorkManager(context, Configuration.Builder().setExecutor(SynchronousExecutor()).build())
