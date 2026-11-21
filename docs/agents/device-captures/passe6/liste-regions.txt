@@ -1,0 +1,135 @@
+﻿## France
+   Alsace
+   Aquitaine
+   Auvergne
+   Basse-Normandie
+   Bretagne
+   Centre-Val de Loire
+   Champagne-Ardenne
+   Corse
+   Franche-Comté
+   Guadeloupe
+   Guyane
+   Haute-Normandie
+   Île-de-France
+   La Réunion
+   Languedoc-Roussillon
+   Lorraine
+   Martinique
+   Mayotte
+   Midi-Pyrénées
+   Nord-Pas-de-Calais
+   Pays de la Loire
+   Picardie
+   Poitou-Charentes
+   Provence-Alpes-Côte d'Azur
+   Rhône-Alpes
+## Europe
+   Albanie
+   Allemagne
+   Andorre
+   Autriche
+   Belgique
+   Bulgarie
+   Chypre
+   Croatie
+   Danemark
+   Espagne
+   Estonie
+   Finlande
+   Grèce
+   Hongrie
+   Irlande
+   Islande
+   Italie
+   Lettonie
+   Liechtenstein
+   Lituanie
+   Luxembourg
+   Macédoine du Nord
+   Malte
+   Norvège
+   Pays-Bas
+   Pologne
+   Portugal
+   Roumanie
+   Royaume-Uni
+   Serbie
+   Slovaquie
+   Slovénie
+   Suède
+   Suisse
+   Tchéquie
+   Turquie
+   Ukraine
+## Afrique
+   Afrique du Sud
+   Algérie
+   Cameroun
+   Côte d'Ivoire
+   Égypte
+   Kenya
+   Madagascar
+   Maroc
+   Sénégal et Gambie
+   Tanzanie
+   Tunisie
+## Amérique centrale
+   Costa Rica
+   Cuba
+   Guatemala
+   Panama
+## Amérique du Nord
+   Alaska (États-Unis)
+   Alberta (Canada)
+   Arizona (États-Unis)
+   Californie (États-Unis)
+   Colombie-Britannique (Canada)
+   Colorado (États-Unis)
+   Floride (États-Unis)
+   Hawaï (États-Unis)
+   Illinois (États-Unis)
+   Massachusetts (États-Unis)
+   Mexique
+   Missouri (États-Unis)
+   Nevada (États-Unis)
+   New Jersey (États-Unis)
+   New York (États-Unis)
+   Nouveau-Mexique (États-Unis)
+   Oklahoma (États-Unis)
+   Ontario (Canada)
+   Pennsylvanie (États-Unis)
+   Québec (Canada)
+   Texas (États-Unis)
+   Utah (États-Unis)
+   Washington (États-Unis)
+## Amérique du Sud
+   Argentine
+   Bolivie
+   Brésil
+   Chili
+   Colombie
+   Équateur
+   Pérou
+## Asie
+   Cambodge
+   Chine
+   Corée du Sud
+   Inde
+   Indonésie
+   Israël et Palestine
+   Japon
+   Jordanie
+   Kirghizistan
+   Malaisie, Singapour, Brunei
+   Népal
+   Philippines
+   Sri Lanka
+   Taïwan
+   Thaïlande
+   Viêt Nam
+## Océanie
+   Australie
+   Nouvelle-Calédonie
+   Nouvelle-Zélande
+   Polynésie française

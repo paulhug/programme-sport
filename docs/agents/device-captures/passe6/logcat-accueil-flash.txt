@@ -1,0 +1,2 @@
+﻿11-21 14:10:00.238 I/SurfaceFlinger( 1084): id=23689 Removed Surface(name=112efba com.programmesport.adaptive.debug/com.programmesport.adaptive.MainActivity)/@0x5550a5f - animation-leash of starting_reveal#23689 (179)
+11-21 14:10:00.244 I/SurfaceFlinger( 1084): destroyed Surface(name=112efba com.programmesport.adaptive.debug/com.programmesport.adaptive.MainActivity)/@0x5550a5f - animation-leash of starting_reveal#23689

@@ -375,3 +375,86 @@ java.lang.IllegalStateException: Check failed.
 - **Aperçu « activités sportives » :** toujours aucun.
 - **Le Fil :** inchangé (11 activités ; 2 courses Samsung sur 5, sans distance).
 - **Assistant :** inchangé (pas de distance connue).
+
+---
+
+# Passe 6 : 21/11/2026 après-midi
+
+Build `6745c38c9`. Aucun code modifié, aucune clé saisie. Captures et relevés : [`device-captures/passe6/`](device-captures/passe6/).
+
+## Synthèse passe 6
+
+| # | Test | Résultat |
+|---|---|---|
+| 1a | Andorre, Données détaillées | **OK** : prête en 13 s environ ([p6-1](device-captures/passe6/p6-1-andorre.jpg)) |
+| 1b | Classement de Cartes téléchargées | **OK** : zones dans l'ordre demandé, alphabétique dans chaque zone ([p6-1-liste](device-captures/passe6/p6-1-liste-haut.jpg), [liste complète](device-captures/passe6/liste-regions.txt)) |
+| 2 | Import Santé neuf (30 jours, puis 3 mois) | **PROBLÈME** : aucun import neuf ne démarre ; `HEALTH_IMPORT_RUN_NOT_PUBLISHABLE` |
+| 3 | Accueil 5 min sans toucher | **OK** : aucun flash relevé |
+| 4 | « Voir Boucle 1 » | **PROBLÈME (régression)** : aucune boucle visible ; la carte montre l'Ubaye au lieu de Ceillac ([p6-4](device-captures/passe6/p6-4-voir-boucle1.jpg), [panneau réduit](device-captures/passe6/p6-4-boucle1-panneau-reduit.jpg)) |
+
+## Détails
+
+**1a. Andorre.**
+- Déroulé chronométré : 8 s jusqu'au premier changement d'état, 13 s jusqu'à « Prête ».
+- Affichage : « Prête · 1 Mo · données du 2026-11-20 », « 792 lieux · 5590 chemins · 57 itinéraires balisés », « Traitement 2 s · base 1 Mo ».
+- Fichiers : `files/osm/europe_andorra.db` (1 388 544 octets), plus un `europe_andorra.db.building-journal` vide resté sur place.
+- Stockage affiché : 18 Mo utilisés (relief 17 Mo compris).
+
+**1b. Classement.**
+- Relevé complet par l'arbre d'accessibilité : 135 lignes.
+- Zones dans cet ordre : France (25), Europe (37), Afrique (11), Amérique centrale (4), Amérique du Nord (23), Amérique du Sud (7), Asie (16), Océanie (4).
+- Ordre alphabétique (collation française) vérifié dans chaque zone : conforme.
+- Remarques :
+  - L'outre-mer (Guadeloupe, Guyane, Martinique, Mayotte) est classé dans France.
+  - Les États-Unis et le Canada sont listés par État ou province, avec le pays entre parenthèses.
+  - Bosnie-Herzégovine a été vue lors d'un premier passage rapide, mais pas lors du relevé lent : elle est à revérifier.
+
+**2. Import Santé.** 31 permissions sur 31 accordées.
+- **30 jours, puis « Importer mes données Santé » :**
+  - Rien ne démarre en 45 s, et le journal reste vide.
+  - Le bouton « Importer » disparaît ; seul « Reprendre la synchronisation » reste.
+  - L'écran garde « Le bilan conservé concerne une autre sélection. Ce nouveau choix n'a pas encore été lu. »
+- **« Reprendre la synchronisation » :** l'ancien run est repris et échoue aussitôt (`logcat-p6-healthimport.txt`) :
+```
+W/HealthImport: Manual import failed
+java.lang.IllegalStateException: HEALTH_IMPORT_RUN_NOT_PUBLISHABLE
+  at com.programmesport.healtharchive.HealthDataStore.apply$lambda$1(HealthDataStore.kt:733)
+  at com.programmesport.healtharchive.HealthDataStore.tx(HealthDataStore.kt:180)
+  at com.programmesport.healtharchive.HealthDataStore.apply(HealthDataStore.kt:721)
+  at com.programmesport.healtharchive.HealthDataStore.confirmHealthConnectFamily(HealthDataStore.kt:712)
+  at com.programmesport.adaptive.HealthConnectDataImport$confirmFamily$4.invokeSuspend(HealthConnectDataImport.kt:316)
+```
+- **3 mois, puis « Importer » :**
+  - Le bilan d'échec conservé s'affiche aussitôt : « Lecture partielle … (code : X:java.lang.IllegalStateException/HEALTH_IMPORT_RUN_NOT_PUBLISHABLE) ».
+  - Aucune nouvelle ligne `HealthImport` en 60 s.
+  - Le correctif `e44d3f0d1` (« Importer abandonne un run en échec resté en pause ») ne se déclenche donc pas ici. Le run en échec n'est probablement pas « en pause ».
+- **Conséquences :**
+  - Aucun aperçu « activités sportives ».
+  - Le Fil est inchangé : 11 activités, 2 courses Samsung sur 5, sans distance.
+  - Fiche de course : non retestée (inchangée).
+  - Assistant : non retesté, faute de nouvelles données.
+
+**3. Accueil 5 minutes (14:07:30 → 14:12:30), écran allumé (`mWakefulness=Awake` à chaque relevé).**
+- **Captures :** 110 captures, environ une toutes les 2,7 s, avec la luminance moyenne de 12 points. Elle est restée à 237 sur les 110, sans aucune capture noire ni vide. La protection d'écran n'a donc pas basculé.
+- **Rendu :** 61 images seulement en 5 min (gfxinfo), donc presque aucun redessin.
+- **Journal :** les seules lignes WindowManager ou SurfaceFlinger liées à l'appli sont 2 lignes SurfaceFlinger à 14:10:00, qui retirent le calque d'animation du démarrage (`animation-leash of starting_reveal`) :
+```
+I/SurfaceFlinger: id=23689 Removed Surface(name=112efba com.programmesport.adaptive.debug/com.programmesport.adaptive.MainActivity)/@0x5550a5f - animation-leash of starting_reveal#23689 (179)
+I/SurfaceFlinger: destroyed Surface(… MainActivity)/@0x5550a5f - animation-leash of starting_reveal#23689
+```
+  Aucune modification de FLAG_SECURE, aucun relayout.
+- **Limite de la méthode :** un flash de moins de 2,7 s entre deux captures peut échapper à ce relevé.
+- Un premier essai à 14:01 n'est pas retenu : le téléphone s'était verrouillé (écran de verrouillage dans l'arbre).
+
+**4. « Voir Boucle 1 ».**
+- Déroulé : nouvelle conversation Assistant (« boucle de 10 km au départ de Ceillac »), puis « Préparer ce parcours », « Ceillac 1 », « Calculer », et enfin « Voir Boucle 1 » (9,07 km).
+- Départ renseigné : « Ceillac 1, France ».
+- La carte reste sur la vallée de l'Ubaye (St-Antoine, Fouillouse, Torrent de Chillol). La boucle n'est visible ni au-dessus du panneau, ni panneau réduit (seule la légende « Départ / retour » apparaît).
+- En passe 5, la boucle était tracée sur Ceillac : c'est une régression.
+
+## État laissé (passe 6)
+- Build `6745c38c9`.
+- Andorre : données détaillées (1 Mo) et relief (17 Mo).
+- 31 permissions Health Connect sur 31.
+- Itinéraire : départ Ceillac 1, boucle 1 sélectionnée.
+- Aucun réglage système modifié.
