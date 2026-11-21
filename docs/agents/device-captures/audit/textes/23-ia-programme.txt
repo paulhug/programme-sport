@@ -1,0 +1,23 @@
+﻿ | Retour | [45,255][113,323]
+Nouveau |  | [737,263][900,300]
+ | Plus d'options | [968,255][1036,323]
+Super, un plan 4 semaines pour préparer un 10 km, ça tient bien dans la feuille de route. Voici comment je le découperais :
+• Semaine 1 — Fondations : 3 sorties courtes, allure tranquille où tu peux parler. L'objectif est de poser un repère : fais une sortie de 20 min à cette allure et retiens-la, elle servira à caler toutes les suivantes.
+• Semaine 2 — Volume : on allonge progressivement la sortie longue du week-end, toujours à allure facile.
+• Semaine 3 — Développement : on ajoute une séance un peu plus soutenue (allure modérée) en milieu de semaine.
+• Semaine 4 — Affûtage : on réduit le volume en début de semaine pour arriver frais le jour J.
+Un point important : ton allure facile n'est pas encore connue, donc la première séance de repères est le vrai point de départ du plan. Sans ça, les allures des séances restent des estimations.
+Le plan est prêt à être enregistré avec ton objectif « Course libre · 10 km » — dis-moi si tu veux le valider, et on pourra ensuite voir les séances en détail. Tu as déjà une date ou un événement 10 km en tête, ou c'est un objectif libre ? |  | [62,367][1018,1337]
+Mistral · en ligne |  | [62,1365][303,1402]
+Enregistrer l'objectif et son plan |  | [101,1523][682,1574]
+Voir les séances |  | [101,1669][391,1720]
+Poser une question… |  | [90,1841][509,1909]
+ | Envoyer le message | [928,1847][996,1915]
+ | Synchronisation | [689,112][751,174]
+ | Paramètres | [824,112][886,174]
+ | Rechercher | [959,112][1021,174]
+ | Jour | [51,2073][244,2231]
+ | Entraîner | [244,2073][438,2231]
+ | Explorer | [641,2073][835,2231]
+ | Corps | [835,2073][1029,2231]
+ | Voir la séance proposée. Une séance est prête. Course facile à la demande | [445,2005][636,2196]
