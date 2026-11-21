@@ -375,7 +375,11 @@ object HealthImport {
             val shortest = minOf(da, db)
             val longest = maxOf(da, db)
             val overlap = minOf(a.at.toDouble() + da, b.at.toDouble() + db) - maxOf(a.at, b.at)
-            return longest / shortest <= 1.1 && overlap / shortest >= .9
+            if (longest / shortest <= 1.1 && overlap / shortest >= .9) return true
+            // Propriétaire, 21/11 : Samsung Health démarre seul après ~10 min d'effort et s'arrête à part ; la sortie
+            // enregistrée par l'appli et celle de la montre ne se recouvrent alors qu'en partie. Une séance du même sport
+            // recouverte à 60 % par l'autre est un doublon POSSIBLE : la personne choisit, rien n'est fusionné sans elle.
+            return a.sport == b.sport && overlap / shortest >= .6
         }
         if (a.metric != b.metric || a.unit != b.unit) return false
         return if (a.metric in setOf("steps", "sleep")) {
