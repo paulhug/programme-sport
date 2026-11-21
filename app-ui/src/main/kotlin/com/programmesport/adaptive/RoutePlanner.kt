@@ -763,7 +763,7 @@ internal fun RoutePlannerScreen(
                         if (regionalDownloadOpen) RegionalDownloadNotice(regionalState.message, regionalState.error)
                         cameraProblem?.let {Text(it)}
                     },
-                    restoredCamera = mapState.restoredCamera(cameraAccess.snapshot?.pose),
+                    restoredCamera = mapState.restoredCamera(cameraAccess.snapshot?.pose, state.selected?.id),
                     onPerspectiveChanged = mapState::requestPerspective,
                     onCameraSettled = {pose -> if(mapState.settled(pose,mapControls.centerOwner,retainedPrivateViewport))vm.outdoorCamera.save(cameraAccess,
                         com.programmesport.experience.outdoor.OutdoorCameraSnapshot(pose,retainedPrivateViewport))},

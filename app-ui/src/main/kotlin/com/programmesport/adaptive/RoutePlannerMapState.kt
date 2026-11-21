@@ -18,6 +18,8 @@ internal class RoutePlannerMapState {
     fun markPrivate() {privateViewport=true}
     private var deliveredOwner:Any?=null
     private var lastPose:OutdoorCameraPose?=null
+    /** Le parcours affiché quand [lastPose] a été retenue (passe 6 du S21+). */
+    private var lastPoseRouteId:String?=null
     private var requestedTilt:Double?=null
     private var routeSeen=false
     private var routeId:String?=null
@@ -34,7 +36,13 @@ internal class RoutePlannerMapState {
         if(deliveredOwner===owner)return
         if(controls.centerWhenReady(owner,request.point,request.zoom))deliveredOwner=owner
     }
-    fun restoredCamera(stored:OutdoorCameraPose?):OutdoorCameraPose? {
+    /**
+     * Une vue retenue pendant qu'un AUTRE parcours (ou aucun) était affiché ne prime pas sur le cadrage d'une boucle
+     * nouvellement sélectionnée (boucle de l'Assistant après une recherche ailleurs). Une rotation sur le même parcours,
+     * elle, retrouve sa vue exacte.
+     */
+    fun restoredCamera(stored:OutdoorCameraPose?,selectedRouteId:String?=null):OutdoorCameraPose? {
+        if(lastPose!=null && selectedRouteId!=null && lastPoseRouteId!=selectedRouteId)return null
         val retained=lastPose ?: stored ?: return null
         return requestedTilt?.let {retained.copy(tilt=it)} ?: retained
     }
@@ -46,7 +54,7 @@ internal class RoutePlannerMapState {
         val request=pendingCenter
         if(request!=null && (deliveredOwner!==owner || abs(pose.center.lat-request.point.lat)>=1e-7 ||
             abs(pose.center.lon-request.point.lon)>=1e-7 || abs(pose.zoom-request.zoom)>=1e-4))return false
-        lastPose=pose;requestedTilt=null
+        lastPose=pose;lastPoseRouteId=routeId;requestedTilt=null
         if(privateView)markPrivate()
         if(request!=null && abs(pose.center.lat-request.point.lat)<1e-7 &&
             abs(pose.center.lon-request.point.lon)<1e-7 && abs(pose.zoom-request.zoom)<1e-4)cancelCenter()
