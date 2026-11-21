@@ -69,7 +69,7 @@ class PlanningRefusalsTest {
         assertEquals("Aucun créneau utilisable sur la période.", say(Code.NO_USABLE_SLOT))
         assertEquals("Plusieurs raisons, sans cause unique : 2 départs passés, 1 départ pendant un cours.",
             say(Code.OTHER, Facts(pastSlotStarts = 2, occupiedSlotStarts = 1)))
-        assertEquals("La séance n'a pas pu être composée le mar. 20 oct. Le moteur indique : « Budget trop court. »",
+        assertEquals("La séance n'a pas pu être composée le mar. 20 oct. Le Coach précise : « Budget trop court. »",
             say(Code.SESSION_ON_DEMAND_REFUSED, Facts(slotDay = date(10, 20), sessionOnDemandBlockers = listOf("Budget trop court."))))
     }
 
