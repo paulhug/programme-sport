@@ -890,7 +890,13 @@ private fun compileFocus(renderer: AnatomyRenderer2027, highlights: List<Highlig
 internal fun SignalsBlock(signals: SignalsView, dispatch: (TodayEvent) -> Unit) {
     // Mesures de santé visibles : capture d'écran bloquée (politique de Work), seulement pendant leur affichage réel.
     // Recette S21+ (F2) : posée au niveau de l'accueil, la protection restait active pli fermé et noircissait toute l'app.
-    val secure = (signals as? SignalsView.Ready)?.secureWindow == true
+    // Passe 5 du S21+ : basculer FLAG_SECURE recrée la surface et fait clignoter l'écran. Un rafraîchissement des signaux
+    // (Prêts → Chargement → Prêts) ne doit donc pas retirer puis remettre la protection : une fois des valeurs montrées,
+    // elle tient jusqu'à ce que le bloc quitte l'écran (pli fermé, accueil quitté) ou que les signaux soient retirés.
+    val ready = (signals as? SignalsView.Ready)?.secureWindow == true
+    var secure by remember { mutableStateOf(false) }
+    if (ready) secure = true
+    if (signals == SignalsView.Hidden) secure = false
     val window = LocalContext.current.healthActivity()?.window
     DisposableEffect(window, secure) {
         val release = if (secure) HealthWindowPrivacy.acquire(window) else ({})
