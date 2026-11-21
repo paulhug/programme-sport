@@ -60,8 +60,8 @@ object HealthExerciseSports {
  * dans l'archive par l'import manuel rejoignent l'APERÇU existant de la synchronisation : rien n'entre au journal sans la
  * confirmation habituelle. Même identifiant source (« record/<id Health Connect> ») et même activité que la synchronisation
  * automatique : une séance déjà au journal, déjà en attente ou déjà retirée n'est jamais reproposée. Une séance refusée ne
- * revient pas non plus : seules les séances ENTRÉES dans l'archive après le dernier passage ([watermark], date d'import) sont
- * proposées, quelle que soit leur date de pratique (un historique importé plus tard est donc bien proposé). Aucun champ calculé.
+ * revient pas non plus : chaque proposition est retenue ([offered], identifiants seulement). Une séance déjà au journal sans
+ * distance reçoit, une fois, la proposition de sa distance de source en mise à jour. Aucun champ calculé.
  */
 class HealthArchiveExerciseBridge(
     private val store: HealthSyncStore,
@@ -69,8 +69,9 @@ class HealthArchiveExerciseBridge(
     private val sessions: suspend (from: Instant, until: Instant) -> List<RawHealthRecord>,
     /** Les DistanceRecord de l'archive sur l'intervalle d'une séance (lecture bornée à cette séance). */
     private val distances: suspend (from: Instant, until: Instant) -> List<RawHealthRecord> = { _, _ -> emptyList() },
-    private val watermark: () -> Long?,
-    private val setWatermark: (Long) -> Unit,
+    /** Clés déjà proposées (« record/<id> » pour un ajout, « record/<id>#distance » pour une mise à jour), sans valeur. */
+    private val offered: () -> Set<String>,
+    private val remember: (Set<String>) -> Unit,
 ) {
     /**
      * Distance de la séance telle que la source l'a mesurée : somme des DistanceRecord de la MÊME application, entièrement
@@ -107,32 +108,40 @@ class HealthArchiveExerciseBridge(
 
     /** Ajoute à l'aperçu les séances de l'archive inconnues du journal ; rend leur nombre. */
     suspend fun offer(now: Long, zone: String): Int {
-        val since = watermark()
-        if (since != null && since >= now) return 0
-        val raw = sessions(Instant.ofEpochMilli(now - 365L * 86_400_000), Instant.ofEpochMilli(now)).filter { r ->
-            val imported = runCatching { Instant.parse(r.importedAt).toEpochMilli() }.getOrNull() ?: return@filter false
-            imported <= now && (since == null || imported > since)
-        }
+        // Passe 9 : un repère de date d'import manquait les séances publiées après coup par un import long. On retient
+        // désormais ce qui a été PROPOSÉ (identifiants seulement) : rien n'est proposé deux fois, rien n'est manqué.
+        val already = offered()
+        val raw = sessions(Instant.ofEpochMilli(now - 365L * 86_400_000), Instant.ofEpochMilli(now))
         val snapshot = journal()
         val checkpoint = store.load()
+        val pending = checkpoint.state.records.map { it.sourceId }.toSet() + checkpoint.state.deletions.map { it.sourceId }
         val known = snapshot.knownSourceIds + snapshot.historicalLinks.keys +
-            snapshot.heads.filter { it.source in setOf(HealthImport.SOURCE, HealthSourcePriority.SEPARATE) }.mapNotNull { it.sourceId } +
-            checkpoint.state.records.map { it.sourceId } + checkpoint.state.deletions.map { it.sourceId }
-        val fresh = raw.filter { it.key.type == "ExerciseSessionRecord" }.mapNotNull { session ->
+            snapshot.heads.filter { it.source in setOf(HealthImport.SOURCE, HealthSourcePriority.SEPARATE) }.mapNotNull { it.sourceId } + pending
+        // Une séance déjà au journal, encore active et SANS distance : sa distance de source, si l'archive l'a, est
+        // proposée en mise à jour (à confirmer, jamais silencieuse).
+        val withoutDistance = snapshot.heads.filter { !it.deleted && it.kind == "activity" && it.sourceId != null &&
+            it.source in setOf(HealthImport.SOURCE, HealthSourcePriority.SEPARATE) }.filter { head ->
+            runCatching { Codec.json.decodeFromString(Activity.serializer(), head.payload).distanceM == null }.getOrDefault(false)
+        }.mapNotNull { it.sourceId }.toSet()
+        val candidates = raw.filter { it.key.type == "ExerciseSessionRecord" }.mapNotNull { session ->
             val start = runCatching { Instant.parse(session.time.start) }.getOrNull()
             val end = session.time.end?.let { runCatching { Instant.parse(it) }.getOrNull() }
             val metres = if (start != null && end != null && end > start) distanceM(session, distances(start, end)) else null
             record(session, zone, metres)
-        }.filter { it.at < now && HealthImport.validate(it) && it.sourceId !in known }
-            .distinctBy { it.sourceId }
+        }.filter { it.at < now && HealthImport.validate(it) && it.sourceId !in pending }.distinctBy { it.sourceId }
+        val additions = candidates.filter { it.sourceId !in known && it.sourceId !in already }
+        val updates = candidates.filter { it.sourceId in withoutDistance && "${it.sourceId}#distance" !in already &&
+            runCatching { Codec.json.decodeFromString(Activity.serializer(), it.payload).distanceM != null }.getOrDefault(false) }
+        val fresh = additions + updates
         if (fresh.isNotEmpty()) {
             require(checkpoint.state.records.size + checkpoint.state.deletions.size + fresh.size <= 5000) {
                 "Trop de changements en attente. Vérifiez l’aperçu enregistré avant de poursuivre."
             }
             store.save(checkpoint.revision, checkpoint.state.copy(records = checkpoint.state.records + fresh,
                 selected = checkpoint.state.selected + HealthCategory.EXERCISE))
+            remember(already + additions.map { it.sourceId } + updates.map { "${it.sourceId}#distance" })
         }
-        setWatermark(now)
         return fresh.size
     }
+
 }

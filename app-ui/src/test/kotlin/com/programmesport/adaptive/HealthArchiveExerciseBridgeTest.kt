@@ -50,8 +50,8 @@ class HealthArchiveExerciseBridgeTest {
         try {
             val store = MemoryStore()
             var archive = listOf(jog("hc-1", "2026-11-18T07:00:00Z", 52), jog("hc-2", "2026-11-19T07:00:00Z", 30))
-            var through: Long? = null
-            val bridge = HealthArchiveExerciseBridge(store, repo::healthSnapshot, sessions = { from, until -> archive.filter { Instant.parse(it.time.end!!) > from && Instant.parse(it.time.start) < until } }, watermark = { through }, setWatermark = { through = it })
+            var offered = emptySet<String>()
+            val bridge = HealthArchiveExerciseBridge(store, repo::healthSnapshot, sessions = { from, until -> archive.filter { Instant.parse(it.time.end!!) > from && Instant.parse(it.time.start) < until } }, offered = { offered }, remember = { offered = it })
 
             assertEquals(2, bridge.offer(now, "Europe/Paris"))
             assertTrue("rien au journal avant confirmation", repo.current().none { it.kind == "activity" })
@@ -70,12 +70,12 @@ class HealthArchiveExerciseBridgeTest {
             // Même séance vue par la synchronisation automatique : même identifiant source, donc même activité.
             assertEquals(HealthImport.activity("record/hc-1", "run", first.at, first.zone, first.duration!!, "x", now, "").entity, first.id)
 
-            // Seconde passe, même en relisant toute l'archive : aucun doublon (déjà au journal ou encore en attente).
-            through = null
+            // Seconde passe, même sans mémoire des propositions : aucun doublon (déjà au journal).
+            offered = emptySet()
             assertEquals(0, bridge.offer(now + 1, "Europe/Paris"))
 
-            // Un historique plus ancien importé plus tard dans l'archive est bien proposé…
-            archive = archive + jog("hc-3", "2026-11-02T07:00:00Z", 20, imported = "2026-11-21T12:30:00Z")
+            // Un historique plus ancien, publié plus tard dans l'archive (même avec une date d'import antérieure), est proposé…
+            archive = archive + jog("hc-3", "2026-11-02T07:00:00Z", 20, imported = "2026-11-02T08:00:00Z")
             assertEquals(1, bridge.offer(now + 3_600_000, "Europe/Paris"))
             // … et, refusé (retiré de l'aperçu sans import), il n'est pas reproposé au passage suivant.
             store.save(store.checkpoint.revision, store.checkpoint.state.copy(records = emptyList()))
@@ -105,12 +105,46 @@ class HealthArchiveExerciseBridgeTest {
                 distance("hc2-autre", "2026-11-19T07:00:00Z", "2026-11-19T07:30:00Z", 4_000.0, app = "com.strava"))
             val bridge = HealthArchiveExerciseBridge(store, repo::healthSnapshot, { _, _ -> sessions },
                 { from, until -> archiveDistances.filter { Instant.parse(it.time.end!!) > from && Instant.parse(it.time.start) < until } },
-                { null }, { })
+                { emptySet() }, { })
             assertEquals(2, bridge.offer(now, "Europe/Paris"))
             fun activity(id: String) = Codec.json.decodeFromString<Activity>(store.checkpoint.state.records.first { it.sourceId == id }.payload)
             assertEquals("même application, dans l'intervalle", 9_000.0, activity("record/hc-1").distanceM!!, 0.0)
             assertTrue(activity("record/hc-1").notes!!.contains("somme des enregistrements Distance"))
             assertNull("aucune distance de la même application : absente", activity("record/hc-2").distanceM)
+        } finally { db.close() }
+    }
+
+    @Test fun aJournalSessionWithoutDistanceGetsItsSourceDistanceProposedOnceAsAnUpdate() = runBlocking {
+        val db = Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext<Context>(), LocalDatabase::class.java)
+            .build().also(restoreOwner::attach)
+        val repo = Repository(db, clock)
+        try {
+            val store = MemoryStore()
+            val session = jog("hc-1", "2026-11-18T07:00:00Z", 52)
+            var distances = emptyList<RawHealthRecord>()
+            var offered = emptySet<String>()
+            val bridge = HealthArchiveExerciseBridge(store, repo::healthSnapshot, sessions = { _, _ -> listOf(session) },
+                distances = { _, _ -> distances }, offered = { offered }, remember = { offered = it })
+            // La séance arrive d'abord sans distance (synchronisation automatique ou archive) et elle est confirmée.
+            assertEquals(1, bridge.offer(now, "Europe/Paris"))
+            var review = HealthImport.review(store.checkpoint.state.records, repo.healthSnapshot())
+            repo.importHealth(review, HealthImport.defaults(review))
+            store.save(store.checkpoint.revision, store.checkpoint.state.copy(records = emptyList()))
+            suspend fun journal() = repo.current().filter { it.kind == "activity" && !it.deleted }.map { Codec.json.decodeFromString<Activity>(it.payload) }
+            assertNull(journal().single().distanceM)
+
+            // L'archive reçoit ensuite la distance de même origine : mise à jour PROPOSÉE, rien n'est écrit seul.
+            distances = listOf(distance("d1", "2026-11-18T07:00:00Z", "2026-11-18T07:52:00Z", 9_000.0))
+            assertEquals(1, bridge.offer(now + 1, "Europe/Paris"))
+            assertNull("rien de silencieux", journal().single().distanceM)
+            review = HealthImport.review(store.checkpoint.state.records, repo.healthSnapshot())
+            repo.importHealth(review, HealthImport.defaults(review))
+            store.save(store.checkpoint.revision, store.checkpoint.state.copy(records = emptyList()))
+            assertEquals(9_000.0, journal().single().distanceM!!, 0.0)
+            assertEquals("une seule activité", 1, journal().size)
+
+            // Seconde passe : rien.
+            assertEquals(0, bridge.offer(now + 2, "Europe/Paris"))
         } finally { db.close() }
     }
 }

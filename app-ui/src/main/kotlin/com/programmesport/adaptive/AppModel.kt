@@ -128,8 +128,8 @@ open class SportApplication : Application() {
             distances = { from, until -> kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
                 com.programmesport.healtharchive.HealthDataFiles.open(this@SportApplication)
                     .current(from, until, limit = 5000, types = setOf("DistanceRecord")).records.map { it.raw } } },
-            watermark = { prefs.getLong("through", -1L).takeIf { it >= 0 } },
-            setWatermark = { prefs.edit().putLong("through", it).apply() })
+            offered = { prefs.getStringSet("offered", emptySet()).orEmpty().toSet() },
+            remember = { keys -> prefs.edit().putStringSet("offered", keys.toList().takeLast(20_000).toSet()).remove("through").apply() })
     }
     /** Sous le même verrou que les lectures Health Connect : l'aperçu n'est jamais écrit par deux chemins à la fois. */
     internal suspend fun offerArchiveExercises(now: Long, zone: String): Int =
