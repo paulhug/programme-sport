@@ -1,4 +1,4 @@
-# Recette sur appareil réel — 20-21/11/2026
+﻿# Recette sur appareil réel — 20-21/11/2026
 
 - **Appareil** : Samsung Galaxy S21+ (SM-G996B, `t2sxeea`), Android 15, 1080×2400, USB, batterie 100 %.
 - **Build** : branche `claude/sharp-knuth-ox64hf` @ `8fe263188`, `:app-ui:installDebug` → `com.programmesport.adaptive.debug` (compilation propre : **10 min 55 s**, aucune erreur, 3 avertissements Kotlin).
@@ -660,7 +660,7 @@ decision adopted=68d2d9fe…:PAUSED resumed=true retry=31
 
 ## 2. Boucle
 - Déroulé : nouvelle conversation, « Préparer ce parcours », « Ceillac 1 », « Calculer », puis « Voir Boucle 1 » (9,07 km).
-- La carte est sur Ceillac. Le panneau arrive en position basse : son poignée est à 1 565 px, contre 1 110 px en passe 8.
+- La carte est sur Ceillac. Le panneau arrive en position basse : sa poignée est à 1 565 px, contre 1 110 px en passe 8.
 - Mais le cadrage ne tient pas compte du panneau : la boucle reste sous lui, on ne voit que le point de départ, le début du tracé et le départ du lacet.
 
 ## État laissé (passe 9)
