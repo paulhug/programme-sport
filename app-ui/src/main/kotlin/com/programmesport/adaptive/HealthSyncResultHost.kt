@@ -279,10 +279,11 @@ internal fun healthSyncResultFacts(data: HealthDataStore, snapshot: Snapshot, fa
         }
     }
     facts.lastSuccess?.let(successes::add)
-    facts.error?.let(errors::add)
-    // Recette S21+ (F1) : le résumé reflète le dernier essai. Un refus tout juste rendu par « Synchroniser maintenant »
-    // passe devant l'état d'un ancien import manuel (« Lecture partielle… IllegalStateException »).
-    if (facts.error != null && manualSummaryPriority < 2) { manualSummary = facts.error; manualSummaryIsSuccess = false }
+    // Recette S21+ (F1) : le résumé reflète le dernier essai. Un refus rendu par « Synchroniser maintenant » passe devant
+    // l'état d'un ancien import manuel en échec ; mais un import manuel RÉUSSI depuis l'emporte (audit du 21/11 : « À jour
+    // 17 h 05 » affichait encore « Lecture à vérifier »).
+    if (!manualSummaryIsSuccess) facts.error?.let(errors::add)
+    if (facts.error != null && manualSummaryPriority < 2 && !manualSummaryIsSuccess) { manualSummary = facts.error; manualSummaryIsSuccess = false }
     return facts.copy(openingSync = openings.channels, samsungDirectActive = openings.samsungDirectActive,
         readingNow = reading, manualReview = reviewWaiting, result = SyncResultFacts(activeSources.distinct().joinToString(" · ").ifEmpty { "Health Connect" },
             dates.values.maxOrNull(), successes.maxOrNull(), rows, pending, errors.distinct().joinToString(" ; ").takeIf { it.isNotEmpty() },
