@@ -241,7 +241,7 @@ class AndroidHealthGateway(private val context: Context) : HealthGateway {
         val origin = raw.metadata.dataOrigin.packageName
         val parts = runCatching {
             client.readRecords(ReadRecordsRequest(androidx.health.connect.client.records.DistanceRecord::class,
-                TimeRangeFilter.between(raw.startTime, raw.endTime), dataOriginFilter = setOf(DataOrigin(origin)), pageSize = 1000))
+                TimeRangeFilter.between(raw.startTime.minusSeconds(60), raw.endTime.plusSeconds(60)), dataOriginFilter = setOf(DataOrigin(origin)), pageSize = 1000))
                 .records.map { HealthExerciseSports.DistancePart(it.startTime, it.endTime, it.metadata.dataOrigin.packageName, it.distance.inMeters) }
         }.getOrElse { if (it is kotlinx.coroutines.CancellationException) throw it; emptyList() }
         return HealthExerciseSports.withDistance(item, HealthExerciseSports.sessionDistance(raw.startTime, raw.endTime, origin, parts))

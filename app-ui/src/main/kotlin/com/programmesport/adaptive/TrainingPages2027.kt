@@ -94,6 +94,10 @@ internal fun TrainingPreview2027(
                                 }
                                 scene.staleFr?.let {
                                     Text(it, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("training-preview-stale"))
+                                    // Passe de clôture du S21+ : l'aperçu périmé (après une sortie) n'offrait aucune issue. Un toucher
+                                    // le ferme ; la séance du jour, recalculée, se rouvre et démarre.
+                                    OutlinedButton(onDismiss, Modifier.heightIn(min = 48.dp).testTag("training-preview-stale-reopen"),
+                                        colors = ButtonDefaults.outlinedButtonColors(contentColor = u.onHero)) { Text("Revoir la séance à jour") }
                                 }
                                 val score = remember(scene.planId, scene.blocks) { com.programmesport.experience.training.SessionScores.of(scene.blocks) }
                                 if (score != null) {

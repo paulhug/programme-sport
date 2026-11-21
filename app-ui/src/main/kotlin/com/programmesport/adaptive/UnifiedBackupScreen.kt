@@ -237,7 +237,11 @@ import kotlinx.coroutines.*
                     erasePassword()
                     try {
                         if(BuildConfig.DEBUG)android.util.Log.i("Backup","prepare export scope=$exportScope activity=${activity!=null}")
-                        val prepared=service.prepareExport(copy,exportScope)
+                        status="Préparation et vérification de la sauvegarde… Cela peut prendre quelques minutes avec beaucoup de données Santé ; le choix du fichier s’ouvrira ensuite."
+                        val prepared=try {service.prepareExport(copy,exportScope)} catch(t:Throwable) {
+                            if(t !is CancellationException && BuildConfig.DEBUG)android.util.Log.w("Backup","prepare failed: ${t::class.java.simpleName}",t)
+                            throw t
+                        }
                         handoff.prepared(prepared)
                         if(BuildConfig.DEBUG)android.util.Log.i("Backup","prepared step=${handoff.state.value?.step}")
                         if(activity==null) {status="Le sélecteur de fichier n’est pas disponible depuis cet écran. Rouvre la sauvegarde.";failed=true}

@@ -12,6 +12,7 @@
 - Mode fantôme, option « Nouveauté » (rues jamais parcourues), service de premier plan court pour terminer une réponse en arrière-plan.
 
 **Limites connues à ne pas oublier** :
+- (Fil 1, 21/11) Après une sortie, le menu « Partir » propose « Voir le bilan » au lieu de « Démarrer une sortie » tant que l'enregistrement reste en phase FINISHED (RoutePlanner `retainedRecap`). OutdoorRecordingRuntime n'a aucune opération pour libérer un bilan déjà enregistré : il faut l'ajouter (libérer `metadata` à la fermeture du bilan une fois la sortie publiée au journal), sans toucher à la protection d'une sortie non encore enregistrée.
 - (Fil 1, 21/11) Boucle de l'Assistant : cadrée et panneau ouvert réduit, mais le cadrage est calculé avant que la hauteur du panneau réduit soit mesurée ; la boucle peut toucher la barre de navigation. Un recadrage déclenché par le changement d'encart casse `RoutePlannerMapContinuityJourneyTest` (vue après rotation écrasée) : il faut un recadrage déclenché par la fin du transfert seulement (RoutePlanner, consommation de `pendingAssistantRequest`) avec l'encart système de la barre de navigation.
 - (Fil 1, 21/11) Course du 28 oct. vue par l'Assistant mais absente du Fil : non diagnostiquée. Piste : le Fil ne lit que le journal confirmé, l'Assistant lit aussi l'archive Santé ; vérifier si cette séance est dans l'aperçu D-61 en attente de confirmation.
 - (Fil 1, 21/11) Tracé GPS (ExerciseRoute) des séances Health Connect : non rattaché, `Activity` n'a pas de champ de tracé (changement de format reporté après l'APK).

@@ -148,25 +148,32 @@ internal class UnifiedBackupService(context:Context,private val vm:AppModel,
                 require(EncryptedBackup.passwordValid(password)) {EncryptedBackup.FAILURE}
                 val active=currentCoroutineContext();val checkActive={active.ensureActive()}
                 val members=linkedMapOf<BackupBundle.Part,File>();var completed:File?=null;var kept:File?=null
+                // Passe de clôture du S21+ : la préparation semblait ne jamais revenir. Chaque étape est journalisée en
+                // debug (Backup), sans contenu, pour mesurer où le temps passe.
+                fun step(m:String) {if(BuildConfig.DEBUG)android.util.Log.i("Backup","prepare: $m")}
                 try {
                     if(scope!=UnifiedBackupScope.HEALTH) {
+                        step("journal")
                         EditorialInterimMigration.migrate(context,vm.repo)
                         val snapshot=vm.repo.backup();val length=StreamingBackup.serializedSize(snapshot,checkActive)
                         members[BackupBundle.Part.JOURNAL]=EncryptedBackup.encryptToFile(length,password,directory(),
                             {out->StreamingBackup.write(snapshot,out,checkActive)},checkActive)
                     }
                     if(scope!=UnifiedBackupScope.JOURNAL) {
+                        step("health archive")
                         val file=temporary();members[BackupBundle.Part.HEALTH]=file;val spool=temporary()
                         try {file.outputStream().use {HealthPortableStore.export(health(),it,spool,password,checkActive)}}finally {remove(spool)}
                     }
                     val file=if(scope==UnifiedBackupScope.BOTH)temporary().also {completed=it
                         it.outputStream().use {out->BackupBundle.write(out,members,password,checkActive)}
                     } else members.values.single().also {completed=it}
+                    step("bundle written, fingerprint")
                     val digest=fingerprint(file,checkActive)
+                    step("verification")
                     // All authentication and logical validation happen now, in the foreground,
                     // before handing ciphertext (and no secret) to the document-picker owner.
                     val checked=previewOwned(UnifiedBackupSource(file,kind(file),digest),password,checkActive)
-                    checked.close();checkActive()
+                    checked.close();checkActive();step("ready")
                     UnifiedPreparedExport(file,digest,scope).also {owned=it;kept=file}
                 } finally {
                     members.values.filter {it!=kept}.forEach {remove(it)}
