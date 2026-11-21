@@ -201,3 +201,71 @@ Saisies à la main dans Samsung Health > Ajout rapide :
 **Remarque B3.** Les deux compteurs de gfxinfo divergent fortement avec 5 calques (70 % contre 6,5 %), alors que les centiles restent bons. Le compteur récent compte les échéances manquées par rapport au rafraîchissement de l'écran (120 Hz) ; le *legacy* reflète mieux la saccade perçue. En passe 2, sur `b27dd12fb`, avec 2 calques actifs, l'écart était moindre (20,3 % contre 10,4 %).
 
 **État après passe 3.** Permissions Health Connect **retirées** pour le test F1 : il faudra les réaccorder à la main (écran Health Connect) avant la suite (synchronisation, allure, fantôme). Assistant en ligne actif. Relief de côté. Calques tous désactivés.
+
+---
+
+# Passe 4 : 21/11/2026 matin
+
+Build `0079c04f4` (`claude/sharp-knuth-ox64hf`), installé par `:app-ui:installDebug`. Aucun code modifié, aucune clé saisie. Captures : [`device-captures/passe4/`](device-captures/passe4/).
+
+## Synthèse passe 4
+
+| # | Test | Résultat |
+|---|---|---|
+| 1 | Relief remis en place (`files/dem`), Explorer | **OK** : aucun plantage ([p4-1](device-captures/passe4/p4-1-explorer.jpg)) |
+| 2 | `recette-ceillac.gpx` partagé depuis Mes fichiers | **OK** : tracé dans Itinéraire en 3 s, « 1 trace(s) GPX ouverte(s)… » ([p4-2](device-captures/passe4/p4-2-gpx-partage.jpg)). Le champ Départ reste vide. |
+| 3 | Andorre, Données détaillées | **PROBLÈME** (voir ci-dessous) |
+| 4 | Import Santé après réaccord | **PROBLÈME** : même code, aucune pile au journal (voir ci-dessous) |
+| 5 | « Synchroniser maintenant » sans permission | **PROBLÈME** : un message apparaît, mais c'est le mauvais ([p4-5](device-captures/passe4/p4-5-sync-sans-permission.jpg)) |
+| 6 | D4 : force-stop, Assistant, « Voir Boucle 1 » sans passer par Itinéraire | **OK** : boucle tracée à Ceillac ([p4-6](device-captures/passe4/p4-6-boucle1-panneau-reduit.jpg)). Le panneau la masque tant qu'on ne le réduit pas ([p4-6b](device-captures/passe4/p4-6-voir-boucle1.jpg)). |
+| 7 | B3, un calque à la fois | Relief ombré nettement le plus coûteux (tableau ci-dessous) |
+| 8a | Recherche « Nimègue », puis Assistant, puis « Voir Boucle 1 » | **PROBLÈME** : Départ = Ceillac 1, mais la carte reste sur Nimègue, sans tracé visible ni centrage ([p4-8a](device-captures/passe4/p4-8a-boucle1-apres-nimegue.jpg)) |
+| 8b | Recherche « Nimègue », puis GPX partagé | **OK** : tracé visible, carte centrée sur Ceillac ([p4-8b](device-captures/passe4/p4-8b-gpx-apres-recherche.jpg)) |
+
+## Détails
+
+**2. Méthode.** Un partage envoyé directement par `adb am start … SEND` avec l'URI MediaStore n'est pas représentatif : `SecurityException: … has no access to content://media/external/file/122`, car le shell ne peut pas transmettre ce droit. Le test valide passe par Mes fichiers, puis Partager, puis « Programme Sport · essai ».
+
+**3. Message exact entre parenthèses :**
+`Geofabrik renvoie vers une adresse non autorisée (download.geofabrik.de).`
+Texte complet : « Échec : Somme de contrôle Geofabrik illisible (Geofabrik renvoie vers une adresse non autorisée (download.geofabrik.de).) : réessaie plus tard. » ([p4-3](device-captures/passe4/p4-3-andorre.jpg))
+
+**4. Import Santé.**
+- 29 permissions Santé accordées à la main par le propriétaire. `logcat -s HealthImport` tournait dès avant l'accord.
+- « Synchroniser maintenant » touché deux fois. La carte passe brièvement à « Lecture à vérifier… », puis revient à :
+  « Lecture partielle : des totaux journaliers ont déjà été vérifiés. Les autres lectures restent à reprendre. (code : X:java.lang.IllegalStateException) »
+- **Pile logcat : aucune.** Il n'y a aucune ligne `HealthImport` en 2 essais, ni dans le filtre ni dans le journal complet, tous processus confondus.
+- Dans `0079c04f4`, le seul endroit qui fabrique « X:… » est `HealthConnectDurableImport.kt:385`, juste après `Log.w("HealthImport", …)` (l. 384, en debug).
+- Deux conclusions possibles :
+  - (a) le code affiché est un **état ancien conservé** (il n'a pas le suffixe `/stage/reason` ni `/HEALTH_…` que le nouveau code ajouterait), et l'import du jour n'est pas passé par ce `catch` ;
+  - (b) l'import n'atteint pas ce chemin.
+- Le journal ne montre que des contentions de verrou de 1,5 à 7,5 s sur `HealthDataStore` (`pendingImports` l. 276, `latestJournalMeasurements` l. 1244, `sourceBounds` l. 1224, `healthConnectDailyTotals` l. 1490), recopiées dans `logcat-p4-import.txt`.
+- L'écran affiche aussi « ✓ Activités sportives jusqu'au 18 novembre ». Le compte rendu de l'import reste illisible.
+
+**5. Sans permission (0 accordée) :**
+- Le message est celui de la lecture partielle et de l'IllegalStateException ci-dessus, au lieu de « accès à autoriser ».
+- Calories actives et Distance affichent « ✓ jusqu'au… » alors qu'aucune permission n'est accordée. Activités sportives et Pas affichent bien « non autorisé » et un bouton Autoriser.
+
+**8a. Autres constats.**
+- Taper « Nimègue » dans le champ Départ déplace la carte sans remplir le champ.
+- « Itinéraire » depuis la fiche du lieu Nimègue demande « Touche la carte pour placer le point » au lieu de prendre le lieu.
+- Le village de Ceillac reste refusé (« Ce résultat désigne une rue ou une zone… », D3) ; « Ceillac 1 » a servi de départ.
+
+**7. Fluidité de la carte.** 30 s de gestes (pincements, glissés), un seul calque actif, fond Plan IGN, zone de Ceillac. Comparaison de la passe 3 : 0 calque, 4,6 % legacy.
+
+| Calque seul | Images | Saccadées (legacy) | p90 / p99 | Slow UI thread | AP avant → après |
+|---|---|---|---|---|---|
+| Relief ombré | 1879 | **49,4 %** | 21 / 29 ms | 905 | 31,9 → **43,9 °C** |
+| Courbes de niveau | 1785 | 26,8 % | 17 / 30 ms | 379 | 37,4 → 39,0 °C |
+| Pentes ≥ 30° | 1783 | 18,1 % | 15 / 25 ms | 252 | 36,5 → 38,0 °C |
+| Randonnée balisée | 1761 | 15,8 % | 13 / 21 ms | 235 | 35,7 → 37,9 °C |
+| Pistes cyclables | 1742 | 16,6 % | 14 / 23 ms | 243 | 35,6 → 38,1 °C |
+
+- Le pourcentage « Janky frames » moderne reste entre 68 et 78 % partout, car l'échéance à 120 Hz pénalise tout. La colonne legacy est celle qui discrimine.
+- Le GPU reste bas (p99 de 8 à 12 ms) : le coût est sur le fil UI. Thermique au statut 0 tout du long.
+
+## État laissé (passe 4)
+- Relief remis en place dans `files/dem` (Andorre, 17 Mo).
+- 29 permissions Health Connect accordées.
+- Itinéraire : dernier GPX ouvert, non enregistré.
+- Aucun fichier supprimé. Aucun réglage système modifié.
