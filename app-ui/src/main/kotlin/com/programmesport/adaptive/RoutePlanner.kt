@@ -1774,7 +1774,7 @@ internal fun RoutePlannerScreen(
                 onSecondary={mapState.clear();if(retainedRecap || usableSelection!=null || outingActive || trackingRoute) {plannerOpen=true} else enterOuting()},
                 notice=when {
                     pickOnMap -> ({
-                        OutdoorNotice2027("Touche la carte pour placer le point", "Annuler", {pickOnMap=false;pendingIndex=-1;searchingStop=null;editingStopId=null;searchingVenue=false;placeLookup=false;query="";plannerOpen=true})
+                        OutdoorNotice2027(pickOnMapNoticeFr(fieldPendingPlace, searchingStop != null, searchingVenue), "Annuler", {pickOnMap=false;pendingIndex=-1;searchingStop=null;editingStopId=null;searchingVenue=false;placeLookup=false;query="";plannerOpen=true})
                     })
                     else -> null
                 },
@@ -2191,3 +2191,17 @@ private fun localFactsAt(vm: AppModel, point: GeoPoint): androidx.compose.runtim
     androidx.compose.runtime.produceState<com.programmesport.osmdata.LocalFacts?>(null, point) {
         value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { runCatching { vm.osmModules.index.facts(point) }.getOrNull() }
     }
+
+/** Recette S21+ : dire pourquoi un lieu cherché ne suffit pas, et quel point toucher. Sans lieu en attente : la consigne seule. */
+internal fun pickOnMapNoticeFr(place: PlaceResult?, stop: Boolean, venue: Boolean): String {
+    place ?: return "Touche la carte pour placer le point"
+    val commune = place.ignType == "municipality" || place.kind == "commune" || "commune" in place.categories
+    val what = when {
+        commune -> "une commune entière"
+        place.ignType == "street" -> "une rue entière"
+        place.ignType == "locality" -> "un lieu-dit étendu"
+        else -> "une zone"
+    }
+    val target = if (venue) "le terrain exact" else if (stop) "l'étape exacte" else "le départ exact"
+    return "« ${place.label.substringBefore(" — ").substringBefore(",").trim()} » désigne $what, pas un point précis. Touche la carte pour placer $target."
+}
