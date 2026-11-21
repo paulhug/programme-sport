@@ -884,10 +884,19 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     internal fun previewHeadIds(entries: List<Entry>): Set<String> = entries.filterNot { it.kind == "editorial_shown" || it.kind == "workout_draft" }.map { it.id }.toSet()
     private fun requireSessionPreview(review: com.programmesport.experience.training.SessionPreviewReview, shown: Plan, heads: List<Entry>) {
         val settings = heads.singleOrNull { it.kind == "settings" }?.let { Codec.json.decodeFromString<Settings>(it.payload) } ?: Settings()
-        require(com.programmesport.experience.training.SessionPreviewAuthority.isCurrent(review, shown,
-            previewHeadIds(heads), System.currentTimeMillis(), AmbitionPathFeedClock.presentationZone(settings),
-            sessionPreviewCatalogueDigest, dataEpoch.value)) {
-            "L’aperçu, le budget, le matériel ou le programme a changé. Relis une nouvelle proposition avant de commencer."
+        val ids = previewHeadIds(heads); val now = System.currentTimeMillis(); val zone = AmbitionPathFeedClock.presentationZone(settings)
+        if (!com.programmesport.experience.training.SessionPreviewAuthority.isCurrent(review, shown, ids, now, zone,
+                sessionPreviewCatalogueDigest, dataEpoch.value)) {
+            // Audit du 21/11 (« Commencer cette séance » refusé 3 fois sur 3) : en debug, la raison exacte, sans aucune valeur.
+            if (BuildConfig.DEBUG) {
+                val kinds = heads.associate { it.id to it.kind }
+                val changed = ((ids - review.headIds) + (review.headIds - ids)).map { kinds[it] ?: "retiré" }.groupingBy { it }.eachCount()
+                android.util.Log.w("SessionStart", "preview stale: plan=${review.shown == shown} heads=$changed day=${review.day}/" +
+                    "${java.time.Instant.ofEpochMilli(now).atZone(zone).toLocalDate()} zone=${review.zoneId}/${zone.id} " +
+                    "catalogue=${review.catalogueDigest == sessionPreviewCatalogueDigest} epoch=${review.epoch}/${dataEpoch.value}")
+            }
+            throw PublicOperationRefusal("L’aperçu, le budget, le matériel ou le programme a changé. Relis une nouvelle proposition avant de commencer.",
+                IllegalArgumentException("START_PREVIEW_STALE"))
         }
     }
     val repo = (app as SportApplication).repo
@@ -1374,6 +1383,8 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                 task()
             } catch (e: Exception) {
                 if (e is CancellationException) throw e
+                // Audit du 21/11 : ce message générique cachait la cause. En debug, la pile complète va au journal système.
+                if (BuildConfig.DEBUG) android.util.Log.w("AppOperation", "operation failed: ${e::class.java.name}: ${e.message?.take(200)}", e)
                 message.value = when (e) {
                     is PublicOperationRefusal -> e.publicSentence
                     is SessionActionSafety.Refusal -> e.reason.publicSentence
@@ -2136,15 +2147,16 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                     } else if (plan.id.startsWith("repeat-"))
                         repeatCandidate(plan.id.removePrefix("repeat-"), input)
                     else programmeCandidate(plan, snapshot)
-            requireNotNull(approved) {
-                "Cette séance n’est pas compatible avec les informations actuelles"
-            }
+            // Audit du 21/11 : ce refus tombait dans la phrase générique ; il est typé pour être lu tel quel.
+            if (approved == null) throw PublicOperationRefusal(
+                "Cette séance n’est plus proposée avec tes informations actuelles. Reviens à l’accueil pour voir la séance du jour à jour.",
+                IllegalArgumentException("START_PLAN_NOT_RECOMPUTED"))
             if (approved.steps != plan.steps || approved.calibration != plan.calibration) throw PublicOperationRefusal(
                 "La prescription a changé depuis l’aperçu. Reviens aux propositions pour vérifier la nouvelle séance avant de commencer.",
                 IllegalArgumentException("PRESCRIPTION_PREVIEW_CHANGED"))
-            if (expectedPreview != null) require(approved == plan) {
-                "Le contenu complet de la proposition a changé. Reviens aux choix pour vérifier la nouvelle séance."
-            }
+            if (expectedPreview != null && approved != plan) throw PublicOperationRefusal(
+                "Le contenu complet de la proposition a changé. Reviens aux choix pour vérifier la nouvelle séance.",
+                IllegalArgumentException("START_PREVIEW_CONTENT_CHANGED"))
             val sessionClock = nextSportClock ?: activeSession.runtime.clock.now()
             val now = sessionClock.wall
             val session = SessionReducer.start(UUID.randomUUID().toString(), approved, now, sessionClock)
