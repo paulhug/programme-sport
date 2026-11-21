@@ -755,3 +755,23 @@ Sortie faite par le propriétaire, téléphone débranché, en marchant. Constat
 - **« Outdoor GPS »** dans Le Fil : nom interne.
 
 **À corriger en priorité :** l'arrêt de la sortie qui ne répond pas, l'allure à afficher sur la fiche, et une seule durée et une seule allure de référence (active) partagées par l'écran de fin, Le Fil, la fiche et l'assistant.
+
+**Comparaison avec une montre (Apple Watch Ultra 2 du propriétaire, lancée presque en même temps, arrêtée plus tard)**
+
+Le propriétaire précise s'être arrêté environ 10 min sans appuyer sur Pause. Cela explique l'écart entre les 28 min totales et les 18 min actives.
+
+| Mesure | Programme Sport | Watch Ultra 2 | Lecture |
+|---|---|---|---|
+| Distance | 1,73 km | 1,81 km | −4 % : acceptable pour le GPS d'un téléphone |
+| Durée active | 18 min | 20:39 (« Durée entraînement ») | la montre a été arrêtée plus tard |
+| Durée totale | 28 min 2 s | 34:54 | idem |
+| Allure moyenne | 10:44/km | 11'24"/km (vitesse 5,2 km/h) | cohérente avec la durée active plus courte |
+| **Dénivelé** | **100,57 m** | **11 m** (point bas 20 m, point haut 25 m) | **environ 9 fois trop** : le bruit d'altitude GPS n'est pas filtré |
+| Allure selon l'assistant | 16 min 10/km | — | **faux** : il divise par la durée totale, arrêt compris |
+
+**Conclusions mises à jour**
+1. **Distance et allure active : fiables** (écart de 4 à 6 % avec la montre).
+2. **Dénivelé : BLOQUANT pour un usage rando ou trail.** 100 m annoncés pour 11 m réels sur un parcours presque plat. Il faut lisser l'altitude, ou utiliser le baromètre ou le relief installé.
+3. **Un arrêt sans Pause disqualifie la sortie :** « Données interrompues… Hors comparaison ». Un arrêt immobile devrait compter comme une pause automatique (la montre le traite ainsi), pas comme une interruption de trace.
+4. **Assistant :** il doit utiliser la durée et l'allure actives (10:44/km), pas la durée totale. Il présente aujourd'hui une marche à 5,6 km/h comme « une allure de balade ».
+5. **Absents chez nous, présents sur la montre :** vitesse moyenne et maximale, rythme maximal, pas, cadence, fréquence cardiaque moyenne et maximale, calories. Ce sont les pistes pour la future fiche de sortie (voir INSPIRATION-SAMSUNG, grille de cartes).
