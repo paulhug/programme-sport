@@ -730,7 +730,9 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
                 owner["runId"]?.jsonPrimitive?.content==id && owner["phase"]?.jsonPrimitive?.content=="RUNNING") { "HEALTH_MANUAL_IMPORT_RETIRED" }
         }
         val r=requireNotNull(run(id))
-        check(r.status==HealthImportStatus.REVIEW || r.status==HealthImportStatus.CONFIRMED || selectedFamilies!=null && r.status==HealthImportStatus.READING)
+        check(r.status==HealthImportStatus.REVIEW || r.status==HealthImportStatus.CONFIRMED || selectedFamilies!=null && r.status==HealthImportStatus.READING) {
+            "HEALTH_IMPORT_RUN_NOT_PUBLISHABLE"
+        }
         check(!commit || samsungTicket!=null || "samsungManualToken" !in r.request) { "HEALTH_MANUAL_IMPORT_RETIRED" }
         val receiptKey=if(samsung)"samsungCommittedFamilies" else "hcCommittedFamilies"
         val receipts=r.request[receiptKey] as? JsonObject ?: JsonObject(emptyMap())

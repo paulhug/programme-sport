@@ -117,6 +117,12 @@ internal class HealthConnectDurableImport(private val data:HealthDataStore,
                 check(canonical(old.second.choice)==selected) {"HEALTH_IMPORT_ALREADY_PENDING"}
                 old.second
             } else {
+                // Passe 5 du S21+ : un run en échec resté en pause était réadopté à chaque « Importer » et cassait
+                // (HEALTH_IMPORT_RUN_NOT_PUBLISHABLE) : on ne repartait plus jamais d'un import neuf. Un appui explicite
+                // abandonne ce run (s'il n'a encore rien publié) et en crée un neuf ; sinon la reprise existante reste.
+                if(old?.second?.phase==HealthManualImportPhase.FAILED) old.second.runId?.let(data::run)?.takeIf {
+                    it.status==HealthImportStatus.PAUSED && HealthImportIdentity.source(it)==HealthImportSource.HEALTH_CONNECT
+                }?.let {stale -> runCatching {data.cancel(stale.id,true,HealthImportSource.HEALTH_CONNECT)}}
                 val pendingItems=data.pendingImports(HealthImportSource.HEALTH_CONNECT)
                 val pending=pendingItems.mapNotNull {it.run}
                 // Refuse an incompatible selection before publishing RUNNING. Otherwise
