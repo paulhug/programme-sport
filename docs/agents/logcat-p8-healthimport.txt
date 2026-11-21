@@ -1,0 +1,37 @@
+﻿--------- beginning of main
+11-21 16:22:00.104 I/HealthImport(10857): click start from=2026-08-22 until=2026-11-22
+11-21 16:22:00.104 I/HealthImport(10857): startManual from=2026-08-22 until=2026-11-22 types=31
+11-21 16:22:00.106 I/HealthImport(10857): ticket=FAILED run=68d2d9fe31c8473abb0c3c1b8a0523e5
+11-21 16:22:00.122 I/HealthImport(10857): pending=[68d2d9fe31c8473abb0c3c1b8a0523e5:PAUSED]
+11-21 16:22:00.143 I/HealthImport(10857): cancel 68d2d9fe31c8473abb0c3c1b8a0523e5: refused HEALTH_IMPORT_ALREADY_CONFIRMED
+11-21 16:22:00.163 I/HealthImport(10857): decision adopted=68d2d9fe31c8473abb0c3c1b8a0523e5:PAUSED resumed=true retry=31
+11-21 16:22:00.323 I/HealthImport(10857): confirmFamily run=68d2d9fe31c8473abb0c3c1b8a0523e5 status=PAUSED type=ActiveCaloriesBurnedRecord
+11-21 16:22:00.339 I/HealthImport(10857): confirmFamily run=68d2d9fe31c8473abb0c3c1b8a0523e5 status=PAUSED type=BasalMetabolicRateRecord
+11-21 16:22:00.354 I/HealthImport(10857): confirmFamily run=68d2d9fe31c8473abb0c3c1b8a0523e5 status=PAUSED type=BloodPressureRecord
+11-21 16:22:00.367 I/HealthImport(10857): confirmFamily run=68d2d9fe31c8473abb0c3c1b8a0523e5 status=PAUSED type=BodyFatRecord
+11-21 16:22:00.381 I/HealthImport(10857): confirmFamily run=68d2d9fe31c8473abb0c3c1b8a0523e5 status=PAUSED type=BodyTemperatureRecord
+11-21 16:22:00.393 I/HealthImport(10857): confirmFamily run=68d2d9fe31c8473abb0c3c1b8a0523e5 status=PAUSED type=BodyWaterMassRecord
+11-21 16:22:00.406 I/HealthImport(10857): confirmFamily run=68d2d9fe31c8473abb0c3c1b8a0523e5 status=PAUSED type=BoneMassRecord
+11-21 16:22:00.419 I/HealthImport(10857): confirmFamily run=68d2d9fe31c8473abb0c3c1b8a0523e5 status=PAUSED type=CyclingPedalingCadenceRecord
+11-21 16:22:00.431 I/HealthImport(10857): confirmFamily run=68d2d9fe31c8473abb0c3c1b8a0523e5 status=PAUSED type=DistanceRecord
+11-21 16:22:00.444 I/HealthImport(10857): confirmFamily run=68d2d9fe31c8473abb0c3c1b8a0523e5 status=PAUSED type=ElevationGainedRecord
+11-21 16:22:00.456 I/HealthImport(10857): confirmFamily run=68d2d9fe31c8473abb0c3c1b8a0523e5 status=PAUSED type=ExerciseSessionRecord
+11-21 16:22:00.469 I/HealthImport(10857): confirmFamily run=68d2d9fe31c8473abb0c3c1b8a0523e5 status=PAUSED type=FloorsClimbedRecord
+11-21 16:22:00.481 I/HealthImport(10857): confirmFamily run=68d2d9fe31c8473abb0c3c1b8a0523e5 status=PAUSED type=HeartRateRecord
+11-21 16:22:00.507 W/HealthImport(10857): Manual import failed
+11-21 16:22:00.507 W/HealthImport(10857): java.lang.IllegalStateException: HEALTH_IMPORT_RUN_NOT_PUBLISHABLE
+11-21 16:22:00.507 W/HealthImport(10857): 	at com.programmesport.healtharchive.HealthDataStore.apply$lambda$1(HealthDataStore.kt:733)
+11-21 16:22:00.507 W/HealthImport(10857): 	at com.programmesport.healtharchive.HealthDataStore$$ExternalSyntheticLambda60.invoke(D8$$SyntheticClass:0)
+11-21 16:22:00.507 W/HealthImport(10857): 	at com.programmesport.healtharchive.HealthDataStore.tx(HealthDataStore.kt:180)
+11-21 16:22:00.507 W/HealthImport(10857): 	at com.programmesport.healtharchive.HealthDataStore.apply(HealthDataStore.kt:721)
+11-21 16:22:00.507 W/HealthImport(10857): 	at com.programmesport.healtharchive.HealthDataStore.apply$default(HealthDataStore.kt:720)
+11-21 16:22:00.507 W/HealthImport(10857): 	at com.programmesport.healtharchive.HealthDataStore.confirmHealthConnectFamily(HealthDataStore.kt:712)
+11-21 16:22:00.507 W/HealthImport(10857): 	at com.programmesport.adaptive.HealthConnectDataImport$confirmFamily$4.invokeSuspend(HealthConnectDataImport.kt:316)
+11-21 16:22:00.507 W/HealthImport(10857): 	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+11-21 16:22:00.507 W/HealthImport(10857): 	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)
+11-21 16:22:00.507 W/HealthImport(10857): 	at kotlinx.coroutines.internal.LimitedDispatcher$Worker.run(LimitedDispatcher.kt:124)
+11-21 16:22:00.507 W/HealthImport(10857): 	at kotlinx.coroutines.scheduling.TaskImpl.run(Tasks.kt:89)
+11-21 16:22:00.507 W/HealthImport(10857): 	at kotlinx.coroutines.scheduling.CoroutineScheduler.runSafely(CoroutineScheduler.kt:586)
+11-21 16:22:00.507 W/HealthImport(10857): 	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.executeTask(CoroutineScheduler.kt:798)
+11-21 16:22:00.507 W/HealthImport(10857): 	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:717)
+11-21 16:22:00.507 W/HealthImport(10857): 	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:704)

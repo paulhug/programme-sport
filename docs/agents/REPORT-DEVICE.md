@@ -523,3 +523,84 @@ java.lang.IllegalStateException: HEALTH_IMPORT_RUN_NOT_PUBLISHABLE
 - 31 permissions Health Connect.
 - Itinéraire : dernier GPX ouvert.
 - Aucun réglage système modifié.
+
+---
+
+# Passe 8 : 21/11/2026, 16 h 20
+
+Build `7df2d8eca` (journal d'étapes de l'import en debug). Aucun code modifié, aucune clé saisie. Captures : [`device-captures/passe8/`](device-captures/passe8/).
+
+## Synthèse passe 8
+
+| # | Test | Résultat |
+|---|---|---|
+| 1a | « 30 jours », puis « Importer » | **PROBLÈME** : le toucher est reçu (16:21:05), mais **aucune ligne `HealthImport`**, même pas « click start » ; aucun message à l'écran |
+| 1b | « Reprendre la synchronisation » | **PROBLÈME** : reprend l'ancien run sur 3 mois (pas 30 jours) ; échec `HEALTH_IMPORT_RUN_NOT_PUBLISHABLE` sur `HeartRateRecord` (statut PAUSED) |
+| 1c | Aperçu « activités sportives » | **Absent** ; Le Fil et la fiche non revérifiés (aucun import réussi) |
+| 2 | Force-stop, relance, Assistant, boucle Ceillac, « Voir Boucle 1 » sans recherche avant | **Partiel** : carte sur Ceillac, boucle tracée ; le panneau la masque à l'ouverture ([p8-2](device-captures/passe8/p8-2-voir-boucle1.jpg)) ; panneau réduit, elle est presque entière, le bas touchant la barre de navigation ([réduit](device-captures/passe8/p8-2-panneau-reduit.jpg)) |
+
+## 1. Import Santé : toutes les lignes HealthImport (`logcat-p8-healthimport.txt`)
+
+**Après « 30 jours » (23 oct. → 22 nov.), puis « Importer mes données Santé » :** aucune ligne.
+- Le journal complet de l'appli montre le toucher (`ViewPostIme pointer 0/1` à 16:21:05), puis plus rien.
+- Lecture du code (`HealthConnectDataEntry.kt:693-722`) : `startManual` (l. 177, qui écrit « click start ») n'est pas atteint. Le clic s'arrête dans les contrôles du bouton : liste des permissions requises (l. 699-711), comparaison de la sélection (l. 714-717, qui devrait afficher « La sélection ou les données ont changé… », non vu), ou `requestPermissions` (l. 720, aucune fenêtre Santé Connect ouverte).
+- L'écran garde « Le bilan conservé concerne une autre sélection. Ce nouveau choix n'a pas encore été lu. »
+
+**Après « Reprendre la synchronisation » :**
+```
+I/HealthImport(10857): click start from=2026-08-22 until=2026-11-22
+I/HealthImport(10857): startManual from=2026-08-22 until=2026-11-22 types=31
+I/HealthImport(10857): ticket=FAILED run=68d2d9fe31c8473abb0c3c1b8a0523e5
+I/HealthImport(10857): pending=[68d2d9fe31c8473abb0c3c1b8a0523e5:PAUSED]
+I/HealthImport(10857): cancel 68d2d9fe31c8473abb0c3c1b8a0523e5: refused HEALTH_IMPORT_ALREADY_CONFIRMED
+I/HealthImport(10857): decision adopted=68d2d9fe31c8473abb0c3c1b8a0523e5:PAUSED resumed=true retry=31
+I/HealthImport(10857): confirmFamily run=68d2d9fe31c8473abb0c3c1b8a0523e5 status=PAUSED type=ActiveCaloriesBurnedRecord
+I/HealthImport(10857): confirmFamily run=68d2d9fe31c8473abb0c3c1b8a0523e5 status=PAUSED type=BasalMetabolicRateRecord
+I/HealthImport(10857): confirmFamily run=68d2d9fe31c8473abb0c3c1b8a0523e5 status=PAUSED type=BloodPressureRecord
+I/HealthImport(10857): confirmFamily run=68d2d9fe31c8473abb0c3c1b8a0523e5 status=PAUSED type=BodyFatRecord
+I/HealthImport(10857): confirmFamily run=68d2d9fe31c8473abb0c3c1b8a0523e5 status=PAUSED type=BodyTemperatureRecord
+I/HealthImport(10857): confirmFamily run=68d2d9fe31c8473abb0c3c1b8a0523e5 status=PAUSED type=BodyWaterMassRecord
+I/HealthImport(10857): confirmFamily run=68d2d9fe31c8473abb0c3c1b8a0523e5 status=PAUSED type=BoneMassRecord
+I/HealthImport(10857): confirmFamily run=68d2d9fe31c8473abb0c3c1b8a0523e5 status=PAUSED type=CyclingPedalingCadenceRecord
+I/HealthImport(10857): confirmFamily run=68d2d9fe31c8473abb0c3c1b8a0523e5 status=PAUSED type=DistanceRecord
+I/HealthImport(10857): confirmFamily run=68d2d9fe31c8473abb0c3c1b8a0523e5 status=PAUSED type=ElevationGainedRecord
+I/HealthImport(10857): confirmFamily run=68d2d9fe31c8473abb0c3c1b8a0523e5 status=PAUSED type=ExerciseSessionRecord
+I/HealthImport(10857): confirmFamily run=68d2d9fe31c8473abb0c3c1b8a0523e5 status=PAUSED type=FloorsClimbedRecord
+I/HealthImport(10857): confirmFamily run=68d2d9fe31c8473abb0c3c1b8a0523e5 status=PAUSED type=HeartRateRecord
+W/HealthImport(10857): Manual import failed
+W/HealthImport(10857): java.lang.IllegalStateException: HEALTH_IMPORT_RUN_NOT_PUBLISHABLE
+W/HealthImport(10857): 	at com.programmesport.healtharchive.HealthDataStore.apply$lambda$1(HealthDataStore.kt:733)
+W/HealthImport(10857): 	at com.programmesport.healtharchive.HealthDataStore$$ExternalSyntheticLambda60.invoke(D8$$SyntheticClass:0)
+W/HealthImport(10857): 	at com.programmesport.healtharchive.HealthDataStore.tx(HealthDataStore.kt:180)
+W/HealthImport(10857): 	at com.programmesport.healtharchive.HealthDataStore.apply(HealthDataStore.kt:721)
+W/HealthImport(10857): 	at com.programmesport.healtharchive.HealthDataStore.apply$default(HealthDataStore.kt:720)
+W/HealthImport(10857): 	at com.programmesport.healtharchive.HealthDataStore.confirmHealthConnectFamily(HealthDataStore.kt:712)
+W/HealthImport(10857): 	at com.programmesport.adaptive.HealthConnectDataImport$confirmFamily$4.invokeSuspend(HealthConnectDataImport.kt:316)
+W/HealthImport(10857): 	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+W/HealthImport(10857): 	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)
+W/HealthImport(10857): 	at kotlinx.coroutines.internal.LimitedDispatcher$Worker.run(LimitedDispatcher.kt:124)
+W/HealthImport(10857): 	at kotlinx.coroutines.scheduling.TaskImpl.run(Tasks.kt:89)
+W/HealthImport(10857): 	at kotlinx.coroutines.scheduling.CoroutineScheduler.runSafely(CoroutineScheduler.kt:586)
+W/HealthImport(10857): 	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.executeTask(CoroutineScheduler.kt:798)
+W/HealthImport(10857): 	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:717)
+W/HealthImport(10857): 	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:704)
+```
+
+**Lecture de ces lignes :**
+- « Reprendre » relance la sélection du run en attente (22 août → 22 nov., soit « 3 mois »), pas les 30 jours choisis.
+- Le ticket est FAILED, le run `68d2d9fe…` est PAUSED.
+- L'abandon est refusé : `HEALTH_IMPORT_ALREADY_CONFIRMED`. Le run est alors adopté et repris (`resumed=true retry=31`).
+- `confirmFamily` passe 12 familles, dont `DistanceRecord` et `ExerciseSessionRecord`, sans erreur, puis échoue sur `HeartRateRecord`, toujours au statut PAUSED.
+- En résumé : un run déjà partiellement confirmé ne peut être ni abandonné, ni publié en PAUSED. L'import reste bloqué sur ce run.
+
+## 2. Boucle (relance à froid, sans recherche avant)
+- Déroulé : nouvelle conversation, « Préparer ce parcours », « Ceillac 1 », « Calculer », puis « Voir Boucle 1 » (9,07 km).
+- La carte est sur Ceillac ; la vue Ubaye des passes 6 et 7 ne revient plus.
+- Le cadrage ne tient pas compte du panneau à mi-hauteur : à l'ouverture, seuls le haut de la boucle et le point de départ sont visibles.
+- Panneau réduit : la boucle est visible presque entière, le bas touchant la barre de navigation.
+
+## État laissé (passe 8)
+- Build `7df2d8eca`.
+- 31 permissions Health Connect.
+- Run Santé `68d2d9fe…` toujours PAUSED.
+- Itinéraire : boucle 1 de Ceillac.
