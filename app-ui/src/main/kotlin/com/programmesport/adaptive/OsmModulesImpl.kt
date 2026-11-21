@@ -29,7 +29,7 @@ import kotlinx.coroutines.flow.update
  * travail en arrière-plan par WorkManager (Wi-Fi par défaut, batterie et stockage non faibles), traitement suspendu tant que
  * la carte est à l'écran ([mapInUse]). Un seul processus : l'état vit ici et le travail le met à jour.
  */
-internal class OsmModulesImpl private constructor(private val context: Context) : OsmModules {
+internal class OsmModulesImpl private constructor(internal val context: Context) : OsmModules {
     override val catalog: List<OsmRegion> = OsmRegionCatalog.ALL
     private val mutable = MutableStateFlow<Map<String, OsmModuleState>>(emptyMap())
     override val states: StateFlow<Map<String, OsmModuleState>> get() = mutable
@@ -129,7 +129,13 @@ internal class OsmModulesImpl private constructor(private val context: Context) 
     companion object {
         const val TAG = "osm-module"
         @Volatile private var instance: OsmModulesImpl? = null
-        fun get(context: Context): OsmModulesImpl = instance ?: synchronized(this) { instance ?: OsmModulesImpl(context.applicationContext).also { instance = it } }
+        // Une instance par application : en production il n'y en a qu'une ; sous Robolectric, chaque test a la sienne
+        // et ne doit pas hériter du contexte, des fichiers ni de l'état d'un test précédent.
+        fun get(context: Context): OsmModulesImpl {
+            val app = context.applicationContext
+            instance?.takeIf { it.context === app }?.let { return it }
+            return synchronized(this) { instance?.takeIf { it.context === app } ?: OsmModulesImpl(app).also { instance = it } }
+        }
 
         /** Centres approximatifs, pour suggérer la bonne région quand une zone n'est pas couverte. */
         private val REGION_CENTERS = listOf(

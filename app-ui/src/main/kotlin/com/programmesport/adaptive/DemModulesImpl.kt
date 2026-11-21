@@ -162,11 +162,13 @@ internal class DemModulesImpl private constructor(
     companion object {
         const val TAG = "dem-module"
         @Volatile private var instance: DemModulesImpl? = null
-        fun get(context: Context): DemModulesImpl = instance ?: synchronized(this) {
-            instance ?: create(context,
+        @Volatile private var instanceApp: Context? = null
+        // Une instance par application (voir OsmModulesImpl.get) : rien ne passe d'une application Robolectric à la suivante.
+        fun get(context: Context): DemModulesImpl = instance?.takeIf { instanceApp === context.applicationContext } ?: synchronized(this) {
+            instance?.takeIf { instanceApp === context.applicationContext } ?: create(context,
                 { runCatching { OsmModulesImpl.get(context.applicationContext).installedBytes() }.getOrDefault(0L) },
                 { runCatching { WorkManager.getInstance(context.applicationContext) }.getOrNull() })
-                .also { instance = it }
+                .also { instance = it; instanceApp = context.applicationContext }
         }
 
         /** Les tests injectent leurs dépendances ; aucune instance unique n'est imposée. */
