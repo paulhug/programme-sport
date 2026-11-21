@@ -496,6 +496,9 @@ private fun AttributionText(textFr: String, fullDensity: androidx.compose.ui.uni
     val background = if (dark) Color(0xFF111312).copy(alpha = .85f) else Color(0xFFF4F5F2).copy(alpha = .9f)
     val foreground = if (dark) Color(0xFFC9CDC9) else Color(0xFF4A4F4B)
     val compact=when {
+        // Recette S21+ : en fond Routes, le libellé court taisait OpenFreeMap. Avec une surcouche IGN, la ligne unique reste
+        // « © IGN · © OSM » (une ligne même à 300 % de police) et OpenFreeMap figure dans le détail ⓘ.
+        "OpenFreeMap" in textFr && "IGN" !in textFr -> "© OpenFreeMap · © OSM"
         "IGN" in textFr && "OpenStreetMap" in textFr -> "© IGN · © OSM"
         "OpenStreetMap" in textFr -> "© OpenStreetMap"
         "IGN" in textFr -> "© IGN · Géoplateforme"
