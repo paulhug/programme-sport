@@ -553,8 +553,8 @@ fun SportApp(
     LaunchedEffect(sharedGpx) {
         val uri = sharedGpx ?: return@LaunchedEffect
         modal = null
+        vm.pendingSharedGpx.value = uri
         showRoutes(null)
-        vm.importGpx(uri)
         consumeSharedGpx()
     }
     // Séance active (recette 0.46, WC-G46-TRAINING-01) : une surface qu'on ouvre et qu'on réduit, jamais

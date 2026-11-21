@@ -27,12 +27,23 @@ class GeofabrikDownload(
     }
 
     /** La somme MD5 publiée (première colonne du fichier .md5). */
-    fun publishedMd5(region: OsmRegion): String? = runCatching {
-        val c = (openChecked(region.md5Url, 30_000, 0) as? Opened.Ready)?.connection ?: return@runCatching null
-        try { if (c.responseCode != 200) return@runCatching null
-            c.inputStream.bufferedReader().use { it.readText() }.trim().split(Regex("\\s+")).firstOrNull()?.lowercase()
-            ?.takeIf { Regex("^[0-9a-f]{32}$").matches(it) } } finally { c.disconnect() }
-    }.getOrNull()
+    fun publishedMd5(region: OsmRegion): String? = md5OrWhy(region).first
+
+    /** La somme, ou pourquoi elle manque (code, adresse finale) : un échec doit se diagnostiquer depuis l'écran. */
+    internal fun md5OrWhy(region: OsmRegion): Pair<String?, String> {
+        val c = when (val opened = openChecked(region.md5Url, 30_000, 0)) {
+            is Opened.Ready -> opened.connection
+            is Opened.Refused -> return null to opened.failure.reasonFr
+        }
+        return try {
+            val code = c.responseCode
+            if (code != 200) return null to "réponse $code pour ${c.url.host}${c.url.path}"
+            val text = c.inputStream.bufferedReader().use { it.readText() }.trim()
+            val sum = text.split(Regex("\\s+")).firstOrNull()?.lowercase()?.takeIf { Regex("^[0-9a-f]{32}$").matches(it) }
+            sum to (if (sum == null) "contenu inattendu (${text.take(40)}) depuis ${c.url.path}" else "")
+        } catch (e: java.io.IOException) { null to "lecture interrompue (${e.javaClass.simpleName})" }
+        finally { c.disconnect() }
+    }
 
     private sealed class Opened {
         class Ready(val connection: HttpURLConnection) : Opened()
@@ -61,7 +72,8 @@ class GeofabrikDownload(
     }
 
     suspend fun fetch(region: OsmRegion, partial: File, onProgress: (Long, Long?) -> Unit): Result {
-        val expected = publishedMd5(region) ?: return Result.Failed("Somme de contrôle Geofabrik illisible : réessaie plus tard.", true)
+        val (expected, why) = md5OrWhy(region)
+        if (expected == null) return Result.Failed("Somme de contrôle Geofabrik illisible ($why) : réessaie plus tard.", true)
         val already = if (partial.isFile) partial.length() else 0L
         val c = when (val opened = openChecked(region.pbfUrl, 60_000, already)) {
             is Opened.Ready -> opened.connection

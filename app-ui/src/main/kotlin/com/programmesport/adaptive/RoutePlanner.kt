@@ -563,6 +563,15 @@ internal fun RoutePlannerScreen(
         rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
             if (uri != null) vm.importGpx(uri, TravelMode.valueOf(travel))
         }
+    // GPX partagé (« Partager » d'Android) : même chemin que le bouton d'import, après les remises à zéro de l'ouverture.
+    val sharedGpx by vm.pendingSharedGpx.collectAsState()
+    LaunchedEffect(sharedGpx) {
+        val uri = sharedGpx ?: return@LaunchedEffect
+        kotlinx.coroutines.delay(600)
+        if (vm.pendingSharedGpx.value != uri) return@LaunchedEffect
+        vm.pendingSharedGpx.value = null
+        vm.importGpx(uri, TravelMode.valueOf(travel))
+    }
     val longImporter =
         rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
             if (uris.isNullOrEmpty()) vm.message.value = "Import annulé : aucune partie lue. Rien n’est assemblé."
