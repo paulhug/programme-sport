@@ -91,8 +91,6 @@ internal class DemModulesImpl private constructor(
     override val states: StateFlow<Map<String, DemModuleState>> get() = mutable
     private val installed = MutableStateFlow<List<InstalledDem>>(emptyList())
 
-    init { refresh() }
-
     fun slug(regionId: String) = regionId.replace('/', '-')
     fun set(regionId: String, state: DemModuleState) = mutable.update { it + (regionId to state) }
 
@@ -158,6 +156,8 @@ internal class DemModulesImpl private constructor(
     fun sourceUrl(view: MapBounds): String? = demSourceFor(view, installed.value)
 
     private val idBySlug = OsmRegionCatalog.ALL.associate { it.id.replace('/', '-') to it.id }
+    // Après idBySlug : refresh() le lit (recette S21+ : NPE au démarrage avec un relief déjà installé).
+    init { refresh() }
 
     companion object {
         const val TAG = "dem-module"

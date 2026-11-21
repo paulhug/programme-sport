@@ -2722,6 +2722,9 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         )
     }
 
+    /** GPX reçu par « Partager » : importé par l'écran Itinéraire une fois ouvert (son ouverture remet le planificateur à zéro). */
+    val pendingSharedGpx = kotlinx.coroutines.flow.MutableStateFlow<Uri?>(null)
+
     fun importGpx(uri: Uri, travel: TravelMode = TravelMode.RUN) = routeController.loadImported(
         read = {
                 val bytes =

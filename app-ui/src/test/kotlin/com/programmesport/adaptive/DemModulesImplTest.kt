@@ -56,6 +56,9 @@ class DemModulesImplTest {
         state as DemModuleState.Ready
         assertEquals(6, state.maxZoom)
         assertEquals(published.file.length(), state.bytes)
+        // Recette S21+ : un nouveau démarrage avec un relief déjà installé plantait (init avant idBySlug).
+        val restarted = DemModulesImpl.create(context)
+        assertTrue("au redémarrage ${restarted.states.value[corse.id]}", restarted.states.value[corse.id] is DemModuleState.Ready)
 
         // Couverture : la vue entière dans l'emprise du module, sinon rien.
         assertEquals(published.file.absolutePath, modules.covering(MapBounds(8.6, 41.6, 9.3, 42.8))?.file?.absolutePath)
