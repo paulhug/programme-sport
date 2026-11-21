@@ -292,4 +292,18 @@ class HealthImportTest {
         val later = HealthImport.activity("record/later", "walk", now + 25 * 60000, "UTC", 30 * 60, "watch", now, "elapsed")
         assertEquals(HealthImportStatus.NEW, status(later, listOf(entry(app, "manual"))))
     }
+
+    @Test
+    fun aLongAppOutingSplitByTheWatchIntoSeveralAutoSessionsFlagsEachPieceAndImportsNoneByDefault() {
+        // Propriétaire, 21/11 : 90 min enregistrées par l'appli ; Samsung Health, lancé seul, s'arrête après 3 min d'arrêt
+        // et redémarre : trois morceaux. Aucun ne doit devenir une deuxième, troisième ou quatrième sortie.
+        val app = HealthImport.activity("record/app90", "run", now, "UTC", 90 * 60, "app", now, "elapsed")
+        val pieces = listOf(0 to 30, 34 to 25, 63 to 27).mapIndexed { i, (start, minutes) ->
+            HealthImport.activity("record/piece$i", "run", now + start * 60000L, "UTC", minutes * 60L, "watch", now, "elapsed")
+        }
+        val review = HealthImport.review(pieces, listOf(entry(app, "manual")))
+        assertTrue(review.items.joinToString { it.status.name }, review.items.all { it.status == HealthImportStatus.POSSIBLE_DUPLICATE })
+        val defaults = HealthImport.defaults(review)
+        assertTrue(defaults.toString(), pieces.all { defaults[it.entity]?.action != HealthImportAction.IMPORT })
+    }
 }
