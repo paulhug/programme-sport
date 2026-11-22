@@ -829,7 +829,9 @@ private fun SanteHome(env: SanteEnv, openProgress: (() -> Unit)? = null) {
             val sync = HealthSync.scene(facts)
             HealthSyncGlance2027(sync.glance, {
                 if (sync.glance.result?.action == com.programmesport.experience.health.SyncAction.REVIEW &&
-                    facts.result?.reviewSource == "health_connect_legacy") env.review() else env.sources()
+                    // Vérification finale : l'aperçu de synchronisation sans source d'archive (séances du pont D-61) ouvre
+                    // aussi la revue, au lieu des sources.
+                    (facts.result?.reviewSource == "health_connect_legacy" || facts.result?.reviewSource == null)) env.review() else env.sources()
             })
         }
         SanteRefreshStatus(state)

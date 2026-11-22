@@ -75,6 +75,8 @@ fun SyncHubScreen(
     onOpenRoutes: () -> Unit,
     onOpenSamsungHealth: (() -> Unit)? = null,
     onOpenHealthArchive: (() -> Unit)? = null,
+    /** L'écran de revue de l'aperçu de synchronisation (séances, mesures, distances à confirmer). */
+    onOpenPreviewReview: (() -> Unit)? = null,
     /** La bibliothèque Santé en consultation : une mesure, sa source, son original. */
     onOpenHealthLibrary: (() -> Unit)? = null,
     samsungInBuild: Boolean = BuildConfig.SAMSUNG_HEALTH_SDK,
@@ -191,7 +193,11 @@ fun SyncHubScreen(
         }
     }
     val runSync: (com.programmesport.experience.health.SyncAction) -> Unit = { action ->
-        if (action == com.programmesport.experience.health.SyncAction.REVIEW) when (syncFacts.result?.reviewSource) {
+        // Vérification finale du S21+ : « 37 à valider » n'ouvrait rien quand les changements attendaient dans l'aperçu de la
+        // synchronisation (pont D-61 compris). Ils ouvrent maintenant son écran de revue, celui qui confirme.
+        if (action == com.programmesport.experience.health.SyncAction.REVIEW && onOpenPreviewReview != null &&
+            vm.health.state.value.review?.let { it.records.isNotEmpty() || it.deletions.isNotEmpty() } == true) onOpenPreviewReview()
+        else if (action == com.programmesport.experience.health.SyncAction.REVIEW) when (syncFacts.result?.reviewSource) {
             "health_connect_legacy" -> onOpenHealthConnect()
             "health_connect" -> openHealthConnectArchive()
             "samsung_direct" -> onOpenSamsungHealth?.invoke()

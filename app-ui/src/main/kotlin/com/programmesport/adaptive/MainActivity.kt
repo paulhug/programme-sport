@@ -2109,6 +2109,7 @@ fun SportApp(
                         onOpenHealthConnect = { syncPage = SyncPage.HEALTH_CONNECT },
                         onOpenSamsungHealth = { syncPage = SyncPage.SAMSUNG },
                         onOpenHealthArchive = { syncPage = SyncPage.HEALTH_CONNECT },
+                        onOpenPreviewReview = { modal = "health-connect" },
                         onOpenHealthLibrary = { syncPage = SyncPage.HEALTH_LIBRARY },
                         onOpenFileImport = { syncPage = SyncPage.FILE_IMPORT },
                         onOpenRoutes = { selectFeature("routes") },
