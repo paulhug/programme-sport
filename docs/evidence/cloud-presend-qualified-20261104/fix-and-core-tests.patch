@@ -1,0 +1,111 @@
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/CloudAssistant.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/CloudAssistant.kt
+@@ -248,6 +248,8 @@
+             // Opening the stream may block while the person revokes access or stops this provider.
+             currentCoroutineContext().ensureActive()
+             ensureAllowed()
++            // The access/budget store read may itself block while the job is cancelled.
++            currentCoroutineContext().ensureActive()
+             // Set BEFORE write: even a partial write can reach the provider.
+             attempt.transmissionPossible = true
+             it.write(body.toByteArray(Charsets.UTF_8))
+@@ -310,7 +312,12 @@
+             val attempt = CloudAttempt()
+             val status = try {
+                 streamPost(connect, MistralProtocol.ENDPOINT, mapOf("Accept" to "text/event-stream", "Authorization" to "Bearer $key"), body, attempt,
+-                    { current = it }, { if (stopped || apiKey() != key) throw CancellationException("Accès Mistral révoqué.") },
++                    { current = it }, {
++                        if (stopped || apiKey() != key) throw CancellationException("Accès Mistral révoqué.")
++                        ledger.ensureCanTransmit(reservation, maximum)
++                        if (stopped || accessRevision?.let { it() !== revision } == true)
++                            throw CancellationException("Accès Mistral révoqué.")
++                    },
+                     { if (stopped || (accessRevision?.let { it() !== revision } ?: (apiKey() != key)))
+                         throw CancellationException("Accès Mistral révoqué.") }) { line ->
+                     val t = acc.feed(line)
+@@ -427,7 +434,12 @@
+             val attempt = CloudAttempt()
+             val status = try {
+                 streamPost(connect, AnthropicProtocol.ENDPOINT, headers, body, attempt,
+-                    { current = it }, { if (stopped || apiKey() != key) throw CancellationException("Accès Claude révoqué.") },
++                    { current = it }, {
++                        if (stopped || apiKey() != key) throw CancellationException("Accès Claude révoqué.")
++                        ledger.ensureCanTransmit(reserved, maximum)
++                        if (stopped || accessRevision?.let { it() !== revision } == true)
++                            throw CancellationException("Accès Claude révoqué.")
++                    },
+                     { if (stopped || (accessRevision?.let { it() !== revision } ?: (apiKey() != key)))
+                         throw CancellationException("Accès Claude révoqué.") }) { line ->
+                     val t = acc.feed(line)
+@@ -543,6 +555,8 @@
+             c.outputStream.use {
+                 currentCoroutineContext().ensureActive()
+                 if (currentKey() != key) throw CancellationException("Accès à l'arbitre révoqué.")
++                ledger.ensureCanTransmit(reservation, maximum)
++                currentCoroutineContext().ensureActive()
+                 attempt.transmissionPossible = true
+                 it.write(body.toByteArray(Charsets.UTF_8))
+             }
+--- a/engine-core/src/main/kotlin/com/programmesport/CloudBudgetLedger.kt
++++ b/engine-core/src/main/kotlin/com/programmesport/CloudBudgetLedger.kt
+@@ -44,6 +44,17 @@
+         }
+         return id
+     }
++    /** Recheck this exact reservation at the last local boundary before body transmission.
++     * This does not lock network I/O or make the later provider write atomic with budget edits.
++     * The snapshot includes every unresolved reservation, including this one.
++     */
++    @Synchronized fun ensureCanTransmit(id: String, maximumMicros: Long) {
++        require(maximumMicros >= 0)
++        val state = snapshot()
++        val reservation = requireNotNull(state.reservations[id]) { "Réservation cloud absente avant envoi." }
++        require(reservation.maximumMicros == maximumMicros) { "Réservation cloud modifiée avant envoi." }
++        require(remaining(state) >= 0L) { "Plafond cloud modifié ou dépassé avant envoi." }
++    }
+     /** A provider receipt must confirm the final cost; no timeout-based release. */
+     @Synchronized fun settle(id: String, actualMicros: Long) {
+         settleReceipt(id, actualMicros, allowOverReservation = false)
+--- a/engine-core/src/test/kotlin/com/programmesport/CloudBudgetLedgerTest.kt
++++ b/engine-core/src/test/kotlin/com/programmesport/CloudBudgetLedgerTest.kt
+@@ -90,4 +90,40 @@
+         assertThrows(IllegalStateException::class.java) {CloudBudgetLedger(rejecting,clock).settleConfirmedReceipt(id,120)}
+         assertEquals(original,backing.state)
+     }
++    @Test fun `transmission guard reads one current snapshot and keeps all pending costs counted`() {
++        val store=Store();val ledger=CloudBudgetLedger(store,clock)
++        ledger.setCeiling(100);val own=ledger.reserve(60);ledger.reserve(30)
++        val before=store.state
++        ledger.ensureCanTransmit(own,60)
++        assertEquals("Authorization is a read, not a second reservation",before,store.state)
++        val other=CloudBudgetLedger(store,clock)
++        other.setCeiling(80)
++        val lowered=store.state
++        assertThrows(IllegalArgumentException::class.java) {ledger.ensureCanTransmit(own,60)}
++        assertEquals(lowered,store.state)
++        assertEquals(2,ledger.snapshot().reservations.size)
++    }
++    @Test fun `transmission guard rejects missing or changed reservation even with positive balance`() {
++        val store=Store();val ledger=CloudBudgetLedger(store,clock)
++        ledger.setCeiling(100);val own=ledger.reserve(60)
++        store.state=store.state.copy(reservations=mapOf(own to CloudReservation("2026-09",59)))
++        assertTrue(ledger.remainingMicros()>0)
++        assertThrows(IllegalArgumentException::class.java) {ledger.ensureCanTransmit(own,60)}
++        CloudBudgetLedger(store,clock).settle(own,0)
++        assertEquals(100L,ledger.remainingMicros())
++        assertThrows(IllegalArgumentException::class.java) {ledger.ensureCanTransmit(own,60)}
++    }
++    @Test fun `transmission guard keeps old reservations and late charges after rollover and clock rollback`() {
++        val store=Store();val september=CloudBudgetLedger(store,clock)
++        september.setCeiling(100);val own=september.reserve(60);val earlier=september.reserve(30)
++        val october=CloudBudgetLedger(store,Clock.fixed(Instant.parse("2026-10-01T00:00:00Z"),ZoneOffset.UTC))
++        october.ensureCanTransmit(own,60)
++        october.settleConfirmedReceipt(earlier,50)
++        assertEquals("2026-10",october.snapshot().period)
++        assertEquals(50L,october.snapshot().spentMicros)
++        assertThrows(IllegalArgumentException::class.java) {october.ensureCanTransmit(own,60)}
++        assertThrows(IllegalArgumentException::class.java) {september.ensureCanTransmit(own,60)}
++        assertEquals(CloudReservation("2026-09",60),store.state.reservations.getValue(own))
++    }
++
+ }

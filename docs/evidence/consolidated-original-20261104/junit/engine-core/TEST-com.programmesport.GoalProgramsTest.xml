@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.GoalProgramsTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-11-04T01:59:58.565Z" hostname="9539f5c5dc39" time="0.002">
+  <properties/>
+  <testcase name="several programs coexist and expose only their own goals" classname="com.programmesport.GoalProgramsTest" time="0.001"/>
+  <testcase name="inactive program stops training without changing children and reactivation restores them" classname="com.programmesport.GoalProgramsTest" time="0.0"/>
+  <testcase name="defaults are inherited and an individual override survives later default changes" classname="com.programmesport.GoalProgramsTest" time="0.0"/>
+  <testcase name="explicit program order survives priority changes and unknown retired ids" classname="com.programmesport.GoalProgramsTest" time="0.0"/>
+  <testcase name="apply to all restores inheritance while selected bulk edit creates exceptions" classname="com.programmesport.GoalProgramsTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

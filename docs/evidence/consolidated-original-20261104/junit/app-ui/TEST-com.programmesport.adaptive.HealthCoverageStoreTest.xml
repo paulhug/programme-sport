@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.HealthCoverageStoreTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:27:47.310Z" hostname="9539f5c5dc39" time="0.183">
+  <properties/>
+  <testcase name="dstAndStartBoundariesAreCalendarDatesOfTheChosenZone" classname="com.programmesport.adaptive.HealthCoverageStoreTest" time="0.029"/>
+  <testcase name="unreadableEarlierPageDoesNotBlockLaterProducerMetadataAndOnlyFailedDerivedRowsAreRetried" classname="com.programmesport.adaptive.HealthCoverageStoreTest" time="0.033"/>
+  <testcase name="aBoundReachedCannotMasqueradeAsAnEmptyDayOrFullTotal" classname="com.programmesport.adaptive.HealthCoverageStoreTest" time="0.022"/>
+  <testcase name="confirmedMetadataCanBeReadWithCorruptRawChunksAndOnlyActualStartDatesArePresent" classname="com.programmesport.adaptive.HealthCoverageStoreTest" time="0.024"/>
+  <testcase name="producerConflictsStayArchivedAndTheCurrentRevisionCacheRebuildsWithoutChangingSources" classname="com.programmesport.adaptive.HealthCoverageStoreTest" time="0.034"/>
+  <testcase name="producerCoverageUsesCurrentIndexedProvenanceWithoutReadingRawPagesOrInventingAnUnknownProducer" classname="com.programmesport.adaptive.HealthCoverageStoreTest" time="0.037"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

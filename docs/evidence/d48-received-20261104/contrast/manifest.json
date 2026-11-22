@@ -1,0 +1,25 @@
+{
+  "base_source_sha": "3fab2ce0a47ba430865ecb8f184d0f94fcc5a503",
+  "observed_work_remote": "325775ea41c6a64ef94cdbcdc4b0906f6eb6d7cf",
+  "observed_claude": "152aa39f254ea866ea594d259fef86a67036d983",
+  "patch_sha256": "2b3537e1bd32d5546b1f694b25d2081116f28e13307ce210a239fa8738c77e3c",
+  "files": [
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/MapLibreRouteRenderer.kt",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/MapLibreStyleTest.kt",
+    "engine-core/src/main/kotlin/com/programmesport/map/RouteOverlayStyle.kt",
+    "engine-core/src/test/kotlin/com/programmesport/map/RouteOverlayContrastTest.kt"
+  ],
+  "cli_compile_exit": 0,
+  "cli_junit_exit": 0,
+  "cli_cases": 3,
+  "app_style_tests_executed": false,
+  "minimum_eight_mode_paired_contrast": 4.001821699572101,
+  "anchors_position_accuracy_unchanged": true,
+  "gradle_executed": false,
+  "scanner_findings": [],
+  "limits": [
+    "Eight mode-matched prescribed forest/water backgrounds, not every variant against all four simultaneously.",
+    "No guarantee for arbitrary raster/map/image backgrounds.",
+    "No native visual visa; app style integration tests updated but not executed by this agent."
+  ]
+}

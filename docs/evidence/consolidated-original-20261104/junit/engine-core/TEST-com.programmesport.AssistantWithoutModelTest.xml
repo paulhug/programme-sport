@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.AssistantWithoutModelTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-11-04T01:59:43.829Z" hostname="9539f5c5dc39" time="0.001">
+  <properties/>
+  <testcase name="sans modele installe, la cause est nommee et l'action aussi" classname="com.programmesport.AssistantWithoutModelTest" time="0.001"/>
+  <testcase name="les autres causes gardent la phrase d'origine" classname="com.programmesport.AssistantWithoutModelTest" time="0.0"/>
+  <testcase name="IA locale desactivee est une autre cause, et elle se lit" classname="com.programmesport.AssistantWithoutModelTest" time="0.0"/>
+  <testcase name="quand le moteur a compris, il repond ce qu'il a compris" classname="com.programmesport.AssistantWithoutModelTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

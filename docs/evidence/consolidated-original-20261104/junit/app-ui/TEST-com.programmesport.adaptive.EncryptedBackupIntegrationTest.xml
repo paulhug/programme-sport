@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.EncryptedBackupIntegrationTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:22:10.004Z" hostname="9539f5c5dc39" time="10.823">
+  <properties/>
+  <testcase name="cancellationDiscardsPendingSecretAndImport[34]" classname="com.programmesport.adaptive.EncryptedBackupIntegrationTest" time="0.72"/>
+  <testcase name="encryptedExportWrongPasswordAndExplicitRestore[34]" classname="com.programmesport.adaptive.EncryptedBackupIntegrationTest" time="2.838"/>
+  <testcase name="csvNeedsAnExplicitPlaintextConfirmationAndPasswordDialogExplainsRecovery[34]" classname="com.programmesport.adaptive.EncryptedBackupIntegrationTest" time="0.336"/>
+  <testcase name="truncatedProviderReadbackFailsHonestlyInsteadOfAnnouncingASuccessfulExport[34]" classname="com.programmesport.adaptive.EncryptedBackupIntegrationTest" time="0.445"/>
+  <testcase name="truncatedCsvReadbackFailsHonestlyToo[34]" classname="com.programmesport.adaptive.EncryptedBackupIntegrationTest" time="0.345"/>
+  <testcase name="cancellationDiscardsPendingSecretAndImport" classname="com.programmesport.adaptive.EncryptedBackupIntegrationTest" time="1.141"/>
+  <testcase name="encryptedExportWrongPasswordAndExplicitRestore" classname="com.programmesport.adaptive.EncryptedBackupIntegrationTest" time="3.505"/>
+  <testcase name="csvNeedsAnExplicitPlaintextConfirmationAndPasswordDialogExplainsRecovery" classname="com.programmesport.adaptive.EncryptedBackupIntegrationTest" time="0.651"/>
+  <testcase name="truncatedProviderReadbackFailsHonestlyInsteadOfAnnouncingASuccessfulExport" classname="com.programmesport.adaptive.EncryptedBackupIntegrationTest" time="0.557"/>
+  <testcase name="truncatedCsvReadbackFailsHonestlyToo" classname="com.programmesport.adaptive.EncryptedBackupIntegrationTest" time="0.274"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

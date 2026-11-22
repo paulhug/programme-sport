@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.SessionOnDemandDurationTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:04:19.861Z" hostname="9539f5c5dc39" time="0.073">
+  <properties/>
+  <testcase name="a long mobility request says what the gap is made of" classname="com.programmesport.SessionOnDemandDurationTest" time="0.006"/>
+  <testcase name="a short calibration is never presented as the requested duration" classname="com.programmesport.SessionOnDemandDurationTest" time="0.006"/>
+  <testcase name="run pace is either the declared one or a disclosed prudent range" classname="com.programmesport.SessionOnDemandDurationTest" time="0.006"/>
+  <testcase name="the requested duration is never exceeded whatever the request" classname="com.programmesport.SessionOnDemandDurationTest" time="0.009"/>
+  <testcase name="a restricted movement never reappears in the composed session" classname="com.programmesport.SessionOnDemandDurationTest" time="0.005"/>
+  <testcase name="extra rounds concern only the exercises whose capacity is demonstrated" classname="com.programmesport.SessionOnDemandDurationTest" time="0.005"/>
+  <testcase name="every step without a reference is bodyweight and says so" classname="com.programmesport.SessionOnDemandDurationTest" time="0.01"/>
+  <testcase name="a long request without any reference is answered as a calibration with both numbers" classname="com.programmesport.SessionOnDemandDurationTest" time="0.011"/>
+  <testcase name="a demonstrated capacity serves the requested duration without inflating the sets" classname="com.programmesport.SessionOnDemandDurationTest" time="0.009"/>
+  <testcase name="mobility serves the requested time with real catalogue mobility movements" classname="com.programmesport.SessionOnDemandDurationTest" time="0.006"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

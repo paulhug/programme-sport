@@ -1,0 +1,8 @@
+{
+  "base": "8f6d13628da50a0b129f45f19571873b9b79cd1a",
+  "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/CloudReceptionContractTest.kt",
+  "patchSha256": "45cf5c51fc241a12b34e0b1f8ee2ca45d5b3062ef736da7b3b3c7d2f84ef283e",
+  "testOnly": true,
+  "productionChanged": false,
+  "gradleRun": false
+}

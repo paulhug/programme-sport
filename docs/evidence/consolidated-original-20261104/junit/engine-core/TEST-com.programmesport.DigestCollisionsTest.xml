@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.DigestCollisionsTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-11-04T01:59:54.799Z" hostname="9539f5c5dc39" time="0.037">
+  <properties/>
+  <testcase name="SPORT-S-01 - identifiant contenant le separateur ne fusionne plus les champs" classname="com.programmesport.DigestCollisionsTest" time="0.009"/>
+  <testcase name="SPORT-S-02 - toute evolution de l'objectif d'exercice change le digest" classname="com.programmesport.DigestCollisionsTest" time="0.009"/>
+  <testcase name="digest - determinisme et sensibilite aux cibles" classname="com.programmesport.DigestCollisionsTest" time="0.013"/>
+  <testcase name="SPORT-S-02 - charges differentes = digests differents" classname="com.programmesport.DigestCollisionsTest" time="0.005"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

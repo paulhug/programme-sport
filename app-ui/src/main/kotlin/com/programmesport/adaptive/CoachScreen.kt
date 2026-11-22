@@ -3,6 +3,8 @@ package com.programmesport.adaptive
 import androidx.activity.compose.BackHandler
 import androidx.compose.material3.*
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.animation.*
 import androidx.compose.runtime.*
@@ -23,21 +25,34 @@ val priorityChoices = linkedMapOf("1.5" to "HAUTE", "1.0" to "MOYENNE", "0.5" to
 @Composable
 fun CoachScreen(vm: AppModel, state: Snapshot, back: () -> Unit, preview: (Plan) -> Unit,
                 activity: () -> Unit, pain: () -> Unit, equipment: () -> Unit, calibration: () -> Unit,
-                initialRoadmapId: String? = null) {
+                initialRoadmapId: String? = null, clockMillis: () -> Long = System::currentTimeMillis,
+                goalSelectionRequest: String? = null,
+                onPrepareTest: ((String) -> Unit)? = null,
+                onOpenAmbition: ((Goal) -> Unit)? = null) {
     var activeGoalRoadmapId by rememberSaveable { mutableStateOf(initialRoadmapId) }
     var section by rememberSaveable { mutableStateOf("trajectory") }
     var planningOpen by rememberSaveable { mutableStateOf(false) }
+    var consumedGoalSelection by rememberSaveable { mutableStateOf<String?>(null) }
+    var goalSelectionFocusPending by rememberSaveable { mutableStateOf(false) }
+    val goalSelectionFocus = remember { BringIntoViewRequester() }
+    LaunchedEffect(goalSelectionRequest) {
+        if (goalSelectionRequest != null && goalSelectionRequest != consumedGoalSelection) {
+            consumedGoalSelection = goalSelectionRequest
+            activeGoalRoadmapId = null; planningOpen = false; section = "trajectory"
+            goalSelectionFocusPending = true
+        }
+    }
     if (planningOpen) {
         BackHandler { planningOpen = false }
-        SportPlanningScreen(vm, { planningOpen = false }, preview, openGoal = { activeGoalRoadmapId = it; planningOpen = false }, chooseGoals = { section = "goals"; planningOpen = false })
+        SportPlanningScreen(vm, { planningOpen = false }, preview, openGoal = { activeGoalRoadmapId = it; planningOpen = false },
+            chooseGoals = { activeGoalRoadmapId = null; section = "trajectory"; goalSelectionFocusPending = true; planningOpen = false })
         return
     }
     var revealDetails by rememberSaveable { mutableStateOf(false) }
-    val detailed = state.settings.interfaceLevel != "simple" || revealDetails
+    val detailed = revealDetails
     var withoutEquipment by rememberSaveable { mutableStateOf(false) }
     var creating by rememberSaveable { mutableStateOf<String?>(null) }
     var editing by rememberSaveable { mutableStateOf<String?>(null) }
-    var expanded by rememberSaveable { mutableStateOf<String?>(null) }
     val motion = rememberSportMotion()
     var drafts by rememberSaveable { mutableStateOf(false) }
     var history by rememberSaveable { mutableStateOf<String?>(null) }
@@ -52,32 +67,44 @@ fun CoachScreen(vm: AppModel, state: Snapshot, back: () -> Unit, preview: (Plan)
     LaunchedEffect(initialRoadmapId) {
         if (initialRoadmapId != null) activeGoalRoadmapId = initialRoadmapId
     }
-    var refreshTick by remember { mutableLongStateOf(System.currentTimeMillis()) }
-    LaunchedEffect(Unit) { while(true) { kotlinx.coroutines.delay(60000); refreshTick=System.currentTimeMillis() } }
-    val tick=remember(state.entries,refreshTick) {System.currentTimeMillis()}
+    var refreshTick by remember { mutableLongStateOf(clockMillis()) }
+    LaunchedEffect(Unit) { while(true) { kotlinx.coroutines.delay(60000); refreshTick=clockMillis() } }
+    val tick=remember(state.entries,refreshTick) {clockMillis()}
     val input=remember(state.entries) { state.input(vm.pack) }
+    val civil = rememberCivilClock(state.settings)
+    val goalMetadata = remember(state.goals, state.goalPrograms) { GoalListMetadata.read(state.goals, state.goalPrograms) }
     val calculation=computed(state.entries,withoutEquipment,tick/60000) {
         SportDirector.overview(vm.pack,input,state.tests,tick,withoutEquipment).trajectory.also { vm.noteProposal(it, input, state.tests, tick) }
     }
     val report=calculation.value
-    val activeGoals=remember(input.goals) {input.goals.filter(Coach::active).sortedWith(compareByDescending<Goal> {it.priority}.thenBy {it.id})}
+    val activeGoals=remember(input.goals) {input.goals.filter(Coach::active).sortedWith(compareByDescending<Goal> {it.priority}.thenBy {it.name.lowercase(java.util.Locale.FRANCE)})}
     val focusedGoalIds=remember(activeGoals,input.settings.coachGoalIds) {
         input.settings.coachGoalIds ?: activeGoals.map {it.id}.toSet()
     }
     val roadmapGoals=remember(activeGoals,focusedGoalIds) { coachRoadmapGoals(activeGoals,focusedGoalIds) }
-    val matchingGoals=remember(state.goals,search,statusFilter,sort) {
-        val filtered=state.goals.filter { (statusFilter=="all" || it.status.name==statusFilter) && it.name.contains(search.trim(),ignoreCase=true) }
-        if(sort=="deadline") filtered.sortedWith(compareBy<Goal> {it.deadline ?: Long.MAX_VALUE}.thenBy {it.name}.thenBy {it.id})
-        else filtered.sortedWith(compareByDescending<Goal> { Coach.active(it) }.thenByDescending { it.priority }.thenBy { it.id })
+    val matchingGoals = remember(goalMetadata, search, statusFilter, sort) {
+        GoalListMetadata.sorted(goalMetadata.filter { row ->
+            (statusFilter == "all" || row.source.status.name == statusFilter) && row.source.name.contains(search.trim(), ignoreCase = true)
+        }, sort).map { it.source }
     }
     if(runGoals) {
         BackHandler { runGoals=false }
-        RunningGoalsScreen(vm,state,{runGoals=false}) { runGoals=false }
+        RunningGoalsScreen(vm, state, { runGoals = false }, prepare = onPrepareTest)
         return
     }
     val activeGoalRoadmap = state.goals.find { it.id == activeGoalRoadmapId }
     if (activeGoalRoadmap != null) {
-        val roadmap = computed(activeGoalRoadmap, state.entries) {
+        if (com.programmesport.chemin.c6.AmbitionAdoption.isAmbition(activeGoalRoadmap)) {
+            val close = { activeGoalRoadmapId = null; if (initialRoadmapId != null) back() }
+            BackHandler(onBack = close)
+            Page("Ambition confirmée") {
+                Secondary("Retour", close)
+                CompositeProgramAxes2027(activeGoalRoadmap, state, vm.pack,
+                    onOpenAmbition = onOpenAmbition?.let { open -> { open(activeGoalRoadmap) } })
+            }
+            return
+        }
+        val roadmap = computed(activeGoalRoadmap, state.entries, tick / 60000) {
             AdaptiveRoadmapEngine.buildForGoal(
                 pack = vm.pack,
                 goal = activeGoalRoadmap,
@@ -85,14 +112,14 @@ fun CoachScreen(vm: AppModel, state: Snapshot, back: () -> Unit, preview: (Plan)
                 tests = state.tests,
                 observations = state.observations,
                 trajectory = null,
-                now = System.currentTimeMillis()
+                now = tick
             )
         }
         val closeRoadmap = { activeGoalRoadmapId = null; if (initialRoadmapId != null) back() }
         BackHandler(onBack = closeRoadmap)
         val readyRoadmap = roadmap.value
         if (readyRoadmap != null) AdaptiveRoadmapScreen(readyRoadmap, closeRoadmap)
-        else Page("Feuille de Route Adaptative") {
+        else Page("Feuille de route adaptative") {
             Secondary("Retour", closeRoadmap)
             if (roadmap.error != null) Text(roadmap.error!!) else LinearProgressIndicator(Modifier.fillMaxWidth())
         }
@@ -104,33 +131,61 @@ fun CoachScreen(vm: AppModel, state: Snapshot, back: () -> Unit, preview: (Plan)
         Choose("Vue du Coach",section,linkedMapOf("trajectory" to "Trajectoire actuelle","goals" to "Tous mes objectifs","analysis" to "Analyse et progression","needs" to "Besoins par qualité")) { section=it }
         when(section) {
             "trajectory" -> {
+                LaunchedEffect(goalSelectionFocusPending) {
+                    if (goalSelectionFocusPending) {
+                        withFrameNanos { }
+                        goalSelectionFocus.bringIntoView()
+                        goalSelectionFocusPending = false
+                    }
+                }
+                OutlinedButton({revealDetails=!revealDetails},Modifier.testTag("coach-details")) {
+                    Text(if(detailed) "Fermer les détails" else "Détails")
+                }
                 SignatureSurface(SignatureTone.AURORA) {
-                    Overline("OBJECTIFS SUIVIS ENSEMBLE")
+                    Overline("Objectifs suivis ensemble", Modifier.bringIntoViewRequester(goalSelectionFocus).testTag("coach-goal-selector"))
                     Text(if (activeGoals.isEmpty()) "Choisir ton cap." else "${activeGoals.size} objectifs. Une trajectoire.",
                         style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold)
                     if(activeGoals.isEmpty()) Empty("Aucun objectif actif. Le Coach peut seulement proposer un entretien compatible avec les données disponibles.")
                     activeGoals.forEach { goal ->
-                        val kind=when {
-                            goal.exerciseTarget!=null -> "Exercice"
-                            goal.quality=="run" -> "Course"
-                            else -> "Qualité"
+                        val composite = com.programmesport.chemin.c6.AmbitionAdoption.isAmbition(goal)
+                        val comparable = if (composite) Computed<GoalSeries>() else computed(goal,state.entries,tick/60000) {
+                            GoalProgress.series(vm.pack,goal,input,state.tests,state.observations,tick).firstOrNull()
+                        }
+                        val review=comparable.value?.review
+                        val latest=review?.latest
+                        val unit=review?.valueUnit ?: goal.unit
+                        val target=goal.target?.let {"Cible ${number(it)} ${goal.unit}"} ?: "Amélioration générale"
+                        val reference=when {
+                            comparable.value==null -> if(comparable.error==null) "Lecture du repère…" else "Repère indisponible"
+                            latest==null -> "Repère non établi"
+                            review?.valueUnit!=null -> "Repère par discipline dans les détails"
+                            else -> "Repère ${number(latest.value)} $unit"
                         }
                         FilterChip(
                             selected=goal.id in focusedGoalIds,
                             onClick={vm.coachGoals(if(goal.id in focusedGoalIds) focusedGoalIds-goal.id else focusedGoalIds+goal.id)},
-                            label={Text("$kind · ${goal.name}")},
-                            modifier=Modifier.heightIn(min=48.dp).semantics { stateDescription=if(goal.id in focusedGoalIds) "Objectif suivi" else "Objectif non suivi" },
+                            label={Text(if (composite) "Ambition confirmée" else "${goal.name} · $target · $reference")},
+                            modifier=Modifier.testTag("coach-goal-summary-${goal.id}").heightIn(min=48.dp).semantics { stateDescription=if(goal.id in focusedGoalIds) "Objectif suivi" else "Objectif non suivi" },
                         )
-                        TextButton({ managing = goal.id }, Modifier.testTag("coach-goal-manage-${goal.id}")) { Text("Gérer ${goal.name}") }
+                        if (composite) state.goals.singleOrNull { it.id == goal.id }?.let { raw ->
+                            CompositeProgramAxes2027(raw, state, vm.pack,
+                                onOpenAmbition = onOpenAmbition?.let { open -> { open(raw) } })
+                        }
+                        if(detailed) {
+                            comparable.value?.let { series -> series.review.latest?.let { point ->
+                                Text("${goal.name} · ${number(point.value)} $unit · ${date(point.at)} · ${series.label}")
+                            } }
+                            TextButton({ managing = goal.id }, Modifier.testTag("coach-goal-manage-${goal.id}")) { Text("Gérer ${goal.name}") }
+                        }
                     }
                     Empty("Tu peux sélectionner plusieurs objectifs de natures différentes. Ils restent distincts dans le journal mais alimentent une seule trajectoire.")
                     if(roadmapGoals.isEmpty()) {
                         WideButton(if (activeGoals.isEmpty()) "Créer mon premier objectif" else "Choisir l'objectif à ouvrir") { section = "goals" }
-                    } else roadmapGoals.forEach { goal ->
+                    } else if(detailed) roadmapGoals.filterNot(com.programmesport.chemin.c6.AmbitionAdoption::isAmbition).forEach { goal ->
                         WideButton("Feuille de route : ${goal.name}", modifier = Modifier.testTag("coach-roadmap-${goal.id}")) { activeGoalRoadmapId = goal.id }
                     }
                 }
-                if(state.settings.interfaceLevel=="expert") Panel("Traçabilité de l’analyse") {
+                if(detailed && state.settings.interfaceLevel=="expert") Panel("Traçabilité de l’analyse") {
                     Empty("${state.entries.size} révisions visibles · pack ${vm.pack.version} · calcul local")
                     Empty("Les propositions, les activités réalisées et les signaux de récupération restent distincts.")
                 }
@@ -140,32 +195,9 @@ fun CoachScreen(vm: AppModel, state: Snapshot, back: () -> Unit, preview: (Plan)
                     if (calculation.error == null) LinearProgressIndicator(Modifier.fillMaxWidth())
                     else Text(calculation.error!!, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
                 }
-                report?.sessions.orEmpty().forEachIndexed { index,item ->
-                    CoachSessionSurface(index, "${index+1} · ${item.plan.name}") {
-                        Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-                            Text("Priorité ${item.priority.label}",style=MaterialTheme.typography.titleSmall,color=Tokens.priorityColor(item.priority))
-                            IntensityBadge(item.intensity)
-                        }
-                        Text("${item.stability} · environ ${HumanDuration.minutes(item.estimatedMinutes.toLong())}")
-                        Text("Objectifs : ${item.goals.joinToString { it.name }.ifBlank { "entretien général" }}")
-                        Text("Qualités : ${vm.pack.qualities.filter { it.id in item.qualities }.joinToString { it.name }}")
-                        val gear=item.plan.steps.flatMap { s -> vm.pack.exercises.find { it.id==s.exercise }?.equipment.orEmpty() }.distinct()
-                        Text("Matériel : ${gear.joinToString { id -> input.equipment.find { it.id==id }?.name ?: id }.ifBlank { "aucun équipement requis" }}")
-                        Secondary(if(expanded=="slot-$index") "Fermer les explications" else "Pourquoi cette séance ?") { expanded=if(expanded=="slot-$index") null else "slot-$index" }
-                        AnimatedVisibility(expanded == "slot-$index",
-                            enter = if (motion) fadeIn() + expandVertically() else EnterTransition.None,
-                            exit = if (motion) fadeOut() + shrinkVertically() else ExitTransition.None) {
-                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                item.reasons.forEach { Text("• $it") }
-                                Empty("Compatible avec les restrictions renseignées au calcul ; vérification renouvelée au démarrage.")
-                            }
-                        }
-                        WideButton(if(index==0) "Voir la séance complète" else "Examiner cette séance envisagée") { preview(item.plan) }
-                        if(index==0) Secondary(com.programmesport.experience.today.DayActions.DISMISS_PROPOSAL_FR) { vm.deferCoach(item.plan) }
-                        else Secondary("Préférer cette séance en prochain") { vm.coachPreference(plan=item.plan.id) }
-                    }
-                }
-                if(!detailed) Secondary("Afficher les explications détaillées") { revealDetails=true }
+                CoachSessionChoices2027(report?.sessions.orEmpty(), vm.pack, input, detailed, motion,
+                    available = report != null, preview = preview, defer = vm::deferCoach,
+                    prefer = { vm.coachPreference(plan = it.id) })
                 if(detailed) report?.periodization?.takeIf {it.isNotEmpty()}?.let { rows ->
                     Panel("Périodisation conditionnelle") {
                         rows.forEach {row ->
@@ -184,7 +216,7 @@ fun CoachScreen(vm: AppModel, state: Snapshot, back: () -> Unit, preview: (Plan)
                         Empty("Un arbitrage classe les propositions du moment. Il ne suspend aucun objectif et sera recalculé depuis le réalisé.")
                     }
                 }
-                report?.recovery?.takeIf { it.isNotEmpty() }?.let { rows ->
+                if(detailed) report?.recovery?.takeIf { it.isNotEmpty() }?.let { rows ->
                     Panel("Reprise après interruption") {
                         rows.forEach { row ->
                             Text("${row.goal.name} · ${row.stage}",style=MaterialTheme.typography.titleSmall)
@@ -209,12 +241,12 @@ fun CoachScreen(vm: AppModel, state: Snapshot, back: () -> Unit, preview: (Plan)
                         Text("${row.completePlans}/${row.compatiblePlans} proposition(s) complète(s) compatible(s)")
                         row.missing.forEach { Empty(it) }
                     }
-                    Empty("Ce contrôle décrit les prescriptions disponibles maintenant ; il ne transforme pas une cible en capacité actuelle.")
+                    Empty("Voici ce qui peut t'être proposé aujourd'hui. Un objectif n'est pas encore une capacité.")
                 } }
                 Secondary(if(withoutEquipment) "Rétablir mon matériel habituel" else "Sans matériel / ailleurs") { withoutEquipment=!withoutEquipment }
                 Empty("Durées estimées hors transitions ; les répétitions non chronométrées sont estimées à 4 s chacune.")
                 report?.notices.orEmpty().forEach { Empty(it) }
-                Panel("Ce qui a changé depuis la dernière décision") { CoachInsights.changes(input,state.tests,tick,state.entries,sports).forEach {Empty(it)} }
+                if(detailed) Panel("Ce qui a changé depuis la dernière décision") { CoachInsights.changes(input,state.tests,tick,state.entries,sports).forEach {Empty(it)} }
                 Panel("Adapter à ma situation") {
                     Choose("Temps disponible",input.settings.coachMaxMinutes?.toString() ?: "none",linkedMapOf("none" to "Sans limite choisie","15" to "15 min","30" to "30 min","45" to "45 min","60" to "60 min","90" to "90 min")) {vm.coachBudget(it.toIntOrNull())}
                     Choose("Qualité préférée pour la prochaine séance",if(CoachPreferences.active(input,tick)) input.settings.coachPreferredQuality ?: "none" else "none",mapOf("none" to "Laisser le Coach choisir")+vm.pack.qualities.associate {it.id to it.name}) {vm.coachPreference(quality=it.takeUnless {v->v=="none"})}
@@ -224,11 +256,11 @@ fun CoachScreen(vm: AppModel, state: Snapshot, back: () -> Unit, preview: (Plan)
                     Secondary("Douleur / restriction",pain)
                     Secondary("Matériel indisponible",equipment)
                     Secondary("Construire mes repères",calibration)
-                    Secondary("Gérer tous mes objectifs") { section="goals" }
+                    Secondary("Tous mes objectifs") { section="goals" }
                 }
             }
             "goals" -> {
-                WideButton("Objectif course ou distance libre") { runGoals=true }
+                WideButton("Objectif course ou distance libre", modifier = Modifier.testTag("coach-running-goals")) { runGoals=true }
                 WideButton("Objectif force ou capacité physique") { creating="exercise" }
                 Secondary("Objectif général ou mesure de santé") { creating="general" }
                 Secondary("Décrire plusieurs objectifs") {drafts=true}
@@ -238,26 +270,37 @@ fun CoachScreen(vm: AppModel, state: Snapshot, back: () -> Unit, preview: (Plan)
                 Choose("Trier les objectifs",sort,linkedMapOf("priority" to "Actifs d’abord, puis priorité","deadline" to "Échéance la plus proche")) {sort=it;limit=20}
                 Empty("${matchingGoals.size} objectif(s) correspondant(s)")
                 matchingGoals.take(limit).forEach { g ->
-                    Panel(g.name) {
-                        val parent=state.goalPrograms.find {it.id==g.programId}
-                        val resolved=parent?.let {GoalPrograms.resolve(it,g)}
-                        val effectivePriority=resolved?.priority ?: g.priority
+                    val composite = com.programmesport.chemin.c6.AmbitionAdoption.isAmbition(g)
+                    Panel(if (composite) "Ambition confirmée" else g.name) {
+                        val metadata = goalMetadata.singleOrNull { it.source == g }
+                        val parent = metadata?.parent
+                        val resolved = metadata?.resolved
+                        val effectivePriority = metadata?.priority
                         Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
                             Text("${goalLabel(g.status)} · priorité")
-                            Text(
+                            if (effectivePriority != null) Text(
                                 ProgrammingPriority.from(effectivePriority).label,
                                 color = Tokens.priorityColor(ProgrammingPriority.from(effectivePriority)),
-                            )
+                            ) else Text("Contexte à relire", Modifier.testTag("coach-goal-metadata-unavailable-${g.id}"))
                         }
+                        if (metadata?.legacyPriority == true) Empty("Priorité historique hors de la plage actuelle : ${number(effectivePriority!!)}. Cette lecture ne la modifie pas.")
                         if(resolved?.priorityInherited==true) Empty("Priorité héritée du programme « ${parent?.title} ». Un choix ici devient une exception individuelle.")
                         if(parent!=null && parent.status!=GoalProgramStatus.ACTIVE) Empty("Programme « ${parent.title} » inactif : cet objectif ne pilote pas les séances proposées.")
-                        Text(g.target?.let { "Cible ${number(it)} ${g.unit}" } ?: "Amélioration générale, sans cible chiffrée")
+                        if (composite) CompositeProgramAxes2027(g, state, vm.pack,
+                            onOpenAmbition = onOpenAmbition?.let { open -> { open(g) } })
+                        else Text(g.target?.let { "Cible ${number(it)} ${g.unit}" } ?: "Amélioration générale, sans cible chiffrée")
                         g.exerciseTarget?.let { Text(it.load.label() + (it.reps?.let { n -> " · $n répétitions" } ?: "") + (it.windowSeconds?.let { n -> " · fenêtre $n s" } ?: "")) }
-                        (if(resolved!=null) resolved.deadline else g.deadline)?.let { Text("Échéance ${GoalDates.display(it)}") }
-                        Choose("Priorité de ${g.name}",ProgrammingPriority.from(effectivePriority).weight.toString(),priorityChoices) { v ->
-                            vm.save("goal",g.id,Codec.json.encodeToString(g.copy(priority=v.toDouble(),inheritProgramPriority=false,modified=System.currentTimeMillis())))
+                        if (metadata?.missingParent == true) Empty("Le programme associé n’est plus disponible. Les valeurs propres restent conservées ; les champs hérités restent à relire.")
+                        if (metadata?.deadlineKnown == true) Text(metadata.deadline?.let { "Échéance ${GoalDates.display(it, civil.zone)}" } ?: "Aucune échéance effective")
+                        else Text("Échéance : contexte à relire")
+                        if (resolved?.deadlineInherited == true) Empty("Échéance héritée du programme « ${parent?.title} ».")
+                        val priorityKey = effectivePriority?.toString().orEmpty()
+                        val priorityOptions = (if (priorityKey !in priorityChoices) mapOf(priorityKey to
+                            (effectivePriority?.let { "Priorité conservée : ${number(it)} · choisir une valeur propre" } ?: "Choisir une priorité propre")) else emptyMap()) + priorityChoices
+                        Choose("Priorité de ${g.name}", priorityKey, priorityOptions) { v ->
+                            vm.saveGoal(g,g.copy(priority=v.toDouble(),inheritProgramPriority=false,modified=System.currentTimeMillis()))
                         }
-                        WideButton("Feuille de route : ${g.name}") { activeGoalRoadmapId = g.id }
+                        if (!composite) WideButton("Feuille de route : ${g.name}") { activeGoalRoadmapId = g.id }
                         // Les lectures restent en clair — on les fait souvent, elles ne changent
                         // rien. Le cycle de vie (modifier, pause, archiver, supprimer) part dans
                         // la feuille commune : il était replié derrière « Autres actions », donc
@@ -270,12 +313,24 @@ fun CoachScreen(vm: AppModel, state: Snapshot, back: () -> Unit, preview: (Plan)
                 if(matchingGoals.size>limit) Secondary("Afficher 20 objectifs de plus") {limit+=20}
             }
             "analysis" -> {
-                if(state.goals.isEmpty()) Empty("Crée un objectif pour retrouver ici ses repères, sa tendance et sa projection.")
-                val goal=state.goals.find {it.id==selectedAnalysis} ?: state.goals.sortedWith(compareByDescending<Goal> {Coach.active(it)}.thenBy {it.id}).firstOrNull()
+                if(state.goals.isEmpty()) Empty("Crée un objectif pour suivre ici tes repères et ta progression.")
+                val goal = coachAnalysisGoal(selectedAnalysis, GoalListMetadata.sorted(goalMetadata, "priority").map { it.source })
+                LaunchedEffect(goal?.id) { if (selectedAnalysis == null && goal != null) selectedAnalysis = goal.id }
+                if (selectedAnalysis != null && goal == null) {
+                    Choose("Objectif analysé", selectedAnalysis.orEmpty(),
+                        linkedMapOf(selectedAnalysis.orEmpty() to "Objectif précédent indisponible") + state.goals.associate { it.id to it.name }) { selectedAnalysis = it }
+                    Text("L’objectif sélectionné n’est plus disponible. Aucun autre objectif ne le remplace : choisis explicitement celui que tu souhaites analyser.",
+                        Modifier.testTag("coach-analysis-unavailable"))
+                    Secondary("Choisir parmi mes objectifs") { section = "goals" }
+                }
                 goal?.let {
                     Choose("Objectif analysé",it.id,state.goals.associate {g->g.id to g.name}) {selectedAnalysis=it}
-                    CoachGoalAnalysis(vm,state,it,tick,calibration,activity)
-                    WideButton("Feuille de route adaptative : ${it.name}") { activeGoalRoadmapId = it.id }
+                    if (com.programmesport.chemin.c6.AmbitionAdoption.isAmbition(it))
+                        CompositeProgramAxes2027(it, state, vm.pack, onOpenAmbition = onOpenAmbition?.let { open -> { open(it) } })
+                    else {
+                        CoachGoalAnalysis(vm,state,it,tick,calibration,activity)
+                        WideButton("Feuille de route adaptative : ${it.name}") { activeGoalRoadmapId = it.id }
+                    }
                     Secondary("Historique : ${it.name}") {history=it.id}
                 }
                 report?.relationships?.takeIf {it.isNotEmpty()}?.let { relationships -> Panel("Objectifs communs et arbitrages") {relationships.forEach {Text(it)}} }
@@ -295,15 +350,22 @@ fun CoachScreen(vm: AppModel, state: Snapshot, back: () -> Unit, preview: (Plan)
     if(drafts) GoalDraftDialog(vm) {drafts=false}
     history?.let {id -> state.goals.find {it.id==id}?.let {GoalHistoryDialog(vm,it,state.entries) {history=null}}}
     qualityDetails?.let {CoachQualityDialog(vm,state,it,tick) {qualityDetails=null}}
-    if(creating=="exercise") ExerciseGoalForm(null,vm.pack,input.equipment,{creating=null}) { g -> vm.save("goal",g.id,Codec.json.encodeToString(g)) { creating=null } }
-    if(creating=="general") GeneralGoalForm(null,vm.pack,{creating=null}) { g -> vm.save("goal",g.id,Codec.json.encodeToString(g)) { creating=null } }
-    editing?.let { id -> state.goals.find { it.id==id }?.let { old ->
-        val dismiss={ editing=null }
-        val save:(Goal)->Unit={ g -> vm.save("goal",g.id,Codec.json.encodeToString(g)) {editing=null} }
-        when { old.exerciseTarget!=null -> ExerciseGoalForm(old,vm.pack,input.equipment,dismiss,save)
-            old.metric.startsWith("general_") -> GeneralGoalForm(old,vm.pack,dismiss,save)
-            else -> GoalForm(old,vm.pack,dismiss,save) }
-    } }
+    if (creating == "exercise" || creating == "general") {
+        val kind = creating!!
+        GoalEditorWithReceipt(null, null, "coach-create:$kind", { creating = null }, state.goalPrograms,
+            save = { expected, parent, value, failed, accepted ->
+                vm.saveGoal(expected, value, expectedProgram = parent, onError = failed, onSaved = accepted)
+            }) { source, close, submit ->
+            if (kind == "exercise") ExerciseGoalForm(source, vm.pack, input.equipment, close, submit)
+            else GeneralGoalForm(source, vm.pack, close, submit)
+        }
+    }
+    editing?.let { id ->
+        val source = state.goals.singleOrNull { it.id == id }
+        GoalFormWithReceipt(source, source, state.goalPrograms, vm.pack, { editing = null }, ownerIdentity = id) { expected, parent, value, failure, accepted ->
+            vm.saveGoal(expected, value, expectedProgram = parent, onError = failure, onSaved = accepted)
+        }
+    }
     // Une seule implémentation du cycle de vie pour les deux écrans jumeaux qui listent les
     // objectifs : la 0.37 avait corrigé l'un et oublié l'autre, ce qui est un défaut de
     // structure, pas d'attention.
@@ -313,9 +375,9 @@ fun CoachScreen(vm: AppModel, state: Snapshot, back: () -> Unit, preview: (Plan)
 }
 
 @Composable
-private fun CoachSessionSurface(index: Int, title: String, content: @Composable ColumnScope.() -> Unit) {
+internal fun CoachSessionSurface(index: Int, title: String, content: @Composable ColumnScope.() -> Unit) {
     if (index == 0) SignatureSurface(SignatureTone.WARM) {
-        Overline("PROCHAINE SÉANCE")
+        Overline("Prochaine séance")
         Text(title, style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold)
         content()
     } else Surface(shape = RoundedCornerShape(28.dp), color = MaterialTheme.colorScheme.surfaceContainerLow,
@@ -343,7 +405,11 @@ fun GoalAnalysisPanel(review: GoalAnalysis) {
         Text("Dernier comparable : ${value(review.latest)}")
         Text("Meilleur historique : ${value(review.best)}")
         Text("Meilleur récent (28 jours) : ${value(review.recentBest)}")
-        review.remainingToTarget?.let {Text(if(it>0) "Écart restant à la cible : ${number(it)} ${goal.unit}" else "Cible atteinte ou dépassée dans cette série ; à confirmer dans des conditions comparables.")}
+        review.remainingToTarget?.let {Text(when {
+            it>0 -> "Écart restant à la cible : ${number(it)} ${goal.unit}"
+            review.achievement?.currentComparable==false -> "Cible atteinte historiquement : voir le relevé daté. Ce fait ne confirme pas le niveau actuel."
+            else -> "Cible atteinte ou dépassée dans cette série ; à confirmer dans des conditions comparables."
+        })}
         review.observedProgress?.let {Text("Part du chemin observée depuis le premier relevé : ${number(it*100)} %")}
         review.totalChange?.let { Text("Variation totale : ${number(it)} $measuredUnit") }
         review.recentChange?.let { Text("Variation récente : ${number(it)} $measuredUnit") }
@@ -364,18 +430,27 @@ fun GoalAnalysisPanel(review: GoalAnalysis) {
 
 @Composable
 fun GeneralGoalForm(old: Goal?,pack:Pack,dismiss:()->Unit,save:(Goal)->Unit) {
+    GoalEditorContinuityHost(old, old, "general-goal", dismiss, { _, value -> save(value) }) { source, close, submit ->
+        GeneralGoalEditor(source, pack, close, submit)
+    }
+}
+
+@Composable
+private fun GeneralGoalEditor(old: Goal?, pack: Pack, dismiss: () -> Unit, save: (Goal) -> Unit) {
+    val newGoalId = rememberSaveable { UUID.randomUUID().toString() }
+    val newGoalCreated = rememberSaveable { System.currentTimeMillis() }
+    val metadata = rememberGoalInheritedMetadata(old)
+    val priority = metadata.priority
+    val due = metadata.deadline
     var name by rememberSaveable { mutableStateOf(old?.name ?: "") }
     var quality by rememberSaveable { mutableStateOf(old?.quality ?: "aerobic") }
-    var priority by rememberSaveable { mutableStateOf(ProgrammingPriority.from(old?.priority ?: 1.0).weight.toString()) }
-    var due by rememberSaveable { mutableStateOf(old?.deadline?.let(GoalDates::display) ?: "") }
     var mode by rememberSaveable { mutableStateOf("general") }
     var status by rememberSaveable { mutableStateOf(old?.status?.name ?: "ACTIVE") }
     var error by rememberSaveable { mutableStateOf<String?>(null) }
     var discard by rememberSaveable { mutableStateOf(false) }
     var changeType by rememberSaveable { mutableStateOf(false) }
     val dirty = name != (old?.name ?: "") || quality != (old?.quality ?: "aerobic") ||
-        priority != ProgrammingPriority.from(old?.priority ?: 1.0).weight.toString() ||
-        due != (old?.deadline?.let(GoalDates::display) ?: "") || status != (old?.status?.name ?: "ACTIVE")
+        metadata.changed || status != (old?.status?.name ?: "ACTIVE")
     if (mode == "measurement") { GoalForm(old, pack, dismiss, save); return }
     val close = { if (dirty) discard = true else dismiss() }
     FormDialog("Objectif général", close, actions = {
@@ -386,30 +461,31 @@ fun GeneralGoalForm(old: Goal?,pack:Pack,dismiss:()->Unit,save:(Goal)->Unit) {
             try {
                 require(name.isNotBlank()) {"Donne un nom à l’objectif."}
                 val now=System.currentTimeMillis()
-                val g=old ?: Goal(UUID.randomUUID().toString(),name,quality,"general_$quality",null,"qualité",1.0,null,GoalStatus.ACTIVE,now,now)
-                save(g.copy(name=name.trim(),quality=quality,metric="general_$quality",priority=priority.toDouble(),deadline=GoalDates.parse(due), inheritProgramPriority=old?.inheritProgramPriority == true && priority.toDouble() == old.priority, inheritProgramDeadline=old?.inheritProgramDeadline == true && GoalDates.parse(due) == old.deadline,status=GoalStatus.valueOf(status),modified=now))
+                val g=old ?: Goal(newGoalId,name,quality,"general_$quality",null,"qualité",1.0,null,GoalStatus.ACTIVE,newGoalCreated,now)
+                save(g.copy(name=name.trim(),quality=quality,metric="general_$quality",priority=old?.priority ?: priority.toDouble(),deadline=old?.deadline, inheritProgramPriority=old?.inheritProgramPriority == true, inheritProgramDeadline=old?.inheritProgramDeadline == true,status=GoalStatus.valueOf(status),modified=now))
             } catch(e:Exception) {error=e.message}
         }
     }) {
         SignatureSurface(SignatureTone.WARM) {
-            Overline("UNE QUALITÉ À DÉVELOPPER")
+            Overline("Une qualité à développer")
             Text(name.ifBlank { "Qu’est-ce qui compte pour toi ?" }, style = MaterialTheme.typography.headlineSmall)
             Text(pack.qualities.find { it.id == quality }?.name ?: quality, style = MaterialTheme.typography.titleMedium)
             Text("Objectif qualitatif · aucune cible chiffrée", style = MaterialTheme.typography.bodyMedium)
         }
         SectionHeader("Ton intention")
         if (old == null) Choose("Type", mode, linkedMapOf("general" to "Améliorer une qualité", "measurement" to "Suivre une mesure de santé")) {
-            if (it != mode) { if (dirty) changeType = true else mode = it }
+            if (it != mode) { if (dirty) changeType = true else { metadata.reset(); mode = it } }
         }
         Field("Nom de l’objectif", name, { name = it }, "Ex. : améliorer mon grip")
         Choose("Qualité", quality, pack.qualities.associate { it.id to it.name }) { quality = it }
         SectionHeader("Place dans ton entraînement")
-        Choose("Priorité", priority, priorityChoices) { priority = it }
-        Field("Échéance facultative", due, { due = it }, "JJ/MM/AAAA")
+        GoalInheritedMetadataNotice(metadata)
+        Choose("Priorité", priority, priorityChoices) { metadata.choosePriority(it) }
+        Field("Échéance facultative", due, metadata::editDeadline, "JJ/MM/AAAA")
         Choose("Statut", status, GoalStatus.entries.associate { it.name to goalLabel(it) }) { status = it }
     }
     if (discard) Confirm("Abandonner l’objectif ?", "Ton intention et tes choix n’ont pas été enregistrés.",
         "Abandonner", { discard = false }, dismiss)
     if (changeType) Confirm("Changer de type d’objectif ?", "Le formulaire de mesure démarre avec de nouveaux champs. Le brouillon qualitatif actuel sera abandonné.",
-        "Changer de type", { changeType = false }, { changeType = false; mode = "measurement" })
+        "Changer de type", { changeType = false }, { changeType = false; metadata.reset(); mode = "measurement" })
 }

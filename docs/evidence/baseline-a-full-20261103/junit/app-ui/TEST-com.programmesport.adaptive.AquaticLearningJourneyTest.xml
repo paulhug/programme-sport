@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.AquaticLearningJourneyTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:16:00.035Z" hostname="9539f5c5dc39" time="4.353">
+  <properties/>
+  <testcase name="prepareBeforePoolAndRecordDeclarationAfterRecreationWithoutInventingAnActivity" classname="com.programmesport.adaptive.AquaticLearningJourneyTest" time="1.434"/>
+  <testcase name="aquaticPreparationManualPoolReportAndRecreationKeepHumanEvidenceSeparate" classname="com.programmesport.adaptive.AquaticLearningJourneyTest" time="2.911"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

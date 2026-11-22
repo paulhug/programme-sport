@@ -1,0 +1,44 @@
+{
+  "verdict": "RED5-causal-recu-passage-preparation-GREEN24-admissible",
+  "source": "8d3d5b98bff9e708934f78e60b6f0fe96bce0834",
+  "osExit": 1,
+  "counts": {
+    "FAIL": 3,
+    "PASS": 2,
+    "ERROR": 0,
+    "SKIP": 0
+  },
+  "gatePassed": false,
+  "expectedRedPatternConfirmed": true,
+  "independentVerification": [
+    "Actual process-exit persisted by subprocess.wait; observer scopefull/exit1/causeassertion-failure/nointerruption/unfinishedTests[].",
+    "XML hash andmtime freshness independently matched exit.json/invocation.",
+    "Git blobs8d3d criticalDataStore/test files matched source-before pins; HealthDataStore is originalunfixed198ab938…; no candidate accidentallyincluded."
+  ],
+  "health": {
+    "failures": [
+      "browseIndexMaterializationCannotRefuseAnUnchangedWarmStamp",
+      "browseIndexFromAnotherStoreCannotRefuseAnUnchangedColdStamp"
+    ],
+    "actual": "Both expected digestb858db68ddab20f797960768487164bcc85609690d2f3d051e879fdde3b3d6a5 butreturnednull atassertEqual.",
+    "causal": "Before assertion, originalstampnonnull, callbackran andactualindexproducerindexed>0 assertions passed. Onlyderivedbrowseproducer invoked incontrolledwindow.",
+    "controlsPass": [
+      "consentChangedInsideTheBrowseProducerStillInvalidatesTheStamp",
+      "anotherConnectionCanonicalWriteStillInvalidatesTheWarmMemo"
+    ],
+    "limit": "Raw-preservation assertions after failingdigestassertion were not reached inRED; GREENmust execute them."
+  },
+  "planning": {
+    "failure": "completingAnOlderSaveCannotDismissTheNewCourseDraftOpenedWhileItWasPending",
+    "location": "PlanningPendingWriteJourneyTest.kt:100",
+    "actual": "planning-form-name absent afterpendingSAVEcompleted, notinitialnewformprecondition.",
+    "priorAssertionsPassed": [
+      "NewdraftSYNTHETIC text entered andvisible whileoldsavebusy.",
+      "RealRoomoldcourse updated19:00.",
+      "Exactlyone newjournalentry, originalIDprefix andnonsportentries preserved."
+    ],
+    "limit": "Observed post-save editor disappearance; notclaimingduplicatewrite orstorage rollback."
+  },
+  "next": "Root mayreceive reviewedcandidate changes and freezeGREEN24 afterPlanningfixreview; actualGREEN24+nativecompile/Lint still required before anygreen gate.",
+  "execution": "Controllerread proof only; no Gradle/replay/centraledit."
+}

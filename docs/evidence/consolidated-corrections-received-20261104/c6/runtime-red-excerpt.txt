@@ -1,0 +1,11 @@
+1608: AmbitionAtelierDraftNavigationTest > anUnsubmittedConditionSurvivesReadingThePathAndRecreationWhileItsFormIsHidden STARTED
+1609: 
+1610: AmbitionC6ApplicationJourneyTest > freelyExpressedAmbitionReachesCanonicalAdoptionAndItsFreshPageThroughTheRealApplication STARTED
+1611: 
+1612: AmbitionC6ApplicationJourneyTest > freelyExpressedAmbitionReachesCanonicalAdoptionAndItsFreshPageThroughTheRealApplication FAILED
+1613:     androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 20000 ms
+1614:         at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:901)
+1615:         at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:500)
+1616:         at com.programmesport.adaptive.AmbitionC6ApplicationJourneyTest.freelyExpressedAmbitionReachesCanonicalAdoptionAndItsFreshPageThroughTheRealApplication(AmbitionC6ApplicationJourneyTest.kt:30)
+1617: 
+1618: AmbitionConfigurationTest > explicitUnknownAndClearAreDifferentAndNeverChooseTheFirstProtocol STARTED

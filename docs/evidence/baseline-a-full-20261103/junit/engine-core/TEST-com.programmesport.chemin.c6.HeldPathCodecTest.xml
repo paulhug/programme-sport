@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.chemin.c6.HeldPathCodecTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:04:54.449Z" hostname="9539f5c5dc39" time="0.157">
+  <properties/>
+  <testcase name="unknownVersionCorruptContentAndOversizeFailClosed" classname="com.programmesport.chemin.c6.HeldPathCodecTest" time="0.024"/>
+  <testcase name="completePathAndFactsRoundTripExactlyWithoutCurrentSolverOrPack" classname="com.programmesport.chemin.c6.HeldPathCodecTest" time="0.026"/>
+  <testcase name="legacyGoalWithoutHeldPathRemainsReadableWithoutAnAddedNullField" classname="com.programmesport.chemin.c6.HeldPathCodecTest" time="0.046"/>
+  <testcase name="heldPathDoesNotNestItselfInReferenceGoalPayloads" classname="com.programmesport.chemin.c6.HeldPathCodecTest" time="0.028"/>
+  <testcase name="optionalBagMassSurvivesExactlyAndLegacyMissingMassRemainsUnknown" classname="com.programmesport.chemin.c6.HeldPathCodecTest" time="0.031"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

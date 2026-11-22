@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.NativeMapGestureHostTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:36:35.102Z" hostname="9539f5c5dc39" time="0.641">
+  <properties/>
+  <testcase name="nativeChildReceivesPanAndBothPinchesWithoutParentCancelOrAccidentalTap[34]" classname="com.programmesport.adaptive.NativeMapGestureHostTest" time="0.159"/>
+  <testcase name="capturedLongPressMovesTheDraftWithoutPanningAndFinishesOnce[34]" classname="com.programmesport.adaptive.NativeMapGestureHostTest" time="0.057"/>
+  <testcase name="aSecondFingerCancelsTheDraftWithoutPublishingOrEnablingATap[34]" classname="com.programmesport.adaptive.NativeMapGestureHostTest" time="0.058"/>
+  <testcase name="nativeChildReceivesPanAndBothPinchesWithoutParentCancelOrAccidentalTap" classname="com.programmesport.adaptive.NativeMapGestureHostTest" time="0.17"/>
+  <testcase name="capturedLongPressMovesTheDraftWithoutPanningAndFinishesOnce" classname="com.programmesport.adaptive.NativeMapGestureHostTest" time="0.086"/>
+  <testcase name="aSecondFingerCancelsTheDraftWithoutPublishingOrEnablingATap" classname="com.programmesport.adaptive.NativeMapGestureHostTest" time="0.101"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

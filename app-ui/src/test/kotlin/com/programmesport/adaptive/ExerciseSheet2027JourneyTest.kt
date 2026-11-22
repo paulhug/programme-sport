@@ -122,7 +122,7 @@ class ExerciseSheet2027JourneyTest {
             compose.awaitOrDump("$next : en-tête de fiche visible après transition") {
                 compose.onNodeWithTag("exercise-sheet-tier").isDisplayed()
             }
-            compose.onNodeWithTag("exercise-sheet-tier").assertIsDisplayed()
+            compose.onNodeWithTag("exercise-sheet-tier").performScrollTo().assertIsDisplayed()
             // Inspect the actual readable text, rather than requiring its entire tinted
             // container to fit inside the viewport after a long guide.
             val exercise = pack.exercises.first { it.id == next }

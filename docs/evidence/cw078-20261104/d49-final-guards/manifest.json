@@ -1,0 +1,52 @@
+{
+  "base": "92d675cde63757bddeafac23be6945515065e56d",
+  "decision": "aad3d0bc02bfb4dfba11c7e86c63216bd9cae39e D49",
+  "combined_patch_sha256": "2da97bafb0cc1d2fdc6e1b59e9dd469973e7d2e725edb07e0146bcd8b9bdd6fa",
+  "guards_only_patch_sha256": "2825ac2eb016d7b100df3b3eb28afa76fca37fb025d1d7ca00ac29242cc4200c",
+  "initial_d49_preserved": "/workspace/d49-marathon-evidence/combined.patch SHA74489074fe2b3d96ebe2a0ce084feb0cd2893556a652ab72fdf9ba3e103401b8",
+  "qualification": {
+    "red_compile_exit": 0,
+    "red_tests": 15,
+    "red_failures": 5,
+    "red_exit": 1,
+    "red_scope": "744890 D49 base plus new policy helper/tests, original unhooked Composer/Critic",
+    "green_compile_exit": 0,
+    "green_tests": 30,
+    "green_failures": 0,
+    "green_exit": 0,
+    "green_scope": "D49MarathonBaseTest5 + D49MarathonAdmissionTest10 + D42CoverageRoutingTest + PathMethodsTest",
+    "native": "not compiled or executed here"
+  },
+  "guard_contracts": [
+    "D49 reference-free marathon only; measured programs unchanged",
+    "total actual+canonical PLANNED+other admitted proposals+candidate <=110% best completed baseline week",
+    "only already completed weeks at facts.at may establish future envelope baseline",
+    "no baseline: existing D43 base retained, no invented numeric ceiling",
+    "long>=90min: candidate<=4h, long actual+canonical PLANNED+other long proposals+candidate <= previous completed-week long+15min",
+    "40% long numerator includes other long proposals; denominator only actual+canonical PLANNED+candidate, never hypothetical supporting suggestions",
+    "identical PLANNED rows deduplicated; conflicting/unverified/unknown actual or PLANNED cannot supply volume",
+    "replayed by C4 and independently checked by prescription critic; PathPlacement existing replay unchanged"
+  ],
+  "files": {
+    "app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeFiveAmbitionsDeviceTest.kt": "c2c57635c0021c4652337ac570e9c652f1d64b5bc8041f4e13938d5bffc4db07",
+    "engine-core/src/test/kotlin/com/programmesport/chemin/c4/D49MarathonBaseTest.kt": "d2e959af31ccfd8347eee8e626c0cbd8425b38f3c9746f3c9311db57b066995a",
+    "engine-core/src/test/kotlin/com/programmesport/chemin/c4/D42CoverageRoutingTest.kt": "0ad0865e71d1e64cc71bc64bfc58dac52710d0e47fc6e37801cfe09f0d8eb54d",
+    "engine-core/src/main/kotlin/com/programmesport/chemin/c4/methods/PathMethods.kt": "330fa357174894b5a1b388cd24807edaa350a700fd678ca35d2c01b20467386f",
+    "engine-core/src/test/kotlin/com/programmesport/chemin/c4/D49MarathonAdmissionTest.kt": "d44f25b8bd547685bfa751464af67e5854b7a32d40d20a47fc5cea77b2d07200",
+    "engine-core/src/main/kotlin/com/programmesport/chemin/c4/D49MarathonAdmission.kt": "47e757485739bba4a7c18cb5165082615123dc764a7d9ab090931ff8b7813981",
+    "engine-core/src/main/kotlin/com/programmesport/chemin/c4/composition/PathPrescriptionCritic.kt": "4851fcbe79b9478559d90bdc655794ee9f3846a0109fcab90e3d21aadcc8c31a",
+    "engine-core/src/main/kotlin/com/programmesport/chemin/c4/composition/PathComposer.kt": "2b957e9311fa3c15fc23901578701f1c02fea9107ce42c585d0949bc5a6c96b9"
+  },
+  "dependencies": {
+    "/tmp/d49-marathon/dependencies/content.jar": "81bebab3503613099e308a5d0555fec0be0777b5d5c5cd277dda6734e7367c55",
+    "/tmp/d49-marathon/dependencies/domain-model.jar": "57d33b61be94006f250c8da35021a262273670027920a8b6b5ab86002f2ca35b",
+    "/tmp/d49-marathon/dependencies/engine-core.jar": "08f13d5e455df341ba8ae16a349388945134711e49a58ced9698535f5729ab8a"
+  },
+  "scanner_findings": [],
+  "limits": [
+    "JVM synthetic facts; no physical or Room verdict",
+    "Legacy marathon easy solver caps150min: 4h bound present, no claim of a >4h real solver plan fixture",
+    "Native actual date must still be verified by Test Local; no device run inferred",
+    "No Gradle, ADB, central edit, new dose or solver"
+  ]
+}

@@ -1,0 +1,7 @@
+[
+  "bash",
+  "/workspace/qualification-d47-792-ignfixture/qualify-d47-regional-targets.sh",
+  "/workspace/qualification-d47-792-ignfixture/source-before.json",
+  "/workspace/d47-overlay-792-ignfixture",
+  "/workspace/qualification-d47-792-ignfixture/received-manifest.json"
+]

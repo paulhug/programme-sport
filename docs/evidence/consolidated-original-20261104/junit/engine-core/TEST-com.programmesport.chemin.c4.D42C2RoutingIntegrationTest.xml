@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.chemin.c4.D42C2RoutingIntegrationTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:01:29.682Z" hostname="9539f5c5dc39" time="0.033">
+  <properties/>
+  <testcase name="unresolvedDistanceUnitNeverRecoversANamedRoadDistanceDownstream" classname="com.programmesport.chemin.c4.D42C2RoutingIntegrationTest" time="0.013"/>
+  <testcase name="numericDistancesRemainAuthoritativeAndContradictionsNeverFallBackToAnArchetype" classname="com.programmesport.chemin.c4.D42C2RoutingIntegrationTest" time="0.008"/>
+  <testcase name="namedRoadFormatsConsumeC2ResolvedDistancesAndPreserveExactChronologicalTargets" classname="com.programmesport.chemin.c4.D42C2RoutingIntegrationTest" time="0.011"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

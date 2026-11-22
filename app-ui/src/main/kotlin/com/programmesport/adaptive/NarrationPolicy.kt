@@ -2,6 +2,8 @@ package com.programmesport.adaptive
 
 import android.content.SharedPreferences
 import com.programmesport.FactNarrator
+import com.programmesport.NarrationRequestPrivacy
+import com.programmesport.NarrationReplyMemory
 
 /**
  * Confidentialité des récits de l'IA (réserve de réception Codex, PR #273). Trois règles :
@@ -10,8 +12,12 @@ import com.programmesport.FactNarrator
  *     celles qu'une révocation n'autorise plus ;
  *  3. [NarrationLegacy] efface au démarrage les textes que les versions précédentes écrivaient en clair.
  */
-internal data class NarrationPolicy(val online: Boolean, val health: Boolean) {
-    fun allows(scene: FactNarrator.Scene): Boolean = online && (!scene.health || health)
+internal data class NarrationPolicy(val online: Boolean, val health: Boolean,
+    val local:Boolean=online,val active:Boolean=true,val revision:Any?=null,
+    val privateScenesSeen:Set<FactNarrator.Scene> = emptySet()) {
+    fun allows(scene: FactNarrator.Scene): Boolean = active && online && (!(scene.health || scene in privateScenesSeen) || health)
+    fun allows(request:NarrationRequestPrivacy.Request):Boolean=active && online && (!request.health || health)
+    fun authorization()=NarrationRequestPrivacy.Authorization(active,local,health,revision)
     companion object {
         /** Sans hôte (tests de composant) : le narrateur fourni décide seul. L'application fournit toujours la vraie politique. */
         val UNMANAGED = NarrationPolicy(online = true, health = true)
@@ -20,15 +26,25 @@ internal data class NarrationPolicy(val online: Boolean, val health: Boolean) {
 }
 
 internal class NarrationMemory(private val capacity: Int = 40) {
-    private val entries = object : LinkedHashMap<String, Pair<FactNarrator.Scene, String>>(16, .75f, true) {
-        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Pair<FactNarrator.Scene, String>>?) = size > capacity
+    private val entries=NarrationReplyMemory(capacity)
+    @Synchronized fun get(key:String,policy:NarrationPolicy):String?=entries.get(key,policy.authorization())
+    @Synchronized fun get(request:NarrationRequestPrivacy.Request,policy:NarrationPolicy):String?=
+        entries.get(request.key,policy.authorization(),request)
+    @Synchronized fun put(key:String,scene:FactNarrator.Scene,text:String) {
+        val request=FactNarrator.request(scene,emptyList(),"")
+        entries.put(key,request,text,NarrationPolicy.UNMANAGED.authorization())
     }
-    @Synchronized fun get(key: String, policy: NarrationPolicy): String? =
-        entries[key]?.takeIf { policy.allows(it.first) }?.second
-    @Synchronized fun put(key: String, scene: FactNarrator.Scene, text: String) { entries[key] = scene to text }
-    /** Après une révocation : ce qui n'est plus permis est oublié, pas seulement masqué. */
-    @Synchronized fun forgetDisallowed(policy: NarrationPolicy) { entries.entries.removeIf { !policy.allows(it.value.first) } }
-    @Synchronized fun size() = entries.size
+    @Synchronized fun put(request:NarrationRequestPrivacy.Request,text:String,policy:NarrationPolicy) {
+        entries.put(request.key,request,text,policy.authorization())
+    }
+    @Synchronized fun get(request:NarrationRequestPrivacy.Request,authorization:NarrationRequestPrivacy.Authorization):String?=
+        entries.get(request.key,authorization,request)
+    @Synchronized fun put(request:NarrationRequestPrivacy.Request,text:String,authorization:NarrationRequestPrivacy.Authorization) {
+        entries.put(request.key,request,text,authorization)
+    }
+    /** Revoked content is forgotten, including non-HEALTH scenes containing private facts. */
+    @Synchronized fun forgetDisallowed(policy:NarrationPolicy)=entries.forgetDisallowed(policy.authorization())
+    @Synchronized fun size()=entries.size()
 }
 
 internal object NarrationLegacy {

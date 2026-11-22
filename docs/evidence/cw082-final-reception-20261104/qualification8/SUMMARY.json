@@ -1,0 +1,92 @@
+{
+  "source": "7ea36f63436ccc5e84d1dc1f86722dd4f4334ece",
+  "phase": "phase2",
+  "selectionFromActualCommand": {
+    "app-ui": [
+      "com.programmesport.adaptive.OutdoorNotificationServiceTest",
+      "com.programmesport.adaptive.AmbitionPathFeedLifecycleJourneyTest"
+    ]
+  },
+  "exitCode": 0,
+  "exitProvenance": "persistent-runner-record",
+  "terminalOutcome": "SUCCESSFUL",
+  "gatePassed": true,
+  "checks": {
+    "actualExitZero": true,
+    "terminalSuccess": true,
+    "sourceUnchanged": true,
+    "allExpectedClassesPassing": true,
+    "extraTasksComplete": true,
+    "lintZeroErrors": true,
+    "sourceMethodContractsMatchActualJUnit": true,
+    "exactly8FreshHostCases": true,
+    "exactModuleCaseTotals": true
+  },
+  "uniqueHostCases": {
+    "tests": 8,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "modules": [
+    {
+      "module": "app-ui",
+      "task": ":app-ui:testDebugUnitTest",
+      "taskOutcome": "EXECUTED",
+      "expectedClasses": [
+        "com.programmesport.adaptive.OutdoorNotificationServiceTest",
+        "com.programmesport.adaptive.AmbitionPathFeedLifecycleJourneyTest"
+      ],
+      "observed": [
+        {
+          "class": "com.programmesport.adaptive.AmbitionPathFeedLifecycleJourneyTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.AmbitionPathFeedLifecycleJourneyTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.adaptive.OutdoorNotificationServiceTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.OutdoorNotificationServiceTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 7,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "missingClasses": [],
+      "staleExcluded": [],
+      "unexpectedFreshClasses": [],
+      "passing": true
+    }
+  ],
+  "failures": [],
+  "skips": [],
+  "extraTasks": {
+    ":app-ui:compileDebugAndroidTestKotlin": "EXECUTED",
+    ":app-ui:lintDebug": "EXECUTED"
+  },
+  "lint": {
+    "levels": {
+      "warning": 106
+    },
+    "retainedReports": false,
+    "taskOutcomes": {
+      ":app-ui:lintDebug": "EXECUTED",
+      ":app-ui:lintReportDebug": "EXECUTED",
+      ":app-ui:lintAnalyzeDebug": "EXECUTED"
+    }
+  },
+  "deviceTestsExecuted": 0,
+  "globalP4AdmissionGranted": false,
+  "caseContractProblems": [],
+  "nativeCollectorExecuted": false,
+  "scope": "CW082 service/lifecycle8 fresh host cases; native typecheck and Lint actual outcomes only",
+  "sourceInputCount": 3316,
+  "collectedAtUtc": "2026-11-04T17:36:13.767525+00:00"
+}

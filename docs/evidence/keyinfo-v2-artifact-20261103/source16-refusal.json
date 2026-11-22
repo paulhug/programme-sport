@@ -1,0 +1,35 @@
+{
+  "classification": "OFFLINE_KEYINFO_V2_PACKAGING_ONLY",
+  "source": "9df4092461a2496aa23cfeb12f6dea148ebe00b6",
+  "keyinfo_v2_packaged": false,
+  "physical_observation_acquired": false,
+  "installation_performed": false,
+  "device_tests_executed": 0,
+  "replaces_full_artifact_or_upgrade_admission": false,
+  "artifacts": [
+    {
+      "role": "app",
+      "sha256": "50077d1369a2998baf578fa63c35fc170841efd2f816baa6e9ae745c7866611e",
+      "package": "com.programmesport.adaptive.d20",
+      "source": "9df4092461a2496aa23cfeb12f6dea148ebe00b6",
+      "build_type": "d20",
+      "certificate_sha256": "dd4472cb5af561c49d692145786e70a44af718ee8cbabae1740c7af00c7851bd"
+    },
+    {
+      "role": "test",
+      "sha256": "047e8ab02884a1938d5376019a8c43b5c28a919c4abc06796b7094f43e89e090",
+      "package": "com.programmesport.adaptive.d20.test",
+      "source": "9df4092461a2496aa23cfeb12f6dea148ebe00b6",
+      "build_type": "d20",
+      "certificate_sha256": "dd4472cb5af561c49d692145786e70a44af718ee8cbabae1740c7af00c7851bd"
+    }
+  ],
+  "required_class_definition_counts": {
+    "com.programmesport.adaptive.NativeKeystoreSecurityDeviceTest": 0,
+    "com.programmesport.adaptive.NativeKeystoreSecurityPolicy": 0,
+    "com.programmesport.adaptive.NativeKeystoreSecurityPolicy$Detail": 0,
+    "com.programmesport.adaptive.NativeKeystoreSecurityPolicy$Level": 0
+  },
+  "inspected_apk_bytes_unchanged": true,
+  "refusal": "KEYINFO_V2_CLASS_DEFINITIONS_ABSENT_OR_DUPLICATED"
+}

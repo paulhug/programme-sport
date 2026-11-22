@@ -1,0 +1,169 @@
+{
+  "source": "3bce729b08e5572a3e6669b4c175b2aefc514e00",
+  "phase": "phase2",
+  "selectionFromActualCommand": {
+    "engine-core": [
+      "com.programmesport.map.RouteOverlayContrastTest"
+    ],
+    "app-ui": [
+      "com.programmesport.adaptive.MapLibreStyleTest",
+      "com.programmesport.adaptive.MapLibreTransportTest",
+      "com.programmesport.adaptive.MapLibreCancellationBoundaryTest",
+      "com.programmesport.adaptive.BundledMapGlyphsTest",
+      "com.programmesport.adaptive.NotoMapTypefacesTest",
+      "com.programmesport.adaptive.MapLabelImagesTest"
+    ]
+  },
+  "exitCode": 0,
+  "exitProvenance": "persistent-runner-record",
+  "terminalOutcome": "SUCCESSFUL",
+  "gatePassed": true,
+  "checks": {
+    "actualExitZero": true,
+    "terminalSuccess": true,
+    "sourceUnchanged": true,
+    "allExpectedClassesPassing": true,
+    "extraTasksComplete": true,
+    "lintZeroErrors": true,
+    "sourceMethodAndSdkContractsMatch": true
+  },
+  "uniqueHostCases": {
+    "tests": 35,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "modules": [
+    {
+      "module": "engine-core",
+      "task": ":engine-core:test",
+      "taskOutcome": "EXECUTED",
+      "expectedClasses": [
+        "com.programmesport.map.RouteOverlayContrastTest"
+      ],
+      "observed": [
+        {
+          "class": "com.programmesport.map.RouteOverlayContrastTest",
+          "xml": "junit/engine-core/TEST-com.programmesport.map.RouteOverlayContrastTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "missingClasses": [],
+      "staleExcluded": [],
+      "unexpectedFreshClasses": [],
+      "passing": true
+    },
+    {
+      "module": "app-ui",
+      "task": ":app-ui:testDebugUnitTest",
+      "taskOutcome": "EXECUTED",
+      "expectedClasses": [
+        "com.programmesport.adaptive.MapLibreStyleTest",
+        "com.programmesport.adaptive.MapLibreTransportTest",
+        "com.programmesport.adaptive.MapLibreCancellationBoundaryTest",
+        "com.programmesport.adaptive.BundledMapGlyphsTest",
+        "com.programmesport.adaptive.NotoMapTypefacesTest",
+        "com.programmesport.adaptive.MapLabelImagesTest"
+      ],
+      "observed": [
+        {
+          "class": "com.programmesport.adaptive.BundledMapGlyphsTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.BundledMapGlyphsTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 10,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.adaptive.MapLabelImagesTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.MapLabelImagesTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.adaptive.MapLibreCancellationBoundaryTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.MapLibreCancellationBoundaryTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.adaptive.MapLibreStyleTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.MapLibreStyleTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 12,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.adaptive.MapLibreTransportTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.MapLibreTransportTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.adaptive.NotoMapTypefacesTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.NotoMapTypefacesTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "missingClasses": [],
+      "staleExcluded": [],
+      "unexpectedFreshClasses": [],
+      "passing": true
+    }
+  ],
+  "failures": [],
+  "skips": [],
+  "extraTasks": {
+    ":app-ui:compileDebugAndroidTestKotlin": "EXECUTED",
+    ":app-ui:lintDebug": "EXECUTED"
+  },
+  "lint": {
+    "levels": {
+      "warning": 102
+    }
+  },
+  "deviceTestsExecuted": 0,
+  "physicalNativeRenderingQualified": false,
+  "aestheticApprovalGranted": false,
+  "caseContractProblems": [],
+  "sourceInputCount": 3218,
+  "collectedAtUtc": "2026-11-04T07:45:18.717155+00:00",
+  "moduleCaseCounts": {
+    "engine-core": 3,
+    "app-ui": 32
+  },
+  "allCasesFresh": true,
+  "limits": [
+    "35 fresh host cases:3 core and32 app; Bundled glyph methods execute twice for SDK34/36, Noto native-graphics tests use SDK34 only.",
+    "AndroidTest Kotlin compilation and static Lint completed; no physical MapLibre/native rendering or device execution established.",
+    "Font/glyph assets match frozen received bytes; no aesthetic visa or new global test-count aggregation.",
+    "Root-authorized start minimum384MiB replaces the earlier512MiB heuristic for this incremental no-APK qualification; no source/cache/worktree destruction performed."
+  ]
+}

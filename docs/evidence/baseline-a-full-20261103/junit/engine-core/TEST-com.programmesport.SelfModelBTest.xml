@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.SelfModelBTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:03:28.242Z" hostname="9539f5c5dc39" time="6.331">
+  <properties/>
+  <testcase name="habitudeObserveeNeDevientPasUnePreference" classname="com.programmesport.SelfModelBTest" time="0.019"/>
+  <testcase name="revueLongueDitLesTransitionsSansChangerLeRefus" classname="com.programmesport.SelfModelBTest" time="0.035"/>
+  <testcase name="debriefResteCourtSansFaitNotableEtRicheQuandPlusieursConstatsExistent" classname="com.programmesport.SelfModelBTest" time="0.008"/>
+  <testcase name="suggestionsCitentLeCoachEtLeSimulateurSansEcrire" classname="com.programmesport.SelfModelBTest" time="0.02"/>
+  <testcase name="cycleCompletObservationConstatRevisionExplicationSuggestion" classname="com.programmesport.SelfModelBTest" time="0.05"/>
+  <testcase name="briefDuJourEtRevueDuDimancheNeStockentRien" classname="com.programmesport.SelfModelBTest" time="0.026"/>
+  <testcase name="reordonnancementNestPasUnChangementDeDonnees" classname="com.programmesport.SelfModelBTest" time="0.027"/>
+  <testcase name="sommeilHorsFenetreNestPasLu" classname="com.programmesport.SelfModelBTest" time="0.048"/>
+  <testcase name="comparaisonSolideEstExpliciteEtLeResteResteUneOrganisationObservee" classname="com.programmesport.SelfModelBTest" time="0.006"/>
+  <testcase name="scenariosDifficilesConserventLaContradiction" classname="com.programmesport.SelfModelBTest" time="0.08"/>
+  <testcase name="grandsHistoriquesRestentIdentiquesAuSecondAppel" classname="com.programmesport.SelfModelBTest" time="6.011"/>
+  <system-out><![CDATA[P8b perf activites=10000 debriefMs=62 weekMs=513 longMs=451 reviseMs=557 readMs=54 memoireDeltaOctets=8510800
+P8b perf activites=20000 debriefMs=56 weekMs=800 longMs=884 reviseMs=922 readMs=25 memoireDeltaOctets=7796224
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

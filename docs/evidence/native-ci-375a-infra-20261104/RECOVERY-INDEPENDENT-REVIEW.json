@@ -1,0 +1,43 @@
+{
+  "status": "FAVORABLE_STATIC_BOUNDED",
+  "recoveryPatchSha256": "26ab755af13d5f2ec0e6d5ea22f53c2d439c5821248b5d1e9091871ae5c383f6",
+  "base": "2553d3d347101581efe840662402196049af6631",
+  "files": {
+    ".github/workflows/native-ready-v1-recovery.yml": "73ca4253cd0359c4d3f1c18152fc72f87e89370d1bc0a0a091a226dc46adfa55",
+    "tools/native-durability/NATIVE-READY-RECOVERY-CI.md": "baf81d5d11bb73060f06c21c55dfdbb873ff9cb1d7e6de1ce9a716ae9dc4a90e",
+    "tools/native-durability/native_ready_recovery_ci.py": "b80c4152c4a91b3cba8f9ce6b2ee6a3ab34596206d1f45fb588f4157e06b62ad",
+    "tools/native-durability/prepare_native_ready_recovery.py": "aa929b1450aa66c76350a1db797ae664dd6c032bb22bd57969c865fed9577bb8",
+    "tools/native-durability/test_native_ready_recovery.py": "4b98cf4580be8b066eb9fa29149197a1502ba57b56e5b92c4251e52cc0516be0"
+  },
+  "originalArtifactReview": "/workspace/native-ci-sdk-run41933605268/INDEPENDENT-INFRA-REVIEW.json",
+  "findings": [],
+  "checks": {
+    "exactNewRecoveryBranchWorkflowAndDefaults": true,
+    "onlyFixedUnusedDotnetSwiftTargets": true,
+    "wholePlanValidatedBeforeAnyDeletion": true,
+    "symlinkMountProtectedOverlapRefused": true,
+    "githubHostedDisposableExactRefRequired": true,
+    "androidJdkWorktreesResultsNotCleanupTargets": true,
+    "postBuildAndAfterAvdCreationDiskPreflightBeforeEveryBoot": true,
+    "workspaceAndAvdFilesystemChecked": true,
+    "minimumBytes": 8500000000,
+    "minimumIsDecimalGB": true,
+    "noPartitionThresholdReduction": true,
+    "singleBuildPerSource": true,
+    "samePairRehashedAndComparedAcrossTwoFreshAvds": true,
+    "freshUserdataWithWipeAndDistinctAvdNames": true,
+    "sdkAarAndSmokeOverlayPinsUnchanged": true,
+    "classifyAndDecisionAstIdenticalToReviewed0bc": true,
+    "callbackFiveSecondThresholdUnchanged": true,
+    "originalSdkComposeRunnersNotModified": true,
+    "commandHeaderFlushedBeforeSubprocess": true
+  },
+  "testEvidence": "Six author tests read: real disposable directory removal, symlink/all-plan validation, protected overlap, hosted/ref refusal, both-volume exact threshold, child command flush/progress. Not re-executed by this reviewer.",
+  "limits": [
+    "Static recovery readiness is not actual free space on next CI runner",
+    "Original CI remains INFRASTRUCTURE_STOP with no callback/native calibration",
+    "Next run may still be INFRA if cleanup cannot provide enough post-build space; it must stop before boot",
+    "No native RED/GREEN, bisection culprit, offline cache or S21 validation claimed"
+  ],
+  "reviewerGradleAdbPushOrCleanupInvoked": false
+}

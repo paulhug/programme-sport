@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.GoalProgramComposerJourneyTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-11-04T03:00:36.921Z" hostname="9539f5c5dc39" time="9.413">
+  <properties/>
+  <testcase name="multiple free objectives keep order draft and fixed save through restoration[34]" classname="com.programmesport.adaptive.GoalProgramComposerJourneyTest" time="0.936"/>
+  <testcase name="description only draft survives restoration and requires explicit discard[34]" classname="com.programmesport.adaptive.GoalProgramComposerJourneyTest" time="0.271"/>
+  <testcase name="priority exception keeps the effective inherited date until one final save[34]" classname="com.programmesport.adaptive.GoalProgramComposerJourneyTest" time="0.33"/>
+  <testcase name="existing goals remain searchable after pagination and carry the exact attachment baseline[34]" classname="com.programmesport.adaptive.GoalProgramComposerJourneyTest" time="0.146"/>
+  <testcase name="multiple free objectives keep order draft and fixed save through restoration" classname="com.programmesport.adaptive.GoalProgramComposerJourneyTest" time="5.927"/>
+  <testcase name="description only draft survives restoration and requires explicit discard" classname="com.programmesport.adaptive.GoalProgramComposerJourneyTest" time="0.528"/>
+  <testcase name="priority exception keeps the effective inherited date until one final save" classname="com.programmesport.adaptive.GoalProgramComposerJourneyTest" time="0.791"/>
+  <testcase name="existing goals remain searchable after pagination and carry the exact attachment baseline" classname="com.programmesport.adaptive.GoalProgramComposerJourneyTest" time="0.394"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

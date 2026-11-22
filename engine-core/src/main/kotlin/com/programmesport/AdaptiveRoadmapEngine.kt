@@ -1,5 +1,6 @@
 package com.programmesport
 
+import java.time.ZoneId
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
@@ -15,7 +16,11 @@ object AdaptiveRoadmapEngine {
         trajectory: CoachTrajectory?,
         now: Long,
         revisions: List<RoadmapRevision> = emptyList(),
-    ): AdaptiveRoadmap {
+    ): AdaptiveRoadmap = buildResolvedGoal(pack,CurrentGoalMetadata.read(goal,input),input,tests,observations,trajectory,now,revisions)
+
+    /** The program entry point supplies its actual parent and resolves these metadata itself. */
+    private fun buildResolvedGoal(pack:Pack,goal:Goal,input:Input,tests:List<TestResult>,observations:List<Observation>,
+        trajectory:CoachTrajectory?,now:Long,revisions:List<RoadmapRevision> = emptyList()):AdaptiveRoadmap {
         val series = GoalProgress.series(pack, goal, input, tests, observations, now)
         val bestSeries = series.firstOrNull() ?: GoalSeries("none", "Aucun relevé", GoalProgress.analyze(pack, goal, input, tests, observations, now))
         val review = bestSeries.review
@@ -25,7 +30,7 @@ object AdaptiveRoadmapEngine {
         val missingData = buildMissingData(goal, review, input, now)
 
         val progressFraction = review.observedProgress ?: 0.0
-        val (appreciation, explanation) = evaluateTrajectory(goal, review, missingData, now)
+        val (appreciation, explanation) = evaluateTrajectory(goal, review, missingData, now, calendarZone(input))
 
         val activePain = input.pain.filter { it.status != "resolved" && (it.until == null || (it.until ?: 0L) > now) }
         val risksAndBlockers = buildRisks(goal, activePain, trajectory, missingData, appreciation)
@@ -85,8 +90,10 @@ object AdaptiveRoadmapEngine {
         now: Long,
         revisions: List<RoadmapRevision> = emptyList(),
     ): AdaptiveRoadmap {
-        val childGoals = goals.filter { it.programId == program.id }
-        val childRoadmaps = childGoals.map { buildForGoal(pack, it, input, tests, observations, trajectory, now) }
+        val childGoals = goals.filter { it.programId == program.id }.map { raw ->
+            GoalPrograms.resolve(program,raw).let {raw.copy(priority=it.priority,deadline=it.deadline)}
+        }
+        val childRoadmaps = childGoals.map { buildResolvedGoal(pack, it, input, tests, observations, trajectory, now) }
 
         val effectiveDeadline = program.defaultDeadline
             ?: childGoals.mapNotNull { it.deadline }.minOrNull()
@@ -111,7 +118,9 @@ object AdaptiveRoadmapEngine {
             TrajectoryAppreciation.MARGE_FAIBLE -> "Progression globale conforme mais marge étroite sur un ou plusieurs objectifs rattachés."
             TrajectoryAppreciation.INSUFFISANTE -> "La cadence observée sur certains objectifs nécessite un réajustement pour tenir l’échéance du programme."
             TrajectoryAppreciation.DONNEES_INSUFFISANTES -> "Données de repère insuffisantes sur un ou plusieurs objectifs pour évaluer la trajectoire globale."
-        }
+        } + if(effectiveDeadline?.let {GoalDates.days(it,now,calendarZone(input))<0}==true)
+            " Échéance effective du ${GoalDates.display(effectiveDeadline,calendarZone(input))} à réexaminer avec toi ; aucun rattrapage ni nouvelle date n’est imposé."
+        else ""
 
         val startingPoint = RoadmapStartingPoint(
             metric = "objectifs",
@@ -219,7 +228,7 @@ object AdaptiveRoadmapEngine {
                 "${number(km)} km en ${durationLabel(targetSeconds)} · allure cible ${paceLabel(secondsPerKm)}"
             }
             goal.target != null -> "${goal.target} ${goal.unit}"
-            else -> "Amélioration continue (sans cible chiffrée)"
+            else -> "Progrès mesuré séance après séance"
         }
         return RoadmapTarget(
             metric = goal.metric,
@@ -242,25 +251,41 @@ object AdaptiveRoadmapEngine {
         return issues.distinct()
     }
 
+    private fun calendarZone(input:Input):ZoneId = runCatching {
+        ZoneId.of(input.settings.timeZoneId ?: ZoneId.systemDefault().id)
+    }.getOrDefault(ZoneId.systemDefault())
+
     private fun evaluateTrajectory(
         goal: Goal,
         review: GoalAnalysis,
         missingData: List<String>,
         now: Long,
+        zone:ZoneId,
     ): Pair<TrajectoryAppreciation, String> {
         val target = goal.target
         val latest = review.latest
+        val achievement=review.achievement
+        val calendar=CoachPeriodization.review(goal,now,zone)
+        fun datedFact()=if(achievement!=null) " "+review.projection else ""
+        if(calendar.phase==CoachPhase.REVIEW) return TrajectoryAppreciation.DONNEES_INSUFFISANTES to
+            ("Échéance du ${GoalDates.display(requireNotNull(goal.deadline),zone)} (${zone.id}) passée : à réexaminer avec toi, sans rattrapage ni nouvelle date automatique."+datedFact())
+        if(calendar.phase==CoachPhase.EVENT_DAY && achievement?.currentComparable!=true)
+            return TrajectoryAppreciation.DONNEES_INSUFFISANTES to
+                ("Échéance aujourd’hui (${zone.id}) : résultat à confirmer ; aucune date future n’est ramenée automatiquement à cette journée."+datedFact())
 
         if (target == null || latest == null) {
-            return TrajectoryAppreciation.DONNEES_INSUFFISANTES to
-                "Les données actuelles ne permettent pas d’établir une prévision objective. Complète tes repères."
+            // V1.1 : « Données insuffisantes » laissait croire que l'ambition n'était pas prise en compte.
+            return TrajectoryAppreciation.DONNEES_INSUFFISANTES to if (goal.ambitionConfiguration != null)
+                "Ton ambition est en route : ouvre-la pour voir les séances de ton chemin, place-les dans ton planning et enregistre-les. La prévision apparaîtra après quelques séances."
+            else "Les données actuelles ne permettent pas d’établir une prévision objective. Complète tes repères."
         }
 
-        val lower = goal.lowerIsBetter ?: false
-        val achieved = if (lower) latest.value <= target else latest.value >= target
-        if (achieved) {
-            return TrajectoryAppreciation.EN_AVANCE to
-                "Cible atteinte lors du dernier relevé comparable (${latest.value} ${goal.unit}). Tu peux valider ou rehausser le jalon."
+        if(achievement?.currentComparable==true) {
+            return TrajectoryAppreciation.EN_AVANCE to review.projection
+        }
+        // A dated achievement survives a later partial, but cannot validate today's trajectory.
+        if(achievement!=null && achievement.fact.point==latest) {
+            return TrajectoryAppreciation.DONNEES_INSUFFISANTES to review.projection
         }
 
         if (missingData.size >= 2) {
@@ -280,11 +305,7 @@ object AdaptiveRoadmapEngine {
             }
         }
 
-        val remainingDays = ((deadline - now) / DAY).toDouble()
-        if (remainingDays <= 0) {
-            return TrajectoryAppreciation.INSUFFISANTE to
-                "L’échéance initiale est dépassée. Une révision de la date ou du jalon est recommandée."
-        }
+        val remainingDays = GoalDates.days(deadline,now,zone).toDouble()
 
         if (forecast != null) {
             return when {
@@ -295,7 +316,7 @@ object AdaptiveRoadmapEngine {
                 forecast.favorable <= remainingDays -> TrajectoryAppreciation.MARGE_FAIBLE to
                     "Marge étroite : l’objectif reste atteignable sous condition de régularité absolue."
                 else -> TrajectoryAppreciation.INSUFFISANTE to
-                    "La progression actuelle est insuffisante pour atteindre la cible à la date prévue (${GoalDates.display(deadline)})."
+                    "La progression actuelle est insuffisante pour atteindre la cible à la date prévue (${GoalDates.display(deadline,zone)})."
             }
         }
 
@@ -353,6 +374,8 @@ object AdaptiveRoadmapEngine {
         val step1 = startVal + (targetVal - startVal) * 0.25
         val step2 = startVal + (targetVal - startVal) * 0.55
         val step3 = startVal + (targetVal - startVal) * 0.85
+        // V1.1 : sans point de départ ni cible chiffrés, aucun palier n'est inventé (« Atteindre 0 »).
+        val numeric = starting.value != null && target.value != null
 
         val ch1 = RoadmapChapter(
             id = "ch-1",
@@ -369,10 +392,10 @@ object AdaptiveRoadmapEngine {
                 RoadmapMilestone(
                     id = "m-1-1",
                     title = "Repère initial validé",
-                    targetValue = step1,
+                    targetValue = if (numeric) step1 else null,
                     unit = goal.unit,
                     achieved = progress >= 0.25,
-                    criteria = "Enregistrer un repère technique stable à ${formatNumber(step1)} ${goal.unit}",
+                    criteria = if (numeric) "Enregistrer un repère technique stable à ${formatNumber(step1)} ${goal.unit}" else "Faire une première séance de repères et enregistrer ce que tu as réellement fait",
                 )
             ),
             estimatedDurationRange = "2 à 3 semaines",
@@ -394,10 +417,10 @@ object AdaptiveRoadmapEngine {
                 RoadmapMilestone(
                     id = "m-2-1",
                     title = "Jalon intermédiaire de travail",
-                    targetValue = step2,
+                    targetValue = if (numeric) step2 else null,
                     unit = goal.unit,
                     achieved = progress >= 0.55,
-                    criteria = "Atteindre ${formatNumber(step2)} ${goal.unit} avec une technique conforme",
+                    criteria = if (numeric) "Atteindre ${formatNumber(step2)} ${goal.unit} avec une technique conforme" else "Progresser séance après séance avec une technique conforme",
                 )
             ),
             estimatedDurationRange = "3 à 5 semaines",
@@ -419,10 +442,10 @@ object AdaptiveRoadmapEngine {
                 RoadmapMilestone(
                     id = "m-3-1",
                     title = "Répétition / Allure spécifique clé",
-                    targetValue = step3,
+                    targetValue = if (numeric) step3 else null,
                     unit = goal.unit,
                     achieved = progress >= 0.85,
-                    criteria = "Tenue de ${formatNumber(step3)} ${goal.unit} sur protocole standardisé",
+                    criteria = if (numeric) "Tenue de ${formatNumber(step3)} ${goal.unit} sur protocole standardisé" else "Refaire les repères et constater le progrès",
                 )
             ),
             estimatedDurationRange = "3 à 6 semaines",
@@ -441,7 +464,7 @@ object AdaptiveRoadmapEngine {
                 RoadmapMilestone(
                     id = "m-4-1",
                     title = "Test de confirmation sous-maximal",
-                    targetValue = targetVal * 0.95,
+                    targetValue = if (numeric) targetVal * 0.95 else null,
                     unit = goal.unit,
                     achieved = progress >= 0.95,
                     criteria = "Confirmation de l'aisance à 95 % de la cible",
@@ -463,10 +486,10 @@ object AdaptiveRoadmapEngine {
                 RoadmapMilestone(
                     id = "m-5-1",
                     title = "Cible finale : ${goal.name}",
-                    targetValue = targetVal,
+                    targetValue = if (numeric) targetVal else null,
                     unit = goal.unit,
                     achieved = progress >= 1.0,
-                    criteria = "Atteindre ${formatNumber(targetVal)} ${goal.unit}",
+                    criteria = if (numeric) "Atteindre ${formatNumber(targetVal)} ${goal.unit}" else "Atteindre ce que tu as décrit dans ton ambition",
                 )
             ),
             estimatedDurationRange = "1 semaine",

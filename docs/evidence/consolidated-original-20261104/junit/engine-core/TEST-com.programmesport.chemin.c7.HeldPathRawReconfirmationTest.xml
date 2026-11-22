@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.chemin.c7.HeldPathRawReconfirmationTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:01:46.982Z" hostname="9539f5c5dc39" time="0.32">
+  <properties/>
+  <testcase name="unrelatedMismatchedMissingFutureOrDeletedRawRecordsAreNeverDiscounted" classname="com.programmesport.chemin.c7.HeldPathRawReconfirmationTest" time="0.106"/>
+  <testcase name="pairedIntentFutureOrSharedRawOwnershipCannotBecomeObservedProof" classname="com.programmesport.chemin.c7.HeldPathRawReconfirmationTest" time="0.05"/>
+  <testcase name="aCanonicalObservedActivityAndItsExactNewRawCompanionCanBeReconfirmed" classname="com.programmesport.chemin.c7.HeldPathRawReconfirmationTest" time="0.073"/>
+  <testcase name="oldRawHeadsCannotBeCorrectedWithdrawnOrReusedByAnotherActivity" classname="com.programmesport.chemin.c7.HeldPathRawReconfirmationTest" time="0.091"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

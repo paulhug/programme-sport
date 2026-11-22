@@ -1,0 +1,9 @@
+{
+  "reviewer": "/root/assistant",
+  "verdict": "FAVORABLE_BOUNDED",
+  "patchSha256": "ed2e2266ccb4349ac85e478509cc6353d9adfb8cb5d43f0d78d6bd86e526cc80",
+  "cause": "At defaultfont411dp, TrainingHeader is top() outside the body Column.verticalScroll. Its pause node has no ScrollTo semantic ancestor. Replace impossible performScrollTo with assertIsDisplayed followed by actual performClick.",
+  "finishReview": "training-finish is in SessionToolsEntry inside body Column.verticalScroll, so keep performScrollTo. training-finish-confirm is BottomAction outside scroll and already clicked without scrolling.",
+  "unchanged": "All pause/resume commands, canonical9reps/bilan assertions and production remain unchanged.",
+  "runtime": "Original mixedCoach failure occurred before pause and before the claimed draft-loss cause. This source review claims no causal RED or GREEN; Root must execute corrected test."
+}

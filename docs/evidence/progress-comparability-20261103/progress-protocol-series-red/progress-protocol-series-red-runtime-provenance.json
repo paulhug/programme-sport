@@ -1,0 +1,30 @@
+{
+  "Source": "9df4092461a2496aa23cfeb12f6dea148ebe00b6",
+  "Tree": "ab084ef53d1b3b9557dc4472f3f158fe0e1dd096",
+  "RuntimeFile": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\android-mandate16-evidence\\gradle-test-runtime.json",
+  "RuntimeSha256": "9080CD3D2A30EDFF56B0A1997ABD2EC5E0AE894D8DB6C58C18B1D26585C9FA8B",
+  "Profile": "Debug Samsung; D20=false",
+  "RobolectricDependencyDir": "C:\\Users\\emman\\AppData\\Local\\Temp\\e27-regression-sdks",
+  "Selectors": [
+    "com.programmesport.experience.progress.ProgressUniverseTest#testRowsCarryTheSameVersionAndConditionRefusalsAsTheirChartPoints"
+  ],
+  "Overlays": [
+    {
+      "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\android-mandate16-evidence\\overlays\\progress-exact-series-red3-classes",
+      "Classes": [
+        {
+          "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\android-mandate16-evidence\\overlays\\progress-exact-series-red3-classes\\com\\programmesport\\experience\\progress\\ProgressUniverseTest.class",
+          "Hash": "AE7CCBC19B9B7F9336E393C0C968E04DCD87FD62B0DE6F4044BE3AC9DCDA9B5B"
+        },
+        {
+          "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\android-mandate16-evidence\\overlays\\progress-exact-series-red3-classes\\com\\programmesport\\experience\\training\\TrainingDemo.class",
+          "Hash": "76670E4F2A446CDE6668314DE5C36CAD330B135F77402C81092663BC4739AC58"
+        },
+        {
+          "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\android-mandate16-evidence\\overlays\\progress-exact-series-red3-classes\\com\\programmesport\\experience\\training\\TrainingDemo$Driver.class",
+          "Hash": "3E66C63B0ED5FC7EF2F8FAD8F47F7CB639B49AFD04EF515C06727C75A44954BF"
+        }
+      ]
+    }
+  ]
+}

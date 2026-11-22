@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.OfflineMapServiceTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:05:29.819Z" hostname="9539f5c5dc39" time="0.064">
+  <properties/>
+  <testcase name="cancellationAfterOnePageAndRetryRestartPaginationWithoutACompletePartialManifest" classname="com.programmesport.OfflineMapServiceTest" time="0.034"/>
+  <testcase name="expiredEstimateAndMissingFinalPageCannotPublishCoverage" classname="com.programmesport.OfflineMapServiceTest" time="0.006"/>
+  <testcase name="sectionDownloadRetainsClippedFragmentsAcrossSectionsAndRefusesChangedLastSection" classname="com.programmesport.OfflineMapServiceTest" time="0.012"/>
+  <testcase name="repeatedPageAndChangingSourceNeverReportCompleteCoverage" classname="com.programmesport.OfflineMapServiceTest" time="0.006"/>
+  <testcase name="preflightAndDownloadUseWfsPaginationAndPublishOnlyCompleteManifest" classname="com.programmesport.OfflineMapServiceTest" time="0.005"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

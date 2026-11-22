@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.LongGpxSafJourneyTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:36:20.301Z" hostname="9539f5c5dc39" time="1.91">
+  <properties/>
+  <testcase name="twoSafFilesRestoreAllSegmentsWithoutCreatingJournalFactsAndRejectAMissingPart" classname="com.programmesport.adaptive.LongGpxSafJourneyTest" time="1.545"/>
+  <testcase name="cancellationNeverReportsACompleteExportOrOpensAnotherFile" classname="com.programmesport.adaptive.LongGpxSafJourneyTest" time="0.361"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

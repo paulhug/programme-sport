@@ -1,5 +1,10 @@
 package com.programmesport.adaptive
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.health.connect.client.PermissionController
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -12,7 +17,11 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.programmesport.*
+import com.programmesport.chemin.c5.ManualBenchmarkProtocols
 import kotlinx.coroutines.delay
+
+// D-51 bis: the watch/test link is reserved for 2028; manual results remain available.
+private const val BENCHMARK_HEALTH_CONNECT_ENABLED = false
 
 @Composable
 fun BenchmarkHub(
@@ -27,6 +36,7 @@ fun BenchmarkHub(
     assessmentStarted: (() -> Unit)? = null,
     openBatteryPlace: (com.programmesport.experience.programs.BatteryPlace) -> Unit = {},
     returnToPrograms: () -> Unit = back,
+    returnLabel: String = "Retour à Programmes",
     started: () -> Unit,
 ) {
     var batteriesOpen by rememberSaveable { mutableStateOf(false) }
@@ -55,14 +65,18 @@ fun BenchmarkHub(
         val id = request ?: return@LaunchedEffect
         if (id.startsWith("result:")) {
             val result = state.tests.firstOrNull { it.id == id.removePrefix("result:") }
-            if(result != null && vm.pack.tests.any { it.id == result.protocol && it.guided != null }) {
+            if(result != null && vm.pack.tests.any { it.id == result.protocol && (it.guided != null || ManualBenchmarkProtocols.supports(it)) }) {
                 selected = result.protocol; focusedResult = result.id; view = "results"; requestedOrigin = result.protocol
-            } else vm.message.value = "Ce résultat ou son protocole n’est plus disponible."
+            } else vm.message.value = "Ce résultat ou les règles du test ne sont plus disponibles."
         }
         else if (id.startsWith("battery:")) { batteryId = id.removePrefix("battery:"); batteryItemId = null; batteryAwaitingReturn = false; batteriesOpen = true; selected = null }
         else if (id == "batteries") { batteriesOpen = true; selected = null }
         else if (id == "compose-battery") { batteryCompose = true; batteriesOpen = true; selected = null }
-        else if (vm.pack.tests.any { it.id == id && it.guided != null }) { requestedOrigin = id; assessmentOpen = false; goalsOpen = false; selected = id; view = "prepare" }
+        else if (vm.pack.tests.any { it.id == id && (it.guided != null || ManualBenchmarkProtocols.supports(it)) }) { requestedOrigin = id; assessmentOpen = false; goalsOpen = false; selected = id; view = "prepare" }
+        else {
+            selected = null; focusedResult = null; requestedOrigin = null
+            vm.message.value = "Les règles de ce test ne sont plus disponibles."
+        }
         consumed()
     }
     if (batteriesOpen) {
@@ -79,6 +93,7 @@ fun BenchmarkHub(
     var family by rememberSaveable { mutableStateOf("all") }
     var query by rememberSaveable { mutableStateOf("") }
     val protocols = vm.pack.tests.filter { it.guided != null }
+    val manualProtocols = vm.pack.tests.filter(ManualBenchmarkProtocols::supports)
     val protocol = protocols.find { it.id == selected }
     val now = System.currentTimeMillis()
     val planning = remember(state.entries, now / 60000) { BenchmarkPlanning(vm.pack, now) }
@@ -92,6 +107,16 @@ fun BenchmarkHub(
         }
         return
     }
+    manualProtocols.singleOrNull { it.id == selected }?.let { manual ->
+        val measurementZone = java.time.ZoneId.of(state.settings.timeZoneId ?: java.time.ZoneId.systemDefault().id)
+        val controller = remember(vm, manual.id, manual.version, measurementZone) {
+            ManualBenchmarkController(vm.pack, manualBenchmarkWriter(vm.repo, vm.pack), zone = measurementZone)
+        }
+        val leave = { if (requestedOrigin != null) back() else { selected = null; focusedResult = null } }
+        androidx.activity.compose.BackHandler { leave() }
+        ManualBenchmark2027(manual, state.tests, controller, focusedResult, back = leave)
+        return
+    }
     // Un protocole ouvert depuis la liste (pas depuis Programmes, qui a déjà son retour direct)
     // se referme d'abord sur la liste. Le retour système ne saute pas l'écran d'où l'on vient.
     if (selected != null && requestedOrigin == null) {
@@ -99,15 +124,15 @@ fun BenchmarkHub(
             if (assessmentOpen) assessmentOpen = false else selected = null
         }
     }
-    Page("Tests physiques", "Protocoles internes · repères datés, sans échéance obligatoire") {
-        Secondary(if (requestedOrigin != null) "Retour à Programmes" else if (selected == null) "Retour" else "Tous les tests") {
+    Page("Tests physiques", "Tes résultats dans le temps") {
+        Secondary(if (requestedOrigin != null) returnLabel else if (selected == null) "Retour" else "Tous les tests") {
             if (requestedOrigin != null || selected == null) back() else selected = null
         }
         if (batteryId != null) Secondary("Retour à la batterie") { batteriesOpen = true; selected = null }
         if (protocol == null) {
             SignatureSurface(SignatureTone.WARM) {
                 Text("Tes repères, dans le temps", style = MaterialTheme.typography.headlineMedium)
-                Text("${protocols.size} protocoles guidés · ${state.tests.size} relevés dans le journal", style = MaterialTheme.typography.labelLarge)
+                Text("${protocols.size} tests guidés · ${manualProtocols.size} mesures à saisir · ${state.tests.size} relevés dans le journal", style = MaterialTheme.typography.labelLarge)
                 Text("Prépare un test, suis son déroulement et enregistre ton résultat. Les séances adaptatives compatibles sont proposées séparément.")
                 WideButton("Programme de course adaptatif", onClick = programs)
                 Secondary("Mes objectifs de course") { goalsOpen = true }
@@ -116,7 +141,7 @@ fun BenchmarkHub(
             val pullup = protocols.firstOrNull { it.id == "pullup_max" }
             if (pullup != null && planning.reference(pullup, state.input(vm.pack)) == null && state.tests.none { it.protocol == pullup.id })
                 FirstPullupAssessment(vm, state, exercise = exercise, started = assessmentStarted ?: started)
-            Text("Choisir un protocole", style = MaterialTheme.typography.titleLarge)
+            Text("Choisir un test", style = MaterialTheme.typography.titleLarge)
             Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 FilterChip(family == "run", { family = "run" }, label = { Text("Course") })
                 FilterChip(family == "all", { family = "all" }, label = { Text("Tous les tests") })
@@ -147,9 +172,23 @@ fun BenchmarkHub(
                     if (last != null) Secondary("Résultats : ${p.name}") { selected = p.id; view = "results" }
                 }
             }
-            Empty(
-                "Le Luc Léger utilise une cadence interne identifiée. Tronc latéral et mobilité auront leurs protocoles dédiés. Ces profils internes ne sont pas des barèmes réglementaires."
-            )
+            val manualVisible = manualProtocols.filter {
+                (family == "all" || it.id == "run_continuous_minutes") && searchText(it.name).contains(searchText(query))
+            }
+            if (manualVisible.isNotEmpty()) Text("Mesures à saisir après les avoir réalisées", style = MaterialTheme.typography.titleLarge)
+            manualVisible.forEach { p ->
+                SignatureSurface(SignatureTone.CALM, Modifier.testTag("manual-protocol-${p.id}")) {
+                    Text(p.name, style = MaterialTheme.typography.titleLarge)
+                    Text("Mesure à saisir", style = MaterialTheme.typography.labelMedium)
+                    Text("Lis les consignes, réalise la mesure puis saisis ton résultat.")
+                    WideButton("Relever : ${p.name}", modifier = Modifier.testTag("manual-protocol-open-${p.id}")) {
+                        selected = p.id; focusedResult = null
+                    }
+                }
+            }
+            Disclosure("Comment c’est calculé", "benchmark-list-calculation") {
+                Text("Le Luc Léger utilise la cadence de cette version. Les mesures manuelles suivent leurs propres consignes, sans test guidé ni séance ajoutée. Ces tests ne sont pas des barèmes réglementaires.")
+            }
         } else {
             val previous =
                 state.benchmarks.filter { it.protocol.id == protocol.id }.maxByOrNull { it.created }
@@ -306,16 +345,17 @@ fun BenchmarkHub(
                 focusedResult?.let { id ->
                     results.firstOrNull { it.id == id }?.let { result ->
                         Text("Résultat choisi",style=MaterialTheme.typography.titleMedium)
-                        BenchmarkResultPanel(result,state.tests,protocol,now)
+                        BenchmarkResultPanel(result,state.tests,protocol,now, showCalculation=false)
                     } ?: Text("Le résultat choisi n’est plus disponible.")
                 }
                 results.filterNot { it.id == focusedResult }.take(visibleCount).forEach { result ->
-                    BenchmarkResultPanel(result, state.tests, protocol, now)
+                    BenchmarkResultPanel(result, state.tests, protocol, now, showCalculation=false)
                     if (state.benchmarks.any { it.id == result.id && it.result != null })
                         Secondary("Corriger ce score · ${date(result.at)}") {
                             correcting = result.id
                         }
                 }
+                if (results.isNotEmpty()) BenchmarkResultCalculation(protocol, results)
                 if (results.size > visibleCount)
                     Secondary("Afficher 30 résultats plus anciens") { visibleCount += 30 }
                 if (results.isEmpty()) SignatureSurface(SignatureTone.CALM) {
@@ -339,6 +379,21 @@ fun BenchmarkLiveScreen(
     pain: () -> Unit,
 ) {
     val busy by vm.busy.collectAsState()
+    val health by vm.benchmarkHealth.collectAsState()
+    val lifecycleOwner = LocalLifecycleOwner.current
+    val healthPermission = rememberLauncherForActivityResult(PermissionController.createRequestPermissionResultContract()) {
+        if (BENCHMARK_HEALTH_CONNECT_ENABLED) vm.refreshBenchmarkHealth(run.id)
+    }
+    LaunchedEffect(run.id, run.stage) {
+        if (BENCHMARK_HEALTH_CONNECT_ENABLED && run.stage == BenchmarkStage.REVIEW) vm.refreshBenchmarkHealth(run.id)
+    }
+    DisposableEffect(lifecycleOwner, run.id, run.stage) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (BENCHMARK_HEALTH_CONNECT_ENABLED && event == Lifecycle.Event.ON_RESUME && run.stage == BenchmarkStage.REVIEW) vm.refreshBenchmarkHealth(run.id)
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
     var tick by remember(run.id) { mutableStateOf(vm.benchmarkClock()) }
     LaunchedEffect(run.id) {
         while (true) {
@@ -427,7 +482,7 @@ fun BenchmarkLiveScreen(
                     )
                     if (run.protocol.guided!!.mode == BenchmarkMode.FIXED_REPS)
                         Empty(
-                            "Relève le nombre de pompes à 60 s puis à 120 s. Prévois une personne ou un compteur externe pour les noter. Aucun nombre n’est calculé à ta place."
+                            "Relève le nombre de pompes à 60 s puis à 120 s. Prévois une personne ou un compteur externe pour les noter. "
                         )
                     WideButton("Démarrer le test", !busy && run.warmupFacts.all { it.easy }) {
                         vm.benchmarkAction(run.id, BenchmarkActionKind.BEGIN)
@@ -496,7 +551,12 @@ fun BenchmarkLiveScreen(
                     )
                 }
             BenchmarkStage.REVIEW ->
-                BenchmarkScoreForm(run, busy) {
+                BenchmarkScoreForm(run, busy,
+                    health = health,
+                    refreshHealth = { vm.refreshBenchmarkHealth(run.id) },
+                    requestHealth = { healthPermission.launch(AndroidBenchmarkHealthGateway.requiredPermissions) },
+                    validateHealth = { proposal, save -> vm.confirmBenchmarkHealth(run.id, proposal, save) },
+                ) {
                     value,
                     seconds,
                     reps60,
@@ -559,6 +619,10 @@ fun BenchmarkLiveScreen(
 fun BenchmarkScoreForm(
     run: BenchmarkRun,
     busy: Boolean,
+    health: BenchmarkHealthReading? = null,
+    refreshHealth: () -> Unit = {},
+    requestHealth: () -> Unit = {},
+    validateHealth: (BenchmarkHealthProposal, () -> Unit) -> Unit = { _, _ -> },
     save: (Double, Double?, Int?, Double?, Boolean, String?, String?, Double?, Int?) -> Unit,
 ) {
     val mode = run.protocol.guided!!.mode
@@ -579,6 +643,14 @@ fun BenchmarkScoreForm(
     var hr by rememberSaveable(run.id) { mutableStateOf(run.result?.heartRate?.toString() ?: "") }
     var correction by rememberSaveable(run.id) { mutableStateOf("") }
     var respected by rememberSaveable(run.id) { mutableStateOf(run.result?.respected ?: false) }
+    var formAlive by remember(run.id) { mutableStateOf(true) }
+    DisposableEffect(run.id) { onDispose { formAlive = false } }
+    var draftVersion by remember(run.id) { mutableLongStateOf(0L) }
+    var healthApplied by rememberSaveable(run.id) { mutableStateOf(false) }
+    var appliedProposal by remember(run.id) { mutableStateOf<BenchmarkHealthProposal?>(null) }
+    var healthRefused by rememberSaveable(run.id) { mutableStateOf(false) }
+    // Even a cleared field counts as manual input; late arrivals cannot replace it.
+    var measuresEdited by rememberSaveable(run.id) { mutableStateOf(false) }
     var error by rememberSaveable(run.id) { mutableStateOf<String?>(null) }
     var shuttleStage by
         rememberSaveable(run.id) { mutableStateOf(run.result?.shuttle?.stage?.toString() ?: "") }
@@ -590,9 +662,54 @@ fun BenchmarkScoreForm(
             Text("Résultat à confirmer", style = MaterialTheme.typography.headlineSmall)
             Text("Chronomètre relevé : ${run.elapsedMs?.let { clockText(it) } ?: "inconnu"}")
         }
+        if (BENCHMARK_HEALTH_CONNECT_ENABLED && !editing && mode in setOf(BenchmarkMode.RUN_DISTANCE, BenchmarkMode.RUN_TIME)) {
+            Panel("Mesures de ta course") {
+                Text(health?.message ?: "Recherche des mesures autorisées… La saisie manuelle reste disponible.")
+                if (!healthRefused) health?.proposal?.takeIf { it.runId == run.id }?.let { proposal ->
+                    val localStart = proposal.window.from.atZone(java.time.ZoneId.systemDefault())
+                    val durationMs = java.time.Duration.between(proposal.window.from, proposal.window.until).toMillis()
+                    val durationLabel = if (durationMs % 60_000L == 0L) "${durationMs / 60_000L} min" else "${number(durationMs / 1000.0)} s"
+                    val timeLabel = localStart.format(java.time.format.DateTimeFormatter.ofPattern("HH 'h' mm", java.util.Locale.FRENCH))
+                    val origin = if (proposal.watchDeclared) "Ta montre a enregistré" else "Health Connect a reçu"
+                    Text("$origin une course de $durationLabel à $timeLabel : ${number(proposal.distanceM)} m. Utiliser ce résultat ?")
+                    Text(BenchmarkHealthLabels.source(proposal.source, proposal.watchDeclared))
+                    Text(BenchmarkHealthLabels.interval(proposal.window.from, proposal.window.until))
+                    BenchmarkHealthLabels.heartRate(proposal.heartRate)?.let { Text(it) }
+                    WideButton("Utiliser ces mesures", !busy && !measuresEdited && !editing) {
+                        if (!measuresEdited) {
+                            draftVersion++
+                            if (runTime) {
+                                value = ObservationFormValues.editableValue(java.time.Duration.between(proposal.window.from, proposal.window.until).toMillis() / 1000.0)
+                                distance = ObservationFormValues.editableValue(proposal.distanceM)
+                            } else {
+                                value = ObservationFormValues.editableValue(proposal.distanceM)
+                                seconds = ObservationFormValues.editableValue(java.time.Duration.between(proposal.window.from, proposal.window.until).toMillis() / 1000.0)
+                            }
+                            hr = proposal.heartRate?.toString() ?: ""
+                            appliedProposal = proposal
+                            healthApplied = true
+                        }
+                    }
+                    Text("Les critères d’exécution et l’effort ressenti restent à confirmer par toi.")
+                }
+                if (measuresEdited) Text("Ta saisie est conservée. Les nouvelles mesures ne la remplacent pas.")
+                if (healthApplied) WideButton("Corriger manuellement ces mesures", !busy) {
+                    draftVersion++; healthApplied = false; appliedProposal = null; measuresEdited = true
+                }
+                WideButton("Refuser la proposition", !busy) {
+                    draftVersion++
+                    healthRefused = true
+                    if (healthApplied) { value = ""; seconds = ""; distance = ""; hr = "" }
+                    healthApplied = false; appliedProposal = null
+                }
+                WideButton("Vérifier les mesures reçues", !busy, onClick = refreshHealth)
+                if (health?.state == BenchmarkHealthState.ACCESS_REQUIRED)
+                    WideButton("Autoriser les courses et distances", !busy, onClick = requestHealth)
+            }
+        }
         run.interruptionReason?.let { Empty(it) }
         Empty(
-            "Saisis uniquement ce que tu as relevé. Une valeur absente reste inconnue ; 0 signifie un résultat réellement nul."
+            "Saisis ce que tu as relevé. Laisse vide ce que tu ignores."
         )
         if (run.effortClock == null)
             Empty("Le test n’a pas commencé. Tu peux terminer en conservant la préparation.")
@@ -630,6 +747,10 @@ fun BenchmarkScoreForm(
                     value,
                     {
                         value = it
+                        draftVersion++
+                        measuresEdited = true
+                        healthApplied = false
+                        appliedProposal = null
                         error = null
                     },
                     keyboardType =
@@ -642,11 +763,15 @@ fun BenchmarkScoreForm(
                 )
             if (!hold && !runTime)
                 Field(
-                    if (timed || running) "Durée du protocole réalisée · secondes"
+                    if (timed || running) "Durée réalisée · secondes"
                     else "Durée de l’effort · secondes · facultatif",
                     seconds,
                     {
                         seconds = it
+                        draftVersion++
+                        measuresEdited = true
+                        healthApplied = false
+                        appliedProposal = null
                         error = null
                     },
                     keyboardType = KeyboardType.Decimal,
@@ -657,6 +782,10 @@ fun BenchmarkScoreForm(
                     distance,
                     {
                         distance = it
+                        draftVersion++
+                        measuresEdited = true
+                        healthApplied = false
+                        appliedProposal = null
                         error = null
                     },
                     keyboardType = KeyboardType.Decimal,
@@ -670,6 +799,10 @@ fun BenchmarkScoreForm(
                     hr,
                     {
                         hr = it
+                        draftVersion++
+                        measuresEdited = true
+                        healthApplied = false
+                        appliedProposal = null
                         error = null
                     },
                     keyboardType = KeyboardType.Number,
@@ -680,6 +813,7 @@ fun BenchmarkScoreForm(
                     reps60,
                     {
                         reps60 = it
+                        draftVersion++
                         error = null
                     },
                     keyboardType = KeyboardType.Number,
@@ -689,6 +823,7 @@ fun BenchmarkScoreForm(
                 rpe,
                 {
                     rpe = it
+                    draftVersion++
                     error = null
                 },
                 help =
@@ -696,10 +831,11 @@ fun BenchmarkScoreForm(
                 keyboardType = KeyboardType.Decimal,
             )
             Field(
-                "Écart au protocole · facultatif",
+                "Écart aux consignes · facultatif",
                 note,
                 {
                     note = it
+                    draftVersion++
                     error = null
                 },
                 help =
@@ -711,6 +847,7 @@ fun BenchmarkScoreForm(
                     correction,
                     {
                         correction = it
+                        draftVersion++
                         error = null
                     },
                     help =
@@ -718,8 +855,8 @@ fun BenchmarkScoreForm(
                 )
             FilterChip(
                 respected,
-                { respected = !respected },
-                label = { Text("Critères d’exécution et arrêt du protocole respectés") },
+                { respected = !respected; draftVersion++ },
+                label = { Text("Consignes d’exécution et d’arrêt respectées") },
                 modifier = Modifier.testTag("benchmark-respected"),
             )
             error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
@@ -778,7 +915,7 @@ fun BenchmarkScoreForm(
                         ),
                     )
                     error = null
-                    save(
+                    val saveConfirmed = { save(
                         score,
                         sec,
                         split,
@@ -788,15 +925,26 @@ fun BenchmarkScoreForm(
                         correction.takeIf { it.isNotBlank() },
                         metres,
                         bpm,
-                    )
+                    ) }
+                    if (BENCHMARK_HEALTH_CONNECT_ENABLED && healthApplied) {
+                        val proposal = requireNotNull(appliedProposal) { "Vérifie à nouveau les mesures ou corrige-les manuellement." }
+                        require(health?.proposal == proposal) { "La proposition a changé. Vérifie-la à nouveau ou corrige manuellement." }
+                        val versionAtConfirmation = draftVersion
+                        val draftAtConfirmation = listOf(value, seconds, reps60, rpe, note, distance, hr, correction, respected)
+                        validateHealth(proposal) {
+                            if (formAlive && draftVersion == versionAtConfirmation && healthApplied && appliedProposal == proposal &&
+                                draftAtConfirmation == listOf(value, seconds, reps60, rpe, note, distance, hr, correction, respected))
+                                saveConfirmed()
+                        }
+                    } else saveConfirmed()
                 } catch (e: IllegalArgumentException) {
                     error = e.message ?: "Vérifie les valeurs."
                 }
             }
         }
-        Empty(
-            "Un écart, une interruption ou un chronométrage incomplet garde le score comme relevé libre, sans l’utiliser comme test standardisé."
-        )
+        Disclosure("Comment c’est calculé", "benchmark-review-calculation") {
+            Text("Un écart, une interruption ou un chronométrage incomplet garde le score comme relevé libre, sans l’utiliser comme test dans les mêmes conditions. Une valeur absente reste inconnue ; zéro indique un résultat nul que tu as relevé.")
+        }
     }
 }
 
@@ -806,11 +954,12 @@ fun BenchmarkResultPanel(
     results: List<TestResult>,
     protocol: TestProtocol,
     now: Long,
+    showCalculation: Boolean = true,
 ) {
     val review =
         remember(result, results, now / 60000) { BenchmarkReview.compare(results, result.id, now) }
     SignatureSurface(SignatureTone.CALM) {
-        Text("${date(result.at)} · ${if (result.context == "standardized") "test standardisé interne" else "relevé libre"}",
+        Text("${date(result.at)} · ${if (result.context == "standardized") "test dans les mêmes conditions" else "relevé libre"}",
             style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(
             "${number(result.value)} ${protocol.unit}",
@@ -826,18 +975,18 @@ fun BenchmarkResultPanel(
                 it.stage == ShuttleBenchmark.STAGES &&
                     it.shuttle == ShuttleBenchmark.count(it.stage)
             )
-                Text("Plafond de cette version atteint ; il ne définit pas ton maximum.")
-            Text("Cadence audio : ${result.audio}")
+                Text("Dernier palier de cette version atteint.")
+            Text("Luc Léger", style = MaterialTheme.typography.labelSmall)
         }
         result.reps60?.let { Text("À 60 secondes : $it répétitions") }
-        result.rpe?.let { Text("RPE déclaré : ${number(it)}/10") }
+        result.rpe?.let { Text("Effort ressenti : ${number(it)}/10") }
         result.distanceM?.let { Text("Distance réalisée : ${number(it)} m") }
         if (result.distanceM?.let { it > 0 } == true && result.seconds?.let { it > 0 } == true)
-            Text("Allure moyenne : ${pace((result.seconds!! * 1000 / result.distanceM!!).toInt())}")
+            Text("Allure moyenne : ${pace(result.seconds!! * 1000 / result.distanceM!!)}")
         result.heartRate?.let {
             Text(
-                if (result.shuttle != null) "FC maximale relevée : $it bpm"
-                else "FC moyenne relevée : $it bpm"
+                if (result.shuttle != null) "Fréquence cardiaque maximale : $it bpm"
+                else "Fréquence cardiaque moyenne : $it bpm"
             )
         }
         result.conditions?.let { c ->
@@ -854,7 +1003,7 @@ fun BenchmarkResultPanel(
             if (c.course == null)
                 Text(
                     c.bodyWeight?.let { "Poids : ${number(it.kg)} kg · ${date(it.observedAt)}" }
-                        ?: "Poids inconnu : la comparaison standardisée et la médiane restent indisponibles."
+                        ?: "Poids non renseigné."
                 )
         }
         result.deviations.forEach { Empty(it) }
@@ -867,19 +1016,27 @@ fun BenchmarkResultPanel(
             Text(
                 "Médiane des ${review.count} derniers comparables sur 180 jours : ${number(review.median!!)} ${protocol.unit}"
             )
-        else Empty("Médiane disponible à partir de 3 tests standardisés comparables sur 180 jours.")
+        else Empty("Pas assez de résultats comparables pour une médiane.")
         review.delta?.let {
             Text(
-                "Écart descriptif premier → dernier : ${if (it > 0) "+" else ""}${number(it)} ${protocol.unit}"
+                "Écart premier → dernier : ${if (it > 0) "+" else ""}${number(it)} ${protocol.unit}"
             )
         }
-        Empty(
-            if (protocol.guided?.mode?.isRun == true)
-                "Comparaison sur même distance, parcours, surface, version et préparation. Pour une distance fixe, le meilleur chrono est le plus court. Pour le Cooper et le Luc Léger, le meilleur résultat est le plus élevé."
-            else
-                "Même protocole, version, conditions, dose préparatoire et poids renseigné. Le score reste daté : ce n’est pas une capacité actuelle ni une hausse automatique de charge."
-        )
+        if (showCalculation) BenchmarkResultCalculation(protocol, listOf(result))
     }
+}
+
+@Composable
+private fun BenchmarkResultCalculation(protocol: TestProtocol, results: List<TestResult>) {
+        Disclosure("Comment c’est calculé", "benchmark-result-calculation") {
+            Text(if (protocol.guided?.mode?.isRun == true)
+                "La comparaison garde la même distance, le même parcours, la surface, la version et la préparation. Pour une distance fixe, le meilleur temps est le plus court. Pour le Cooper et le Luc Léger, le meilleur résultat est le plus élevé."
+            else "La comparaison garde les mêmes règles, version, conditions, préparation et poids renseigné. Le score reste daté ; il ne décrit pas ta capacité actuelle et n’augmente pas automatiquement la charge.")
+            Text("La médiane demande trois tests comparables sur 180 jours.")
+            if (protocol.guided?.mode?.isRun != true) Text("Sans poids renseigné, la comparaison dans les mêmes conditions et la médiane restent indisponibles.")
+            if (results.any { result -> result.shuttle?.let { it.stage == ShuttleBenchmark.STAGES && it.shuttle == ShuttleBenchmark.count(it.stage) } == true })
+                Text("Le plafond de cette version ne définit pas ton maximum.")
+        }
 }
 
 @Composable

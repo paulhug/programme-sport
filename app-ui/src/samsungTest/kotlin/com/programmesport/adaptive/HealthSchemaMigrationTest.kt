@@ -59,7 +59,7 @@ class HealthSchemaMigrationTest {
     }
     private fun current(data:HealthDataStore)=data.current(EpisodeFixtures.t.minusSeconds(1),EpisodeFixtures.t.plusSeconds(60)).records
     @Test fun run47SeventeenRecordsSurviveUpgradeReopenAndNewImportWithoutSourceMutation() {
-        val name="SYNTHETIC-v1-${UUID.randomUUID()}.db"
+        val name=ShortFixtureDatabaseNames.next(androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>())
         val original=helper(name,1).use { seed(it.writableDatabase) }
         helper(name,2).use { h->
             val data=HealthDataStore(h.writableDatabase)
@@ -73,7 +73,7 @@ class HealthSchemaMigrationTest {
         context.deleteDatabase(name)
     }
     @Test fun interruptedSchemaTransactionRollsBackThenRetriesWithoutDeletingRawPages() {
-        val name="SYNTHETIC-crash-${UUID.randomUUID()}.db"
+        val name=ShortFixtureDatabaseNames.next(androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>())
         val original=helper(name,1).use { seed(it.writableDatabase) }
         helper(name,2,true).use { h->assertThrows(IllegalStateException::class.java) { h.writableDatabase } }
         helper(name,1).use { h->
@@ -85,7 +85,7 @@ class HealthSchemaMigrationTest {
         context.deleteDatabase(name)
     }
     @Test fun pendingV1ReviewSurvivesMigrationAndOnlyAppearsAfterConfirmation() {
-        val name="SYNTHETIC-pending-${UUID.randomUUID()}.db"
+        val name=ShortFixtureDatabaseNames.next(androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>())
         helper(name,1).use { seed(it.writableDatabase,false) }
         helper(name,2).use { h->
             val data=HealthDataStore(h.writableDatabase)
@@ -96,7 +96,7 @@ class HealthSchemaMigrationTest {
         context.deleteDatabase(name)
     }
     @Test fun corruptV1MetadataBlocksMigrationWithoutSilentReset() {
-        val name="SYNTHETIC-corrupt-${UUID.randomUUID()}.db"
+        val name=ShortFixtureDatabaseNames.next(androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>())
         val original=helper(name,1).use { h->seed(h.writableDatabase).also { h.writableDatabase.execSQL("UPDATE imports SET payload='not-json'") } }
         helper(name,2).use { h->assertThrows(Exception::class.java) { h.writableDatabase } }
         helper(name,1).use { h->
@@ -106,7 +106,7 @@ class HealthSchemaMigrationTest {
         context.deleteDatabase(name)
     }
     @Test fun emptyV1MigratesAndAcceptsFirstImport() {
-        val name="SYNTHETIC-empty-${UUID.randomUUID()}.db"
+        val name=ShortFixtureDatabaseNames.next(androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>())
         helper(name,1).use { assertEquals(1,it.writableDatabase.version) }
         helper(name,2).use { h->
             val data=HealthDataStore(h.writableDatabase);assertTrue(data.runs().isEmpty());assertEquals("0",data.setting("raw_bytes"))
@@ -116,7 +116,7 @@ class HealthSchemaMigrationTest {
         context.deleteDatabase(name)
     }
     @Test fun v2ToV3IndexMigrationResumesAfterRollbackAndDoesNotRewriteArchive() {
-        val name="SYNTHETIC-v3-${UUID.randomUUID()}.db"
+        val name=ShortFixtureDatabaseNames.next(androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>())
         val original=helper(name,1).use { seed(it.writableDatabase) }
         helper(name,2).use { assertEquals(17,current(HealthDataStore(it.writableDatabase)).size) }
         helper(name,3,true).use { assertThrows(IllegalStateException::class.java) { it.writableDatabase } }
@@ -140,7 +140,7 @@ class HealthSchemaMigrationTest {
     }
 
     @Test fun v3ToV4ProducerCacheRollsBackAndRebuildsByWindowWithoutTouchingArchivedBytes() {
-        val name="SYNTHETIC-v4-${UUID.randomUUID()}.db"
+        val name=ShortFixtureDatabaseNames.next(androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>())
         helper(name,1).use { seed(it.writableDatabase) }
         val raw=EpisodeFixtures.record(50,"HeartRateRecord").copy(key=RecordKey("health_connect","HeartRateRecord","HC-migration"),
             time=MeasureTime("2024-03-12T10:00:00Z"),provenance=EpisodeFixtures.record(50).provenance.copy(application="com.strava"))

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.MapLibreStyleTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-11-04T07:40:25.764Z" hostname="9539f5c5dc39" time="0.363">
+  <properties/>
+  <testcase name="disconnectedSourceSegmentsRemainDisconnectedInNativeGeojson" classname="com.programmesport.adaptive.MapLibreStyleTest" time="0.032"/>
+  <testcase name="cw076OverlaysKeepTheirPrescribedRolesAndMotionDoesNotTweenThemeColors" classname="com.programmesport.adaptive.MapLibreStyleTest" time="0.028"/>
+  <testcase name="corridorStyleDrawsEverySectionRatherThanTheEnvelope" classname="com.programmesport.adaptive.MapLibreStyleTest" time="0.012"/>
+  <testcase name="stylePaletteInstallsImmediatelyBeforeDetailFadesAndReadiness" classname="com.programmesport.adaptive.MapLibreStyleTest" time="0.001"/>
+  <testcase name="nativePolygonRenderingPreservesHolesAndDisconnectedAreas" classname="com.programmesport.adaptive.MapLibreStyleTest" time="0.003"/>
+  <testcase name="retiredStyleCannotConfigureTransitionsOrAnnounceReadiness" classname="com.programmesport.adaptive.MapLibreStyleTest" time="0.001"/>
+  <testcase name="denseLocalStyleKeepsGeometryCompleteAndLabelsBoundedWithoutRemoteAssets" classname="com.programmesport.adaptive.MapLibreStyleTest" time="0.235"/>
+  <testcase name="onlyExactPublishedTilesCanCrossTheNativeTransport" classname="com.programmesport.adaptive.MapLibreStyleTest" time="0.021"/>
+  <testcase name="regionalPmtilesStayOffTheHttpGateAndDoNotJoinARouteGap" classname="com.programmesport.adaptive.MapLibreStyleTest" time="0.018"/>
+  <testcase name="localStyleHasNoRemoteSourceGlyphSpriteOrRouteUrl" classname="com.programmesport.adaptive.MapLibreStyleTest" time="0.004"/>
+  <testcase name="incomingRasterDetailsUseAShortFadeInsteadOfAbruptReplacement" classname="com.programmesport.adaptive.MapLibreStyleTest" time="0.0"/>
+  <testcase name="localLabelsRetainCategoryTypefaceAndPrescribedLightAndDarkInkWithoutGlyphs" classname="com.programmesport.adaptive.MapLibreStyleTest" time="0.002"/>
+  <system-out><![CDATA[OUTDOOR_CASE style-json points=20000 poi=2500 labels=32 bytes=755553 elapsed_ms=212.103104
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,38 @@
+{
+  "files": [
+    {
+      "name": "attempt-1.after.txt",
+      "path": "/tmp/qualification-grid-original-large-diagnostic-20261105/collected-diagnostic/attempt-1.after.txt",
+      "sha256": "963f10118fd17061a9303d031b60340e24df2f3b9338a014df8e43cc3a242820",
+      "bytes": 45373
+    },
+    {
+      "name": "attempt-1.before.txt",
+      "path": "/tmp/qualification-grid-original-large-diagnostic-20261105/collected-diagnostic/attempt-1.before.txt",
+      "sha256": "963f10118fd17061a9303d031b60340e24df2f3b9338a014df8e43cc3a242820",
+      "bytes": 45373
+    },
+    {
+      "name": "attempt-1.json",
+      "path": "/tmp/qualification-grid-original-large-diagnostic-20261105/collected-diagnostic/attempt-1.json",
+      "sha256": "3f4265169619fbb50eccdf927e0dc03f2d539798f9efca07aad4379a05023b58",
+      "bytes": 1691
+    },
+    {
+      "name": "scenario.json",
+      "path": "/tmp/qualification-grid-original-large-diagnostic-20261105/collected-diagnostic/scenario.json",
+      "sha256": "deba2256ce708f0518041d829e5a1caf73553cfb4bbafc61a354e5096b4c54e9",
+      "bytes": 658
+    }
+  ],
+  "attempts": [
+    {
+      "attempt": 1,
+      "strictPairStable": true,
+      "pixelArtifactCandidate": "grand-06-fiche-exercice.png",
+      "pixelActuallyPresent": true,
+      "actualPixelSha256": "31954107006a1390711f59f6cae93365d4daf33a60ebb2330c9ddb436633d58c"
+    }
+  ],
+  "limits": "No historical cause inferred. Active diagnostic adds clock/file IO; stable semantic tree is not actual pixels without artifact hash."
+}

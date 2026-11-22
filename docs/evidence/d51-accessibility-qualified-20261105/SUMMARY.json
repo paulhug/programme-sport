@@ -1,0 +1,47 @@
+{
+  "source": "756308124e8da658c8f954c9f6e4ee395481a5d0",
+  "tree": "7c6010a4b426632844da92239beed9edb5ec17b2",
+  "counts": {
+    "PASS": 1,
+    "FAIL": 0,
+    "ERROR": 0,
+    "SKIP": 0
+  },
+  "expectedRedPatternConfirmed": false,
+  "checks": {
+    "actualExitPersistedBeforeParsing": true,
+    "preparedHelpersUnchanged": true,
+    "exactSelectedClasses": true,
+    "closedFreshObserver": true,
+    "exitZero": true,
+    "sourceUnchanged": true,
+    "cleanSource": true,
+    "sameHead": true,
+    "sdkUnchanged": true,
+    "nonemptyTests": true,
+    "zeroFailureErrorSkip": true,
+    "uniqueCases": true,
+    "allExpectedClassesPresent": true,
+    "freshXml": true,
+    "observedExactlyOnce": true,
+    "unitTaskExecuted": true,
+    "trackedPathSetUnchanged": true,
+    "engineTaskNotSelected": true,
+    "exactCaseCounts": true,
+    "closedMethodIdentities": true,
+    "allSelectedTasksExecuted": true,
+    "exactSdkMethodIdentities": true
+  },
+  "gatePassed": true,
+  "lint": {
+    "status": "NOT_SELECTED",
+    "inheritedReportIgnored": true
+  },
+  "observerModeIsNotSuiteScope": "full watcher mode with exact targeted D51 large-dark manual-result accessibility selection; not nine-module qualification",
+  "expectedClassCount": 1,
+  "actualClassCount": 1,
+  "limits": [
+    "Exact root-provided selection only; no inherited full or physical results.",
+    "AndroidTest compilation and Lint are NOT_SELECTED; no inherited report is admitted. No physical or GL execution."
+  ]
+}

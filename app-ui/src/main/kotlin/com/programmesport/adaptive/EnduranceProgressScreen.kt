@@ -55,7 +55,7 @@ fun EnduranceProgressScreen(state: Snapshot, history: () -> Unit) {
         Secondary("Consulter et corriger le journal", history)
 
         SignatureSurface(SignatureTone.CALM) {
-            Overline("DERNIÈRE ACTIVITÉ")
+            Overline("Dernière activité")
             val latest = review.latest
             if (latest == null) {
                 Empty("Aucune activité enregistrée pour cette discipline.")

@@ -4,8 +4,6 @@ import com.programmesport.Block
 import com.programmesport.experience.timeline.Nature
 import com.programmesport.experience.timeline.TimelineRef
 import java.time.Instant
-import java.time.format.DateTimeFormatter
-import java.util.Locale
 
 /**
  * La séance de demain, la veille au soir (DIRECTION-CLAUDE §8.5). Seulement une intention réellement présente au planning
@@ -24,21 +22,20 @@ data class TomorrowPreview(
     val action: AskAction,
     val actionFr: String,
     val loads: List<com.programmesport.TomorrowLoad> = emptyList(),
+    val durationFr: String? = null,
+    val equipmentKnown: Boolean = false,
 ) {
     val descriptionFr: String
         get() = buildList {
             add("Demain, $whenFr : $titleFr ($natureFr)")
             if (exercisesFr.isNotEmpty()) add("Exercices : ${exercisesFr.joinToString(", ")}")
-            add(if (equipmentFr.isEmpty()) "Aucun matériel indiqué" else "Matériel : ${equipmentFr.joinToString(", ")}")
-            addAll(reservesFr)
+            listOfNotNull(if (equipmentKnown && equipmentFr.isEmpty()) "Sans matériel" else equipmentFr.takeIf { it.isNotEmpty() }?.joinToString(", "), durationFr).joinToString(" · ").takeIf { it.isNotBlank() }?.let { add(it) }
         }.joinToString(". ") + "."
 }
 
 object Tomorrow {
     /** « La veille au soir » : à partir de cette heure locale. */
     const val EVENING_HOUR = 17
-    private val FR = Locale.FRENCH
-    private val HM = DateTimeFormatter.ofPattern("HH:mm", FR)
     private const val MAX_EXERCISES = 4
 
     fun isEvening(w: SelfWorld): Boolean = Instant.ofEpochMilli(w.now).atZone(w.zone).hour >= EVENING_HOUR
@@ -71,8 +68,13 @@ object Tomorrow {
             if (e.nature == Nature.PROPOSED) add("Proposée, pas engagée : rien n'est programmé sans ton choix")
         }
         val action = planId?.takeIf { plan != null }?.let { AskAction.PreviewPlan(it) } ?: AskAction.OpenPlanning
-        return TomorrowPreview(e.titleFr, HM.format(Instant.ofEpochMilli(e.at).atZone(w.zone)), e.nature.labelFr.lowercase(FR), e.sourceFr,
-            exercises, equipment, reserves, action, if (action is AskAction.PreviewPlan) "Voir la séance" else "Planning", loads)
+        val time = Instant.ofEpochMilli(e.at).atZone(w.zone)
+        val whenFr = "${time.hour} h" + if (time.minute == 0) "" else " ${time.minute.toString().padStart(2, '0')}"
+        val duration = plan?.takeIf { it.steps.isNotEmpty() }?.let { com.programmesport.HumanDuration.minutes(com.programmesport.PlanDurationPresentation.minutes(it).toLong()) }
+            ?: e.seconds?.takeIf { it > 0 }?.let { com.programmesport.HumanDuration.seconds(it) }
+        val equipmentKnown = steps.isNotEmpty() && w.pack != null && steps.all { step -> w.pack.exercises.any { it.id == step.exercise } }
+        return TomorrowPreview(com.programmesport.SessionTitlePresentation.title(e.titleFr), whenFr, if (e.nature == Nature.PROPOSED) "proposé par le Coach" else "prévu", e.sourceFr,
+            exercises, equipment, reserves, action, if (action is AskAction.PreviewPlan) "Voir la séance" else "Voir le planning", loads, duration, equipmentKnown)
     }
 
     /** Le planning connaît un avenir (14 jours) mais rien aujourd'hui : un vrai jour de repos, sans pression. */

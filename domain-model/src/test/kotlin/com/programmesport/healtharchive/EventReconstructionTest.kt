@@ -8,6 +8,24 @@ import org.junit.Test
 
 /** SYNTHETIC raw projections of SDK/HC payloads; never presented as Galaxy observations. */
 class EventReconstructionTest {
+    @Test fun samsungIsPrimaryOnlyAfterResolutionAndOriginalSourcesSurvive() {
+        val samsung=exercise("PRIMARY-SAMSUNG","com.sec.android.app.shealth")
+        val garmin=exercise("SECONDARY-GARMIN","com.garmin.android.apps.connectmobile",start=5,end=1805)
+        val event=episodes(garmin,samsung).single()
+        assertEquals(samsung,event.seeds.first())
+        assertEquals(setOf(samsung,garmin),event.seeds.toSet())
+        assertEquals(setOf(samsung.revision,garmin.revision),event.sourceRevisions.toSet())
+        assertTrue(event.explanation.contains("Samsung Health"))
+        assertEquals(2,episodes(samsung,garmin.copy(raw=garmin.raw.copy(time=garmin.raw.time.copy(start=t.plusSeconds(1900).toString(),end=t.plusSeconds(3700).toString())))).size)
+    }
+    @Test fun producerPreferenceDoesNotReplaceIdentityOrMetricRules() {
+        val phone=exercise("PHONE","phone")
+        val garmin=exercise("GARMIN","com.garmin.android.apps.connectmobile")
+        val wear=exercise("WEAR","com.samsung.android.wear.shealth")
+        assertEquals(garmin,episodes(phone,garmin).single().seeds.first())
+        assertEquals(wear,episodes(garmin,wear).single().seeds.first())
+        assertEquals(2,episodes(phone,phone.copy(revision="other",raw=phone.raw.copy(key=phone.raw.key.copy(externalId="another")))).size)
+    }
     private val t=Instant.parse("2026-09-27T17:58:42Z")
     private fun q(value:Number,unit:String)=buildJsonObject { put("value",value);put("unit",unit) }
     private fun raw(id:String,type:String,producer:String?,start:Long,end:Long,fields:JsonObject,channel:String="health_connect",device:Int?=null,client:String?=null)=

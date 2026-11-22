@@ -67,13 +67,15 @@ fun RunningGoalRealizedFacts(goal: Goal, pack: Pack, input: Input, observations:
 }
 
 @Composable
-fun RunningGoalsScreen(vm: AppModel, state: Snapshot, back: () -> Unit, prepare: (String) -> Unit) {
+fun RunningGoalsScreen(vm: AppModel, state: Snapshot, back: () -> Unit, prepare: ((String) -> Unit)?) {
     val protocols = remember(vm.pack) { RunningGoals.protocols(vm.pack) }
     var selected by rememberSaveable { mutableStateOf(protocols.first().id) }
     var editing by rememberSaveable { mutableStateOf<String?>(null) }
+    var creating by rememberSaveable { mutableStateOf(false) }
     var customOpen by rememberSaveable { mutableStateOf(false) }
     var managing by rememberSaveable { mutableStateOf<String?>(null) }
     val protocol = protocols.first { it.id == selected }
+    val preparationGestures = rememberConsentSettingsGestures(selected) { selected }
     val goals = state.goals.filter { RunningGoals.protocol(vm.pack, it) != null }.sortedByDescending { it.modified }
     val journal = remember(state, vm.pack) { state.input(vm.pack) }
     Page("Objectifs de course", "Un objectif choisi, des repères réellement enregistrés") {
@@ -88,9 +90,12 @@ fun RunningGoalsScreen(vm: AppModel, state: Snapshot, back: () -> Unit, prepare:
             Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 SectionHeader("Créer un objectif pour une épreuve")
                 Choose("Épreuve", selected, protocols.associate { it.id to it.name }) { selected = it }
-                WideButton("Définir un objectif") { editing = "new" }
-                Secondary("Préparer le test") { prepare(selected) }
-                Empty("La préparation ouvre le protocole choisi ; aucun résultat n’est créé.")
+                WideButton("Définir un objectif") { creating = true }
+                prepare?.let { open ->
+                    WideButton("Préparer le test", modifier = Modifier.testTag("running-goal-prepare-test"),
+                        onClick = preparationGestures.bind { open(selected) })
+                    Empty("Ouvre le test choisi pour relire les consignes et confirmer sa préparation. Aucun résultat n’est créé.")
+                }
             }
         }
         SignatureSurface(SignatureTone.WARM) {
@@ -101,7 +106,7 @@ fun RunningGoalsScreen(vm: AppModel, state: Snapshot, back: () -> Unit, prepare:
         }
         SectionHeader("Mes objectifs")
         if (goals.isEmpty()) EmptyState(SportIcons.Goals, "Aucun objectif de course enregistré",
-            "Une cible ne remplace pas un résultat. Choisis une épreuve pour créer ton premier objectif.", "Créer mon premier objectif", { editing = "new" })
+            "Une cible ne remplace pas un résultat. Choisis une épreuve pour créer ton premier objectif.", "Créer mon premier objectif", { creating = true })
         goals.forEach { goal ->
             Surface(Modifier.fillMaxWidth().testTag("running-goal-${goal.id}"), shape = RoundedCornerShape(26.dp), color = MaterialTheme.colorScheme.surfaceContainerLow) {
                 Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -122,15 +127,20 @@ fun RunningGoalsScreen(vm: AppModel, state: Snapshot, back: () -> Unit, prepare:
         Empty("Une course réalisée sur la distance exacte d’un objectif apparaît comme course comparable, jamais comme test standardisé. Les autres distances et les anciennes versions de protocole restent dans le journal sans servir de repères ici.")
         Empty("Tes objectifs alimentent le programme de course adaptatif. Échéance facultative ; aucun test lancé automatiquement.")
     }
+    if (creating) GoalEditorWithReceipt(null, null, "running-create:${protocol.id}", { creating = false }, state.goalPrograms,
+        save = { expected, parent, value, failed, accepted ->
+            vm.saveGoal(expected, value, expectedProgram = parent, onError = failed, onSaved = accepted)
+        }) { source, close, submit -> RunningGoalForm(source, protocol, close, submit) }
     editing?.let { id ->
         val old = state.goals.find { it.id == id }
-        RunningGoalForm(old, old?.let { RunningGoals.protocol(vm.pack,it) } ?: protocol, { editing = null }) { goal ->
-            vm.save("goal", goal.id, Codec.json.encodeToString(goal)) { editing = null }
+        GoalFormWithReceipt(old, old, state.goalPrograms, vm.pack, { editing = null }, ownerIdentity = id) { expected, parent, value, failed, accepted ->
+            vm.saveGoal(expected, value, expectedProgram = parent, onError = failed, onSaved = accepted)
         }
     }
-    if (customOpen) CustomRunningGoalForm(vm.pack, { customOpen = false }) { goal ->
-        vm.save("goal",goal.id,Codec.json.encodeToString(goal)) { customOpen = false }
-    }
+    if (customOpen) GoalEditorWithReceipt(null, null, "running-custom-create", { customOpen = false }, state.goalPrograms,
+        save = { expected, parent, value, failed, accepted ->
+            vm.saveGoal(expected, value, expectedProgram = parent, onError = failed, onSaved = accepted)
+        }) { _, close, submit -> CustomRunningGoalForm(vm.pack, close, submit) }
     managing?.let { id -> state.goals.find { it.id == id }?.let { goal ->
         GoalActionsSheet(vm, goal, state.goalPrograms, { managing = null }) { editing = goal.id }
     } }
@@ -139,7 +149,10 @@ fun RunningGoalsScreen(vm: AppModel, state: Snapshot, back: () -> Unit, prepare:
 
 @Composable
 fun RunningGoalForm(old: Goal?, protocol: TestProtocol, dismiss: () -> Unit, save: (Goal) -> Unit) {
-    RunningGoalEditor(old,protocol,dismiss,save)
+    GoalEditorContinuityHost(old, old, "running-goal:${protocol.id}", dismiss,
+        { _, value -> save(value) }) { source, close, submit ->
+        RunningGoalEditor(source, protocol, close, submit)
+    }
 }
 
 @Composable
@@ -147,6 +160,12 @@ private fun RunningGoalEditor(
     old: Goal?, protocol: TestProtocol, dismiss: () -> Unit, save: (Goal) -> Unit,
     additionalDraft: Boolean = false, backToDistance: (() -> Unit)? = null,
 ) {
+    val metadata = rememberGoalInheritedMetadata(old)
+    val civilTime = metadata.civilTime
+    val priority = metadata.priority
+    val deadline = metadata.deadline
+    val newGoalId = rememberSaveable { UUID.randomUUID().toString() }
+    val newGoalCreated = rememberSaveable { System.currentTimeMillis() }
     val mode = protocol.guided!!.mode
     val score = old?.target?.takeIf { mode == BenchmarkMode.SHUTTLE && RunningGoals.validTarget(protocol, it) }?.let { ShuttleBenchmark.result(it.toInt()) }
     val initialTarget = old?.target?.let {
@@ -156,8 +175,6 @@ private fun RunningGoalEditor(
     var name by rememberSaveable { mutableStateOf(old?.name ?: protocol.name) }
     var target by rememberSaveable { mutableStateOf(initialTarget) }
     var shuttle by rememberSaveable { mutableStateOf(score?.shuttle?.toString() ?: "") }
-    var priority by rememberSaveable { mutableStateOf(ProgrammingPriority.from(old?.priority ?: 1.0).weight.toString()) }
-    var deadline by rememberSaveable { mutableStateOf(old?.deadline?.let { GoalDates.display(it) } ?: "") }
     var status by rememberSaveable { mutableStateOf(old?.status?.name ?: "ACTIVE") }
     var error by rememberSaveable { mutableStateOf<String?>(null) }
     var discard by rememberSaveable { mutableStateOf(false) }
@@ -166,10 +183,8 @@ private fun RunningGoalEditor(
         if(backToDistance!=null && name==previousProtocolName) name=protocol.name
         previousProtocolName=protocol.name
     }
-    val changed=additionalDraft || listOf(name,target,shuttle,priority,deadline,status)!=listOf(
-        old?.name ?: protocol.name,initialTarget,score?.shuttle?.toString() ?: "",
-        ProgrammingPriority.from(old?.priority ?: 1.0).weight.toString(),old?.deadline?.let(GoalDates::display) ?: "",
-        old?.status?.name ?: "ACTIVE")
+    val changed=additionalDraft || metadata.changed || listOf(name,target,shuttle,status)!=listOf(
+        old?.name ?: protocol.name,initialTarget,score?.shuttle?.toString() ?: "", old?.status?.name ?: "ACTIVE")
     val close:()->Unit={if(changed) discard=true else dismiss()}
     FormDialog(if (old == null) "Objectif de course" else "Modifier l’objectif de course", close,actions={
         error?.let { Text(it,color=MaterialTheme.colorScheme.error,modifier=Modifier.testTag("running-goal-error")) }
@@ -180,10 +195,10 @@ private fun RunningGoalEditor(
             try {
                 require(name.isNotBlank()) { "Donne un nom à l’objectif." }
                 val value = RunningGoals.target(protocol, target, shuttle)
-                val due = GoalDates.parse(deadline)
+                val due = old?.deadline // Shared metadata intent preserves exact source instants.
                 val now = System.currentTimeMillis()
-                val base = old ?: Goal(UUID.randomUUID().toString(), name, "run", protocol.metric, null, RunningGoals.unit(protocol), 1.0, null, GoalStatus.ACTIVE, now, now)
-                save(base.copy(name=name.trim(), target=value, priority=priority.toDouble(), deadline=due, inheritProgramPriority=old?.inheritProgramPriority == true && priority.toDouble() == old.priority, inheritProgramDeadline=old?.inheritProgramDeadline == true && due == old.deadline, status=GoalStatus.valueOf(status), modified=now))
+                val base = old ?: Goal(newGoalId, name, "run", protocol.metric, null, RunningGoals.unit(protocol), 1.0, null, GoalStatus.ACTIVE, newGoalCreated, now)
+                save(base.copy(name=name.trim(), target=value, priority=old?.priority ?: priority.toDouble(), deadline=due, inheritProgramPriority=old?.inheritProgramPriority == true, inheritProgramDeadline=old?.inheritProgramDeadline == true && due == old.deadline, status=GoalStatus.valueOf(status), modified=now))
             } catch (e: Exception) { error = e.message ?: "Vérifie la cible et la date." }
         }
         backToDistance?.let { Secondary("Revenir à la distance",it) }
@@ -216,8 +231,10 @@ private fun RunningGoalEditor(
             }
         }
         SectionHeader("Place dans tes programmes")
-        Choose("Priorité", priority, linkedMapOf("0.5" to "FAIBLE", "1.0" to "MOYENNE", "1.5" to "HAUTE")) { priority = it }
-        Field("Échéance facultative", deadline, { deadline = it }, "JJ/MM/AAAA")
+        GoalInheritedMetadataNotice(metadata)
+        Choose("Priorité", priority, linkedMapOf("0.5" to "FAIBLE", "1.0" to "MOYENNE", "1.5" to "HAUTE")) { metadata.choosePriority(it) }
+        Text("Dates dans le fuseau ${civilTime.zone.id}", style = MaterialTheme.typography.labelSmall)
+        Field("Échéance facultative", deadline, metadata::editDeadline, "JJ/MM/AAAA")
         Choose("Statut", status, GoalStatus.entries.associate { it.name to goalLabel(it) }) { status = it }
         Empty("Cette saisie définit ton objectif. Elle ne crée aucun résultat ni séance réalisée.")
     }
@@ -227,6 +244,13 @@ private fun RunningGoalEditor(
 
 @Composable
 fun CustomRunningGoalForm(pack: Pack, dismiss: () -> Unit, save: (Goal) -> Unit) {
+    GoalEditorContinuityHost(null, null, "custom-running-goal", dismiss, { _, value -> save(value) }) { _, close, submit ->
+        CustomRunningGoalEditor(pack, close, submit)
+    }
+}
+
+@Composable
+private fun CustomRunningGoalEditor(pack: Pack, dismiss: () -> Unit, save: (Goal) -> Unit) {
     var distance by rememberSaveable { mutableStateOf("") }
     var chosen by rememberSaveable { mutableStateOf<Double?>(null) }
     var error by rememberSaveable { mutableStateOf<String?>(null) }

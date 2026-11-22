@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.chemin.c6.D37CanonicalProtocolBridgeTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-11-02T23:20:14.728Z" hostname="307fb7d058d1" time="0.241">
+  <properties/>
+  <testcase name="technicalSafetySummaryUsesOneCheckPerLineAndNeverChecksAnUnconfirmedCondition" classname="com.programmesport.chemin.c6.D37CanonicalProtocolBridgeTest" time="0.181"/>
+  <testcase name="wrongRequirementAndCapacityAreRejectedBeforeP4AndTheSummaryContainsNoReplayIdentifiers" classname="com.programmesport.chemin.c6.D37CanonicalProtocolBridgeTest" time="0.06"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

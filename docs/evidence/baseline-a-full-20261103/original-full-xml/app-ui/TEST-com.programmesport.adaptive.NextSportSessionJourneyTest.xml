@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.NextSportSessionJourneyTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:37:42.247Z" hostname="9539f5c5dc39" time="13.358">
+  <properties/>
+  <testcase name="uneSeanceSansSerieNInventeAucunRealise" classname="com.programmesport.adaptive.NextSportSessionJourneyTest" time="10.103"/>
+  <testcase name="uneSeanceEcritureOuvreLaProchaineSeanceAvecSesDurees" classname="com.programmesport.adaptive.NextSportSessionJourneyTest" time="1.599"/>
+  <testcase name="choisirSoixanteMinutesResteVisibleEtTouchableA360DpAvecTexte200PourCent" classname="com.programmesport.adaptive.NextSportSessionJourneyTest" time="0.808"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

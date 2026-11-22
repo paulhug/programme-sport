@@ -24,7 +24,9 @@ import org.robolectric.annotation.GraphicsMode
 class AquaticCaptureTest {
     @get:Rule val compose = createAndroidComposeRule<MainActivity>()
     private val out = File(System.getProperty("capture.out") ?: "build/screenshots/aquatic")
-    private fun vm() = ViewModelProvider(compose.activity)[AppModel::class.java]
+    // Cached after the first read on Main: repository fixtures call vm() off Main, where the Activity is unreachable.
+    private var vmCached: AppModel? = null
+    private fun vm(): AppModel = vmCached ?: ViewModelProvider(compose.activity)[AppModel::class.java].also { vmCached = it }
 
     private fun capture(name: String) {
         compose.waitForIdle()
@@ -50,7 +52,7 @@ class AquaticCaptureTest {
                 observations = listOf(AquaticObservation(AquaticSkill.FLOATING, AquaticEvidence.TEACHER_OBSERVED, at, "Avec appui de la frite, retour debout guidé.", "Enseignant du banc"))), null)
         }
         compose.onNodeWithTag("find-feature").performClick()
-        compose.onNodeWithText("Que cherchez-vous ?").performTextInput("composer")
+        compose.onNodeWithText("Que cherches-tu ?").performTextInput("composer")
         compose.awaitOrDump("Studio", 20_000) { compose.onAllNodesWithTag("global-search-hit-feature-builder").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("global-search-hit-feature-builder").performScrollTo().performClick()
         val entry = "Mon parcours aquatique · préparer et faire le bilan"

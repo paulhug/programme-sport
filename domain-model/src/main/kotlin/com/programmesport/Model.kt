@@ -89,6 +89,9 @@ fun number(n: Double) =
 
 fun pace(s: Int) = "%d:%02d/km".format(Locale.ROOT, s / 60, s % 60)
 
+/** La seule règle d'arrondi d'une allure mesurée : à la seconde la plus proche (audit G). */
+fun pace(secondsPerKm: Double) = pace(kotlin.math.round(secondsPerKm).toInt())
+
 @Serializable
 data class Equipment(
     val id: String,
@@ -556,6 +559,14 @@ data class Goal(
     val programId: String? = null,
     val inheritProgramPriority: Boolean = false,
     val inheritProgramDeadline: Boolean = false,
+    /** Optional declared protocol context; absent in old Goal JSON and never read from notes. */
+    @OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)
+    @kotlinx.serialization.EncodeDefault(kotlinx.serialization.EncodeDefault.Mode.NEVER)
+    val ambitionConfiguration: AmbitionConfiguration? = null,
+    /** Voluntarily adopted historical path; never inferred from notes or automatically recomposed. */
+    @OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)
+    @kotlinx.serialization.EncodeDefault(kotlinx.serialization.EncodeDefault.Mode.NEVER)
+    val heldPath: HeldAmbitionPath? = null,
 )
 
 @Serializable
@@ -639,7 +650,15 @@ data class Settings(
      * se relisent avec null.
      */
     val weeklyMinutes: Map<Int, Int>? = null,
-)
+    /**
+     * « Ce que l'assistant doit savoir de moi », déclaré par la personne (matériel, préférences, contraintes, ton).
+     * Accord du propriétaire, 19/11. Vide par défaut : les journaux et sauvegardes antérieurs se relisent sans migration.
+     * Transmis seulement aux modèles (local ou en ligne), jamais aux journaux, rapports ou notifications. 1 000 caractères au plus.
+     */
+    val assistantAboutMe: String = "",
+) {
+    companion object { const val ABOUT_ME_MAX = 1_000 }
+}
 
 @Serializable
 data class Quality(
@@ -802,3 +821,11 @@ data class Point(
 
 @Serializable
 data class Forecast(val prudent: Int, val central: Int, val favorable: Int, val explanation: String)
+
+/**
+ * Le fuseau civil de la personne : celui déclaré s'il est valide, sinon celui de l'appareil.
+ * Une seule règle pour Aujourd'hui, le widget, l'assistant, le dépôt et le Chemin (audit C) ;
+ * jamais d'UTC implicite tant que le planning n'a pas écrit `timeZoneId`.
+ */
+fun Settings.civilZone(device: java.time.ZoneId = java.time.ZoneId.systemDefault()): java.time.ZoneId =
+    timeZoneId?.let { runCatching { java.time.ZoneId.of(it) }.getOrNull() } ?: device

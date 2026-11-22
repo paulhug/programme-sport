@@ -102,7 +102,7 @@ class FamilyComposer(private val zone: ZoneId) {
         val fineHere = fine.filter { HealthCatalog.spec(it.key.metric, it.familyName).family == family }
         if (fineHere.isNotEmpty()) sections += FamilySection.Fine(fineHere)
         val periodFr = "${DAY.format(from)} → ${DAY.format(through)}"
-        val empty = if (sections.isEmpty()) "Aucune donnée « ${family.titleFr} » reçue entre le ${DAY.format(from)} et le ${DAY.format(through)}." else null
+        val empty = if (sections.isEmpty()) "Aucune donnée « ${family.titleFr} » enregistrée entre le ${DAY.format(from)} et le ${DAY.format(through)}." else null
         return FamilyScene(family, family.titleFr, family.intentFr, periodFr, sections, empty,
             "${family.titleFr}, $periodFr : " + (empty ?: sections.joinToString(" ; ") { it.titleFr }) + ".")
     }
@@ -190,16 +190,16 @@ class MetricDetailComposer(private val zone: ZoneId) {
             is MetricChart.Days -> {
                 val present = c.scene.slots.count { it is DaySlot.Present }
                 val absent = c.scene.slots.count { it is DaySlot.Absent }
-                "$present jour${if (present > 1) "s" else ""} avec mesure" + if (absent > 0) " · $absent sans mesure reçue" else ""
+                "$present jour${if (present > 1) "s" else ""} avec mesure" + if (absent > 0) " · $absent sans mesure enregistrée" else ""
             }
         }
         val nature = when (spec.nature) {
-            MetricNature.SAMPLES -> "Échantillons fournis par la source ; sur une longue période, chaque jour est un calcul (moyenne des mesures reçues)."
+            MetricNature.SAMPLES -> "Mesures détaillées fournies par la source ; sur une longue période, chaque jour est un calcul (moyenne des mesures enregistrées)."
             MetricNature.DAILY_VALUE -> "Une valeur par jour, fournie par la source."
             MetricNature.SPOT -> "Mesures ponctuelles datées ; rien n'est tracé entre deux mesures éloignées."
-            MetricNature.INTERVAL_QUANTITY -> "Quantités par intervalle source ; le total d'un jour est la somme des intervalles reçus (calcul)."
+            MetricNature.INTERVAL_QUANTITY -> "Quantités par intervalle source ; le total d'un jour est la somme des intervalles enregistrés (calcul)."
             MetricNature.SOURCE_SCORE -> "Score calculé par la source elle-même ; Programme Sport ne le réinterprète pas."
-            MetricNature.CALCULATED_DURATION -> "Durée calculée entre deux horaires reçus."
+            MetricNature.CALCULATED_DURATION -> "Durée calculée entre deux horaires enregistrés."
         }
         val periodFr = if (period == HealthPeriod.DAY) DAY.format(through) else "${DAY.format(from)} → ${DAY.format(through)}"
         val description = when (val c = chart) { is MetricChart.Points -> c.scene.descriptionFr; is MetricChart.Days -> c.scene.descriptionFr } +

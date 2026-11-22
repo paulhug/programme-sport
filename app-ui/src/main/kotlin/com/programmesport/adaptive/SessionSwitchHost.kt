@@ -23,6 +23,8 @@ import java.time.ZoneId
  * cycle de vie local reste celui d'avant.
  */
 internal class SessionSwitchRetention {
+    // Presence belongs to the mounted review, not to its retained choice or an admitted write.
+    val visibleOwnerState = mutableStateOf<Any?>(null)
     var revision = 0L
         private set
     val choiceState = mutableStateOf(SwitchChoice())
@@ -34,6 +36,7 @@ internal class SessionSwitchRetention {
     val startErrorState = mutableStateOf<String?>(null)
     val controller = SessionChangeController()
     val capturedFactsState = mutableStateOf<OnDemandLocalFacts?>(null)
+    var capturedEpoch by mutableStateOf<Long?>(null)
     val typedState = mutableStateOf<OnDemandTypedAdapter.OnDemandBridge?>(null)
     var sawInitial by mutableStateOf(false)
     var initialToken by mutableStateOf<OnDemandConversationState?>(null)
@@ -49,6 +52,7 @@ internal class SessionSwitchRetention {
         startErrorState.value = null
         controller.invalidate()
         capturedFactsState.value = null
+        capturedEpoch = null
         typedState.value = null
         sawInitial = false
         initialToken = null
@@ -65,8 +69,22 @@ internal fun SessionSwitchSheetContent(
     navigate: (OnDemandAction2027) -> Unit = {}, openOutdoor: () -> Unit = {}, openExercise: (String) -> Unit = {},
     now: () -> Long = System::currentTimeMillis,
     retention: SessionSwitchRetention? = null,
+    sourceEpoch: Long? = null,
 ) {
     val holder = retention ?: remember { SessionSwitchRetention() }
+    val gestureCurrent = trainingGestureCurrent()
+    val attached = remember(holder) { booleanArrayOf(true) }
+    DisposableEffect(attached) {
+        holder.visibleOwnerState.value = attached
+        onDispose {
+            attached[0] = false
+            if(holder.visibleOwnerState.value===attached)holder.visibleOwnerState.value=null
+        }
+    }
+    val latestFacts by rememberUpdatedState(facts)
+    val latestEpoch by rememberUpdatedState(sourceEpoch)
+    val latestPack by rememberUpdatedState(pack)
+    val latestBodyweightOnly by rememberUpdatedState(bodyweightOnly)
     var choice by holder.choiceState
     var checked by holder.checkedState
     var detail by holder.detailState
@@ -110,7 +128,14 @@ internal fun SessionSwitchSheetContent(
             equipment = equipment, onSite = if (equipment == SwitchEquipmentChoice.ON_SITE) initial.sessionEquipment else emptySet(),
             onSiteDone = equipment == SwitchEquipmentChoice.ON_SITE)
     }
-    LaunchedEffect(choice, context, facts, sports) {
+    val renderedChoice = choice
+    val renderedChecked = checked
+    val renderedRevision = holder.revision
+    fun controlsCurrent() = attached[0] && gestureCurrent() && latestFacts == facts && latestEpoch == sourceEpoch &&
+        latestPack == pack && latestBodyweightOnly == bodyweightOnly && holder.revision == renderedRevision &&
+        holder.choiceState.value == renderedChoice && holder.checkedState.value == renderedChecked
+    fun closeFromGesture() { if (controlsCurrent()) onClose() }
+    LaunchedEffect(choice, context, facts, sports, sourceEpoch) {
         val available = sports
         val d = demand
         val keep = retention != null && SessionSwitch.keepReviewedProposal(
@@ -118,11 +143,11 @@ internal fun SessionSwitchSheetContent(
             atProposal = available != null && d != null && SessionSwitch.step(available, choice) == SwitchStep.PROPOSAL,
             demandMatches = d != null && controller.displayed?.matchesDemand(d) == true,
             proofMatches = controller.displayed?.confirmationProof == proof,
-            factsUnchanged = capturedFacts == facts,
+            factsUnchanged = capturedFacts == facts && holder.capturedEpoch == sourceEpoch,
             bridgeReady = typed != null,
         )
         if (keep) return@LaunchedEffect
-        controller.invalidate(); typed = null; capturedFacts = null; detail = false; startError = null
+        controller.invalidate(); typed = null; capturedFacts = null; holder.capturedEpoch = null; detail = false; startError = null
         if (d == null || available == null) return@LaunchedEffect
         if (SessionSwitch.step(available, choice) != SwitchStep.PROPOSAL) return@LaunchedEffect
         val token = controller.begin(d)
@@ -136,21 +161,22 @@ internal fun SessionSwitchSheetContent(
                     v to SessionSwitchBinding.bridge(pack, facts, v, v.consultation.proposal.request.at)
                 }
                 controller.receive(token, d, Result.success(result.first))
-                if (controller.displayed === result.first) { typed = result.second; capturedFacts = facts }
+                if (controller.displayed === result.first) { typed = result.second; capturedFacts = facts; holder.capturedEpoch = sourceEpoch }
                 onEquipmentChoice(d.bodyweightOnly)
             } catch (cancelled: kotlinx.coroutines.CancellationException) { throw cancelled }
             catch (_: Exception) { controller.receive(token, d, Result.failure(IllegalStateException("Le calcul n'a pas abouti. Réessaie."))) }
         }
     }
     DisposableEffect(retention) { onDispose { if (retention == null) controller.invalidate() } }
-    val view = controller.displayed?.takeIf { demand != null && it.matchesDemand(demand) && it.confirmationProof == proof && capturedFacts == facts }
+    val view = controller.displayed?.takeIf { demand != null && it.matchesDemand(demand) && it.confirmationProof == proof && capturedFacts == facts && holder.capturedEpoch == sourceEpoch }
     val bridge = typed.takeIf { view != null }
     val preview = if (view != null && bridge != null) SessionSwitchBinding.preview(pack, view, bridge, zone, now()) else null
     val canStart = !starting && startedId == null && startError == null && demand != null && controller.canStart(demand) && view?.confirmationAllowed() == true && bridge?.confirmation?.missingBeforeStart?.isEmpty() == true
     fun start() {
         val d = demand ?: return
         val shown = view ?: return
-        if (!canStart || !controller.canStart(d)) return
+        if (!controlsCurrent() || controller.displayed !== shown || capturedFacts != facts ||
+            holder.capturedEpoch != sourceEpoch || starting || startedId != null || !canStart || !controller.canStart(d)) return
         val accepted = SessionChange.accept(shown, now())
         val session = SessionChange.sessionToStart(accepted) ?: return
         starting = true; startedId = session.id
@@ -166,6 +192,7 @@ internal fun SessionSwitchSheetContent(
         }
     }
     fun action(a: RefusalAction2027) {
+        if (!controlsCurrent() || starting) return
         when (a.action) {
             OnDemandAction2027.SEE_EASY_RUN -> choice = choice.copy(type = SessionSwitchBinding.flavors.first { it.kind == SessionKind.RUN && it.run == RunSessionsOnDemand.Kind.EASY }.id, refusedOption = null)
             OnDemandAction2027.SEE_WITH_MINUTES -> a.minutes?.let { choice = choice.copy(minutes = it, refusedOption = null) }
@@ -182,17 +209,18 @@ internal fun SessionSwitchSheetContent(
                 else -> SwitchProposal.Preparing
             }
             val scene = SessionSwitch.scene(sports, choice, proposal, plannedFr, checked).copy(canStart = canStart)
-            fun event(intent: SwitchIntent) { if (starting) return; controller.invalidate(); typed = null; choice = SessionSwitch.on(sports, choice, intent, checked) ?: run { onClose(); return } }
+            fun event(intent: SwitchIntent) { if (!controlsCurrent() || starting) return; controller.invalidate(); typed = null; choice = SessionSwitch.on(sports, choice, intent, checked) ?: run { onClose(); return } }
             SessionSwitch2027(scene, { event(SwitchIntent.Tile(it)) }, { event(SwitchIntent.Back) }, ::start,
-                { if (preview != null) detail = true }, onClose,
-                onConfirm = { checked = it }, onContinue = { event(SwitchIntent.Continue) },
+                { if (controlsCurrent() && preview != null && !starting) detail = true }, ::closeFromGesture,
+                onConfirm = { if (controlsCurrent() && !starting) checked = it }, onContinue = { event(SwitchIntent.Continue) },
                 onToggleOnSite = { event(SwitchIntent.ToggleOnSite(it)) }, onOtherMinutes = { event(SwitchIntent.OtherMinutes(it)) },
-                onRefusalAction = ::action, onElsewhere = { onClose(); openOutdoor() })
+                onRefusalAction = ::action, onElsewhere = { if (controlsCurrent() && !starting) { onClose(); openOutdoor() } })
         }
         if (starting) LinearProgressIndicator(Modifier.fillMaxWidth().testTag("switch-starting"))
-        onRestToday?.let { change -> TextButton({ change(!resting); onClose() }) { Text(if (resting) "Revoir les propositions" else "Me reposer aujourd'hui") } }
+        onRestToday?.let { change -> TextButton({ if (controlsCurrent() && !starting) { change(!resting); onClose() } }) { Text(if (resting) "Revoir les propositions" else "Me reposer aujourd'hui") } }
     }
-    if (detail && preview != null) Dialog({ detail = false }, DialogProperties(usePlatformDefaultWidth = false)) {
-        Surface(Modifier.fillMaxSize()) { TrainingPreview2027(preview, !canStart, startError ?: controller.error, ::start, { detail = false }, openExercise) }
+    if (detail && preview != null) Dialog({ if (controlsCurrent()) detail = false }, DialogProperties(usePlatformDefaultWidth = false)) {
+        Surface(Modifier.fillMaxSize()) { TrainingPreview2027(preview, !canStart, startError ?: controller.error, ::start, { if (controlsCurrent()) detail = false },
+            { id -> if (controlsCurrent()) openExercise(id) }) }
     }
 }

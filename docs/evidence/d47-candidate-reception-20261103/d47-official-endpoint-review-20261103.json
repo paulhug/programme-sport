@@ -1,0 +1,18 @@
+{
+  "repository": "https://github.com/hyperknot/openfreemap",
+  "commit": "c469c2deb88dc4a53b0834b61eada9322b67a6b6",
+  "inspection": "Official source code only. No live tile/font response observed. /latest resolves internally using try_files, not external 30x; fonts filesystem alias. HTTPS redirect block applies only HTTP.",
+  "filesSha256": {
+    "README.md": "084dd955bf4f2bbb9b28375691e896aaea00a15576a1934764dbc308a6064d85",
+    "linux_host/linux_host_lib/nginx_config_gen.py": "92847bca3f6e3275fe82ea7cec4f47bd43ad1772810a697691525d492fdecb79",
+    "linux_host/nginx_templates/static_blocks.conf": "473d8d9bc9854547065f32026adde486b3131b9193f62c2069290d3d817998b3",
+    "linux_host/nginx_templates/common.conf": "7202fb148d159fa28c5494cd6a5711bab86628c7fd724cf15bf2d1d96af94395"
+  },
+  "officialStyle": "https://github.com/hyperknot/openfreemap-styles/blob/main/styles/liberty/style.json",
+  "officialStyleDownloadedSha256": "e6656627d04035c9c8ac04397d260b9a74ebdb69543dce7578668be246797c00",
+  "recheck": {
+    "method": "git ls-remote origin HEAD on official GitHub repository; exit0",
+    "head": "c469c2deb88dc4a53b0834b61eada9322b67a6b6",
+    "liveTileOrGlyphHttpObserved": false
+  }
+}

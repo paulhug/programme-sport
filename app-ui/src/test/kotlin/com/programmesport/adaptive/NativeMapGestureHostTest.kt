@@ -112,4 +112,40 @@ class NativeMapGestureHostTest {
         node.performTouchInput { moveBy(Offset(20f, 0f)); up() }
         compose.runOnIdle { assertEquals(listOf(true, true), ends); assertFalse(host.tapAllowed) }
     }
+
+    @Test fun realCancelAfterPinchIsReportedOnceAfterTheNativeChildAndRetiredInputCannotReopenIt() {
+        val events=mutableListOf<String>()
+        lateinit var host:NativeMapGestureHost
+        compose.setContent {MaterialTheme {
+            AndroidView(factory={context -> NativeMapGestureHost(context).also {h ->
+                host=h
+                h.onGestureCancelled={events+="owner"}
+                h.addView(object:View(context) {
+                    override fun onTouchEvent(event:MotionEvent):Boolean {
+                        if(event.actionMasked==MotionEvent.ACTION_CANCEL)events+="native"
+                        return true
+                    }
+                },FrameLayout.LayoutParams(-1,-1))
+            }},modifier=Modifier.size(300.dp))
+        }}
+        fun dispatch(action:Int,pointers:Int=1) {
+            val properties=Array(pointers) {i -> MotionEvent.PointerProperties().apply {id=i;toolType=MotionEvent.TOOL_TYPE_FINGER}}
+            val coordinates=Array(pointers) {i -> MotionEvent.PointerCoords().apply {x=100f+i*20;y=100f;pressure=1f;size=1f}}
+            val event=MotionEvent.obtain(100,110,action,pointers,properties,coordinates,0,0,1f,1f,0,0,android.view.InputDevice.SOURCE_TOUCHSCREEN,0)
+            try {host.dispatchTouchEvent(event)} finally {event.recycle()}
+        }
+        compose.runOnIdle {
+            dispatch(MotionEvent.ACTION_DOWN)
+            dispatch(MotionEvent.ACTION_POINTER_DOWN or (1 shl MotionEvent.ACTION_POINTER_INDEX_SHIFT),2)
+            dispatch(MotionEvent.ACTION_CANCEL,2)
+            assertEquals(listOf("native","owner"),events)
+            dispatch(MotionEvent.ACTION_CANCEL,2)
+            assertEquals(1,events.count {it=="owner"})
+            assertFalse(host.tapAllowed);assertFalse(host.beginSelection())
+            dispatch(MotionEvent.ACTION_DOWN)
+            host.cancelInput() // owner stopped/disposed; a delayed native CANCEL has no owner
+            dispatch(MotionEvent.ACTION_CANCEL)
+            assertEquals(1,events.count {it=="owner"})
+        }
+    }
 }

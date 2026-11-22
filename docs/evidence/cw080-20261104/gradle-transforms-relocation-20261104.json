@@ -1,0 +1,14 @@
+{
+  "atUtc": "2026-11-04T12:59:44.319437+00:00",
+  "oldPathPreserved": "/workspace/sport-build/gradle-home/caches/9.6.0/transforms",
+  "generatedCacheBacking": "/tmp/experience2027-gradle-transforms",
+  "verifiedFiles": 12209,
+  "verifiedBytes": 868440870,
+  "manifestSha256": "93ae7e2838abc327817e323cb63b62bb2f7749eec8de708f0b36e91b35399b87",
+  "workspaceFreeBefore": 361832448,
+  "workspaceFreeAfter": 975171584,
+  "temporaryFreeAfter": 8257413120,
+  "dataPreserved": true,
+  "scope": "Generated Gradle artifact-transform cache only; source, worktrees, unique results, modules-2, SDK and toolchains unchanged.",
+  "recovery": "If temporary backing disappears after environment replacement: remove only this broken cache symlink and recreate its directory; Gradle regenerates transforms from retained canonical dependency/source inputs."
+}

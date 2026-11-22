@@ -29,7 +29,8 @@ import org.robolectric.annotation.GraphicsMode
 @Config(sdk = [34], qualifiers = "fr-rFR-w411dp-h891dp", fontScale = 2f, application = RecordingTestApplication::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class RunningOpponentJourneyTest {
-    @get:Rule val compose = createComposeRule()
+    @get:Rule(order=0) val restoreOwner=RestoreBackupOwnerRule()
+    @get:Rule(order=1) val compose = createComposeRule()
     private fun prepareAndStart(reference:Boolean) {
         val app=ApplicationProvider.getApplicationContext<RecordingTestApplication>()
         val runtime=app.outdoorRecording
@@ -155,7 +156,13 @@ class RunningOpponentJourneyTest {
             assertEquals(id, intent.recordingId)
             assertEquals(540,intent.targetSeconds)
             val backup = Journal.inspect(Codec.json.encodeToString(app.repo.backup()))
-            app.repo.reset(); app.repo.restore(backup); app.repo.restore(backup)
+            app.repo.reset()
+            restoreOwner.attach(app.fixtureJournalDatabase)
+            val firstRestore=app.repo.restore(backup)
+            assertAuthenticatedRestore(app.repo,firstRestore,backup.entries,emptyList())
+            val secondRestore=app.repo.restore(backup)
+            assertAuthenticatedRestore(app.repo,secondRestore,backup.entries,backup.entries)
+            assertEquals(2,app.repo.automaticJournalBackups().size)
             assertEquals(listOf(intent), Snapshot(app.repo.current(), true).values<RunningOpponent>(RunningOpponentEngine.KIND))
         }
         click("Retirer l’adversaire")

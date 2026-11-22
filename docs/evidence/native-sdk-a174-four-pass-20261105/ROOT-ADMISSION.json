@@ -1,0 +1,34 @@
+{
+  "receivedUtc": "2026-11-05T02:56:14.153422+00:00",
+  "rootDirectGitHubMetadata": {
+    "run": 41951104823,
+    "source": "a174154f77d4eb5589938fce24b4aeda2547cc5b",
+    "branch": "diagnostic/native-ready-v1-recovery-20261105",
+    "workflow": ".github/workflows/native-ready-v1-recovery.yml",
+    "event": "push",
+    "status": "completed",
+    "conclusion": "success",
+    "artifact": 13382953702,
+    "artifactBytes": 266705,
+    "apiDigestAndOriginalZipSha256": "f14e2176f81a05c56cf54737a20f8cb4a270ba41995524dab90dbf45de5c2f18"
+  },
+  "independentReviewSha256": "2ce62880f710ac07a9d36886e9afa703d565c493d4745f9c1274eef00d79bc0f",
+  "actualSummaryCopiedByteExactSha256": "9218da48502db0a7432c241460b3b1a6e1a32b983b01eb8d28309572315912af",
+  "actualProvenanceSha256": "2e8fc3c4850f777d11e2cd591015a7380f2d4f3a5af674b2e8e0e12326093229",
+  "localChecks": [
+    {
+      "command": "python tools/native-durability/native_compose_ready_ci.py --verify-sdk-prerequisite",
+      "exitCode": 0,
+      "scope": "Real received SDK proof only; no engine invocation"
+    },
+    {
+      "command": "python -m unittest discover -s tools/native-durability -p test_native_compose_ready_ci.py -v",
+      "cases": 7,
+      "PASS": 7,
+      "exitCode": 0,
+      "scope": "Synthetic Python gates and parser tests; not native results"
+    }
+  ],
+  "decision": "Receive authenticated SDK prerequisite and run one real Compose calibration on its exact dedicated branch after committing and checking the gate. Do not replay SDK or trigger API35.",
+  "physicalOrMapCacheOrFinalDeliveryAdmission": false
+}

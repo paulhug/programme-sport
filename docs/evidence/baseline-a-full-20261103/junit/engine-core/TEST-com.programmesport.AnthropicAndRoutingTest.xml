@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.AnthropicAndRoutingTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:02:50.478Z" hostname="9539f5c5dc39" time="0.01">
+  <properties/>
+  <testcase name="theSystemPromptIsCachedAndTemperatureIsNeverSent" classname="com.programmesport.AnthropicAndRoutingTest" time="0.008"/>
+  <testcase name="mistralTakesTheEverydayTurnsAndClaudeTheDemandingOnes" classname="com.programmesport.AnthropicAndRoutingTest" time="0.001"/>
+  <testcase name="onlyTextDeltasAreShownAndUsageIsRead" classname="com.programmesport.AnthropicAndRoutingTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

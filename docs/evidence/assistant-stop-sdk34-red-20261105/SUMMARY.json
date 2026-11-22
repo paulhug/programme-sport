@@ -1,0 +1,47 @@
+{
+  "source": "6b1f8495f51c73ba6031ef7dba3b69d2f306b7b0",
+  "tree": "2195f66305d82aac766bb50fa1a227d811504c22",
+  "counts": {
+    "PASS": 0,
+    "FAIL": 1,
+    "ERROR": 0,
+    "SKIP": 0
+  },
+  "expectedRedPatternConfirmed": true,
+  "checks": {
+    "actualExitPersistedBeforeParsing": true,
+    "preparedHelpersUnchanged": true,
+    "exactSelectedClasses": true,
+    "closedFreshObserver": false,
+    "exitZero": false,
+    "sourceUnchanged": true,
+    "cleanSource": true,
+    "sameHead": true,
+    "sdkUnchanged": true,
+    "nonemptyTests": true,
+    "zeroFailureErrorSkip": false,
+    "uniqueCases": true,
+    "allExpectedClassesPresent": true,
+    "freshXml": true,
+    "observedExactlyOnce": true,
+    "unitTaskExecuted": false,
+    "trackedPathSetUnchanged": true,
+    "engineTaskNotSelected": true,
+    "exactCaseCounts": true,
+    "closedMethodIdentities": true,
+    "allSelectedTasksExecuted": false,
+    "exactSdkMethodIdentities": true
+  },
+  "gatePassed": false,
+  "lint": {
+    "status": "NOT_SELECTED",
+    "inheritedReportIgnored": true
+  },
+  "observerModeIsNotSuiteScope": "full watcher mode with exact targeted AssistantStop/HealthConnect boundary selection; not nine-module qualification",
+  "expectedClassCount": 1,
+  "actualClassCount": 1,
+  "limits": [
+    "Exact root-provided selection only; no inherited full or physical results.",
+    "AndroidTest compilation and Lint are not selected; no inherited report is admitted. No physical Health Connect or GL execution."
+  ]
+}

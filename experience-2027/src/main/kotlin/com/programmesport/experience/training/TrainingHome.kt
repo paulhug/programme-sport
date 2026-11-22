@@ -117,7 +117,7 @@ object TrainingHome {
         val noDebt = SportWeek2027.scene(SportWeekInputs(input.trajectory, null, input.sessions, input.now, input.zone)).noDebtFr
         return TrainingHomeScene(live, hero, items,
             if (items.isNotEmpty()) listOfNotNull(
-                "L'ordre évolue avec le réalisé et la récupération ; ce n'est pas un calendrier.",
+                "L'ordre évolue avec le réalisé et la récupération.",
                 noDebt,
             ).joinToString(" ") else null,
             recent,

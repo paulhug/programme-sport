@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.LoadedWalkIntentTransitionsTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-11-04T01:59:59.267Z" hostname="9539f5c5dc39" time="0.087">
+  <properties/>
+  <testcase name="aPlannedLoadOnlyChangeDoesNotInventADurationChange" classname="com.programmesport.LoadedWalkIntentTransitionsTest" time="0.018"/>
+  <testcase name="theFirstLoadedCandidateIsInsertedBeforeTheAlreadyIntendedOuting" classname="com.programmesport.LoadedWalkIntentTransitionsTest" time="0.007"/>
+  <testcase name="theCandidateCannotCreateATwoAxisTransitionIntoTheFollowingWeek" classname="com.programmesport.LoadedWalkIntentTransitionsTest" time="0.014"/>
+  <testcase name="differentWeeksMayChooseDifferentAxesWithoutUsingIntentionsAsDemonstratedProgression" classname="com.programmesport.LoadedWalkIntentTransitionsTest" time="0.018"/>
+  <testcase name="anUnknownIntendedDurationCannotBeTreatedAsAnUnchangedDose" classname="com.programmesport.LoadedWalkIntentTransitionsTest" time="0.006"/>
+  <testcase name="aDurationChangeBetweenTwoIntentionsReservesTheActualWeeklyAxis" classname="com.programmesport.LoadedWalkIntentTransitionsTest" time="0.012"/>
+  <testcase name="calendarTransitionsUseTheProducedDoseRatherThanTheRequestedRoundingBound" classname="com.programmesport.LoadedWalkIntentTransitionsTest" time="0.012"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

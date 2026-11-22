@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.HealthArchiveOverviewTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:27:01.653Z" hostname="9539f5c5dc39" time="0.467">
+  <properties/>
+  <testcase name="commonCentreSeparatesPartialSamsungFromConfirmedHcAndRoutesTheAction" classname="com.programmesport.adaptive.HealthArchiveOverviewTest" time="0.415"/>
+  <testcase name="oneHundredForeignRunsCannotHideTheOtherChannelsConfirmation" classname="com.programmesport.adaptive.HealthArchiveOverviewTest" time="0.048"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

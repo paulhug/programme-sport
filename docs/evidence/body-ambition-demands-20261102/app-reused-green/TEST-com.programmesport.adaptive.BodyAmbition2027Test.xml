@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.BodyAmbition2027Test" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-11-02T12:56:14.707Z" hostname="307fb7d058d1" time="4.2">
+  <properties/>
+  <testcase name="filtersRegionProofAndReturnRemainReadableAt200PercentLight" classname="com.programmesport.adaptive.BodyAmbition2027Test" time="3.628"/>
+  <testcase name="filtersRegionProofAndReturnRemainReadableAt200PercentDark" classname="com.programmesport.adaptive.BodyAmbition2027Test" time="0.171"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

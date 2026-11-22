@@ -34,10 +34,10 @@ class MapFundLoadTest {
         val before = viewportTiles(cssW, cssH, legacySize)
         val after = viewportTiles(cssW, cssH, rasterStyleTileSize(3f))
         assertEquals(85, legacySize)
-        assertEquals(256, rasterStyleTileSize(3f))
+        assertEquals(128, rasterStyleTileSize(3f)) // Recette 19/11 : netteté sur écran dense, un seul cran de zoom en plus
         assertEquals(40, before)
-        assertEquals(6, after)
-        assertTrue(before >= after * 6)
+        assertEquals(15, after)
+        assertTrue(before >= after * 2)
         val legacyZoom = legacySourceZoom(15.0, 3f, 19)
         val currentZoom = rasterSourceZoom(15.0, 3f, 0, 19)
         assertEquals(17, legacyZoom)
@@ -65,7 +65,10 @@ class MapFundLoadTest {
         assertTrue(blocked.neutralFund)
         MapLoadCenter.noteStatus(503)
         assertEquals(MapTileBlock.SERVICE, MapLoadCenter.state.value.block)
+        // Recette 19/11 : une tuile absente (404) n'est pas un refus ; un vrai refus (403) l'est tant que rien n'est servi.
         MapLoadCenter.noteStatus(404)
+        assertEquals(MapTileBlock.SERVICE, MapLoadCenter.state.value.block)
+        MapLoadCenter.noteStatus(403)
         assertEquals(MapTileBlock.REFUS_CLIENT, MapLoadCenter.state.value.block)
         MapLoadCenter.network()
         assertEquals(MapTileBlock.RESEAU, MapLoadCenter.state.value.block)
@@ -103,4 +106,13 @@ class MapFundLoadTest {
     }
 
     private fun zoomFactor(camera: Int, source: Int) = 1 shl (2 * (source - camera))
+
+    @Test fun aServedMapIsNotDeclaredUnavailableByIsolatedRefusals() {
+        MapLoadCenter.resetForTest()
+        MapLoadCenter.noteFund(false)
+        MapLoadCenter.noteRequest(); MapLoadCenter.noteStatus(200)
+        MapLoadCenter.noteStatus(403); MapLoadCenter.noteStatus(429); MapLoadCenter.noteStatus(503); MapLoadCenter.noteStatus(404)
+        assertEquals(MapTileBlock.AUCUN, MapLoadCenter.state.value.block)
+        assertEquals(4, MapLoadCenter.state.value.refused)
+    }
 }

@@ -158,6 +158,28 @@ class OutdoorLocationUiTest {
     }
 
     @Test
+    fun theCompactPositionSwitchUsesTheSameActivationAndStopWithoutAutomaticAction() {
+        var requested by mutableStateOf(false)
+        var activations=0
+        var stops=0
+        compose.setContent {MaterialTheme {Surface {
+            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+                OutdoorLocationControls(OutdoorLocationState(),requested,
+                    {activations++;requested=true},{stops++;requested=false},{},compact=true)
+            }
+        }}}
+        compose.onNodeWithText("Utilisée seulement sur ce téléphone.").assertExists()
+        compose.onNodeWithText("Localisation inactive").assertDoesNotExist()
+        assertEquals(0,activations);assertEquals(0,stops)
+        compose.onNodeWithTag("outdoor-location-activate").performClick()
+        assertEquals(1,activations);assertEquals(0,stops)
+        compose.onNodeWithTag("outdoor-location-stop").performClick()
+        assertEquals(1,activations);assertEquals(1,stops)
+        compose.onNodeWithTag("outdoor-location-detail").performClick()
+        compose.onNodeWithText("Localisation inactive").assertExists()
+    }
+
+    @Test
     fun inactiveScreenNeverActivatesLocationUntilAnExplicitTap() {
         var activation = 0
         var stop = 0

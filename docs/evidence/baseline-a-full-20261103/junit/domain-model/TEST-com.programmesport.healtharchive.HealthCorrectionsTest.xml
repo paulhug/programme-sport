@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.healtharchive.HealthCorrectionsTest" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-11-03T20:53:36.562Z" hostname="9539f5c5dc39" time="0.117">
+  <properties/>
+  <testcase name="competingPersonalPreferencesAfterLateMergeRequireNewChoice" classname="com.programmesport.healtharchive.HealthCorrectionsTest" time="0.005"/>
+  <testcase name="pointExclusionSurvivesMetadataRevisionButNotAChangedValueAndCanBeRestored" classname="com.programmesport.healtharchive.HealthCorrectionsTest" time="0.008"/>
+  <testcase name="activityTypeIsPersonalReversibleAndDoesNotRewriteProvider" classname="com.programmesport.healtharchive.HealthCorrectionsTest" time="0.008"/>
+  <testcase name="simultaneousActivityChoicesRequireResolutionWithoutAProviderPriority" classname="com.programmesport.healtharchive.HealthCorrectionsTest" time="0.004"/>
+  <testcase name="spo2CompatibilityDoesNotAllowHostileIdentifiersOrWeakenCorrectionScopes" classname="com.programmesport.healtharchive.HealthCorrectionsTest" time="0.005"/>
+  <testcase name="missingPreferredSourceIsVisibleAndReturningSourceRestoresSameChoice" classname="com.programmesport.healtharchive.HealthCorrectionsTest" time="0.021"/>
+  <testcase name="sameEventDoesNotBridgeAnExplicitlyDistinctThirdSourceOrAdjacentSession" classname="com.programmesport.healtharchive.HealthCorrectionsTest" time="0.004"/>
+  <testcase name="hostileCommandAndDuplicateHistoryAreRejected" classname="com.programmesport.healtharchive.HealthCorrectionsTest" time="0.003"/>
+  <testcase name="originalSpo2ExclusionAndRestoreSurviveSerializationWithoutRewritingTheSource" classname="com.programmesport.healtharchive.HealthCorrectionsTest" time="0.012"/>
+  <testcase name="distinctOverrideSplitsAutomaticMergeAndResetRestoresIt" classname="com.programmesport.healtharchive.HealthCorrectionsTest" time="0.016"/>
+  <testcase name="personalMetricSurvivesNewRevisionTenReplaysAndRawIsUntouched" classname="com.programmesport.healtharchive.HealthCorrectionsTest" time="0.023"/>
+  <testcase name="allExcludedOrphanPointsRemainAuditableAndNeverBecomeZero" classname="com.programmesport.healtharchive.HealthCorrectionsTest" time="0.002"/>
+  <testcase name="removingMetricFromRevisedSourceNeverDropsThePersonalDecisionSilently" classname="com.programmesport.healtharchive.HealthCorrectionsTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -26,10 +26,11 @@ private fun HealthDataStore.cursor(channel: BackfillChannel, selection: String):
     return HealthSync.decodeBackfill(stored)
 }
 private fun HealthDataStore.updateCursor(channel: BackfillChannel, selection: String, active: Boolean = false,
-    change: (BackfillCursor) -> BackfillCursor): BackfillCursor {
+    checkActive:()->Unit={},change: (BackfillCursor) -> BackfillCursor): BackfillCursor {
     val key = HealthSync.backfillSetting(channel)
     val scoped = ledgerKey(channel, selection)
     val encoded = updateSetting(scoped) {
+        checkActive()
         // Une première ouverture avec une autre sélection ne doit pas écraser le v1 encore actif.
         val previousSelection = setting("${key}_selection")
         val previousValue = setting(key)
@@ -45,15 +46,16 @@ private fun HealthDataStore.updateCursor(channel: BackfillChannel, selection: St
         if (active || setting("${key}_selection") == selection) {
             setting("${key}_selection", selection); setting(key, value)
         }
+        checkActive()
         value
     }
     return HealthSync.decodeBackfill(encoded)
 }
 internal suspend fun HealthDataStore.prepareBackfill(channel: BackfillChannel, horizon: LocalDate, zone: ZoneId,
     anchor: Instant?, archiveLastDay: LocalDate?, historyAuthorized: Boolean, permissionFloor: LocalDate?, launch: Boolean,
-    selection: String, phase: BackfillPhase = BackfillPhase.RECENT, now: Instant = Instant.now()): HealthBackfillSlice = withContext(Dispatchers.IO) {
+    selection: String, phase: BackfillPhase = BackfillPhase.RECENT, now: Instant = Instant.now(),checkActive:()->Unit={}): HealthBackfillSlice = withContext(Dispatchers.IO) {
     lateinit var plan: BackfillPlan
-    val persisted = updateCursor(channel, selection, active = true) { original ->
+    val persisted = updateCursor(channel, selection, active = true,checkActive=checkActive) { original ->
         if (channel == BackfillChannel.HEALTH_CONNECT) {
             // Reçu daté d'une vérification effective de l'hôte ; pas un consentement, pas un droit supposé actuel.
             val access=buildJsonObject {
@@ -88,7 +90,7 @@ internal suspend fun HealthDataStore.confirmBackfill(channel: BackfillChannel, f
 
 /** Appel APRÈS confirmation du même run dans HealthDataStore. Zéro mesure n'est pas une preuve ; tâches complètes oui. */
 internal suspend fun HealthDataStore.confirmBackfillRead(channel: BackfillChannel, read: HealthImportRun,
-    from: LocalDate, untilExclusive: LocalDate, selection: String, zone: ZoneId, automaticSlice: Boolean): Boolean = withContext(Dispatchers.IO) {
+    from: LocalDate, untilExclusive: LocalDate, selection: String, zone: ZoneId, automaticSlice: Boolean,checkActive:()->Unit={}): Boolean = withContext(Dispatchers.IO) {
     val committed = run(read.id) ?: return@withContext false
     val source = if (channel == BackfillChannel.SAMSUNG_DIRECT) HealthImportSource.SAMSUNG_DIRECT else HealthImportSource.HEALTH_CONNECT
     if (committed.status != HealthImportStatus.CONFIRMED || HealthImportIdentity.source(committed) != source || committed.partial ||
@@ -118,21 +120,21 @@ internal suspend fun HealthDataStore.confirmBackfillRead(channel: BackfillChanne
         if (covered < end) return@withContext false
     }
     var accepted = false
-    updateCursor(channel, selection) {
+    updateCursor(channel, selection,checkActive=checkActive) {
         if (automaticSlice && (it.pendingFrom != from || it.pendingUntilExclusive != untilExclusive)) it
         else { accepted = true; BackfillLedger.confirmRead(it, from, untilExclusive, through, zone, manual = !automaticSlice) }
     }
     accepted
 }
 /** Resume an already-created, identity-checked slice without treating it as a new recent refresh. */
-internal suspend fun HealthDataStore.resumeBackfillRead(channel: BackfillChannel, selection: String, from: LocalDate, until: LocalDate) = withContext(Dispatchers.IO) {
-    updateCursor(channel, selection) { HealthSync.markBackfillPending(it, from, until) }
+internal suspend fun HealthDataStore.resumeBackfillRead(channel: BackfillChannel, selection: String, from: LocalDate, until: LocalDate,checkActive:()->Unit={}) = withContext(Dispatchers.IO) {
+    updateCursor(channel, selection,checkActive=checkActive) { HealthSync.markBackfillPending(it, from, until) }
 }
-internal suspend fun HealthDataStore.failBackfill(channel: BackfillChannel, selection: String, from: LocalDate, until: LocalDate, code: String) = withContext(Dispatchers.IO) {
-    updateCursor(channel, selection) { BackfillLedger.failed(it, from, until, code) }
+internal suspend fun HealthDataStore.failBackfill(channel: BackfillChannel, selection: String, from: LocalDate, until: LocalDate, code: String,checkActive:()->Unit={}) = withContext(Dispatchers.IO) {
+    updateCursor(channel, selection,checkActive=checkActive) { BackfillLedger.failed(it, from, until, code) }
 }
-internal suspend fun HealthDataStore.retryBackfill(channel: BackfillChannel, selection: String, from: LocalDate? = null, until: LocalDate? = null) = withContext(Dispatchers.IO) {
-    updateCursor(channel, selection) { BackfillLedger.retry(it, from, until) }
+internal suspend fun HealthDataStore.retryBackfill(channel: BackfillChannel, selection: String, from: LocalDate? = null, until: LocalDate? = null,checkActive:()->Unit={}) = withContext(Dispatchers.IO) {
+    updateCursor(channel, selection,checkActive=checkActive) { BackfillLedger.retry(it, from, until) }
 }
 
 internal fun backfillFailureCode(run: HealthImportRun): String = when {

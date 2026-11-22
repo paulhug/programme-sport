@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.StreamingBackupExportTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:04:23.008Z" hostname="9539f5c5dc39" time="2.489">
+  <properties/>
+  <testcase name="aJournalOverFiftyMiBIsWrittenOneEventAtATime" classname="com.programmesport.StreamingBackupExportTest" time="0.281"/>
+  <testcase name="theStreamCipherIsRandomAndInteroperatesWithTheExistingVersionOneDecoder" classname="com.programmesport.StreamingBackupExportTest" time="1.061"/>
+  <testcase name="theDeclaredLengthIsExactAndAProducerCannotWriteAfterCompletion" classname="com.programmesport.StreamingBackupExportTest" time="0.871"/>
+  <testcase name="producerFailureAndCancellationAreNotConvertedToCompletedArchives" classname="com.programmesport.StreamingBackupExportTest" time="0.269"/>
+  <testcase name="streamedJsonIsTheExistingWireFormatAndCountsUtf8BytesExactly" classname="com.programmesport.StreamingBackupExportTest" time="0.002"/>
+  <testcase name="privateFileAdmissionIsKeptAndNeverFallsBackToAnUnprotectedFile" classname="com.programmesport.StreamingBackupExportTest" time="0.002"/>
+  <testcase name="hostileLengthsAndWeakPasswordsAreRefusedBeforeTheProducerOrOutput" classname="com.programmesport.StreamingBackupExportTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

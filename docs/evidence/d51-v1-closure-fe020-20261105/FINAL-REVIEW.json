@@ -1,0 +1,123 @@
+{
+  "reviewedHead": "fe020d65f82bed0dea4aa0a5dd4d25a79e0d6bfa",
+  "status": "CLOSED_BOUNDED_D51_V1_EVIDENCE_RECEPTION_NO_REPLAY",
+  "productSourcePins": {
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/BenchmarkScreens.kt": "2bd65d1210ba309576746b727f3fd027da4bc492035019c1102a92592d434ea4",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/BenchmarkHealthLabels.kt": "54b1c272b2a1500f8e62b0fa520cdbe9b8f7615fa97bec5f0eb7961aa86bb09d",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/ObservationFormValues.kt": "f1f1a55db54dfacc39dc350816cbb38f3c45272eb809985d62781b1e3d07c98c",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt": "3af64d828d149fc060c8b179dd298a9c9501764c29965bb3267faa0608446a9c",
+    "engine-core/src/main/kotlin/com/programmesport/BenchmarkHealthMeasures.kt": "39dc85a0efab5fdd70d09d449cc4d4095ec91d3cb489bd136f0fc2ebcdb42ca4",
+    "engine-core/src/main/kotlin/com/programmesport/BenchmarkEngine.kt": "d97845f238ebe1055910288d20d9cc2221335b0ca9e0b20f7ac957008808c814",
+    "engine-core/src/main/kotlin/com/programmesport/RunningBenchmark.kt": "0708e9d8a607fb014cb75c0b70707e607e73ab9f4b22d607e32adf54ca31a3f8",
+    "domain-model/src/main/kotlin/com/programmesport/BenchmarkModel.kt": "3ffa250883352c259facdde08ffbb8f83d1add69ca4c4bbd091916d8430511a1",
+    "connectors/src/main/kotlin/com/programmesport/BenchmarkHealthGateway.kt": "e8d10fe3c3fa9d0a38e2958cd0f711022a58f876a65c4ffbcacc417205e6285c",
+    "connectors/src/main/kotlin/com/programmesport/AndroidHealthGateway.kt": "04a94c944cd1b60563810f649ced9bee1512469b0cbcef39ea47f90e8e1ddb41",
+    "connectors/src/main/kotlin/com/programmesport/HealthGateway.kt": "b8a95640694aa6f4203c85b23d2b5fb1cff3942639a55853bc752fcf8d5f9e68"
+  },
+  "comparisons": {
+    "4c141a410df8c176c0b6b70511b799c6d15ac7a6": {
+      "allElevenScopedProductFilesByteIdentical": true,
+      "changedFiles": []
+    },
+    "756308124e8da658c8f954c9f6e4ee395481a5d0": {
+      "allElevenScopedProductFilesByteIdentical": true,
+      "changedFiles": []
+    },
+    "31d4e0dbdd484707dca0e868577a26883b66077b": {
+      "allElevenScopedProductFilesByteIdentical": true,
+      "changedFiles": []
+    }
+  },
+  "executedTestSourcesUnchangedAtHead": [
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/BenchmarkHealthJourneyTest.kt",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/BenchmarkHealthAccessibilityJourneyTest.kt",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/BenchmarkHealthPersistenceJourneyTest.kt"
+  ],
+  "distinctCampaignsDoNotFormANewFull": [
+    {
+      "name": "GREEN13",
+      "source": "4c141a410df8c176c0b6b70511b799c6d15ac7a6",
+      "counts": {
+        "PASS": 13,
+        "FAIL": 0,
+        "ERROR": 0,
+        "SKIP": 0
+      },
+      "actualExit": {
+        "exitCode": 0,
+        "source": "4c141a410df8c176c0b6b70511b799c6d15ac7a6",
+        "finishedUtc": "2026-11-05T10:32:10.939700+00:00",
+        "capturedBy": "actual subprocess.wait, persisted before any source/XML parsing"
+      },
+      "gate": true,
+      "summarySha256": "c7de922d21c55c876385c2087f9e657e1b8be3e70baa6fc3f3be4e2cb0e478ad",
+      "nativeLint": {
+        "Warning": 98,
+        "Hint": 8
+      }
+    },
+    {
+      "name": "ACCESSIBILITY",
+      "source": "756308124e8da658c8f954c9f6e4ee395481a5d0",
+      "counts": {
+        "PASS": 1,
+        "FAIL": 0,
+        "ERROR": 0,
+        "SKIP": 0
+      },
+      "actualExit": {
+        "exitCode": 0,
+        "source": "756308124e8da658c8f954c9f6e4ee395481a5d0",
+        "finishedUtc": "2026-11-05T11:05:40.038283+00:00",
+        "capturedBy": "actual subprocess.wait, persisted before any source/XML parsing"
+      },
+      "gate": true,
+      "summarySha256": "7f9e7237f2909f9bfc753bdbbdc6a58ddeae4d17e8d5363986542938b4339f7e",
+      "nativeLint": {
+        "status": "NOT_SELECTED",
+        "inheritedReportIgnored": true
+      }
+    },
+    {
+      "name": "REAL_ROOM_REOPEN",
+      "source": "31d4e0dbdd484707dca0e868577a26883b66077b",
+      "counts": {
+        "PASS": 1,
+        "FAIL": 0,
+        "ERROR": 0,
+        "SKIP": 0
+      },
+      "actualExit": {
+        "exitCode": 0,
+        "source": "31d4e0dbdd484707dca0e868577a26883b66077b",
+        "finishedUtc": "2026-11-05T11:31:04.773296+00:00",
+        "capturedBy": "actual subprocess.wait, persisted before any source/XML parsing"
+      },
+      "gate": true,
+      "summarySha256": "fa1a60bddbca8ad6073a7414542e8e59223422e83b78f0b6b26032315c9079d1",
+      "nativeLint": {
+        "status": "NOT_SELECTED",
+        "inheritedReportIgnored": true
+      }
+    }
+  ],
+  "acquired": [
+    "GREEN13 exact fractional field and callback; five Claude labels and seven exact-window/same-source/no-prorata guards",
+    "Accessibility manual result at360dp/density2/dark, sourceambiguity refusal readable and save callback retained",
+    "Separate real file-backed Room persistence and new Repository reopen exact2640.123456/full history; scripted fresh ACCESS_REQUIRED causes zero append before explicit confirmation"
+  ],
+  "notAcquired": [
+    "physical Health Connect or Watch/provider latency",
+    "real OS permission revocation",
+    "SQLCipher or hardware keystore evidence",
+    "application process death",
+    "global full suite on fe020"
+  ],
+  "fiveClaudeTextsUnchanged": true,
+  "knownIssuesTop": "Current table already explicitly marks Room31d4 ACQUIS CIBL\u00c9; callback-only limitation in GREEN13 row is logically correct but could be clearer in isolation; historical sections are folded and labeled historical",
+  "optionalTwoSentences": [
+    "GREEN13 prouve le champ exact et le callback de sauvegarde ; la persistance est acquise s\u00e9par\u00e9ment par le test Room31d4, qui ferme puis rouvre r\u00e9ellement le journal et relit2640.123456 sans perte.",
+    "Les passerelles et cl\u00e9s restent synth\u00e9tiques : la permission OS, le fournisseur Health Connect physique, sa latence et la mort de processus ne sont pas acquis."
+  ],
+  "noRootEditNoGradleNoReplay": true
+}

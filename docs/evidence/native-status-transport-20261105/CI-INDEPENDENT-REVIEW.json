@@ -1,0 +1,35 @@
+{
+  "status": "INFRA_MISSING_MEASUREMENT_RECEIPT",
+  "workflowSource": "21ea99cfdf97c11ba44af0f06c3619d0308dd854",
+  "appSource": "02a9f791cd0153d42258afa4032842a6c8d0e43a",
+  "artifactSha256": "30fe46cb586e9c8b298ef280dd819e21ed5542b49060445208f0e92f20a8b4ac",
+  "preBootKvmReady": true,
+  "currentUid": 1001,
+  "aclRepairAttempted": false,
+  "openReadWriteCloseBeforeAfterSucceeded": true,
+  "diskReady": true,
+  "instrumentationExit": 0,
+  "junitSummary": "OK1test; Time4.327s",
+  "measurementJsonInInstrumentation": false,
+  "measurementJsonInRetainedLogcat": false,
+  "retainedLogcatLines": 1013,
+  "whyPrintlnAbsent": "UNKNOWN; rolling capture is a possible delivery limitation, not demonstrated cause",
+  "callbackElapsedNs": null,
+  "qualifiedNativeSdkPass": false,
+  "sdkFourPassGate": false,
+  "f220Attempted": false,
+  "composeAttempted": false,
+  "offlineReaderAttempted": false,
+  "nativeProductRed": false,
+  "previousRunsSeparate": [
+    "41933605268: beforebootdiskINFRA",
+    "41939036847:02aSDKPASS874ms thenKVMINFRA"
+  ],
+  "reviewerGradleAdbPushInvoked": false,
+  "files": {
+    "extracted/programme-sport/programme-sport/build/reports/native-ready-recovery-ci/summary.json": "dacf19b4f77bfcbfd575e8a2c65bbe58cf4da58e7bb59bd3f1f1a246b1d67eb4",
+    "extracted/programme-sport/programme-sport/build/reports/native-ready-recovery-ci/00-02a9f791-0/instrumentation.txt": "bdc9d2d7549fd92c4a887b6d68e383748dea4cb042455c81a50ed661cda4b0ac",
+    "extracted/programme-sport/programme-sport/build/reports/native-ready-recovery-ci/00-02a9f791-0/logcat.txt": "186a2646927750ef073212d9ed2c3c56e20fd6f301a68638a7db3f2722eb876a",
+    "extracted/programme-sport/programme-sport/build/reports/native-ready-recovery-ci/00-02a9f791-0/pre-boot-kvm.json": "0327f42b2e92e63aafbc1891bdc8e6c5c6ba5e3e814a5707fd99f4067145d7dc"
+  }
+}

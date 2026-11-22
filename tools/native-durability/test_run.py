@@ -8,6 +8,68 @@ import tempfile
 spec=importlib.util.spec_from_file_location('native_runner',pathlib.Path(__file__).with_name('run.py'))
 module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
 
+class LargeBackupProcessReceiptTest(unittest.TestCase):
+    def request(self):
+        app='com.programmesport.adaptive.d20';run='SYNTHETIC_test'
+        return [app,app+'.test/androidx.test.runner.AndroidJUnitRunner',
+            'com.programmesport.adaptive.NativeLargeSportBackupTest#authenticated416EventsSurviveActualHostProcessDeath',
+            f'no_backup/SYNTHETIC-large-backup-{run}/ready.json','files/native-platform-results.json',
+            ('-e','nativePlatformFixture','true','-e','nativeD20IsolatedFixture','true',
+             '-e','nativeSourceSha','a'*40,'-e','nativeD20LargeBackupFixture','true','-e','nativeLargeBackupRun',run),
+            f'files/native-large-backup-{run}-receipt.json']
+
+    def test_only_closed_d20_process_request_is_admitted(self):
+        self.assertEqual(('SYNTHETIC_test','a'*40,'no_backup/SYNTHETIC-large-backup-SYNTHETIC_test'),
+            module.large_backup_host_request(*self.request()))
+
+    def test_personal_package_generic_class_and_path_escape_are_refused(self):
+        for index,value in ((0,'com.programmesport.adaptive.debug'),(2,'com.programmesport.adaptive.NativeLargeSportBackupTest'),
+                            (3,'no_backup/../ready.json'),(6,'files/another-run.json')):
+            request=self.request();request[index]=value
+            with self.assertRaises(ValueError):module.large_backup_host_request(*request)
+
+    def test_missing_duplicate_or_injected_flags_are_refused(self):
+        for flags in (self.request()[5][:-3], self.request()[5]+('-e','class','Other'),
+                      tuple('false' if value=='true' else value for value in self.request()[5])):
+            request=self.request();request[5]=flags
+            with self.assertRaises(ValueError):module.large_backup_host_request(*request)
+
+    def fixture(self):
+        checkpoint = dict(source='a'*40, run='SYNTHETIC_test', method='authenticated416EventsSurviveActualHostProcessDeath',
+            committed_rows=416, heads=4, plain_bytes=54*1024*1024, encrypted_bytes=54*1024*1024+61,
+            plain_sha256='b'*64, encrypted_sha256='c'*64, expected_sha256='d'*64, journal_sha256='e'*64,
+            pid=10001, process_start_elapsed_ms=100, checkpoint_elapsed_ms=1000)
+        receipt = dict(checkpoint, complete=True, synthetic=True, process_death_confirmed=True, synthetic_files_removed=True,
+            native_sqlcipher_verified=True, two_connections_reopened=True, auth_staging_restore_retry_verified=True,
+            writer_pid=10001, writer_process_start_elapsed_ms=100, reader_pid=10002, reader_process_start_elapsed_ms=1200)
+        return checkpoint, receipt, {'process_pid':10002}
+
+    def test_complete_native_receipt_with_new_pid_and_birth_is_accepted(self):
+        module.validate_large_backup_process_receipt(*self.fixture())
+
+    def test_recreation_same_pid_same_birth_and_mismatched_listener_are_rejected(self):
+        for changes in ({'reader_pid':10001}, {'reader_process_start_elapsed_ms':100},
+                        {'reader_process_start_elapsed_ms':999}, {'writer_pid':10003}):
+            checkpoint, receipt, result = self.fixture()
+            receipt.update(changes)
+            with self.assertRaises(ValueError):module.validate_large_backup_process_receipt(checkpoint,receipt,result)
+        checkpoint, receipt, result = self.fixture()
+        result['process_pid']=10009
+        with self.assertRaises(ValueError):module.validate_large_backup_process_receipt(checkpoint,receipt,result)
+
+    def test_stale_source_journal_or_run_cannot_qualify_the_checkpoint(self):
+        for key in ('source','run','journal_sha256','encrypted_sha256'):
+            checkpoint, receipt, result = self.fixture()
+            receipt[key]='stale'
+            with self.assertRaises(ValueError):module.validate_large_backup_process_receipt(checkpoint,receipt,result)
+
+    def test_host_size_and_complete_flags_cannot_substitute_native_authentication(self):
+        for changes in ({'complete':False},{'native_sqlcipher_verified':False},{'auth_staging_restore_retry_verified':False},
+                        {'process_death_confirmed':False},{'synthetic_files_removed':False}):
+            checkpoint, receipt, result = self.fixture()
+            receipt.update(changes)
+            with self.assertRaises(ValueError):module.validate_large_backup_process_receipt(checkpoint,receipt,result)
+
 class ProofClassificationTest(unittest.TestCase):
     def test_adb_success_or_compile_is_not_a_native_proof(self):
         for case in ({}, {'exit_code':0}, {'level':'Robolectric','run_count':1,'failure_count':0,'tests':[{'status':'passed'}]}):

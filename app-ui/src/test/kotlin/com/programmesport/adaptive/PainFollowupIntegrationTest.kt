@@ -15,6 +15,7 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34, 35, 36], application = TestSportApplication::class)
 class PainFollowupIntegrationTest {
+    @get:org.junit.Rule val restoreOwner=RestoreBackupOwnerRule()
     @Test
     fun painRevisionAndReviewSurviveBackupWithoutLosingPausedSession() = runBlocking {
         val db =
@@ -59,7 +60,11 @@ class PainFollowupIntegrationTest {
             }
             assertEquals(backup.entries, repo.backup().entries)
             repo.reset()
-            repo.restore(Journal.inspect(Codec.json.encodeToString(backup)))
+            restoreOwner.attach(db)
+            val receipt=repo.restore(Journal.inspect(Codec.json.encodeToString(backup)))
+            assertEquals(0,receipt.automaticBackup.entryCount)
+            restoreOwner.assertPrivateArchive(db,receipt.automaticBackup)
+            assertEquals(listOf(receipt.automaticBackup),repo.automaticJournalBackups())
             assertEquals(corrected, Snapshot(repo.current(), true).pain.single())
             assertEquals(paused, Snapshot(repo.current(), true).live)
             assertEquals(backup.entries, repo.backup().entries)

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.ProgressGoalLifecycleJourneyTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:41:20.829Z" hostname="9539f5c5dc39" time="2.373">
+  <properties/>
+  <testcase name="pauseResumeArchiveAndUnarchiveUseTheSameDurableGoalAndKeepItsFacts" classname="com.programmesport.adaptive.ProgressGoalLifecycleJourneyTest" time="1.484"/>
+  <testcase name="returnFromALowGoalDetailRestoresTheHomeScrollPosition" classname="com.programmesport.adaptive.ProgressGoalLifecycleJourneyTest" time="0.373"/>
+  <testcase name="editingUsesTheExistingGoalFormAndReturnsToTheSameProgressDetail" classname="com.programmesport.adaptive.ProgressGoalLifecycleJourneyTest" time="0.514"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

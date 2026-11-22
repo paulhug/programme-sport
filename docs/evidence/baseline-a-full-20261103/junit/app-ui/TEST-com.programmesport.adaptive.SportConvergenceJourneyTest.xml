@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.SportConvergenceJourneyTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:45:21.671Z" hostname="9539f5c5dc39" time="6.408">
+  <properties/>
+  <testcase name="batteryUiReadsCanonicalCorrectionsAndNeverFillsTheMissingTrial" classname="com.programmesport.adaptive.SportConvergenceJourneyTest" time="3.887"/>
+  <testcase name="multiplePersistedGoalsDriveAWholePrescribedSessionThenOneActivityAndANewTrajectory" classname="com.programmesport.adaptive.SportConvergenceJourneyTest" time="0.941"/>
+  <testcase name="persistedCourseReachesClaudeAgendaAndExceptionReturnsToTheSameJournal" classname="com.programmesport.adaptive.SportConvergenceJourneyTest" time="0.739"/>
+  <testcase name="actualPlanningShowsExaminedGoalsInEngineOrderAndOpensTheirTypedRefusals" classname="com.programmesport.adaptive.SportConvergenceJourneyTest" time="0.829"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.WorkoutStudioPersistenceTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:47:40.049Z" hostname="9539f5c5dc39" time="4.606">
+  <properties/>
+  <testcase name="modelDraftAndRevisionSurviveDatabaseReopenAndBackupWithoutCreatingAnActivity" classname="com.programmesport.adaptive.WorkoutStudioPersistenceTest" time="1.773"/>
+  <testcase name="currentRestrictionsAndUnavailableGearStillBlockSavedModels" classname="com.programmesport.adaptive.WorkoutStudioPersistenceTest" time="0.021"/>
+  <testcase name="staleModelEditCannotOverwriteNewRevisionAndCopyRemainsIndependent" classname="com.programmesport.adaptive.WorkoutStudioPersistenceTest" time="0.023"/>
+  <testcase name="hundredsOfModelsDeletionUndoAndStaleEditsNeverRemovePerformedActivities" classname="com.programmesport.adaptive.WorkoutStudioPersistenceTest" time="2.736"/>
+  <testcase name="guidedPartsRebuildCurrentPrescriptionsRequireFreshConfirmationsAndRejectMissingPace" classname="com.programmesport.adaptive.WorkoutStudioPersistenceTest" time="0.029"/>
+  <testcase name="compatibleRunBikeAndPoolPhasesUseCanonicalDosesAndARealizedPhaseIsNeverInvented" classname="com.programmesport.adaptive.WorkoutStudioPersistenceTest" time="0.019"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

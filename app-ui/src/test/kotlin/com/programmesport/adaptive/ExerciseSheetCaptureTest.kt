@@ -37,7 +37,8 @@ class ExerciseSheetCaptureTest {
         // La figure se prépare hors du fil principal : elle porte sa description une fois dessinée.
         val illustration = if (current.value?.first == "leg_press") "exercise-explorer" else "exercise-sketch"
         compose.awaitOrDump("figure rendue : $illustration", 20_000) {
-            compose.onAllNodes(hasTestTag(illustration) and hasContentDescription("", substring = true), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
+            compose.onAllNodes(hasTestTag(illustration) and hasContentDescription("", substring = true), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() ||
+                illustration == "exercise-sketch" && compose.onAllNodesWithTag("exercise-sketch-withdrawn", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
         }
         compose.waitForIdle(); out.mkdirs()
         File(out, "$name.png").outputStream().use { compose.onAllNodes(isRoot()).onFirst().captureToImage().asAndroidBitmap().compress(Bitmap.CompressFormat.PNG, 100, it) }
@@ -62,7 +63,9 @@ class ExerciseSheetCaptureTest {
         compose.runOnIdle { current.value = id to type }
         val expected = if (id == "leg_press") "exercise-explorer" else "exercise-sketch"
         compose.awaitOrDump("illustration de $id : $expected", 20_000) {
-            compose.onAllNodesWithTag(expected).fetchSemanticsNodes().isNotEmpty()
+            // A withdrawn illustration says so in its own place (ExerciseIllustration2027.WITHDRAWN_FR).
+            compose.onAllNodesWithTag(expected).fetchSemanticsNodes().isNotEmpty() ||
+                expected == "exercise-sketch" && compose.onAllNodesWithTag("exercise-sketch-withdrawn").fetchSemanticsNodes().isNotEmpty()
         }
     }
     private fun phase(i: Int) {
@@ -73,7 +76,7 @@ class ExerciseSheetCaptureTest {
     private fun tour(prefix: String) {
         show("face_pull", "strength")
         phase(1)
-        compose.onNodeWithTag("sketch-phase-1").assertTextContains("2 · Geste")
+        compose.assertTagShowsText("sketch-phase-1", "2 · Geste")
         compose.onNodeWithTag("sketch-nature", useUnmergedTree = true).assertTextContains("Schéma de positions clés", substring = true)
         capture("$prefix-face-pull-geste")
         show("slam_ball", "strength")

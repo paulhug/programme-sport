@@ -96,7 +96,7 @@ internal fun TempoMetronome2027(tempo: TempoView, key: String) {
                     color = MaterialTheme.colorScheme.onSurface)
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text("MÉTRONOME DU TEMPO", style = SportType.overline, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("Métronome du tempo", style = SportType.overline, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 if (running && current != null) {
                     Text(current.labelFr, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
                     Text("répétition $rep · guide, rien n'est enregistré", style = MaterialTheme.typography.bodySmall,

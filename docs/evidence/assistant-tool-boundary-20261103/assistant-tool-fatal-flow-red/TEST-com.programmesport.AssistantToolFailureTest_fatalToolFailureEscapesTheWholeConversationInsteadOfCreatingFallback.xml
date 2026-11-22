@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.AssistantToolFailureTest#fatalToolFailureEscapesTheWholeConversationInsteadOfCreatingFallback" tests="1" failures="1" skipped="0" time="1.084">
+<properties><property name="qualification.source" value="unknown"/><property name="qualification.tree" value="unknown"/><property name="qualification.runtime" value="Gradle-built Android classes; host JUnit/Robolectric; not a device run"/></properties>
+<testcase classname="com.programmesport.AssistantToolFailureTest" name="fatalToolFailureEscapesTheWholeConversationInsteadOfCreatingFallback" time="1.072"><failure message="expected same:&lt;com.programmesport.AssistantToolFailureTest$fatalToolFailureEscapesTheWholeConversationInsteadOfCreatingFallback$fatal$1: SYNTHETIC_FATAL_CONVERSATION&gt; was not:&lt;null&gt;" type="java.lang.AssertionError">java.lang.AssertionError: expected same:&lt;com.programmesport.AssistantToolFailureTest$fatalToolFailureEscapesTheWholeConversationInsteadOfCreatingFallback$fatal$1: SYNTHETIC_FATAL_CONVERSATION&gt; was not:&lt;null&gt;
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotSame(Assert.java:829)
+	at org.junit.Assert.assertSame(Assert.java:772)
+	at org.junit.Assert.assertSame(Assert.java:783)
+	at com.programmesport.AssistantToolFailureTest.fatalToolFailureEscapesTheWholeConversationInsteadOfCreatingFallback(AssistantToolFailureTest.kt:63)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+	at org.junit.runners.BlockJUnit4ClassRunner$1.evaluate(BlockJUnit4ClassRunner.java:100)
+	at org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:366)
+	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:103)
+	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:63)
+	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+	at org.junit.runner.JUnitCore.run(JUnitCore.java:137)
+	at org.junit.runner.JUnitCore.run(JUnitCore.java:115)
+	at HostJUnitReport.main(HostJUnitReport.java:42)
+</failure></testcase>
+</testsuite>

@@ -90,7 +90,8 @@ sealed interface Focus {
     data class Rest(val timer: Timer?, val after: RailStep, val afterOrdinal: Int, val next: NextUp?) : Focus
     /** Entre deux étapes : on s'installe, rien n'est validé. */
     data class Transition(val next: NextUp?) : Focus
-    data class Paused(val wasFr: String) : Focus
+    /** Same unvalidated set while paused from work; null after rest/transition. Derived, never persisted. */
+    data class Paused(val wasFr: String, val workBeforePause: Work? = null) : Focus
     /** Plus rien à faire : seules les étapes remises à plus tard peuvent être reprises. */
     data class AllDone(val pending: List<RailStep>) : Focus
     data class Closed(val complete: Boolean) : Focus
@@ -164,13 +165,23 @@ object LiveSessions {
         val closed = s.finished != null || s.stage == Stage.COMPLETE || s.stage == Stage.ABORTED
         fun can(kind: ActionKind, target: String? = null) = !closed && probe(s, kind, input.probe, target) != null
 
+        fun work() = current?.let {
+            val view = byId.getValue(it.id)
+            val ordinal = s.actual.count { result -> result.step == it.id } + 1
+            val previous = s.actual.lastOrNull { result -> result.step == it.id }
+            val stage = if (s.stage == Stage.PAUSED) s.previous else s.stage
+            Focus.Work(view, ordinal, SetDraft.seed(it, ordinal, previous), s.workTimer,
+                input.restrictions[it.id], when (stage) {
+                    Stage.WARMUP -> "Échauffement"; Stage.COOLDOWN -> "Retour au calme"; else -> view.blockFr
+                })
+        }
         val focus: Focus = when {
             closed -> Focus.Closed(s.stage == Stage.COMPLETE)
             s.stage == Stage.PAUSED -> Focus.Paused(when (s.previous) {
                 Stage.REST -> "pendant le repos"; Stage.TRANSITION -> "entre deux étapes"
                 Stage.WARMUP -> "pendant l'échauffement"; Stage.COOLDOWN -> "pendant le retour au calme"
                 else -> "pendant le travail"
-            })
+            }, if (s.previous in setOf(Stage.WORK, Stage.WARMUP, Stage.COOLDOWN)) work() else null)
             s.stage == Stage.REST -> {
                 val last = s.actual.lastOrNull()
                 val after = last?.let { byId[it.step] } ?: current?.let { byId[it.id] }
@@ -182,15 +193,7 @@ object LiveSessions {
                 if (next == null && current == null) Focus.AllDone(rail.filter { it.status == StepStatus.PENDING })
                 else Focus.Transition(next)
             }
-            current != null -> {
-                val view = byId.getValue(current.id)
-                val ordinal = s.actual.count { it.step == current.id } + 1
-                val previous = s.actual.lastOrNull { it.step == current.id }
-                Focus.Work(view, ordinal, SetDraft.seed(current, ordinal, previous), s.workTimer,
-                    input.restrictions[current.id], when (s.stage) {
-                        Stage.WARMUP -> "Échauffement"; Stage.COOLDOWN -> "Retour au calme"; else -> view.blockFr
-                    })
-            }
+            current != null -> requireNotNull(work())
             else -> Focus.AllDone(rail.filter { it.status == StepStatus.PENDING })
         }
 
@@ -221,7 +224,10 @@ object LiveSessions {
         }
 
         val actions = LiveActions(
-            ready = can(ActionKind.READY), extend = can(ActionKind.EXTEND),
+            // A rest whose remaining time is unknown is never prolonged: only the manual next action is offered.
+            ready = can(ActionKind.READY), extend = can(ActionKind.EXTEND) && s.timer?.let { t ->
+                com.programmesport.SessionTime.remaining(t, com.programmesport.BenchmarkClock(input.probe.wall, input.probe.mono, input.probe.boot)).millis != null
+            } != false,
             pause = can(ActionKind.PAUSE), resume = can(ActionKind.RESUME),
             occupied = can(ActionKind.OCCUPIED), skip = can(ActionKind.SKIP),
             startTimer = can(ActionKind.START_TIMER),
@@ -245,7 +251,8 @@ object LiveSessions {
                 edits(s, input.probe, PlanEdit(PlanEditKind.REORDER, order = order))
             },
         )
-        val last = s.actual.lastOrNull()?.takeIf { actions.undoLast }?.let { r ->
+        // The factual source remains readable even when undo would reactivate a retired prescription.
+        val last = s.actual.lastOrNull()?.let { r ->
             val name = byId[r.step]?.nameFr ?: r.exercise
             LastSet(r, name, "Série ${r.ordinal} de $name : ${setText(r)}")
         }
@@ -322,13 +329,16 @@ object LiveSessions {
         val dose = listOfNotNull(
             r.reps?.let { "$it rép." },
             r.seconds?.let { com.programmesport.HumanDuration.seconds(it.toLong(), com.programmesport.HumanDuration.Precision.SECONDS) },
-            r.distanceM?.let { Prescriptions.distanceFr(it) },
+            r.distanceM?.let { "${recordedNumberFr(it)} m" },
         ).joinToString(" · ") + side
-        val effort = when {
-            r.rir != null -> " · RIR ${r.rir}"
-            r.rpe != null -> " · RPE ${number(r.rpe!!)}"
-            else -> ""
+        val effort = listOfNotNull(r.rir?.let { " · RIR $it" }, r.rpe?.let { " · RPE ${recordedNumberFr(it)}" }).joinToString("")
+        val rest = r.realRest?.let { " · repos réel avant série : ${com.programmesport.HumanDuration.seconds(it.toLong(), com.programmesport.HumanDuration.Precision.SECONDS)}" }.orEmpty()
+        val technique = when (r.techniqueOk) { true -> " · technique maîtrisée déclarée"; false -> " · technique dégradée déclarée"; null -> "" }
+        val context = when (r.context) {
+            "normal" -> ""; "light" -> " · allégé volontairement"; "pain" -> " · douleur déclarée"
+            "calibration" -> " · prise de repères"; "return" -> " · reprise"; "illness" -> " · maladie / récupération"
+            else -> " · contexte déclaré : ${r.context}"
         }
-        return "$dose · ${Prescriptions.loadFr(r.load).replaceFirstChar { it.lowercase() }}$effort"
+        return "$dose · ${recordedLoadFr(r.load).replaceFirstChar { it.lowercase() }}$effort$rest$technique$context"
     }
 }

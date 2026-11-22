@@ -93,7 +93,7 @@ class HomeWidgetTest {
         }
         val planned = plan.steps.sumOf { it.sets }
         val (small, wide) = widgets()
-        waitFor("séance en cours") { text(wide, R.id.widget_overline) == "EN COURS" && text(wide, R.id.widget_progress_text) == "0 série sur $planned" }
+        waitFor("séance en cours") { text(wide, R.id.widget_overline) == "En cours" && text(wide, R.id.widget_progress_text) == "0 série sur $planned" }
         commit(ActionKind.VALIDATE, ::set)
         // Le journal a changé : le widget suit sans geste dans l'application.
         waitFor("série engagée") { text(wide, R.id.widget_progress_text) == "1 série sur $planned" }
@@ -103,7 +103,7 @@ class HomeWidgetTest {
         assertTrue(visible.none { it.contains("knee", true) || it.contains("genou", true) || it.contains("douleur", true) })
         assertEquals(ActiveSessionNotification.OPEN_SESSION, click(wide).action)
         commit(ActionKind.FINISH)
-        waitFor("séance close") { text(wide, R.id.widget_overline) != "EN COURS" && !shown(wide, R.id.widget_progress) }
+        waitFor("séance close") { text(wide, R.id.widget_overline) != "En cours" && !shown(wide, R.id.widget_progress) }
         waitFor("semaine comptée") { text(small, R.id.widget_week_count) == "1" }
         assertEquals(HomeWidgets.OPEN_TODAY, click(wide).action)
     }

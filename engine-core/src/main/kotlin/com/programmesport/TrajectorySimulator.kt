@@ -261,6 +261,7 @@ object TrajectorySimulator {
                 pack, facts.input, facts.engagements, now, horizonDays, availability,
                 { goal -> disciplines[goal.id] },
                 commitmentsOnly,
+                plannedActivities=facts.plannedActivities,
             )
             if (commitmentsOnly) Planned(
                 result, CalendarReading.COMMITMENTS_ONLY,

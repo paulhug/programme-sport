@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.experience.training.PrescriptionTruthReceptionTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:09:23.257Z" hostname="9539f5c5dc39" time="0.001">
+  <properties/>
+  <testcase name="doseTempoRestAndCanonicalDurationAreStillPreserved" classname="com.programmesport.experience.training.PrescriptionTruthReceptionTest" time="0.0"/>
+  <testcase name="paceHasItsNumbersButNeverAnInventedReference" classname="com.programmesport.experience.training.PrescriptionTruthReceptionTest" time="0.001"/>
+  <testcase name="anUnknownEquipmentNeverLooksLikeAnIdentifiedLoadToChoose" classname="com.programmesport.experience.training.PrescriptionTruthReceptionTest" time="0.0"/>
+  <testcase name="anUnknownAmountStillKeepsItsLoadConvention" classname="com.programmesport.experience.training.PrescriptionTruthReceptionTest" time="0.0"/>
+  <testcase name="knownLoadsAndBodyweightRemainExactAndUnchanged" classname="com.programmesport.experience.training.PrescriptionTruthReceptionTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

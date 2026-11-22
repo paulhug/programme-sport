@@ -1,0 +1,59 @@
+{
+  "classification": "HOST_ONLY_PAIRED_RAW_COMBINED_COST",
+  "baseline_source": "360724beba80846e8218faf033e9fc95668f2eac",
+  "patches": [
+    "b203608cf0f6bbd841328fe242c5eb08df2a1ad8693e11723f715503123a54ca",
+    "50504719b8a4813dd0a856ce7eb53354348a9477fbaecd1b55b6cac456e69ad6"
+  ],
+  "compiler_exit": 0,
+  "run_exit": 0,
+  "fixture": {
+    "activities": 10000,
+    "sessions": 1952,
+    "sets": 5856,
+    "years": 6,
+    "months": 61
+  },
+  "pairs": 12,
+  "warmup_pairs": 5,
+  "order": "alternating baseline/combined; same JVM/classloader; complete raw book each time",
+  "full_book_equal_each_pair": true,
+  "highlight_entry_order_equal_each_pair": true,
+  "baseline_body_binding": "Bytecode invokes ReferenceDigitalBody.scene, unchanged baseline algorithm",
+  "combined_body_binding": "Bytecode invokes DigitalBody.scene, optimized body algorithm",
+  "median_before_ns": 37197111,
+  "median_after_ns": 21718821,
+  "median_before_allocated_bytes": 58016176,
+  "median_after_allocated_bytes": 20510968,
+  "time_reduction_percent": 41.61153805735074,
+  "allocation_reduction_percent": 64.64612214358975,
+  "inputs_unchanged": true,
+  "new_jfr": false,
+  "global_23_tests_replayed": false,
+  "no_caches_between_books": true,
+  "limits": [
+    "HOST/JVM warm paired measurements only, no process-cold or S21 inference",
+    "Medians measured together; isolated gains were not added",
+    "The earlier baseline JFR remains available; not a post-combination hotspot ranking",
+    "Physical250ms target remains open; no new patch or central modification"
+  ],
+  "file_sha256": {
+    "run.py": "374982aef71264cab504e5de3e525065ef8faa785d944b9cb6efd8ad5bc36126",
+    "baseline-bytecode.txt": "6f7543da89959dcd838bbe97066cee219162bfbcdad2be4a6e941b950656a751",
+    "run-exit.json": "c365161d39236fe0f1d32937fbc549796b8487d8faf65ed3879b96897c78ea5d",
+    "combined-bytecode.txt": "d7d4cdf3e3b95648ae79131a6fad67b1f8aa1b7b34601b17eec8eaa34a6a960e",
+    "DigitalBody.kt": "3487e99798a52d02f2be704c3ccb447481049f6fd6d69af9f634852366603d7e",
+    "run.log": "d418df5632aa44aef8ef954df1870b55b08682fef6635be5a48e349da6e83f9e",
+    "inputs-after.json": "df5bb5f68c3b708cc7fff3bde3ede2160aec7bdb7473e64e93ef053c84604d83",
+    "CompareCombined.kt": "e5b7cbe41baf05c00cd2ed46109a18ae77d5fc541d37019b89f92c3e7fb25254",
+    "inputs-before.json": "df5bb5f68c3b708cc7fff3bde3ede2160aec7bdb7473e64e93ef053c84604d83",
+    "ReferenceDigitalBody.kt": "1f96d448e2d86dbb60ee7e8182b6984da7ddd4ce2e5faf1ec09cb0d11aeb26e5",
+    "BaselineChapters.kt": "c6a9978e4e9a45dcc29189ab7694c63463455b53cf016abf8325a8fe1a618684",
+    "compile-exit.json": "c365161d39236fe0f1d32937fbc549796b8487d8faf65ed3879b96897c78ea5d",
+    "compile.log": "1f38234b73e389c873b9dd338edb64da58367572e42b470ce6feae284177c111",
+    "compile-command.json": "6561d6ddb2892e167c0bd26911ae3f67df5a9eb7b762863e560c98e743f2a416",
+    "CombinedChapters.kt": "6c8736dcbc8f539428ce394744d78ce77b4185ad687190bca75c105bc9c2f0fb",
+    "run-command.json": "7358fc8c8ba231e04d094f86c80081912b6be555715a91d1f33a938a634b9006",
+    "pinned-jars.json": "eccbf14c1c939ef23e4685a367b35049b48369a20d9794d496257c2fee6caa2e"
+  }
+}

@@ -61,7 +61,7 @@ class LiveEditJourneyTest {
     private fun click(text: String) {
         val node = compose.onNodeWithText(text)
         if (text in setOf("Mettre en pause", "Reprendre", "Vérifier l’adaptation", "Appliquer à la suite de la séance", "Revenir aux choix"))
-            node.assertIsDisplayed().assertIsEnabled().performClick()
+            node.performScrollTo().assertIsDisplayed().assertIsEnabled().performClick()
         else node.performScrollTo().assertIsEnabled().performClick()
     }
 

@@ -1,0 +1,14 @@
+{
+  "id": "hamstring_stretch",
+  "view": "front",
+  "setting": "mat",
+  "frames": [
+    { "yaw": 65, "near": { "hip": 90, "knee": 0, "ankle": 0, "shoulder": 18, "elbow": 40 }, "far": { "hip": 125, "knee": 70, "ankle": 0, "shoulder": 18, "elbow": 40 }, "contacts": ["seat", "far_foot"], "free": ["far.hip:-5..5"] },
+    { "trunk": 15, "yaw": 65, "near": { "hip": 105, "knee": 0, "ankle": 0, "shoulder": 33, "elbow": 40 }, "far": { "hip": 140, "knee": 70, "ankle": 0, "shoulder": 33, "elbow": 40 }, "contacts": ["seat", "far_foot"], "free": ["far.hip:-5..5"] }
+  ],
+  "sequence": [0, 1, 1, 0],
+  "thumb": 1,
+  "ghost": "flat",
+  "ghosts": [0, 1, 1, 0],
+  "noteFr": "CANDIDATE NON ADMISE. Assis, une jambe tendue devant et l'autre fléchie confortablement. Vue de trois quarts pour montrer les deux jambes distinctes. Inclinaison douce du bassin, dos allongé sans chercher les orteils. L'autre côté n'est pas illustré séparément. La respiration ne se déduit pas de l'image ; suivre la consigne écrite. Dernière image : relâcher l'inclinaison, libre de s'arrêter. Aucun angle dessiné n'est une amplitude cible. Source exclusive : fiche D35 du catalogue."
+}

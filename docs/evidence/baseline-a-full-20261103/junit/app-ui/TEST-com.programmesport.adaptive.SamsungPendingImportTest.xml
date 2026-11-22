@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.SamsungPendingImportTest" tests="18" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:43:03.378Z" hostname="9539f5c5dc39" time="8.146">
+  <properties/>
+  <testcase name="invalidTaskAndUnreadableForeignMetadataDoNotHideRecovery" classname="com.programmesport.adaptive.SamsungPendingImportTest" time="0.133"/>
+  <testcase name="corruptReviewPageStillShowsCancellationAndPreservesConfirmedHc" classname="com.programmesport.adaptive.SamsungPendingImportTest" time="0.173"/>
+  <testcase name="secondStartOfSameSourceIsRejectedAtomicallyButOtherSourceIsAllowed" classname="com.programmesport.adaptive.SamsungPendingImportTest" time="0.05"/>
+  <testcase name="failedReadReloadsExplicitPartialResultAndRetriesOnlyFailedTask" classname="com.programmesport.adaptive.SamsungPendingImportTest" time="0.163"/>
+  <testcase name="interruptedReadingIsRecoveredAsPausedThenCanBeCancelled" classname="com.programmesport.adaptive.SamsungPendingImportTest" time="0.176"/>
+  <testcase name="pendingSamsungDoesNotDisableHealthConnectAndCannotBeCancelledAsHc" classname="com.programmesport.adaptive.SamsungPendingImportTest" time="0.158"/>
+  <testcase name="oldPausedRunShowsPeriodFamiliesAndResumesExactCursor" classname="com.programmesport.adaptive.SamsungPendingImportTest" time="0.148"/>
+  <testcase name="confirmationAndCancellationAreIsolatedAndTerminalRunsNeverPending" classname="com.programmesport.adaptive.SamsungPendingImportTest" time="0.066"/>
+  <testcase name="completedPagesInOldPausedRunReachReviewWithoutAnotherSourceCall" classname="com.programmesport.adaptive.SamsungPendingImportTest" time="0.049"/>
+  <testcase name="backgroundDuringReadPersistsPauseAndForegroundOffersResume" classname="com.programmesport.adaptive.SamsungPendingImportTest" time="2.189"/>
+  <testcase name="oldReviewRestoresSummaryAndConfirmationWithoutReadingAgain" classname="com.programmesport.adaptive.SamsungPendingImportTest" time="2.146"/>
+  <testcase name="malformedKnownSamsungRunOffersOnlySafeCancellation" classname="com.programmesport.adaptive.SamsungPendingImportTest" time="0.124"/>
+  <testcase name="noPendingRunEnablesReadAndExplainsAvailability" classname="com.programmesport.adaptive.SamsungPendingImportTest" time="0.086"/>
+  <testcase name="confirmedHealthConnectDoesNotDisableNewSamsungImport" classname="com.programmesport.adaptive.SamsungPendingImportTest" time="0.143"/>
+  <testcase name="wrongImporterCannotResumeOrConfirmAnotherChannel" classname="com.programmesport.adaptive.SamsungPendingImportTest" time="0.053"/>
+  <testcase name="foregroundReloadDropsRunThatWasConfirmedWhileScreenWasStopped" classname="com.programmesport.adaptive.SamsungPendingImportTest" time="2.102"/>
+  <testcase name="pendingHealthConnectWithFamiliesCannotBeClaimedBySamsung" classname="com.programmesport.adaptive.SamsungPendingImportTest" time="0.111"/>
+  <testcase name="corruptedStatusCannotAllowCancellationOfConfirmedEmptyImport" classname="com.programmesport.adaptive.SamsungPendingImportTest" time="0.065"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -58,7 +58,7 @@ class HealthBackupJourneyTest {
                 HealthBackupReview(report,false,confirm={authentication.request("Restaurer les données santé") { committed=true }},cancel={})
             }
         } } }
-        compose.onNodeWithText("7 différences",substring=true).performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("7 versions locales gardées",substring=true).performScrollTo().assertIsDisplayed()
         compose.onNodeWithTag("health-backup-restore-confirm").performScrollTo().assertIsDisplayed()
         capture("backup-restore-review-130")
         compose.onNodeWithTag("health-backup-restore-confirm").performClick()
@@ -74,13 +74,13 @@ class HealthBackupJourneyTest {
             compose.onNodeWithText("Mot de passe").performTextInput("SYNTHETIC never restore me")
             restoration.emulateSavedInstanceStateRestore()
             compose.onAllNodes(isDialog()).assertCountEquals(0)
-            compose.onNodeWithText("La préparation précédente a été interrompue",substring=true).performScrollTo().assertIsDisplayed()
+            compose.onNodeWithText("Choisis à nouveau le fichier ou sa phrase de récupération.",substring=true).performScrollTo().assertIsDisplayed()
             compose.onAllNodesWithText("SYNTHETIC never restore me",substring=true).assertCountEquals(0)
             assertTrue(data.runs().isEmpty())
         } finally { db.helper.close() }
     }
     @Test fun passwordDialogIsScrollableAndAcceptsInputOnASmallPhone() {
-        compose.setContent { MaterialTheme { BackupPasswordDialog(true,false,{}, {}) } }
+        compose.setContent { MaterialTheme { BackupPasswordDialog(true,false,{}, submit={}) } }
         compose.onNodeWithText("Mot de passe").performScrollTo().performTextInput("SYNTHETIC password text")
         compose.onNodeWithText("Confirmer le mot de passe").performScrollTo().performTextInput("SYNTHETIC password text")
         compose.onNodeWithText("Choisir le fichier").assertIsEnabled()

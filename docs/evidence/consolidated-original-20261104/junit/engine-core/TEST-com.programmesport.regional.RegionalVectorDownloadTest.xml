@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.regional.RegionalVectorDownloadTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:01:49.960Z" hostname="9539f5c5dc39" time="0.038">
+  <properties/>
+  <testcase name="streamingWriterMatchesExistingCodecAndRejectsSymlinkInput" classname="com.programmesport.regional.RegionalVectorDownloadTest" time="0.003"/>
+  <testcase name="explicitActionRequiredBeforeAnyFetchOrPublication" classname="com.programmesport.regional.RegionalVectorDownloadTest" time="0.002"/>
+  <testcase name="planBoundsTileCountZoomsAndRefusesHugeOrWrappedAreas" classname="com.programmesport.regional.RegionalVectorDownloadTest" time="0.0"/>
+  <testcase name="oversizedResponseOrExhaustedAggregateNeverPublishesPartialPackage" classname="com.programmesport.regional.RegionalVectorDownloadTest" time="0.02"/>
+  <testcase name="cancellationAfterFetchedTilePublishesNothingAndPreservesPreviousArchive" classname="com.programmesport.regional.RegionalVectorDownloadTest" time="0.006"/>
+  <testcase name="streamingWriterCancellationAndOversizedSourceLeaveNoOutput" classname="com.programmesport.regional.RegionalVectorDownloadTest" time="0.002"/>
+  <testcase name="completeArchiveReopensReadOnlyWithExactTilesAndHonestProvenance" classname="com.programmesport.regional.RegionalVectorDownloadTest" time="0.004"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

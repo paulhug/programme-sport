@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.HealthImporterTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-11-05T14:49:58.092Z" hostname="9539f5c5dc39" time="0.076">
+  <properties/>
+  <testcase name="revocationDuringReadAndOutOfScopeResponsesNeverProduceAPreview" classname="com.programmesport.HealthImporterTest" time="0.026"/>
+  <testcase name="noReadOccursOnRefreshAndDeniedPermissionBlocksRead" classname="com.programmesport.HealthImporterTest" time="0.001"/>
+  <testcase name="successfulConfirmationConsumesPreviewAndDisconnectKeepsTheJournal" classname="com.programmesport.HealthImporterTest" time="0.014"/>
+  <testcase name="paginationAcceptsEmptyTerminatorAndRejectsCyclesAndOversizedReads" classname="com.programmesport.HealthImporterTest" time="0.005"/>
+  <testcase name="absentRecordsDoNotCreateZeroAndProviderErrorsAreSanitized" classname="com.programmesport.HealthImporterTest" time="0.001"/>
+  <testcase name="previewNeverWritesAndRevocationBeforeCommitPreventsAllWrites" classname="com.programmesport.HealthImporterTest" time="0.005"/>
+  <testcase name="concurrentReadsAreIgnoredAndCancellationReleasesTheGate" classname="com.programmesport.HealthImporterTest" time="0.023"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

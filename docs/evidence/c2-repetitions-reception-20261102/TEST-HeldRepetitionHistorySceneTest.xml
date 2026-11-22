@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.experience.ambition.HeldRepetitionHistorySceneTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-11-02T11:34:12.364Z" hostname="307fb7d058d1" time="0.527">
+  <properties/>
+  <testcase name="anAdoptedRepetitionDocumentKeepsItsOriginalUnderstandingWhileNewProposalsUseCw039" classname="com.programmesport.experience.ambition.HeldRepetitionHistorySceneTest" time="0.525"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

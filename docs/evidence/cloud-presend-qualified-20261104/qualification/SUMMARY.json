@@ -1,0 +1,119 @@
+{
+  "source": "b1fa0672c99be042fd5c91d5a2fa8053d60589cf",
+  "phase": "phase2",
+  "selectionFromActualCommand": {
+    "engine-core": [
+      "com.programmesport.CloudBudgetLedgerTest"
+    ],
+    "app-ui": [
+      "com.programmesport.adaptive.CloudBudgetPreSendBoundaryTest",
+      "com.programmesport.adaptive.CloudD45SpendingTest",
+      "com.programmesport.adaptive.CloudTransportRevocationBoundaryTest"
+    ]
+  },
+  "exitCode": 0,
+  "exitProvenance": "persistent-runner-record",
+  "terminalOutcome": "SUCCESSFUL",
+  "gatePassed": true,
+  "checks": {
+    "actualExitZero": true,
+    "terminalSuccess": true,
+    "sourceUnchanged": true,
+    "allExpectedClassesPassing": true,
+    "extraTasksComplete": true,
+    "lintZeroErrors": true
+  },
+  "uniqueHostCases": {
+    "tests": 39,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "modules": [
+    {
+      "module": "engine-core",
+      "task": ":engine-core:test",
+      "taskOutcome": "EXECUTED",
+      "expectedClasses": [
+        "com.programmesport.CloudBudgetLedgerTest"
+      ],
+      "observed": [
+        {
+          "class": "com.programmesport.CloudBudgetLedgerTest",
+          "xml": "junit/engine-core/TEST-com.programmesport.CloudBudgetLedgerTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 10,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "missingClasses": [],
+      "staleExcluded": [],
+      "unexpectedFreshClasses": [],
+      "passing": true
+    },
+    {
+      "module": "app-ui",
+      "task": ":app-ui:testDebugUnitTest",
+      "taskOutcome": "EXECUTED",
+      "expectedClasses": [
+        "com.programmesport.adaptive.CloudBudgetPreSendBoundaryTest",
+        "com.programmesport.adaptive.CloudD45SpendingTest",
+        "com.programmesport.adaptive.CloudTransportRevocationBoundaryTest"
+      ],
+      "observed": [
+        {
+          "class": "com.programmesport.adaptive.CloudBudgetPreSendBoundaryTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.CloudBudgetPreSendBoundaryTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 8,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.adaptive.CloudD45SpendingTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.CloudD45SpendingTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 9,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.adaptive.CloudTransportRevocationBoundaryTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.CloudTransportRevocationBoundaryTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 12,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "missingClasses": [],
+      "staleExcluded": [],
+      "unexpectedFreshClasses": [],
+      "passing": true
+    }
+  ],
+  "failures": [],
+  "skips": [],
+  "extraTasks": {
+    ":app-ui:lintDebug": "EXECUTED"
+  },
+  "lint": {
+    "levels": {
+      "warning": 102
+    }
+  },
+  "deviceTestsExecuted": 0,
+  "paidHttpRequestsExecuted": 0,
+  "scope": "Fake-transport budget boundary regression; host tests only",
+  "sourceInputCount": 3170,
+  "collectedAtUtc": "2026-11-04T01:56:26.636904+00:00"
+}

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.PlanningJourneyTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-11-03T23:16:42.407Z" hostname="9539f5c5dc39" time="4.228">
+  <properties/>
+  <testcase name="recoveryPreviewDoesNotAdvanceAStageAndKeepsTheRecordedSessionIntact" classname="com.programmesport.adaptive.PlanningJourneyTest" time="1.934"/>
+  <testcase name="changedInventoryCannotSilentlyAlterOrStartAnOutdatedPreview" classname="com.programmesport.adaptive.PlanningJourneyTest" time="0.949"/>
+  <testcase name="nextSessionShowsTheLoadChangeAndStartsExactlyThePreviewedPrescription" classname="com.programmesport.adaptive.PlanningJourneyTest" time="0.786"/>
+  <testcase name="committedInventoryChangeIsCheckedBeforeTheUiReceivesIt" classname="com.programmesport.adaptive.PlanningJourneyTest" time="0.535"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

@@ -112,15 +112,40 @@ class NativePlatformEvidence : RunListener() {
         }
         threadSamples.put(JSONObject().put("test",description.methodName).put("last_phase",lastPhase?.name)
             .put("elapsed_ms",(SystemClock.elapsedRealtimeNanos()-start)/1_000_000).put("threads",threads))
-        val app=InstrumentationRegistry.getInstrumentation().targetContext.applicationContext
+        val app=metadataApplication()
         val file=AtomicFile(File(app.filesDir,"native-platform-thread-samples.json"))
         val stream=file.startWrite()
         try {stream.write(JSONObject().put("samples",threadSamples).toString(2).toByteArray());file.finishWrite(stream)}
         catch(t:Throwable) {file.failWrite(stream);throw t}
     }
-    private fun writeEvidence(complete: Boolean,count: Int,failures: Int,ignored: Int=0) {
+    private fun metadataApplication(): android.content.Context {
         val app=InstrumentationRegistry.getInstrumentation().targetContext.applicationContext
-        check(app is SportApplication && app.packageName=="com.programmesport.adaptive.debug")
+        val args=InstrumentationRegistry.getArguments()
+        val selected=args.getString("class").orEmpty().split('#')
+        val policy=NativeFiveContinuityPolicy
+        if(args.getString(policy.OPT_IN)!=null || selected.firstOrNull()==policy.SUITE || current?.className==policy.SUITE) {
+            check(app is SportApplication && app.packageName==D20FixturePolicy.APP) {
+                "D20_FIVE_CONTINUITY_LISTENER_TARGET_REQUIRED" }
+            check(selected.size==2) { "D20_FIVE_CONTINUITY_LISTENER_EXACT_SELECTION_REQUIRED" }
+            checkNotNull(policy.admit(selected[0],selected[1],args.getString("durabilityPhase"),
+                args.getString(policy.OPT_IN)=="true",args.getString(policy.RUN_ARGUMENT).orEmpty())) {
+                "D20_FIVE_CONTINUITY_LISTENER_ADMISSION_REFUSED" }
+            current?.let { description -> check(description.className==selected[0] && description.methodName==selected[1]) }
+            requireNativeD20Fixture()
+            return app
+        }
+        if(app.packageName==D20FixturePolicy.APP) {
+            // Metadata is also a fixture write. Admit the actual installed app/test pair
+            // before testStarted can create a progress file; this opens no data/reset scenario.
+            check(app is SportApplication)
+            requireNativeD20Fixture()
+        } else {
+            check(app is SportApplication && app.packageName=="com.programmesport.adaptive.debug")
+        }
+        return app
+    }
+    private fun writeEvidence(complete: Boolean,count: Int,failures: Int,ignored: Int=0) {
+        val app=metadataApplication()
         val proof=JSONObject().put("level","Android instrumentation").put("api",Build.VERSION.SDK_INT)
             .put("abi",Build.SUPPORTED_ABIS.first()).put("process_pid",android.os.Process.myPid())
             .put("device_model",Build.MODEL).put("hardware",Build.HARDWARE)
@@ -137,4 +162,3 @@ class NativePlatformEvidence : RunListener() {
         catch(t:Throwable) {file.failWrite(stream);throw t}
     }
 }
-

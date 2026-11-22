@@ -87,6 +87,18 @@ class AssistantToolboxTest {
         val asked = runSuspend { AssistantTurnRunner.run("Ouvre mes progrès", profile.world(), emptyList(), "c", "Tu es l'assistant.", backend, modelEnabled = true) }
         assertTrue(asked.plan.navigation?.kind in setOf("progress", null))
     }
+
+    @Test fun aQuestionStillReachesAnApplicationPreparationTool() {
+        var ran = false
+        val trek = object : ExternalTool {
+            override val spec = ToolSpec("preparer_trek", "Trek", JsonObject(emptyMap()))
+            override suspend fun run(arguments: JsonObject): ToolOutput { ran = true; return ToolOutput("Trek de 3 jour(s)") }
+        }
+        val text = runSuspend { box("Tu peux me préparer un trek de Ceillac à Briançon ?", listOf(trek)).execute("preparer_trek", "{}") }
+        assertTrue(ran); assertEquals("Trek de 3 jour(s)", text)
+    }
+
+
 }
 
 class DataAccessAnswerTest {

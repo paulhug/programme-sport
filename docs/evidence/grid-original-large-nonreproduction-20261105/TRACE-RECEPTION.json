@@ -1,0 +1,23 @@
+{
+  "source": "e3e82cf79ac26d11704499b8330c89d9f2afcfe3",
+  "classification": "NON_REPRODUCTION_IN_ONE_INSTRUMENTED_ATTEMPT_HISTORICAL_CAUSE_UNKNOWN",
+  "actualAttemptCount": 1,
+  "rejectedArtifactCount": 0,
+  "treeSha256BeforeAndAfterAndActualFinal": "963f10118fd17061a9303d031b60340e24df2f3b9338a014df8e43cc3a242820",
+  "actualPngSha256": "31954107006a1390711f59f6cae93365d4daf33a60ebb2330c9ddb436633d58c",
+  "sameRootIdBounds": true,
+  "beforeObserved": {
+    "preparingPositionsTextPresent": false,
+    "stopAnimationActionTextPresent": false,
+    "startAnimationActionTextPresent": true
+  },
+  "afterObserved": {
+    "preparingPositionsTextPresent": false,
+    "stopAnimationActionTextPresent": false,
+    "startAnimationActionTextPresent": true
+  },
+  "fixtureScrollActionsAfterOpen": 0,
+  "fixtureAnimationActionsAfterOpen": 0,
+  "pixelReadDurationNs": 30705379,
+  "limits": "Markers are semantics observations only; no internal animation/loading state or causal inference. Active IO/clock costs, no uninstrumented latency claim."
+}

@@ -1,0 +1,840 @@
+diff --git a/app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt b/app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt
+index f226f641..fa567d7f 100644
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt
+@@ -282,7 +282,12 @@ class AppModel(app: Application) : AndroidViewModel(app) {
+     internal val claudeKeys = EncryptedCloudKeyStore(app, "anthropic")
+     internal val claudeBudget = CloudBudgetLedger(EncryptedCloudBudgetStore(app, name = "assistant-cloud-budget-anthropic-v1"))
+     private val claudeBackends = mutableMapOf<String, AnthropicChatBackend>()
+-    private fun claudeBackend(model: String) = synchronized(claudeBackends) { claudeBackends.getOrPut(model) { AnthropicChatBackend({ if (claudeOn()) claudeKeys.read() else null }, claudeBudget, model) } }
++    private fun claudeBackend(model: String) = synchronized(claudeBackends) { claudeBackends.getOrPut(model) { AnthropicChatBackend({ if (claudeOn()) claudeKeys.read() else null }, claudeBudget, model,
++        webSearchAllowed = { cloudPreferences.webSearchAllowed(claudeBudget.snapshot().period, claudeBudget.remainingMicros()) },
++        beginWebSearch = { reserve -> cloudPreferences.beginWebAttempt(claudeBudget.snapshot().period, reserve) {
++            Math.addExact(claudeBudget.remainingMicros(), reserve)
++        } },
++        finishWebSearch = { token, exceeded -> cloudPreferences.finishWebAttempt(token, claudeBudget.snapshot().period, exceeded) }) } }
+     internal val cloudArbiter = CloudArbiter({ if (mistralOn()) cloudKeys.read() else null }, cloudBudget, { if (claudeOn()) claudeKeys.read() else null }, claudeBudget)
+     /** Une clé présente ET le fournisseur non mis en pause par la personne (Paramètres → Assistant). */
+     internal fun mistralOn(): Boolean = cloudKeys.present() && !cloudPreferences.paused("mistral")
+diff --git a/app-ui/src/main/kotlin/com/programmesport/adaptive/CloudAssistant.kt b/app-ui/src/main/kotlin/com/programmesport/adaptive/CloudAssistant.kt
+index b645f065..7770d4b1 100644
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/CloudAssistant.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/CloudAssistant.kt
+@@ -88,7 +88,8 @@ internal class EncryptedCloudKeyStore(context: Context, provider: String = "mist
+ }
+ 
+ /** L'interrupteur « Assistant en ligne » : un seul choix, réversible, appareil seulement. */
+-internal class CloudAssistantPreferences @JvmOverloads constructor(context: Context, private val onAccessRevoked: () -> Unit = {}) {
++internal class CloudAssistantPreferences @JvmOverloads constructor(context: Context, private val onAccessRevoked: () -> Unit = {},
++    private val commitWebRisk: (android.content.SharedPreferences.Editor) -> Boolean = { it.commit() }) {
+     private val prefs = context.getSharedPreferences("assistant-cloud", Context.MODE_PRIVATE)
+     /** Chaque changement d'accord se voit : les récits affichés en dépendent (révocation immédiate). */
+     val changes = kotlinx.coroutines.flow.MutableStateFlow(0)
+@@ -114,6 +115,56 @@ internal class CloudAssistantPreferences @JvmOverloads constructor(context: Cont
+     var forced: String
+         get() = prefs.getString("forced", "AUTO") ?: "AUTO"
+         set(value) { prefs.edit().putString("forced", value).apply(); changes.value++ }
++    /** Confirmed pre-send markers survive process loss without changing budget/journal schemas. */
++    fun webSearchAllowed(period: String, remainingMicros: Long): Boolean = synchronized(webRiskLock) {
++        // Only one current-month web response may be in flight or have unknown cost.
++        if (webAttempts().values.any { it.first == period }) return@synchronized false
++        val recorded = if (prefs.getString("web-overrun-period", null) == period)
++            prefs.getLong("web-overrun-reserve", 0L) else 0L
++        recorded == 0L || remainingMicros >= Math.multiplyExact(recorded, 2L)
++    }
++
++    private fun webAttempts(): Map<String, Pair<String, Long>> {
++        val recorded = prefs.all.filterKeys { it.startsWith(WEB_ATTEMPT_PREFIX) }.mapValues { (_, value) ->
++            val raw = value as? String ?: error("Marqueur web illisible.")
++            val period = raw.substringBefore(':')
++            val amount = raw.substringAfter(':').toLongOrNull() ?: error("Marqueur web illisible.")
++            require(amount >= 0)
++            period to amount
++        }
++        return recorded + unconfirmedWebAttempts[prefs].orEmpty()
++    }
++
++    fun beginWebAttempt(period: String, reservedMicros: Long, remainingBeforeThisReservation: () -> Long = { Long.MAX_VALUE }): String = synchronized(webRiskLock) {
++        require(reservedMicros >= 0)
++        check(webAttempts().values.none { it.first == period }) { "Une recherche web du mois attend encore son coût confirmé." }
++        // Recheck the confirmed-overrun threshold under the same admission lock.
++        check(webSearchAllowed(period, remainingBeforeThisReservation())) { "Réserve web renforcée non disponible." }
++        val token = WEB_ATTEMPT_PREFIX + java.util.UUID.randomUUID()
++        unconfirmedWebAttempts.getOrPut(prefs) { mutableMapOf() }[token] = period to reservedMicros
++        check(commitWebRisk(prefs.edit().putString(token, "$period:$reservedMicros"))) { "Armement web non confirmé." }
++        token
++    }
++
++    fun finishWebAttempt(token: String, chargedPeriod: String, exceeded: Boolean) = synchronized(webRiskLock) {
++        val attempt = requireNotNull(webAttempts()[token]) { "Marqueur web inconnu." }
++        val edit = prefs.edit().remove(token)
++        if (exceeded) {
++            val previous = if (prefs.getString("web-overrun-period", null) == chargedPeriod)
++                prefs.getLong("web-overrun-reserve", 0L) else 0L
++            edit.putString("web-overrun-period", chargedPeriod).putLong("web-overrun-reserve", maxOf(previous, attempt.second))
++        }
++        check(commitWebRisk(edit)) { "Garde web non confirmée." }
++        unconfirmedWebAttempts[prefs]?.remove(token)
++        changes.value++
++    }
++
++    private companion object {
++        const val WEB_ATTEMPT_PREFIX = "web-attempt:"
++        val webRiskLock = Any()
++        // Non-secret fallback shared by recreated owners if a preference write is refused.
++        val unconfirmedWebAttempts = mutableMapOf<android.content.SharedPreferences, MutableMap<String, Pair<String, Long>>>()
++    }
+     /** Arrêt d'un seul fournisseur, sans retirer sa clé : l'autre et le téléphone prennent le relais. */
+     fun paused(provider: String): Boolean = prefs.getBoolean("paused-$provider", false)
+     fun setPaused(provider: String, value: Boolean) {
+@@ -139,15 +190,19 @@ private fun unavailable(message: String, cause: Throwable, replayBlocked: Boolea
+         if (replayBlocked) CloudReplayBlocked(cause) else cause)
+ 
+ /** Settlement failure or an underestimated receipt must never trigger another paid request or tool. */
+-private fun settleCloudReceipt(ledger: CloudBudgetLedger, reservation: String, maximum: Long, confirmedCost: () -> Long) {
++private fun settleCloudReceipt(ledger: CloudBudgetLedger, reservation: String, maximum: Long, onExceeded: () -> Unit = {}, confirmedCost: () -> Long) {
+     val cost = try {
+         confirmedCost().also { ledger.settleConfirmedReceipt(reservation, it) }
+     } catch (e: Exception) {
+         throw unavailable("Coût du fournisseur non vérifiable ou écriture non confirmée ; tour interrompu.", e, true)
+     }
+-    if (cost > maximum) throw unavailable(
+-        "Le coût confirmé dépasse la réservation ; il est enregistré et ce tour est interrompu.",
+-        IOException("Confirmed charge exceeds reservation"), true)
++    if (cost > maximum) {
++        try { onExceeded() } catch (failure: Exception) {
++            throw unavailable("Coût enregistré mais garde du fournisseur non confirmée ; tour interrompu.", failure, true)
++        }
++        throw unavailable("Le coût confirmé dépasse la réservation ; il est enregistré et ce tour est interrompu.",
++            IOException("Confirmed charge exceeds reservation"), true)
++    }
+ }
+ 
+ /** Bound decoded HTTP bytes before BufferedReader can allocate an arbitrarily long SSE line. */
+@@ -227,11 +282,15 @@ internal class MistralChatBackend(
+             if (stopped) throw CancellationException("Arrêt explicite de l’Assistant en ligne.")
+             val offer = if (round < com.programmesport.AssistantToolbox.MAX_ROUNDS) tools?.specs.orEmpty() else emptyList()
+             val body = MistralProtocol.requestBody(modelId, conversation, message, outputTokens, tools = offer, extraMessages = extra)
+-            val maximum = MistralProtocol.maximumCostMicros(modelId, body.length, outputTokens)
++            val maximum = MistralProtocol.maximumCostMicros(modelId, body)
+             currentCoroutineContext().ensureActive()
+-            val reservation = runCatching { ledger.reserve(maximum) }.getOrElse {
+-                throw unavailable("Plafond mensuel de Mistral atteint.", it, round > 0)
++            val reservation = runCatching { ledger.reserve(maximum) }.getOrNull()
++            if (reservation == null && round > 0) {
++                val end = "\n\nJe m'arrête ici : la suite pourrait dépasser ton plafond du mois."
++                visible.append(end); onChunk(end)
++                break
+             }
++            if (reservation == null) throw unavailable("Plafond mensuel de Mistral atteint.", IOException("Cloud reservation refused"), false)
+             val acc = MistralProtocol.Accumulator()
+             val attempt = CloudAttempt()
+             val status = try {
+@@ -285,6 +344,9 @@ internal class AnthropicChatBackend(
+     override val modelId: String,
+     private val outputTokens: Int = 700,
+     private val connect: (URL) -> HttpURLConnection = { it.openConnection() as HttpURLConnection },
++    private val webSearchAllowed: () -> Boolean = { true },
++    private val beginWebSearch: (Long) -> String = { "" },
++    private val finishWebSearch: (String, Boolean) -> Unit = { _, _ -> },
+ ) : LocalChatBackend {
+     @Volatile private var current: HttpURLConnection? = null
+     @Volatile private var stopped = false
+@@ -299,17 +361,48 @@ internal class AnthropicChatBackend(
+         val started = System.currentTimeMillis()
+         var first = 0L; var input = 0; var output = 0; var stop: String? = null
+         val visible = StringBuilder()
++        var useWeb = conversation.webSearch
+         var extra = kotlinx.serialization.json.JsonArray(emptyList())
+         val headers = mapOf("x-api-key" to key, "anthropic-version" to "2023-06-01")
+         for (round in 0..com.programmesport.AssistantToolbox.MAX_ROUNDS) {
+             currentCoroutineContext().ensureActive()
+             if (stopped) throw CancellationException("Arrêt explicite de l’Assistant en ligne.")
+             val offer = if (round < com.programmesport.AssistantToolbox.MAX_ROUNDS) tools?.specs.orEmpty() else emptyList()
+-            val body = AnthropicProtocol.requestBody(modelId, conversation, message, outputTokens, tools = offer, extraMessages = extra)
+-            val maximum = AnthropicProtocol.maximumCostMicros(modelId, body.length, outputTokens, conversation.webSearch)
++            fun requestBody() = AnthropicProtocol.requestBody(modelId, conversation.copy(webSearch = useWeb), message, outputTokens,
++                tools = offer, extraMessages = extra)
++            var body = requestBody()
++            var maximum = AnthropicProtocol.maximumCostMicros(modelId, body)
+             currentCoroutineContext().ensureActive()
+-            val reservation = runCatching { ledger.reserve(maximum) }.getOrElse {
+-                throw unavailable("Plafond mensuel de Claude atteint.", it, round > 0)
++            var marker: String? = null
++            var notice: String? = null
++            var reservation: String? = if (useWeb && !webSearchAllowed()) null else
++                runCatching { ledger.reserve(maximum) }.getOrNull()
++            if (reservation != null && useWeb) {
++                try { marker = beginWebSearch(maximum) } catch (_: Exception) {
++                    // No HTTP was opened: only this proven-untransmitted reservation may be released.
++                    ledger.settle(reservation, 0)
++                    reservation = null
++                }
++            }
++            if (reservation == null && useWeb) {
++                useWeb = false
++                notice = "Je ne lance pas de recherche web : elle pourrait dépasser ton plafond du mois.\n\n"
++                body = requestBody()
++                maximum = AnthropicProtocol.maximumCostMicros(modelId, body)
++                currentCoroutineContext().ensureActive()
++                reservation = runCatching { ledger.reserve(maximum) }.getOrNull()
++            }
++            if (reservation == null && round > 0) {
++                val end = "\n\nJe m'arrête ici : la suite pourrait dépasser ton plafond du mois."
++                visible.append(end); onChunk(end)
++                break
++            }
++            val reserved = reservation ?: throw unavailable(notice ?: "Plafond mensuel de Claude atteint.",
++                IOException("Cloud reservation refused"), false)
++            // An unfunded dialogue can still use the existing pre-transmission fallback.
++            notice?.let { visible.append(it); onChunk(it) }
++            fun finishMarker(exceeded: Boolean) {
++                marker?.let { finishWebSearch(it, exceeded); marker = null }
+             }
+             val acc = AnthropicProtocol.Accumulator()
+             val attempt = CloudAttempt()
+@@ -320,24 +413,29 @@ internal class AnthropicChatBackend(
+                     if (t.isNotEmpty()) { if (first == 0L) first = System.currentTimeMillis() - started; visible.append(t); onChunk(t) }
+                 }
+             } catch (e: CancellationException) {
+-                if (attempt.free) ledger.settle(reservation, 0)
++                if (attempt.free) { ledger.settle(reserved, 0); finishMarker(false) }
+                 throw e
+             } catch (e: Exception) {
+-                if (attempt.free) ledger.settle(reservation, 0)
++                if (attempt.free) { ledger.settle(reserved, 0); finishMarker(false) }
+                 throw unavailable("Claude injoignable ; coût éventuellement réservé.", e, !attempt.free || round > 0)
+             }
+             if (status != 200) {
+-                if (attempt.free) ledger.settle(reservation, 0)
++                if (attempt.free) { ledger.settle(reserved, 0); finishMarker(false) }
+                 throw unavailable(if (status == 401) "Authentification Claude refusée (HTTP 401)." else if (status == 403) "Accès Claude refusé (HTTP 403) ; vérifie les autorisations du compte." else "Claude a répondu $status ; coût incertain.",
+                     IOException("HTTP $status"), !attempt.free || round > 0)
+             }
+             acc.error?.let { throw unavailable("Claude : $it ; coût incertain.", IOException("SSE error"), true) }
+             if (!acc.done) throw unavailable("Flux Claude interrompu ; coût incertain.", IOException("Incomplete SSE"), true)
+-            settleCloudReceipt(ledger, reservation, maximum) {
++            if (useWeb && (!acc.inputUsageReported || !acc.finalOutputUsageReported)) throw unavailable(
++                "Usage web non confirmé ; réservation et marqueur conservés.", IOException("Incomplete web usage"), true)
++            settleCloudReceipt(ledger, reserved, maximum, onExceeded = { finishMarker(true) }) {
+                 require(acc.inputTokens >= 0 && acc.cacheRead >= 0 && acc.cacheWrite >= 0 && acc.searches >= 0 && (acc.outputTokens ?: 0) >= 0)
+                 acc.outputTokens?.let { Math.addExact(AnthropicProtocol.costMicros(modelId, acc.inputTokens, it, acc.cacheRead, acc.cacheWrite),
+                     Math.multiplyExact(acc.searches.toLong(), AnthropicProtocol.SEARCH_MICROS)) } ?: maximum
+             }
++            try { finishMarker(false) } catch (failure: Exception) {
++                throw unavailable("Coût enregistré mais retrait du marqueur web non confirmé.", failure, true)
++            }
+             input += acc.inputTokens + acc.cacheRead + acc.cacheWrite; output += acc.outputTokens ?: 0; stop = acc.stopReason
+             if (stopped) throw CancellationException("Arrêt explicite de l’Assistant en ligne.")
+             val uses = acc.toolUses
+@@ -373,6 +471,7 @@ internal class CloudArbiter(
+     suspend fun verdict(text: String, previousAnswer: String?): com.programmesport.IntentVerdict? =
+         kotlinx.coroutines.withTimeoutOrNull(timeoutMs) { withContext(Dispatchers.IO) {
+             val user = com.programmesport.IntentArbiter.request(text, previousAnswer)
++                .take((2_000 - com.programmesport.IntentArbiter.SYSTEM.length).coerceAtLeast(0))
+             try {
+                 mistralKey()?.let { ask(it, mistralLedger, mistral(user), true, mistralKey) }
+                     ?: claudeKey()?.let { ask(it, claudeLedger, claude(user), false, claudeKey) }
+@@ -387,7 +486,7 @@ internal class CloudArbiter(
+             add(kotlinx.serialization.json.buildJsonObject { put("role", kotlinx.serialization.json.JsonPrimitive("system")); put("content", kotlinx.serialization.json.JsonPrimitive(com.programmesport.IntentArbiter.SYSTEM)) })
+             add(kotlinx.serialization.json.buildJsonObject { put("role", kotlinx.serialization.json.JsonPrimitive("user")); put("content", kotlinx.serialization.json.JsonPrimitive(user)) })
+         })
+-        put("max_tokens", kotlinx.serialization.json.JsonPrimitive(40)); put("temperature", kotlinx.serialization.json.JsonPrimitive(0)); put("top_p", kotlinx.serialization.json.JsonPrimitive(1))
++        put("max_tokens", kotlinx.serialization.json.JsonPrimitive(50)); put("temperature", kotlinx.serialization.json.JsonPrimitive(0)); put("top_p", kotlinx.serialization.json.JsonPrimitive(1))
+         put("response_format", kotlinx.serialization.json.buildJsonObject { put("type", kotlinx.serialization.json.JsonPrimitive("json_object")) })
+     }.toString()
+ 
+@@ -397,13 +496,16 @@ internal class CloudArbiter(
+         put("messages", kotlinx.serialization.json.buildJsonArray {
+             add(kotlinx.serialization.json.buildJsonObject { put("role", kotlinx.serialization.json.JsonPrimitive("user")); put("content", kotlinx.serialization.json.JsonPrimitive(user)) })
+         })
+-        put("max_tokens", kotlinx.serialization.json.JsonPrimitive(60))
++        put("max_tokens", kotlinx.serialization.json.JsonPrimitive(50))
+         put("thinking", kotlinx.serialization.json.buildJsonObject { put("type", kotlinx.serialization.json.JsonPrimitive("disabled")) })
+     }.toString()
+ 
+     private suspend fun ask(key: String, ledger: CloudBudgetLedger, body: String, isMistral: Boolean,
+                             currentKey: () -> String?): com.programmesport.IntentVerdict? {
+-        val reservation = ledger.reserve(ARBITER_MAX_MICROS)
++        val model = if (isMistral) "mistral-small-latest" else AnthropicProtocol.HAIKU
++        val maximum = if (isMistral) MistralProtocol.maximumCostMicros(model, body)
++            else AnthropicProtocol.maximumCostMicros(model, body)
++        val reservation = ledger.reserve(maximum)
+         val attempt = CloudAttempt()
+         var settled = false
+         var connection: HttpURLConnection? = null
+@@ -435,7 +537,20 @@ internal class CloudArbiter(
+                 else (o["content"] as? kotlinx.serialization.json.JsonArray)?.joinToString("") { b ->
+                     ((b as? kotlinx.serialization.json.JsonObject)?.get("text") as? kotlinx.serialization.json.JsonPrimitive)?.content.orEmpty() }.orEmpty()
+             currentCoroutineContext().ensureActive()
+-            ledger.settle(reservation, ARBITER_MAX_MICROS)
++            settleCloudReceipt(ledger, reservation, maximum) {
++                val usage = o["usage"] as? kotlinx.serialization.json.JsonObject
++                fun count(name: String): Int? = (usage?.get(name) as? kotlinx.serialization.json.JsonPrimitive)?.content?.toIntOrNull()
++                if (isMistral) {
++                    val input = count("prompt_tokens"); val output = count("completion_tokens")
++                    require((input ?: 0) >= 0 && (output ?: 0) >= 0)
++                    if (input != null && output != null) MistralProtocol.costMicros(model, input, output) else maximum
++                } else {
++                    val input = count("input_tokens"); val output = count("output_tokens")
++                    val read = count("cache_read_input_tokens") ?: 0; val write = count("cache_creation_input_tokens") ?: 0
++                    require((input ?: 0) >= 0 && (output ?: 0) >= 0 && read >= 0 && write >= 0)
++                    if (input != null && output != null) AnthropicProtocol.costMicros(model, input, output, read, write) else maximum
++                }
++            }
+             settled = true
+             return com.programmesport.IntentArbiter.parse(text)
+                 ?: throw CloudReplayBlocked(IOException("Arbitrage reçu mais non interprétable."))
+@@ -447,10 +562,6 @@ internal class CloudArbiter(
+         }
+     }
+ 
+-    private companion object {
+-        /** Un arbitrage lit environ 400 jetons et en écrit 20 : moins d'un millième d'euro ; on réserve large. */
+-        const val ARBITER_MAX_MICROS = 1_000L
+-    }
+ }
+ 
+ /**
+diff --git a/app-ui/src/test/kotlin/com/programmesport/adaptive/CloudReceptionContractTest.kt b/app-ui/src/test/kotlin/com/programmesport/adaptive/CloudReceptionContractTest.kt
+index cd4c19d4..e8adf1e5 100644
+--- a/app-ui/src/test/kotlin/com/programmesport/adaptive/CloudReceptionContractTest.kt
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/CloudReceptionContractTest.kt
+@@ -152,10 +152,11 @@ data: [DONE]
+     }
+ 
+     @Test fun anUnusableButProcessedArbiterReplyNeverSilentlyBillsAnotherProvider()=runBlocking {
+-        val ms=Store();val cs=Store();var calls=0
+-        val arbiter=CloudArbiter(key,budget(ms),key,budget(cs),connect={calls++;Wire(body="{}")})
++        val ms=Store();val cs=Store();var calls=0; var sent:Wire?=null
++        val arbiter=CloudArbiter(key,budget(ms),key,budget(cs),connect={calls++;Wire(body="{}").also { sent=it }})
+         assertNull(arbiter.verdict("Question",null));assertEquals(1,calls)
+-        assertEquals(1000L,ms.state.spentMicros);assertTrue(ms.state.reservations.isEmpty())
++        assertEquals(MistralProtocol.maximumCostMicros("mistral-small-latest", checkNotNull(sent).bytes.toString()),ms.state.spentMicros)
++        assertTrue(ms.state.reservations.isEmpty())
+         assertEquals(0L,cs.state.spentMicros);assertTrue(cs.state.reservations.isEmpty())
+     }
+ 
+@@ -183,4 +184,22 @@ data: [DONE]
+         }
+     }
+ 
++    @Test fun anUnfundedToolContinuationReturnsTheAlreadyPaidPartialReplyWithoutReplay()=runBlocking {
++        for(a in listOf(false,true)) {
++            val store=Store();val ledger=budget(store);var calls=0;var others=0;val tb=toolbox()
++            val partial=if(a) """data: {"type":"content_block_delta","index":999,"delta":{"type":"text_delta","text":"SYNTHETIC partial"}}"""
++                else """data: {"choices":[{"delta":{"content":"SYNTHETIC partial"}}]}"""
++            val primary=backend(a,ledger) {
++                calls++
++                ledger.setCeiling(cost(a,800,40)+1)
++                Wire(body=partial+"\n\n"+toolRound(a))
++            }
++            val reply=routed(a,primary,other { others++ }).chat(c.copy(demanding=a,toolbox=tb),"Question") {}
++            assertTrue(reply.text.startsWith("SYNTHETIC partial"))
++            assertTrue(reply.text.endsWith("Je m'arrête ici : la suite pourrait dépasser ton plafond du mois."))
++            assertEquals(1,calls);assertEquals(0,others);assertEquals(1,tb.results.size)
++            assertEquals(cost(a,800,40),store.state.spentMicros);assertTrue(store.state.reservations.isEmpty())
++        }
++    }
++
+ }
+diff --git a/app-ui/src/test/kotlin/com/programmesport/adaptive/CloudResponseSizeTest.kt b/app-ui/src/test/kotlin/com/programmesport/adaptive/CloudResponseSizeTest.kt
+index a35cf5b0..0f18e112 100644
+--- a/app-ui/src/test/kotlin/com/programmesport/adaptive/CloudResponseSizeTest.kt
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/CloudResponseSizeTest.kt
+@@ -96,10 +96,11 @@ class CloudResponseSizeTest {
+         val response = if (anthropic) """{"content":[{"type":"text","text":$quoted}]}"""
+             else """{"choices":[{"message":{"content":$quoted}}]}"""
+         val padding = Comments(false, ' '.code, if (oversized) 5 * 1024 * 1024 else 4 * 1024 * 1024 - response.toByteArray().size)
+-        var calls = 0; var closed = false
++        var calls = 0; var closed = false; var reserved = 0L
+         val arbiter = CloudArbiter({ if (anthropic) null else "SYNTHETIC" }, if (anthropic) otherLedger else ledger,
+             { "SYNTHETIC" }, if (anthropic) ledger else otherLedger, connect = { url ->
+                 calls++
++                reserved = ledger.snapshot().reservations.values.single().maximumMicros
+                 object : HttpURLConnection(url) {
+                     override fun getOutputStream() = ByteArrayOutputStream()
+                     override fun getResponseCode() = 200
+@@ -114,7 +115,7 @@ class CloudResponseSizeTest {
+         if (oversized) assertNull(verdict) else assertEquals(IntentVerdict(IntentVerdict.Kind.QUESTION, false), verdict)
+         assertTrue(closed)
+         assertEquals(1, calls)
+-        assertEquals(if (oversized) 0L else 1000L, store.state.spentMicros)
++        assertEquals(if (oversized) 0L else reserved, store.state.spentMicros)
+         assertEquals(if (oversized) 1 else 0, store.state.reservations.size)
+         assertEquals(0L, otherStore.state.spentMicros)
+         assertTrue(otherStore.state.reservations.isEmpty())
+diff --git a/engine-core/src/main/kotlin/com/programmesport/AnthropicProtocol.kt b/engine-core/src/main/kotlin/com/programmesport/AnthropicProtocol.kt
+index 57f2d1c4..fa787cc1 100644
+--- a/engine-core/src/main/kotlin/com/programmesport/AnthropicProtocol.kt
++++ b/engine-core/src/main/kotlin/com/programmesport/AnthropicProtocol.kt
+@@ -16,7 +16,8 @@ object AnthropicProtocol {
+     val PRICES = mapOf(SONNET to Price(2.00, 10.00), HAIKU to Price(0.10, 0.50))
+     const val REASONING_HEADROOM_TOKENS = 1000
+     const val WEB_SEARCH_TOOL = "web_search_20250305"
+-    const val MAX_SEARCHES = 3
++    const val MAX_SEARCHES = 2
++    const val WEB_INPUT_TOKENS_PER_SEARCH = 40_000
+     /** 10 $ les 1 000 recherches (tarif publié), soit 10 000 micro-euros par recherche à parité prudente. */
+     const val SEARCH_MICROS = 10_000L
+ 
+@@ -43,7 +44,7 @@ object AnthropicProtocol {
+             // Claude 5.5 refuse `temperature` ; raisonnement adaptatif bas, comme au banc du 01/11.
+             put("thinking", buildJsonObject { put("type", "adaptive") })
+             put("output_config", buildJsonObject { put("effort", "low") })
+-            // D-25 (IA-3) : information actuelle (météo, actualité, horaires) → recherche web côté Anthropic, 3 au plus.
++            // D-25 (IA-3) : information actuelle (météo, actualité, horaires) → recherche web côté Anthropic, 2 au plus.
+             if (conversation.webSearch || tools.isNotEmpty()) put("tools", buildJsonArray {
+                 tools.forEach { t -> add(buildJsonObject { put("name", t.name); put("description", t.description); put("input_schema", t.parameters) }) }
+                 if (conversation.webSearch) add(buildJsonObject { put("type", WEB_SEARCH_TOOL); put("name", "web_search"); put("max_uses", MAX_SEARCHES) })
+@@ -67,7 +68,10 @@ object AnthropicProtocol {
+             "content_block_delta" -> o["delta"]?.jsonObject?.let { d ->
+                 if (d["type"]?.jsonPrimitive?.contentOrNull == "text_delta") Event(text = d["text"]?.jsonPrimitive?.contentOrNull ?: "") else Event()
+             } ?: Event()
+-            "message_delta" -> Event(outputTokens = o["usage"]?.jsonObject?.int("output_tokens"),
++            "message_delta" -> Event(inputTokens = o["usage"]?.jsonObject?.int("input_tokens"),
++                cacheRead = o["usage"]?.jsonObject?.int("cache_read_input_tokens"),
++                cacheWrite = o["usage"]?.jsonObject?.int("cache_creation_input_tokens"),
++                outputTokens = o["usage"]?.jsonObject?.int("output_tokens"),
+                 searches = o["usage"]?.jsonObject?.get("server_tool_use")?.takeIf { it !is JsonNull }?.jsonObject?.int("web_search_requests"),
+                 stopReason = o["delta"]?.jsonObject?.get("stop_reason")?.takeIf { it !is JsonNull }?.jsonPrimitive?.contentOrNull)
+             "message_stop" -> Event(done = true)
+@@ -87,15 +91,18 @@ object AnthropicProtocol {
+         val text = StringBuilder()
+         var inputTokens = 0; var cacheRead = 0; var cacheWrite = 0; var outputTokens: Int? = null; var searches = 0
+         var stopReason: String? = null; var error: String? = null; var done = false
++        var inputUsageReported = false; private set
++        var finalOutputUsageReported = false; private set
+ 
+         fun feed(line: String): String {
+             val t = line.trim()
+             if (!t.startsWith("data:")) return ""
+             val o = runCatching { Json.parseToJsonElement(t.removePrefix("data:").trim()).jsonObject }.getOrNull() ?: return ""
+             val e = parseLine(line) ?: return ""
+-            e.inputTokens?.let { inputTokens = it }; e.cacheRead?.let { cacheRead = it }; e.cacheWrite?.let { cacheWrite = it }
++            e.inputTokens?.let { inputTokens = it; inputUsageReported = true }; e.cacheRead?.let { cacheRead = it }; e.cacheWrite?.let { cacheWrite = it }
+             e.outputTokens?.let { outputTokens = it }; e.stopReason?.let { stopReason = it }; e.searches?.let { searches = it }
+             e.error?.let { error = it }; if (e.done) done = true
++            if (o["type"]?.jsonPrimitive?.contentOrNull == "message_delta" && e.outputTokens != null) finalOutputUsageReported = true
+             val index = o["index"]?.jsonPrimitive?.intOrNull
+             when (o["type"]?.jsonPrimitive?.contentOrNull) {
+                 "content_block_start" -> if (index != null) blocks[index] = o["content_block"]!!.jsonObject.toMutableMap<String, Any?>().also { b ->
+@@ -154,10 +161,18 @@ object AnthropicProtocol {
+         return kotlin.math.ceil(input * p.inputPerMillion + cacheRead * p.inputPerMillion * 0.1 + cacheWrite * p.inputPerMillion * 1.25 + output * p.outputPerMillion).toLong()
+     }
+ 
+-    fun maximumCostMicros(model: String, requestChars: Int, maxOutputTokens: Int, webSearch: Boolean = false): Long =
+-        // Avec la recherche, les pages lues entrent dans le contexte : marge large (20 000 jetons) et trois recherches.
+-        costMicros(model, if (webSearch) 20_000 else 0, maxOutputTokens + REASONING_HEADROOM_TOKENS, cacheWrite = requestChars / 3 + 1) +
+-            if (webSearch) MAX_SEARCHES * SEARCH_MICROS else 0
++    /** D-45: count the final UTF-8 request at cache-write price and the actual output cap. */
++    fun maximumCostMicros(model: String, requestBody: String): Long {
++        val bound = CloudRequestBounds.of(requestBody)
++        val dialogue = costMicros(model, 0, bound.outputTokens, cacheWrite = bound.inputTokens)
++        val webSearch = (bound.body["tools"] as? JsonArray)?.any {
++            (it as? JsonObject)?.get("type")?.jsonPrimitive?.contentOrNull == WEB_SEARCH_TOOL
++        } == true
++        // The approved web allowance is not a provider-enforced page-size bound.
++        val web = if (webSearch) Math.addExact(costMicros(model, MAX_SEARCHES * WEB_INPUT_TOKENS_PER_SEARCH, 0),
++            MAX_SEARCHES * SEARCH_MICROS) else 0L
++        return Math.addExact(dialogue, web)
++    }
+ }
+ 
+ /**
+diff --git a/engine-core/src/main/kotlin/com/programmesport/CloudBudgetLedger.kt b/engine-core/src/main/kotlin/com/programmesport/CloudBudgetLedger.kt
+index 39c64097..589c34a1 100644
+--- a/engine-core/src/main/kotlin/com/programmesport/CloudBudgetLedger.kt
++++ b/engine-core/src/main/kotlin/com/programmesport/CloudBudgetLedger.kt
+@@ -25,6 +25,11 @@ interface CloudBudgetStore {
+ /** Persist the maximum charge BEFORE transport. Unknown network outcomes remain reserved. */
+ class CloudBudgetLedger(private val store: CloudBudgetStore, private val clock: Clock = Clock.systemUTC()) {
+     @Synchronized fun snapshot(): CloudBudgetState = normalize(store.read())
++    @Synchronized fun remainingMicros(): Long = remaining(snapshot())
++    private fun remaining(state: CloudBudgetState): Long {
++        val reserved = state.reservations.values.fold(0L) { a, r -> Math.addExact(a, r.maximumMicros) }
++        return Math.subtractExact(Math.subtractExact(state.ceilingMicros, state.spentMicros), reserved)
++    }
+     @Synchronized fun setCeiling(micros: Long) {
+         require(micros in 0..10_000_000_000L)
+         update { it.copy(ceilingMicros=micros) }
+@@ -33,8 +38,7 @@ class CloudBudgetLedger(private val store: CloudBudgetStore, private val clock:
+         require(maximumMicros>=0)
+         val id=UUID.randomUUID().toString()
+         update { state ->
+-            val reserved=state.reservations.values.fold(0L) {a,r->Math.addExact(a,r.maximumMicros)}
+-            require(maximumMicros<=Math.subtractExact(Math.subtractExact(state.ceilingMicros,state.spentMicros),reserved)) {"Plafond cloud atteint."}
++            require(maximumMicros <= remaining(state)) {"Plafond cloud atteint."}
+             require(state.reservations.size<1000) {"Des requêtes sans résultat confirmé doivent être vérifiées."}
+             state.copy(reservations=state.reservations+(id to CloudReservation(state.period,maximumMicros)))
+         }
+diff --git a/engine-core/src/main/kotlin/com/programmesport/MistralProtocol.kt b/engine-core/src/main/kotlin/com/programmesport/MistralProtocol.kt
+index 2f0e6fd1..499b4e3d 100644
+--- a/engine-core/src/main/kotlin/com/programmesport/MistralProtocol.kt
++++ b/engine-core/src/main/kotlin/com/programmesport/MistralProtocol.kt
+@@ -141,9 +141,9 @@ object MistralProtocol {
+         return kotlin.math.ceil(inputTokens * p.inputPerMillion + outputTokens * p.outputPerMillion).toLong()
+     }
+ 
+-    /** Plafond réservé AVANT l'envoi : toute l'entrée estimée (3 caractères par jeton, prudent) et toute la sortie permise. */
+-    fun maximumCostMicros(model: String, requestChars: Int, maxOutputTokens: Int): Long {
+-        val output = maxOutputTokens + if (model.startsWith("mistral-large-4")) REASONING_HEADROOM_TOKENS else 0
+-        return costMicros(model, requestChars / 3 + 1, output)
++    /** Reserve for the actual final UTF-8 request and its transmitted output cap, including reasoning. */
++    fun maximumCostMicros(model: String, requestBody: String): Long {
++        val bound = CloudRequestBounds.of(requestBody)
++        return costMicros(model, bound.inputTokens, bound.outputTokens)
+     }
+ }
+diff --git a/engine-core/src/test/kotlin/com/programmesport/MistralProtocolTest.kt b/engine-core/src/test/kotlin/com/programmesport/MistralProtocolTest.kt
+index 91a0e9c6..6734cb19 100644
+--- a/engine-core/src/test/kotlin/com/programmesport/MistralProtocolTest.kt
++++ b/engine-core/src/test/kotlin/com/programmesport/MistralProtocolTest.kt
+@@ -33,7 +33,7 @@ class MistralProtocolTest {
+     @Test fun costIsCountedFromThePublishedPriceAndTheReservationCoversIt() {
+         // 480 jetons lus à 0,70 $/M + 510 écrits à 2,10 $/M ≈ 1 407 micro-euros (0,0014 €).
+         assertEquals(1407L, MistralProtocol.costMicros("mistral-large-4", 480, 510))
+-        val reserved = MistralProtocol.maximumCostMicros("mistral-large-4", 3000, 600)
++        val reserved = MistralProtocol.maximumCostMicros("mistral-large-4", MistralProtocol.requestBody("mistral-large-4", conversation, "x".repeat(3000), 600))
+         assertTrue(reserved >= MistralProtocol.costMicros("mistral-large-4", 1000, 1600))
+         // Trente échanges par jour pendant un mois restent très loin d'un plafond de 10 €.
+         assertTrue(900 * MistralProtocol.costMicros("mistral-large-4", 3000, 900) < 10_000_000)
+diff --git a/app-ui/src/test/kotlin/com/programmesport/adaptive/CloudD45SpendingTest.kt b/app-ui/src/test/kotlin/com/programmesport/adaptive/CloudD45SpendingTest.kt
+new file mode 100644
+index 00000000..a9949886
+--- /dev/null
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/CloudD45SpendingTest.kt
+@@ -0,0 +1,167 @@
++package com.programmesport.adaptive
++
++import com.programmesport.*
++import java.io.*
++import java.net.*
++import kotlinx.coroutines.runBlocking
++import kotlinx.serialization.json.*
++import org.junit.Assert.*
++import org.junit.Test
++
++class CloudD45SpendingTest {
++    private class Store : CloudBudgetStore {
++        var state = CloudBudgetState()
++        override fun read() = state
++        override fun compareAndSet(expectedRevision: String, next: CloudBudgetState): Boolean {
++            if (state.revision != expectedRevision) return false
++            state = next; return true
++        }
++    }
++    private val conversation = ChatConversation("SYNTHETIC", "SYNTHETIC", emptyList(), 0, webSearch = true)
++    private val response = """data: {"type":"message_start","message":{"usage":{"input_tokens":10}}}
++        |data: {"type":"content_block_delta","index":0,"delta":{"type":"text_delta","text":"SYNTHETIC answer"}}
++        |data: {"type":"message_delta","delta":{"stop_reason":"end_turn"},"usage":{"output_tokens":10}}
++        |data: {"type":"message_stop"}
++    """.trimMargin()
++    private class Wire(url: URL, val response: String) : HttpURLConnection(url) {
++        val sent = ByteArrayOutputStream()
++        override fun getOutputStream() = sent
++        override fun getResponseCode() = 200
++        override fun getInputStream() = ByteArrayInputStream(response.toByteArray())
++        override fun connect() {}; override fun disconnect() {}; override fun usingProxy() = false
++    }
++    private fun refusesWeb(allow: Boolean, ceiling: Long) = runBlocking {
++        val store = Store(); val ledger = CloudBudgetLedger(store).apply { setCeiling(ceiling) }
++        val wires = mutableListOf<Wire>()
++        val backend = AnthropicChatBackend({ "SYNTHETIC" }, ledger, AnthropicProtocol.SONNET,
++            connect = { Wire(it, response).also(wires::add) }, webSearchAllowed = { allow })
++        val visible = StringBuilder()
++        val reply = backend.chat(conversation, "Question") { visible.append(it) }
++        assertEquals(1, wires.size)
++        assertNull(Json.parseToJsonElement(wires.single().sent.toString()).jsonObject["tools"])
++        val notice = "Je ne lance pas de recherche web : elle pourrait dépasser ton plafond du mois."
++        assertTrue(reply.text.startsWith(notice)); assertEquals(reply.text, visible.toString())
++        assertTrue(reply.text.endsWith("SYNTHETIC answer"))
++        assertEquals(AnthropicProtocol.costMicros(AnthropicProtocol.SONNET, 10, 10), ledger.snapshot().spentMicros)
++        assertTrue(ledger.snapshot().reservations.isEmpty())
++    }
++    @Test fun webThatDoesNotFitIsExplicitlyRefusedBeforeSendingTheDialogue() = refusesWeb(true, 50_000)
++    @Test fun monthlyWebGuardLeavesDialogueAvailableAndExplainsRefusal() = refusesWeb(false, 1_000_000)
++    @Test fun webOverrunIsRecordedBeforeItsGuardAndStopsTheTurnWithoutReplay() = runBlocking {
++        val store = Store(); val ledger = CloudBudgetLedger(store).apply { setCeiling(10_000_000) }
++        var calls = 0; var marked = 0L
++        val usage = 1_000_000
++        val backend = AnthropicChatBackend({ "SYNTHETIC" }, ledger, AnthropicProtocol.SONNET,
++            connect = { url ->
++                calls++
++                val reserved = ledger.snapshot().reservations.values.single().maximumMicros
++                val expectedBody = AnthropicProtocol.requestBody(AnthropicProtocol.SONNET, conversation, "Question", 700)
++                assertEquals(AnthropicProtocol.maximumCostMicros(AnthropicProtocol.SONNET, expectedBody), reserved)
++                Wire(url, response.replace("\"input_tokens\":10", "\"input_tokens\":$usage"))
++            }, beginWebSearch = { reserve -> marked = reserve; "SYNTHETIC-marker" }, finishWebSearch = { token, exceeded ->
++                assertEquals("SYNTHETIC-marker", token); assertTrue(exceeded)
++                assertEquals(AnthropicProtocol.costMicros(AnthropicProtocol.SONNET, usage, 10), ledger.snapshot().spentMicros)
++                assertTrue(ledger.snapshot().reservations.isEmpty())
++            })
++        val failure = runCatching { backend.chat(conversation, "Question") {} }.exceptionOrNull()
++        assertTrue(failure is LocalInferenceUnavailable && failure.cause is CloudReplayBlocked)
++        assertTrue(marked > 0); assertEquals(1, calls)
++    }
++    @Test fun arbiterBoundsAllInputAndUsesFiftyTokensWithActualReceiptCost() = runBlocking {
++        for (anthropic in listOf(false, true)) {
++            val store = Store(); val ledger = CloudBudgetLedger(store).apply { setCeiling(1_000_000) }
++            lateinit var wire: Wire
++            val answer = "{\"kind\":\"QUESTION\",\"web\":false}"
++            val payload = if (anthropic) """{"content":[{"type":"text","text":${JsonPrimitive(answer)}}],"usage":{"input_tokens":10,"output_tokens":10}}"""
++                else """{"choices":[{"message":{"content":${JsonPrimitive(answer)}}}],"usage":{"prompt_tokens":10,"completion_tokens":10}}"""
++            val arbiter = CloudArbiter({ if (anthropic) null else "SYNTHETIC" }, ledger, { "SYNTHETIC" }, ledger,
++                connect = { Wire(it, payload).also { wire = it } })
++            assertEquals(IntentVerdict(IntentVerdict.Kind.QUESTION, false), arbiter.verdict("x".repeat(10_000), "y".repeat(10_000)))
++            val body = Json.parseToJsonElement(wire.sent.toString()).jsonObject
++            assertEquals(50, body["max_tokens"]!!.jsonPrimitive.int)
++            val input = body["messages"]!!.jsonArray.sumOf { it.jsonObject["content"]!!.jsonPrimitive.content.length } +
++                (body["system"]?.jsonPrimitive?.content?.length ?: 0)
++            assertTrue(input <= 2_000)
++            val actual = if (anthropic) AnthropicProtocol.costMicros(AnthropicProtocol.HAIKU, 10, 10)
++                else MistralProtocol.costMicros("mistral-small-latest", 10, 10)
++            assertEquals(actual, ledger.snapshot().spentMicros)
++        }
++    }
++    @Test fun failedDurableArmingReleasesOnlyTheUnsentReserveAndContinuesWithoutWeb() = runBlocking {
++        val store = Store(); val ledger = CloudBudgetLedger(store).apply { setCeiling(1_000_000) }
++        val wires = mutableListOf<Wire>()
++        val backend = AnthropicChatBackend({ "SYNTHETIC" }, ledger, AnthropicProtocol.SONNET,
++            connect = { Wire(it, response).also(wires::add) }, beginWebSearch = { throw IOException("SYNTHETIC disk failure") })
++        val reply = backend.chat(conversation, "Question") {}
++        assertEquals(1, wires.size)
++        assertNull(Json.parseToJsonElement(wires.single().sent.toString()).jsonObject["tools"])
++        assertTrue(reply.text.startsWith("Je ne lance pas de recherche web"))
++        assertTrue(ledger.snapshot().reservations.isEmpty())
++        assertEquals(AnthropicProtocol.costMicros(AnthropicProtocol.SONNET, 10, 10), ledger.snapshot().spentMicros)
++    }
++    @Test fun anUnfundedDialogueDoesNotEmitTheWebNoticeBeforeTheLegitimateFallback() = runBlocking {
++        val store = Store(); val ledger = CloudBudgetLedger(store).apply { setCeiling(100) }
++        var requests = 0; var replays = 0
++        val primary = AnthropicChatBackend({ "SYNTHETIC" }, ledger, AnthropicProtocol.SONNET,
++            connect = { requests++; Wire(it, response) })
++        val local = object : LocalChatBackend {
++            override val modelId = "SYNTHETIC-local"
++            override suspend fun chat(conversation: ChatConversation, message: String, onChunk: (String) -> Unit): ChatReply {
++                replays++; return ChatReply("SYNTHETIC fallback")
++            }
++        }
++        val route = DualCloudBackend(null, { CloudRouting.Budget(false, 1.0) }, { primary }, { CloudRouting.Budget(true, 0.0) }, local)
++        val chunks = StringBuilder()
++        val reply = route.chat(conversation.copy(demanding = true), "Question") { chunks.append(it) }
++        assertEquals("SYNTHETIC fallback", reply.text)
++        assertEquals("", chunks.toString()); assertEquals(0, requests); assertEquals(1, replays)
++        assertTrue(reply.stats.backend.contains("Je ne lance pas de recherche web"))
++    }
++    @Test fun anAmbiguousPaidWebResponseRetainsItsPreSendMarker() = runBlocking {
++        val ledger = CloudBudgetLedger(Store()).apply { setCeiling(1_000_000) }
++        var armed = false; var finishes = 0
++        val backend = AnthropicChatBackend({ "SYNTHETIC" }, ledger, AnthropicProtocol.SONNET,
++            beginWebSearch = { armed = true; "SYNTHETIC-marker" }, finishWebSearch = { _, _ -> finishes++ },
++            connect = { url ->
++                assertTrue(armed)
++                object : HttpURLConnection(url) {
++                    override fun getOutputStream() = ByteArrayOutputStream()
++                    override fun getResponseCode(): Int = throw IOException("SYNTHETIC response lost")
++                    override fun connect() {}; override fun disconnect() {}; override fun usingProxy() = false
++                }
++            })
++        val failure = runCatching { backend.chat(conversation, "Question") {} }.exceptionOrNull()
++        assertTrue(failure is LocalInferenceUnavailable && failure.cause is CloudReplayBlocked)
++        assertEquals(0, finishes); assertEquals(1, ledger.snapshot().reservations.size)
++    }
++
++    @Test fun aCompletedWebStreamWithoutFinalUsageCannotRetireItsRiskMarker() = runBlocking {
++        val ledger = CloudBudgetLedger(Store()).apply { setCeiling(1_000_000) }
++        var finishes = 0
++        val incomplete = """data: {"type":"message_start","message":{"usage":{"input_tokens":10,"output_tokens":1}}}
++            |data: {"type":"message_stop"}
++        """.trimMargin()
++        val backend = AnthropicChatBackend({ "SYNTHETIC" }, ledger, AnthropicProtocol.SONNET,
++            connect = { Wire(it, incomplete) }, beginWebSearch = { "SYNTHETIC-marker" }, finishWebSearch = { _, _ -> finishes++ })
++        val failure = runCatching { backend.chat(conversation, "Question") {} }.exceptionOrNull()
++        assertTrue(failure is LocalInferenceUnavailable && failure.cause is CloudReplayBlocked)
++        assertEquals(0, finishes); assertEquals(1, ledger.snapshot().reservations.size)
++        assertEquals(0L, ledger.snapshot().spentMicros)
++    }
++
++    @Test fun webSettlementUsesUpdatedInputAndCacheCountsFromTheFinalReceipt() = runBlocking {
++        val ledger = CloudBudgetLedger(Store()).apply { setCeiling(1_000_000) }
++        var retired = false
++        val receipt = response.replace("\"output_tokens\":10", "\"input_tokens\":20,\"cache_read_input_tokens\":30,\"cache_creation_input_tokens\":40,\"output_tokens\":10,\"server_tool_use\":{\"web_search_requests\":1}")
++        val backend = AnthropicChatBackend({ "SYNTHETIC" }, ledger, AnthropicProtocol.SONNET,
++            connect = { Wire(it, receipt) }, beginWebSearch = { "SYNTHETIC-marker" }, finishWebSearch = { _, exceeded ->
++                assertFalse(exceeded); retired = true
++            })
++        backend.chat(conversation, "Question") {}
++        assertTrue(retired)
++        assertEquals(AnthropicProtocol.costMicros(AnthropicProtocol.SONNET, 20, 10, 30, 40) + AnthropicProtocol.SEARCH_MICROS,
++            ledger.snapshot().spentMicros)
++        assertTrue(ledger.snapshot().reservations.isEmpty())
++    }
++
++}
+diff --git a/app-ui/src/test/kotlin/com/programmesport/adaptive/CloudWebRiskPreferencesTest.kt b/app-ui/src/test/kotlin/com/programmesport/adaptive/CloudWebRiskPreferencesTest.kt
+new file mode 100644
+index 00000000..5b1daf68
+--- /dev/null
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/CloudWebRiskPreferencesTest.kt
+@@ -0,0 +1,86 @@
++package com.programmesport.adaptive
++
++import android.content.Context
++import androidx.test.core.app.ApplicationProvider
++import com.programmesport.*
++import java.time.*
++import org.junit.Assert.*
++import org.junit.Test
++import org.junit.runner.RunWith
++import org.robolectric.RobolectricTestRunner
++import org.robolectric.annotation.Config
++
++@RunWith(RobolectricTestRunner::class)
++@Config(sdk = [34], application = TestSportApplication::class)
++class CloudWebRiskPreferencesTest {
++    private class Store : CloudBudgetStore {
++        var state = CloudBudgetState()
++        override fun read() = state
++        override fun compareAndSet(expectedRevision: String, next: CloudBudgetState): Boolean {
++            if (state.revision != expectedRevision) return false
++            state = next; return true
++        }
++    }
++    private fun freshContext(): Context {
++        val base = ApplicationProvider.getApplicationContext<Context>()
++        val suffix = java.util.UUID.randomUUID().toString()
++        return object : android.content.ContextWrapper(base) {
++            override fun getSharedPreferences(name: String, mode: Int) = base.getSharedPreferences("$name-$suffix", mode)
++        }
++    }
++    @Test fun guardSurvivesRecreationCountsOtherReservationsAndExpiresNextLedgerMonth() {
++        val context = freshContext()
++        val store = Store()
++        val now = Clock.fixed(Instant.parse("2026-11-03T00:00:00Z"), ZoneOffset.UTC)
++        val ledger = CloudBudgetLedger(store, now).apply { setCeiling(3000) }
++        val pending = ledger.reserve(1000)
++        val initial = CloudAssistantPreferences(context)
++        val marker = initial.beginWebAttempt(ledger.snapshot().period, 1200)
++        // Recreate before receiving any result: a process-loss recovery still sees the durable marker.
++        assertFalse(CloudAssistantPreferences(context).webSearchAllowed("2026-11", 2399))
++        initial.finishWebAttempt(marker, "2026-11", true)
++        val recreated = CloudAssistantPreferences(context)
++        assertFalse(recreated.webSearchAllowed(ledger.snapshot().period, ledger.remainingMicros()))
++        ledger.settle(pending, 0)
++        assertTrue(recreated.webSearchAllowed(ledger.snapshot().period, ledger.remainingMicros()))
++        assertFalse(recreated.webSearchAllowed("2026-11", 2399))
++        assertTrue(recreated.webSearchAllowed("2026-11", 2400))
++        val december = CloudBudgetLedger(store, Clock.fixed(Instant.parse("2026-12-01T00:00:00Z"), ZoneOffset.UTC))
++        assertTrue(CloudAssistantPreferences(context).webSearchAllowed(december.snapshot().period, 1))
++    }
++    @Test fun refusedArmingKeepsAConservativeProcessSharedGuardAndReportsFailure() {
++        val context = freshContext()
++        val prefs = CloudAssistantPreferences(context, commitWebRisk = { false })
++        assertThrows(IllegalStateException::class.java) { prefs.beginWebAttempt("2026-11", 1200) }
++        assertFalse(prefs.webSearchAllowed("2026-11", 2399))
++        assertFalse(CloudAssistantPreferences(context).webSearchAllowed("2026-11", 1_000_000))
++        assertTrue(CloudAssistantPreferences(context).webSearchAllowed("2026-12", 1))
++        // No request may be sent on this failed arm; no durability of a failed write is assumed.
++    }
++    @Test fun currentMonthAdmissionIsAtomicAndAnotherMonthsReceiptCannotEraseItsMarker() {
++        val context = freshContext()
++        val first = CloudAssistantPreferences(context); val second = CloudAssistantPreferences(context)
++        val older = first.beginWebAttempt("2026-11", 1600)
++        first.finishWebAttempt(older, "2026-11", true)
++        assertThrows(IllegalStateException::class.java) { second.beginWebAttempt("2026-11", 1000) { 3199L } }
++        val uncertain = first.beginWebAttempt("2026-11", 2000)
++        assertFalse(second.webSearchAllowed("2026-11", 1_000_000))
++        assertThrows(IllegalStateException::class.java) { second.beginWebAttempt("2026-11", 1000) }
++        // A new ledger month ignores old markers, while finishing its own token leaves the old one intact.
++        assertTrue(second.webSearchAllowed("2026-12", 1))
++        val december = second.beginWebAttempt("2026-12", 1000)
++        second.finishWebAttempt(december, "2026-12", false)
++        assertFalse(CloudAssistantPreferences(context).webSearchAllowed("2026-11", 1_000_000))
++        first.finishWebAttempt(uncertain, "2026-11", false)
++        assertFalse(second.webSearchAllowed("2026-11", 3199))
++        assertTrue(second.webSearchAllowed("2026-11", 3200))
++    }
++    @Test fun failedCleanupLeavesTheConfirmedPreSendMarkerForRecreatedOwners() {
++        val context = freshContext()
++        val token = CloudAssistantPreferences(context).beginWebAttempt("2026-11", 1200)
++        val failing = CloudAssistantPreferences(context, commitWebRisk = { false })
++        assertThrows(IllegalStateException::class.java) { failing.finishWebAttempt(token, "2026-11", true) }
++        assertFalse(CloudAssistantPreferences(context).webSearchAllowed("2026-11", 1_000_000))
++        assertThrows(IllegalStateException::class.java) { CloudAssistantPreferences(context).beginWebAttempt("2026-11", 1200) }
++    }
++}
+diff --git a/engine-core/src/main/kotlin/com/programmesport/CloudRequestBounds.kt b/engine-core/src/main/kotlin/com/programmesport/CloudRequestBounds.kt
+new file mode 100644
+index 00000000..e884a23f
+--- /dev/null
++++ b/engine-core/src/main/kotlin/com/programmesport/CloudRequestBounds.kt
+@@ -0,0 +1,16 @@
++package com.programmesport
++
++import kotlinx.serialization.json.*
++
++/** D-45: count the complete transmitted UTF-8 body and each message envelope, never character statistics. */
++internal object CloudRequestBounds {
++    data class Bound(val inputTokens: Int, val outputTokens: Int, val body: JsonObject)
++    fun of(requestBody: String): Bound {
++        val body = Json.parseToJsonElement(requestBody).jsonObject
++        val messages = body.getValue("messages").jsonArray.size + if (body["system"] != null) 1 else 0
++        val input = Math.addExact(requestBody.toByteArray(Charsets.UTF_8).size.toLong(), Math.multiplyExact(messages.toLong(), 64L))
++        val output = body.getValue("max_tokens").jsonPrimitive.int
++        require(output >= 0)
++        return Bound(Math.toIntExact(input), output, body)
++    }
++}
+diff --git a/engine-core/src/test/kotlin/com/programmesport/CloudD45BoundsTest.kt b/engine-core/src/test/kotlin/com/programmesport/CloudD45BoundsTest.kt
+new file mode 100644
+index 00000000..3a211592
+--- /dev/null
++++ b/engine-core/src/test/kotlin/com/programmesport/CloudD45BoundsTest.kt
+@@ -0,0 +1,46 @@
++package com.programmesport
++
++import kotlinx.serialization.json.*
++import org.junit.Assert.*
++import org.junit.Test
++
++class CloudD45BoundsTest {
++    @Test fun finalUtf8BodyIncludesEveryMessageEnvelopeAndTheActualReasoningCap() {
++        for (text in listOf("français", "中文😀", "{\"code\":\"\\n\\\"\"}")) {
++            val conversation = ChatConversation("SYNTHETIC", text, listOf(text to text), 0)
++            val mistral = MistralProtocol.requestBody(MistralProtocol.DEFAULT_MODEL, conversation, text, 700)
++            val claude = AnthropicProtocol.requestBody(AnthropicProtocol.SONNET, conversation, text, 700)
++            // Both requests have four messages: system, replay user/assistant and latest user.
++            assertEquals(MistralProtocol.costMicros(MistralProtocol.DEFAULT_MODEL, mistral.toByteArray(Charsets.UTF_8).size + 4 * 64, 1700),
++                MistralProtocol.maximumCostMicros(MistralProtocol.DEFAULT_MODEL, mistral))
++            assertEquals(AnthropicProtocol.costMicros(AnthropicProtocol.SONNET, 0, 1700, cacheWrite = claude.toByteArray(Charsets.UTF_8).size + 4 * 64),
++                AnthropicProtocol.maximumCostMicros(AnthropicProtocol.SONNET, claude))
++        }
++    }
++    @Test fun webAddsTwoFeesAndEightyThousandInputTokensToItsActualDialogueRequest() {
++        val body = AnthropicProtocol.requestBody(AnthropicProtocol.SONNET,
++            ChatConversation("SYNTHETIC", "", emptyList(), 0, webSearch = true), "Question", 700)
++        val dialogue = AnthropicProtocol.costMicros(AnthropicProtocol.SONNET, 0, 1700,
++            cacheWrite = body.toByteArray(Charsets.UTF_8).size + 2 * 64)
++        assertEquals(dialogue + 20_000L + AnthropicProtocol.costMicros(AnthropicProtocol.SONNET, 80_000, 0),
++            AnthropicProtocol.maximumCostMicros(AnthropicProtocol.SONNET, body))
++        assertEquals(2, Json.parseToJsonElement(body).jsonObject["tools"]!!.jsonArray.single().jsonObject["max_uses"]!!.jsonPrimitive.int)
++    }
++    @Test fun completeSerializedToolsAndKnownResultsIncreaseEachRequestsOwnReservation() {
++        val conversation = ChatConversation("SYNTHETIC", "", emptyList(), 0)
++        val tool = ToolSpec("synthetic", "中文😀 " + "schema".repeat(300), JsonObject(emptyMap()))
++        val result = JsonArray(listOf(buildJsonObject { put("role", "user"); put("content", "SYNTHETIC result中文😀".repeat(1000)) }))
++        for (anthropic in listOf(false, true)) {
++            fun body(extra: JsonArray) = if (anthropic) AnthropicProtocol.requestBody(AnthropicProtocol.SONNET, conversation, "Question", 700, tools = listOf(tool), extraMessages = extra)
++                else MistralProtocol.requestBody(MistralProtocol.DEFAULT_MODEL, conversation, "Question", 700, tools = listOf(tool), extraMessages = extra)
++            val first = body(JsonArray(emptyList())); val next = body(result)
++            assertTrue(next.contains("SYNTHETIC result")); assertTrue(first.contains("schema"))
++            val input = next.toByteArray(Charsets.UTF_8).size + 3 * 64
++            val expected = if (anthropic) AnthropicProtocol.costMicros(AnthropicProtocol.SONNET, 0, 1700, cacheWrite = input)
++                else MistralProtocol.costMicros(MistralProtocol.DEFAULT_MODEL, input, 1700)
++            fun reserve(text: String) = if (anthropic) AnthropicProtocol.maximumCostMicros(AnthropicProtocol.SONNET, text)
++                else MistralProtocol.maximumCostMicros(MistralProtocol.DEFAULT_MODEL, text)
++            assertEquals(expected, reserve(next)); assertTrue(reserve(next) > reserve(first))
++        }
++    }
++}

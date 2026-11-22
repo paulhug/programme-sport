@@ -1,0 +1,57 @@
+{
+  "checkedUtc": "2026-11-05T04:44:05.900282+00:00",
+  "source": "6b1f8495f51c73ba6031ef7dba3b69d2f306b7b0",
+  "actualExit": {
+    "exitCode": 1,
+    "source": "6b1f8495f51c73ba6031ef7dba3b69d2f306b7b0",
+    "finishedUtc": "2026-11-05T04:42:10.220509+00:00",
+    "capturedBy": "actual subprocess.wait, persisted before any source/XML parsing"
+  },
+  "actualCounts": {
+    "PASS": 0,
+    "FAIL": 2,
+    "ERROR": 0,
+    "SKIP": 0
+  },
+  "causalFailuresAuthenticated": true,
+  "originalExpectedThreeCaseGateMet": false,
+  "originalSummaryUnchangedSha256": "c5e2f8d16f211cf645486707044db49db8793ce36cc13ab6d2f97c62772b87ea",
+  "originalGatePassed": false,
+  "originalExpectedRedPatternConfirmed": false,
+  "missingRawMethod": "pendingReplyHasANamedImmediateStopWithoutConsumingTheNextDraft[34]",
+  "rows": [
+    {
+      "class": "com.programmesport.adaptive.AssistantStopActionTest",
+      "name": "pendingReplyHasANamedImmediateStopWithoutConsumingTheNextDraft",
+      "status": "FAIL",
+      "xml": "/tmp/qualification-assistant-hc-red-20261105/junit/app-ui/TEST-com.programmesport.adaptive.AssistantStopActionTest.xml",
+      "xmlSha256": "aeb0c50fcd727d4225b516b3081a9522ff08cc3b36bab21029382e96af720986",
+      "cause": "Immediate stop has Button/OnClick and square Text, but lacks the requested accessible ContentDescription"
+    },
+    {
+      "class": "com.programmesport.adaptive.HealthConnectDataImportTest",
+      "name": "changesRespectExclusiveIntervalEdgesButKeepPointAtWindowStart",
+      "status": "FAIL",
+      "xml": "/tmp/qualification-assistant-hc-red-20261105/junit/app-ui/TEST-com.programmesport.adaptive.HealthConnectDataImportTest.xml",
+      "xmlSha256": "1f480544681e3966a54d4c407522f73ccbb3a6939b735de864358046971eb6b9",
+      "cause": "Unknown interval ending exactly at from actually admitted to pending preview"
+    }
+  ],
+  "observerClosedWithoutInterruption": true,
+  "sourceSdkHelperIdentityChecks": {
+    "preparedHelpersUnchanged": true,
+    "sourceUnchanged": true,
+    "trackedPathSetUnchanged": true,
+    "cleanSource": true,
+    "sameHead": true,
+    "sdkUnchanged": true,
+    "freshXml": true,
+    "observedExactlyOnce": true
+  },
+  "nativeCompileLint": "NOT_SELECTED",
+  "limits": [
+    "Original two failures are authentic but do not satisfy the planned three-case selection.",
+    "No rewrite of any original run/helper/SUMMARY. SDK34 suffix selection remains to be checked separately.",
+    "Raw unsuffixed Assistant method does not by itself assert an independent runtime API measurement."
+  ]
+}

@@ -103,7 +103,7 @@ internal fun EditorialLibraryDialog(editorial: TodayEditorial, favorites: Set<St
 private fun emptyText(scope: LibraryScope, query: String) = when {
     query.isNotBlank() -> "Aucune phrase ne correspond à cette recherche."
     scope == LibraryScope.HISTORY -> "Les phrases montrées dans Aujourd'hui apparaîtront ici, avec leur date."
-    scope == LibraryScope.FAVORITES -> "Aucun favori pour l'instant. Touchez longuement une phrase, ou utilisez l'étoile de sa fiche."
+    scope == LibraryScope.FAVORITES -> "Aucun favori pour l'instant. Appuie longuement sur une phrase, ou utilise l'étoile de sa fiche."
     else -> "La bibliothèque est vide."
 }
 
@@ -143,7 +143,7 @@ private fun LibraryRowView(row: LibraryRow, favorites: Set<String>, open: (Strin
             Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Row(verticalAlignment = Alignment.Top) {
                     Text("« ${row.entry.textFr} »", Modifier.weight(1f), maxLines = 4, overflow = TextOverflow.Ellipsis,
-                        style = MaterialTheme.typography.bodyLarge.copy(fontFamily = FontFamily.Serif, fontStyle = FontStyle.Italic))
+                        style = MaterialTheme.typography.bodyLarge)
                     if (row.entry.id in favorites) Text("★", Modifier.padding(start = 8.dp), color = MaterialTheme.colorScheme.primary)
                 }
                 Text("— ${row.entry.attributionFr}", style = MaterialTheme.typography.labelLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)

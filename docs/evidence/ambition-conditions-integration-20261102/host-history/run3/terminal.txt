@@ -1,0 +1,65 @@
+> Task :app-ui:testDebugUnitTest
+
+AmbitionProtocolApplicationJourneyTest > declaredConditionsReachCanonicalGoalReopenAndReviewedUpdateWithoutInventingOrCorrectingAMeasurement STARTED
+
+AmbitionProtocolApplicationJourneyTest > declaredConditionsReachCanonicalGoalReopenAndReviewedUpdateWithoutInventingOrCorrectingAMeasurement FAILED
+    java.lang.AssertionError: Editor state: goal=null, busy=false, phase=null, notice=null, adopted=ambition-39b29468-1a27-304f-b72b-6d3e857264fb
+        at com.programmesport.adaptive.AmbitionProtocolApplicationJourneyTest.declaredConditionsReachCanonicalGoalReopenAndReviewedUpdateWithoutInventingOrCorrectingAMeasurement(AmbitionProtocolApplicationJourneyTest.kt:97)
+
+        Caused by:
+        java.lang.AssertionError: explicit adopted-goal condition editor : toujours faux après 20000 ms.
+        — fenêtre 1 sur 1 —
+        Text = '[Retour aux ambitions]'
+        Text = '[TON AMBITION · ACTIVE]'
+        Text = '[Je veux tenir un dead hang de 60 secondes en pronation.]'
+        Text = '[Sans date d'échéance enregistrée]'
+        Text = '[Cible exprimée : 60 secondes]'
+        Text = '[Le cap]'
+        Text = '[Chapitre proposé · Établir les références communes]'
+        Text = '[Chapitres conditionnels proposés ; position dans le chapitre non mesurée.]'
+        Text = '[Prochain jalon proposé]'
+        Text = '[Référence standardisée hang_max vcdc-1.9.1-internal-1 (hang_max), dans les conditions déclarées et comparables. Cible déclarée : 60 secondes (60 s) ; vérifier avec le protocole comparable.]'
+        Text = '[Données insuffisantes pour situer la trajectoire.]'
+        Text = '[Écart à la cible non évalué.]'
+        Text = '[Préhension · Suspension · préhension, Ouvrir l'aperçu · proposition non placée]'
+        Text = '[Relire le chemin avec mon journal]'
+        Text = '[Préciser les conditions de cette ambition]'
+        Text = '[Chemin]'
+        Text = '[Preuves]'
+        Text = '[Révisions]'
+        Text = '[Hors champ, Je ne sais pas préparer toutes les exigences de cette ambition de façon fiable.]'
+        Text = '[Calculé le 2026-11-02 · couverture vérifiée par le moteur]'
+        Text = '[Établir les références communes]'
+        Text = '[Chapitre conditionnel · sans durée de progression mesurée]'
+        Text = '[Pour entrer · Compréhension confirmée, restrictions et disponibilité relues.]'
+        Text = '[Critère de passage · Référence standardisée hang_max vcdc-1.9.1-internal-1 (hang_max), dans les conditions déclarées et comparables.]'
+        Text = '[Développer puis vérifier]'
+        Text = '[Chapitre conditionnel · sans durée de progression mesurée]'
+        … 51 autre(s).
+            at com.programmesport.adaptive.JourneySupportKt.awaitOrDump(JourneySupport.kt:46)
+            at com.programmesport.adaptive.AmbitionProtocolApplicationJourneyTest.declaredConditionsReachCanonicalGoalReopenAndReviewedUpdateWithoutInventingOrCorrectingAMeasurement(AmbitionProtocolApplicationJourneyTest.kt:95)
+
+            Caused by:
+            androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 20000 ms
+                at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:901)
+                at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:500)
+                at com.programmesport.adaptive.JourneySupportKt.awaitOrDump(JourneySupport.kt:41)
+                ... 1 more
+
+1 test completed, 1 failed
+
+> Task :app-ui:testDebugUnitTest FAILED
+
+[Incubating] Problems report is available at: file:///workspace/ambition-conditions-integration/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':app-ui:testDebugUnitTest'.
+> There were failing tests. See the report at: file:///workspace/ambition-conditions-integration/app-ui/build/reports/tests/testDebugUnitTest/index.html
+
+* Try:
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+
+BUILD FAILED in 1m 18s
+93 actionable tasks: 2 executed, 91 up-to-date

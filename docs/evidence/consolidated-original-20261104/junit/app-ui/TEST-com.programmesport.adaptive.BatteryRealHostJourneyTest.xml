@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.BatteryRealHostJourneyTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:17:43.999Z" hostname="9539f5c5dc39" time="3.645">
+  <properties/>
+  <testcase name="typedMissingMarkerOpensTheExistingAssessmentWithoutStartingATest" classname="com.programmesport.adaptive.BatteryRealHostJourneyTest" time="0.965"/>
+  <testcase name="currentBatteryAppearsOnceTodayAndAnInterruptionRemovesTheLine" classname="com.programmesport.adaptive.BatteryRealHostJourneyTest" time="0.509"/>
+  <testcase name="realBatteryContextAndHistoricalResumeSurviveActivityRecreation" classname="com.programmesport.adaptive.BatteryRealHostJourneyTest" time="0.625"/>
+  <testcase name="claudeComposerCreatesOnlyTheExplicitBatteryAndNoScore" classname="com.programmesport.adaptive.BatteryRealHostJourneyTest" time="0.55"/>
+  <testcase name="interruptionAndUndoKeepTheOnlyRealResultAndTheMissingTrial" classname="com.programmesport.adaptive.BatteryRealHostJourneyTest" time="0.555"/>
+  <testcase name="realProgrammesCardKeepsTheChosenBatteryAndReturnsToProgrammes" classname="com.programmesport.adaptive.BatteryRealHostJourneyTest" time="0.438"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+]]></system-err>
+</testsuite>

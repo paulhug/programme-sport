@@ -51,7 +51,8 @@ data class IllustrationDeclarations(val methodFr: String, val entries: Map<Strin
 
 @Serializable
 private data class IllustrationAdmissions(val sourceSha: String, val historicalRegisterSha256: String,
-    val entries: Map<String, IllustrationEntry>)
+    val entries: Map<String, IllustrationEntry>, val poseSha256: Map<String, String> = emptyMap(),
+    val reviewedRendersSha256: Map<String, String> = emptyMap(), val reviewers: List<String> = emptyList())
 
 object IllustrationReview2027 {
     private val json = Json { ignoreUnknownKeys = false }
@@ -86,8 +87,19 @@ object IllustrationReview2027 {
             require(next.historicalRegisterSha256 == previous && next.entries.size == size && next.entries.all { (id, value) ->
                 value.show == IllustrationShow.AUTHORED && value.reasonFr.isNotBlank() && value.reviewed.isNotBlank() &&
                     (entries[id]?.show in setOf(IllustrationShow.NONE, IllustrationShow.LEGACY) ||
-                        (file == "illustration-admissions-lcl34.json" && id in setOf("combat_shadow", "swim_freestyle") && id !in entries))
+                        (file == "illustration-admissions-lcl34.json" && id in setOf("combat_shadow", "swim_freestyle") && id !in entries) ||
+                        (file == "illustration-admissions-d35-b6.json" && id in D35_SKETCH_IDS && id !in entries))
             }) { "$file : chaîne d'admission rompue" }
+            if(file == "illustration-admissions-d35-b6.json") {
+                require(next.entries.keys == D35_SKETCH_IDS && next.poseSha256.keys == D35_SKETCH_IDS &&
+                    next.reviewedRendersSha256.keys == D35_SKETCH_IDS && next.reviewers.toSet().size >= 2)
+                next.poseSha256.forEach { (id,expected) ->
+                    val pose=requireNotNull(javaClass.getResourceAsStream("/poses2027/$id.json")).use { it.readBytes() }
+                    val actual=java.security.MessageDigest.getInstance("SHA-256").digest(pose).joinToString("") { "%02x".format(it) }
+                    require(actual == expected) { "$id : la posture diffère du document relu" }
+                }
+                require(next.reviewedRendersSha256.values.all { it.matches(Regex("[0-9a-f]{64}")) })
+            }
             bytes to (entries + next.entries)
         }.second
     }
@@ -119,7 +131,24 @@ object IllustrationReview2027 {
             e.show == IllustrationShow.GUIDE && e.reasonFr.isNotBlank() && e.reviewed.isNotBlank() &&
                 id in com.programmesport.visual.guide.Guides.IDS && com.programmesport.visual.rig3d.Motions3D.of(id) != null && GuideThumbnails.CHOICES.containsKey(id)
         }) { "L-CL-47 : admission sélective incomplète" }
-        accepted + received.entries + group.entries
+        val existing = accepted + received.entries + group.entries
+        // Claude, 7 novembre 2026 (#285/6699311926) : six guides visuellement admis, huit restent candidats.
+        val finalReceipt = requireNotNull(javaClass.getResourceAsStream("/illustration-guide-admissions-lcl47.json")).use { it.readBytes() }
+        val finalHash = java.security.MessageDigest.getInstance("SHA-256").digest(finalReceipt).joinToString("") { "%02x".format(it) }
+        val claude = json.decodeFromString(IllustrationAdmissions.serializer(),
+            requireNotNull(javaClass.getResourceAsStream("/illustration-guide-admissions-claude-20261107.json")).use { it.readBytes().decodeToString() })
+        require(claude.sourceSha == "b38b1cf892cbf44fbb204fde7743e9f0283a687c" && claude.historicalRegisterSha256 == finalHash)
+        require(claude.entries.keys == setOf("burpee", "box_jump", "front_plank", "goblet_squat", "hip_thrust", "reverse_lunge") && claude.entries.all { (id, entry) ->
+            entry.show == IllustrationShow.GUIDE && entry.reasonFr.isNotBlank() && entry.reviewed.isNotBlank() &&
+                existing[id]?.show == IllustrationShow.AUTHORED
+        }) { "Claude 2026-11-07 : admission historique inattendue" }
+        // Claude #285/6699635125 : goblet_squat retourne en réserve V2 ; le verdict historique reste intact.
+        val admitted = claude.entries - "goblet_squat"
+        require(admitted.all { (id, _) ->
+            id in com.programmesport.visual.guide.Guides.IDS && ExerciseMotions.of(id) != null &&
+                com.programmesport.visual.rig3d.Motions3D.of(id) != null && GuideThumbnails.CHOICES.containsKey(id)
+        }) { "Claude 2026-11-07 : admission sélective incomplète" }
+        existing + admitted
     }
 
     /** Lot C (5), deuxième lot (11), lot D1 (8), lot D2 (16) : dans l'ordre de la chaîne. */
@@ -131,7 +160,10 @@ object IllustrationReview2027 {
         "illustration-admissions-lcl34.json" to 2,
         "illustration-admissions-lcl36.json" to 9,
         "illustration-admissions-lcl38.json" to 7,
+        "illustration-admissions-d35-b6.json" to 4,
     )
+
+    private val D35_SKETCH_IDS = setOf("hamstring_stretch", "adductor_straddle_stretch", "couch_stretch", "downhill_walk")
 
     fun entry(exerciseId: String): IllustrationEntry? = effectiveEntries[exerciseId]
 

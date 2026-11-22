@@ -1,0 +1,19 @@
+--- a/app-ui/src/test/kotlin/com/programmesport/adaptive/EmptyStatesTourCaptureTest.kt
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/EmptyStatesTourCaptureTest.kt
+@@ -142,8 +142,14 @@
+         tab("nav-training"); tab("space-tab-exercises")
+         compose.waitUntil(15000) { compose.onAllNodesWithText("Composer une séance").fetchSemanticsNodes().isNotEmpty() }
+         compose.onAllNodesWithText("Composer une séance").onFirst().performClick(); compose.waitForIdle(); Thread.sleep(500)
++        tab("studio-tab-SESSION")
++        compose.onNodeWithTag("studio-tab-SESSION").assertIsSelected()
+         capture("20-studio-seance")
+-        tab("studio-tab-COMPOSE"); capture("21-studio-ajouter")
+-        tab("studio-tab-MODELS"); capture("22-studio-modeles")
++        tab("studio-tab-COMPOSE")
++        compose.onNodeWithTag("studio-tab-COMPOSE").assertIsSelected()
++        capture("21-studio-ajouter")
++        tab("studio-tab-MODELS")
++        compose.onNodeWithTag("studio-tab-MODELS").assertIsSelected()
++        capture("22-studio-modeles")
+     }
+ }

@@ -53,6 +53,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.programmesport.Plan
 import com.programmesport.experience.timeline.*
+import com.programmesport.experience.ambition.AmbitionPathFeedScene
+import com.programmesport.experience.ambition.AmbitionPathTimeline
 import java.time.ZoneId
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -70,11 +72,11 @@ import kotlinx.coroutines.launch
  */
 private val RIVER_BG = Color(0xFF0C0810)
 private val GOLD = Color(0xFFE9B865)
-private val EMBER = Color(0xFFFF5A3F)
+private val EMBER = Color(0xFFFF4D6D)
 private val SCAN = Color(0xFF8C7BFF)
 
 internal fun laneColor(l: Lane): Color = when (l) {
-    Lane.STRENGTH -> Color(0xFFFF5A3F); Lane.RUN -> Color(0xFFFF9446); Lane.WALK -> Color(0xFFE9B865)
+    Lane.STRENGTH -> Color(0xFF8C9BFF); Lane.RUN -> Color(0xFFFF6B9A); Lane.WALK -> Color(0xFFE9B865)
     Lane.BIKE -> Color(0xFF4FD1C5); Lane.SWIM -> Color(0xFF3FA9FF); Lane.CLIMB -> Color(0xFF9BE564)
     Lane.COMBAT -> Color(0xFFB04BFF); Lane.MOBILITY -> Color(0xFF8C7BFF); Lane.OTHER -> Color(0xFF9A9AA8)
 }
@@ -98,6 +100,8 @@ internal fun LifeThread2027(
     nowMillis: () -> Long = System::currentTimeMillis,
     focusRequest: String? = null,
     consumeFocus: () -> Unit = {},
+    pathFeed: AmbitionPathFeedScene = AmbitionPathFeedScene(),
+    onReviewPath: ((String) -> Unit)? = null,
 ) {
     val sport by vm.sportState.collectAsState()
     val simulation by vm.trajectoryState.collectAsState()
@@ -114,10 +118,10 @@ internal fun LifeThread2027(
     }
     var now by remember { mutableLongStateOf(nowMillis()) }
     LaunchedEffect(Unit) { while (true) { kotlinx.coroutines.delay(60_000); now = nowMillis() } }
-    val zoneId = state.settings.timeZoneId ?: ZoneId.systemDefault().id
+    val zoneId = AmbitionPathFeedClock.presentationZone(state.settings).id
     // D-10 : avec l'accès Santé, l'archive seule étend le Fil (date d'index uniquement, aucune activité déduite).
     val healthOrigin = rememberTimelineHealthOrigin(state.settings.assistantHealthAccess, ZoneId.of(zoneId))
-    val data = computed(state.entries, sport?.revision, now / 60_000, zoneId, healthOrigin) {
+    val data = computed(state.entries, sport?.revision, now / 60_000, zoneId, healthOrigin, pathFeed.events) {
         if (sport == null || actionVisibleHeads(sport!!.entries) != actionVisibleHeads(state.entries)) return@computed null
         val zone = ZoneId.of(zoneId)
         val planning = sport?.let { s -> runCatching { SportPlanningBinding.input(vm.pack, s, now, zoneId) }.getOrNull() }
@@ -129,7 +133,7 @@ internal fun LifeThread2027(
             healthOrigin = healthOrigin)
         val events = LifeTimeline.events(input)
         val plans = planning?.second?.proposals.orEmpty().mapNotNull { p -> p.proposal.plan?.plan?.let { it.id to it } }.toMap()
-        LifeThreadData(TimeScale.entries.associateWith { LifeTimeline.scene(input, it, events) }, plans, planning != null,
+        LifeThreadData(TimeScale.entries.associateWith { AmbitionPathTimeline.scene(input, it, pathFeed.events, events) }, plans, planning != null,
             runCatching { LifeTimeline.conditions(planning?.first) }.getOrDefault(emptyList()))
     }
     // Never retain proposed events from a previous journal revision during recomputation.
@@ -148,7 +152,7 @@ internal fun LifeThread2027(
         val currentSport=sport?.takeIf {actionVisibleHeads(it.entries)==actionVisibleHeads(state.entries)}
         if(currentSport!=null) TrajectorySimulationPanel(vm,currentSport,now,ready.arms)
         else Text("Lecture du journal pour la simulation…")
-    }) { ref ->
+    }, pathFeed = pathFeed, onReviewPath = onReviewPath) { ref ->
         when (ref) {
             is TimelineRef.ActivityRef -> openActivity(ref.id)
             is TimelineRef.LiveRef -> resumeLive()
@@ -162,7 +166,9 @@ internal fun LifeThread2027(
 
 @Composable
 internal fun LifeThreadScreen(data: LifeThreadData, scale: TimeScale, focusDay: String?, setScale: (TimeScale) -> Unit,
-    setFocus: (String) -> Unit, healthBand: (@Composable (Bucket) -> Unit)? = null, simulationContent:(@Composable ()->Unit)?=null, open: (TimelineRef) -> Unit) {
+    setFocus: (String) -> Unit, healthBand: (@Composable (Bucket) -> Unit)? = null, simulationContent:(@Composable ()->Unit)?=null,
+    pathFeed: AmbitionPathFeedScene = AmbitionPathFeedScene(), onReviewPath: ((String) -> Unit)? = null,
+    open: (TimelineRef) -> Unit) {
     val scene = data.scenes.getValue(scale)
     // La période lue garde sa date au changement d'échelle.
     val focusIndex = (focusDay?.let { scene.bucketOf(java.time.LocalDate.parse(it)) } ?: -1).takeIf { it >= 0 } ?: scene.nowIndex.coerceAtLeast(0)
@@ -175,11 +181,27 @@ internal fun LifeThreadScreen(data: LifeThreadData, scale: TimeScale, focusDay: 
                 FilterChip(s == scale, { setScale(s) }, { Text(s.labelFr) }, Modifier.testTag("timeline-scale-${s.name}"))
             }
         }
-        River(scene, focusIndex, motion, { i -> setFocus(scene.buckets[i].start.toString()) }, setScale)
-        Lens(scene, scene.buckets[focusIndex], data.planningReadable, open, data.conditions)
+        val pathCounts = if (onReviewPath == null) emptyMap() else pathFeed.events
+            .groupingBy { scene.bucketOf(it.day) }.eachCount().filterKeys { it >= 0 }
+        River(scene, focusIndex, motion, { i -> setFocus(scene.buckets[i].start.toString()) }, setScale, pathCounts)
+        val selected = scene.buckets[focusIndex]
+        val decisions = if (onReviewPath == null) emptyList() else pathFeed.events.filter { selected.contains(it.day) }
+        Lens(scene, selected, data.planningReadable, open, data.conditions, decisions.isNotEmpty())
+        // Path decisions remain documentary rows: never inject them into sporting buckets, totals or AI narration.
+        if (onReviewPath != null) {
+            if (decisions.isNotEmpty()) Column(Modifier.padding(horizontal = 16.dp).testTag("timeline-path-decisions"),
+                verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("Décisions du chemin", style = MaterialTheme.typography.titleMedium)
+                AmbitionPathDecisions2027(decisions, onReviewPath)
+            }
+            if (pathFeed.unavailable.any { it.visibleInFeed }) AmbitionPathDay2027(
+                pathFeed.copy(events = emptyList(), notices = emptyList()), onReviewPath, Modifier.padding(horizontal = 16.dp))
+        }
         healthBand?.invoke(scene.buckets[focusIndex])
         Futures(scene, data.conditions, data.arms,simulationContent)
         Legend(scene.summary)
+        if (pathCounts.isNotEmpty()) Text("Cercle creux : une décision sur ton chemin.",
+            Modifier.padding(horizontal = 16.dp), style = MaterialTheme.typography.bodySmall)
         Spacer(Modifier.height(24.dp))
     }
 }
@@ -190,7 +212,7 @@ private fun ThreadHeader(summary: TimelineSummary, u: UniversePalette) {
         .semantics(mergeDescendants = true) {}.testTag("timeline-header")) {
         HeroBackground(u) {
             Column(Modifier.padding(22.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text("LE FIL DU TEMPS", style = SportType.overline, color = u.onHeroMuted)
+                Text("Le fil du temps", style = SportType.overline, color = u.onHeroMuted)
                 val years = summary.yearsFr
                 if (years != null) {
                     val n = years.substringBefore(" ")
@@ -209,11 +231,15 @@ private fun ThreadHeader(summary: TimelineSummary, u: UniversePalette) {
 }
 
 @Composable
-private fun River(scene: LifeTimelineScene, focus: Int, motion: Boolean, select: (Int) -> Unit, rescale: (TimeScale) -> Unit) {
+private fun River(scene: LifeTimelineScene, focus: Int, motion: Boolean, select: (Int) -> Unit, rescale: (TimeScale) -> Unit,
+    pathCounts: Map<Int, Int> = emptyMap()) {
     val density = LocalDensity.current
     val haptics = LocalHapticFeedback.current
     val bw = with(density) { bucketWidthDp(scene.scale).dp.toPx() }
     val n = scene.buckets.size
+    // A refreshed calendar can keep the same scale/count while its dates move.
+    // Running pointer handlers must select from that calendar, like accessibility actions.
+    val currentSelect by rememberUpdatedState(select)
     val scope = rememberCoroutineScope()
     // Décalage = position (px) du centre du seau lu ; le curseur reste au milieu, la rivière glisse dessous.
     val offset = remember(scene.scale) { Animatable(focus * bw + bw / 2) }
@@ -235,14 +261,21 @@ private fun River(scene: LifeTimelineScene, focus: Int, motion: Boolean, select:
         CustomAccessibilityAction("Revenir à maintenant") { if (scene.nowIndex >= 0) { select(scene.nowIndex); settle(scene.nowIndex) }; true },
     )
     Box(Modifier.padding(horizontal = 16.dp).fillMaxWidth().height(248.dp).clip(RoundedCornerShape(28.dp)).background(RIVER_BG)
-        .semantics { contentDescription = "Le fil du temps, échelle ${scene.scale.labelFr.lowercase()}. " + LifeTimeline.describeFr(focused); customActions = actions }
+        .semantics {
+            val paths = pathCounts[focus] ?: 0
+            val pathLabel = if (paths == 1) "1 ajustement du plan" else "$paths ajustements du plan"
+            val description = if (focused.isEmpty && paths > 0) "${focused.labelFr}, $pathLabel, aucune activité sportive enregistrée."
+                else LifeTimeline.describeFr(focused) + if (paths > 0) ", $pathLabel" else ""
+            contentDescription = "Le fil du temps, échelle ${scene.scale.labelFr.lowercase()}. $description"
+            customActions = actions
+        }
         .testTag("timeline-river")
         .pointerInput(scene.scale, n) {
             detectHorizontalDragGestures(onDragEnd = { settle(indexAt(offset.value)) }) { change, dx ->
                 change.consume()
                 scope.launch { offset.snapTo((offset.value - dx).coerceIn(0f, n * bw - 1f)) }
                 val i = indexAt(offset.value - dx)
-                if (i != lastTick) { lastTick = i; select(i); haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove) }
+                if (i != lastTick) { lastTick = i; currentSelect(i); haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove) }
             }
         }
         .pointerInput(scene.scale) {
@@ -265,7 +298,7 @@ private fun River(scene: LifeTimelineScene, focus: Int, motion: Boolean, select:
         .pointerInput(scene.scale, n) {
             detectTapGestures { p ->
                 val i = indexAt(offset.value + (p.x - size.width / 2f))
-                select(i); settle(i); haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                currentSelect(i); settle(i); haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
             }
         }) {
         Canvas(Modifier.fillMaxSize()) {
@@ -327,6 +360,7 @@ private fun River(scene: LifeTimelineScene, focus: Int, motion: Boolean, select:
                 var my = base + 12.dp.toPx()
                 if (b.tests > 0) { diamond(Offset(bx + w / 2, my), 4.5.dp.toPx(), GOLD); my += 11.dp.toPx() }
                 if (b.pains > 0) { drawCircle(EMBER, 3.5.dp.toPx(), Offset(bx + w / 2, my)); my += 11.dp.toPx() }
+                if ((pathCounts[i] ?: 0) > 0) drawCircle(GOLD, 3.5.dp.toPx(), Offset(bx + w / 2, my), style = Stroke(1.5.dp.toPx()))
                 if (b.deadlines > 0) {
                     drawLine(GOLD.copy(alpha = .7f), Offset(bx + w / 2, top - 10.dp.toPx()), Offset(bx + w / 2, base), 1.2.dp.toPx(),
                         pathEffect = PathEffect.dashPathEffect(floatArrayOf(6f, 6f)))
@@ -378,7 +412,8 @@ private fun DrawScope.diamond(c: Offset, r: Float, color: Color) {
 }
 
 @Composable
-private fun Lens(scene: LifeTimelineScene, b: Bucket, planningReadable: Boolean, open: (TimelineRef) -> Unit, conditions: List<ConditionalLine> = emptyList()) {
+private fun Lens(scene: LifeTimelineScene, b: Bucket, planningReadable: Boolean, open: (TimelineRef) -> Unit, conditions: List<ConditionalLine> = emptyList(),
+    hasPathDecisions: Boolean = false) {
     val (tag, chip) = when (b.temporal) {
         Temporal.PAST -> "past" to "Faits du journal"; Temporal.NOW -> "now" to "Maintenant"
         Temporal.KNOWN_FUTURE -> "future" to "Intentions"; Temporal.FOG -> "fog" to "Au-delà du planning"
@@ -395,7 +430,7 @@ private fun Lens(scene: LifeTimelineScene, b: Bucket, planningReadable: Boolean,
                     TextButton({ ask(com.programmesport.experience.copilot.SelfNode.Period(b.start, b.end)) }, modifier = Modifier.testTag("timeline-lens-ask")) { Text("Demander") }
                 }
             }
-            // IA-6 : le récit d'une période passée, rédigé par l'IA en ligne sur les faits ci-dessous (aucune intention, aucun futur).
+            // IA-6 : le récit d'une période passée, rédigé par l'IA sur les faits ci-dessous (aucune intention, aucun futur).
             if (b.temporal == Temporal.PAST && !b.isEmpty) PeriodStory(b)
             val figures = LifeTimeline.lensFiguresFr(b)
             if (figures.isNotEmpty()) FlowRow(horizontalArrangement = Arrangement.spacedBy(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -408,14 +443,15 @@ private fun Lens(scene: LifeTimelineScene, b: Bucket, planningReadable: Boolean,
                 }
             }
             if (b.doneSeconds.isNotEmpty()) LaneBar(scene, b)
-            if (b.isEmpty) Text(LifeTimeline.emptyLensFr(b, scene), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("timeline-lens-empty"))
+            if (b.isEmpty) Text(if (hasPathDecisions) "Aucune activité sportive enregistrée sur cette période."
+                else LifeTimeline.emptyLensFr(b, scene), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("timeline-lens-empty"))
             if (!planningReadable && b.temporal != Temporal.PAST)
                 Text("Une partie du planning n'a pas pu être lue : aucun créneau inconnu n'est inventé, tes données sont intactes.", style = MaterialTheme.typography.bodySmall)
             val shown = b.events.sortedWith(compareBy<TimelineEvent> { !it.nature.isFact }.thenByDescending { it.at }).take(30)
             shown.forEach { EventCard(it, open) }
             if (conditions.isNotEmpty() && (b.temporal == Temporal.NOW || b.temporal == Temporal.KNOWN_FUTURE)) Column(
                 Modifier.testTag("timeline-lens-conditions"), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text("SOUS CONDITIONS", style = SportType.overline, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("Sous conditions", style = SportType.overline, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 conditions.forEach { c ->
                     Text(c.titleFr, style = MaterialTheme.typography.titleSmall)
                     Text(c.whyFr, style = MaterialTheme.typography.bodySmall)
@@ -489,7 +525,7 @@ private fun Futures(scene: LifeTimelineScene, conditions: List<ConditionalLine>,
     fun minutes(l: List<TimelineEvent>) = l.mapNotNull { it.seconds }.sum()
     Surface(shape = RoundedCornerShape(28.dp), color = colors.surfaceContainerLow, modifier = Modifier.padding(horizontal = 16.dp).fillMaxWidth().testTag("timeline-futures")) {
         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text("AVENIRS", style = SportType.overline, color = colors.onSurfaceVariant)
+            Text("Avenirs", style = SportType.overline, color = colors.onSurfaceVariant)
             Text("Tel qu'il est, jusqu'au ${java.time.format.DateTimeFormatter.ofPattern("d MMMM", java.util.Locale.FRENCH).format(scene.horizon)}",
                 style = MaterialTheme.typography.titleMedium)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -526,7 +562,7 @@ private fun FutureFigure(value: String, label: String, minutes: Long?) {
 
 @Composable
 private fun StateSwatch(filled: Boolean, dashed: Boolean) {
-    val c = Color(0xFFFF9446)
+    val c = Color(0xFFFF6B9A)
     Canvas(Modifier.size(width = 14.dp, height = 18.dp)) {
         val r = CornerRadius(3.dp.toPx())
         if (filled) drawRoundRect(c, cornerRadius = r)
@@ -554,11 +590,11 @@ private fun PeriodStory(b: Bucket) {
         LifeTimeline.lensFiguresFr(b).map { (v, label) -> "$v $label" } +
             b.events.filter { it.nature.isFact }.sortedBy { it.at }.take(12).map { "${it.titleFr} · ${it.detailFr} (${it.sourceFr})" }
     }
-    val told = rememberNarration(com.programmesport.FactNarrator.Scene.PERIOD, facts, b.labelFr)
+    val told = rememberScopedNarration(com.programmesport.FactNarrator.Scene.PERIOD, facts, b.labelFr)
     told?.let {
         Column(Modifier.testTag("timeline-lens-story"), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(it, style = MaterialTheme.typography.bodyLarge)
-            Text("Récit rédigé par l'IA en ligne à partir des faits ci-dessous.", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text("Récit rédigé par l'IA à partir des faits ci-dessous.", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }

@@ -1,0 +1,9 @@
+{
+  "exitCode": 0,
+  "source": "8fc99ce0d273174b479ba6c803334828c0cedc62",
+  "sourceFingerprint": "031f754b55085f4fa28715717049c4987f6faa31e50056d2af0a25a55d489eaf",
+  "inputsUnchanged": true,
+  "sdkUnchanged": true,
+  "finishedUtc": "2026-11-04T01:13:24.283394+00:00",
+  "capturedBy": "parent subprocess.wait, persisted independently of tool session"
+}

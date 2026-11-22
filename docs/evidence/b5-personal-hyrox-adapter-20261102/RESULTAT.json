@@ -1,0 +1,136 @@
+{
+  "distinctPassed": 17,
+  "skipped": 0,
+  "productionCommit": "7c5f6a37c4d3578359eab46680a3bed0b709353c",
+  "finalTestCommit": "54c2f5d2ec451ae40a32eca3291f76310822d0cd",
+  "runs": [
+    {
+      "run": "run01",
+      "suites": [
+        {
+          "name": "com.programmesport.chemin.c5.D35CanonicalDeclarationsTest",
+          "tests": "12",
+          "skipped": "0",
+          "failures": "0",
+          "errors": "0",
+          "timestamp": "2026-11-02T19:11:16.092Z",
+          "hostname": "307fb7d058d1",
+          "time": "0.415"
+        },
+        {
+          "name": "com.programmesport.chemin.c5.PersonalHyroxDeclarationAdapterTest",
+          "tests": "5",
+          "skipped": "0",
+          "failures": "1",
+          "errors": "0",
+          "timestamp": "2026-11-02T19:11:15.232Z",
+          "hostname": "307fb7d058d1",
+          "time": "0.856"
+        }
+      ]
+    },
+    {
+      "run": "run02",
+      "suites": [
+        {
+          "name": "com.programmesport.chemin.c5.PersonalHyroxDeclarationAdapterTest",
+          "tests": "1",
+          "skipped": "0",
+          "failures": "0",
+          "errors": "0",
+          "timestamp": "2026-11-02T19:15:54.463Z",
+          "hostname": "307fb7d058d1",
+          "time": "0.294"
+        }
+      ]
+    }
+  ],
+  "methods": [
+    {
+      "artifact": "run01/TEST-com.programmesport.chemin.c5.D35CanonicalDeclarationsTest.xml",
+      "method": "measuredMethodsCannotBypassTestsAndRestrictionsStillApplyToDeclarations",
+      "classname": "com.programmesport.chemin.c5.D35CanonicalDeclarationsTest"
+    },
+    {
+      "artifact": "run01/TEST-com.programmesport.chemin.c5.D35CanonicalDeclarationsTest.xml",
+      "method": "burpeeStationPreservesExactRepetitions",
+      "classname": "com.programmesport.chemin.c5.D35CanonicalDeclarationsTest"
+    },
+    {
+      "artifact": "run01/TEST-com.programmesport.chemin.c5.D35CanonicalDeclarationsTest.xml",
+      "method": "metadataEditsDeletionPackAndForgedSourcesInvalidateExactAdmission",
+      "classname": "com.programmesport.chemin.c5.D35CanonicalDeclarationsTest"
+    },
+    {
+      "artifact": "run01/TEST-com.programmesport.chemin.c5.D35CanonicalDeclarationsTest.xml",
+      "method": "personalBrickPreservesDeclaredSequence",
+      "classname": "com.programmesport.chemin.c5.D35CanonicalDeclarationsTest"
+    },
+    {
+      "artifact": "run01/TEST-com.programmesport.chemin.c5.D35CanonicalDeclarationsTest.xml",
+      "method": "explicitSelectionIsRequiredEvenWithOneOrSeveralActualDeclarations",
+      "classname": "com.programmesport.chemin.c5.D35CanonicalDeclarationsTest"
+    },
+    {
+      "artifact": "run01/TEST-com.programmesport.chemin.c5.D35CanonicalDeclarationsTest.xml",
+      "method": "actualC4DeclarationReplaysAndHeldPathRoundTripsWithoutMethodWireMigration",
+      "classname": "com.programmesport.chemin.c5.D35CanonicalDeclarationsTest"
+    },
+    {
+      "artifact": "run01/TEST-com.programmesport.chemin.c5.D35CanonicalDeclarationsTest.xml",
+      "method": "metadataUsesTheSameFourProfileScopesAndNeverCreatesAnAquaticLesson",
+      "classname": "com.programmesport.chemin.c5.D35CanonicalDeclarationsTest"
+    },
+    {
+      "artifact": "run01/TEST-com.programmesport.chemin.c5.D35CanonicalDeclarationsTest.xml",
+      "method": "legacyGoalSourcesRemainAvailableWithoutChoosingAnAmbiguousSourceKind",
+      "classname": "com.programmesport.chemin.c5.D35CanonicalDeclarationsTest"
+    },
+    {
+      "artifact": "run01/TEST-com.programmesport.chemin.c5.D35CanonicalDeclarationsTest.xml",
+      "method": "personalChainUsesHyroxPrograms",
+      "classname": "com.programmesport.chemin.c5.D35CanonicalDeclarationsTest"
+    },
+    {
+      "artifact": "run01/TEST-com.programmesport.chemin.c5.D35CanonicalDeclarationsTest.xml",
+      "method": "revisionsVersionsPackAndDuplicateHeadsFailClosedWithoutChoosingAnotherSource",
+      "classname": "com.programmesport.chemin.c5.D35CanonicalDeclarationsTest"
+    },
+    {
+      "artifact": "run01/TEST-com.programmesport.chemin.c5.D35CanonicalDeclarationsTest.xml",
+      "method": "metadataConfigurationFeedsActualC4WithoutCreatingAnyCanonicalOrInputGoal",
+      "classname": "com.programmesport.chemin.c5.D35CanonicalDeclarationsTest"
+    },
+    {
+      "artifact": "run01/TEST-com.programmesport.chemin.c5.D35CanonicalDeclarationsTest.xml",
+      "method": "swimSchoolSupervisedScope",
+      "classname": "com.programmesport.chemin.c5.D35CanonicalDeclarationsTest"
+    },
+    {
+      "artifact": "run01/TEST-com.programmesport.chemin.c5.PersonalHyroxDeclarationAdapterTest.xml",
+      "method": "unsupportedSkiErgIsARealRefusalRatherThanAnAllowedCustomSequence",
+      "classname": "com.programmesport.chemin.c5.PersonalHyroxDeclarationAdapterTest"
+    },
+    {
+      "artifact": "run01/TEST-com.programmesport.chemin.c5.PersonalHyroxDeclarationAdapterTest.xml",
+      "method": "sourceAmendmentAndTombstoneNeverSilentlySelectAnotherPersonalChain",
+      "classname": "com.programmesport.chemin.c5.PersonalHyroxDeclarationAdapterTest"
+    },
+    {
+      "artifact": "run01/TEST-com.programmesport.chemin.c5.PersonalHyroxDeclarationAdapterTest.xml",
+      "method": "canonicalPersonalSequenceFlowsThroughTheActualOfferC4AndHeldWithExactSolverBytes",
+      "classname": "com.programmesport.chemin.c5.PersonalHyroxDeclarationAdapterTest"
+    },
+    {
+      "artifact": "run01/TEST-com.programmesport.chemin.c5.PersonalHyroxDeclarationAdapterTest.xml",
+      "method": "aRealHeldV1RemainsReadableAndRequiresVoluntaryMethodV2Adoption",
+      "classname": "com.programmesport.chemin.c5.PersonalHyroxDeclarationAdapterTest"
+    },
+    {
+      "artifact": "run02/TEST-com.programmesport.chemin.c5.PersonalHyroxDeclarationAdapterTest.xml",
+      "method": "customOrderKeepsRecoveryPainAndTheWholeSolverBudgetAsRefusals",
+      "classname": "com.programmesport.chemin.c5.PersonalHyroxDeclarationAdapterTest"
+    }
+  ],
+  "note": "16 pass in run01; only budget fixture 1→5 min changes for run02, no production change or replay of the other sixteen."
+}

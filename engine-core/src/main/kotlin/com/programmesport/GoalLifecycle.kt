@@ -124,7 +124,8 @@ object GoalLifecycle {
                 }
             )
             append(" Les séances, mesures et résultats déjà enregistrés sont conservés.")
-            append(" Cette action ne peut pas être annulée depuis l'application.")
+            // Recette S21+ (G2) : la suppression d'un programme propose « Annuler » dans le bandeau ; ne pas dire l'inverse.
+            append(" Juste après, « Annuler » dans le bandeau le rétablit pendant quelques secondes ; ensuite, ce n'est plus possible depuis l'application.")
         }
     }
 }

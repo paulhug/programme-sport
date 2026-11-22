@@ -1,0 +1,37 @@
+> Task :app-ui:testDebugUnitTest
+
+AmbitionPlannedSessionSafetyTest > amendingAnActivePainBlocksTheOldPlannedActivityWithoutEditingItOrStartingASession STARTED
+
+AmbitionRevisionControllerTest > oneRelevantCompletedRunCannotLeaveBothAQualifiedRevisionAndReconfirmationUnavailable STARTED
+
+AmbitionRevisionControllerTest > oneRelevantCompletedRunCannotLeaveBothAQualifiedRevisionAndReconfirmationUnavailable FAILED
+    java.lang.AssertionError: Actual controller dead end after one completed run: stage=CURRENT, limits=[Le chemin adopté garde sa date et ses références. Ses anciennes candidates sont documentaires ; elles ne sont pas lancées depuis cette comparaison., Aucune activité existante n'est ajoutée, remplacée ou supprimée par cette révision., Position dans le chapitre, trajectoire et écart à la cible non calculés., Un fait autre qu’une activité réalisée a changé : relire les preuves, contraintes et conditions du chemin.], errors=[], C4=custom-running-easy-path-a0/energy.aerobic_base[modality=run]: exists=false, plan=false, steps=false, sources=false, envelope=PathTimeEnvelope(civilDay=2026-11-02, zoneId=UTC, estimatedMinutes=62, declaredBudgetMinutes=180, committedMinutes=0) -> null; custom-running-support-path-a0/energy.aerobic_base[modality=run]: exists=false, plan=false, steps=false, sources=false, envelope=PathTimeEnvelope(civilDay=2026-11-03, zoneId=UTC, estimatedMinutes=32, declaredBudgetMinutes=180, committedMinutes=0) -> null; custom-running-specific-path-a0/energy.aerobic_base[modality=run]-SYNTHETIC-c7-reference: exists=true, plan=true, steps=true, sources=true, envelope=PathTimeEnvelope(civilDay=2026-11-04, zoneId=UTC, estimatedMinutes=48, declaredBudgetMinutes=180, committedMinutes=0) -> PathTimeEnvelope(civilDay=2026-11-04, zoneId=UTC, estimatedMinutes=48, declaredBudgetMinutes=180, committedMinutes=0); custom-running-easy-path-a0/energy.aerobic_base[modality=run]: exists=false, plan=false, steps=false, sources=false, envelope=PathTimeEnvelope(civilDay=2026-11-05, zoneId=UTC, estimatedMinutes=62, declaredBudgetMinutes=180, committedMinutes=0) -> null; custom-running-support-path-a0/energy.aerobic_base[modality=run]: exists=false, plan=false, steps=false, sources=false, envelope=PathTimeEnvelope(civilDay=2026-11-06, zoneId=UTC, estimatedMinutes=32, declaredBudgetMinutes=180, committedMinutes=0) -> null
+        at org.junit.Assert.fail(Assert.java:89)
+        at org.junit.Assert.assertTrue(Assert.java:42)
+        at com.programmesport.adaptive.AmbitionRevisionControllerTest.oneRelevantCompletedRunCannotLeaveBothAQualifiedRevisionAndReconfirmationUnavailable(AmbitionRevisionControllerTest.kt:166)
+
+AmbitionRevisionControllerTest > isolatedCompletedActivityHasAnExplicitP4ReconfirmationThenAllowsTheNextExactPlacement STARTED
+
+AmbitionRevisionControllerTest > isolatedCompletedActivityHasAnExplicitP4ReconfirmationThenAllowsTheNextExactPlacement FAILED
+    java.lang.AssertionError: STABLE after a harmless completion needs a real decision: stage=CURRENT, limits=[Le chemin adopté garde sa date et ses références. Ses anciennes candidates sont documentaires ; elles ne sont pas lancées depuis cette comparaison., Aucune activité existante n'est ajoutée, remplacée ou supprimée par cette révision., Position dans le chapitre, trajectoire et écart à la cible non calculés., Un fait autre qu’une activité réalisée a changé : relire les preuves, contraintes et conditions du chemin.], C4=custom-running-easy-path-a0/energy.aerobic_base[modality=run]: exists=false, plan=false, steps=false, sources=false, envelope=PathTimeEnvelope(civilDay=2026-11-02, zoneId=UTC, estimatedMinutes=62, declaredBudgetMinutes=180, committedMinutes=0) -> null; custom-running-support-path-a0/energy.aerobic_base[modality=run]: exists=false, plan=false, steps=false, sources=false, envelope=PathTimeEnvelope(civilDay=2026-11-03, zoneId=UTC, estimatedMinutes=32, declaredBudgetMinutes=180, committedMinutes=0) -> null; custom-running-specific-path-a0/energy.aerobic_base[modality=run]-SYNTHETIC-c7-reference: exists=true, plan=true, steps=true, sources=true, envelope=PathTimeEnvelope(civilDay=2026-11-04, zoneId=UTC, estimatedMinutes=48, declaredBudgetMinutes=180, committedMinutes=0) -> PathTimeEnvelope(civilDay=2026-11-04, zoneId=UTC, estimatedMinutes=48, declaredBudgetMinutes=180, committedMinutes=0); custom-running-easy-path-a0/energy.aerobic_base[modality=run]: exists=false, plan=false, steps=false, sources=false, envelope=PathTimeEnvelope(civilDay=2026-11-05, zoneId=UTC, estimatedMinutes=62, declaredBudgetMinutes=180, committedMinutes=0) -> null; custom-running-support-path-a0/energy.aerobic_base[modality=run]: exists=false, plan=false, steps=false, sources=false, envelope=PathTimeEnvelope(civilDay=2026-11-06, zoneId=UTC, estimatedMinutes=32, declaredBudgetMinutes=180, committedMinutes=0) -> null
+        at org.junit.Assert.fail(Assert.java:89)
+        at org.junit.Assert.assertTrue(Assert.java:42)
+        at com.programmesport.adaptive.AmbitionRevisionControllerTest.isolatedCompletedActivityHasAnExplicitP4ReconfirmationThenAllowsTheNextExactPlacement(AmbitionRevisionControllerTest.kt:129)
+
+3 tests completed, 2 failed
+
+> Task :app-ui:testDebugUnitTest FAILED
+
+[Incubating] Problems report is available at: file:///workspace/ambition-c7-integration/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':app-ui:testDebugUnitTest'.
+> There were failing tests. See the report at: file:///workspace/ambition-c7-integration/app-ui/build/reports/tests/testDebugUnitTest/index.html
+
+* Try:
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+
+BUILD FAILED in 1m
+93 actionable tasks: 2 executed, 91 up-to-date

@@ -1,0 +1,34 @@
+{
+  "sourcePin": "8f6d13628da50a0b129f45f19571873b9b79cd1a",
+  "patch": "/tmp/body-main-publication.patch",
+  "sha256": "67e687bc996fa2f63a01e6074fef82cbbf0588e980038de77148ab0663e4bbbc",
+  "sites": {
+    "LivingBody2027.kt": 1,
+    "DigitalBody2027.kt": 2
+  },
+  "beforeHashes": {
+    "LivingBody2027.kt": "0de9f1d4085a14d746e6746e97700e569f15817577f90fbe8ff416e0d573a929",
+    "DigitalBody2027.kt": "ed19b5653437b4858fc0e6a5cfb58264fa2905c2a48ec7e8bc817173664f3f5c"
+  },
+  "afterHashes": {
+    "LivingBody2027.kt": "cf2c102081a80e3dc2815ee19b68a5d09054a3a851b83aa8f0da22f6eba6a7d0",
+    "DigitalBody2027.kt": "73dea73c51bdabf3c444cf7f503e0138a061e6a532899d62abd65358e3d71881"
+  },
+  "basis": "Defensive explicit Main.immediate ownership for the same produceState Default-return publication boundary exposed by real GuideThumbnailAndroidTest legacy Compose v1 failure. No separate Living/Digital/S21 crash reproduced.",
+  "preserved": [
+    "All original calculation bodies unchanged except indentation",
+    "Dispatchers.Default still executes reading/scene compilation/renderBody",
+    "produceState keys/initial states and cancellation handlers unchanged",
+    "No visual/rules/data/schema/test modifications"
+  ],
+  "targetedHostTests": [
+    "LivingBody2027StatesTest (5: includes actual Looper assertion reader offMain, reading/failed/missingFigure/empty states)",
+    "DigitalBodyComparisonAccessibilityTest (comparison semantics/restoration at large text)",
+    "DigitalBodyJourneyTest (6: scene/layer/region/theme/largeText/empty/reducedMotion)",
+    "ChaptersJourneyTest body export case (body-share-image async preview)"
+  ],
+  "nativeContext": "NativeDigitalBodyC14DeviceTest uses real DigitalBody2027; collector remains action-to-semantics only, no physical performance visa.",
+  "testsExecuted": false,
+  "GradleExecuted": false,
+  "status": "Pending targeted root qualification; no green runtime claim."
+}

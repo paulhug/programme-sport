@@ -1,0 +1,46 @@
+{
+  "source": "8d3d5b98bff9e708934f78e60b6f0fe96bce0834",
+  "tree": "1fa27cbeee460cebd758a43a7688a480901f11a2",
+  "counts": {
+    "PASS": 2,
+    "FAIL": 3,
+    "ERROR": 0,
+    "SKIP": 0
+  },
+  "expectedRedPatternConfirmed": true,
+  "checks": {
+    "actualExitPersistedBeforeParsing": true,
+    "preparedHelpersUnchanged": true,
+    "exactSelectedClasses": true,
+    "closedFreshObserver": false,
+    "exitZero": false,
+    "sourceUnchanged": true,
+    "cleanSource": true,
+    "sameHead": true,
+    "sdkUnchanged": true,
+    "nonemptyTests": true,
+    "zeroFailureErrorSkip": false,
+    "uniqueCases": true,
+    "allExpectedClassesPresent": true,
+    "freshXml": true,
+    "observedExactlyOnce": true,
+    "unitTaskExecuted": false,
+    "engineTaskNotSelected": true,
+    "exactCaseCounts": true,
+    "closedMethodIdentities": true,
+    "allSelectedTasksExecuted": false,
+    "exactSdkMethodIdentities": true
+  },
+  "gatePassed": false,
+  "lint": {
+    "status": "NOT_SELECTED",
+    "inheritedReportIgnored": true
+  },
+  "observerModeIsNotSuiteScope": "full watcher mode with exact targeted Health/Planning selection; not nine-module qualification",
+  "expectedClassCount": 2,
+  "actualClassCount": 2,
+  "limits": [
+    "Exact root-provided selection only; no inherited full or physical results.",
+    "AndroidTest compilation and Lint do not execute GL, callbacks on screen or physical Health Connect."
+  ]
+}

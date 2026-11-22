@@ -1,6 +1,7 @@
 package com.programmesport.adaptive
 
 import com.programmesport.healtharchive.HealthDataStore
+import com.programmesport.ScreenFailures
 import java.math.BigDecimal
 import java.math.RoundingMode
 import java.time.LocalDate
@@ -18,11 +19,17 @@ internal class HealthFactsTool(
     private val open: suspend () -> HealthDataStore,
     private val permitted: suspend () -> Boolean,
     private val zone: ZoneId = ZoneId.systemDefault(),
-    private val today: () -> LocalDate = { LocalDate.now(zone) },
+    private val today: (() -> LocalDate)? = null,
+    private val currentZone: () -> ZoneId = { zone },
+    private val accessRevision: (() -> Any)? = null,
+    private val sportPort: (HealthDataStore) -> HealthSportFacts.Port = HealthSportFacts::archive,
 ) : com.programmesport.ExternalTool {
+    override fun requiresHealthAccess(arguments: kotlinx.serialization.json.JsonObject) = true
     override val spec = com.programmesport.ToolSpec("lire_sante_mesures",
         "Mesures de santé enregistrées sur le téléphone : sommeil (nuits, durée fournie par la source, fenêtre coucher-réveil, score), " +
-            "poids (mesures, dernière valeur, évolution d'une même série) ou pas (par source, jamais additionnées). Période : aujourd'hui, 7, 30 ou 90 jours, ou des dates.",
+            "poids, pas, distance, calories actives, fréquence cardiaque et autres familles sport déjà importées. " +
+            "catalogue décrit les 31 familles Health Connect autorisées et leur présence dans la fenêtre ; aucune permission ni import déclenché. " +
+            "Totaux journaliers reçus seulement, séries de fréquence cardiaque séparées par source, aucun diagnostic. Période : aujourd'hui, 7, 30 ou 90 jours, ou des dates.",
         kotlinx.serialization.json.buildJsonObject {
             fun prop(d: String, enum: List<String>? = null) = kotlinx.serialization.json.buildJsonObject {
                 put("type", kotlinx.serialization.json.JsonPrimitive("string")); put("description", kotlinx.serialization.json.JsonPrimitive(d))
@@ -30,7 +37,7 @@ internal class HealthFactsTool(
             }
             put("type", kotlinx.serialization.json.JsonPrimitive("object"))
             put("properties", kotlinx.serialization.json.buildJsonObject {
-                put("mesure", prop("La mesure", listOf("sommeil", "poids", "pas")))
+                put("mesure", prop("La mesure ou la famille exacte", listOf("sommeil", "poids", "pas", "distance", "calories_actives", "frequence_cardiaque", "catalogue") + HealthSportFacts.catalog.map { it.type }))
                 put("periode", prop("La période", listOf("aujourd_hui", "7_jours", "30_jours", "90_jours", "dates")))
                 put("du", prop("Début AAAA-MM-JJ, si période = dates"))
                 put("au", prop("Fin AAAA-MM-JJ, si période = dates"))
@@ -40,29 +47,53 @@ internal class HealthFactsTool(
 
     override suspend fun run(arguments: kotlinx.serialization.json.JsonObject): com.programmesport.ToolOutput {
         fun s(k: String) = (arguments[k] as? kotlinx.serialization.json.JsonPrimitive)?.content?.trim()?.takeIf { it.isNotEmpty() }
-        if (!permitted()) return com.programmesport.ToolOutput("Accès Santé de l'Assistant ou consentement Santé en ligne désactivé : aucune mesure lue.")
-        val now = today()
+        fun denied()=com.programmesport.ToolOutput("Accès Santé de l'Assistant ou consentement Santé en ligne désactivé : aucune mesure transmise.")
+        val authorization=accessRevision?.invoke()
+        if (!permitted()) return denied()
+        val activeZone=currentZone()
+        val now = today?.invoke() ?: LocalDate.now(activeZone)
         val window = when (s("periode") ?: "7_jours") {
             "aujourd_hui" -> HealthFacts.Window.today(now)
             "30_jours" -> HealthFacts.Window.lastDays(30, now)
             "90_jours" -> HealthFacts.Window.lastDays(90, now)
             "dates" -> {
                 val from = s("du")?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
-                val to = s("au")?.let { runCatching { LocalDate.parse(it) }.getOrNull() } ?: now
-                if (from == null || from.isAfter(to) || to.isAfter(now)) return com.programmesport.ToolOutput("Dates attendues au format AAAA-MM-JJ, début avant fin, pas dans le futur.")
+                // Only an omitted end date means today. An explicit malformed end must not
+                // silently widen the requested reading to a different period.
+                val to = if ("au" !in arguments) now else
+                    s("au")?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+                if (from == null || to == null || from.isAfter(to) || to.isAfter(now)) return com.programmesport.ToolOutput("Dates attendues au format AAAA-MM-JJ, début avant fin, pas dans le futur.")
                 HealthFacts.Window.between(from, to)
             }
-            else -> HealthFacts.Window.lastDays(7, now)
+            "7_jours" -> HealthFacts.Window.lastDays(7, now)
+            else -> return com.programmesport.ToolOutput("Période attendue : aujourd'hui, 7, 30 ou 90 jours, ou des dates explicites.")
         }
+        val selected = s("mesure")
+        val type = when (selected) {
+            "distance" -> "DistanceRecord"
+            "calories_actives" -> "ActiveCaloriesBurnedRecord"
+            "frequence_cardiaque" -> "HeartRateRecord"
+            else -> selected?.takeIf { code -> HealthSportFacts.catalog.any { it.type == code } }
+        }
+        if (selected !in setOf("sommeil", "poids", "pas", "catalogue") && type == null)
+            return com.programmesport.ToolOutput("Cette mesure ne fait pas partie du périmètre sport autorisé. Aucune archive ouverte ; utilise catalogue pour les familles disponibles à la lecture.")
+        var sourcesCurrent:()->Boolean={true}
         val text = runCatching {
             val data = open()
+            val revision=data.changes.value
+            val presentation=data.presentationEpoch.value
+            sourcesCurrent={data.changes.value==revision && data.presentationEpoch.value==presentation}
+            if(!permitted() || accessRevision?.invoke() !== authorization)return denied()
             when (s("mesure")) {
-                "sommeil" -> HealthFactsText.sleep(HealthFacts.sleepNights(data, window, zone), zone)
-                "poids" -> HealthFactsText.weight(HealthFacts.weight(data, window, zone), zone)
-                "pas" -> HealthFactsText.steps(HealthFacts.steps(data, window, zone))
-                else -> "Mesure attendue : sommeil, poids ou pas."
+                "sommeil" -> HealthFactsText.sleep(HealthFacts.sleepNights(data, window, activeZone), activeZone)
+                "poids" -> HealthFactsText.weight(HealthFacts.weight(data, window, activeZone), activeZone)
+                "pas" -> HealthFactsText.steps(HealthFacts.steps(data, window, activeZone))
+                "catalogue" -> HealthSportFactsText.catalog(HealthFacts.sportCatalog(data, window, activeZone, sportPort(data)))
+                else -> HealthSportFactsText.facts(HealthFacts.sport(data, requireNotNull(type), window, activeZone, sportPort(data)))
             }
-        }.getOrElse { if (it is kotlin.coroutines.cancellation.CancellationException) throw it; "Archive Santé illisible pour le moment : aucune mesure n'est inventée." }
+        }.getOrElse { if (it is kotlin.coroutines.cancellation.CancellationException || ScreenFailures.fatal(it)) throw it; "Archive Santé illisible pour le moment : aucune mesure n'est inventée." }
+        if(!permitted() || accessRevision?.invoke() !== authorization)return denied()
+        if(!sourcesCurrent() || currentZone()!=activeZone)return com.programmesport.ToolOutput("Les sources, tes corrections ou le fuseau ont changé pendant la lecture. Réessaie pour relire les faits à jour ; aucun chiffre transmis.")
         return com.programmesport.ToolOutput(text)
     }
 }
@@ -119,9 +150,11 @@ internal object HealthFactsText {
                 s.days.sortedByDescending { it.day }.take(14).forEach { d ->
                     append("- ${DAY.format(d.day)} : ")
                     append(d.receivedTotal?.let { "${it.setScale(0, RoundingMode.HALF_UP).toPlainString()} pas reçus" } ?: "total non calculable (${d.issues.joinToString().ifBlank { "intervalles incertains" }})")
+                    d.dailyReadAt?.let {append(" ; lecture fournisseur $it")}
                     if (!d.covered) append(", journée incomplète")
                     appendLine(".")
                 }
+                if(s.days.size>14)appendLine("${s.days.size-14} jour(s) reçu(s) plus ancien(s) non détaillé(s).")
             }
             append(r.limitsFr)
         }

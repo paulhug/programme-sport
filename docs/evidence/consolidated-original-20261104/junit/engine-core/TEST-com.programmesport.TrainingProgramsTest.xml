@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.TrainingProgramsTest" tests="14" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:01:20.799Z" hostname="9539f5c5dc39" time="0.003">
+  <properties/>
+  <testcase name="it is not offered when no running goal is live" classname="com.programmesport.TrainingProgramsTest" time="0.002"/>
+  <testcase name="distant deadlines are counted in weeks, close ones in days" classname="com.programmesport.TrainingProgramsTest" time="0.001"/>
+  <testcase name="a passed deadline is stated plainly rather than as a negative countdown" classname="com.programmesport.TrainingProgramsTest" time="0.0"/>
+  <testcase name="a goal outside any programme gets its own plan entry" classname="com.programmesport.TrainingProgramsTest" time="0.0"/>
+  <testcase name="a direction without a result is served by the adaptive plan, never duplicated" classname="com.programmesport.TrainingProgramsTest" time="0.0"/>
+  <testcase name="paused and archived goals do not appear" classname="com.programmesport.TrainingProgramsTest" time="0.0"/>
+  <testcase name="a goal carried by a programme is listed once, through that programme" classname="com.programmesport.TrainingProgramsTest" time="0.0"/>
+  <testcase name="grouping preserves every entry and every family" classname="com.programmesport.TrainingProgramsTest" time="0.0"/>
+  <testcase name="the adaptive plan is always offered, even with nothing recorded yet" classname="com.programmesport.TrainingProgramsTest" time="0.0"/>
+  <testcase name="plans are ordered by priority, then by how soon they fall due" classname="com.programmesport.TrainingProgramsTest" time="0.0"/>
+  <testcase name="the running sessions view stays one tap away when a running goal is live" classname="com.programmesport.TrainingProgramsTest" time="0.0"/>
+  <testcase name="a goal in an archived programme is not hidden with it" classname="com.programmesport.TrainingProgramsTest" time="0.0"/>
+  <testcase name="a deadline alone is enough to make a plan d'objectif" classname="com.programmesport.TrainingProgramsTest" time="0.0"/>
+  <testcase name="free sessions are always available, plan or no plan" classname="com.programmesport.TrainingProgramsTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

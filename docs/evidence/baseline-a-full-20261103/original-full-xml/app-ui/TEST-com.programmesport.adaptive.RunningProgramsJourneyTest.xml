@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.RunningProgramsJourneyTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:42:52.483Z" hostname="9539f5c5dc39" time="2.184">
+  <properties/>
+  <testcase name="AdaptiveProgramIsReachableShowsCompleteOptionalSessionsAndStartsWithoutInventingAResult[34]" classname="com.programmesport.adaptive.RunningProgramsJourneyTest" time="1.046"/>
+  <testcase name="AdaptiveProgramIsReachableShowsCompleteOptionalSessionsAndStartsWithoutInventingAResult" classname="com.programmesport.adaptive.RunningProgramsJourneyTest" time="1.13"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

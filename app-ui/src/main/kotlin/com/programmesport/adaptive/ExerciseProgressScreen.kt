@@ -31,6 +31,11 @@ fun ProgressScreen(
     deleteMeasure: (Observation) -> Unit = {},
     openHealth: () -> Unit = {},
     manageGoal: ((String) -> Unit)? = null,
+    onInspectSource: ((com.programmesport.experience.ambition.ProofSource) -> Unit)? = null,
+    readAmbitionFacts: (suspend () -> com.programmesport.chemin.c4.PathFacts)? = null,
+    ambitionHeadRevisions: kotlinx.coroutines.flow.Flow<List<String>>? = null,
+    readAmbitionRevision: (suspend () -> String)? = null,
+    onOpenProgressSource: ((GoalProgressSourceLease)->Unit)? = null,
 ) {
     var section by rememberSaveable { mutableStateOf("summary") }
     val holder = rememberSaveableStateHolder()
@@ -43,11 +48,15 @@ fun ProgressScreen(
         holder.SaveableStateProvider(section) {
             when (section) {
                 // Progrès 2027 (PROGRESS-2027) : faits de la période, lignes comparables, détails-instruments.
-                "summary" -> Progress2027Host(pack, state, history, { section = it }, newGoal, tests, manageGoal) { period -> ProgressRhythm(state, period) }
-                "body" -> Page("Évolution corporelle", "Mesures observées, sources conservées") {
-                    WideButton("Ajouter une mesure", onClick = measure)
-                    ObservationProgressPanel(state.observations, editMeasure, deleteMeasure)
+                // Repos et activité (§8) : le journal d'un côté, les nuits Santé de l'autre, après le rythme.
+                "summary" -> Progress2027Host(pack, state, history, { section = it }, newGoal, tests, manageGoal,onOpenProgressSource) { period ->
+                    ProgressRhythm(state, period)
+                    ProgressRestActivity2027(state.activities, period, openHealth)
                 }
+                "body" -> BodyProgress2027(state.observations, measure, editMeasure, deleteMeasure, openHealth)
+                "ambitions" -> ProgressAmbitionCapacities2027(state.goals, pack, onInspectSource = onInspectSource,
+                    readAmbitionFacts = readAmbitionFacts, ambitionHeadRevisions = ambitionHeadRevisions,
+                    readAmbitionRevision = readAmbitionRevision)
                 "overview" ->
                     OverviewProgressScreen(state, pack, history, newGoal, editGoal, measure, editMeasure, deleteMeasure) {section="quality"}
                 "quality" ->
@@ -156,7 +165,7 @@ fun ExerciseProgressScreen(
                 chosen = it
             }
             SignatureSurface(SignatureTone.CALM) {
-                Overline("REPÈRES PAR EXERCICE")
+                Overline("Repères par exercice")
                 Text(exercise.fr, style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold)
                 Text("Retrouve tes séances, compare tes résultats et relis la technique du geste.", style = MaterialTheme.typography.bodyLarge)
                 ExerciseDetailsTag { openExercise(exercise) }

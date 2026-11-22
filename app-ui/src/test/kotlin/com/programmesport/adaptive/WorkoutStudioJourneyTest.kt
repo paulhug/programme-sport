@@ -17,7 +17,9 @@ import org.robolectric.annotation.GraphicsMode
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class WorkoutStudioJourneyTest {
     @get:Rule val compose = createAndroidComposeRule<MainActivity>()
-    private fun vm() = ViewModelProvider(compose.activity)[AppModel::class.java]
+    // Cached after the first read on Main: repository fixtures call vm() off Main, where the Activity is unreachable.
+    private var vmCached: AppModel? = null
+    private fun vm(): AppModel = vmCached ?: ViewModelProvider(compose.activity)[AppModel::class.java].also { vmCached = it }
     private fun waitFor(label: String, predicate: () -> Boolean) = compose.awaitOrDump(label, 20_000, predicate)
     private fun click(text: String) {
         waitFor(text) { !vm().busy.value && compose.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty() }
@@ -25,18 +27,18 @@ class WorkoutStudioJourneyTest {
         if (!node.isDisplayed()) node.performScrollTo()
         // Le défilement laisse passer l'enregistrement différé du brouillon (600 ms) : attendre qu'il se termine.
         waitFor("$text disponible après défilement") { !vm().busy.value && runCatching { node.assertIsEnabled() }.isSuccess }
-        node.assertIsDisplayed().assertIsEnabled().performClick()
+        node.performScrollTo().assertIsDisplayed().assertIsEnabled().performClick()
     }
     private fun field(label: String, value: String) {
         waitFor("$label disponible") { compose.onAllNodesWithText(label).fetchSemanticsNodes().size == 1 }
         val node = compose.onNodeWithText(label)
         if (!node.isDisplayed()) node.performScrollTo()
         waitFor("$label visible") { node.isDisplayed() }
-        node.assertIsDisplayed().performTextReplacement(value)
+        node.performScrollTo().assertIsDisplayed().performTextReplacement(value)
     }
     private fun openStudio() {
         compose.onNodeWithTag("find-feature").performClick()
-        field("Que cherchez-vous ?", "composer")
+        field("Que cherches-tu ?", "composer")
         waitFor("Studio accessible") { compose.onAllNodesWithTag("global-search-hit-feature-builder").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("global-search-hit-feature-builder").performScrollTo().performClick()
         waitFor("Éditeur Studio ouvert") { compose.onAllNodesWithText("Nom de la séance").fetchSemanticsNodes().size == 1 }
@@ -46,7 +48,7 @@ class WorkoutStudioJourneyTest {
         val node = compose.onNodeWithTag(tag)
         if (!node.isDisplayed()) node.performScrollTo()
         waitFor("$tag visible après défilement") { node.isDisplayed() }
-        node.assertIsDisplayed().assertIsEnabled().performClick()
+        node.performScrollTo().assertIsDisplayed().assertIsEnabled().performClick()
     }
 
     @Test fun createSaveCloseReopenEditStartAndKeepOnlyThePerformedWork() {

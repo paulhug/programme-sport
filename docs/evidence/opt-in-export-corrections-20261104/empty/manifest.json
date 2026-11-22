@@ -1,0 +1,15 @@
+{
+  "base_source_sha": "7a434f8f5808093b8e28a5d55e3da5f7b967a6f4",
+  "patch_sha256": "22757bcb71fc81db191692f4efd078bdefe5e45d26cf5621ab04bf8afb8e3ad4",
+  "changed_conditions": 2,
+  "cause": "loaded false short-circuits semantic-tree synchronization before navigation; reorder identical conjuncts",
+  "unchanged": [
+    "20s timeout",
+    "EMPTY_TOUR opt-in",
+    "repository reset",
+    "three Studio captures and tab gestures",
+    "all screenshot files and semantics captures"
+  ],
+  "scanner_findings": [],
+  "gradle_executed": false
+}

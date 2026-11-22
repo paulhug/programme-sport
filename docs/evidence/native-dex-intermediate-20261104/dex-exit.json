@@ -1,0 +1,10 @@
+{
+  "exitCode": 0,
+  "source": "7a434f8f5808093b8e28a5d55e3da5f7b967a6f4",
+  "inputsUnchanged": true,
+  "finishedUtc": "2026-11-04T03:11:20.527733+00:00",
+  "apkBuilt": false,
+  "signingRequested": false,
+  "deviceTestsExecuted": 0,
+  "capturedBy": "parent subprocess.wait persisted independently of tool session"
+}

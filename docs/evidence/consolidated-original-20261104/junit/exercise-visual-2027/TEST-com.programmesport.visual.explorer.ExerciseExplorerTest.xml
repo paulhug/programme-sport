@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.visual.explorer.ExerciseExplorerTest" tests="16" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:09:08.292Z" hostname="9539f5c5dc39" time="0.869">
+  <properties/>
+  <testcase name="selectingAnErrorShowsItsFaultAtTheRightStep" classname="com.programmesport.visual.explorer.ExerciseExplorerTest" time="0.022"/>
+  <testcase name="corruptNativeEventsAreIgnored" classname="com.programmesport.visual.explorer.ExerciseExplorerTest" time="0.0"/>
+  <testcase name="explicitSelectionMatchesTouchAndRefusesHiddenTargets" classname="com.programmesport.visual.explorer.ExerciseExplorerTest" time="0.347"/>
+  <testcase name="viewportFollowsZoomAndPanAndStaysOnTheFigure" classname="com.programmesport.visual.explorer.ExerciseExplorerTest" time="0.033"/>
+  <testcase name="theRoleFilterChangesWhatIsPaintedNotOnlyWhatIsTouchable" classname="com.programmesport.visual.explorer.ExerciseExplorerTest" time="0.013"/>
+  <testcase name="hapticsFollowGesturesNotPlayback" classname="com.programmesport.visual.explorer.ExerciseExplorerTest" time="0.001"/>
+  <testcase name="tappingAMarkerOpensItsCuesAndTappingEmptySpaceClears" classname="com.programmesport.visual.explorer.ExerciseExplorerTest" time="0.024"/>
+  <testcase name="zoomIsBoundedKeepsTheFocusAndSignalsTheLimitOnce" classname="com.programmesport.visual.explorer.ExerciseExplorerTest" time="0.032"/>
+  <testcase name="playbackUsesTheLightRenderingAndAPausedFrameTheFullOne" classname="com.programmesport.visual.explorer.ExerciseExplorerTest" time="0.006"/>
+  <testcase name="reducedMotionRefusesAutoplayButKeepsScrubAndSteps" classname="com.programmesport.visual.explorer.ExerciseExplorerTest" time="0.0"/>
+  <testcase name="theSessionTempoNotationIsReadWithoutGuessing" classname="com.programmesport.visual.explorer.ExerciseExplorerTest" time="0.001"/>
+  <testcase name="theFrameIsStableThroughTheRepAndHoldsEveryMarker" classname="com.programmesport.visual.explorer.ExerciseExplorerTest" time="0.358"/>
+  <testcase name="setupViewShowsTheBarInTheHooksWithSetupMarkers" classname="com.programmesport.visual.explorer.ExerciseExplorerTest" time="0.004"/>
+  <testcase name="tappingAMuscleGivesItsRoleAndTheRoleFilterHidesIt" classname="com.programmesport.visual.explorer.ExerciseExplorerTest" time="0.006"/>
+  <testcase name="jointsAreTouchableOnlyWhenTheirLayerIsVisible" classname="com.programmesport.visual.explorer.ExerciseExplorerTest" time="0.02"/>
+  <testcase name="timelineFollowsTheGuideTempoAndBreathing" classname="com.programmesport.visual.explorer.ExerciseExplorerTest" time="0.001"/>
+  <system-out><![CDATA[opérations par image : lecture 161, arrêt 273
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

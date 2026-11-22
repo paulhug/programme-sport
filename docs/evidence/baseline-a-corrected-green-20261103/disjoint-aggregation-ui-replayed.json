@@ -1,0 +1,3254 @@
+{
+  "selectedDisjointCases": 311,
+  "counts": {
+    "passed": 311
+  },
+  "classCount": 65,
+  "groups": [
+    {
+      "group": "retained-core-090",
+      "source": "090cd92f653837073caad75e14b6ec04e75a2c76",
+      "classes": [
+        "com.programmesport.CwEngines002GoldenTest",
+        "com.programmesport.SessionActionSafetyRefusalTest",
+        "com.programmesport.WeeklyCapabilityTest"
+      ],
+      "classCount": 3,
+      "caseCounts": {
+        "passed": 10
+      },
+      "evidence": "/workspace/qualification-baseline-corrected/phase1-evidence"
+    },
+    {
+      "group": "retained-app-f03",
+      "source": "f03ce091985658963ff6b03d88db574d51bba164",
+      "classes": [
+        "com.programmesport.adaptive.ActivityCourseBindingTest",
+        "com.programmesport.adaptive.AmbitionAdoptionTest",
+        "com.programmesport.adaptive.AmbitionPlannedSessionSafetyTest",
+        "com.programmesport.adaptive.AmbitionRevisionControllerTest",
+        "com.programmesport.adaptive.AppModelJournalRecoveryTest",
+        "com.programmesport.adaptive.BackupConvergenceSafetyTest",
+        "com.programmesport.adaptive.RestoreHealthConsentSafetyTest"
+      ],
+      "classCount": 7,
+      "caseCounts": {
+        "passed": 31
+      },
+      "evidence": "/workspace/qualification-baseline-f03/phase1-evidence"
+    },
+    {
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "classes": [
+        "com.programmesport.adaptive.AmbitionConfigurationTest",
+        "com.programmesport.adaptive.AmbitionDeclarationSourceRepositoryTest",
+        "com.programmesport.adaptive.AmbitionPlacementApplicationJourneyTest",
+        "com.programmesport.adaptive.AmbitionRecreationJourneyTest",
+        "com.programmesport.adaptive.AquaticLearningPersistenceTest",
+        "com.programmesport.adaptive.AssistantMemoryIntegrationTest",
+        "com.programmesport.adaptive.AssistantPurgeRaceTest",
+        "com.programmesport.adaptive.BatteryCanonicalJourneyTest",
+        "com.programmesport.adaptive.BenchmarkIntegrationTest",
+        "com.programmesport.adaptive.CalibrationIntegrationTest",
+        "com.programmesport.adaptive.CoachCycleIntegrationTest",
+        "com.programmesport.adaptive.CoachJourneyTest",
+        "com.programmesport.adaptive.CorrectionIntegrationTest",
+        "com.programmesport.adaptive.D37MainPracticeJourneyTest",
+        "com.programmesport.adaptive.EditorialExportRelayTest",
+        "com.programmesport.adaptive.EditorialPersistenceTest",
+        "com.programmesport.adaptive.EncryptedBackupIntegrationTest",
+        "com.programmesport.adaptive.EquipmentRangeIntegrationTest",
+        "com.programmesport.adaptive.FunctionalConvergenceRepositoryTest",
+        "com.programmesport.adaptive.HealthIntegrationTest",
+        "com.programmesport.adaptive.HealthSyncIntegrationTest",
+        "com.programmesport.adaptive.HeldPathRepositoryTest",
+        "com.programmesport.adaptive.HeldPathTwelveWeekJourneyTest",
+        "com.programmesport.adaptive.LargeSportBackupRestoreTest",
+        "com.programmesport.adaptive.LiveEditIntegrationTest",
+        "com.programmesport.adaptive.LocalIntegrationTest",
+        "com.programmesport.adaptive.OutdoorLocalDataResetTest",
+        "com.programmesport.adaptive.PainFollowupIntegrationTest",
+        "com.programmesport.adaptive.PlanningJourneyTest",
+        "com.programmesport.adaptive.PlatformDurableRecoveryTest",
+        "com.programmesport.adaptive.PourquoiCheminToolContractTest",
+        "com.programmesport.adaptive.RecoveryIntegrationTest",
+        "com.programmesport.adaptive.RepositoryRestoreSafetyTest",
+        "com.programmesport.adaptive.RestoreSafetyAuditTest",
+        "com.programmesport.adaptive.RunningOpponentJourneyTest",
+        "com.programmesport.adaptive.SecurityAudit027IntegrationTest",
+        "com.programmesport.adaptive.SecurityIntegrationTest",
+        "com.programmesport.adaptive.SportJournalBackupReliabilityCampaignTest",
+        "com.programmesport.adaptive.SportJournalJourneyTest",
+        "com.programmesport.adaptive.TrustJourneyTest",
+        "com.programmesport.adaptive.WeeklyBudgetsPersistenceTest",
+        "com.programmesport.adaptive.WorkoutStudioAdvancedJourneyTest",
+        "com.programmesport.adaptive.WorkoutStudioPersistenceTest",
+        "com.programmesport.visual.AuthoredRenderLock2027Test",
+        "com.programmesport.visual.D35B6AdmissionTest",
+        "com.programmesport.visual.IllustrationCoverage2027Test"
+      ],
+      "classCount": 46,
+      "caseCounts": {
+        "passed": 240
+      },
+      "evidence": "/workspace/qualification-baseline-final-network/phase2-evidence"
+    },
+    {
+      "group": "superseding-nine-ui",
+      "source": "792d4d0fced927445af0071383cedd4016de0faa",
+      "classes": [
+        "com.programmesport.adaptive.AuditResetIntegrationTest",
+        "com.programmesport.adaptive.DetailedBodyJourneyTest",
+        "com.programmesport.adaptive.ExtendedRunningJourneyTest",
+        "com.programmesport.adaptive.FeatureDiscoveryJourneyTest",
+        "com.programmesport.adaptive.GoalLifecycleJourneyTest",
+        "com.programmesport.adaptive.RunSessionSheetJourneyTest",
+        "com.programmesport.adaptive.RunningBenchmarkJourneyTest",
+        "com.programmesport.adaptive.RunningGoalsJourneyTest",
+        "com.programmesport.adaptive.WorkoutStudioSportJourneysTest"
+      ],
+      "classCount": 9,
+      "caseCounts": {
+        "passed": 30
+      },
+      "evidence": "/workspace/qualification-baseline-ui-replay/phase2-evidence"
+    }
+  ],
+  "harnessSeparate": {
+    "source": "f03ce091985658963ff6b03d88db574d51bba164",
+    "cases": {
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "evidence": "/workspace/qualification-host-directory-sync-errno/harness-evidence",
+    "includedInDisjointCaseCount": false
+  },
+  "originalFullHistorical": {
+    "source": "0ff02a7782e1760e6453a63df1155f81eb4627ac",
+    "tests": 6438,
+    "failures": 120,
+    "skipped": 6,
+    "verdict": "FAILED; unchanged historical evidence, never replaced by this targeted aggregation"
+  },
+  "limits": [
+    "Results combine explicitly selected classes across sources; this is not a new full-suite run on the latest source.",
+    "Core10 are retained from090; app31 fromf03 exclude superseded EncryptedBackup class.",
+    "Harness10 are separate and not added to the disjoint product-test total.",
+    "Repeated whole-class results are excluded before counting; duplicate method identities within selected results are rejected."
+  ],
+  "caseProvenance": [
+    {
+      "module": "engine-core",
+      "class": "com.programmesport.CwEngines002GoldenTest",
+      "case": "historical outputs are unchanged on the whole scenario matrix",
+      "group": "retained-core-090",
+      "source": "090cd92f653837073caad75e14b6ec04e75a2c76",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-corrected/phase1-evidence/junit/engine-core/TEST-com.programmesport.CwEngines002GoldenTest.xml",
+      "xmlSha256": "d5138ec12a0611591d82e63b2e1d925b308804249d1de0ecf6041eb4cc2436c8"
+    },
+    {
+      "module": "engine-core",
+      "class": "com.programmesport.CwEngines002GoldenTest",
+      "case": "theHistoricalRendererStillDistinguishesDoseLoadPaceAndRecovery",
+      "group": "retained-core-090",
+      "source": "090cd92f653837073caad75e14b6ec04e75a2c76",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-corrected/phase1-evidence/junit/engine-core/TEST-com.programmesport.CwEngines002GoldenTest.xml",
+      "xmlSha256": "d5138ec12a0611591d82e63b2e1d925b308804249d1de0ecf6041eb4cc2436c8"
+    },
+    {
+      "module": "engine-core",
+      "class": "com.programmesport.CwEngines002GoldenTest",
+      "case": "theHistoricalRendererRejectsPresentationInsteadOfSilentlyIgnoringIt",
+      "group": "retained-core-090",
+      "source": "090cd92f653837073caad75e14b6ec04e75a2c76",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-corrected/phase1-evidence/junit/engine-core/TEST-com.programmesport.CwEngines002GoldenTest.xml",
+      "xmlSha256": "d5138ec12a0611591d82e63b2e1d925b308804249d1de0ecf6041eb4cc2436c8"
+    },
+    {
+      "module": "engine-core",
+      "class": "com.programmesport.CwEngines002GoldenTest",
+      "case": "d44MigrationDoesNotAcceptNearbyWordingOrAnotherEngine",
+      "group": "retained-core-090",
+      "source": "090cd92f653837073caad75e14b6ec04e75a2c76",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-corrected/phase1-evidence/junit/engine-core/TEST-com.programmesport.CwEngines002GoldenTest.xml",
+      "xmlSha256": "d5138ec12a0611591d82e63b2e1d925b308804249d1de0ecf6041eb4cc2436c8"
+    },
+    {
+      "module": "engine-core",
+      "class": "com.programmesport.SessionActionSafetyRefusalTest",
+      "case": "currentRestrictionsAndAlertsHaveOnlyTypedFixedPublicReasons",
+      "group": "retained-core-090",
+      "source": "090cd92f653837073caad75e14b6ec04e75a2c76",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-corrected/phase1-evidence/junit/engine-core/TEST-com.programmesport.SessionActionSafetyRefusalTest.xml",
+      "xmlSha256": "58fe34746409ce66ec8db020362efc14f14da56abc80ad414c33dcf5e365af46"
+    },
+    {
+      "module": "engine-core",
+      "class": "com.programmesport.WeeklyCapabilityTest",
+      "case": "chapterCacheStopsAtAFutureRestrictionAndKeepsFullPackContentInItsIdentity",
+      "group": "retained-core-090",
+      "source": "090cd92f653837073caad75e14b6ec04e75a2c76",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-corrected/phase1-evidence/junit/engine-core/TEST-com.programmesport.WeeklyCapabilityTest.xml",
+      "xmlSha256": "ca2d8341b8d21a2e37e63f32c1dcf5a15a5bf38a1ac60ade281557e9e3860303"
+    },
+    {
+      "module": "engine-core",
+      "class": "com.programmesport.WeeklyCapabilityTest",
+      "case": "guideCandidatesNeedTheActualAdmissionRegistryAndReservedGuidesStayUnavailable",
+      "group": "retained-core-090",
+      "source": "090cd92f653837073caad75e14b6ec04e75a2c76",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-corrected/phase1-evidence/junit/engine-core/TEST-com.programmesport.WeeklyCapabilityTest.xml",
+      "xmlSha256": "ca2d8341b8d21a2e37e63f32c1dcf5a15a5bf38a1ac60ade281557e9e3860303"
+    },
+    {
+      "module": "engine-core",
+      "class": "com.programmesport.WeeklyCapabilityTest",
+      "case": "modelCannotChooseUnaskedBudgetOrGrantItselfAReviewPermit",
+      "group": "retained-core-090",
+      "source": "090cd92f653837073caad75e14b6ec04e75a2c76",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-corrected/phase1-evidence/junit/engine-core/TEST-com.programmesport.WeeklyCapabilityTest.xml",
+      "xmlSha256": "ca2d8341b8d21a2e37e63f32c1dcf5a15a5bf38a1ac60ade281557e9e3860303"
+    },
+    {
+      "module": "engine-core",
+      "class": "com.programmesport.WeeklyCapabilityTest",
+      "case": "exactDeepSquatPredicateKeepsUnknownRulesAndHistoricalSetsIntact",
+      "group": "retained-core-090",
+      "source": "090cd92f653837073caad75e14b6ec04e75a2c76",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-corrected/phase1-evidence/junit/engine-core/TEST-com.programmesport.WeeklyCapabilityTest.xml",
+      "xmlSha256": "ca2d8341b8d21a2e37e63f32c1dcf5a15a5bf38a1ac60ade281557e9e3860303"
+    },
+    {
+      "module": "engine-core",
+      "class": "com.programmesport.WeeklyCapabilityTest",
+      "case": "sameCanonicalRecordsSeparateRepetitionsLoadKindsAndKeepPastDespiteCurrentRestriction",
+      "group": "retained-core-090",
+      "source": "090cd92f653837073caad75e14b6ec04e75a2c76",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-corrected/phase1-evidence/junit/engine-core/TEST-com.programmesport.WeeklyCapabilityTest.xml",
+      "xmlSha256": "ca2d8341b8d21a2e37e63f32c1dcf5a15a5bf38a1ac60ade281557e9e3860303"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.ActivityCourseBindingTest",
+      "case": "twoSimultaneousCoursesRemainUnconfirmedWithoutAVoluntaryAssociation",
+      "group": "retained-app-f03",
+      "source": "f03ce091985658963ff6b03d88db574d51bba164",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-f03/phase1-evidence/junit/app-ui/TEST-com.programmesport.adaptive.ActivityCourseBindingTest.xml",
+      "xmlSha256": "80bda2d43eda72160cd51f36722b7bd896c141460ce23d8d21beed8edb89d4be"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.ActivityCourseBindingTest",
+      "case": "aDuplicateRealizationOrAStaleCourseIsRefusedAtomically",
+      "group": "retained-app-f03",
+      "source": "f03ce091985658963ff6b03d88db574d51bba164",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-f03/phase1-evidence/junit/app-ui/TEST-com.programmesport.adaptive.ActivityCourseBindingTest.xml",
+      "xmlSha256": "80bda2d43eda72160cd51f36722b7bd896c141460ce23d8d21beed8edb89d4be"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.ActivityCourseBindingTest",
+      "case": "explicitAssociationSurvivesDiskReopenCorrectionEncryptedBackupAndDeletion",
+      "group": "retained-app-f03",
+      "source": "f03ce091985658963ff6b03d88db574d51bba164",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-f03/phase1-evidence/junit/app-ui/TEST-com.programmesport.adaptive.ActivityCourseBindingTest.xml",
+      "xmlSha256": "80bda2d43eda72160cd51f36722b7bd896c141460ce23d8d21beed8edb89d4be"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.ActivityCourseBindingTest",
+      "case": "aMovedCourseKeepsItsOriginalOccurrenceIdentity",
+      "group": "retained-app-f03",
+      "source": "f03ce091985658963ff6b03d88db574d51bba164",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-f03/phase1-evidence/junit/app-ui/TEST-com.programmesport.adaptive.ActivityCourseBindingTest.xml",
+      "xmlSha256": "80bda2d43eda72160cd51f36722b7bd896c141460ce23d8d21beed8edb89d4be"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.ActivityCourseBindingTest",
+      "case": "historicalActivityWithoutTheFieldStaysReadableAndUnconfirmed",
+      "group": "retained-app-f03",
+      "source": "f03ce091985658963ff6b03d88db574d51bba164",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-f03/phase1-evidence/junit/app-ui/TEST-com.programmesport.adaptive.ActivityCourseBindingTest.xml",
+      "xmlSha256": "80bda2d43eda72160cd51f36722b7bd896c141460ce23d8d21beed8edb89d4be"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.ActivityCourseBindingTest",
+      "case": "recordingAnImportedActivityAsACourseKeepsOneCanonicalIdentity",
+      "group": "retained-app-f03",
+      "source": "f03ce091985658963ff6b03d88db574d51bba164",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-f03/phase1-evidence/junit/app-ui/TEST-com.programmesport.adaptive.ActivityCourseBindingTest.xml",
+      "xmlSha256": "80bda2d43eda72160cd51f36722b7bd896c141460ce23d8d21beed8edb89d4be"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.AmbitionAdoptionTest",
+      "case": "rejectsForgedSpecCoverageSessionsAndFutureProjection",
+      "group": "retained-app-f03",
+      "source": "f03ce091985658963ff6b03d88db574d51bba164",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-f03/phase1-evidence/junit/app-ui/TEST-com.programmesport.adaptive.AmbitionAdoptionTest.xml",
+      "xmlSha256": "8f17ab8bc0ff25bb057ef4879777332e80b573ccefeb25bf142d772d9fed3ede"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.AmbitionAdoptionTest",
+      "case": "selectingOneCompositeAmbitionNeverCreatesTheOtherOrItsSessionEnvelopes",
+      "group": "retained-app-f03",
+      "source": "f03ce091985658963ff6b03d88db574d51bba164",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-f03/phase1-evidence/junit/app-ui/TEST-com.programmesport.adaptive.AmbitionAdoptionTest.xml",
+      "xmlSha256": "8f17ab8bc0ff25bb057ef4879777332e80b573ccefeb25bf142d772d9fed3ede"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.AmbitionAdoptionTest",
+      "case": "latestReviewIsSingleUseRequiresPermitAndCancellationInvalidatesIt",
+      "group": "retained-app-f03",
+      "source": "f03ce091985658963ff6b03d88db574d51bba164",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-f03/phase1-evidence/junit/app-ui/TEST-com.programmesport.adaptive.AmbitionAdoptionTest.xml",
+      "xmlSha256": "8f17ab8bc0ff25bb057ef4879777332e80b573ccefeb25bf142d772d9fed3ede"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.AmbitionAdoptionTest",
+      "case": "canonicalUndoUsesEightSecondsAndRevisionsAndCannotOverwriteLaterEdit",
+      "group": "retained-app-f03",
+      "source": "f03ce091985658963ff6b03d88db574d51bba164",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-f03/phase1-evidence/junit/app-ui/TEST-com.programmesport.adaptive.AmbitionAdoptionTest.xml",
+      "xmlSha256": "8f17ab8bc0ff25bb057ef4879777332e80b573ccefeb25bf142d772d9fed3ede"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.AmbitionAdoptionTest",
+      "case": "explicitGoalOnlyAdoptionPersistsExactPhraseAndBackupWithoutInventedPlanning",
+      "group": "retained-app-f03",
+      "source": "f03ce091985658963ff6b03d88db574d51bba164",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-f03/phase1-evidence/junit/app-ui/TEST-com.programmesport.adaptive.AmbitionAdoptionTest.xml",
+      "xmlSha256": "8f17ab8bc0ff25bb057ef4879777332e80b573ccefeb25bf142d772d9fed3ede"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.AmbitionAdoptionTest",
+      "case": "expiredUndoAndStaleProjectOrReviewNeverWrite",
+      "group": "retained-app-f03",
+      "source": "f03ce091985658963ff6b03d88db574d51bba164",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-f03/phase1-evidence/junit/app-ui/TEST-com.programmesport.adaptive.AmbitionAdoptionTest.xml",
+      "xmlSha256": "8f17ab8bc0ff25bb057ef4879777332e80b573ccefeb25bf142d772d9fed3ede"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.AmbitionAdoptionTest",
+      "case": "assistantReceiptAndGoalRollbackTogetherAndFailedReviewAndPermitStayConsumed",
+      "group": "retained-app-f03",
+      "source": "f03ce091985658963ff6b03d88db574d51bba164",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-f03/phase1-evidence/junit/app-ui/TEST-com.programmesport.adaptive.AmbitionAdoptionTest.xml",
+      "xmlSha256": "8f17ab8bc0ff25bb057ef4879777332e80b573ccefeb25bf142d772d9fed3ede"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.AmbitionPlannedSessionSafetyTest",
+      "case": "onlyTypedSafetyRefusalsExposeTheirFixedPublicSentence",
+      "group": "retained-app-f03",
+      "source": "f03ce091985658963ff6b03d88db574d51bba164",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-f03/phase1-evidence/junit/app-ui/TEST-com.programmesport.adaptive.AmbitionPlannedSessionSafetyTest.xml",
+      "xmlSha256": "b05f3c5943353eebd9a04727c4af2a62864717aad16f67bc5b696fa30993bfde"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.AmbitionPlannedSessionSafetyTest",
+      "case": "amendingAnActivePainBlocksTheOldPlannedActivityWithoutEditingItOrStartingASession",
+      "group": "retained-app-f03",
+      "source": "f03ce091985658963ff6b03d88db574d51bba164",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-f03/phase1-evidence/junit/app-ui/TEST-com.programmesport.adaptive.AmbitionPlannedSessionSafetyTest.xml",
+      "xmlSha256": "b05f3c5943353eebd9a04727c4af2a62864717aad16f67bc5b696fa30993bfde"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.AmbitionRevisionControllerTest",
+      "case": "oneRelevantCompletedRunCannotLeaveBothAQualifiedRevisionAndReconfirmationUnavailable",
+      "group": "retained-app-f03",
+      "source": "f03ce091985658963ff6b03d88db574d51bba164",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-f03/phase1-evidence/junit/app-ui/TEST-com.programmesport.adaptive.AmbitionRevisionControllerTest.xml",
+      "xmlSha256": "65c5ec744d3dd0d54dc0d31a893d2988224a5992e9236e1309b5d481208418ed"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.AmbitionRevisionControllerTest",
+      "case": "aReceiptPresentationFailureCannotTurnACommittedDecisionIntoARefusal",
+      "group": "retained-app-f03",
+      "source": "f03ce091985658963ff6b03d88db574d51bba164",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-f03/phase1-evidence/junit/app-ui/TEST-com.programmesport.adaptive.AmbitionRevisionControllerTest.xml",
+      "xmlSha256": "65c5ec744d3dd0d54dc0d31a893d2988224a5992e9236e1309b5d481208418ed"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.AmbitionRevisionControllerTest",
+      "case": "prescriptionDiagnosticKeepsItsIdentityInTheEngineButNotInTheDisplayedRevision",
+      "group": "retained-app-f03",
+      "source": "f03ce091985658963ff6b03d88db574d51bba164",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-f03/phase1-evidence/junit/app-ui/TEST-com.programmesport.adaptive.AmbitionRevisionControllerTest.xml",
+      "xmlSha256": "65c5ec744d3dd0d54dc0d31a893d2988224a5992e9236e1309b5d481208418ed"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.AmbitionRevisionControllerTest",
+      "case": "isolatedCompletedActivityHasAnExplicitP4ReconfirmationThenAllowsTheNextExactPlacement",
+      "group": "retained-app-f03",
+      "source": "f03ce091985658963ff6b03d88db574d51bba164",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-f03/phase1-evidence/junit/app-ui/TEST-com.programmesport.adaptive.AmbitionRevisionControllerTest.xml",
+      "xmlSha256": "65c5ec744d3dd0d54dc0d31a893d2988224a5992e9236e1309b5d481208418ed"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.AppModelJournalRecoveryTest",
+      "case": "loadingWithoutANativeOwnerOnlyReportsTheFailureAndNeverRestores",
+      "group": "retained-app-f03",
+      "source": "f03ce091985658963ff6b03d88db574d51bba164",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-f03/phase1-evidence/junit/app-ui/TEST-com.programmesport.adaptive.AppModelJournalRecoveryTest.xml",
+      "xmlSha256": "269cf3e625f519db59af8ee4fef937c027c87efbad6ce344d84d6aafd4d2142d"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.AppModelJournalRecoveryTest",
+      "case": "fullResetAlsoClosesThePreviewAndClearsTheRecoveryPresentation",
+      "group": "retained-app-f03",
+      "source": "f03ce091985658963ff6b03d88db574d51bba164",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-f03/phase1-evidence/junit/app-ui/TEST-com.programmesport.adaptive.AppModelJournalRecoveryTest.xml",
+      "xmlSha256": "269cf3e625f519db59af8ee4fef937c027c87efbad6ce344d84d6aafd4d2142d"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.AppModelJournalRecoveryTest",
+      "case": "authenticationForAnOldPreviewCannotRestoreTheNewlyPublishedPreview",
+      "group": "retained-app-f03",
+      "source": "f03ce091985658963ff6b03d88db574d51bba164",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-f03/phase1-evidence/junit/app-ui/TEST-com.programmesport.adaptive.AppModelJournalRecoveryTest.xml",
+      "xmlSha256": "269cf3e625f519db59af8ee4fef937c027c87efbad6ce344d84d6aafd4d2142d"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.AppModelJournalRecoveryTest",
+      "case": "revokedHealthAgreementHasAPublicRefusalWithoutChangingJournalOrPreview",
+      "group": "retained-app-f03",
+      "source": "f03ce091985658963ff6b03d88db574d51bba164",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-f03/phase1-evidence/junit/app-ui/TEST-com.programmesport.adaptive.AppModelJournalRecoveryTest.xml",
+      "xmlSha256": "269cf3e625f519db59af8ee4fef937c027c87efbad6ce344d84d6aafd4d2142d"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.AppModelJournalRecoveryTest",
+      "case": "aPrivateCloseFailureStillRemovesThePreviewBeforeReportingAPublicWarning",
+      "group": "retained-app-f03",
+      "source": "f03ce091985658963ff6b03d88db574d51bba164",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-f03/phase1-evidence/junit/app-ui/TEST-com.programmesport.adaptive.AppModelJournalRecoveryTest.xml",
+      "xmlSha256": "269cf3e625f519db59af8ee4fef937c027c87efbad6ce344d84d6aafd4d2142d"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.AppModelJournalRecoveryTest",
+      "case": "inspectingWithoutAnOwnerClosesTheOldPreviewAndDoesNotPublishAnother",
+      "group": "retained-app-f03",
+      "source": "f03ce091985658963ff6b03d88db574d51bba164",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-f03/phase1-evidence/junit/app-ui/TEST-com.programmesport.adaptive.AppModelJournalRecoveryTest.xml",
+      "xmlSha256": "269cf3e625f519db59af8ee4fef937c027c87efbad6ce344d84d6aafd4d2142d"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.AppModelJournalRecoveryTest",
+      "case": "conversationErasureInvalidatesInventoryAndThePreparedImportCannotBeConfirmedLater",
+      "group": "retained-app-f03",
+      "source": "f03ce091985658963ff6b03d88db574d51bba164",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-f03/phase1-evidence/junit/app-ui/TEST-com.programmesport.adaptive.AppModelJournalRecoveryTest.xml",
+      "xmlSha256": "269cf3e625f519db59af8ee4fef937c027c87efbad6ce344d84d6aafd4d2142d"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.BackupConvergenceSafetyTest",
+      "case": "olderSnapshotRestoresExactlyAndItsAutomaticArchiveKeepsTheNewerCorrection",
+      "group": "retained-app-f03",
+      "source": "f03ce091985658963ff6b03d88db574d51bba164",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-f03/phase1-evidence/junit/app-ui/TEST-com.programmesport.adaptive.BackupConvergenceSafetyTest.xml",
+      "xmlSha256": "e2641a363d7ee947b99eb6fec064a96908a510a269121ad7098b0b5ae37a4e54"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.BackupConvergenceSafetyTest",
+      "case": "unrelatedArchiveReplacesExactlyAndKeepsTheLocalJournalInItsPrivateReturnArchive",
+      "group": "retained-app-f03",
+      "source": "f03ce091985658963ff6b03d88db574d51bba164",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-f03/phase1-evidence/junit/app-ui/TEST-com.programmesport.adaptive.BackupConvergenceSafetyTest.xml",
+      "xmlSha256": "e2641a363d7ee947b99eb6fec064a96908a510a269121ad7098b0b5ae37a4e54"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.BackupConvergenceSafetyTest",
+      "case": "olderBackupCannotUndoTheDeviceHealthRevocation",
+      "group": "retained-app-f03",
+      "source": "f03ce091985658963ff6b03d88db574d51bba164",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-f03/phase1-evidence/junit/app-ui/TEST-com.programmesport.adaptive.BackupConvergenceSafetyTest.xml",
+      "xmlSha256": "e2641a363d7ee947b99eb6fec064a96908a510a269121ad7098b0b5ae37a4e54"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.RestoreHealthConsentSafetyTest",
+      "case": "explicitRefusalRejectsArchiveBeforeWritingAnyAutomaticBackup",
+      "group": "retained-app-f03",
+      "source": "f03ce091985658963ff6b03d88db574d51bba164",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-f03/phase1-evidence/junit/app-ui/TEST-com.programmesport.adaptive.RestoreHealthConsentSafetyTest.xml",
+      "xmlSha256": "750aff9eac37bcac324035f2e4f41fa0e0139af04b21085f2fec3205af3ad505"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.RestoreHealthConsentSafetyTest",
+      "case": "explicitDeviceAgreementAllowsExactSnapshotWithoutMergingLocalFacts",
+      "group": "retained-app-f03",
+      "source": "f03ce091985658963ff6b03d88db574d51bba164",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-f03/phase1-evidence/junit/app-ui/TEST-com.programmesport.adaptive.RestoreHealthConsentSafetyTest.xml",
+      "xmlSha256": "750aff9eac37bcac324035f2e4f41fa0e0139af04b21085f2fec3205af3ad505"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.AmbitionConfigurationTest",
+      "case": "explicitUnknownAndClearAreDifferentAndNeverChooseTheFirstProtocol",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.AmbitionConfigurationTest.xml",
+      "xmlSha256": "e36cb8e78509dc42d3e3330d5d2dbb1d0abe5e32ef5246eb04ae0f8aca0c87d8"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.AmbitionConfigurationTest",
+      "case": "stalePhrasePackOrCanonicalRevisionAndMissingPermitNeverOverwriteTheGoal",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.AmbitionConfigurationTest.xml",
+      "xmlSha256": "e36cb8e78509dc42d3e3330d5d2dbb1d0abe5e32ef5246eb04ae0f8aca0c87d8"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.AmbitionConfigurationTest",
+      "case": "updatingOnlyConfigurationUsesFreshP4RevisionAndEightSecondCanonicalUndo",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.AmbitionConfigurationTest.xml",
+      "xmlSha256": "e36cb8e78509dc42d3e3330d5d2dbb1d0abe5e32ef5246eb04ae0f8aca0c87d8"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.AmbitionConfigurationTest",
+      "case": "reviewPayloadIsFrozenAndCancellationExpiryAndASecondCallbackHaveNoAuthority",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.AmbitionConfigurationTest.xml",
+      "xmlSha256": "e36cb8e78509dc42d3e3330d5d2dbb1d0abe5e32ef5246eb04ae0f8aca0c87d8"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.AmbitionConfigurationTest",
+      "case": "failedCanonicalInsertRollsBackAndConsumesReviewAndMalformedConfigurationCannotRestore",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.AmbitionConfigurationTest.xml",
+      "xmlSha256": "e36cb8e78509dc42d3e3330d5d2dbb1d0abe5e32ef5246eb04ae0f8aca0c87d8"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.AmbitionConfigurationTest",
+      "case": "chosenProtocolSurvivesAdoptionReopenAndCanonicalBackupRestoreWithoutMeasurements",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.AmbitionConfigurationTest.xml",
+      "xmlSha256": "e36cb8e78509dc42d3e3330d5d2dbb1d0abe5e32ef5246eb04ae0f8aca0c87d8"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.AmbitionDeclarationSourceRepositoryTest",
+      "case": "frozenEditsDeletionAndUndoOnlyTouchTheChosenMetadataSource",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.AmbitionDeclarationSourceRepositoryTest.xml",
+      "xmlSha256": "fca24506cc3e6ef0df9c58450443213973ae25770fb9a4ef180ea761ba91da05"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.AmbitionDeclarationSourceRepositoryTest",
+      "case": "editingASelectedMetadataSourceDoesNotRewriteItsGoalAndPageAndBodyFailClosed",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.AmbitionDeclarationSourceRepositoryTest.xml",
+      "xmlSha256": "fca24506cc3e6ef0df9c58450443213973ae25770fb9a4ef180ea761ba91da05"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.AmbitionDeclarationSourceRepositoryTest",
+      "case": "rawJournalAndRestoreKeepTheSourceGrammarClosedAndAnOldBackupReadable",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.AmbitionDeclarationSourceRepositoryTest.xml",
+      "xmlSha256": "fca24506cc3e6ef0df9c58450443213973ae25770fb9a4ef180ea761ba91da05"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.AmbitionDeclarationSourceRepositoryTest",
+      "case": "cancellationExpiryChangedHeadsAndDuplicateConfirmationCannotWrite",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.AmbitionDeclarationSourceRepositoryTest.xml",
+      "xmlSha256": "fca24506cc3e6ef0df9c58450443213973ae25770fb9a4ef180ea761ba91da05"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.AmbitionDeclarationSourceRepositoryTest",
+      "case": "creatingMetadataViaP4AddsNoCoachGoalPriorityDoseOrSportingFactAndRestoresExactly",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.AmbitionDeclarationSourceRepositoryTest.xml",
+      "xmlSha256": "fca24506cc3e6ef0df9c58450443213973ae25770fb9a4ef180ea761ba91da05"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.AmbitionPlacementApplicationJourneyTest",
+      "case": "realApplicationPlacesOneChosenPrescriptionThroughP4ReopensItAndUndoesIt",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.AmbitionPlacementApplicationJourneyTest.xml",
+      "xmlSha256": "aaf9c7790eb67e7b4388dd65aa27b3f192b8999ab21cd809ef1d0495e3d0c350"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.AmbitionRecreationJourneyTest",
+      "case": "explicitReturnAfterRealP4AdoptionSurvivesMainRecreationAndTheAmbitionStillOpensVoluntarily",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.AmbitionRecreationJourneyTest.xml",
+      "xmlSha256": "8df1ea597c744cc064b57841e736c4a7fc10532d16db6470644fb8e732c8de54"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.AquaticLearningPersistenceTest",
+      "case": "preparationPracticeCorrectionReopenAndRestoreKeepSourcesWithoutDuplicateActivity",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.AquaticLearningPersistenceTest.xml",
+      "xmlSha256": "036b9bc6d62f70e89868bf2d9cf62e5a1af569f720a8c47a50ea7219be16ad15"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.AssistantMemoryIntegrationTest",
+      "case": "kilometre search uses canonical distance metadata and follows corrections[34]",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.AssistantMemoryIntegrationTest.xml",
+      "xmlSha256": "e42355f7188d4ad6f710c09970ef9ca160421945cf725bfc549787602b2be3a8"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.AssistantMemoryIntegrationTest",
+      "case": "old facts remain retrievable while superseded values and SQL operators do not become authority[34]",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.AssistantMemoryIntegrationTest.xml",
+      "xmlSha256": "e42355f7188d4ad6f710c09970ef9ca160421945cf725bfc549787602b2be3a8"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.AssistantMemoryIntegrationTest",
+      "case": "large canonical history returns bounded pages without losing the oldest matching event[34]",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.AssistantMemoryIntegrationTest.xml",
+      "xmlSha256": "e42355f7188d4ad6f710c09970ef9ca160421945cf725bfc549787602b2be3a8"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.AssistantMemoryIntegrationTest",
+      "case": "conversation pages retain old turns and resume only the chosen thread[34]",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.AssistantMemoryIntegrationTest.xml",
+      "xmlSha256": "e42355f7188d4ad6f710c09970ef9ca160421945cf725bfc549787602b2be3a8"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.AssistantMemoryIntegrationTest",
+      "case": "dashboard excludes dense routes and chat while route metadata is paginated[34]",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.AssistantMemoryIntegrationTest.xml",
+      "xmlSha256": "e42355f7188d4ad6f710c09970ef9ca160421945cf725bfc549787602b2be3a8"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.AssistantMemoryIntegrationTest",
+      "case": "kilometre search uses canonical distance metadata and follows corrections",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.AssistantMemoryIntegrationTest.xml",
+      "xmlSha256": "e42355f7188d4ad6f710c09970ef9ca160421945cf725bfc549787602b2be3a8"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.AssistantMemoryIntegrationTest",
+      "case": "old facts remain retrievable while superseded values and SQL operators do not become authority",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.AssistantMemoryIntegrationTest.xml",
+      "xmlSha256": "e42355f7188d4ad6f710c09970ef9ca160421945cf725bfc549787602b2be3a8"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.AssistantMemoryIntegrationTest",
+      "case": "large canonical history returns bounded pages without losing the oldest matching event",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.AssistantMemoryIntegrationTest.xml",
+      "xmlSha256": "e42355f7188d4ad6f710c09970ef9ca160421945cf725bfc549787602b2be3a8"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.AssistantMemoryIntegrationTest",
+      "case": "conversation pages retain old turns and resume only the chosen thread",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.AssistantMemoryIntegrationTest.xml",
+      "xmlSha256": "e42355f7188d4ad6f710c09970ef9ca160421945cf725bfc549787602b2be3a8"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.AssistantMemoryIntegrationTest",
+      "case": "dashboard excludes dense routes and chat while route metadata is paginated",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.AssistantMemoryIntegrationTest.xml",
+      "xmlSha256": "e42355f7188d4ad6f710c09970ef9ca160421945cf725bfc549787602b2be3a8"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.AssistantPurgeRaceTest",
+      "case": "aLeaseFromBeforePurgeCannotCommitThroughARecreatedRepository[34]",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.AssistantPurgeRaceTest.xml",
+      "xmlSha256": "19d8b6479a49bfd92d5c43f3147f7a2098c794b06ad23756903371a0bb7ed818"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.AssistantPurgeRaceTest",
+      "case": "successfulRestoreInvalidatesOldSendsButRejectedRestoreDoesNot[34]",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.AssistantPurgeRaceTest.xml",
+      "xmlSha256": "19d8b6479a49bfd92d5c43f3147f7a2098c794b06ad23756903371a0bb7ed818"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.AssistantPurgeRaceTest",
+      "case": "simultaneousCommitAndPurgeNeverResurrectTheConversation[34]",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.AssistantPurgeRaceTest.xml",
+      "xmlSha256": "19d8b6479a49bfd92d5c43f3147f7a2098c794b06ad23756903371a0bb7ed818"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.AssistantPurgeRaceTest",
+      "case": "categoryErasureAndResetInvalidatePendingSendsAcrossOwners[34]",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.AssistantPurgeRaceTest.xml",
+      "xmlSha256": "19d8b6479a49bfd92d5c43f3147f7a2098c794b06ad23756903371a0bb7ed818"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.AssistantPurgeRaceTest",
+      "case": "aLateModelCompletionAfterPurgeNeitherStreamsNorStoresItsAnswer[34]",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.AssistantPurgeRaceTest.xml",
+      "xmlSha256": "19d8b6479a49bfd92d5c43f3147f7a2098c794b06ad23756903371a0bb7ed818"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.AssistantPurgeRaceTest",
+      "case": "committingBeforePurgeLeavesNoPayloadOrMetadata[34]",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.AssistantPurgeRaceTest.xml",
+      "xmlSha256": "19d8b6479a49bfd92d5c43f3147f7a2098c794b06ad23756903371a0bb7ed818"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.AssistantPurgeRaceTest",
+      "case": "anInvalidPurgeDoesNotInvalidateAValidSend[34]",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.AssistantPurgeRaceTest.xml",
+      "xmlSha256": "19d8b6479a49bfd92d5c43f3147f7a2098c794b06ad23756903371a0bb7ed818"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.AssistantPurgeRaceTest",
+      "case": "aLeaseFromBeforePurgeCannotCommitThroughARecreatedRepository",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.AssistantPurgeRaceTest.xml",
+      "xmlSha256": "19d8b6479a49bfd92d5c43f3147f7a2098c794b06ad23756903371a0bb7ed818"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.AssistantPurgeRaceTest",
+      "case": "successfulRestoreInvalidatesOldSendsButRejectedRestoreDoesNot",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.AssistantPurgeRaceTest.xml",
+      "xmlSha256": "19d8b6479a49bfd92d5c43f3147f7a2098c794b06ad23756903371a0bb7ed818"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.AssistantPurgeRaceTest",
+      "case": "simultaneousCommitAndPurgeNeverResurrectTheConversation",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.AssistantPurgeRaceTest.xml",
+      "xmlSha256": "19d8b6479a49bfd92d5c43f3147f7a2098c794b06ad23756903371a0bb7ed818"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.AssistantPurgeRaceTest",
+      "case": "categoryErasureAndResetInvalidatePendingSendsAcrossOwners",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.AssistantPurgeRaceTest.xml",
+      "xmlSha256": "19d8b6479a49bfd92d5c43f3147f7a2098c794b06ad23756903371a0bb7ed818"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.AssistantPurgeRaceTest",
+      "case": "aLateModelCompletionAfterPurgeNeitherStreamsNorStoresItsAnswer",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.AssistantPurgeRaceTest.xml",
+      "xmlSha256": "19d8b6479a49bfd92d5c43f3147f7a2098c794b06ad23756903371a0bb7ed818"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.AssistantPurgeRaceTest",
+      "case": "committingBeforePurgeLeavesNoPayloadOrMetadata",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.AssistantPurgeRaceTest.xml",
+      "xmlSha256": "19d8b6479a49bfd92d5c43f3147f7a2098c794b06ad23756903371a0bb7ed818"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.AssistantPurgeRaceTest",
+      "case": "anInvalidPurgeDoesNotInvalidateAValidSend",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.AssistantPurgeRaceTest.xml",
+      "xmlSha256": "19d8b6479a49bfd92d5c43f3147f7a2098c794b06ad23756903371a0bb7ed818"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.BatteryCanonicalJourneyTest",
+      "case": "undoWithAStaleReceiptDoesNotEraseANewResult",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.BatteryCanonicalJourneyTest.xml",
+      "xmlSha256": "2e485c5b8f32bcdc26a6ac4d7eec81149f4ec67022ade4115b44e254672fa62f"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.BatteryCanonicalJourneyTest",
+      "case": "deletedMeasureCanBeRetakenWithoutResurrectingTheOldOne",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.BatteryCanonicalJourneyTest.xml",
+      "xmlSha256": "2e485c5b8f32bcdc26a6ac4d7eec81149f4ec67022ade4115b44e254672fa62f"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.BatteryCanonicalJourneyTest",
+      "case": "orderedBatteryRecoversAfterTheFinishedAttemptAndRestorationKeepsTheGate",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.BatteryCanonicalJourneyTest.xml",
+      "xmlSha256": "2e485c5b8f32bcdc26a6ac4d7eec81149f4ec67022ade4115b44e254672fa62f"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.BatteryCanonicalJourneyTest",
+      "case": "aLaterTrialCannotStartWhenThePreviousTrialIsMissing",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.BatteryCanonicalJourneyTest.xml",
+      "xmlSha256": "2e485c5b8f32bcdc26a6ac4d7eec81149f4ec67022ade4115b44e254672fa62f"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.BatteryCanonicalJourneyTest",
+      "case": "stoppingTheGroupDuringTheTestNeverDiscardsTheCanonicalMeasurement",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.BatteryCanonicalJourneyTest.xml",
+      "xmlSha256": "2e485c5b8f32bcdc26a6ac4d7eec81149f4ec67022ade4115b44e254672fa62f"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.BatteryCanonicalJourneyTest",
+      "case": "realResultCorrectionAndRestoreKeepOneCanonicalIdentityAndOneLink",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.BatteryCanonicalJourneyTest.xml",
+      "xmlSha256": "2e485c5b8f32bcdc26a6ac4d7eec81149f4ec67022ade4115b44e254672fa62f"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.BatteryCanonicalJourneyTest",
+      "case": "interruptedPreparationRestoresItsContextWithoutAScoreOrCompletedBattery",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.BatteryCanonicalJourneyTest.xml",
+      "xmlSha256": "2e485c5b8f32bcdc26a6ac4d7eec81149f4ec67022ade4115b44e254672fa62f"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.BatteryCanonicalJourneyTest",
+      "case": "aLegacyAttemptHasNoImplicitBatteryContext",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.BatteryCanonicalJourneyTest.xml",
+      "xmlSha256": "2e485c5b8f32bcdc26a6ac4d7eec81149f4ec67022ade4115b44e254672fa62f"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.BatteryCanonicalJourneyTest",
+      "case": "voluntaryResumeDateSurvivesCanonicalUpdatesAndRestoreWithoutInventingLegacyDates",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.BatteryCanonicalJourneyTest.xml",
+      "xmlSha256": "2e485c5b8f32bcdc26a6ac4d7eec81149f4ec67022ade4115b44e254672fa62f"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.BatteryCanonicalJourneyTest",
+      "case": "anAssociationMadeDuringTheEffortCannotEraseItsLaterMeasuredResult",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.BatteryCanonicalJourneyTest.xml",
+      "xmlSha256": "2e485c5b8f32bcdc26a6ac4d7eec81149f4ec67022ade4115b44e254672fa62f"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.BenchmarkIntegrationTest",
+      "case": "PainStopsCurrentTestAndBackupTamperingNeverReplacesTheJournal[34]",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.BenchmarkIntegrationTest.xml",
+      "xmlSha256": "baa1f3d60b29269263528300b00a3c3207a80777ff2d7f71bb3150529e916c7b"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.BenchmarkIntegrationTest",
+      "case": "ResumeCorrectDeleteAndRestoreKeepExactlyOneLinkedActivityAndScore[34]",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.BenchmarkIntegrationTest.xml",
+      "xmlSha256": "baa1f3d60b29269263528300b00a3c3207a80777ff2d7f71bb3150529e916c7b"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.BenchmarkIntegrationTest",
+      "case": "TestAndSessionStartsAreExclusiveAndStaleStageActionsCannotCommit[34]",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.BenchmarkIntegrationTest.xml",
+      "xmlSha256": "baa1f3d60b29269263528300b00a3c3207a80777ff2d7f71bb3150529e916c7b"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.BenchmarkIntegrationTest",
+      "case": "PainStopsCurrentTestAndBackupTamperingNeverReplacesTheJournal[35]",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.BenchmarkIntegrationTest.xml",
+      "xmlSha256": "baa1f3d60b29269263528300b00a3c3207a80777ff2d7f71bb3150529e916c7b"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.BenchmarkIntegrationTest",
+      "case": "ResumeCorrectDeleteAndRestoreKeepExactlyOneLinkedActivityAndScore[35]",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.BenchmarkIntegrationTest.xml",
+      "xmlSha256": "baa1f3d60b29269263528300b00a3c3207a80777ff2d7f71bb3150529e916c7b"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.BenchmarkIntegrationTest",
+      "case": "TestAndSessionStartsAreExclusiveAndStaleStageActionsCannotCommit[35]",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.BenchmarkIntegrationTest.xml",
+      "xmlSha256": "baa1f3d60b29269263528300b00a3c3207a80777ff2d7f71bb3150529e916c7b"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.BenchmarkIntegrationTest",
+      "case": "PainStopsCurrentTestAndBackupTamperingNeverReplacesTheJournal",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.BenchmarkIntegrationTest.xml",
+      "xmlSha256": "baa1f3d60b29269263528300b00a3c3207a80777ff2d7f71bb3150529e916c7b"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.BenchmarkIntegrationTest",
+      "case": "ResumeCorrectDeleteAndRestoreKeepExactlyOneLinkedActivityAndScore",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.BenchmarkIntegrationTest.xml",
+      "xmlSha256": "baa1f3d60b29269263528300b00a3c3207a80777ff2d7f71bb3150529e916c7b"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.BenchmarkIntegrationTest",
+      "case": "TestAndSessionStartsAreExclusiveAndStaleStageActionsCannotCommit",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.BenchmarkIntegrationTest.xml",
+      "xmlSha256": "baa1f3d60b29269263528300b00a3c3207a80777ff2d7f71bb3150529e916c7b"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.CalibrationIntegrationTest",
+      "case": "referenceStatusReplaysThroughCorrectionBackupAndRestoreWithoutDuplicatingActivity",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.CalibrationIntegrationTest.xml",
+      "xmlSha256": "7d3ce4379000fb78c0eb1246514db2ee3d4d5f88fe68c47d2a09e17a962bd580"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.CoachCycleIntegrationTest",
+      "case": "GoalHistoryPagesRemainOrderedWithoutLoadingTheWholeJournal",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.CoachCycleIntegrationTest.xml",
+      "xmlSha256": "6e722ea2a1cef644e67db6e72fe69c6b791e6d10685e4e653ad953e694dc80ac"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.CoachCycleIntegrationTest",
+      "case": "SnapshotSharesDecodedCollectionsForLargeHistoriesAndDoesNotCacheAcrossRevisions",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.CoachCycleIntegrationTest.xml",
+      "xmlSha256": "6e722ea2a1cef644e67db6e72fe69c6b791e6d10685e4e653ad953e694dc80ac"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.CoachCycleIntegrationTest",
+      "case": "ConcurrentCoachEditsMergeIntoLatestSettingsAndInvalidRestorePreservesDatabase",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.CoachCycleIntegrationTest.xml",
+      "xmlSha256": "6e722ea2a1cef644e67db6e72fe69c6b791e6d10685e4e653ad953e694dc80ac"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.CoachCycleIntegrationTest",
+      "case": "InvalidOrDuplicateDraftBatchesRollbackAndRevisionsSurviveRestore",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.CoachCycleIntegrationTest.xml",
+      "xmlSha256": "6e722ea2a1cef644e67db6e72fe69c6b791e6d10685e4e653ad953e694dc80ac"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.CoachJourneyTest",
+      "case": "ExplicitPriorityChoiceOverridesTheProgramEvenWhenEqualToTheOldStoredValue[34]",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.CoachJourneyTest.xml",
+      "xmlSha256": "f05505bd70e9397dfcb9d9dc284588447eae67c5bd6c9ed37dfa244953c59f46"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.CoachJourneyTest",
+      "case": "RecordedProgressShowsDatesProvenanceAndConditionalScenarios[34]",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.CoachJourneyTest.xml",
+      "xmlSha256": "f05505bd70e9397dfcb9d9dc284588447eae67c5bd6c9ed37dfa244953c59f46"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.CoachJourneyTest",
+      "case": "GlobalTrajectoryDeclineRecreateAndStartDoNotCreatePerformedActivities[34]",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.CoachJourneyTest.xml",
+      "xmlSha256": "f05505bd70e9397dfcb9d9dc284588447eae67c5bd6c9ed37dfa244953c59f46"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.CoachJourneyTest",
+      "case": "ExerciseGoalPriorityLifecycleAnalysisAndBackupAreIntegrated[34]",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.CoachJourneyTest.xml",
+      "xmlSha256": "f05505bd70e9397dfcb9d9dc284588447eae67c5bd6c9ed37dfa244953c59f46"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.CoachJourneyTest",
+      "case": "ExplicitPriorityChoiceOverridesTheProgramEvenWhenEqualToTheOldStoredValue",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.CoachJourneyTest.xml",
+      "xmlSha256": "f05505bd70e9397dfcb9d9dc284588447eae67c5bd6c9ed37dfa244953c59f46"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.CoachJourneyTest",
+      "case": "RecordedProgressShowsDatesProvenanceAndConditionalScenarios",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.CoachJourneyTest.xml",
+      "xmlSha256": "f05505bd70e9397dfcb9d9dc284588447eae67c5bd6c9ed37dfa244953c59f46"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.CoachJourneyTest",
+      "case": "GlobalTrajectoryDeclineRecreateAndStartDoNotCreatePerformedActivities",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.CoachJourneyTest.xml",
+      "xmlSha256": "f05505bd70e9397dfcb9d9dc284588447eae67c5bd6c9ed37dfa244953c59f46"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.CoachJourneyTest",
+      "case": "ExerciseGoalPriorityLifecycleAnalysisAndBackupAreIntegrated",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.CoachJourneyTest.xml",
+      "xmlSha256": "f05505bd70e9397dfcb9d9dc284588447eae67c5bd6c9ed37dfa244953c59f46"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.CorrectionIntegrationTest",
+      "case": "sameDateRecordsKeepTheirOrderAcrossRestoreAndPagination",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.CorrectionIntegrationTest.xml",
+      "xmlSha256": "e8828c0bf1e07c0adc31452112fbf82e9a4bb10b7ee2002dbbc67b2e0f310532"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.CorrectionIntegrationTest",
+      "case": "editingAClosedSessionRevisesItsActivityAndRestoresWithBothRawVersions",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.CorrectionIntegrationTest.xml",
+      "xmlSha256": "e8828c0bf1e07c0adc31452112fbf82e9a4bb10b7ee2002dbbc67b2e0f310532"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.CorrectionIntegrationTest",
+      "case": "gpxAndroidParserRoundTripsWithoutConnectingSegmentsAndPersistsAsRouteOnly",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.CorrectionIntegrationTest.xml",
+      "xmlSha256": "e8828c0bf1e07c0adc31452112fbf82e9a4bb10b7ee2002dbbc67b2e0f310532"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.CorrectionIntegrationTest",
+      "case": "resettingAnotherClosedSessionCannotCreateTwoLiveSessions",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.CorrectionIntegrationTest.xml",
+      "xmlSha256": "e8828c0bf1e07c0adc31452112fbf82e9a4bb10b7ee2002dbbc67b2e0f310532"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.CorrectionIntegrationTest",
+      "case": "completedResetRemovesItsActivityAtomicallyAndBackupKeepsTheCorrection",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.CorrectionIntegrationTest.xml",
+      "xmlSha256": "e8828c0bf1e07c0adc31452112fbf82e9a4bb10b7ee2002dbbc67b2e0f310532"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.D37MainPracticeJourneyTest",
+      "case": "mainChoosesNightConditionsThenExplicitC7AndP4PlaceOneActivityWhichUndoAndReopenKeepConsistent",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.D37MainPracticeJourneyTest.xml",
+      "xmlSha256": "423bc30c520978e175e4bf993f29821f9e1b2b45e61a4bbf5625df22f98587da"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.EditorialExportRelayTest",
+      "case": "realEncryptedExportIncludesInterimBeforeSnapshotAndRestoreAndErasureKeepTheirContracts",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.EditorialExportRelayTest.xml",
+      "xmlSha256": "b1aef714a0a7d9ffd7c080fcbaa79f01f376663e51053ac05cc82313d8371cd5"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.EditorialExportRelayTest",
+      "case": "aCorruptInterimBlocksCsvExportBeforeWritingAndLeavesBothStoresIntact",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.EditorialExportRelayTest.xml",
+      "xmlSha256": "b1aef714a0a7d9ffd7c080fcbaa79f01f376663e51053ac05cc82313d8371cd5"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.EditorialPersistenceTest",
+      "case": "concurrentSelectionsHaveOneWinnerAndInvalidFuturePayloadCannotEraseAnyData",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.EditorialPersistenceTest.xml",
+      "xmlSha256": "a2a992909341a65db52dc8f152476733353d56e1f5c8a27a963492560a0fc280"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.EditorialPersistenceTest",
+      "case": "historyBeyondOnePageIsCompleteAndSortedWithoutLoadingIntoTheDashboard",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.EditorialPersistenceTest.xml",
+      "xmlSha256": "a2a992909341a65db52dc8f152476733353d56e1f5c8a27a963492560a0fc280"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.EditorialPersistenceTest",
+      "case": "firstSelectionFavoritesAndRemovalSurviveDatabaseCloseBackupAndFreshRepositories",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.EditorialPersistenceTest.xml",
+      "xmlSha256": "a2a992909341a65db52dc8f152476733353d56e1f5c8a27a963492560a0fc280"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.EncryptedBackupIntegrationTest",
+      "case": "cancellationDiscardsPendingSecretAndImport[34]",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.EncryptedBackupIntegrationTest.xml",
+      "xmlSha256": "bbb7df0328d9128d8c1a4278e5fb17b2c41f9cfad2d4858c6bdc27dce2c4e246"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.EncryptedBackupIntegrationTest",
+      "case": "encryptedExportWrongPasswordAndExplicitRestore[34]",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.EncryptedBackupIntegrationTest.xml",
+      "xmlSha256": "bbb7df0328d9128d8c1a4278e5fb17b2c41f9cfad2d4858c6bdc27dce2c4e246"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.EncryptedBackupIntegrationTest",
+      "case": "csvNeedsAnExplicitPlaintextConfirmationAndPasswordDialogExplainsRecovery[34]",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.EncryptedBackupIntegrationTest.xml",
+      "xmlSha256": "bbb7df0328d9128d8c1a4278e5fb17b2c41f9cfad2d4858c6bdc27dce2c4e246"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.EncryptedBackupIntegrationTest",
+      "case": "truncatedProviderReadbackFailsHonestlyInsteadOfAnnouncingASuccessfulExport[34]",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.EncryptedBackupIntegrationTest.xml",
+      "xmlSha256": "bbb7df0328d9128d8c1a4278e5fb17b2c41f9cfad2d4858c6bdc27dce2c4e246"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.EncryptedBackupIntegrationTest",
+      "case": "truncatedCsvReadbackFailsHonestlyToo[34]",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.EncryptedBackupIntegrationTest.xml",
+      "xmlSha256": "bbb7df0328d9128d8c1a4278e5fb17b2c41f9cfad2d4858c6bdc27dce2c4e246"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.EncryptedBackupIntegrationTest",
+      "case": "cancellationDiscardsPendingSecretAndImport",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.EncryptedBackupIntegrationTest.xml",
+      "xmlSha256": "bbb7df0328d9128d8c1a4278e5fb17b2c41f9cfad2d4858c6bdc27dce2c4e246"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.EncryptedBackupIntegrationTest",
+      "case": "encryptedExportWrongPasswordAndExplicitRestore",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.EncryptedBackupIntegrationTest.xml",
+      "xmlSha256": "bbb7df0328d9128d8c1a4278e5fb17b2c41f9cfad2d4858c6bdc27dce2c4e246"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.EncryptedBackupIntegrationTest",
+      "case": "csvNeedsAnExplicitPlaintextConfirmationAndPasswordDialogExplainsRecovery",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.EncryptedBackupIntegrationTest.xml",
+      "xmlSha256": "bbb7df0328d9128d8c1a4278e5fb17b2c41f9cfad2d4858c6bdc27dce2c4e246"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.EncryptedBackupIntegrationTest",
+      "case": "truncatedProviderReadbackFailsHonestlyInsteadOfAnnouncingASuccessfulExport",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.EncryptedBackupIntegrationTest.xml",
+      "xmlSha256": "bbb7df0328d9128d8c1a4278e5fb17b2c41f9cfad2d4858c6bdc27dce2c4e246"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.EncryptedBackupIntegrationTest",
+      "case": "truncatedCsvReadbackFailsHonestlyToo",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.EncryptedBackupIntegrationTest.xml",
+      "xmlSha256": "bbb7df0328d9128d8c1a4278e5fb17b2c41f9cfad2d4858c6bdc27dce2c4e246"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.EquipmentRangeIntegrationTest",
+      "case": "RangeRoundTripAndFutureInventoryChangeNeverRewritePerformedLoads[34]",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.EquipmentRangeIntegrationTest.xml",
+      "xmlSha256": "ba71d0b9fa6874fd0b1a0770e533744d8a28a94415ebaad8433293980c880e8e"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.EquipmentRangeIntegrationTest",
+      "case": "RangeRoundTripAndFutureInventoryChangeNeverRewritePerformedLoads[35]",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.EquipmentRangeIntegrationTest.xml",
+      "xmlSha256": "ba71d0b9fa6874fd0b1a0770e533744d8a28a94415ebaad8433293980c880e8e"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.EquipmentRangeIntegrationTest",
+      "case": "RangeRoundTripAndFutureInventoryChangeNeverRewritePerformedLoads",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.EquipmentRangeIntegrationTest.xml",
+      "xmlSha256": "ba71d0b9fa6874fd0b1a0770e533744d8a28a94415ebaad8433293980c880e8e"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.FunctionalConvergenceRepositoryTest",
+      "case": "editingAResultDoesNotReviveAnActivityExplicitlyCancelledInTheJournal",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.FunctionalConvergenceRepositoryTest.xml",
+      "xmlSha256": "0cc8e9b952ac1d81994cd2beb6201db499cdad5d830dc533e80c2b915214edef"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.FunctionalConvergenceRepositoryTest",
+      "case": "correctionDowngradesCompletedToPartialThenAbandonedWithoutChangingIdentity",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.FunctionalConvergenceRepositoryTest.xml",
+      "xmlSha256": "0cc8e9b952ac1d81994cd2beb6201db499cdad5d830dc533e80c2b915214edef"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.FunctionalConvergenceRepositoryTest",
+      "case": "correctionInvalidatesReviewedWeekAndCannotConfirmStaleP4",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.FunctionalConvergenceRepositoryTest.xml",
+      "xmlSha256": "0cc8e9b952ac1d81994cd2beb6201db499cdad5d830dc533e80c2b915214edef"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.FunctionalConvergenceRepositoryTest",
+      "case": "outdoorReviewAndRestoreKeepTheSameFactsWithoutPromotingAnUnverifiedOuting",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.FunctionalConvergenceRepositoryTest.xml",
+      "xmlSha256": "0cc8e9b952ac1d81994cd2beb6201db499cdad5d830dc533e80c2b915214edef"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.HealthIntegrationTest",
+      "case": "repeatImportUpdateAndBackupRestorePreserveOneCurrentValueAndFullAudit",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.HealthIntegrationTest.xml",
+      "xmlSha256": "3061b6a6cb858624c0a990a9b7b8d08f22996dd20af262495796502a3b7f23c0"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.HealthIntegrationTest",
+      "case": "stalePreviewAndInvalidChoiceCannotPartiallyCommitABatch",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.HealthIntegrationTest.xml",
+      "xmlSha256": "3061b6a6cb858624c0a990a9b7b8d08f22996dd20af262495796502a3b7f23c0"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.HealthIntegrationTest",
+      "case": "anArchivedAssociationPreventsReimportAfterTheActivityIsRecreated",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.HealthIntegrationTest.xml",
+      "xmlSha256": "3061b6a6cb858624c0a990a9b7b8d08f22996dd20af262495796502a3b7f23c0"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.HealthIntegrationTest",
+      "case": "samsungWinsInEitherImportOrderWithAnIntactRawAuditAndRepeatRestoreIsIdempotent",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.HealthIntegrationTest.xml",
+      "xmlSha256": "3061b6a6cb858624c0a990a9b7b8d08f22996dd20af262495796502a3b7f23c0"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.HealthIntegrationTest",
+      "case": "aSourceCorrectionReconcilesWithSamsungButExplicitSeparateAndManualChangesAreProtected",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.HealthIntegrationTest.xml",
+      "xmlSha256": "3061b6a6cb858624c0a990a9b7b8d08f22996dd20af262495796502a3b7f23c0"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.HealthIntegrationTest",
+      "case": "linkingRetainsActualSetsAndDeletionDoesNotResurrectTheLinkedSource",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.HealthIntegrationTest.xml",
+      "xmlSha256": "3061b6a6cb858624c0a990a9b7b8d08f22996dd20af262495796502a3b7f23c0"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.HealthIntegrationTest",
+      "case": "samsungUpdateCollisionIsNotAppliedUntilChosenAndRestoresWithoutAnotherCurrentCopy",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.HealthIntegrationTest.xml",
+      "xmlSha256": "3061b6a6cb858624c0a990a9b7b8d08f22996dd20af262495796502a3b7f23c0"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.HealthIntegrationTest",
+      "case": "localChangeRequiresExplicitReplacementAndDeletionSurvivesImportAndRestore",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.HealthIntegrationTest.xml",
+      "xmlSha256": "3061b6a6cb858624c0a990a9b7b8d08f22996dd20af262495796502a3b7f23c0"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.HealthIntegrationTest",
+      "case": "contradictoryPreferenceAndForgedTargetsRollbackBeforeAnyFactChanges",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.HealthIntegrationTest.xml",
+      "xmlSha256": "3061b6a6cb858624c0a990a9b7b8d08f22996dd20af262495796502a3b7f23c0"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.HealthSyncIntegrationTest",
+      "case": "encryptedCheckpointSurvivesReopenAndIsExcludedFromBackupAndInvalidatedByRestore",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.HealthSyncIntegrationTest.xml",
+      "xmlSha256": "5d7bbbcb78c5a3799af0b4d1530460ffcc85f1955e88b3623abeeab5d24fa259"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.HealthSyncIntegrationTest",
+      "case": "linkedManualActivityRemainsIntactWhenTheExternalSessionDisappears",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.HealthSyncIntegrationTest.xml",
+      "xmlSha256": "5d7bbbcb78c5a3799af0b4d1530460ffcc85f1955e88b3623abeeab5d24fa259"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.HealthSyncIntegrationTest",
+      "case": "commitBeforeAcknowledgementReplaysAsAlreadyPresentThenCanClearTheQueue",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.HealthSyncIntegrationTest.xml",
+      "xmlSha256": "5d7bbbcb78c5a3799af0b4d1530460ffcc85f1955e88b3623abeeab5d24fa259"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.HealthSyncIntegrationTest",
+      "case": "authenticatedEncryptionRejectsTamperingAndUsesFreshNonces",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.HealthSyncIntegrationTest.xml",
+      "xmlSha256": "5d7bbbcb78c5a3799af0b4d1530460ffcc85f1955e88b3623abeeab5d24fa259"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.HealthSyncIntegrationTest",
+      "case": "sourceDeletionCannotEraseALocalCorrectionAndIgnoredDeletionIsTraceable",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.HealthSyncIntegrationTest.xml",
+      "xmlSha256": "5d7bbbcb78c5a3799af0b4d1530460ffcc85f1955e88b3623abeeab5d24fa259"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.HealthSyncIntegrationTest",
+      "case": "sourceDeletionRequiresSelectionAndCreatesAnAuditedTombstoneWithoutReplay",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.HealthSyncIntegrationTest.xml",
+      "xmlSha256": "5d7bbbcb78c5a3799af0b4d1530460ffcc85f1955e88b3623abeeab5d24fa259"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.HeldPathRepositoryTest",
+      "case": "reconfirmationRejectsRawPlannedIntentAndChangedPackWithoutPublishingAnything",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.HeldPathRepositoryTest.xml",
+      "xmlSha256": "a6bf41b21e94e78e06898dd8e5da7d34c1835472db84b888f9fea1479c37650c"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.HeldPathRepositoryTest",
+      "case": "initialAdoptionIsOneVisibleGoalTwoAtomicRevisionsExactPathBackupReopenAndUndo",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.HeldPathRepositoryTest.xml",
+      "xmlSha256": "a6bf41b21e94e78e06898dd8e5da7d34c1835472db84b888f9fea1479c37650c"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.HeldPathRepositoryTest",
+      "case": "changedDeclaredConditionsReviseOnlyThePathAndPreserveTheNewCanonicalGoalOnUndo",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.HeldPathRepositoryTest.xml",
+      "xmlSha256": "a6bf41b21e94e78e06898dd8e5da7d34c1835472db84b888f9fea1479c37650c"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.HeldPathRepositoryTest",
+      "case": "legacyGoalRequiresSeparateVoluntaryP4AndUndoRestoresExactBusinessPayload",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.HeldPathRepositoryTest.xml",
+      "xmlSha256": "a6bf41b21e94e78e06898dd8e5da7d34c1835472db84b888f9fea1479c37650c"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.HeldPathRepositoryTest",
+      "case": "reviewsAreSingleUseCancelledAndGuardAllHeadsAndPackWithoutAnyWrite",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.HeldPathRepositoryTest.xml",
+      "xmlSha256": "a6bf41b21e94e78e06898dd8e5da7d34c1835472db84b888f9fea1479c37650c"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.HeldPathRepositoryTest",
+      "case": "explicitReconfirmationPersistsOnlyFreshBaselineKeepsExactPathAndUndoRestoresIt",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.HeldPathRepositoryTest.xml",
+      "xmlSha256": "a6bf41b21e94e78e06898dd8e5da7d34c1835472db84b888f9fea1479c37650c"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.HeldPathRepositoryTest",
+      "case": "missingBaselineOrUnknownCodecBackupIsRejectedWithoutPartialPublication",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.HeldPathRepositoryTest.xml",
+      "xmlSha256": "a6bf41b21e94e78e06898dd8e5da7d34c1835472db84b888f9fea1479c37650c"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.HeldPathRepositoryTest",
+      "case": "keepDecisionPersistsSuppressesSameFactAndUndoRestoresProposalThenAdoption",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.HeldPathRepositoryTest.xml",
+      "xmlSha256": "a6bf41b21e94e78e06898dd8e5da7d34c1835472db84b888f9fea1479c37650c"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.HeldPathRepositoryTest",
+      "case": "journalOverFiveThousandHeadsAndTwoMegabytesAdoptsExactlyWithoutCopyingItsFacts",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.HeldPathRepositoryTest.xml",
+      "xmlSha256": "a6bf41b21e94e78e06898dd8e5da7d34c1835472db84b888f9fea1479c37650c"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.HeldPathRepositoryTest",
+      "case": "secondGoalRevisionFailureRollsBackCreationAndReviewCannotBeReused",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.HeldPathRepositoryTest.xml",
+      "xmlSha256": "a6bf41b21e94e78e06898dd8e5da7d34c1835472db84b888f9fea1479c37650c"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.HeldPathTwelveWeekJourneyTest",
+      "case": "twelveWeeksKeepAdoptUndoAndRestorePreserveHistoricalDocumentsWithoutInventingCompletions",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.HeldPathTwelveWeekJourneyTest.xml",
+      "xmlSha256": "494264cf3b597d54f1db21ca49e91afe883e340c0fb89e9710d02be1d4e2f6a3"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.LargeSportBackupRestoreTest",
+      "case": "cancellationAfterFirstInsertRollsBackAndDisposesLocalStage",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.LargeSportBackupRestoreTest.xml",
+      "xmlSha256": "31536c59a904ba7f23e2fbbfeb8845aa8c34f2ad3c2d729f03635dcee8580464"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.LargeSportBackupRestoreTest",
+      "case": "authenticated416EventArchiveOver50MiBReopensWithExactHistoryAndHeldPath",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.LargeSportBackupRestoreTest.xml",
+      "xmlSha256": "31536c59a904ba7f23e2fbbfeb8845aa8c34f2ad3c2d729f03635dcee8580464"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.LargeSportBackupRestoreTest",
+      "case": "restoresOver50MiBAndPreservesHistoryTombstoneAndIdempotence",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.LargeSportBackupRestoreTest.xml",
+      "xmlSha256": "31536c59a904ba7f23e2fbbfeb8845aa8c34f2ad3c2d729f03635dcee8580464"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.LargeSportBackupRestoreTest",
+      "case": "failureDuringCanonicalInsertRollsBackEverything",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.LargeSportBackupRestoreTest.xml",
+      "xmlSha256": "31536c59a904ba7f23e2fbbfeb8845aa8c34f2ad3c2d729f03635dcee8580464"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.LiveEditIntegrationTest",
+      "case": "changedJournalBetweenReviewAndCommitRejectsAllWrites[34]",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.LiveEditIntegrationTest.xml",
+      "xmlSha256": "5ecccb15656b2fce4ef312dbce6dddeb73879efbd530a3d7eaf82c8d3f869572"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.LiveEditIntegrationTest",
+      "case": "replacementRoundTripKeepsAllRawVersionsActualAndFrozenRest[34]",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.LiveEditIntegrationTest.xml",
+      "xmlSha256": "5ecccb15656b2fce4ef312dbce6dddeb73879efbd530a3d7eaf82c8d3f869572"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.LiveEditIntegrationTest",
+      "case": "changedJournalBetweenReviewAndCommitRejectsAllWrites[35]",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.LiveEditIntegrationTest.xml",
+      "xmlSha256": "5ecccb15656b2fce4ef312dbce6dddeb73879efbd530a3d7eaf82c8d3f869572"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.LiveEditIntegrationTest",
+      "case": "replacementRoundTripKeepsAllRawVersionsActualAndFrozenRest[35]",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.LiveEditIntegrationTest.xml",
+      "xmlSha256": "5ecccb15656b2fce4ef312dbce6dddeb73879efbd530a3d7eaf82c8d3f869572"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.LiveEditIntegrationTest",
+      "case": "changedJournalBetweenReviewAndCommitRejectsAllWrites",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.LiveEditIntegrationTest.xml",
+      "xmlSha256": "5ecccb15656b2fce4ef312dbce6dddeb73879efbd530a3d7eaf82c8d3f869572"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.LiveEditIntegrationTest",
+      "case": "replacementRoundTripKeepsAllRawVersionsActualAndFrozenRest",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.LiveEditIntegrationTest.xml",
+      "xmlSha256": "5ecccb15656b2fce4ef312dbce6dddeb73879efbd530a3d7eaf82c8d3f869572"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.LocalIntegrationTest",
+      "case": "failedRestoreLeavesTheDatabaseUntouched[34]",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.LocalIntegrationTest.xml",
+      "xmlSha256": "64278a3cb56b17b13c0a18336735e8b069c9b39ca2d5178493b8e58762ce03f9"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.LocalIntegrationTest",
+      "case": "bothLegacyVersionsMigrateWithoutLosingHistory[34]",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.LocalIntegrationTest.xml",
+      "xmlSha256": "64278a3cb56b17b13c0a18336735e8b069c9b39ca2d5178493b8e58762ce03f9"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.LocalIntegrationTest",
+      "case": "exportResetRestoreReplaysTheExactDatabase[34]",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.LocalIntegrationTest.xml",
+      "xmlSha256": "64278a3cb56b17b13c0a18336735e8b069c9b39ca2d5178493b8e58762ce03f9"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.LocalIntegrationTest",
+      "case": "repeatedImportedSourceCreatesOnlyOneEvent[34]",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.LocalIntegrationTest.xml",
+      "xmlSha256": "64278a3cb56b17b13c0a18336735e8b069c9b39ca2d5178493b8e58762ce03f9"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.LocalIntegrationTest",
+      "case": "aPainSignalPausesTheLiveSessionInTheSameTransaction[34]",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.LocalIntegrationTest.xml",
+      "xmlSha256": "64278a3cb56b17b13c0a18336735e8b069c9b39ca2d5178493b8e58762ce03f9"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.LocalIntegrationTest",
+      "case": "completedSessionAndActivityArePersistedTogether[34]",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.LocalIntegrationTest.xml",
+      "xmlSha256": "64278a3cb56b17b13c0a18336735e8b069c9b39ca2d5178493b8e58762ce03f9"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.LocalIntegrationTest",
+      "case": "aChangeBetweenValidationAndCommitCannotWriteASessionOrDecision[34]",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.LocalIntegrationTest.xml",
+      "xmlSha256": "64278a3cb56b17b13c0a18336735e8b069c9b39ca2d5178493b8e58762ce03f9"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.LocalIntegrationTest",
+      "case": "failedRestoreLeavesTheDatabaseUntouched[35]",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.LocalIntegrationTest.xml",
+      "xmlSha256": "64278a3cb56b17b13c0a18336735e8b069c9b39ca2d5178493b8e58762ce03f9"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.LocalIntegrationTest",
+      "case": "bothLegacyVersionsMigrateWithoutLosingHistory[35]",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.LocalIntegrationTest.xml",
+      "xmlSha256": "64278a3cb56b17b13c0a18336735e8b069c9b39ca2d5178493b8e58762ce03f9"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.LocalIntegrationTest",
+      "case": "exportResetRestoreReplaysTheExactDatabase[35]",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.LocalIntegrationTest.xml",
+      "xmlSha256": "64278a3cb56b17b13c0a18336735e8b069c9b39ca2d5178493b8e58762ce03f9"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.LocalIntegrationTest",
+      "case": "repeatedImportedSourceCreatesOnlyOneEvent[35]",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.LocalIntegrationTest.xml",
+      "xmlSha256": "64278a3cb56b17b13c0a18336735e8b069c9b39ca2d5178493b8e58762ce03f9"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.LocalIntegrationTest",
+      "case": "aPainSignalPausesTheLiveSessionInTheSameTransaction[35]",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.LocalIntegrationTest.xml",
+      "xmlSha256": "64278a3cb56b17b13c0a18336735e8b069c9b39ca2d5178493b8e58762ce03f9"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.LocalIntegrationTest",
+      "case": "completedSessionAndActivityArePersistedTogether[35]",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.LocalIntegrationTest.xml",
+      "xmlSha256": "64278a3cb56b17b13c0a18336735e8b069c9b39ca2d5178493b8e58762ce03f9"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.LocalIntegrationTest",
+      "case": "aChangeBetweenValidationAndCommitCannotWriteASessionOrDecision[35]",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.LocalIntegrationTest.xml",
+      "xmlSha256": "64278a3cb56b17b13c0a18336735e8b069c9b39ca2d5178493b8e58762ce03f9"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.LocalIntegrationTest",
+      "case": "failedRestoreLeavesTheDatabaseUntouched",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.LocalIntegrationTest.xml",
+      "xmlSha256": "64278a3cb56b17b13c0a18336735e8b069c9b39ca2d5178493b8e58762ce03f9"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.LocalIntegrationTest",
+      "case": "bothLegacyVersionsMigrateWithoutLosingHistory",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.LocalIntegrationTest.xml",
+      "xmlSha256": "64278a3cb56b17b13c0a18336735e8b069c9b39ca2d5178493b8e58762ce03f9"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.LocalIntegrationTest",
+      "case": "exportResetRestoreReplaysTheExactDatabase",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.LocalIntegrationTest.xml",
+      "xmlSha256": "64278a3cb56b17b13c0a18336735e8b069c9b39ca2d5178493b8e58762ce03f9"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.LocalIntegrationTest",
+      "case": "repeatedImportedSourceCreatesOnlyOneEvent",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.LocalIntegrationTest.xml",
+      "xmlSha256": "64278a3cb56b17b13c0a18336735e8b069c9b39ca2d5178493b8e58762ce03f9"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.LocalIntegrationTest",
+      "case": "aPainSignalPausesTheLiveSessionInTheSameTransaction",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.LocalIntegrationTest.xml",
+      "xmlSha256": "64278a3cb56b17b13c0a18336735e8b069c9b39ca2d5178493b8e58762ce03f9"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.LocalIntegrationTest",
+      "case": "completedSessionAndActivityArePersistedTogether",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.LocalIntegrationTest.xml",
+      "xmlSha256": "64278a3cb56b17b13c0a18336735e8b069c9b39ca2d5178493b8e58762ce03f9"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.LocalIntegrationTest",
+      "case": "aChangeBetweenValidationAndCommitCannotWriteASessionOrDecision",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.LocalIntegrationTest.xml",
+      "xmlSha256": "64278a3cb56b17b13c0a18336735e8b069c9b39ca2d5178493b8e58762ce03f9"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.OutdoorLocalDataResetTest",
+      "case": "aCommandQueuedBeforeResetAndAnOldServiceDestructionCannotReattachOrAlterTheNewRecording",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.OutdoorLocalDataResetTest.xml",
+      "xmlSha256": "7b06f97fed7dd1048156942da1c8ec60465d4554741d1df33b2e24ec16d667e0"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.OutdoorLocalDataResetTest",
+      "case": "aNewRuntimeCannotEraseAPersistedUnfinishedRecordingBeforeThePersonFinishesIt",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.OutdoorLocalDataResetTest.xml",
+      "xmlSha256": "7b06f97fed7dd1048156942da1c8ec60465d4554741d1df33b2e24ec16d667e0"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.OutdoorLocalDataResetTest",
+      "case": "theLastJoinedAltitudeWritePrecedesErasureAndAnActiveGuidanceLosesItsRetainedGeometry",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.OutdoorLocalDataResetTest.xml",
+      "xmlSha256": "7b06f97fed7dd1048156942da1c8ec60465d4554741d1df33b2e24ec16d667e0"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.OutdoorLocalDataResetTest",
+      "case": "cancellationWhileJoiningRemainsCancellationWithItsOriginalCauseAndErasesNoOwnedStore",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.OutdoorLocalDataResetTest.xml",
+      "xmlSha256": "7b06f97fed7dd1048156942da1c8ec60465d4554741d1df33b2e24ec16d667e0"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.OutdoorLocalDataResetTest",
+      "case": "recordingPausedAndInterruptedEachRefuseBeforeJoiningOrErasingAnything",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.OutdoorLocalDataResetTest.xml",
+      "xmlSha256": "7b06f97fed7dd1048156942da1c8ec60465d4554741d1df33b2e24ec16d667e0"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.OutdoorLocalDataResetTest",
+      "case": "aStorageRefusalCannotBeReportedAsACompleteResetOrExposeItsPrivateDiagnostic",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.OutdoorLocalDataResetTest.xml",
+      "xmlSha256": "7b06f97fed7dd1048156942da1c8ec60465d4554741d1df33b2e24ec16d667e0"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.OutdoorLocalDataResetTest",
+      "case": "aServiceStillAttachedRefusesEvenAfterTheRuntimeHasFinished",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.OutdoorLocalDataResetTest.xml",
+      "xmlSha256": "7b06f97fed7dd1048156942da1c8ec60465d4554741d1df33b2e24ec16d667e0"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.OutdoorLocalDataResetTest",
+      "case": "anUnreadableRecordingRefusesBeforeJoiningOrErasingAnyOtherOwnedStore",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.OutdoorLocalDataResetTest.xml",
+      "xmlSha256": "7b06f97fed7dd1048156942da1c8ec60465d4554741d1df33b2e24ec16d667e0"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.OutdoorLocalDataResetTest",
+      "case": "aPersistedUnopenedGuidanceSnapshotAndAllOwnedDocumentsAreErasedWithoutRevival",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.OutdoorLocalDataResetTest.xml",
+      "xmlSha256": "7b06f97fed7dd1048156942da1c8ec60465d4554741d1df33b2e24ec16d667e0"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.PainFollowupIntegrationTest",
+      "case": "painRevisionAndReviewSurviveBackupWithoutLosingPausedSession[34]",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.PainFollowupIntegrationTest.xml",
+      "xmlSha256": "2a340b106163140ca481161ad1c731ae3b9a956858dcdad6a67d5dd3742e9e13"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.PainFollowupIntegrationTest",
+      "case": "painRevisionAndReviewSurviveBackupWithoutLosingPausedSession[35]",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.PainFollowupIntegrationTest.xml",
+      "xmlSha256": "2a340b106163140ca481161ad1c731ae3b9a956858dcdad6a67d5dd3742e9e13"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.PainFollowupIntegrationTest",
+      "case": "painRevisionAndReviewSurviveBackupWithoutLosingPausedSession",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.PainFollowupIntegrationTest.xml",
+      "xmlSha256": "2a340b106163140ca481161ad1c731ae3b9a956858dcdad6a67d5dd3742e9e13"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.PlanningJourneyTest",
+      "case": "recoveryPreviewDoesNotAdvanceAStageAndKeepsTheRecordedSessionIntact",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.PlanningJourneyTest.xml",
+      "xmlSha256": "8fca57f876d5db60e8dd23acb090e7b2037b51754eefc2c97fd7ba6c7e9bd2d8"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.PlanningJourneyTest",
+      "case": "changedInventoryCannotSilentlyAlterOrStartAnOutdatedPreview",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.PlanningJourneyTest.xml",
+      "xmlSha256": "8fca57f876d5db60e8dd23acb090e7b2037b51754eefc2c97fd7ba6c7e9bd2d8"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.PlanningJourneyTest",
+      "case": "nextSessionShowsTheLoadChangeAndStartsExactlyThePreviewedPrescription",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.PlanningJourneyTest.xml",
+      "xmlSha256": "8fca57f876d5db60e8dd23acb090e7b2037b51754eefc2c97fd7ba6c7e9bd2d8"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.PlanningJourneyTest",
+      "case": "committedInventoryChangeIsCheckedBeforeTheUiReceivesIt",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.PlanningJourneyTest.xml",
+      "xmlSha256": "8fca57f876d5db60e8dd23acb090e7b2037b51754eefc2c97fd7ba6c7e9bd2d8"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.PlatformDurableRecoveryTest",
+      "case": "cancelledTransactionCannotPromoteAssistantOutdoorOrEditorialFactsAfterReopen[34]",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.PlatformDurableRecoveryTest.xml",
+      "xmlSha256": "27ba43845d355a1f9594a7ce99848574fb7e3939eb154472e4f0879f9d8ee893"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.PlatformDurableRecoveryTest",
+      "case": "committedViewportXmlCanBeDecodedWithoutTheSharedPreferencesObjectCache[34]",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.PlatformDurableRecoveryTest.xml",
+      "xmlSha256": "27ba43845d355a1f9594a7ce99848574fb7e3939eb154472e4f0879f9d8ee893"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.PlatformDurableRecoveryTest",
+      "case": "encryptedJournalRestoresIntoIndependentDatabaseAndEffectiveEraseSurvivesReopen[34]",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.PlatformDurableRecoveryTest.xml",
+      "xmlSha256": "27ba43845d355a1f9594a7ce99848574fb7e3939eb154472e4f0879f9d8ee893"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.PlatformDurableRecoveryTest",
+      "case": "cancelledTransactionCannotPromoteAssistantOutdoorOrEditorialFactsAfterReopen",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.PlatformDurableRecoveryTest.xml",
+      "xmlSha256": "27ba43845d355a1f9594a7ce99848574fb7e3939eb154472e4f0879f9d8ee893"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.PlatformDurableRecoveryTest",
+      "case": "committedViewportXmlCanBeDecodedWithoutTheSharedPreferencesObjectCache",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.PlatformDurableRecoveryTest.xml",
+      "xmlSha256": "27ba43845d355a1f9594a7ce99848574fb7e3939eb154472e4f0879f9d8ee893"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.PlatformDurableRecoveryTest",
+      "case": "encryptedJournalRestoresIntoIndependentDatabaseAndEffectiveEraseSurvivesReopen",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.PlatformDurableRecoveryTest.xml",
+      "xmlSha256": "27ba43845d355a1f9594a7ce99848574fb7e3939eb154472e4f0879f9d8ee893"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.PourquoiCheminToolContractTest",
+      "case": "aRealHeldPathWithStaleConfigurationIsNotReportedAsNeverAdopted",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.PourquoiCheminToolContractTest.xml",
+      "xmlSha256": "0e3ffb9949c2c9dd5ea77a6e271d7604ff9e0fabd97e3f604ab4dd34f163c74f"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.PourquoiCheminToolContractTest",
+      "case": "revisionAndKeepAreReadExactlyWithoutWritingOrReplacingTheHeldPath",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.PourquoiCheminToolContractTest.xml",
+      "xmlSha256": "0e3ffb9949c2c9dd5ea77a6e271d7604ff9e0fabd97e3f604ab4dd34f163c74f"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.PourquoiCheminToolContractTest",
+      "case": "anAccompaniedDiagonaleWithUnknownPrescriptionIsStableAfterItsOwnP4WithoutInventingAnyCondition",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.PourquoiCheminToolContractTest.xml",
+      "xmlSha256": "0e3ffb9949c2c9dd5ea77a6e271d7604ff9e0fabd97e3f604ab4dd34f163c74f"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.PourquoiCheminToolContractTest",
+      "case": "aFilteredBaselineNeverClaimsThatTheUnfilteredAdoptedPathIsStable",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.PourquoiCheminToolContractTest.xml",
+      "xmlSha256": "0e3ffb9949c2c9dd5ea77a6e271d7604ff9e0fabd97e3f604ab4dd34f163c74f"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.RecoveryIntegrationTest",
+      "case": "closedRecoveryRemainsReplayableAfterCorrectionAndRestore",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.RecoveryIntegrationTest.xml",
+      "xmlSha256": "b85638caa2c1a1ba229d52c1235eaf033cf200977b80ca482ef9a8b9a5f0a51c"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.RepositoryRestoreSafetyTest",
+      "case": "failureAfterOnePurgedPageRollsBackEveryDeletionAfterReopen[34]",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.RepositoryRestoreSafetyTest.xml",
+      "xmlSha256": "094ff2574deaeae01bb21c5a49371d737edf2a16eb121a89d8b19ffe81093067"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.RepositoryRestoreSafetyTest",
+      "case": "collidingImmutableIdOrMalformedSnapshotNeverPartiallyReplacesJournal[34]",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.RepositoryRestoreSafetyTest.xml",
+      "xmlSha256": "094ff2574deaeae01bb21c5a49371d737edf2a16eb121a89d8b19ffe81093067"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.RepositoryRestoreSafetyTest",
+      "case": "oldSnapshotCannotResurrectLocalDeletionAndFailureSurvivesReopen[34]",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.RepositoryRestoreSafetyTest.xml",
+      "xmlSha256": "094ff2574deaeae01bb21c5a49371d737edf2a16eb121a89d8b19ffe81093067"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.RepositoryRestoreSafetyTest",
+      "case": "erasureRemovesMoreThanTwoThousandTurnsIncludingOldAndDeletedVersions[34]",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.RepositoryRestoreSafetyTest.xml",
+      "xmlSha256": "094ff2574deaeae01bb21c5a49371d737edf2a16eb121a89d8b19ffe81093067"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.RepositoryRestoreSafetyTest",
+      "case": "failureAfterOnePurgedPageRollsBackEveryDeletionAfterReopen",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.RepositoryRestoreSafetyTest.xml",
+      "xmlSha256": "094ff2574deaeae01bb21c5a49371d737edf2a16eb121a89d8b19ffe81093067"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.RepositoryRestoreSafetyTest",
+      "case": "collidingImmutableIdOrMalformedSnapshotNeverPartiallyReplacesJournal",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.RepositoryRestoreSafetyTest.xml",
+      "xmlSha256": "094ff2574deaeae01bb21c5a49371d737edf2a16eb121a89d8b19ffe81093067"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.RepositoryRestoreSafetyTest",
+      "case": "oldSnapshotCannotResurrectLocalDeletionAndFailureSurvivesReopen",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.RepositoryRestoreSafetyTest.xml",
+      "xmlSha256": "094ff2574deaeae01bb21c5a49371d737edf2a16eb121a89d8b19ffe81093067"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.RepositoryRestoreSafetyTest",
+      "case": "erasureRemovesMoreThanTwoThousandTurnsIncludingOldAndDeletedVersions",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.RepositoryRestoreSafetyTest.xml",
+      "xmlSha256": "094ff2574deaeae01bb21c5a49371d737edf2a16eb121a89d8b19ffe81093067"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.RestoreSafetyAuditTest",
+      "case": "immutableEventIdCollisionRejectsWholeRestoreBeforeAnyWrite[34]",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.RestoreSafetyAuditTest.xml",
+      "xmlSha256": "54a777df1152ccccdd846738c0c95cdf62576dea8a0965da55e071975d4d7dce"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.RestoreSafetyAuditTest",
+      "case": "staleSnapshotCannotResurrectDeletedDataOrDiscardItsDeletionAfterReopen[34]",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.RestoreSafetyAuditTest.xml",
+      "xmlSha256": "54a777df1152ccccdd846738c0c95cdf62576dea8a0965da55e071975d4d7dce"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.RestoreSafetyAuditTest",
+      "case": "conversationEraseCoversMoreThan2000TurnsAndEveryRevisionAtomically[34]",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.RestoreSafetyAuditTest.xml",
+      "xmlSha256": "54a777df1152ccccdd846738c0c95cdf62576dea8a0965da55e071975d4d7dce"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.RestoreSafetyAuditTest",
+      "case": "immutableEventIdCollisionRejectsWholeRestoreBeforeAnyWrite",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.RestoreSafetyAuditTest.xml",
+      "xmlSha256": "54a777df1152ccccdd846738c0c95cdf62576dea8a0965da55e071975d4d7dce"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.RestoreSafetyAuditTest",
+      "case": "staleSnapshotCannotResurrectDeletedDataOrDiscardItsDeletionAfterReopen",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.RestoreSafetyAuditTest.xml",
+      "xmlSha256": "54a777df1152ccccdd846738c0c95cdf62576dea8a0965da55e071975d4d7dce"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.RestoreSafetyAuditTest",
+      "case": "conversationEraseCoversMoreThan2000TurnsAndEveryRevisionAtomically",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.RestoreSafetyAuditTest.xml",
+      "xmlSha256": "54a777df1152ccccdd846738c0c95cdf62576dea8a0965da55e071975d4d7dce"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.RunningOpponentJourneyTest",
+      "case": "prepareAPreviousTraceBeforeStartingAndKeepItBoundToTheNewRecording",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.RunningOpponentJourneyTest.xml",
+      "xmlSha256": "92aba9a3a19b60d25147e4362a291ffe9d971713602efcca160e3f7c1389765d"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.RunningOpponentJourneyTest",
+      "case": "prepareATargetCancelThenStartTheExistingRecorderWithNoPreparationTimeCounted",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.RunningOpponentJourneyTest.xml",
+      "xmlSha256": "92aba9a3a19b60d25147e4362a291ffe9d971713602efcca160e3f7c1389765d"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.RunningOpponentJourneyTest",
+      "case": "chooseCorrectRestoreAndRemoveATargetWithoutCreatingAPerformance",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.RunningOpponentJourneyTest.xml",
+      "xmlSha256": "92aba9a3a19b60d25147e4362a291ffe9d971713602efcca160e3f7c1389765d"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.SecurityAudit027IntegrationTest",
+      "case": "malformedBackupDoesNotReplaceExistingJournalAndValidBackupStillRestores[34]",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.SecurityAudit027IntegrationTest.xml",
+      "xmlSha256": "3e8c1020c26117c89d68d88c9d5478e1d32c9a331ec87927af250b8ade9943eb"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.SecurityAudit027IntegrationTest",
+      "case": "exportPreparationClearsTheCallerPasswordArray[34]",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.SecurityAudit027IntegrationTest.xml",
+      "xmlSha256": "3e8c1020c26117c89d68d88c9d5478e1d32c9a331ec87927af250b8ade9943eb"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.SecurityAudit027IntegrationTest",
+      "case": "impossibleJournalDatesAreRejectedInsteadOfSilentlyChanged[34]",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.SecurityAudit027IntegrationTest.xml",
+      "xmlSha256": "3e8c1020c26117c89d68d88c9d5478e1d32c9a331ec87927af250b8ade9943eb"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.SecurityAudit027IntegrationTest",
+      "case": "aLargeGpxExportDoesNotPutTheWholeTrackInAndroidSavedState[34]",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.SecurityAudit027IntegrationTest.xml",
+      "xmlSha256": "3e8c1020c26117c89d68d88c9d5478e1d32c9a331ec87927af250b8ade9943eb"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.SecurityAudit027IntegrationTest",
+      "case": "malformedBackupDoesNotReplaceExistingJournalAndValidBackupStillRestores",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.SecurityAudit027IntegrationTest.xml",
+      "xmlSha256": "3e8c1020c26117c89d68d88c9d5478e1d32c9a331ec87927af250b8ade9943eb"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.SecurityAudit027IntegrationTest",
+      "case": "exportPreparationClearsTheCallerPasswordArray",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.SecurityAudit027IntegrationTest.xml",
+      "xmlSha256": "3e8c1020c26117c89d68d88c9d5478e1d32c9a331ec87927af250b8ade9943eb"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.SecurityAudit027IntegrationTest",
+      "case": "impossibleJournalDatesAreRejectedInsteadOfSilentlyChanged",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.SecurityAudit027IntegrationTest.xml",
+      "xmlSha256": "3e8c1020c26117c89d68d88c9d5478e1d32c9a331ec87927af250b8ade9943eb"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.SecurityAudit027IntegrationTest",
+      "case": "aLargeGpxExportDoesNotPutTheWholeTrackInAndroidSavedState",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.SecurityAudit027IntegrationTest.xml",
+      "xmlSha256": "3e8c1020c26117c89d68d88c9d5478e1d32c9a331ec87927af250b8ade9943eb"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.SecurityIntegrationTest",
+      "case": "validTilesStillDecodeFromNetworkBytesAndCache",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.SecurityIntegrationTest.xml",
+      "xmlSha256": "341a34f7a3e344e42eb885a147164e77313675f3e726b033db02c1f79c1bf43b"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.SecurityIntegrationTest",
+      "case": "aRejectedFileClearsThePreviousRestorePreviewAndNeverChangesTheJournal",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.SecurityIntegrationTest.xml",
+      "xmlSha256": "341a34f7a3e344e42eb885a147164e77313675f3e726b033db02c1f79c1bf43b"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.SecurityIntegrationTest",
+      "case": "malformedOrOversizedEncodedTilesAreRejected",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.SecurityIntegrationTest.xml",
+      "xmlSha256": "341a34f7a3e344e42eb885a147164e77313675f3e726b033db02c1f79c1bf43b"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.SecurityIntegrationTest",
+      "case": "deletedRootPayloadCannotReachTheHealthConnectParserAfterRestore",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.SecurityIntegrationTest.xml",
+      "xmlSha256": "341a34f7a3e344e42eb885a147164e77313675f3e726b033db02c1f79c1bf43b"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.SecurityIntegrationTest",
+      "case": "oversizedImageDimensionsAreRejectedBeforePixelAllocation",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.SecurityIntegrationTest.xml",
+      "xmlSha256": "341a34f7a3e344e42eb885a147164e77313675f3e726b033db02c1f79c1bf43b"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.SportJournalBackupReliabilityCampaignTest",
+      "case": "exactOlderRestoreKeepsPriorLifeAndRefusalsPreserveItForConflictSchemaAndWrongPassword",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.SportJournalBackupReliabilityCampaignTest.xml",
+      "xmlSha256": "b0df316d8dac20a89661a01a7853846a456b7dbf10b3dea59a6c962332d99679"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.SportJournalBackupReliabilityCampaignTest",
+      "case": "multiYearEncryptedRoundTripPreservesLifeAndSurvivesReopen",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.SportJournalBackupReliabilityCampaignTest.xml",
+      "xmlSha256": "b0df316d8dac20a89661a01a7853846a456b7dbf10b3dea59a6c962332d99679"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.SportJournalJourneyTest",
+      "case": "aFinishedSessionSurvivesReopenAsOneCompletedActivity",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.SportJournalJourneyTest.xml",
+      "xmlSha256": "680f8505f3a4b5e903f4f1b891cb25ceabf5b086f5ad30f0567df1a2211c7d17"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.SportJournalJourneyTest",
+      "case": "aCorrectionAfterRecordingKeepsTheSameActivityAndMarksItCorrected",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.SportJournalJourneyTest.xml",
+      "xmlSha256": "680f8505f3a4b5e903f4f1b891cb25ceabf5b086f5ad30f0567df1a2211c7d17"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.SportJournalJourneyTest",
+      "case": "aLateHealthImportDoesNotRewritePartialOrDuplicateItsSets",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.SportJournalJourneyTest.xml",
+      "xmlSha256": "680f8505f3a4b5e903f4f1b891cb25ceabf5b086f5ad30f0567df1a2211c7d17"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.SportJournalJourneyTest",
+      "case": "anInterruptedSessionKeepsTheValidatedSetsAsPartial",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.SportJournalJourneyTest.xml",
+      "xmlSha256": "680f8505f3a4b5e903f4f1b891cb25ceabf5b086f5ad30f0567df1a2211c7d17"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.SportJournalJourneyTest",
+      "case": "anAbandonWithNoSetIsKeptAndDoesNotFeedTheNextPrescription",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.SportJournalJourneyTest.xml",
+      "xmlSha256": "680f8505f3a4b5e903f4f1b891cb25ceabf5b086f5ad30f0567df1a2211c7d17"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.SportJournalJourneyTest",
+      "case": "anOldActivityWithoutTheCorrectedFieldRestoresAndReopensUnchanged",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.SportJournalJourneyTest.xml",
+      "xmlSha256": "680f8505f3a4b5e903f4f1b891cb25ceabf5b086f5ad30f0567df1a2211c7d17"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.TrustJourneyTest",
+      "case": "yearsOfDataSurviveConsultationAssistantBackupAndVerifiedRestore",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.TrustJourneyTest.xml",
+      "xmlSha256": "305901ec71c3ab1d94242e1dedaebfe09f10e5802f0e0058c1b988ac8a870985"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.WeeklyBudgetsPersistenceTest",
+      "case": "recordingAndClearingBudgetsRecalculatesWithoutTouchingEngagementsOrActivities",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.WeeklyBudgetsPersistenceTest.xml",
+      "xmlSha256": "6ac1e786a85f14d4be9fe87f6bdb55a04ccd8460d7845fa617be7f9b00a6752c"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.WeeklyBudgetsPersistenceTest",
+      "case": "legacySettingsSurviveReopenRestoreAndRejectedWrites",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.WeeklyBudgetsPersistenceTest.xml",
+      "xmlSha256": "6ac1e786a85f14d4be9fe87f6bdb55a04ccd8460d7845fa617be7f9b00a6752c"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.WorkoutStudioAdvancedJourneyTest",
+      "case": "searchTwoHundredSimilarModelsDeleteTheChosenOneAndUndoAtLargeText",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.WorkoutStudioAdvancedJourneyTest.xml",
+      "xmlSha256": "3753b0be54120f783b43f0b9862b2008d7363b6193a849a367b119002f27fac7"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.WorkoutStudioAdvancedJourneyTest",
+      "case": "createASupersetPerformAlternateSetsPauseRecreateAndKeepTheRealJournal",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.WorkoutStudioAdvancedJourneyTest.xml",
+      "xmlSha256": "3753b0be54120f783b43f0b9862b2008d7363b6193a849a367b119002f27fac7"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.WorkoutStudioPersistenceTest",
+      "case": "modelDraftAndRevisionSurviveDatabaseReopenAndBackupWithoutCreatingAnActivity",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.WorkoutStudioPersistenceTest.xml",
+      "xmlSha256": "af4596a9dedec4c210ccc7ac6fd54e36789e1bbf10a98e07af84a5b216d90a19"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.WorkoutStudioPersistenceTest",
+      "case": "currentRestrictionsAndUnavailableGearStillBlockSavedModels",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.WorkoutStudioPersistenceTest.xml",
+      "xmlSha256": "af4596a9dedec4c210ccc7ac6fd54e36789e1bbf10a98e07af84a5b216d90a19"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.WorkoutStudioPersistenceTest",
+      "case": "staleModelEditCannotOverwriteNewRevisionAndCopyRemainsIndependent",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.WorkoutStudioPersistenceTest.xml",
+      "xmlSha256": "af4596a9dedec4c210ccc7ac6fd54e36789e1bbf10a98e07af84a5b216d90a19"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.WorkoutStudioPersistenceTest",
+      "case": "hundredsOfModelsDeletionUndoAndStaleEditsNeverRemovePerformedActivities",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.WorkoutStudioPersistenceTest.xml",
+      "xmlSha256": "af4596a9dedec4c210ccc7ac6fd54e36789e1bbf10a98e07af84a5b216d90a19"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.WorkoutStudioPersistenceTest",
+      "case": "guidedPartsRebuildCurrentPrescriptionsRequireFreshConfirmationsAndRejectMissingPace",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.WorkoutStudioPersistenceTest.xml",
+      "xmlSha256": "af4596a9dedec4c210ccc7ac6fd54e36789e1bbf10a98e07af84a5b216d90a19"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.WorkoutStudioPersistenceTest",
+      "case": "compatibleRunBikeAndPoolPhasesUseCanonicalDosesAndARealizedPhaseIsNeverInvented",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.WorkoutStudioPersistenceTest.xml",
+      "xmlSha256": "af4596a9dedec4c210ccc7ac6fd54e36789e1bbf10a98e07af84a5b216d90a19"
+    },
+    {
+      "module": "exercise-visual-2027",
+      "class": "com.programmesport.visual.AuthoredRenderLock2027Test",
+      "case": "everyNewLcl25AdmissionHasItsOwnReviewedLockAndNoSpecEscapesEitherLock",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/exercise-visual-2027/TEST-com.programmesport.visual.AuthoredRenderLock2027Test.xml",
+      "xmlSha256": "de1ea120148a7cffa1157eae5a0bfae2e04ffa895647527e01f80616cc82fd76"
+    },
+    {
+      "module": "exercise-visual-2027",
+      "class": "com.programmesport.visual.AuthoredRenderLock2027Test",
+      "case": "everyAdmittedFigureRendersExactlyAsReviewed",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/exercise-visual-2027/TEST-com.programmesport.visual.AuthoredRenderLock2027Test.xml",
+      "xmlSha256": "de1ea120148a7cffa1157eae5a0bfae2e04ffa895647527e01f80616cc82fd76"
+    },
+    {
+      "module": "exercise-visual-2027",
+      "class": "com.programmesport.visual.D35B6AdmissionTest",
+      "case": "allFortyIntegratedVectorsExactlyMatchTheIndependentlyReviewedFigures",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/exercise-visual-2027/TEST-com.programmesport.visual.D35B6AdmissionTest.xml",
+      "xmlSha256": "7ca110bcbe1c218bc4f26ab1b4499eee3b393821c14a1914164ea8b563703474"
+    },
+    {
+      "module": "exercise-visual-2027",
+      "class": "com.programmesport.visual.D35B6AdmissionTest",
+      "case": "onlyTheFourReviewedDocumentsAreAdmittedAndTheirPhasesAreReal",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/exercise-visual-2027/TEST-com.programmesport.visual.D35B6AdmissionTest.xml",
+      "xmlSha256": "7ca110bcbe1c218bc4f26ab1b4499eee3b393821c14a1914164ea8b563703474"
+    },
+    {
+      "module": "exercise-visual-2027",
+      "class": "com.programmesport.visual.IllustrationCoverage2027Test",
+      "case": "missingHistoricalEntryOrMissingDeclarationNeverSilentlyPasses",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/exercise-visual-2027/TEST-com.programmesport.visual.IllustrationCoverage2027Test.xml",
+      "xmlSha256": "349cb7bbdd21ae8811d886060e9df8434e0904b408ed855de2d37f0211de92f1"
+    },
+    {
+      "module": "exercise-visual-2027",
+      "class": "com.programmesport.visual.IllustrationCoverage2027Test",
+      "case": "currentCatalogueHasNoRemainingUnillustratedStubAfterLcl34Resources",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/exercise-visual-2027/TEST-com.programmesport.visual.IllustrationCoverage2027Test.xml",
+      "xmlSha256": "349cb7bbdd21ae8811d886060e9df8434e0904b408ed855de2d37f0211de92f1"
+    },
+    {
+      "module": "exercise-visual-2027",
+      "class": "com.programmesport.visual.IllustrationCoverage2027Test",
+      "case": "aCatalogueDeclarationCannotPretendToBeAnAdmission",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/exercise-visual-2027/TEST-com.programmesport.visual.IllustrationCoverage2027Test.xml",
+      "xmlSha256": "349cb7bbdd21ae8811d886060e9df8434e0904b408ed855de2d37f0211de92f1"
+    },
+    {
+      "module": "exercise-visual-2027",
+      "class": "com.programmesport.visual.IllustrationCoverage2027Test",
+      "case": "aNewUndeclaredExerciseStillFailsAuditAndCanNeverAcquireAnImage",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/exercise-visual-2027/TEST-com.programmesport.visual.IllustrationCoverage2027Test.xml",
+      "xmlSha256": "349cb7bbdd21ae8811d886060e9df8434e0904b408ed855de2d37f0211de92f1"
+    },
+    {
+      "module": "exercise-visual-2027",
+      "class": "com.programmesport.visual.IllustrationCoverage2027Test",
+      "case": "anAdditionCannotOverrideHistoryOrLackAReasonOrOutliveItsCatalogueEntry",
+      "group": "corrected-phase2",
+      "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-final-network/phase2-evidence/junit/exercise-visual-2027/TEST-com.programmesport.visual.IllustrationCoverage2027Test.xml",
+      "xmlSha256": "349cb7bbdd21ae8811d886060e9df8434e0904b408ed855de2d37f0211de92f1"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.AuditResetIntegrationTest",
+      "case": "resetClearsPreparedBackupAndBothLocationCaches",
+      "group": "superseding-nine-ui",
+      "source": "792d4d0fced927445af0071383cedd4016de0faa",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-ui-replay/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.AuditResetIntegrationTest.xml",
+      "xmlSha256": "3951bba80019c2da99979517f47e42d87c7c09a4862ef3a53f4b93ccff4b4470"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.AuditResetIntegrationTest",
+      "case": "erasingTheJournalAlsoClosesAndDiscardsAnUnvalidatedHealthForm",
+      "group": "superseding-nine-ui",
+      "source": "792d4d0fced927445af0071383cedd4016de0faa",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-ui-replay/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.AuditResetIntegrationTest.xml",
+      "xmlSha256": "3951bba80019c2da99979517f47e42d87c7c09a4862ef3a53f4b93ccff4b4470"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.DetailedBodyJourneyTest",
+      "case": "AdductorThenThighCanBeSelectedFromTheOverviewAndRestoredWithoutChangingTheSide[34]",
+      "group": "superseding-nine-ui",
+      "source": "792d4d0fced927445af0071383cedd4016de0faa",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-ui-replay/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.DetailedBodyJourneyTest.xml",
+      "xmlSha256": "87ce2adbf0f31184e437cee00e2817469a09b7721368e6b6d6ad12489972f15c"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.DetailedBodyJourneyTest",
+      "case": "AdductorThenThighCanBeSelectedFromTheOverviewAndRestoredWithoutChangingTheSide",
+      "group": "superseding-nine-ui",
+      "source": "792d4d0fced927445af0071383cedd4016de0faa",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-ui-replay/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.DetailedBodyJourneyTest.xml",
+      "xmlSha256": "87ce2adbf0f31184e437cee00e2817469a09b7721368e6b6d6ad12489972f15c"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.ExtendedRunningJourneyTest",
+      "case": "ShuttleScoreRequiresObservedStageAndShuttleThenKeepsALateAudioFaultAcrossRestore[34]",
+      "group": "superseding-nine-ui",
+      "source": "792d4d0fced927445af0071383cedd4016de0faa",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-ui-replay/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.ExtendedRunningJourneyTest.xml",
+      "xmlSha256": "44780e2c35e2753ea3d95cf1c561735be0f998217413aa90648689c629a55fc5"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.ExtendedRunningJourneyTest",
+      "case": "FortyTwoKmAcceptsClockNotationAndRestoresOneExactActivity[34]",
+      "group": "superseding-nine-ui",
+      "source": "792d4d0fced927445af0071383cedd4016de0faa",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-ui-replay/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.ExtendedRunningJourneyTest.xml",
+      "xmlSha256": "44780e2c35e2753ea3d95cf1c561735be0f998217413aa90648689c629a55fc5"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.ExtendedRunningJourneyTest",
+      "case": "ShuttlePreparationDemandsAudioConfirmationAndAddsDirectionalWarmup[34]",
+      "group": "superseding-nine-ui",
+      "source": "792d4d0fced927445af0071383cedd4016de0faa",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-ui-replay/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.ExtendedRunningJourneyTest.xml",
+      "xmlSha256": "44780e2c35e2753ea3d95cf1c561735be0f998217413aa90648689c629a55fc5"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.ExtendedRunningJourneyTest",
+      "case": "ShuttleScoreRequiresObservedStageAndShuttleThenKeepsALateAudioFaultAcrossRestore",
+      "group": "superseding-nine-ui",
+      "source": "792d4d0fced927445af0071383cedd4016de0faa",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-ui-replay/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.ExtendedRunningJourneyTest.xml",
+      "xmlSha256": "44780e2c35e2753ea3d95cf1c561735be0f998217413aa90648689c629a55fc5"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.ExtendedRunningJourneyTest",
+      "case": "FortyTwoKmAcceptsClockNotationAndRestoresOneExactActivity",
+      "group": "superseding-nine-ui",
+      "source": "792d4d0fced927445af0071383cedd4016de0faa",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-ui-replay/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.ExtendedRunningJourneyTest.xml",
+      "xmlSha256": "44780e2c35e2753ea3d95cf1c561735be0f998217413aa90648689c629a55fc5"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.ExtendedRunningJourneyTest",
+      "case": "ShuttlePreparationDemandsAudioConfirmationAndAddsDirectionalWarmup",
+      "group": "superseding-nine-ui",
+      "source": "792d4d0fced927445af0071383cedd4016de0faa",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-ui-replay/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.ExtendedRunningJourneyTest.xml",
+      "xmlSha256": "44780e2c35e2753ea3d95cf1c561735be0f998217413aa90648689c629a55fc5"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.FeatureDiscoveryJourneyTest",
+      "case": "CourseSearchInBuilderNeverPresentsASquatAsTheResult[34]",
+      "group": "superseding-nine-ui",
+      "source": "792d4d0fced927445af0071383cedd4016de0faa",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-ui-replay/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.FeatureDiscoveryJourneyTest.xml",
+      "xmlSha256": "5e8505955c106b893ce32376ee418bff61a811c8c2d85d0c9ff07b89d15b7695"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.FeatureDiscoveryJourneyTest",
+      "case": "WeightSearchConvertsAnExplicitPairListToBoundsAndSurvivesBackupRestore[34]",
+      "group": "superseding-nine-ui",
+      "source": "792d4d0fced927445af0071383cedd4016de0faa",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-ui-replay/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.FeatureDiscoveryJourneyTest.xml",
+      "xmlSha256": "5e8505955c106b893ce32376ee418bff61a811c8c2d85d0c9ff07b89d15b7695"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.FeatureDiscoveryJourneyTest",
+      "case": "AllTenRunningTestsAreReachableFromHomeWithoutAnExerciseSearch[34]",
+      "group": "superseding-nine-ui",
+      "source": "792d4d0fced927445af0071383cedd4016de0faa",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-ui-replay/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.FeatureDiscoveryJourneyTest.xml",
+      "xmlSha256": "5e8505955c106b893ce32376ee418bff61a811c8c2d85d0c9ff07b89d15b7695"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.FeatureDiscoveryJourneyTest",
+      "case": "BodyShortcutSelectsTheBackWithoutInventingAPainRecord[34]",
+      "group": "superseding-nine-ui",
+      "source": "792d4d0fced927445af0071383cedd4016de0faa",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-ui-replay/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.FeatureDiscoveryJourneyTest.xml",
+      "xmlSha256": "5e8505955c106b893ce32376ee418bff61a811c8c2d85d0c9ff07b89d15b7695"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.FeatureDiscoveryJourneyTest",
+      "case": "CourseSearchInBuilderNeverPresentsASquatAsTheResult",
+      "group": "superseding-nine-ui",
+      "source": "792d4d0fced927445af0071383cedd4016de0faa",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-ui-replay/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.FeatureDiscoveryJourneyTest.xml",
+      "xmlSha256": "5e8505955c106b893ce32376ee418bff61a811c8c2d85d0c9ff07b89d15b7695"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.FeatureDiscoveryJourneyTest",
+      "case": "WeightSearchConvertsAnExplicitPairListToBoundsAndSurvivesBackupRestore",
+      "group": "superseding-nine-ui",
+      "source": "792d4d0fced927445af0071383cedd4016de0faa",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-ui-replay/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.FeatureDiscoveryJourneyTest.xml",
+      "xmlSha256": "5e8505955c106b893ce32376ee418bff61a811c8c2d85d0c9ff07b89d15b7695"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.FeatureDiscoveryJourneyTest",
+      "case": "AllTenRunningTestsAreReachableFromHomeWithoutAnExerciseSearch",
+      "group": "superseding-nine-ui",
+      "source": "792d4d0fced927445af0071383cedd4016de0faa",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-ui-replay/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.FeatureDiscoveryJourneyTest.xml",
+      "xmlSha256": "5e8505955c106b893ce32376ee418bff61a811c8c2d85d0c9ff07b89d15b7695"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.FeatureDiscoveryJourneyTest",
+      "case": "BodyShortcutSelectsTheBackWithoutInventingAPainRecord",
+      "group": "superseding-nine-ui",
+      "source": "792d4d0fced927445af0071383cedd4016de0faa",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-ui-replay/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.FeatureDiscoveryJourneyTest.xml",
+      "xmlSha256": "5e8505955c106b893ce32376ee418bff61a811c8c2d85d0c9ff07b89d15b7695"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.GoalLifecycleJourneyTest",
+      "case": "DirectGoalCreationFrenchDeadlineFreeDistancePauseDeleteAndRestore[34]",
+      "group": "superseding-nine-ui",
+      "source": "792d4d0fced927445af0071383cedd4016de0faa",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-ui-replay/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.GoalLifecycleJourneyTest.xml",
+      "xmlSha256": "d735c02cab7da38a485c823a00b63707374f4cd828cf32673374d5da2650ef11"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.GoalLifecycleJourneyTest",
+      "case": "DirectGoalCreationFrenchDeadlineFreeDistancePauseDeleteAndRestore",
+      "group": "superseding-nine-ui",
+      "source": "792d4d0fced927445af0071383cedd4016de0faa",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-ui-replay/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.GoalLifecycleJourneyTest.xml",
+      "xmlSha256": "d735c02cab7da38a485c823a00b63707374f4cd828cf32673374d5da2650ef11"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.RunSessionSheetJourneyTest",
+      "case": "changingRunTypeInvalidatesAnEasyProposalAndMissingReferenceRefusesIntervals",
+      "group": "superseding-nine-ui",
+      "source": "792d4d0fced927445af0071383cedd4016de0faa",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-ui-replay/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.RunSessionSheetJourneyTest.xml",
+      "xmlSha256": "b09c7ef7ea0fcddd67375a3d1207bc901ab1a7fff046ffd980a889d74dfb142d"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.RunningBenchmarkJourneyTest",
+      "case": "FiveKmDistanceMustBeEnteredAndCorrectionUpdatesExactlyOneActivity[34]",
+      "group": "superseding-nine-ui",
+      "source": "792d4d0fced927445af0071383cedd4016de0faa",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-ui-replay/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.RunningBenchmarkJourneyTest.xml",
+      "xmlSha256": "9d73d54d30594e02650688621af2d503b81e2697416ec1a6c1a10bbfbc37d885"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.RunningBenchmarkJourneyTest",
+      "case": "RunningPreparationKeepsExactPaceAndOptionalSoundAcrossRecreation[34]",
+      "group": "superseding-nine-ui",
+      "source": "792d4d0fced927445af0071383cedd4016de0faa",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-ui-replay/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.RunningBenchmarkJourneyTest.xml",
+      "xmlSha256": "9d73d54d30594e02650688621af2d503b81e2697416ec1a6c1a10bbfbc37d885"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.RunningBenchmarkJourneyTest",
+      "case": "FiveKmDistanceMustBeEnteredAndCorrectionUpdatesExactlyOneActivity",
+      "group": "superseding-nine-ui",
+      "source": "792d4d0fced927445af0071383cedd4016de0faa",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-ui-replay/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.RunningBenchmarkJourneyTest.xml",
+      "xmlSha256": "9d73d54d30594e02650688621af2d503b81e2697416ec1a6c1a10bbfbc37d885"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.RunningBenchmarkJourneyTest",
+      "case": "RunningPreparationKeepsExactPaceAndOptionalSoundAcrossRecreation",
+      "group": "superseding-nine-ui",
+      "source": "792d4d0fced927445af0071383cedd4016de0faa",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-ui-replay/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.RunningBenchmarkJourneyTest.xml",
+      "xmlSha256": "9d73d54d30594e02650688621af2d503b81e2697416ec1a6c1a10bbfbc37d885"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.RunningGoalsJourneyTest",
+      "case": "EightGoalsAreReachableAndLongTargetsSurviveRecreationEditAndBackupWithoutCreatingPerformance[34]",
+      "group": "superseding-nine-ui",
+      "source": "792d4d0fced927445af0071383cedd4016de0faa",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-ui-replay/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.RunningGoalsJourneyTest.xml",
+      "xmlSha256": "e8cd7faaf7780180db7628434c135bb93996a5c124a557c408fb11ac1eb5514b"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.RunningGoalsJourneyTest",
+      "case": "EightGoalsAreReachableAndLongTargetsSurviveRecreationEditAndBackupWithoutCreatingPerformance",
+      "group": "superseding-nine-ui",
+      "source": "792d4d0fced927445af0071383cedd4016de0faa",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-ui-replay/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.RunningGoalsJourneyTest.xml",
+      "xmlSha256": "e8cd7faaf7780180db7628434c135bb93996a5c124a557c408fb11ac1eb5514b"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.WorkoutStudioSportJourneysTest",
+      "case": "aStudioPoolSlotUsesTheExistingPlanningAndCreatesNoRealizedActivity",
+      "group": "superseding-nine-ui",
+      "source": "792d4d0fced927445af0071383cedd4016de0faa",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-ui-replay/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.WorkoutStudioSportJourneysTest.xml",
+      "xmlSha256": "40a8a83978a66eb35e951a92046888fe6cd8d3b9120f03efe526e00ca8348977"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.WorkoutStudioSportJourneysTest",
+      "case": "personalCombatRoundsUseTheSameLiveScreenTimersAndJournal",
+      "group": "superseding-nine-ui",
+      "source": "792d4d0fced927445af0071383cedd4016de0faa",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-ui-replay/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.WorkoutStudioSportJourneysTest.xml",
+      "xmlSha256": "40a8a83978a66eb35e951a92046888fe6cd8d3b9120f03efe526e00ca8348977"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.WorkoutStudioSportJourneysTest",
+      "case": "supervisedSchoolProducesOnlyTheThreePerformedTechnicalPassages",
+      "group": "superseding-nine-ui",
+      "source": "792d4d0fced927445af0071383cedd4016de0faa",
+      "status": "passed",
+      "xml": "/workspace/qualification-baseline-ui-replay/phase2-evidence/junit/app-ui/TEST-com.programmesport.adaptive.WorkoutStudioSportJourneysTest.xml",
+      "xmlSha256": "40a8a83978a66eb35e951a92046888fe6cd8d3b9120f03efe526e00ca8348977"
+    }
+  ]
+}

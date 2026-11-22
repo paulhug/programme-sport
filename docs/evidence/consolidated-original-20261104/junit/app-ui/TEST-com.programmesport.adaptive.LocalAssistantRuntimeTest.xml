@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.LocalAssistantRuntimeTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:35:43.170Z" hostname="9539f5c5dc39" time="0.243">
+  <properties/>
+  <testcase name="replacement view models share the application installation and memory owner" classname="com.programmesport.adaptive.LocalAssistantRuntimeTest" time="0.192"/>
+  <testcase name="releaseEngine and onTrimMemory never throw even without a bound service" classname="com.programmesport.adaptive.LocalAssistantRuntimeTest" time="0.015"/>
+  <testcase name="preparing without a model is a no-op, and stop or forget never throw" classname="com.programmesport.adaptive.LocalAssistantRuntimeTest" time="0.014"/>
+  <testcase name="chat fails cleanly without crashing when no model is installed" classname="com.programmesport.adaptive.LocalAssistantRuntimeTest" time="0.019"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

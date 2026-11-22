@@ -56,7 +56,7 @@ internal fun RunningOpponentPreparationForm(
     }
     Column(verticalArrangement=Arrangement.spacedBy(8.dp)) {
         Text("Préparer un duel de course")
-        Text("Choisissez avant de partir. Le départ et les pauses restent ceux de cet enregistrement GPS ; aucune mesure ne commence pendant cette préparation.")
+        Text("Choisis avant de partir. Le départ et les pauses restent ceux de cet enregistrement GPS ; aucune mesure ne commence pendant cette préparation.")
         listOf("NONE" to "Sans duel","TARGET" to "Cible chronométrique","REFERENCE" to "Performance précédente").forEach { (mode,label) ->
             FilterChip(draft.mode==mode,{change(draft.copy(mode=mode))},label={Text(label)})
         }
@@ -67,7 +67,7 @@ internal fun RunningOpponentPreparationForm(
         }
         if(draft.mode=="REFERENCE") {
             Text("Le parcours mesuré et la précision seront revérifiés pendant la course. Une référence absente, interrompue ou différente ne donne aucun écart.")
-            if(unavailable) Text("Lecture des traces impossible. Choisissez une cible ou partez sans duel.")
+            if(unavailable) Text("Lecture des traces impossible. Choisis une cible ou pars sans duel.")
             else if(references.isEmpty()) Text("Aucune trace de course disponible.")
             references.forEach { ref ->
                 FilterChip(draft.referenceId==ref.id,{change(draft.copy(referenceId=ref.id))},

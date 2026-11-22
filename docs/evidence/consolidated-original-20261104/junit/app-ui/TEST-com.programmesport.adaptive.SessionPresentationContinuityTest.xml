@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.SessionPresentationContinuityTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:43:08.887Z" hostname="9539f5c5dc39" time="0.164">
+  <properties/>
+  <testcase name="aChangedPaceReferenceRequiresANewConsultationEvenWhenTheNumbersMatch" classname="com.programmesport.adaptive.SessionPresentationContinuityTest" time="0.036"/>
+  <testcase name="oldPlansStayReadableAndAReplacedExerciseDoesNotInheritThePreviousLabel" classname="com.programmesport.adaptive.SessionPresentationContinuityTest" time="0.011"/>
+  <testcase name="continuousCardioKeepsBodyweightPaceAndRecoveryAlongsideItsDuration" classname="com.programmesport.adaptive.SessionPresentationContinuityTest" time="0.016"/>
+  <testcase name="hyroxUsesTheGoalSelectedByTheExistingEngine" classname="com.programmesport.adaptive.SessionPresentationContinuityTest" time="0.026"/>
+  <testcase name="vmaKeepsItsNameAndExactDoseThroughAcceptanceSerializationAndEveryTrainingScene" classname="com.programmesport.adaptive.SessionPresentationContinuityTest" time="0.073"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

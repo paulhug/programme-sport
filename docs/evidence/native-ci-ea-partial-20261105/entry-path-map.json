@@ -1,0 +1,77 @@
+[
+  {
+    "original": "programme-sport/programme-sport/build/reports/native-ready-recovery-ci/00-02a9f791-0/checkout.json",
+    "published": "reports/native-ready-recovery-ci/00-02a9f791-0/checkout.json",
+    "payloadSha256": "4b09b572d204a7f9578b777921efc49dbe6167b5dfc0d2fe065759dcfae6b02d"
+  },
+  {
+    "original": "programme-sport/programme-sport/build/reports/native-ready-recovery-ci/00-02a9f791-0/commands.log",
+    "published": "reports/native-ready-recovery-ci/00-02a9f791-0/commands.log",
+    "payloadSha256": "6c31b7b2c0c18d1c8bfa85718d00fab182a84012e6d22f344f978f70d071d856"
+  },
+  {
+    "original": "programme-sport/programme-sport/build/reports/native-ready-recovery-ci/00-02a9f791-0/emulator-features.txt",
+    "published": "reports/native-ready-recovery-ci/00-02a9f791-0/emulator-features.txt",
+    "payloadSha256": "c9c05bb9418a7d5e399fdecc8ffa37ed97cc74b63809e03f613a5fa54d6a8d07"
+  },
+  {
+    "original": "programme-sport/programme-sport/build/reports/native-ready-recovery-ci/00-02a9f791-0/emulator.log",
+    "published": "reports/native-ready-recovery-ci/00-02a9f791-0/emulator.log",
+    "payloadSha256": "ded75c83fc437106b37490d9b78d9dd997ee94d76228112734f08e5d20dcb1a2"
+  },
+  {
+    "original": "programme-sport/programme-sport/build/reports/native-ready-recovery-ci/00-02a9f791-0/history.json",
+    "published": "reports/native-ready-recovery-ci/00-02a9f791-0/history.json",
+    "payloadSha256": "1a791d17052a9e55b84702c4f6e8c74e841128f4eda042594851356f2125f8c4"
+  },
+  {
+    "original": "programme-sport/programme-sport/build/reports/native-ready-recovery-ci/00-02a9f791-0/instrumentation.txt",
+    "published": "reports/native-ready-recovery-ci/00-02a9f791-0/instrumentation.txt",
+    "payloadSha256": "adee355b49b218ce3a7d70328893a31ee35260731441f8527fbfa60e02ff628b"
+  },
+  {
+    "original": "programme-sport/programme-sport/build/reports/native-ready-recovery-ci/00-02a9f791-0/logcat.txt",
+    "published": "reports/native-ready-recovery-ci/00-02a9f791-0/logcat.txt",
+    "payloadSha256": "70978a47a2d4cdd88305292d705a1277c3172a6933b30c693cb4eef725553652"
+  },
+  {
+    "original": "programme-sport/programme-sport/build/reports/native-ready-recovery-ci/00-02a9f791-0/post-build-disk.json",
+    "published": "reports/native-ready-recovery-ci/00-02a9f791-0/post-build-disk.json",
+    "payloadSha256": "1f38c43c52161b3602a041252bd7e5680fab42e3cf80ddd684a0298dfc39446c"
+  },
+  {
+    "original": "programme-sport/programme-sport/build/reports/native-ready-recovery-ci/01-02a9f791-1/commands.log",
+    "published": "reports/native-ready-recovery-ci/01-02a9f791-1/commands.log",
+    "payloadSha256": "2512168a8879a63d604d1a0c0c2687e23d61b1181ac5425e2f0adc4d7e7287c3"
+  },
+  {
+    "original": "programme-sport/programme-sport/build/reports/native-ready-recovery-ci/01-02a9f791-1/emulator.log",
+    "published": "reports/native-ready-recovery-ci/01-02a9f791-1/emulator.log",
+    "payloadSha256": "72f4922f334dfb80f4216ab9a52dd042ffe92c819458a83bfbeca953fd3ac961"
+  },
+  {
+    "original": "programme-sport/programme-sport/build/reports/native-ready-recovery-ci/01-02a9f791-1/post-build-disk.json",
+    "published": "reports/native-ready-recovery-ci/01-02a9f791-1/post-build-disk.json",
+    "payloadSha256": "a055e5fb2aa3073251f5d1a4a674c772f9f5bc2ecf6441ee1ff3d5736cbf9fff"
+  },
+  {
+    "original": "programme-sport/programme-sport/build/reports/native-ready-recovery-ci/summary.json",
+    "published": "reports/native-ready-recovery-ci/summary.json",
+    "payloadSha256": "bb15087a4272e2e8e0a4c6c619145a0ddf39e7d1fe75416ec4baa28aff0f2623"
+  },
+  {
+    "original": "_temp/native-ready-recovery-checkout.json",
+    "published": "_temp/native-ready-recovery-checkout.json",
+    "payloadSha256": "ed13aa1d2fe24d43e59512915e7bd559d2c8557b3baa759204eb90e3ed5917ee"
+  },
+  {
+    "original": "_temp/native-ready-recovery-history.json",
+    "published": "_temp/native-ready-recovery-history.json",
+    "payloadSha256": "1a791d17052a9e55b84702c4f6e8c74e841128f4eda042594851356f2125f8c4"
+  },
+  {
+    "original": "_temp/native-ready-recovery-space-before-build.json",
+    "published": "_temp/native-ready-recovery-space-before-build.json",
+    "payloadSha256": "64679fbec3f6e06b52708a32375dc8e583d0f0569f90f098d25e7a0e306601c5"
+  }
+]

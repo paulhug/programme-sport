@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.Lcl38JourneyTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:34:59.142Z" hostname="9539f5c5dc39" time="3.348">
+  <properties/>
+  <testcase name="sevenActualSheetsRenderTheirStepsAndReopenInDarkTheme" classname="com.programmesport.adaptive.Lcl38JourneyTest" time="1.957"/>
+  <testcase name="sevenActualSheetsRenderTheirStepsAndReopenInLightTheme" classname="com.programmesport.adaptive.Lcl38JourneyTest" time="1.383"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

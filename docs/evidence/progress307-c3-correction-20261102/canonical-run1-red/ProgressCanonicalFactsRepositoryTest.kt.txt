@@ -1,0 +1,49 @@
+package com.programmesport.adaptive
+
+import android.content.Context
+import androidx.room.Room
+import androidx.test.core.app.ApplicationProvider
+import com.programmesport.*
+import com.programmesport.chemin.c6.AmbitionAdoption
+import java.time.Clock
+import java.time.Instant
+import java.time.ZoneId
+import java.time.ZoneOffset
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.encodeToString
+import org.junit.Assert.*
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34], application = TestSportApplication::class)
+class ProgressCanonicalFactsRepositoryTest {
+    @Test fun progressMustKeepTheFullCanonicalRevisionIncludingRawAndDeletedHeads() = runBlocking {
+        val now = 1_800_000_000_000L
+        val clock = Clock.fixed(Instant.ofEpochMilli(now), ZoneOffset.UTC)
+        val db = Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext<Context>(), LocalDatabase::class.java).build()
+        try {
+            val repo = Repository(db, clock)
+            val pack = ContentPack.load()
+            val raw = RawActivityObservation("SYNTHETIC-raw", Activity("SYNTHETIC-imported", "walk", now - 2000,
+                "UTC", duration = 600, distanceM = 1000.0,
+                sources = listOf(Source(Origin.IMPORTED, "SYNTHETIC import", "SYNTHETIC-record", now - 2000))), receivedAt = now)
+            repo.put("raw_activity", raw.id, Codec.json.encodeToString(raw), raw.activity.at)
+            val observation = Observation("SYNTHETIC-deleted", "weight", 80.0, "kg", now - 1000,
+                "UTC", Source(Origin.MANUAL, "SYNTHETIC fixture", at = now - 1000))
+            repo.put("observation", observation.id, Codec.json.encodeToString(observation), observation.at)
+            repo.delete("observation", observation.id)
+            val dashboard = repo.dashboard.first()
+            val canonical = repo.ambitionFacts(pack)
+            assertTrue(canonical.journal.entries.any { it.kind == "raw_activity" })
+            assertTrue(canonical.journal.entries.any { it.kind == "observation" && it.deleted })
+            assertTrue(dashboard.none { it.kind == "raw_activity" || it.deleted })
+            // Exact production call before the canonical-provider repair.
+            val projected = AmbitionAdoption.facts(pack, dashboard, now)
+            assertEquals("A dashboard subset must never be represented as canonical C3 facts", canonical.canonicalRevision, projected.canonicalRevision)
+        } finally { db.close() }
+    }
+}

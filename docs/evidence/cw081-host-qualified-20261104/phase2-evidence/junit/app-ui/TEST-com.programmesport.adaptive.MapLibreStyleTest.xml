@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.MapLibreStyleTest" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-11-04T13:57:20.525Z" hostname="9539f5c5dc39" time="0.442">
+  <properties/>
+  <testcase name="disconnectedSourceSegmentsRemainDisconnectedInNativeGeojson" classname="com.programmesport.adaptive.MapLibreStyleTest" time="0.034"/>
+  <testcase name="cw076OverlaysKeepTheirPrescribedRolesAndMotionDoesNotTweenThemeColors" classname="com.programmesport.adaptive.MapLibreStyleTest" time="0.04"/>
+  <testcase name="corridorStyleDrawsEverySectionRatherThanTheEnvelope" classname="com.programmesport.adaptive.MapLibreStyleTest" time="0.033"/>
+  <testcase name="stylePaletteInstallsImmediatelyBeforeDetailFadesAndReadiness" classname="com.programmesport.adaptive.MapLibreStyleTest" time="0.002"/>
+  <testcase name="nativePolygonRenderingPreservesHolesAndDisconnectedAreas" classname="com.programmesport.adaptive.MapLibreStyleTest" time="0.003"/>
+  <testcase name="retiredStyleCannotConfigureTransitionsOrAnnounceReadiness" classname="com.programmesport.adaptive.MapLibreStyleTest" time="0.0"/>
+  <testcase name="labelsYieldToTheActualPositionRouteAndMeasuredSourcesWithoutChangingTheirPaint" classname="com.programmesport.adaptive.MapLibreStyleTest" time="0.012"/>
+  <testcase name="denseLocalStyleKeepsGeometryCompleteAndLabelsBoundedWithoutRemoteAssets" classname="com.programmesport.adaptive.MapLibreStyleTest" time="0.265"/>
+  <testcase name="onlyExactPublishedTilesCanCrossTheNativeTransport" classname="com.programmesport.adaptive.MapLibreStyleTest" time="0.021"/>
+  <testcase name="regionalPmtilesStayOffTheHttpGateAndDoNotJoinARouteGap" classname="com.programmesport.adaptive.MapLibreStyleTest" time="0.01"/>
+  <testcase name="localStyleHasNoRemoteSourceGlyphSpriteOrRouteUrl" classname="com.programmesport.adaptive.MapLibreStyleTest" time="0.003"/>
+  <testcase name="incomingRasterDetailsUseAShortFadeInsteadOfAbruptReplacement" classname="com.programmesport.adaptive.MapLibreStyleTest" time="0.002"/>
+  <testcase name="localLabelsRetainCategoryTypefaceAndPrescribedLightAndDarkInkWithoutGlyphs" classname="com.programmesport.adaptive.MapLibreStyleTest" time="0.002"/>
+  <system-out><![CDATA[OUTDOOR_CASE style-json points=20000 poi=2500 labels=32 bytes=756281 elapsed_ms=242.755798
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

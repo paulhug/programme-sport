@@ -5,6 +5,7 @@ import com.programmesport.*
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.jsonObject
 
 /** Private non-secret consent/scheduling metadata only. No records, tokens, or health values. */
 class HealthAutoPreferences(context: Context) : HealthAutoStore {
@@ -16,6 +17,12 @@ class HealthAutoPreferences(context: Context) : HealthAutoStore {
         val value = prefs.getString("state", null) ?: return HealthAutoState()
         return try {
             require(value.length <= 16_384)
+            val stored = Codec.json.parseToJsonElement(value).jsonObject
+            // Consent must be a complete decision written by save(), never serializer defaults.
+            require(stored.keys.containsAll(listOf("version", "generation", "config")))
+            require(stored.getValue("config").jsonObject.keys.containsAll(
+                listOf("enabled", "background", "categories", "days", "windows")
+            ))
             Codec.json.decodeFromString<HealthAutoState>(value).also {
                 require(
                     it.version == 1 && it.generation.length in 1..80 && it.pendingCount in 0..5000

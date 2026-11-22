@@ -1,0 +1,13 @@
+#!/bin/bash
+# Mêmes contrôles statiques que la CI (étape « Contrôles statiques locaux »), avec leurs codes de sortie.
+cd "$1" || exit 2
+fail=0
+for t in check_compose_imports check_sealed_when check_workflow_refs check_workflow_self_trigger check_destinations check_modal_routes check_gradle_scripts check_internal_exposure check_duplicate_types check_journal_kinds check_cloud_activation check_field_keyboards; do
+  python3 tools/$t.py >/dev/null 2>&1 || { echo "ÉCHEC $t"; fail=1; }
+done
+python3 tools/v2/quality/gate.py --strict >/dev/null 2>&1 || { echo "ÉCHEC gate"; fail=1; }
+python3 tools/v2/quality/test_gate.py >/dev/null 2>&1 || { echo "ÉCHEC test_gate"; fail=1; }
+for p in test_samsung_ci.py test_bootstrap_gradle_distribution.py test_recipe_resources.py test_merged_manifest.py test_check_repository.py 'test_ci_*.py'; do
+  python3 -m unittest discover -s tools -p "$p" >/dev/null 2>&1 || { echo "ÉCHEC $p"; fail=1; }
+done
+echo "statique fail=$fail"; exit $fail

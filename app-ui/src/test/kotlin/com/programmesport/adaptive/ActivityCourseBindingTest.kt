@@ -16,6 +16,7 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], application = TestSportApplication::class)
 class ActivityCourseBindingTest {
+    @get:org.junit.Rule val restoreOwner=RestoreBackupOwnerRule()
     private val zone = ZoneId.of("Europe/Paris")
     private val day = LocalDate.of(2026, 10, 21)
     private val now = day.atStartOfDay(zone).toInstant().toEpochMilli()
@@ -44,7 +45,9 @@ class ActivityCourseBindingTest {
 
     @Test fun explicitAssociationSurvivesDiskReopenCorrectionEncryptedBackupAndDeletion() = runBlocking {
         val context = ApplicationProvider.getApplicationContext<Context>()
-        val name = "course-${java.util.UUID.randomUUID()}.db"
+        // The method's private Robolectric directory is already unique; keep the native
+        // SQLite filename short while reopening the same real file throughout this case.
+        val name = "c.db"
         fun open() = Room.databaseBuilder(context, LocalDatabase::class.java, name).build()
         var db = open()
         try {
@@ -78,15 +81,21 @@ class ActivityCourseBindingTest {
             db.close(); db = open(); repo = Repository(db)
             assertTrue(repo.sportSnapshot(pack).input.activities.isEmpty())
             assertTrue(repo.backup().entries.filter { it.kind == "activity" }.last().deleted)
-            try { repo.restore(originalBackup); fail("A restore cannot revive a locally deleted realization") } catch (_: IllegalArgumentException) { }
+            restoreOwner.attach(db)
+            try { repo.restore(originalBackup); fail("A restore cannot revive a locally deleted realization") }
+            catch (refused: IllegalArgumentException) { assertEquals("RESTORE_DELETED_ENTITY_CONFLICT",refused.message) }
 
             val restoredDb = Room.inMemoryDatabaseBuilder(context, LocalDatabase::class.java).build()
             try {
+                restoreOwner.attach(restoredDb)
                 val restored = Repository(restoredDb)
                 val backupPassphrase = CharArray(24) { ('a'.code + it % 26).toChar() }
                 val encrypted = EncryptedBackup.encrypt(Codec.json.encodeToString(originalBackup).toByteArray(), backupPassphrase)
                 val decoded = Codec.json.decodeFromString<Backup>(EncryptedBackup.decrypt(encrypted, backupPassphrase).toString(Charsets.UTF_8))
-                restored.restore(decoded); restored.restore(decoded)
+                val firstRestore=restored.restore(decoded); restored.restore(decoded)
+                assertEquals(0,firstRestore.automaticBackup.entryCount)
+                restoreOwner.assertPrivateArchive(restoredDb,firstRestore.automaticBackup)
+                assertEquals(2,restored.automaticJournalBackups().size)
                 assertEquals(first.course, restored.sportSnapshot(pack).input.activities.single().course)
                 assertEquals(decoded.entries.map { it.id }.toSet(), restored.backup().entries.map { it.id }.toSet())
                 restored.reset(); restored.restore(deletedBackup)

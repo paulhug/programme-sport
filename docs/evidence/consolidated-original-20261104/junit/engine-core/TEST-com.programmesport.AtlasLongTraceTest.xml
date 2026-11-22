@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.AtlasLongTraceTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-11-04T01:59:43.918Z" hostname="9539f5c5dc39" time="2.763">
+  <properties/>
+  <testcase name="oneOutingIsNotAStableCapacityAndAFlatRunDoesNotTimeAClimb" classname="com.programmesport.AtlasLongTraceTest" time="0.0"/>
+  <testcase name="longTraceStaysInsideTheSameBudgetAsTheShortBenchmark" classname="com.programmesport.AtlasLongTraceTest" time="2.678"/>
+  <testcase name="backwardClockDoesNotInventMetres" classname="com.programmesport.AtlasLongTraceTest" time="0.002"/>
+  <testcase name="ambiguousLoopIsUnknownRatherThanADirection" classname="com.programmesport.AtlasLongTraceTest" time="0.0"/>
+  <testcase name="sparseSamplesAndAPauseStayUncertain" classname="com.programmesport.AtlasLongTraceTest" time="0.001"/>
+  <testcase name="gpxNameIsNotElevationProvenance" classname="com.programmesport.AtlasLongTraceTest" time="0.001"/>
+  <testcase name="missingElevationAndIncoherentGhostDoNotInventALead" classname="com.programmesport.AtlasLongTraceTest" time="0.004"/>
+  <testcase name="indexedLocateMatchesTheExhaustiveReference" classname="com.programmesport.AtlasLongTraceTest" time="0.026"/>
+  <testcase name="shortenedLoopDoesNotPublishAGhostAdvantage" classname="com.programmesport.AtlasLongTraceTest" time="0.001"/>
+  <testcase name="beforeAndAfterOnTheSameSyntheticLine" classname="com.programmesport.AtlasLongTraceTest" time="0.04"/>
+  <testcase name="followDecisionsMatchTheReferenceEngine" classname="com.programmesport.AtlasLongTraceTest" time="0.004"/>
+  <testcase name="ghostOnTheSameRunSeparatesPauseFromTheMeasuredDelta" classname="com.programmesport.AtlasLongTraceTest" time="0.006"/>
+  <system-out><![CDATA[ATLAS_LONG points=800 locate_ms=49 follow_ms=47 index_kb=44 cells=246 verdict=SAME_DIRECTION
+ATLAS_LONG points=4000 locate_ms=197 follow_ms=199 index_kb=222 cells=1206 verdict=SAME_DIRECTION
+ATLAS_LONG points=20000 locate_ms=1086 follow_ms=1032 index_kb=1112 cells=6006 verdict=SAME_DIRECTION
+ATLAS_COMPARE points=400 exhaustive_ms=29 indexed_ms=7 index_kb=28
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

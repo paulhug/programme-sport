@@ -1,0 +1,229 @@
+{
+  "source": "be4301df4da82c552d9736ac4679451c8a176f18",
+  "phase": "phase2",
+  "selectionFromActualCommand": {
+    "engine-core": [
+      "com.programmesport.chemin.c4.D49MarathonBaseTest",
+      "com.programmesport.chemin.c4.D42CoverageRoutingTest",
+      "com.programmesport.chemin.c4.PathMethodsTest",
+      "com.programmesport.chemin.c4.D49MarathonAdmissionTest"
+    ],
+    "experience-2027": [
+      "com.programmesport.experience.chapters.ChaptersProjectionTest",
+      "com.programmesport.experience.chapters.ChaptersEquivalenceTest",
+      "com.programmesport.experience.chapters.ChaptersIntegrationEquivalenceTest",
+      "com.programmesport.experience.chapters.ChaptersBenchmarkTest",
+      "com.programmesport.experience.chapters.ChaptersLongJournalTest"
+    ],
+    "app-ui": [
+      "com.programmesport.adaptive.ChaptersJourneyTest",
+      "com.programmesport.adaptive.NativeMapCameraPresentationTest"
+    ]
+  },
+  "exitCode": 1,
+  "exitProvenance": "persistent-runner-record",
+  "terminalOutcome": "FAILED",
+  "gatePassed": false,
+  "checks": {
+    "actualExitZero": false,
+    "terminalSuccess": false,
+    "sourceUnchanged": true,
+    "allExpectedClassesPassing": false,
+    "extraTasksComplete": true,
+    "lintZeroErrors": true,
+    "sourceMethodContractsMatchActualJUnit": true
+  },
+  "uniqueHostCases": {
+    "tests": 66,
+    "failures": 1,
+    "errors": 0,
+    "skipped": 0
+  },
+  "modules": [
+    {
+      "module": "engine-core",
+      "task": ":engine-core:test",
+      "taskOutcome": "EXECUTED",
+      "expectedClasses": [
+        "com.programmesport.chemin.c4.D49MarathonBaseTest",
+        "com.programmesport.chemin.c4.D42CoverageRoutingTest",
+        "com.programmesport.chemin.c4.PathMethodsTest",
+        "com.programmesport.chemin.c4.D49MarathonAdmissionTest"
+      ],
+      "observed": [
+        {
+          "class": "com.programmesport.chemin.c4.D42CoverageRoutingTest",
+          "xml": "junit/engine-core/TEST-com.programmesport.chemin.c4.D42CoverageRoutingTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 7,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.chemin.c4.D49MarathonAdmissionTest",
+          "xml": "junit/engine-core/TEST-com.programmesport.chemin.c4.D49MarathonAdmissionTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 10,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.chemin.c4.D49MarathonBaseTest",
+          "xml": "junit/engine-core/TEST-com.programmesport.chemin.c4.D49MarathonBaseTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.chemin.c4.PathMethodsTest",
+          "xml": "junit/engine-core/TEST-com.programmesport.chemin.c4.PathMethodsTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 8,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "missingClasses": [],
+      "staleExcluded": [],
+      "unexpectedFreshClasses": [],
+      "passing": true
+    },
+    {
+      "module": "experience-2027",
+      "task": ":experience-2027:test",
+      "taskOutcome": "EXECUTED",
+      "expectedClasses": [
+        "com.programmesport.experience.chapters.ChaptersProjectionTest",
+        "com.programmesport.experience.chapters.ChaptersEquivalenceTest",
+        "com.programmesport.experience.chapters.ChaptersIntegrationEquivalenceTest",
+        "com.programmesport.experience.chapters.ChaptersBenchmarkTest",
+        "com.programmesport.experience.chapters.ChaptersLongJournalTest"
+      ],
+      "observed": [
+        {
+          "class": "com.programmesport.experience.chapters.ChaptersBenchmarkTest",
+          "xml": "junit/experience-2027/TEST-com.programmesport.experience.chapters.ChaptersBenchmarkTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.experience.chapters.ChaptersEquivalenceTest",
+          "xml": "junit/experience-2027/TEST-com.programmesport.experience.chapters.ChaptersEquivalenceTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 8,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.experience.chapters.ChaptersIntegrationEquivalenceTest",
+          "xml": "junit/experience-2027/TEST-com.programmesport.experience.chapters.ChaptersIntegrationEquivalenceTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.experience.chapters.ChaptersLongJournalTest",
+          "xml": "junit/experience-2027/TEST-com.programmesport.experience.chapters.ChaptersLongJournalTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 8,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.experience.chapters.ChaptersProjectionTest",
+          "xml": "junit/experience-2027/TEST-com.programmesport.experience.chapters.ChaptersProjectionTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "missingClasses": [],
+      "staleExcluded": [],
+      "unexpectedFreshClasses": [],
+      "passing": true
+    },
+    {
+      "module": "app-ui",
+      "task": ":app-ui:testDebugUnitTest",
+      "taskOutcome": "FAILED",
+      "expectedClasses": [
+        "com.programmesport.adaptive.ChaptersJourneyTest",
+        "com.programmesport.adaptive.NativeMapCameraPresentationTest"
+      ],
+      "observed": [
+        {
+          "class": "com.programmesport.adaptive.ChaptersJourneyTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.ChaptersJourneyTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 10,
+          "failures": 1,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.adaptive.NativeMapCameraPresentationTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.NativeMapCameraPresentationTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "missingClasses": [],
+      "staleExcluded": [],
+      "unexpectedFreshClasses": [],
+      "passing": false
+    }
+  ],
+  "failures": [
+    {
+      "class": "com.programmesport.adaptive.ChaptersJourneyTest",
+      "case": "chapterObjectsExposeOpenAndAskTalkBackActions",
+      "type": "java.lang.AssertionError",
+      "message": "java.lang.AssertionError: Failed: performScrollToNode(TestTag = 'chapter-moments')\nReason: Expected exactly '1' node but could not find any node that satisfies: (TestTag = 'chapter-page')\n"
+    }
+  ],
+  "skips": [],
+  "extraTasks": {
+    ":app-ui:compileDebugAndroidTestKotlin": "EXECUTED",
+    ":app-ui:lintDebug": "EXECUTED"
+  },
+  "lint": {
+    "levels": {
+      "warning": 105
+    }
+  },
+  "deviceTestsExecuted": 0,
+  "globalP4AdmissionGranted": false,
+  "caseContractProblems": [],
+  "nativeCollectorExecuted": false,
+  "scope": "CW078 functional host projection/UI and AndroidTest compilation only",
+  "sourceInputCount": 3296,
+  "collectedAtUtc": "2026-11-04T10:39:32.184969+00:00"
+}

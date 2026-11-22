@@ -1,0 +1,8 @@
+CanvasD48 — compilation etLintuniquement
+Source0e731ff18f685dfbb6be24d5127c6f443afddb1d ;codeOSréel0.
+compileDebugKotlin+compileDebugAndroidTestKotlin+lintDebugréussis.
+3218inputsetSDKofficielinchangés ;seulNativeMappaintdiffduparent3bce,3217autresidentiques.
+36entréesfontes/glyphesidentiques ;35testsparentconservésàleursourcedorigine,nonrejoués.
+LintXML :0erreur,97avertissements,8hints.
+ZéroexécutionJUnit/device ;LintpeutcompilerlessourcesdetestsJVMsanslesexécuter.
+AucunenouvellequalificationAPK,renduphysique,visaesthétiqueoucompteurglobal.

@@ -43,9 +43,15 @@ def inspect(name, text, pins):
     expected = 'write' if name in WRITERS else 'read'
     if not re.search(r'^permissions:\s*\n  contents: ' + expected + r'\s*$', text, re.M):
         fail('explicit-minimal-token-permissions')
-    permission_blocks = re.findall(r'(?m)^( *)permissions:\s*\n((?: +[^\n]*\n|\n)+)', text)
-    for indent, block in permission_blocks:
-        if indent or block.strip() != 'contents: ' + expected:
+    permission_blocks = re.finditer(r'(?m)^( *)permissions:\s*\n((?: +[^\n]*\n|\n)+)', text)
+    for match in permission_blocks:
+        indent, block = match.groups()
+        owners = re.findall(r'(?m)^  ([a-zA-Z0-9_-]+):$', text[:match.start()])
+        # One reviewed download-only job. Exact block and owner prevent granting
+        # artifact access to builds, arbitrary jobs, or any write operation.
+        upgrade_reader = (name == 'build-preview.yml' and owners[-1:] == ['upgrade-smoke'] and
+            text[match.start():].startswith('    permissions:\n      contents: read\n      actions: read\n    steps:\n'))
+        if not upgrade_reader and (indent or block.strip() != 'contents: ' + expected):
             fail('unreviewed-permission-override')
     if any('${{' in script for script in run_scripts(text)):
         fail('expression-interpolated-in-shell')

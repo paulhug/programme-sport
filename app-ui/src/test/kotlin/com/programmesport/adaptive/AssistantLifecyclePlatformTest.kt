@@ -58,12 +58,12 @@ class AssistantLifecyclePlatformTest {
         compose.waitForIdle();assertEquals(before,visible);assertNotNull(saved)
         compose.runOnIdle { owner.registry.currentState=Lifecycle.State.STARTED;time+=3*86400000L;owner.registry.currentState=Lifecycle.State.RESUMED }
         compose.waitForIdle()
-        compose.onNodeWithText("Question synthétique lifecycle 39").assertIsDisplayed()
+        compose.onNodeWithText("Question synthétique lifecycle 39").performScrollTo().assertIsDisplayed()
         compose.onNodeWithTag("assistant-thread").performScrollToNode(hasText("Messages plus anciens"))
         compose.onNodeWithText("Messages plus anciens").performClick()
         compose.waitUntil(10_000) { history.size == 40 }
         compose.onNodeWithTag("assistant-thread").performScrollToNode(hasText("Question synthétique lifecycle 0"))
-        compose.onNodeWithText("Question synthétique lifecycle 0").assertIsDisplayed()
+        compose.onNodeWithText("Question synthétique lifecycle 0").performScrollTo().assertIsDisplayed()
     }
     @Test fun closeAndReopenHonorsLongAbsenceEvenWhenNavigationRetainsSavedState() {
         var open by mutableStateOf(true);var longAbsence=false;var visible=emptySet<String>()
@@ -77,7 +77,7 @@ class AssistantLifecyclePlatformTest {
         compose.runOnIdle { open=false };compose.runOnIdle { open=true }
         compose.waitForIdle();assertEquals(historical,visible)
         compose.runOnIdle { open=false };compose.runOnIdle { longAbsence=true;open=true }
-        compose.onNodeWithText("Question synthétique lifecycle 39").assertIsDisplayed()
+        compose.onNodeWithText("Question synthétique lifecycle 39").performScrollTo().assertIsDisplayed()
     }
     @Test fun olderMessagesHeaderDoesNotEraseTheHistoricalAnchorOnCloseAndReopen() {
         val owner=object:LifecycleOwner { val registry=LifecycleRegistry.createUnsafe(this);override val lifecycle=registry }
@@ -91,7 +91,7 @@ class AssistantLifecyclePlatformTest {
         compose.runOnIdle { owner.registry.currentState=Lifecycle.State.STARTED }
         assertEquals("SYNTHETIC-lifecycle-0",saved!!.anchor);assertEquals(0,saved!!.offset)
         compose.runOnIdle { open=false };compose.runOnIdle { owner.registry.currentState=Lifecycle.State.RESUMED;open=true }
-        compose.onNodeWithText("Question synthétique lifecycle 0").assertIsDisplayed()
+        compose.onNodeWithText("Question synthétique lifecycle 0").performScrollTo().assertIsDisplayed()
     }
     @Test fun hugeSavedOffsetStaysWithinItsAnchorMessage() {
         var visible=emptySet<String>()

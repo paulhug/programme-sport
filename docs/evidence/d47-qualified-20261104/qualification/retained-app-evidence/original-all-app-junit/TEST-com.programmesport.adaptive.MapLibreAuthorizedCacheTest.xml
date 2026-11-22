@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.MapLibreAuthorizedCacheTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-11-03T23:57:31.763Z" hostname="9539f5c5dc39" time="0.322">
+  <properties/>
+  <testcase name="aClosedOwnerCannotReadTheCacheOrBorrowTheOnlinePeersConsent" classname="com.programmesport.adaptive.MapLibreAuthorizedCacheTest" time="0.06"/>
+  <testcase name="aCurrentOfflineViewCanReadAlreadyAuthorizedFreshContentWithoutNewHttp" classname="com.programmesport.adaptive.MapLibreAuthorizedCacheTest" time="0.194"/>
+  <testcase name="aRetriedResourceCanUseOnlyTheSameCurrentOwnersNewConsent" classname="com.programmesport.adaptive.MapLibreAuthorizedCacheTest" time="0.024"/>
+  <testcase name="aCacheMissWithoutThisViewsConsentDoesNotBorrowAnOnlinePeerOrOpenHttp" classname="com.programmesport.adaptive.MapLibreAuthorizedCacheTest" time="0.019"/>
+  <testcase name="theOfflinePackFlagDoesNotBecomePermissionToReadOrDownloadBulkResources" classname="com.programmesport.adaptive.MapLibreAuthorizedCacheTest" time="0.016"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

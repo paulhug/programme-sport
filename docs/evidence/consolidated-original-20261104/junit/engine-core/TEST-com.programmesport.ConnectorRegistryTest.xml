@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.ConnectorRegistryTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-11-04T01:59:48.910Z" hostname="9539f5c5dc39" time="0.002">
+  <properties/>
+  <testcase name="an available connector claims no blocker" classname="com.programmesport.ConnectorRegistryTest" time="0.001"/>
+  <testcase name="usable, blocked and retired partition the registry without overlap" classname="com.programmesport.ConnectorRegistryTest" time="0.001"/>
+  <testcase name="a connector set aside by decision is not presented as waiting for something" classname="com.programmesport.ConnectorRegistryTest" time="0.0"/>
+  <testcase name="no connector announces a file format the application cannot read" classname="com.programmesport.ConnectorRegistryTest" time="0.0"/>
+  <testcase name="identifiers are unique" classname="com.programmesport.ConnectorRegistryTest" time="0.0"/>
+  <testcase name="every unavailable connector names its exact blocker" classname="com.programmesport.ConnectorRegistryTest" time="0.0"/>
+  <testcase name="a blocker outside this device is never presented as merely unfinished" classname="com.programmesport.ConnectorRegistryTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.HealthConnectDataImportTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:27:58.233Z" hostname="9539f5c5dc39" time="0.274">
+  <properties/>
+  <testcase name="interruptedImportReopensAndResumesAtChangesWithoutRepeatingSnapshot" classname="com.programmesport.adaptive.HealthConnectDataImportTest" time="0.039"/>
+  <testcase name="revokedPermissionDoesNotPersistItsResponseOrAdvanceToken" classname="com.programmesport.adaptive.HealthConnectDataImportTest" time="0.022"/>
+  <testcase name="reservePrecedesSnapshotAndConfirmationCommitsTokenWithSources" classname="com.programmesport.adaptive.HealthConnectDataImportTest" time="0.023"/>
+  <testcase name="deletionWithoutSourceTimestampIsAppliedOnlyThroughConfirmedTokenChain" classname="com.programmesport.adaptive.HealthConnectDataImportTest" time="0.036"/>
+  <testcase name="tenRepeatedImportsKeepOneLogicalHeadAndSourceRevision" classname="com.programmesport.adaptive.HealthConnectDataImportTest" time="0.072"/>
+  <testcase name="expiredTokenIsExplicitAndRebootstrapNeverDeletesMissingData" classname="com.programmesport.adaptive.HealthConnectDataImportTest" time="0.034"/>
+  <testcase name="atomicGroupRollsBackFirstPageIfLaterPageIsInvalid" classname="com.programmesport.adaptive.HealthConnectDataImportTest" time="0.021"/>
+  <testcase name="repeatedIdChangesAreOrderedAtomicallyAndNewerUpsertCanFollowDeletion" classname="com.programmesport.adaptive.HealthConnectDataImportTest" time="0.025"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

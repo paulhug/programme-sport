@@ -1,0 +1,10 @@
+{
+  "base": "8f6d13628da50a0b129f45f19571873b9b79cd1a",
+  "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/ExerciseDetails.kt",
+  "beforeSha256": "c0c29bb5791356a0ab36b393d294ed5142afb74dcf903e66297f8c00fa0c13d1",
+  "afterSha256": "1dfbaec644514a627afd663f5cdf076073303b9495cf547cbb25500603db5954",
+  "patchSha256": "b789184eb7bf400c34de27a7ddfef99f364fca17249a6e1c1f8cfb137c45acdf",
+  "scope": "SketchCard spec produceState publication only",
+  "gradleRun": false,
+  "centralModified": false
+}

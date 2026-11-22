@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.LiveServiceProofTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:09:34.369Z" hostname="9539f5c5dc39" time="0.105">
+  <properties/>
+  <testcase name="recordedParisLoopIsClosedAndInsideTenPercentOfFiveKilometres" classname="com.programmesport.LiveServiceProofTest" time="0.06"/>
+  <testcase name="osmPolicyImageIsNotAcceptedAsAMapTile" classname="com.programmesport.LiveServiceProofTest" time="0.005"/>
+  <testcase name="aFranceWalkUsesTheHikingProfileOnceWhenIgnItineraryIsAbsent" classname="com.programmesport.LiveServiceProofTest" time="0.035"/>
+  <testcase name="recordedParisBikeLegParsesWithoutABicycleBan" classname="com.programmesport.LiveServiceProofTest" time="0.004"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

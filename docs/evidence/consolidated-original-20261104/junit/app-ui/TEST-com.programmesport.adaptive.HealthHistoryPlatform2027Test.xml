@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.HealthHistoryPlatform2027Test" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:29:20.057Z" hostname="9539f5c5dc39" time="0.801">
+  <properties/>
+  <testcase name="fiveSyntheticYearsExposeCompleteCoarseHistoryAndBoundedDailyDetail" classname="com.programmesport.adaptive.HealthHistoryPlatform2027Test" time="0.266"/>
+  <testcase name="anOpenedEpisodeCannotReturnItsOldOverviewAfterTheArchiveWasCleared" classname="com.programmesport.adaptive.HealthHistoryPlatform2027Test" time="0.027"/>
+  <testcase name="aggregationSpansKeepEachSourceAndDoNotFillAMissingDay" classname="com.programmesport.adaptive.HealthHistoryPlatform2027Test" time="0.036"/>
+  <testcase name="fineHistoryUsesSamplesKeepsSourcesAndReReadsCorrectionsAndRevisions" classname="com.programmesport.adaptive.HealthHistoryPlatform2027Test" time="0.107"/>
+  <testcase name="revisionDuringReadRefusesWholeResultAndCancellationPropagates" classname="com.programmesport.adaptive.HealthHistoryPlatform2027Test" time="0.027"/>
+  <testcase name="correctionDuringAggregationRefusesTheWholePassAndLeavesTheOriginal" classname="com.programmesport.adaptive.HealthHistoryPlatform2027Test" time="0.033"/>
+  <testcase name="dailyAppendCorrectionAndProviderRevisionOnlyRebuildTheirOwnMonths" classname="com.programmesport.adaptive.HealthHistoryPlatform2027Test" time="0.122"/>
+  <testcase name="fourSourcesReuseOneFinePassWithoutEvictingEachOther" classname="com.programmesport.adaptive.HealthHistoryPlatform2027Test" time="0.093"/>
+  <testcase name="intervalHistoryOnlyUsesCoveredNonOverlappingSourceDaysIncludingDst" classname="com.programmesport.adaptive.HealthHistoryPlatform2027Test" time="0.037"/>
+  <testcase name="aSpanBeyondTheSummaryBudgetIsTooDenseWhileAChangedStampStaysRefused" classname="com.programmesport.adaptive.HealthHistoryPlatform2027Test" time="0.024"/>
+  <testcase name="cancelledAggregationPublishesNothingAndTheNextReadStaysComplete" classname="com.programmesport.adaptive.HealthHistoryPlatform2027Test" time="0.022"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

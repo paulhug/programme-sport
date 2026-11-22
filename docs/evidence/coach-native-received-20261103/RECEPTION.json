@@ -1,0 +1,21 @@
+{
+  "base": "35f51ba3d20ee76656c45b367fef1780690ebcdb",
+  "runtime": "Complete-source overlay with received30 corrections, then controlled Coach and native fixture patches",
+  "receivedSourceFiles": 5,
+  "coachTests": 1,
+  "coachFailures": 0,
+  "skipped": 0,
+  "controlledRed": "One genuine expired-pain assertion failure with injected wall advanced two hours and Compose timer advanced61s",
+  "discardedOracle": "Original test advanced Android uptime/shadow clock but not JDK System wall; diagnostic showed wall+4ms and uptime+7200015ms. Those earlier Coach reds are not product counterexamples.",
+  "nativeTypecheck": {
+    "task": ":app-ui:compileDebugAndroidTestKotlin",
+    "result": "PASS",
+    "deviceCasesExecuted": 0
+  },
+  "combinedInvocation": {
+    "duration": "2m45s",
+    "exit": 0
+  },
+  "previous30CasesRerun": false,
+  "apksBuilt": 0
+}

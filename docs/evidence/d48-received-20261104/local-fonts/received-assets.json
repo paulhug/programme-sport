@@ -1,0 +1,63 @@
+{
+  "official_repository": "https://github.com/notofonts/noto-fonts",
+  "commit": "ffebf8c1ee449e544955a7e813c54f9b73848eac",
+  "version": "2.008",
+  "files": [
+    {
+      "style": "Regular",
+      "resource": "app-ui/src/main/res/font/map_noto_sans_regular.ttf",
+      "upstream_path": "hinted/ttf/NotoSans/NotoSans-Regular.ttf",
+      "url": "https://raw.githubusercontent.com/notofonts/noto-fonts/ffebf8c1ee449e544955a7e813c54f9b73848eac/hinted/ttf/NotoSans/NotoSans-Regular.ttf",
+      "bytes": 569208,
+      "sha256": "b85c38ecea8a7cfb39c24e395a4007474fa5a4fc864f6ee33309eb4948d232d5",
+      "family": "Noto Sans",
+      "subfamily": "Regular",
+      "version_name": "Version 2.008; ttfautohint (v1.8) -l 8 -r 50 -G 200 -x 14 -D latn -f none -a qsq -X \"\"",
+      "postscript_name": "NotoSans-Regular",
+      "italic_angle": 0.0,
+      "fs_selection": 64,
+      "cmap_codepoints": 2840,
+      "french_sample_missing": []
+    },
+    {
+      "style": "Bold",
+      "resource": "app-ui/src/main/res/font/map_noto_sans_bold.ttf",
+      "upstream_path": "hinted/ttf/NotoSans/NotoSans-Bold.ttf",
+      "url": "https://raw.githubusercontent.com/notofonts/noto-fonts/ffebf8c1ee449e544955a7e813c54f9b73848eac/hinted/ttf/NotoSans/NotoSans-Bold.ttf",
+      "bytes": 575740,
+      "sha256": "c976e4b1b99edc88775377fcc21692ca4bfa46b6d6ca6522bfda505b28ff9d6a",
+      "family": "Noto Sans",
+      "subfamily": "Bold",
+      "version_name": "Version 2.008; ttfautohint (v1.8) -l 8 -r 50 -G 200 -x 14 -D latn -f none -a qsq -X \"\"",
+      "postscript_name": "NotoSans-Bold",
+      "italic_angle": 0.0,
+      "fs_selection": 32,
+      "cmap_codepoints": 2840,
+      "french_sample_missing": []
+    },
+    {
+      "style": "Italic",
+      "resource": "app-ui/src/main/res/font/map_noto_sans_italic.ttf",
+      "upstream_path": "hinted/ttf/NotoSans/NotoSans-Italic.ttf",
+      "url": "https://raw.githubusercontent.com/notofonts/noto-fonts/ffebf8c1ee449e544955a7e813c54f9b73848eac/hinted/ttf/NotoSans/NotoSans-Italic.ttf",
+      "bytes": 552776,
+      "sha256": "36cff144df01309dab648bea71baff9bb074026914afe63aeacc8bc90b67a28b",
+      "family": "Noto Sans",
+      "subfamily": "Italic",
+      "version_name": "Version 2.008; ttfautohint (v1.8) -l 8 -r 50 -G 200 -x 14 -D latn -f none -a qsq -X \"\"",
+      "postscript_name": "NotoSans-Italic",
+      "italic_angle": -12.0,
+      "fs_selection": 257,
+      "cmap_codepoints": 2840,
+      "french_sample_missing": []
+    }
+  ],
+  "total_font_bytes": 1697724,
+  "license": {
+    "upstream_url": "https://raw.githubusercontent.com/notofonts/noto-fonts/ffebf8c1ee449e544955a7e813c54f9b73848eac/LICENSE",
+    "sha256": "0dab92d0544f7b233403f14b84a663bdbfa746982eda629e7f4f9ffe1b036feb",
+    "spdx": "OFL-1.1"
+  },
+  "metrics_identity_with_openfreemap_pbf_claimed": false,
+  "device_visual_qualification": false
+}

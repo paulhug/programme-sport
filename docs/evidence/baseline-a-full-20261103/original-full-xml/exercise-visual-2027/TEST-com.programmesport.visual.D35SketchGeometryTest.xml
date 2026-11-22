@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.visual.D35SketchGeometryTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:01:02.352Z" hostname="9539f5c5dc39" time="0.033">
+  <properties/>
+  <testcase name="allThreeAuthoredStretchesRespectHumanLimitsAndTheFloor" classname="com.programmesport.visual.D35SketchGeometryTest" time="0.013"/>
+  <testcase name="downhillFrameContainsTheHeadAndBothFeetInBothThemesAndThumbnails" classname="com.programmesport.visual.D35SketchGeometryTest" time="0.014"/>
+  <testcase name="downhillAuthoredDocumentSelectsTheSlopeAndRefusesAFlatOrAlteredAlias" classname="com.programmesport.visual.D35SketchGeometryTest" time="0.002"/>
+  <testcase name="downhillUsesAnActualInclineWithTwoFootContactsAndVerticalGravity" classname="com.programmesport.visual.D35SketchGeometryTest" time="0.001"/>
+  <testcase name="theRenderedKneeContourActuallyTouchesTheCushionInEveryPhase" classname="com.programmesport.visual.D35SketchGeometryTest" time="0.001"/>
+  <testcase name="elevatedAdductorCameraPreservesThePoseAndShowsTheLegOpening" classname="com.programmesport.visual.D35SketchGeometryTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.CloudAccessRevocationTest" tests="4" failures="0" skipped="0" time="7.978">
+<properties><property name="qualification.source" value="d5508548576cb00913c93b6919eb8e530cfc8a35"/><property name="qualification.tree" value="528d396eae4c7d10b9ca2f5d53329796833b85d1"/><property name="qualification.runtime" value="Gradle-built Android classes; host JUnit/Robolectric; not a device run"/></properties>
+<testcase classname="com.programmesport.adaptive.CloudAccessRevocationTest" name="revokingOnlineHealthInvalidatesThePendingConversationBeforeReturning" time="6.077"></testcase>
+<testcase classname="com.programmesport.adaptive.CloudAccessRevocationTest" name="switchingOffCloudInvalidatesThePendingConversationBeforeReturning" time="0.164"></testcase>
+<testcase classname="com.programmesport.adaptive.CloudAccessRevocationTest" name="pausingOneProviderInvalidatesThePendingTurnWithoutPausingTheOther" time="0.156"></testcase>
+<testcase classname="com.programmesport.adaptive.CloudAccessRevocationTest" name="grantsAndRepeatedRefusalsDoNotTriggerAnotherRevocation" time="0.106"></testcase>
+</testsuite>

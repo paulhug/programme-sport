@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.CloudToolOwnershipTest" tests="6" failures="0" skipped="0" time="1.076">
+<properties><property name="qualification.source" value="d5508548576cb00913c93b6919eb8e530cfc8a35"/><property name="qualification.tree" value="528d396eae4c7d10b9ca2f5d53329796833b85d1"/><property name="qualification.runtime" value="Gradle-built Android classes; host JUnit/Robolectric; not a device run"/></properties>
+<testcase classname="com.programmesport.adaptive.CloudToolOwnershipTest" name="mistralStopRejectsLateResultAndSecondTool" time="0.869"></testcase>
+<testcase classname="com.programmesport.adaptive.CloudToolOwnershipTest" name="mistralJobCancellationRejectsLateResultAndSecondTool" time="0.084"></testcase>
+<testcase classname="com.programmesport.adaptive.CloudToolOwnershipTest" name="mistralKeyRemovalRejectsLateResultAndSecondTool" time="0.030"></testcase>
+<testcase classname="com.programmesport.adaptive.CloudToolOwnershipTest" name="anthropicJobCancellationRejectsLateResultAndSecondTool" time="0.048"></testcase>
+<testcase classname="com.programmesport.adaptive.CloudToolOwnershipTest" name="anthropicStopRejectsLateResultAndSecondTool" time="0.017"></testcase>
+<testcase classname="com.programmesport.adaptive.CloudToolOwnershipTest" name="anthropicKeyRemovalRejectsLateResultAndSecondTool" time="0.016"></testcase>
+</testsuite>

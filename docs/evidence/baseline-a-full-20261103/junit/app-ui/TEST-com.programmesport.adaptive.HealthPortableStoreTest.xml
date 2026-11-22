@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.HealthPortableStoreTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:31:39.319Z" hostname="9539f5c5dc39" time="9.782">
+  <properties/>
+  <testcase name="failureAfterRecordsWereStagedRollsBackEveryTableAndCorrection" classname="com.programmesport.adaptive.HealthPortableStoreTest" time="2.209"/>
+  <testcase name="wrongPasswordAndCiphertextTruncationDoNotCreatePendingRestoreRows" classname="com.programmesport.adaptive.HealthPortableStoreTest" time="1.099"/>
+  <testcase name="freshSeparateStoreRestoresRevisionsCorrectionsAndTombstonesWithoutTokensThenReplayIsIdempotent" classname="com.programmesport.adaptive.HealthPortableStoreTest" time="2.21"/>
+  <testcase name="storageQuotaOrWriteFailurePreservesExistingHcAndItsPendingImport" classname="com.programmesport.adaptive.HealthPortableStoreTest" time="1.608"/>
+  <testcase name="personalActivityAndPointExclusionSurvivePortableRestoreAndUndo" classname="com.programmesport.adaptive.HealthPortableStoreTest" time="1.559"/>
+  <testcase name="existingCurrentDataAndPersonalDecisionWinWhileBackupAlternativesRemainAuditable" classname="com.programmesport.adaptive.HealthPortableStoreTest" time="1.093"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

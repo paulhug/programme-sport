@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.MeasureLifecycleJourneyTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:36:11.713Z" hostname="9539f5c5dc39" time="3.982">
+  <properties/>
+  <testcase name="the form says what it is about to change" classname="com.programmesport.adaptive.MeasureLifecycleJourneyTest" time="1.801"/>
+  <testcase name="a corrected imported measure stops claiming it was imported" classname="com.programmesport.adaptive.MeasureLifecycleJourneyTest" time="0.309"/>
+  <testcase name="correcting keeps the identifier, so it is a revision and not a duplicate" classname="com.programmesport.adaptive.MeasureLifecycleJourneyTest" time="0.195"/>
+  <testcase name="a measure opens its actions instead of being read-only" classname="com.programmesport.adaptive.MeasureLifecycleJourneyTest" time="0.58"/>
+  <testcase name="editing opens the form on the measure that was chosen" classname="com.programmesport.adaptive.MeasureLifecycleJourneyTest" time="0.31"/>
+  <testcase name="a new measure is still a new measure" classname="com.programmesport.adaptive.MeasureLifecycleJourneyTest" time="0.179"/>
+  <testcase name="deleting asks first, and says what disappears" classname="com.programmesport.adaptive.MeasureLifecycleJourneyTest" time="0.316"/>
+  <testcase name="a measure offers no pause and no archive, because it is a dated fact" classname="com.programmesport.adaptive.MeasureLifecycleJourneyTest" time="0.286"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

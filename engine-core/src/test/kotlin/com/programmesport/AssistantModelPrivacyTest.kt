@@ -74,4 +74,20 @@ class AssistantModelPrivacyTest {
         assertTrue(preface, preface.contains("SYNTHETIC_PRIVATE_SOURCE"))
         assertTrue(preface, preface.contains("synthetic-unit"))
     }
+
+    @Test fun deniedAccessWithholdsDeclaredPainFromTheModelProfile() {
+        val pain = Pain("synthetic-pain", "SYNTHZONE", "gauche", 6, AssistantTestProfile.NOW - 1_000, "course", emptySet(), redFlag = true)
+        val denied = world(false).copy(pain = listOf(pain))
+        assertTrue(AssistantModelPrivacy.sources(denied.sources).pain.isEmpty())
+        assertEquals(listOf(pain), AssistantModelPrivacy.world(denied).pain) // la sécurité locale garde la douleur
+        val profile = AthleteContext.compose("j'ai mal, que faire aujourd'hui ?", AssistantModelPrivacy.sources(denied.sources), 1600, denied.now, denied.zone)
+        assertFalse(profile.contains("SYNTHZONE"))
+        val allowed = world(true).copy(pain = listOf(pain))
+        assertTrue(AthleteContext.compose("j'ai mal, que faire aujourd'hui ?", AssistantModelPrivacy.sources(allowed.sources), 1600, allowed.now, allowed.zone).contains("SYNTHZONE"))
+    }
+
+    @Test fun appreciationIsNotAConfirmation() {
+        listOf("super", "top", "go", "exactement", "super merci").forEach { assertFalse(it, AssistantSignals.confirms(it)) }
+        listOf("oui", "ok", "d'accord", "je confirme", "vas-y").forEach { assertTrue(it, AssistantSignals.confirms(it)) }
+    }
 }

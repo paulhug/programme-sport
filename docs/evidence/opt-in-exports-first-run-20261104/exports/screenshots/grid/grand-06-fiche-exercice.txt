@@ -1,0 +1,581 @@
+Printing with useUnmergedTree = 'true'
+Node #4844 at (l=0.0, t=0.0, r=360.0, b=800.0)px
+ |-Node #4845 at (l=0.0, t=0.0, r=360.0, b=800.0)px
+   IsContainer = 'true'
+   Shape = 'RectangleShape'
+    |-Node #6582 at (l=0.0, t=50.0, r=360.0, b=304.0)px
+    | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 0.0.dp), topEnd = CornerSize(size = 0.0.dp), bottomEnd = CornerSize(size = 28.0.dp), bottomStart = CornerSize(size = 28.0.dp))'
+    |  |-Node #6584 at (l=0.0, t=50.0, r=330.0, b=102.0)px, Tag: 'return-from-exercise'
+    |  | Focused = 'false'
+    |  | Role = 'Button'
+    |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+    |  | Actions = [OnClick, RequestFocus]
+    |  | MergeDescendants = 'true'
+    |  |  |-Node #6586 at (l=12.0, t=58.0, r=318.0, b=94.0)px
+    |  |    Text = '[← Retour aux exercices]'
+    |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |-Node #6756 at (l=16.0, t=108.0, r=250.0, b=156.0)px
+    |  | CustomActions = '[CustomAccessibilityAction(label=Demander à propos de Marche facile, action=com.programmesport.adaptive.Ask2027Kt$$Lambda/0x00007f64891aa450@51177ea9)]'
+    |  | Text = '[Marche facile]'
+    |  | [Heading]
+    |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |-Node #6589 at (l=16.0, t=164.0, r=132.0, b=194.0)px
+    |  | Text = '[Easy walk]'
+    |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |-Node #6591 at (l=28.0, t=208.0, r=163.0, b=242.0)px
+    |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+    |  | Text = '[Progressif]'
+    |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |-Node #6592 at (l=183.0, t=202.0, r=344.0, b=284.0)px, Tag: 'exercise-ask'
+    |    Focused = 'false'
+    |    Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+    |    Text = '[✦ Demander]'
+    |    Actions = [ClearTextSubstitution, GetTextLayoutResult, OnClick, RequestFocus, SetTextSubstitution, ShowTextSubstitution]
+    |    MergeDescendants = 'true'
+    |-Node #6593 at (l=0.0, t=304.0, r=360.0, b=616.0)px
+    | IsTraversalGroup = 'true'
+    | Shape = 'androidx.compose.foundation.VerticalScrollableClipShape@5081ac12'
+    | VerticalScrollAxisRange = 'ScrollAxisRange(value=0.0, maxValue=8307.0, reverseScrolling=false)'
+    | Actions = [ScrollBy, ScrollByOffset]
+    |  |-Node #6773 at (l=16.0, t=318.0, r=344.0, b=2310.0)px
+    |  | IsContainer = 'true'
+    |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 32.0.dp), topEnd = CornerSize(size = 32.0.dp), bottomEnd = CornerSize(size = 32.0.dp), bottomStart = CornerSize(size = 32.0.dp))'
+    |  |  |-Node #6774 at (l=16.0, t=318.0, r=344.0, b=2310.0)px
+    |  |    Shape = 'RectangleShape'
+    |  |     |-Node #6777 at (l=40.0, t=342.0, r=320.0, b=425.0)px
+    |  |     | Text = '[L’atelier du mouvement]'
+    |  |     | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |     |-Node #6778 at (l=40.0, t=441.0, r=320.0, b=469.0)px
+    |  |     | Text = '[Vue de profil]'
+    |  |     | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |     |-Node #6779 at (l=40.0, t=485.0, r=320.0, b=609.0)px, Tag: 'sketch-nature'
+    |  |     | Text = '[Schéma de positions clés : pas un mouvement filmé ni modélisé.]'
+    |  |     | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |     |-Node #6781 at (l=40.0, t=625.0, r=320.0, b=925.0)px
+    |  |     |  |-Node #6812 at (l=40.0, t=625.0, r=320.0, b=925.0)px, Tag: 'exercise-sketch'
+    |  |     |    ContentDescription = '[Marche facile, vue de profil. Muscles principaux : Gastrocnémien, Soléaire, Fessier sur le côté de la hanche. Illustration synthétique rédigée en angles articulaires et relue visuellement ; elle n'est pas validée par un professionnel.]'
+    |  |     |    Shape = 'RoundedCornerShape(topStart = CornerSize(size = 8.0%), topEnd = CornerSize(size = 8.0%), bottomEnd = CornerSize(size = 8.0%), bottomStart = CornerSize(size = 8.0%))'
+    |  |     |-Node #6785 at (l=40.0, t=941.0, r=202.0, b=989.0)px, Tag: 'sketch-phase-0'
+    |  |     | Focused = 'false'
+    |  |     | Role = 'Checkbox'
+    |  |     | Selected = 'true'
+    |  |     | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 10.0.dp), topEnd = CornerSize(size = 10.0.dp), bottomEnd = CornerSize(size = 10.0.dp), bottomStart = CornerSize(size = 10.0.dp))'
+    |  |     | Actions = [OnClick, RequestFocus]
+    |  |     | MergeDescendants = 'true'
+    |  |     |  |-Node #6788 at (l=56.0, t=950.0, r=186.0, b=981.0)px
+    |  |     |    Text = '[1 · Position]'
+    |  |     |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |     |-Node #6789 at (l=40.0, t=993.0, r=205.0, b=1041.0)px, Tag: 'sketch-phase-1'
+    |  |     | Focused = 'false'
+    |  |     | Role = 'Checkbox'
+    |  |     | Selected = 'false'
+    |  |     | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 10.0.dp), topEnd = CornerSize(size = 10.0.dp), bottomEnd = CornerSize(size = 10.0.dp), bottomStart = CornerSize(size = 10.0.dp))'
+    |  |     | Actions = [OnClick, RequestFocus]
+    |  |     | MergeDescendants = 'true'
+    |  |     |  |-Node #6792 at (l=56.0, t=1002.0, r=189.0, b=1033.0)px
+    |  |     |    Text = '[2 · Position]'
+    |  |     |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |     |-Node #6793 at (l=40.0, t=1045.0, r=206.0, b=1093.0)px, Tag: 'sketch-phase-2'
+    |  |     | Focused = 'false'
+    |  |     | Role = 'Checkbox'
+    |  |     | Selected = 'false'
+    |  |     | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 10.0.dp), topEnd = CornerSize(size = 10.0.dp), bottomEnd = CornerSize(size = 10.0.dp), bottomStart = CornerSize(size = 10.0.dp))'
+    |  |     | Actions = [OnClick, RequestFocus]
+    |  |     | MergeDescendants = 'true'
+    |  |     |  |-Node #6796 at (l=56.0, t=1054.0, r=190.0, b=1085.0)px
+    |  |     |    Text = '[3 · Position]'
+    |  |     |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |     |-Node #6797 at (l=40.0, t=1109.0, r=249.0, b=1142.0)px, Tag: 'sketch-caption'
+    |  |     | Text = '[1/3 · 1 · Position]'
+    |  |     | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |     |-Node #6798 at (l=40.0, t=1158.0, r=320.0, b=1335.0)px, Tag: 'sketch-rhythm'
+    |  |     | Text = '[Un effort continu : ces positions se succèdent sans pause ; elles ne comptent pas des répétitions.]'
+    |  |     | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |     |-Node #6799 at (l=40.0, t=1341.0, r=320.0, b=1365.0)px
+    |  |     | ProgressBarRangeInfo = 'ProgressBarRangeInfo(current=0.33333334, range=0.0..1.0, steps=0)'
+    |  |     | MergeDescendants = 'true'
+    |  |     |-Node #6806 at (l=40.0, t=1371.0, r=320.0, b=1455.0)px, Tag: 'sketch-animate'
+    |  |     | Focused = 'false'
+    |  |     | Role = 'Button'
+    |  |     | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+    |  |     | Actions = [OnClick, RequestFocus]
+    |  |     | MergeDescendants = 'true'
+    |  |     |  |-Node #6808 at (l=64.0, t=1379.0, r=296.0, b=1447.0)px
+    |  |     |    Text = '[Animer les positions]'
+    |  |     |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |     |-Node #6809 at (l=40.0, t=1463.0, r=320.0, b=1547.0)px, Tag: 'sketch-enlarge'
+    |  |     | Focused = 'false'
+    |  |     | Role = 'Button'
+    |  |     | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+    |  |     | Actions = [OnClick, RequestFocus]
+    |  |     | MergeDescendants = 'true'
+    |  |     |  |-Node #6811 at (l=64.0, t=1471.0, r=296.0, b=1539.0)px
+    |  |     |    Text = '[Agrandir le croquis]'
+    |  |     |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |     |-Node #6801 at (l=40.0, t=1563.0, r=320.0, b=1888.0)px, Tag: 'sketch-declared-note'
+    |  |     | Text = '[Marche facile : Départ pied avant posé à plat et pied arrière qui déroule sur l'avant-pied, bras opposés relâchés ; Geste : l'autre pied passe devant et les bras s'inversent ; Retour : la première foulée.]'
+    |  |     | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |     |-Node #6802 at (l=40.0, t=1904.0, r=320.0, b=2019.0)px
+    |  |     | Text = '[Position de départ en transparence · muscles en couleur : principal, secondaire, stabilisateur.]'
+    |  |     | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |     |-Node #6803 at (l=40.0, t=2035.0, r=320.0, b=2286.0)px
+    |  |       Text = '[Positions clés illustrées, relues visuellement (pas par un professionnel). Le passage d’une image à l’autre aide à lire les étapes ; il ne prescrit ni cadence ni amplitude.]'
+    |  |       Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |-Node #6598 at (l=16.0, t=2334.0, r=344.0, b=3376.0)px, Tag: 'exercise-facts'
+    |  |  |-Node #6599 at (l=16.0, t=2334.0, r=344.0, b=2390.0)px
+    |  |  | Text = '[CE QUE L'EXERCICE DEMANDE]'
+    |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |-Node #6600 at (l=16.0, t=2398.0, r=306.0, b=2438.0)px
+    |  |  | Text = '[Effort d'endurance]'
+    |  |  | [Heading]
+    |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |-Node #6601 at (l=16.0, t=2446.0, r=344.0, b=2593.0)px, Tag: 'exercise-resistance'
+    |  |  | Text = '[Pas de charge : l'intensité se règle par l'allure, la cadence ou la résistance de l'appareil.]'
+    |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |-Node #6602 at (l=16.0, t=2601.0, r=344.0, b=2667.0)px, Tag: 'exercise-equipment'
+    |  |  | MergeDescendants = 'true'
+    |  |  |  |-Node #6603 at (l=16.0, t=2601.0, r=123.0, b=2635.0)px
+    |  |  |  | Text = '[Matériel]'
+    |  |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |  |-Node #6604 at (l=16.0, t=2637.0, r=194.0, b=2667.0)px
+    |  |  |    Text = '[Aucun matériel]'
+    |  |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |-Node #6605 at (l=16.0, t=2675.0, r=344.0, b=3376.0)px, Tag: 'exercise-muscles'
+    |  |     |-Node #6606 at (l=16.0, t=2675.0, r=344.0, b=2741.0)px
+    |  |     | MergeDescendants = 'true'
+    |  |     |  |-Node #6607 at (l=16.0, t=2675.0, r=169.0, b=2709.0)px
+    |  |     |  | Text = '[Mouvement]'
+    |  |     |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |     |  |-Node #6608 at (l=16.0, t=2711.0, r=222.0, b=2741.0)px
+    |  |     |    Text = '[Marche et course]'
+    |  |     |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |     |-Node #6609 at (l=16.0, t=2747.0, r=344.0, b=2891.0)px, Tag: 'exercise-muscles-primary'
+    |  |     | MergeDescendants = 'true'
+    |  |     |  |-Node #6610 at (l=16.0, t=2747.0, r=270.0, b=2781.0)px
+    |  |     |  | Text = '[Muscles principaux]'
+    |  |     |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |     |  |-Node #6611 at (l=16.0, t=2783.0, r=344.0, b=2891.0)px
+    |  |     |    Text = '[Gastrocnémien, Soléaire, Moyen fessier (fessier sur le côté de la hanche)]'
+    |  |     |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |     |-Node #6612 at (l=16.0, t=2897.0, r=344.0, b=3080.0)px, Tag: 'exercise-muscles-secondary'
+    |  |     | MergeDescendants = 'true'
+    |  |     |  |-Node #6613 at (l=16.0, t=2897.0, r=290.0, b=2931.0)px
+    |  |     |  | Text = '[Muscles secondaires]'
+    |  |     |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |     |  |-Node #6614 at (l=16.0, t=2933.0, r=344.0, b=3080.0)px
+    |  |     |    Text = '[Grand fessier, Quadriceps, Ischio-jambiers, Ilio-psoas (fléchisseur de la hanche), Tibial antérieur]'
+    |  |     |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |     |-Node #6615 at (l=16.0, t=3086.0, r=344.0, b=3230.0)px
+    |  |     | MergeDescendants = 'true'
+    |  |     |  |-Node #6616 at (l=16.0, t=3086.0, r=198.0, b=3120.0)px
+    |  |     |  | Text = '[Stabilisateurs]'
+    |  |     |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |     |  |-Node #6617 at (l=16.0, t=3122.0, r=344.0, b=3230.0)px
+    |  |     |    Text = '[Grand droit de l'abdomen, Oblique externe, Érecteurs du rachis]'
+    |  |     |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |     |-Node #6618 at (l=16.0, t=3236.0, r=344.0, b=3376.0)px
+    |  |       Text = '[Description anatomique du geste, pas une règle : vos restrictions restent celles de vos séances.]'
+    |  |       Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |-Node #6619 at (l=16.0, t=3404.0, r=344.0, b=4623.0)px, Tag: 'learning-stage'
+    |  | IsContainer = 'true'
+    |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 20.0.dp), topEnd = CornerSize(size = 20.0.dp), bottomEnd = CornerSize(size = 20.0.dp), bottomStart = CornerSize(size = 20.0.dp))'
+    |  |  |-Node #6621 at (l=32.0, t=3420.0, r=328.0, b=3476.0)px
+    |  |  | Text = '[VOTRE ÉTAPE AVEC CE GESTE]'
+    |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |-Node #6622 at (l=32.0, t=3484.0, r=311.0, b=3524.0)px, Tag: 'learning-stage-label'
+    |  |  | Text = '[Perfectionnement]'
+    |  |  | [Heading]
+    |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |-Node #6623 at (l=32.0, t=3532.0, r=328.0, b=3679.0)px
+    |  |  | Text = '[Affiner les détails et, quand ta séance le prévoit, la variante plus difficile.]'
+    |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |-Node #6624 at (l=32.0, t=3687.0, r=328.0, b=3792.0)px
+    |  |  | MergeDescendants = 'true'
+    |  |  |  |-Node #6625 at (l=32.0, t=3687.0, r=118.0, b=3721.0)px
+    |  |  |  | Text = '[Affiner]'
+    |  |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |  |-Node #6626 at (l=32.0, t=3723.0, r=328.0, b=3792.0)px
+    |  |  |    Text = '[L’allure permet toujours de parler.]'
+    |  |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |-Node #6627 at (l=32.0, t=3800.0, r=328.0, b=4022.0)px
+    |  |  | MergeDescendants = 'true'
+    |  |  |  |-Node #6628 at (l=32.0, t=3800.0, r=288.0, b=3834.0)px
+    |  |  |  | Text = '[Sentir le bon travail]'
+    |  |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |  |-Node #6629 at (l=32.0, t=3836.0, r=328.0, b=4022.0)px
+    |  |  |    Text = '[Une chaleur légère dans les jambes et une respiration un peu plus ample, jamais d’essoufflement.]'
+    |  |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |-Node #6630 at (l=32.0, t=4030.0, r=328.0, b=4247.0)px
+    |  |  | MergeDescendants = 'true'
+    |  |  |  |-Node #6631 at (l=32.0, t=4030.0, r=328.0, b=4098.0)px
+    |  |  |  | Text = '[Plus difficile, si ta séance le prévoit]'
+    |  |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |  |-Node #6632 at (l=32.0, t=4100.0, r=328.0, b=4247.0)px
+    |  |  |    Text = '[Choisissez un parcours légèrement vallonné, toujours à une allure où vous pouvez parler.]'
+    |  |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |-Node #6633 at (l=32.0, t=4255.0, r=328.0, b=4321.0)px, Tag: 'learning-stage-why'
+    |  |  | Text = '[73 séances avec ce geste dans ton journal.]'
+    |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |-Node #6634 at (l=32.0, t=4329.0, r=296.0, b=4363.0)px
+    |  |  | Text = '[Lire une autre étape]'
+    |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |-Node #6637 at (l=32.0, t=4371.0, r=214.0, b=4419.0)px, Tag: 'learning-stage-DISCOVERY'
+    |  |  | Focused = 'false'
+    |  |  | Role = 'Checkbox'
+    |  |  | Selected = 'false'
+    |  |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 10.0.dp), topEnd = CornerSize(size = 10.0.dp), bottomEnd = CornerSize(size = 10.0.dp), bottomStart = CornerSize(size = 10.0.dp))'
+    |  |  | Actions = [OnClick, RequestFocus]
+    |  |  | MergeDescendants = 'true'
+    |  |  |  |-Node #6758 at (l=48.0, t=4378.0, r=198.0, b=4412.0)px
+    |  |  |    Text = '[Découverte]'
+    |  |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |-Node #6641 at (l=32.0, t=4427.0, r=328.0, b=4495.0)px, Tag: 'learning-stage-TECHNIQUE'
+    |  |  | Focused = 'false'
+    |  |  | Role = 'Checkbox'
+    |  |  | Selected = 'false'
+    |  |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 10.0.dp), topEnd = CornerSize(size = 10.0.dp), bottomEnd = CornerSize(size = 10.0.dp), bottomStart = CornerSize(size = 10.0.dp))'
+    |  |  | Actions = [OnClick, RequestFocus]
+    |  |  | MergeDescendants = 'true'
+    |  |  |  |-Node #6760 at (l=48.0, t=4427.0, r=312.0, b=4495.0)px
+    |  |  |    Text = '[Apprentissage technique]'
+    |  |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |-Node #6645 at (l=32.0, t=4503.0, r=246.0, b=4551.0)px, Tag: 'learning-stage-CONSOLIDATION'
+    |  |  | Focused = 'false'
+    |  |  | Role = 'Checkbox'
+    |  |  | Selected = 'false'
+    |  |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 10.0.dp), topEnd = CornerSize(size = 10.0.dp), bottomEnd = CornerSize(size = 10.0.dp), bottomStart = CornerSize(size = 10.0.dp))'
+    |  |  | Actions = [OnClick, RequestFocus]
+    |  |  | MergeDescendants = 'true'
+    |  |  |  |-Node #6762 at (l=48.0, t=4510.0, r=230.0, b=4544.0)px
+    |  |  |    Text = '[Consolidation]'
+    |  |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |-Node #6649 at (l=32.0, t=4559.0, r=299.0, b=4607.0)px, Tag: 'learning-stage-MASTERY'
+    |  |    Focused = 'false'
+    |  |    Role = 'Checkbox'
+    |  |    Selected = 'true'
+    |  |    Shape = 'RoundedCornerShape(topStart = CornerSize(size = 10.0.dp), topEnd = CornerSize(size = 10.0.dp), bottomEnd = CornerSize(size = 10.0.dp), bottomStart = CornerSize(size = 10.0.dp))'
+    |  |    Actions = [OnClick, RequestFocus]
+    |  |    MergeDescendants = 'true'
+    |  |     |-Node #6764 at (l=48.0, t=4566.0, r=283.0, b=4600.0)px
+    |  |       Text = '[Perfectionnement]'
+    |  |       Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |-Node #6653 at (l=16.0, t=4651.0, r=344.0, b=8445.0)px, Tag: 'exercise-sheet'
+    |  |  |-Node #6655 at (l=16.0, t=4651.0, r=315.0, b=4679.0)px, Tag: 'exercise-sheet-tier'
+    |  |  | Text = '[FICHE ESSENTIELLE 2027]'
+    |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |-Node #6656 at (l=16.0, t=4685.0, r=344.0, b=4838.0)px, Tag: 'exercise-sheet-purpose'
+    |  |  | Text = '[Préparer le corps à l’effort ou le ramener au calme en douceur, sans fatigue ajoutée.]'
+    |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |-Node #6657 at (l=16.0, t=4866.0, r=344.0, b=5326.0)px, Tag: 'exercise-sheet-setup'
+    |  |  |  |-Node #6658 at (l=16.0, t=4866.0, r=189.0, b=4894.0)px
+    |  |  |  | Text = '[01 · PRÉPARER]'
+    |  |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |  |-Node #6659 at (l=16.0, t=4906.0, r=344.0, b=4994.0)px
+    |  |  |  | Text = '[Avant de commencer]'
+    |  |  |  | [Heading]
+    |  |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |  |-Node #6662 at (l=16.0, t=5006.0, r=52.0, b=5042.0)px
+    |  |  |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+    |  |  |  |  |-Node #6663 at (l=29.0, t=5006.0, r=40.0, b=5042.0)px
+    |  |  |  |    Text = '[1]'
+    |  |  |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |  |-Node #6664 at (l=33.0, t=5042.0, r=35.0, b=5139.0)px
+    |  |  |  | Shape = 'RectangleShape'
+    |  |  |  |-Node #6665 at (l=66.0, t=5012.0, r=344.0, b=5129.0)px
+    |  |  |  | Text = '[Choisissez un sol plat et dégagé, avec des chaussures stables.]'
+    |  |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |  |-Node #6668 at (l=16.0, t=5151.0, r=52.0, b=5187.0)px
+    |  |  |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+    |  |  |  |  |-Node #6669 at (l=26.0, t=5151.0, r=42.0, b=5187.0)px
+    |  |  |  |    Text = '[2]'
+    |  |  |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |  |-Node #6670 at (l=66.0, t=5157.0, r=344.0, b=5316.0)px
+    |  |  |    Text = '[Tenez-vous droit sans raideur, épaules relâchées, regard vers l’avant.]'
+    |  |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |-Node #6671 at (l=16.0, t=5354.0, r=344.0, b=5956.0)px, Tag: 'exercise-sheet-steps'
+    |  |  |  |-Node #6672 at (l=16.0, t=5354.0, r=193.0, b=5382.0)px
+    |  |  |  | Text = '[02 · EXÉCUTER]'
+    |  |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |  |-Node #6673 at (l=16.0, t=5394.0, r=328.0, b=5437.0)px
+    |  |  |  | Text = '[Le geste, pas à pas]'
+    |  |  |  | [Heading]
+    |  |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |  |-Node #6676 at (l=16.0, t=5449.0, r=52.0, b=5485.0)px
+    |  |  |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+    |  |  |  |  |-Node #6677 at (l=29.0, t=5449.0, r=40.0, b=5485.0)px
+    |  |  |  |    Text = '[1]'
+    |  |  |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |  |-Node #6678 at (l=33.0, t=5485.0, r=35.0, b=5582.0)px
+    |  |  |  | Shape = 'RectangleShape'
+    |  |  |  |-Node #6679 at (l=66.0, t=5455.0, r=344.0, b=5572.0)px
+    |  |  |  | Text = '[Partez lentement en déroulant le pied du talon vers les orteils.]'
+    |  |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |  |-Node #6682 at (l=16.0, t=5594.0, r=52.0, b=5630.0)px
+    |  |  |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+    |  |  |  |  |-Node #6683 at (l=26.0, t=5594.0, r=42.0, b=5630.0)px
+    |  |  |  |    Text = '[2]'
+    |  |  |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |  |-Node #6684 at (l=33.0, t=5630.0, r=35.0, b=5769.0)px
+    |  |  |  | Shape = 'RectangleShape'
+    |  |  |  |-Node #6685 at (l=66.0, t=5600.0, r=344.0, b=5759.0)px
+    |  |  |  | Text = '[Laissez les bras se balancer naturellement, à l’opposé des jambes.]'
+    |  |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |  |-Node #6688 at (l=16.0, t=5781.0, r=52.0, b=5817.0)px
+    |  |  |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+    |  |  |  |  |-Node #6689 at (l=26.0, t=5781.0, r=42.0, b=5817.0)px
+    |  |  |  |    Text = '[3]'
+    |  |  |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |  |-Node #6690 at (l=66.0, t=5787.0, r=344.0, b=5946.0)px
+    |  |  |    Text = '[À l’échauffement, accélérez peu à peu ; au retour au calme, ralentissez peu à peu.]'
+    |  |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |-Node #6691 at (l=16.0, t=5984.0, r=344.0, b=6326.0)px, Tag: 'exercise-sheet-keypoints'
+    |  |  | IsContainer = 'true'
+    |  |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 26.0.dp), topEnd = CornerSize(size = 26.0.dp), bottomEnd = CornerSize(size = 26.0.dp), bottomStart = CornerSize(size = 26.0.dp))'
+    |  |  |  |-Node #6693 at (l=34.0, t=6002.0, r=199.0, b=6038.0)px
+    |  |  |  | Text = '[Mes repères]'
+    |  |  |  | [Heading]
+    |  |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |  |-Node #6695 at (l=34.0, t=6046.0, r=45.0, b=6076.0)px
+    |  |  |  | Text = '[•]'
+    |  |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |  |-Node #6696 at (l=55.0, t=6046.0, r=326.0, b=6115.0)px
+    |  |  |  | Text = '[Les pas restent réguliers et silencieux.]'
+    |  |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |  |-Node #6698 at (l=34.0, t=6123.0, r=45.0, b=6153.0)px
+    |  |  |  | Text = '[•]'
+    |  |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |  |-Node #6699 at (l=55.0, t=6123.0, r=326.0, b=6231.0)px
+    |  |  |  | Text = '[Les épaules ne remontent pas vers les oreilles.]'
+    |  |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |  |-Node #6701 at (l=34.0, t=6239.0, r=45.0, b=6269.0)px
+    |  |  |  | Text = '[•]'
+    |  |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |  |-Node #6702 at (l=55.0, t=6239.0, r=326.0, b=6308.0)px
+    |  |  |    Text = '[L’allure permet toujours de parler.]'
+    |  |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |-Node #6704 at (l=16.0, t=6354.0, r=311.0, b=6390.0)px
+    |  |  | Text = '[Respiration et rythme]'
+    |  |  | [Heading]
+    |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |-Node #6705 at (l=16.0, t=6400.0, r=344.0, b=6508.0)px
+    |  |  | Text = '[Respirez librement ; vous devez pouvoir parler en phrases complètes.]'
+    |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |-Node #6706 at (l=16.0, t=6518.0, r=344.0, b=6665.0)px
+    |  |  | Text = '[Suivez la durée affichée. Le minuteur sert de repère ; indiquez ensuite le temps réellement marché.]'
+    |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |-Node #6707 at (l=16.0, t=6675.0, r=344.0, b=6815.0)px
+    |  |  | Text = '[Séries, répétitions, charges, allures et repos : ceux de ta séance, jamais ceux d’une fiche.]'
+    |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |-Node #6708 at (l=16.0, t=6843.0, r=344.0, b=7353.0)px, Tag: 'exercise-sheet-errors'
+    |  |  |  |-Node #6709 at (l=16.0, t=6843.0, r=170.0, b=6871.0)px
+    |  |  |  | Text = '[03 · AFFINER]'
+    |  |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |  |-Node #6710 at (l=16.0, t=6881.0, r=320.0, b=6924.0)px
+    |  |  |  | Text = '[Erreurs fréquentes]'
+    |  |  |  | [Heading]
+    |  |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |  |-Node #6712 at (l=16.0, t=6934.0, r=344.0, b=7042.0)px
+    |  |  |  | Text = '[Faire de très grandes enjambées pour aller plus vite.]'
+    |  |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |  |-Node #6713 at (l=16.0, t=7044.0, r=344.0, b=7158.0)px
+    |  |  |  | Text = '[→ Gardez des pas naturels et augmentez plutôt légèrement leur fréquence.]'
+    |  |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |  |-Node #6715 at (l=16.0, t=7168.0, r=344.0, b=7237.0)px
+    |  |  |  | Text = '[Regarder ses pieds en continu.]'
+    |  |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |  |-Node #6716 at (l=16.0, t=7239.0, r=344.0, b=7353.0)px
+    |  |  |    Text = '[→ Portez le regard quelques mètres devant vous.]'
+    |  |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |-Node #6718 at (l=16.0, t=7381.0, r=205.0, b=7417.0)px
+    |  |  | Text = '[Où ça travaille]'
+    |  |  | [Heading]
+    |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |-Node #6719 at (l=16.0, t=7427.0, r=344.0, b=7574.0)px
+    |  |  | Text = '[Une chaleur légère dans les jambes et une respiration un peu plus ample, jamais d’essoufflement.]'
+    |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |-Node #6720 at (l=16.0, t=7602.0, r=344.0, b=7868.0)px, Tag: 'exercise-sheet-stop'
+    |  |  | IsContainer = 'true'
+    |  |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 26.0.dp), topEnd = CornerSize(size = 26.0.dp), bottomEnd = CornerSize(size = 26.0.dp), bottomStart = CornerSize(size = 26.0.dp))'
+    |  |  |  |-Node #6722 at (l=34.0, t=7620.0, r=243.0, b=7656.0)px
+    |  |  |  | Text = '[Quand s’arrêter]'
+    |  |  |  | [Heading]
+    |  |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |  |-Node #6723 at (l=34.0, t=7664.0, r=326.0, b=7850.0)px
+    |  |  |    Text = '[Arrêtez et asseyez-vous en cas de vertige, de douleur dans la poitrine ou de douleur qui fait boiter.]'
+    |  |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |-Node #6725 at (l=16.0, t=7896.0, r=126.0, b=7932.0)px
+    |  |  | Text = '[Adapter]'
+    |  |  | [Heading]
+    |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |-Node #6727 at (l=16.0, t=7942.0, r=151.0, b=7976.0)px
+    |  |  | Text = '[Plus facile]'
+    |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |-Node #6728 at (l=16.0, t=7978.0, r=344.0, b=8047.0)px
+    |  |  | Text = '[Ralentissez ou raccourcissez le trajet.]'
+    |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |-Node #6730 at (l=16.0, t=8057.0, r=176.0, b=8091.0)px
+    |  |  | Text = '[Plus difficile]'
+    |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |-Node #6731 at (l=16.0, t=8093.0, r=344.0, b=8240.0)px
+    |  |  | Text = '[Choisissez un parcours légèrement vallonné, toujours à une allure où vous pouvez parler.]'
+    |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |-Node #6732 at (l=16.0, t=8268.0, r=344.0, b=8445.0)px, Tag: 'exercise-sheet-provenance'
+    |  |    Text = '[Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel.]'
+    |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |-Node #6733 at (l=16.0, t=8473.0, r=344.0, b=8697.0)px, Tag: 'exercise-glossary'
+    |  |  |-Node #6734 at (l=16.0, t=8473.0, r=331.0, b=8509.0)px
+    |  |  | Text = '[Les mots de cette fiche]'
+    |  |  | [Heading]
+    |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |-Node #6737 at (l=16.0, t=8517.0, r=344.0, b=8585.0)px, Tag: 'glossary-term-endurance-fondamentale'
+    |  |  | ContentDescription = '[Définition de « Endurance fondamentale »]'
+    |  |  | Focused = 'false'
+    |  |  | Role = 'Checkbox'
+    |  |  | Selected = 'false'
+    |  |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 10.0.dp), topEnd = CornerSize(size = 10.0.dp), bottomEnd = CornerSize(size = 10.0.dp), bottomStart = CornerSize(size = 10.0.dp))'
+    |  |  | StateDescription = 'fermée'
+    |  |  | Actions = [OnClick, RequestFocus]
+    |  |  | MergeDescendants = 'true'
+    |  |  |  |-Node #6766 at (l=32.0, t=8517.0, r=328.0, b=8585.0)px
+    |  |  |    Text = '[Endurance fondamentale]'
+    |  |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |-Node #6741 at (l=16.0, t=8593.0, r=258.0, b=8641.0)px, Tag: 'glossary-term-retour-au-calme'
+    |  |  | ContentDescription = '[Définition de « Retour au calme »]'
+    |  |  | Focused = 'false'
+    |  |  | Role = 'Checkbox'
+    |  |  | Selected = 'false'
+    |  |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 10.0.dp), topEnd = CornerSize(size = 10.0.dp), bottomEnd = CornerSize(size = 10.0.dp), bottomStart = CornerSize(size = 10.0.dp))'
+    |  |  | StateDescription = 'fermée'
+    |  |  | Actions = [OnClick, RequestFocus]
+    |  |  | MergeDescendants = 'true'
+    |  |  |  |-Node #6768 at (l=32.0, t=8600.0, r=242.0, b=8634.0)px
+    |  |  |    Text = '[Retour au calme]'
+    |  |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |-Node #6745 at (l=16.0, t=8649.0, r=122.0, b=8697.0)px, Tag: 'glossary-term-allure'
+    |  |  | ContentDescription = '[Définition de « Allure »]'
+    |  |  | Focused = 'false'
+    |  |  | Role = 'Checkbox'
+    |  |  | Selected = 'false'
+    |  |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 10.0.dp), topEnd = CornerSize(size = 10.0.dp), bottomEnd = CornerSize(size = 10.0.dp), bottomStart = CornerSize(size = 10.0.dp))'
+    |  |  | StateDescription = 'fermée'
+    |  |  | Actions = [OnClick, RequestFocus]
+    |  |  | MergeDescendants = 'true'
+    |  |  |  |-Node #6770 at (l=32.0, t=8656.0, r=106.0, b=8690.0)px
+    |  |  |    Text = '[Allure]'
+    |  |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |-Node #6749 at (l=130.0, t=8649.0, r=343.0, b=8697.0)px, Tag: 'glossary-term-echauffement'
+    |  |    ContentDescription = '[Définition de « Échauffement »]'
+    |  |    Focused = 'false'
+    |  |    Role = 'Checkbox'
+    |  |    Selected = 'false'
+    |  |    Shape = 'RoundedCornerShape(topStart = CornerSize(size = 10.0.dp), topEnd = CornerSize(size = 10.0.dp), bottomEnd = CornerSize(size = 10.0.dp), bottomStart = CornerSize(size = 10.0.dp))'
+    |  |    StateDescription = 'fermée'
+    |  |    Actions = [OnClick, RequestFocus]
+    |  |    MergeDescendants = 'true'
+    |  |     |-Node #6772 at (l=146.0, t=8656.0, r=327.0, b=8690.0)px
+    |  |       Text = '[Échauffement]'
+    |  |       Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |-Node #6753 at (l=16.0, t=8721.0, r=344.0, b=8861.0)px
+    |    Text = '[Fiche 1.3.0 · illustrations originales Programme Sport. Adapte l’amplitude à ton contrôle et à ton confort.]'
+    |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |-Node #4851 at (l=16.0, t=0.0, r=192.0, b=50.0)px, Tag: 'nav-assistant'
+    | ContentDescription = '[Assistant]'
+    | Focused = 'false'
+    | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+    | Actions = [OnClick, RequestFocus]
+    | MergeDescendants = 'true'
+    |  |-Node #4852 at (l=30.0, t=8.0, r=178.0, b=42.0)px
+    |    Shape = 'RectangleShape'
+    |     |-Node #4854 at (l=54.0, t=8.0, r=178.0, b=42.0)px
+    |       Text = '[Assistant]'
+    |       Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |-Node #4856 at (l=212.0, t=5.0, r=252.0, b=45.0)px, Tag: 'top-sync'
+    | Focused = 'false'
+    | Role = 'Button'
+    | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+    | Actions = [OnClick, RequestFocus]
+    | MergeDescendants = 'true'
+    |  |-Node #4857 at (l=221.0, t=14.0, r=243.0, b=36.0)px
+    |    ContentDescription = '[Synchronisation]'
+    |    Role = 'Image'
+    |-Node #4858 at (l=260.0, t=5.0, r=300.0, b=45.0)px, Tag: 'top-settings'
+    | Focused = 'false'
+    | Role = 'Button'
+    | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+    | Actions = [OnClick, RequestFocus]
+    | MergeDescendants = 'true'
+    |  |-Node #4859 at (l=269.0, t=14.0, r=291.0, b=36.0)px
+    |    ContentDescription = '[Paramètres]'
+    |    Role = 'Image'
+    |-Node #4860 at (l=308.0, t=5.0, r=348.0, b=45.0)px, Tag: 'find-feature'
+    | Focused = 'false'
+    | Role = 'Button'
+    | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+    | Actions = [OnClick, RequestFocus]
+    | MergeDescendants = 'true'
+    |  |-Node #4861 at (l=317.0, t=14.0, r=339.0, b=36.0)px
+    |    ContentDescription = '[Rechercher]'
+    |    Role = 'Image'
+    |-Node #4869 at (l=0.0, t=616.0, r=360.0, b=616.0)px, Tag: 'global-receipt-dock'
+    |-Node #4872 at (l=12.0, t=640.0, r=348.0, b=794.0)px, Tag: 'primary-navigation'
+    | IsContainer = 'true'
+    | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 30.0.dp), topEnd = CornerSize(size = 30.0.dp), bottomEnd = CornerSize(size = 30.0.dp), bottomStart = CornerSize(size = 30.0.dp))'
+    |  |-Node #4873 at (l=18.0, t=662.0, r=342.0, b=788.0)px
+    |    [SelectableGroup]
+    |     |-Node #4875 at (l=18.0, t=662.0, r=180.0, b=725.0)px, Tag: 'nav-today'
+    |     | ContentDescription = '[Jour]'
+    |     | Focused = 'false'
+    |     | Role = 'Tab'
+    |     | Selected = 'false'
+    |     | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 22.0.dp), topEnd = CornerSize(size = 22.0.dp), bottomEnd = CornerSize(size = 22.0.dp), bottomStart = CornerSize(size = 22.0.dp))'
+    |     | Actions = [OnClick, RequestFocus]
+    |     | MergeDescendants = 'true'
+    |     |  |-Node #4876 at (l=87.0, t=668.0, r=111.0, b=692.0)px
+    |     |  |-Node #4877 at (l=20.0, t=694.0, r=178.0, b=719.0)px, Tag: 'nav-label-today'
+    |     |    Text = '[Jour]'
+    |     |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |     |-Node #4878 at (l=180.0, t=662.0, r=342.0, b=725.0)px, Tag: 'nav-training'
+    |     | ContentDescription = '[Entraîner]'
+    |     | Focused = 'false'
+    |     | Role = 'Tab'
+    |     | Selected = 'true'
+    |     | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 22.0.dp), topEnd = CornerSize(size = 22.0.dp), bottomEnd = CornerSize(size = 22.0.dp), bottomStart = CornerSize(size = 22.0.dp))'
+    |     | Actions = [OnClick, RequestFocus]
+    |     | MergeDescendants = 'true'
+    |     |  |-Node #4879 at (l=247.8, t=664.8, r=271.8, b=688.8)px
+    |     |  |-Node #4880 at (l=182.0, t=694.0, r=340.0, b=719.0)px, Tag: 'nav-label-training'
+    |     |    Text = '[Entraîner]'
+    |     |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |     |-Node #4882 at (l=18.0, t=725.0, r=180.0, b=788.0)px, Tag: 'nav-map'
+    |     | ContentDescription = '[Explorer]'
+    |     | Focused = 'false'
+    |     | Role = 'Tab'
+    |     | Selected = 'false'
+    |     | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 22.0.dp), topEnd = CornerSize(size = 22.0.dp), bottomEnd = CornerSize(size = 22.0.dp), bottomStart = CornerSize(size = 22.0.dp))'
+    |     | Actions = [OnClick, RequestFocus]
+    |     | MergeDescendants = 'true'
+    |     |  |-Node #4883 at (l=87.0, t=731.0, r=111.0, b=755.0)px
+    |     |  |-Node #4884 at (l=20.0, t=757.0, r=178.0, b=782.0)px, Tag: 'nav-label-map'
+    |     |    Text = '[Explorer]'
+    |     |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |     |-Node #4885 at (l=180.0, t=725.0, r=342.0, b=788.0)px, Tag: 'nav-health'
+    |       ContentDescription = '[Corps]'
+    |       Focused = 'false'
+    |       Role = 'Tab'
+    |       Selected = 'false'
+    |       Shape = 'RoundedCornerShape(topStart = CornerSize(size = 22.0.dp), topEnd = CornerSize(size = 22.0.dp), bottomEnd = CornerSize(size = 22.0.dp), bottomStart = CornerSize(size = 22.0.dp))'
+    |       Actions = [OnClick, RequestFocus]
+    |       MergeDescendants = 'true'
+    |        |-Node #4886 at (l=249.0, t=731.0, r=273.0, b=755.0)px
+    |        |-Node #4887 at (l=182.0, t=757.0, r=340.0, b=782.0)px, Tag: 'nav-label-health'
+    |          Text = '[Corps]'
+    |          Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |-Node #4888 at (l=146.0, t=622.0, r=214.0, b=690.0)px, Tag: 'dock-orb'
+      ContentDescription = '[Lancer la séance du jour]'
+      CustomActions = '[CustomAccessibilityAction(label=Séance du jour, action=com.programmesport.adaptive.Shell2027Kt$$Lambda/0x00007f6488cf2468@1bfe1e7e), CustomAccessibilityAction(label=Activité libre, action=com.programmesport.adaptive.Shell2027Kt$$Lambda/0x00007f6488cf2468@6d4b5448), CustomAccessibilityAction(label=Douleur, action=com.programmesport.adaptive.Shell2027Kt$$Lambda/0x00007f6488cf2468@262818e4), CustomAccessibilityAction(label=Revue de semaine, action=com.programmesport.adaptive.Shell2027Kt$$Lambda/0x00007f6488cf2468@7adf5598), CustomAccessibilityAction(label=Nouvelle ambition, action=com.programmesport.adaptive.Shell2027Kt$$Lambda/0x00007f6488cf2468@1139a953), CustomAccessibilityAction(label=Assistant, action=com.programmesport.adaptive.Shell2027Kt$$Lambda/0x00007f6488cf2468@26675628)]'
+      Focused = 'false'
+      Role = 'Button'
+      Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+      StateDescription = 'Rien n'attend'
+      Actions = [OnClick, OnLongClick, RequestFocus]
+      MergeDescendants = 'true'

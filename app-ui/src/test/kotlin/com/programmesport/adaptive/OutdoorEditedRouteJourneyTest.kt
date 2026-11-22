@@ -58,7 +58,7 @@ class OutdoorEditedRouteJourneyTest {
         fun search(i:Int,action:String) {
             compose.onNode(hasSetTextAction() and hasText("Commune, lac, sommet, refuge ou adresse"))
                 .performScrollTo().performTextReplacement("Lieu$i")
-            tap(action);compose.onNodeWithTag("outdoor-place-place-0").performScrollTo().performClick()
+            tap(action);compose.onNodeWithTag(("outdoor-place-" + PlaceSearchSelection.key(PlaceResult("Lieu$i — Ceillac, France", points[i], "Ceillac", "housenumber")))).performScrollTo().performClick()
             compose.onNodeWithTag("place-confirm").performScrollTo().performClick()
         }
         fun calculate():RunningRoute {
@@ -85,7 +85,7 @@ class OutdoorEditedRouteJourneyTest {
             fun preview() {
                 val actions=compose.onNodeWithTag("map-gestures").fetchSemanticsNode().config[SemanticsActions.CustomActions]
                 compose.runOnIdle { assertTrue(actions.single { it.label=="Déplacer ${original.last().label} au centre de la carte" }.action()) }
-                compose.onNodeWithText("Confirmer").assertIsDisplayed()
+                compose.onNodeWithText("Confirmer").performScrollTo().assertIsDisplayed()
                 assertEquals(before,controller.state.value.selected)
             }
             preview();compose.onNodeWithText("Annuler").performClick()
@@ -151,14 +151,14 @@ class OutdoorEditedRouteJourneyTest {
             }
             compose.waitUntil(15_000) { !controller.state.value.loading && controller.state.value.error!=null }
             compose.waitForIdle();openOutdoorPlannerForTest(compose)
-            compose.onNodeWithTag("route-selection-identity").performScrollTo().assertTextContains("Ancien tracé conservé",substring=true)
+            compose.onNodeWithTag("route-selection-identity").performScrollTo().assertTextEquals("Tracé précédent sélectionné : ${previous.name}.")
             compose.onNodeWithTag("outdoor-action-target").performScrollTo().assertTextContains("ancien tracé conservé",substring=true)
             compose.onNodeWithTag("outdoor-save").assertExists()
             compose.onNodeWithTag("outdoor-export").assertExists()
             compose.onNodeWithTag("outdoor-legs").assertDoesNotExist()
             compose.onNode(hasClickAction() and hasText("tronçon uniquement",substring=true)).performScrollTo().performClick()
             compose.waitForIdle();openOutdoorPlannerForTest(compose)
-            compose.onNodeWithTag("route-selection-identity").performScrollTo().assertTextContains("Tronçon sélectionné",substring=true)
+            compose.onNodeWithTag("route-selection-identity").performScrollTo().assertTextEquals("Parcours partiel sélectionné : ${controller.state.value.selected!!.name}.")
             compose.onNodeWithTag("outdoor-save").assertDoesNotExist()
             compose.onNodeWithTag("outdoor-export").assertDoesNotExist()
             compose.onNodeWithTag("recording-start").assertIsNotEnabled()

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.ActionCardP4JourneyTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:12:36.759Z" hostname="9539f5c5dc39" time="13.879">
+  <properties/>
+  <testcase name="goalPreviewConfirmationReceiptAndRealUndoInApplication" classname="com.programmesport.adaptive.ActionCardP4JourneyTest" time="9.581"/>
+  <testcase name="reviewDark360" classname="com.programmesport.adaptive.ActionCardP4JourneyTest" time="0.607"/>
+  <testcase name="reviewLight360" classname="com.programmesport.adaptive.ActionCardP4JourneyTest" time="0.401"/>
+  <testcase name="successiveRequestsOnlyExposeLatestReviewAndDismissedCallbackCannotWrite" classname="com.programmesport.adaptive.ActionCardP4JourneyTest" time="0.359"/>
+  <testcase name="plannedCancellationDismissesWithoutWriteThenConfirmsThroughSameCard" classname="com.programmesport.adaptive.ActionCardP4JourneyTest" time="0.611"/>
+  <testcase name="completionUsesTheSameReviewedCardAndRealUndo" classname="com.programmesport.adaptive.ActionCardP4JourneyTest" time="0.553"/>
+  <testcase name="reviewLarge360" classname="com.programmesport.adaptive.ActionCardP4JourneyTest" time="0.349"/>
+  <testcase name="recreationKeepsReviewButNeverWritesBeforeConfirmation" classname="com.programmesport.adaptive.ActionCardP4JourneyTest" time="0.5"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

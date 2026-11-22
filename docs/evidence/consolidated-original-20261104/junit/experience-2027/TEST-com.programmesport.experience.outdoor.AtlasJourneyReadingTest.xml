@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.experience.outdoor.AtlasJourneyReadingTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:09:18.010Z" hostname="9539f5c5dc39" time="0.086">
+  <properties/>
+  <testcase name="aCancelledSearchStaysReadableAndDoesNotBecomeTheChoice" classname="com.programmesport.experience.outdoor.AtlasJourneyReadingTest" time="0.036"/>
+  <testcase name="aTraceFromAnotherRouteIsIgnoredAndARealTraceKeepsItsName" classname="com.programmesport.experience.outdoor.AtlasJourneyReadingTest" time="0.038"/>
+  <testcase name="anEstablishedNoteShowsSlopeButAFileNameAndADenialDoNot" classname="com.programmesport.experience.outdoor.AtlasJourneyReadingTest" time="0.003"/>
+  <testcase name="aPreviewOnTheMapIsNotCalledChosenAndKeepsTheReceivedGeometry" classname="com.programmesport.experience.outdoor.AtlasJourneyReadingTest" time="0.009"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

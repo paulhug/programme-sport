@@ -1,0 +1,72 @@
+{
+  "status": "READY_AFTER_ROOT_QUALIFICATION",
+  "newSource": "83415aad58f67e2031fcca7975827b9fa2c6917f",
+  "newTree": "858d53f3eeaa1a760fe49f8e209efafb61326e15",
+  "preparedFromHead": "83415aad58f67e2031fcca7975827b9fa2c6917f",
+  "runner": "com.programmesport.adaptive.d20.test/androidx.test.runner.AndroidJUnitRunner",
+  "physicalGroups": 2,
+  "instrumentationTargets": 3,
+  "expectedCameraContract": "cw080-exact-last-camera-v1",
+  "pixelProfile": "omt-cw080-public-restored-camera-background-geography-v1",
+  "initialPublicCamera": {
+    "latitude": 45.0007,
+    "longitude": 6.0014,
+    "zoom": 14.25,
+    "bearing": 37.0,
+    "tilt": 0.0
+  },
+  "instructions": [
+    {
+      "label": "map-baseline",
+      "selector": "com.programmesport.adaptive.NativeMapDynamicPerformanceDeviceTest#coldProcessReopenBaselineWithPixels",
+      "arguments": {
+        "nativePlatformFixture": "true",
+        "nativeD20IsolatedFixture": "true",
+        "nativeSourceSha": "83415aad58f67e2031fcca7975827b9fa2c6917f",
+        "nativeMapRealOsmNetwork": "true",
+        "nativeMapDynamicScenario": "cw065-v1",
+        "nativeMapPixelCapture": "true",
+        "nativeMapDynamicRun": "SAME_UNIQUE_MAP_RUN"
+      },
+      "sourceFile": "app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeMapDynamicPerformanceDeviceTest.kt",
+      "preparedFileSha256": "73cf451a5ad956553fcc0080e235d0dbdc1b0270635fcc99ee96f81c01664a4b"
+    },
+    {
+      "label": "map-reader",
+      "selector": "com.programmesport.adaptive.NativeMapDynamicPerformanceDeviceTest#reopenAfterActualProcessDeathWithPixels",
+      "arguments": {
+        "nativePlatformFixture": "true",
+        "nativeD20IsolatedFixture": "true",
+        "nativeSourceSha": "83415aad58f67e2031fcca7975827b9fa2c6917f",
+        "nativeMapRealOsmNetwork": "true",
+        "nativeMapDynamicScenario": "cw065-v1",
+        "nativeMapPixelCapture": "true",
+        "nativeMapDynamicRun": "SAME_UNIQUE_MAP_RUN"
+      },
+      "sourceFile": "app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeMapDynamicPerformanceDeviceTest.kt",
+      "preparedFileSha256": "73cf451a5ad956553fcc0080e235d0dbdc1b0270635fcc99ee96f81c01664a4b"
+    },
+    {
+      "label": "chapters-c18",
+      "selector": "com.programmesport.adaptive.NativeChaptersPerformanceDeviceTest#collectFiveYearBookAndThreeHundredSignatureGalleryWithoutClaimingQualification",
+      "arguments": {
+        "nativePlatformFixture": "true",
+        "nativeD20IsolatedFixture": "true",
+        "nativeSourceSha": "83415aad58f67e2031fcca7975827b9fa2c6917f",
+        "nativeChaptersPerformanceFixture": "c18-v1",
+        "nativeChaptersPerformanceRun": "UNIQUE_RUN_C18"
+      },
+      "sourceFile": "app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeChaptersPerformanceDeviceTest.kt",
+      "preparedFileSha256": "e7be278896195d27fe91a335ecaeb061fb044ed9d651eacc05031d583e0647cb"
+    }
+  ],
+  "excluded": [
+    "map-following",
+    "P4",
+    "C14",
+    "CW07632",
+    "KeyInfo v2",
+    "CW0818+2"
+  ],
+  "qualificationState": "Root received: child83415 Body12 PASS, native compilation EXECUTED, Lint0 errors/105 warnings; OS exit0 at2026-11-04T13:15:10Z. 31 other parent cases retained, not43fresh."
+}

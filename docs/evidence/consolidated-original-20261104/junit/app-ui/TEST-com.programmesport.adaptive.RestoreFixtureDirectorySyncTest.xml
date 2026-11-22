@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.RestoreFixtureDirectorySyncTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:40:45.527Z" hostname="9539f5c5dc39" time="0.144">
+  <properties/>
+  <testcase name="aSymlinkCannotEscapeTheRegisteredNamespace[34]" classname="com.programmesport.adaptive.RestoreFixtureDirectorySyncTest" time="0.018"/>
+  <testcase name="forgottenCloseIsReportedAndTheRealHostChannelIsStillClosedOnCleanup[34]" classname="com.programmesport.adaptive.RestoreFixtureDirectorySyncTest" time="0.013"/>
+  <testcase name="unregisteredDirectoriesStillUseTheOriginalFailingRobolectricLinux[34]" classname="com.programmesport.adaptive.RestoreFixtureDirectorySyncTest" time="0.02"/>
+  <testcase name="registeredDirectoryUsesActualHostForceAndClosesItsChannel[34]" classname="com.programmesport.adaptive.RestoreFixtureDirectorySyncTest" time="0.012"/>
+  <testcase name="actualHostForceFailurePropagatesAndFinallyClosesTheDescriptor[34]" classname="com.programmesport.adaptive.RestoreFixtureDirectorySyncTest" time="0.009"/>
+  <testcase name="aSymlinkCannotEscapeTheRegisteredNamespace" classname="com.programmesport.adaptive.RestoreFixtureDirectorySyncTest" time="0.017"/>
+  <testcase name="forgottenCloseIsReportedAndTheRealHostChannelIsStillClosedOnCleanup" classname="com.programmesport.adaptive.RestoreFixtureDirectorySyncTest" time="0.012"/>
+  <testcase name="unregisteredDirectoriesStillUseTheOriginalFailingRobolectricLinux" classname="com.programmesport.adaptive.RestoreFixtureDirectorySyncTest" time="0.014"/>
+  <testcase name="registeredDirectoryUsesActualHostForceAndClosesItsChannel" classname="com.programmesport.adaptive.RestoreFixtureDirectorySyncTest" time="0.011"/>
+  <testcase name="actualHostForceFailurePropagatesAndFinallyClosesTheDescriptor" classname="com.programmesport.adaptive.RestoreFixtureDirectorySyncTest" time="0.013"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.NativeTaskWorkerTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:37:21.445Z" hostname="9539f5c5dc39" time="0.225">
+  <properties/>
+  <testcase name="cancellationAndLifecycleReleaseDoNotCloseWhileNativeCallStillRuns" classname="com.programmesport.adaptive.NativeTaskWorkerTest" time="0.008"/>
+  <testcase name="ordinaryFailureDoesNotQuarantineOwnerOrInventSuccess" classname="com.programmesport.adaptive.NativeTaskWorkerTest" time="0.002"/>
+  <testcase name="timedOutCallCannotStartAnotherLoadAndClosesOnItsOwnerBeforeRecovery" classname="com.programmesport.adaptive.NativeTaskWorkerTest" time="0.104"/>
+  <testcase name="asyncNativeTimeoutKeepsOwnerQuarantinedUntilItsTerminalCallback" classname="com.programmesport.adaptive.NativeTaskWorkerTest" time="0.104"/>
+  <testcase name="lifecycleReleaseDiscardsInFlightSuccessAndSlowCleanupDoesNotBlockCaller" classname="com.programmesport.adaptive.NativeTaskWorkerTest" time="0.006"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

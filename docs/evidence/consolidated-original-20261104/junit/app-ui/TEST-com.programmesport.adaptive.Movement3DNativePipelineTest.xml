@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.Movement3DNativePipelineTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:36:23.366Z" hostname="9539f5c5dc39" time="3.416">
+  <properties/>
+  <testcase name="muscleLayerUsesTheNativePainterAndCanBeRemovedWithoutChangingTheGuide" classname="com.programmesport.adaptive.Movement3DNativePipelineTest" time="2.092"/>
+  <testcase name="allAdmittedGuidesViewsThemesPhasesAndFaultsCompileAndPaintWithBoundedFrames" classname="com.programmesport.adaptive.Movement3DNativePipelineTest" time="1.318"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

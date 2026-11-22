@@ -40,7 +40,7 @@ class HealthConvergenceReadingTest {
                 intervalObservations=universe.intervalObservations,factWindow=universe.factWindow)
             val slot=scene.slots.single() as DaySlot.Present
             assertEquals(BigDecimal(180),slot.value);assertEquals(DayValueKind.RECEIVED_UNVERIFIED,slot.kind)
-            assertTrue(slot.quantityNoteFr!!.contains("intervalles reçus qui se recouvrent"))
+            assertTrue(slot.quantityNoteFr!!.contains("intervalles enregistrés qui se recouvrent"))
             val aggregate=readHealthMetricAggregation(db.data,key.metric,key.unit,key.sourceKey,range,zone)
             assertFalse(aggregate.limited)
             assertNull(aggregate.days.single().quantity!!.verifiedTotal)

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.PainFollowupIntegrationTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:39:08.798Z" hostname="9539f5c5dc39" time="9.619">
+  <properties/>
+  <testcase name="painRevisionAndReviewSurviveBackupWithoutLosingPausedSession[34]" classname="com.programmesport.adaptive.PainFollowupIntegrationTest" time="1.007"/>
+  <testcase name="painRevisionAndReviewSurviveBackupWithoutLosingPausedSession[35]" classname="com.programmesport.adaptive.PainFollowupIntegrationTest" time="4.474"/>
+  <testcase name="painRevisionAndReviewSurviveBackupWithoutLosingPausedSession" classname="com.programmesport.adaptive.PainFollowupIntegrationTest" time="3.932"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

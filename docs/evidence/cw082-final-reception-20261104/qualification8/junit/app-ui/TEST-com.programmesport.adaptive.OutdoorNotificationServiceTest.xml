@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.OutdoorNotificationServiceTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-11-04T17:30:48.226Z" hostname="9539f5c5dc39" time="12.208">
+  <properties/>
+  <testcase name="silentModeDoesNotVibrateAndLowAccuracyIsNotALoss" classname="com.programmesport.adaptive.OutdoorNotificationServiceTest" time="3.905"/>
+  <testcase name="revokedPermissionAndProcessDeathDoNotLookLikeAGpsHoleAndDoNotStartAgain" classname="com.programmesport.adaptive.OutdoorNotificationServiceTest" time="1.101"/>
+  <testcase name="thirtySecondsIsNotAHoleAndSixtyOneVibratesOnceUntilTheSignalReturns" classname="com.programmesport.adaptive.OutdoorNotificationServiceTest" time="2.671"/>
+  <testcase name="missingConsentDoesNotBecomeARevokedPermissionOrCreateAnOuting" classname="com.programmesport.adaptive.OutdoorNotificationServiceTest" time="0.063"/>
+  <testcase name="recordingShowsMeasuredDistancePauseAndOpenButNeverThePlaceOrThePlanOrFinish" classname="com.programmesport.adaptive.OutdoorNotificationServiceTest" time="2.613"/>
+  <testcase name="refusedNotificationsKeepTheRecording" classname="com.programmesport.adaptive.OutdoorNotificationServiceTest" time="0.548"/>
+  <testcase name="androidStoppingTheServiceKeepsOneOutingAndDoesNotResumeGps" classname="com.programmesport.adaptive.OutdoorNotificationServiceTest" time="1.055"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[Intent = Intent { act=android.location.MODE_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.location.MODE_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.location.MODE_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.location.MODE_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.location.MODE_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.location.MODE_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.location.MODE_CHANGED (has extras) }; Matching wrappers: []
+]]></system-err>
+</testsuite>

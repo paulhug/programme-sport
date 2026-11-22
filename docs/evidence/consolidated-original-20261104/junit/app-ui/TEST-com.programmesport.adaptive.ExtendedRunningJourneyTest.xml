@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.ExtendedRunningJourneyTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:24:10.842Z" hostname="9539f5c5dc39" time="20.488">
+  <properties/>
+  <testcase name="ShuttleScoreRequiresObservedStageAndShuttleThenKeepsALateAudioFaultAcrossRestore[34]" classname="com.programmesport.adaptive.ExtendedRunningJourneyTest" time="6.48"/>
+  <testcase name="FortyTwoKmAcceptsClockNotationAndRestoresOneExactActivity[34]" classname="com.programmesport.adaptive.ExtendedRunningJourneyTest" time="1.664"/>
+  <testcase name="ShuttlePreparationDemandsAudioConfirmationAndAddsDirectionalWarmup[34]" classname="com.programmesport.adaptive.ExtendedRunningJourneyTest" time="1.231"/>
+  <testcase name="ShuttleScoreRequiresObservedStageAndShuttleThenKeepsALateAudioFaultAcrossRestore" classname="com.programmesport.adaptive.ExtendedRunningJourneyTest" time="8.027"/>
+  <testcase name="FortyTwoKmAcceptsClockNotationAndRestoresOneExactActivity" classname="com.programmesport.adaptive.ExtendedRunningJourneyTest" time="1.732"/>
+  <testcase name="ShuttlePreparationDemandsAudioConfirmationAndAddsDirectionalWarmup" classname="com.programmesport.adaptive.ExtendedRunningJourneyTest" time="1.257"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

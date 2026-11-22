@@ -1,0 +1,15 @@
+{
+  "Source": "9df4092461a2496aa23cfeb12f6dea148ebe00b6",
+  "Tree": "ab084ef53d1b3b9557dc4472f3f158fe0e1dd096",
+  "RuntimeSha256": "9080CD3D2A30EDFF56B0A1997ABD2EC5E0AE894D8DB6C58C18B1D26585C9FA8B",
+  "Sources": [
+    {
+      "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\mandate-health\\app-ui\\src\\main\\kotlin\\com\\programmesport\\adaptive\\HealthHistoryHost2027.kt",
+      "Hash": "8C424E92F7208A3258D1396DEA04382F1C62F37A8B43572B80A7C9221A5A11BA"
+    },
+    {
+      "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\mandate-health\\app-ui\\src\\test\\kotlin\\com\\programmesport\\adaptive\\HealthHistorySelectionRefreshJourneyTest.kt",
+      "Hash": "11CAF318120571B85D9332B59570F4F8E153773984070169F6DFBF3AC3AA0CC3"
+    }
+  ]
+}

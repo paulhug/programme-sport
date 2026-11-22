@@ -89,4 +89,40 @@ class LocalSpeechOutputTest {
         training.speak("training", "Annonce obsolète", LocalSpeechArbiter.TRAINING)
         assertEquals(LocalSpeechOutput.State.OFF, trainingState)
     }
+    @Test fun aReadyObserverCanSubmitANewerTurnWithoutTheInitializersOldPendingTurnDroppingItsFocus() {
+        val app=ApplicationProvider.getApplicationContext<TestSportApplication>()
+        ShadowTextToSpeech.addVoice(Voice("local-fr",Locale.FRANCE,Voice.QUALITY_NORMAL,Voice.LATENCY_NORMAL,false,emptySet()))
+        val audio=shadowOf(app.getSystemService(AudioManager::class.java))
+        audio.setNextFocusRequestResponse(AudioManager.AUDIOFOCUS_REQUEST_GRANTED)
+        val output=LocalSpeechOutput.get(app)
+        output.connect("observer") {state ->
+            if(state==LocalSpeechOutput.State.READY)output.speak("observer","New current direction",LocalSpeechArbiter.OUTDOOR)
+        }
+        output.speak("observer","Old pending direction",LocalSpeechArbiter.OUTDOOR)
+        val tts=shadowOf(ShadowTextToSpeech.getLastTextToSpeechInstance())
+        tts.onInitListener.onInit(TextToSpeech.SUCCESS);shadowOf(Looper.getMainLooper()).idle()
+        assertEquals(listOf("New current direction"),tts.spokenTextList)
+        audio.lastAudioFocusRequest.listener.onAudioFocusChange(AudioManager.AUDIOFOCUS_LOSS_TRANSIENT)
+        assertTrue("Init must leave the new turn owned by its real focus listener",tts.isStopped)
+        output.disconnect("observer")
+    }
+
+    @Test fun duplicateInitializationDoesNotRetireTheAlreadySpeakingTurnOrItsFocus() {
+        val app=ApplicationProvider.getApplicationContext<TestSportApplication>()
+        ShadowTextToSpeech.addVoice(Voice("local-fr",Locale.FRANCE,Voice.QUALITY_NORMAL,Voice.LATENCY_NORMAL,false,emptySet()))
+        val audio=shadowOf(app.getSystemService(AudioManager::class.java))
+        audio.setNextFocusRequestResponse(AudioManager.AUDIOFOCUS_REQUEST_GRANTED)
+        val output=LocalSpeechOutput.get(app)
+        output.connect("route"){}
+        val tts=shadowOf(ShadowTextToSpeech.getLastTextToSpeechInstance())
+        tts.onInitListener.onInit(TextToSpeech.SUCCESS);shadowOf(Looper.getMainLooper()).idle()
+        output.speak("route","Current real direction",LocalSpeechArbiter.OUTDOOR)
+        val focus=audio.lastAudioFocusRequest
+        tts.onInitListener.onInit(TextToSpeech.SUCCESS);shadowOf(Looper.getMainLooper()).idle()
+        assertEquals(listOf("Current real direction"),tts.spokenTextList)
+        focus.listener.onAudioFocusChange(AudioManager.AUDIOFOCUS_LOSS_TRANSIENT)
+        assertTrue(tts.isStopped)
+        output.disconnect("route")
+    }
+
 }

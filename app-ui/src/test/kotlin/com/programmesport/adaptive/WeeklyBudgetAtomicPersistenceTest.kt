@@ -14,7 +14,6 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.SQLiteMode
-import java.util.UUID
 
 /** Données synthétiques ; vraies transactions Room, aucun AppModel ni attente arbitraire. */
 @RunWith(RobolectricTestRunner::class)
@@ -23,7 +22,7 @@ import java.util.UUID
 class WeeklyBudgetAtomicPersistenceTest {
     private val context get() = ApplicationProvider.getApplicationContext<Context>()
     private suspend fun fixture(block: suspend (Repository, LocalDatabase, String) -> Unit) {
-        val name = "weekly-atomic-${UUID.randomUUID()}.db"
+        val name = ShortFixtureDatabaseNames.next(context)
         val db = Room.databaseBuilder(context, LocalDatabase::class.java, name).build()
         try { block(Repository(db), db, name) } finally { db.close(); context.deleteDatabase(name) }
     }

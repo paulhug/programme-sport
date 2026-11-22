@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.EmptyStatesTourCaptureTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-11-04T04:10:59.057Z" hostname="9539f5c5dc39" time="20.952">
+  <properties/>
+  <testcase name="tourOfEveryUniverseWithAnEmptyJournal" classname="com.programmesport.adaptive.EmptyStatesTourCaptureTest" time="16.806"/>
+  <testcase name="tourOfTheSessionStudio" classname="com.programmesport.adaptive.EmptyStatesTourCaptureTest" time="3.364"/>
+  <system-out><![CDATA[EMPTY_EXPORT name=01-jour attempts=1 refusals={} collected=true
+EMPTY_EXPORT name=02-fil attempts=1 refusals={} collected=true
+EMPTY_EXPORT name=03-chapitres attempts=1 refusals={} collected=true
+EMPTY_EXPORT name=04-entrainer-seances attempts=1 refusals={} collected=true
+EMPTY_EXPORT name=05-entrainer-programmes attempts=1 refusals={} collected=true
+EMPTY_EXPORT name=06-entrainer-exercices attempts=1 refusals={} collected=true
+EMPTY_EXPORT name=07-explorer attempts=1 refusals={} collected=true
+EMPTY_EXPORT name=08-corps attempts=1 refusals={} collected=true
+EMPTY_EXPORT name=09-sante attempts=1 refusals={} collected=true
+EMPTY_EXPORT name=10-progres attempts=1 refusals={} collected=true
+EMPTY_EXPORT name=11-assistant attempts=1 refusals={} collected=true
+EMPTY_EXPORT name=20-studio-seance attempts=1 refusals={} collected=true
+EMPTY_EXPORT name=21-studio-ajouter attempts=1 refusals={} collected=true
+EMPTY_EXPORT name=22-studio-modeles attempts=1 refusals={} collected=true
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

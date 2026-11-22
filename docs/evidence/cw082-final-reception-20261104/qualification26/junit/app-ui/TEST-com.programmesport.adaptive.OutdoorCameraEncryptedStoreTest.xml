@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.OutdoorCameraEncryptedStoreTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-11-04T16:23:41.574Z" hostname="9539f5c5dc39" time="0.062">
+  <properties/>
+  <testcase name="existingOutdoorCipherReopensExactPrivateCameraWithoutPlainCoordinates" classname="com.programmesport.adaptive.OutdoorCameraEncryptedStoreTest" time="0.061"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

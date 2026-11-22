@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.AssistantUndoDockApplicationTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:17:43.952Z" hostname="9539f5c5dc39" time="7.991">
+  <properties/>
+  <testcase name="aRealReceiptLeavesSendAndUndoClickableInPortrait" classname="com.programmesport.adaptive.AssistantUndoDockApplicationTest" time="4.984"/>
+  <testcase name="aRealReceiptLeavesSendAndUndoClickableInShortLandscapeAtTwoHundredPercent" classname="com.programmesport.adaptive.AssistantUndoDockApplicationTest" time="2.987"/>
+  <system-out><![CDATA[ASSISTANT_UNDO_DOCK compact=false viewport=Rect.fromLTRB(0.0, 0.0, 411.0, 891.0) input=Rect.fromLTRB(16.0, 811.0, 335.0, 879.0) send=Rect.fromLTRB(343.0, 827.0, 395.0, 879.0) undo=Rect.fromLTRB(333.0, 736.0, 391.0, 787.0) seconds=8
+ASSISTANT_UNDO_DOCK compact=true viewport=Rect.fromLTRB(0.0, 0.0, 740.0, 360.0) input=Rect.fromLTRB(16.0, 282.0, 664.0, 356.0) send=Rect.fromLTRB(672.0, 304.0, 724.0, 356.0) undo=Rect.fromLTRB(570.0, 215.0, 628.0, 266.0) seconds=7
+]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

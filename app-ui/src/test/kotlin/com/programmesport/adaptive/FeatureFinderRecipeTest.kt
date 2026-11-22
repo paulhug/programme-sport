@@ -26,7 +26,7 @@ class FeatureFinderRecipeTest {
             GlobalSearch2027(query,{query=it},GlobalSearch.scene(query,items),false,{}, {},
                 open={destination=it.item.id},dismiss={},browse={FeatureBrowse {destination=it}})
         }}
-        val field=compose.onNodeWithText("Que cherchez-vous ?")
+        val field=compose.onNodeWithText("Que cherches-tu ?")
         field.performTextInput("carte relief")
         compose.onNodeWithTag("global-search-hit-feature-routes").performScrollTo().assertIsDisplayed().performClick()
         assertEquals("routes",destination)

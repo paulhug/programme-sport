@@ -1,0 +1,42 @@
+{
+  "base": "61fa2c61ea0b471a324f9425b0b3bb56589b937a",
+  "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantScreen.kt",
+  "baselineSha256": "94d89fd08b7916efbcd787f86b5f6e9b658d71e4b3a904211a1d28553f280acc",
+  "repo": "/workspace/assistant-stop-action",
+  "branch": "codex/assistant-stop-action-20261105",
+  "testCommit": "872707862267591281cf22e5d1192c55156c3ba8",
+  "productionCommit": "d41269588e7ad21743e112f7bb9f38a46b864fe6",
+  "patchSha256": {
+    "test-only.patch": "04afdf58f6a4b9cdfd0f679f281a966625ca685dc1d382315045025777153558",
+    "production-only.patch": "c8e4f5d1e4734981f8683afd73546d8d9de2b2b71bbb6db0591426cfc9d0c182"
+  },
+  "case": "Composer stop command is a FilledIconButton with Text square only at baseline997; send already has a named action. StreamingBubble alternative stop appears only after20,000ms and only with no chunks. Partial streamed reply has no alternate text stop in that bubble.",
+  "change": "Retain the visible square and existing callback; replace child semantics with existing French stop label Arrêter l’attente. FilledIconButton retains Button role/click semantics.",
+  "test": {
+    "class": "com.programmesport.adaptive.AssistantStopActionTest",
+    "method": "pendingReplyHasANamedImmediateStopWithoutConsumingTheNextDraft",
+    "sdks": [
+      34,
+      36
+    ],
+    "clock": "Compose autoAdvance=false; first frame only, no20s advance",
+    "assertions": [
+      "Exact content description on actionable Button",
+      "Stop callback once, send callback zero",
+      "Next draft unchanged and send action available after stop"
+    ]
+  },
+  "validation": {
+    "diffCheck": "PASS",
+    "compile": "NOT_EXECUTED",
+    "red": "EXPECTED_NOT_EXECUTED",
+    "green": "NOT_EXECUTED",
+    "talkBackDevice": "NOT_EXECUTED"
+  },
+  "scopeLimits": [
+    "Semantics regression, not physical TalkBack speech evidence",
+    "Composer test does not assert full AppModel cancellation behavior",
+    "No backend, model, consent, cloud budget, persistence or draft policy changes",
+    "No Gradle/ADB/cloud operation performed"
+  ]
+}

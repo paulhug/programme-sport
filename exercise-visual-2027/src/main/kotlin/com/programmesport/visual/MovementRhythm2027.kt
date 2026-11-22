@@ -10,7 +10,8 @@ enum class MovementRhythm { REPETITION, HOLD, CARRY, CYCLE }
 
 object MovementRhythm2027 {
     /** Positions tenues dont la dose est une durée (catalogue : « Suivre la durée… »), hors type `hold`. */
-    val HOLDS = setOf("front_plank", "side_plank", "hollow_hold", "hollow_tuck", "l_sit", "arch_hold", "hip_stretch")
+    val HOLDS = setOf("front_plank", "side_plank", "hollow_hold", "hollow_tuck", "l_sit", "arch_hold", "hip_stretch",
+        "hamstring_stretch", "adductor_straddle_stretch", "couch_stretch")
     /** Efforts continus dosés en durée ou distance, hors types `cardio`, `run`, `walk`. */
     val CYCLES = setOf("battle_rope", "arm_circle")
 

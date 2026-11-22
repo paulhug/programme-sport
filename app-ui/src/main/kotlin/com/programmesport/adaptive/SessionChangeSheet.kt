@@ -12,7 +12,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -21,6 +20,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -60,6 +60,9 @@ internal fun SessionChangeSheetContent(
     initialState: com.programmesport.OnDemandConversationState? = null,
     propose: suspend (Pack, OnDemandLocalFacts, Long, SessionKind, Int, Boolean) -> SessionChangeView = { p, f, n, k, m, b -> SessionChange.consult(p, f, n, k, m, b) },
 ) {
+    val gestureCurrent = trainingGestureCurrent()
+    val attached = remember { booleanArrayOf(true) }
+    val latestFacts by rememberUpdatedState(facts)
     var sportId by remember { mutableStateOf(initialState?.kind?.sport) }
     var kindName by remember { mutableStateOf(initialState?.kind?.name) }
     var minutesText by remember { mutableStateOf(initialState?.minutes?.toString().orEmpty()) }
@@ -127,7 +130,7 @@ internal fun SessionChangeSheetContent(
         }
     }
     DisposableEffect(Unit) {
-        onDispose { job?.cancel(); controller.invalidate() }
+        onDispose { attached[0] = false; job?.cancel(); controller.invalidate() }
     }
 
     Column(
@@ -334,7 +337,8 @@ internal fun SessionChangeSheetContent(
             if (controller.canStart(demand) && startedId == null) {
                 Button(
                     onClick = {
-                        if (starting || startedId != null || !controller.canStart(demand)) return@Button
+                        if (!attached[0] || !gestureCurrent() || latestFacts != facts || seenContext != fingerprint ||
+                            controller.displayed !== shown || starting || startedId != null || !controller.canStart(demand)) return@Button
                         starting = true
                         val accepted = SessionChange.accept(shown, now())
                         val session = SessionChange.sessionToStart(accepted)

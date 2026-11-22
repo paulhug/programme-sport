@@ -169,8 +169,8 @@ class OutdoorPlanning2027JourneyTest {
                 }
             }
         }
-        java.io.File("/tmp/outdoor-renders").mkdirs()
-        java.io.File("/tmp/outdoor-renders", name).outputStream().use {
+        java.io.File("build/screenshots/outdoor-renders").mkdirs()
+        java.io.File("build/screenshots/outdoor-renders", name).outputStream().use {
             compose.onRoot().captureToImage().asAndroidBitmap().compress(Bitmap.CompressFormat.PNG, 100, it)
         }
     }

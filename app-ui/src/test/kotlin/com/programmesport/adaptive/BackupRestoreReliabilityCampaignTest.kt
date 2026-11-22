@@ -33,8 +33,10 @@ class BackupRestoreReliabilityCampaignTest {
     private val context get() = ApplicationProvider.getApplicationContext<Context>()
     private val from = Instant.parse("2020-01-01T00:00:00Z")
     private val until = Instant.parse("2027-01-01T00:00:00Z")
+    // Source and target remain distinct inside the method's already private sandbox.
+    private val databaseIds = java.util.concurrent.atomic.AtomicInteger()
 
-    private fun helper(name: String = "SYNTHETIC-campaign-${UUID.randomUUID()}.db") =
+    private fun helper(name: String = "h-${databaseIds.incrementAndGet()}.db") =
         FrameworkSQLiteOpenHelperFactory().create(
             SupportSQLiteOpenHelper.Configuration.builder(context).name(name)
                 .callback(object : SupportSQLiteOpenHelper.Callback(HealthDataStore.SCHEMA_VERSION) {
@@ -124,7 +126,7 @@ class BackupRestoreReliabilityCampaignTest {
 
     @Test
     fun transactionalRefusalsPreservePriorLocalDataAndDoNotMaskPrimaryCause() {
-        val source = helper(); var target = helper("SYNTHETIC-campaign-target.db")
+        val source = helper(); var target = helper("t.db")
         val password = "SYNTHETIC campaign recovery phrase".toCharArray()
         val spool = File(context.noBackupFilesDir, "SYNTHETIC-${UUID.randomUUID()}.parts")
         try {
@@ -177,7 +179,7 @@ class BackupRestoreReliabilityCampaignTest {
                 }
             }
             assertTrue(cancelledAfterInsert)
-            target.close(); target = helper("SYNTHETIC-campaign-target.db")
+            target.close(); target = helper("t.db")
             local = HealthDataStore(target.writableDatabase)
             assertEquals(beforeRecords.map { it.raw }.toSet(), local.current(from, until).records.map { it.raw }.toSet())
             assertFalse(seenTablePresent(target.writableDatabase))
@@ -190,7 +192,7 @@ class BackupRestoreReliabilityCampaignTest {
             assertFalse(seenTablePresent(target.writableDatabase))
         } finally {
             password.fill('\u0000'); source.close(); target.close(); spool.delete()
-            context.deleteDatabase("SYNTHETIC-campaign-target.db")
+            context.deleteDatabase("t.db")
         }
     }
 
@@ -346,7 +348,7 @@ class BackupRestoreReliabilityCampaignTest {
     /** Host volume ≥10k: full restitution sample, cancel leaves 0 partial, heap sampled without chrono threshold. */
     @Test
     fun tenThousandHostRecordsRestoreCompletelyCancelLeavesNothingAndSamplesHeap() {
-        val source = helper(); val targetHelper = helper("SYNTHETIC-volume-10k-target.db")
+        val source = helper(); val targetHelper = helper("vt.db")
         val password = "SYNTHETIC ten thousand phrase".toCharArray()
         val spool = File(context.noBackupFilesDir, "SYNTHETIC-vol-${UUID.randomUUID()}.parts")
         val archive = File(context.noBackupFilesDir, "SYNTHETIC-vol-${UUID.randomUUID()}.pshealth")
@@ -378,7 +380,7 @@ class BackupRestoreReliabilityCampaignTest {
                 }
             }
             targetHelper.close()
-            val reopenedTarget = helper("SYNTHETIC-volume-10k-target.db")
+            val reopenedTarget = helper("vt.db")
             target = HealthDataStore(reopenedTarget.writableDatabase)
             assertEquals(0, reopenedTarget.writableDatabase.query("SELECT COUNT(*) FROM revisions").use {
                 it.moveToFirst(); it.getInt(0)
@@ -403,7 +405,7 @@ class BackupRestoreReliabilityCampaignTest {
             source.close()
             runCatching { targetHelper.close() }
             spool.delete(); archive.delete()
-            context.deleteDatabase("SYNTHETIC-volume-10k-target.db")
+            context.deleteDatabase("vt.db")
         }
     }
 }

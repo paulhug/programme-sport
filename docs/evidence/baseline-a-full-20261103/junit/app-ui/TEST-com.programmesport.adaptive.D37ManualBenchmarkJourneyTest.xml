@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.D37ManualBenchmarkJourneyTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:21:15.509Z" hostname="9539f5c5dc39" time="1.1">
+  <properties/>
+  <testcase name="dryWeatherChoiceHasATalkBackLabelAndOneToggleActionForTheWholeRow" classname="com.programmesport.adaptive.D37ManualBenchmarkJourneyTest" time="0.175"/>
+  <testcase name="theActualManualHubOpensThePersonalProtocolWithoutAGuidedAttemptOrAnImplicitFact" classname="com.programmesport.adaptive.D37ManualBenchmarkJourneyTest" time="0.357"/>
+  <testcase name="explicitPersonalFormReviewsConfirmsAndReopensOneExactCanonicalTimeWhileLegacyBytesStayIntact" classname="com.programmesport.adaptive.D37ManualBenchmarkJourneyTest" time="0.561"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.visual.Lcl38ReceptionTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:09:03.814Z" hostname="9539f5c5dc39" time="4.346">
+  <properties/>
+  <testcase name="frontEquipmentCapabilitiesAreUsedWhereRequired" classname="com.programmesport.visual.Lcl38ReceptionTest" time="0.0"/>
+  <testcase name="everyStepAndThumbnailMatchesTheDeliveredLightAndDarkRender" classname="com.programmesport.visual.Lcl38ReceptionTest" time="4.326"/>
+  <testcase name="sevenAdmissionsLoadFromTheCatalogueAndKeepNotes" classname="com.programmesport.visual.Lcl38ReceptionTest" time="0.02"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

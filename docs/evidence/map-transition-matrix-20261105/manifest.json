@@ -1,0 +1,21 @@
+{
+  "createdUtc": "2026-11-05T03:25:35.874452+00:00",
+  "documentSha256": "ef4213b0f5926bc4d8c322ab774d190e0b83e2226dce70e1b642b6daad9e45e2",
+  "sourceReceipts": {
+    "/workspace/map-sdk-scope-f220-investigation/REVIEW.md": "f16809724407e6f4f7f9e0983f16a7cce172a063d7458c9542a14a3511f24467",
+    "/workspace/f220-map-preready-source-review/RECEIPT.json": "e1921072f7326e5a4f5d6697cd3c769884846d73e58754b95711c3dd380fc8df",
+    "/workspace/f220-map-lifecycle-independent-review/receipt.json": "c571949eea3bc69a4a0e67e13468177d1aba1f3c37c89be8609ff4f5474a632a",
+    "/workspace/native-ci-status-run41951104823/FINAL-RECEPTION.json": "7303a4165780ca52ae606234c9c36c01175c0db64838d13a05aa90b632e804b0",
+    "/workspace/native-ci-status-run41951104823/RECEPTION-C.json": "917c33717f7112fad4ba1c974dbaac11f7bd92e644e7f669ca22b5bbf3d09a2a",
+    "/workspace/native-sdk-run41951104823-independent/FINAL-REVIEW.json": "2ce62880f710ac07a9d36886e9afa703d565c493d4745f9c1274eef00d79bc0f",
+    "/workspace/map-f220-bisection-review/compose-api35-preparation-independent-review.json": "56d32296625f773a2278b3b5372758eb7ef8e86c639c458ed375815ff1cf906a"
+  },
+  "newContent": "Cross-links of prior source trace to authentic SDK4 receipt, pending Compose scope and closed API35 preparation; no repeated code audit",
+  "composeRun41958882742": "UNKNOWN_PENDING_ROOT_RECEPTION",
+  "productionCallbackSeparatelyObserved": false,
+  "notPerformed": [
+    "No Gradle/ADB/CI launch or network polling",
+    "No frozen source or lock modification",
+    "No new native/GL/rendering verdict"
+  ]
+}

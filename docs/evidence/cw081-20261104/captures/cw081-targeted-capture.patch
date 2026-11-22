@@ -1,0 +1,471 @@
+diff --git a/app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeCw076StyleCaptureDeviceTest.kt b/app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeCw076StyleCaptureDeviceTest.kt
+--- a/app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeCw076StyleCaptureDeviceTest.kt
++++ b/app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeCw076StyleCaptureDeviceTest.kt
+@@ -27,6 +27,10 @@
+ import androidx.compose.ui.Alignment
+ import androidx.compose.ui.Modifier
+ import androidx.compose.ui.unit.dp
++import androidx.compose.ui.layout.onGloballyPositioned
++import androidx.compose.ui.layout.boundsInWindow
++import androidx.compose.ui.test.onNodeWithTag
++import androidx.compose.ui.semantics.SemanticsProperties
+ import androidx.compose.ui.test.junit4.createEmptyComposeRule
+ import androidx.test.ext.junit.runners.AndroidJUnit4
+ import androidx.test.platform.app.InstrumentationRegistry
+@@ -119,13 +123,22 @@
+         }
+     }
+ 
+-    private fun collect(directory: File, name: String, site: Site, zoom: Double, dark: Boolean, row: JSONObject) {
++    /** Same physical pipeline, bounded separate CW081 profile; never invokes the 32-cell test. */
++    internal fun collectCw081Target(directory:File,name:String,siteId:String,zoom:Int,dark:Boolean,row:JSONObject) {
++        check(args.getString("nativeCw081Capture")=="cw081-v1")
++        require(siteId in setOf("lyon","chamonix") && zoom in setOf(15,17))
++        collect(directory,name,sites.single {it.id==siteId},zoom.toDouble(),dark,row,cw081=true)
++    }
++
++    private fun collect(directory: File, name: String, site: Site, zoom: Double, dark: Boolean, row: JSONObject,
++        cw081:Boolean=false) {
+         val overlay = mutableStateOf(false)
+         val probe = OutdoorPositionProbe()
+         probe.renderer.begin(NativeTileDiagnostics.snapshot())
+         val nativeView = AtomicReference<MapView>()
+         val nativeMap = AtomicReference<MapLibreMap>()
+         val nativeWindow = AtomicReference<Window>()
++        val attributionBounds=AtomicReference<RectF>()
+         // Public synthetic geometry sized to remain visible at each requested zoom; never written as an outing.
+         val delta = 360.0 / 2.0.pow(zoom) * .25
+         val points = listOf(GeoPoint(site.point.lat - delta * .4, site.point.lon - delta), site.point,
+@@ -155,7 +168,11 @@
+                             { _, _ -> }, {}, null, {}, Modifier.fillMaxSize(), liveFix = fix,
+                             locationEnabled = show, positionProbe = probe, externalChrome = true,
+                             measured = if (show) listOf(trace) else emptyList())
+-                        if (show) Text(com.programmesport.map.VectorBasemapSource.ATTRIBUTION,
++                        if (show && cw081) Box(Modifier.align(Alignment.BottomEnd).onGloballyPositioned { coordinates ->
++                            val r=coordinates.boundsInWindow()
++                            attributionBounds.set(RectF(r.left,r.top,r.right,r.bottom))
++                        }) { OutdoorAttribution2027(com.programmesport.map.VectorBasemapSource.ATTRIBUTION) }
++                        else if (show) Text(com.programmesport.map.VectorBasemapSource.ATTRIBUTION,
+                             style = MaterialTheme.typography.labelSmall,
+                             modifier = Modifier.align(Alignment.BottomEnd).background(MaterialTheme.colorScheme.surface).padding(4.dp))
+                         }
+@@ -230,6 +247,33 @@
+                         .put("frame_before", image.before).put("frame_after", image.after)
+                         .put("stage", "captured_requires_claude_review")
+                 } finally { image.bitmap.recycle() }
++                if(cw081 && site.id=="lyon" && zoom==17.0) {
++                    val nativeFrames=settle()
++                    val beforeBounds=RectF(requireNotNull(attributionBounds.get()))
++                    val semantics=compose.onNodeWithTag("outdoor-attribution",useUnmergedTree=true).fetchSemanticsNode()
++                    val actualText=semantics.config[SemanticsProperties.Text].joinToString("") {it.text}
++                    assertEquals(com.programmesport.map.VectorBasemapSource.ATTRIBUTION,actualText)
++                    val frame=capture(scene,nativeWindow.get(),nativeView.get(),nativeMap.get(),site,zoom)
++                    try {
++                        val afterBounds=RectF(requireNotNull(attributionBounds.get()))
++                        assertEquals(beforeBounds,afterBounds)
++                        val left=frame.before.getInt("capture_window_left_px");val top=frame.before.getInt("capture_window_top_px")
++                        val bounds=JSONObject().put("left",beforeBounds.left.toDouble()-left)
++                            .put("top",beforeBounds.top.toDouble()-top).put("right",beforeBounds.right.toDouble()-left)
++                            .put("bottom",beforeBounds.bottom.toDouble()-top)
++                        check(bounds.getDouble("left")>=0 && bounds.getDouble("top")>=0 &&
++                            bounds.getDouble("right")<=frame.bitmap.width && bounds.getDouble("bottom")<=frame.bitmap.height &&
++                            beforeBounds.width()>0 && beforeBounds.height()>0) {"CW081_ATTRIBUTION_INSIDE_REAL_PIXELCOPY_REQUIRED"}
++                        row.put("cw081_attribution_capture",JSONObject().put("site",site.id).put("zoom",17)
++                            .put("theme",if(dark)"dark" else "light").put("source",args.getString("nativeSourceSha"))
++                            .put("parent_capture",name)
++                            .put("component","OutdoorAttribution2027").put("semantics_tag","outdoor-attribution")
++                            .put("text",actualText).put("pixel_source","android_window_pixelcopy_full_map_no_crop_no_redraw")
++                            .put("image",save(directory,"attribution-lyon-z17-${if(dark)"dark" else "light"}.png",frame.bitmap))
++                            .put("bounds_in_image_px",bounds).put("bounds_stable",true)
++                            .put("native_frame_witness",nativeFrames).put("frame_before",frame.before).put("frame_after",frame.after))
++                    } finally {frame.bitmap.recycle()}
++                }
+             }
+             row.put("activity_closed", true)
+         } finally { probe.renderer.end() }
+@@ -254,15 +298,22 @@
+             PixelCopy.request(window, bounds, bitmap, { result -> status.set(result); done.countDown() }, Handler(Looper.getMainLooper()))
+             check(done.await(5, TimeUnit.SECONDS) && status.get() == PixelCopy.SUCCESS) { "CW076_PIXELCOPY_FAILED_NO_SNAPSHOT_SUBSTITUTE" }
+             lateinit var after: JSONObject
++            val afterBounds=Rect()
+             scene.onActivity {
+                 check(view.isShown && view.hasWindowFocus() && view.windowToken == window.decorView.windowToken &&
+                     (window.attributes.flags and WindowManager.LayoutParams.FLAG_SECURE) == 0)
++                check(view.getLocalVisibleRect(afterBounds))
++                val origin=IntArray(2).also(view::getLocationInWindow);afterBounds.offset(origin[0],origin[1])
++                assertEquals(bounds,afterBounds)
+                 assertTrue(cameraMatches(map, site, zoom)); after = geographic(map, view)
+             }
+             assertEquals(before.getString("style_sha256"), after.getString("style_sha256"))
+             assertTrue(before.getInt("rendered_features") > 0 && after.getInt("rendered_features") > 0)
+             assertEquals(before.getInt("width_px"), after.getInt("width_px"))
+             assertEquals(before.getInt("height_px"), after.getInt("height_px"))
++            for(metadata in listOf(before,after)) metadata.put("capture_window_left_px",bounds.left)
++                .put("capture_window_top_px",bounds.top).put("capture_window_right_px",bounds.right)
++                .put("capture_window_bottom_px",bounds.bottom)
+             before.put("pixelcopy_requested_monotonic_ns", requested)
+             after.put("pixelcopy_finished_monotonic_ns", SystemClock.elapsedRealtimeNanos())
+             return Image(bitmap, before, after)
+diff --git a/app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeCw081TargetedCaptureDeviceTest.kt b/app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeCw081TargetedCaptureDeviceTest.kt
+new file mode 100644
+--- /dev/null
++++ b/app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeCw081TargetedCaptureDeviceTest.kt
+@@ -0,0 +1,74 @@
++package com.programmesport.adaptive
++
++import android.os.Bundle
++import androidx.test.ext.junit.runners.AndroidJUnit4
++import androidx.test.platform.app.InstrumentationRegistry
++import java.io.File
++import org.json.JSONArray
++import org.json.JSONObject
++import org.junit.Assert.assertEquals
++import org.junit.Before
++import org.junit.Rule
++import org.junit.Test
++import org.junit.runner.RunWith
++
++/** New targeted profile only: eight review frames + two actual product attribution frames, never CW07632. */
++@RunWith(AndroidJUnit4::class)
++class NativeCw081TargetedCaptureDeviceTest {
++    private val pipeline=NativeCw076StyleCaptureDeviceTest()
++    @get:Rule val compose=pipeline.compose
++    private val instrumentation get()=InstrumentationRegistry.getInstrumentation()
++    private val args get()=InstrumentationRegistry.getArguments()
++    @Before fun requireExactTargetedCollection() {
++        requireNativeD20Fixture(realNetwork=true)
++        check(args.getString("class")=="com.programmesport.adaptive.NativeCw081TargetedCaptureDeviceTest#collectEightTargetedMapsAndTwoProductAttributionFrames")
++        check(args.getString("nativeCw081Capture")=="cw081-v1")
++        check(args.getString("nativeCw081Run").orEmpty().matches(Regex("[a-z0-9][a-z0-9-]{7,39}")))
++    }
++
++    @Test fun collectEightTargetedMapsAndTwoProductAttributionFrames() {
++        val source=requireNotNull(args.getString("nativeSourceSha"));val run=args.getString("nativeCw081Run")!!
++        val directory=File(instrumentation.targetContext.noBackupFilesDir,"cw081-v1/$source/$run")
++        check(!directory.exists() && directory.mkdirs()) {"CW081_FRESH_OUTPUT_REQUIRED"}
++        check(directory.usableSpace>=256L*1024*1024) {"CW081_FREE_SPACE_REQUIRED"}
++        val captures=JSONArray();val attributions=JSONArray()
++        val manifest=JSONObject().put("contract","cw081-native-targeted-captures-v1")
++            .put("profile","lyon-chamonix-z15-z17-attribution-v1").put("source",source).put("run",run)
++            .put("started_at_utc",java.time.Instant.now().toString()).put("model",android.os.Build.MODEL)
++            .put("sdk",android.os.Build.VERSION.SDK_INT).put("synthetic_overlays",true)
++            .put("repository_modified",false).put("network_opt_in",true).put("claude_style_visa",false)
++            .put("expected_final_images",8).put("expected_attribution_images",2)
++            .put("expected_basemap_witness_images",8).put("collection_complete",false)
++            .put("captures",captures).put("attribution_captures",attributions)
++        var successes=0
++        try {
++            for((site,point) in listOf("lyon" to (45.7640 to 4.8357),"chamonix" to (45.9237 to 6.8694)))
++                for(zoom in listOf(15,17)) for(dark in listOf(false,true)) {
++                    val name="$site-z$zoom-${if(dark)"dark" else "light"}"
++                    val row=JSONObject().put("site",site).put("latitude",point.first).put("longitude",point.second)
++                        .put("zoom",zoom).put("theme",if(dark)"dark" else "light").put("source",source)
++                        .put("started_at_utc",java.time.Instant.now().toString()).put("collected",false)
++                    captures.put(row)
++                    try {
++                        pipeline.collectCw081Target(directory,name,site,zoom,dark,row)
++                        if(row.has("cw081_attribution_capture")) attributions.put(row.remove("cw081_attribution_capture"))
++                        row.put("collected",true);successes++
++                    } catch(failure:Exception) {row.put("failure_class",failure.javaClass.simpleName)}
++                      catch(failure:AssertionError) {row.put("failure_class",failure.javaClass.simpleName)}
++                    finally {row.put("finished_at_utc",java.time.Instant.now().toString());write(directory,manifest)}
++                }
++            manifest.put("collection_complete",successes==8 && attributions.length()==2)
++            assertEquals("CW081 maps incomplete; preserve partial evidence",8,successes)
++            assertEquals("CW081 product attribution incomplete",2,attributions.length())
++        } finally {
++            manifest.put("collected_final_images",successes).put("collected_attribution_images",attributions.length())
++                .put("finished_at_utc",java.time.Instant.now().toString())
++            write(directory,manifest)
++            instrumentation.sendStatus(0,Bundle().apply {putString("native_cw081_manifest","cw081-v1/$source/$run/manifest.json")})
++        }
++    }
++    private fun write(directory:File,manifest:JSONObject) {
++        val pending=File(directory,"manifest.json.tmp");pending.writeText(manifest.toString(2))
++        check(pending.renameTo(File(directory,"manifest.json")))
++    }
++}
+diff --git a/tools/native-durability/cw081_capture_receipt.py b/tools/native-durability/cw081_capture_receipt.py
+new file mode 100644
+--- /dev/null
++++ b/tools/native-durability/cw081_capture_receipt.py
+@@ -0,0 +1,127 @@
++#!/usr/bin/env python3
++"""CW081 targeted export only: strict 8 maps + 8 witnesses + 2 product attribution frames; no visa."""
++import argparse
++import hashlib
++import json
++from pathlib import Path
++import re
++import sys
++import zlib
++import struct
++from cw076_capture_receipt import regular, png_dimensions, require, integer, number, digest, utc, unique_object, SITES
++
++MATRIX={(site,z,theme) for site in ('lyon','chamonix') for z in (15,17) for theme in ('light','dark')}
++CONTRACT='cw081-native-targeted-captures-v1'
++PROFILE='lyon-chamonix-z15-z17-attribution-v1'
++ATTRIBUTION='OpenFreeMap · © OpenMapTiles · © OpenStreetMap contributors'
++BUDGET=192*1024*1024
++
++
++def validate(directory,source,run):
++    require(re.fullmatch('[0-9a-f]{40}',source),'expected source must be SHA40')
++    require(re.fullmatch('[a-z0-9][a-z0-9-]{7,39}',run),'invalid expected run')
++    root=Path(directory).absolute();path=root/'manifest.json'
++    require(regular(path)<=2*1024*1024,'manifest budget')
++    raw=path.read_bytes();m=json.loads(raw,object_pairs_hook=unique_object)
++    require(m['contract']==CONTRACT and m['profile']==PROFILE,'CW081 contract/profile required; not a partial CW076')
++    require(m['source']==source and m['run']==run,'source/run mismatch')
++    for key,expected in {'synthetic_overlays':True,'repository_modified':False,'network_opt_in':True,
++                         'claude_style_visa':False,'collection_complete':True}.items():
++        require(m[key] is expected,'incomplete or incorrect '+key)
++    for key,expected in {'expected_final_images':8,'collected_final_images':8,
++                         'expected_attribution_images':2,'collected_attribution_images':2,
++                         'expected_basemap_witness_images':8}.items():
++        require(integer(m[key])==expected,'incorrect expected/collected counts')
++    require(isinstance(m['model'],str) and m['model'].strip(),'model missing');integer(m['sdk'],1)
++    start,finish=utc(m['started_at_utc']),utc(m['finished_at_utc']);require(start<=finish,'UTC reversed')
++    require(type(m['captures']) is list and len(m['captures'])==8,'exact eight-cell matrix required')
++    require(type(m['attribution_captures']) is list and len(m['attribution_captures'])==2,'exact two attribution frames required')
++    files={'manifest.json'};total=len(raw);seen=set();parents={}
++
++    def image(meta,name):
++        nonlocal total
++        require(meta['file']==name and '/' not in name and '\\' not in name,'image name/path/traversal')
++        require(name not in files,'duplicate image file');files.add(name)
++        p=root/name;size=regular(p);require(size==integer(meta['bytes'],1) and size<=BUDGET-total,'image byte budget')
++        data=p.read_bytes();total+=size
++        require(hashlib.sha256(data).hexdigest()==digest(meta['sha256']),'image SHA256 mismatch')
++        dims=png_dimensions(data);require(dims==(integer(meta['width_px'],1),integer(meta['height_px'],1)),'PNG dimensions')
++        return dims
++
++    def frame(f,site,zoom):
++        lat,lon=SITES[site]
++        require(f['source']=='experience-vector' and integer(f['rendered_features'],1)>0,'native geography required')
++        ids=f['geographic_layer_ids'];require(type(ids) is list and ids and all(type(x) is str and x for x in ids)
++              and len(set(ids))==len(ids),'geographic layer IDs')
++        require(not set(ids)&{'route-line','measured-line','live-position-dot'},'product overlay as geography')
++        digest(f['style_sha256']);require(type(f['background']) is str and f['background'],'background missing')
++        for key,target,tolerance in [('latitude',lat,.00001),('longitude',lon,.00001),('zoom',zoom,.01),('bearing',0,.01),('tilt',0,.01)]:
++            require(abs(number(f[key])-target)<tolerance,'camera mismatch')
++        w,h=integer(f['width_px'],1),integer(f['height_px'],1)
++        left,top=integer(f['capture_window_left_px']),integer(f['capture_window_top_px'])
++        require(integer(f['capture_window_right_px'],1)-left==w and integer(f['capture_window_bottom_px'],1)-top==h,'PixelCopy window dimensions')
++        return w,h
++
++    def pair(before,after,site,zoom,dims):
++        require(frame(before,site,zoom)==frame(after,site,zoom)==dims,'frame dimensions changed')
++        for key in ('style_sha256','background','geographic_layer_ids','capture_window_left_px','capture_window_top_px',
++                    'capture_window_right_px','capture_window_bottom_px'):
++            require(before[key]==after[key],'style/geography/window changed during PixelCopy')
++        require(integer(before['pixelcopy_requested_monotonic_ns'],1)<=integer(after['pixelcopy_finished_monotonic_ns'],1),'PixelCopy time reversed')
++
++    def witness(w):
++        require(integer(w['serial_repaint_handshakes'])==2 and integer(w['full_frames_after_handshakes'])>=integer(w['full_frames_before_handshakes'],1)+2,'native full-frame handshakes')
++
++    for row in m['captures']:
++        key=(row['site'],integer(row['zoom']),row['theme']);require(key in MATRIX and key not in seen,'unexpected/duplicate matrix cell');seen.add(key)
++        site,zoom,theme=key;lat,lon=SITES[site]
++        require(row['source']==source and row['latitude']==lat and row['longitude']==lon,'row provenance/site')
++        require(row['collected'] is True and row['activity_closed'] is True and row['stage']=='captured_requires_claude_review'
++                and 'failure_class' not in row,'cell incomplete')
++        require(start<=utc(row['started_at_utc'])<=utc(row['finished_at_utc'])<=finish,'row UTC bounds')
++        require(row['synthetic_position_accuracy_m']==20 and number(row['synthetic_route_distance_m'])>0,'synthetic overlay metadata')
++        require(abs(number(row['synthetic_geometry_scale_degrees'])-360/2**zoom*.25)<1e-12,'synthetic geometry scale')
++        name=f'{site}-z{zoom}-{theme}'
++        dims=image(row['image'],name+'.png');small=image(row['basemap_witness_image'],name+'-basemap-witness.png')
++        require(small==(min(320,dims[0]),int(dims[1]*min(320,dims[0])/dims[0])),'witness resize geometry')
++        pair(row['basemap_frame'],row['basemap_frame_after'],site,zoom,dims)
++        pair(row['frame_before'],row['frame_after'],site,zoom,dims)
++        require(row['basemap_frame_after']['pixelcopy_finished_monotonic_ns']<=row['frame_before']['pixelcopy_requested_monotonic_ns'],'overlay before basemap')
++        witness(row['basemap_native_frame_witness']);witness(row['overlay_native_frame_witness'])
++        for layer in ('route-line','measured-line','live-position-dot'):integer(row[layer+'-rendered-features'],1)
++        p=row['basemap_pixel_witness'];samples=((dims[0]+3)//4)*((dims[1]+3)//4)
++        require(p['sample_stride_px']==4 and integer(p['sampled_pixels'],1)==samples and 0<integer(p['opaque_non_background_pixels'])<=samples,'pixel sample counts')
++        for flag in ('at_least_two_colors','no_product_overlays_in_witness','non_uniform_geographic_content'):require(p[flag] is True,'basemap witness missing')
++        parents[name]=(row,dims)
++    require(seen==MATRIX,'matrix incomplete')
++    themes=set()
++    for row in m['attribution_captures']:
++        theme=row['theme'];require(theme in ('light','dark') and theme not in themes,'attribution themes');themes.add(theme)
++        require(row['site']=='lyon' and integer(row['zoom'])==17 and row['source']==source,'attribution site/source')
++        require(row['component']=='OutdoorAttribution2027' and row['semantics_tag']=='outdoor-attribution'
++                and row['text']==ATTRIBUTION and row['bounds_stable'] is True,'actual product attribution declaration required')
++        require(row['pixel_source']=='android_window_pixelcopy_full_map_no_crop_no_redraw','no replacement/cropped attribution render')
++        parent_name=f'lyon-z17-{theme}';require(row['parent_capture']==parent_name,'attribution parent')
++        parent,dims=parents[parent_name];require(image(row['image'],f'attribution-lyon-z17-{theme}.png')==dims,'attribution frame size')
++        pair(row['frame_before'],row['frame_after'],'lyon',17,dims);witness(row['native_frame_witness'])
++        require(row['native_frame_witness']['full_frames_before_handshakes']>=parent['overlay_native_frame_witness']['full_frames_after_handshakes'],'attribution frames precede parent')
++        for key in ('capture_window_left_px','capture_window_top_px','capture_window_right_px','capture_window_bottom_px'):
++            require(row['frame_before'][key]==parent['frame_after'][key],'attribution parent window changed')
++        require(row['frame_before']['style_sha256']==parent['frame_after']['style_sha256'],'attribution parent style')
++        require(parent['frame_after']['pixelcopy_finished_monotonic_ns']<=row['frame_before']['pixelcopy_requested_monotonic_ns'],'attribution before parent')
++        b=row['bounds_in_image_px'];left,top,right,bottom=(number(b[k]) for k in ('left','top','right','bottom'))
++        require(0<=left<right<=dims[0] and 0<=top<bottom<=dims[1],'attribution outside real full-frame PixelCopy')
++    require(themes=={'light','dark'} and {p.name for p in root.iterdir()}==files,'unexpected/missing export files')
++    return dict(contract=CONTRACT,source=source,run=run,integrity_complete=True,final_images=8,basemap_witness_images=8,
++                attribution_frames=2,manifest_sha256=hashlib.sha256(raw).hexdigest(),bytes=total,claude_style_visa=False,
++                physical_origin_authenticated=False,fps_gpu_measured=False,
++                scope='CW081 eight-cell targeted export and product-attribution declarations only; no device authentication or aesthetic visa.')
++
++
++def main():
++    p=argparse.ArgumentParser(description=__doc__);p.add_argument('directory');p.add_argument('--source',required=True);p.add_argument('--run',required=True);a=p.parse_args()
++    try:result=validate(a.directory,a.source,a.run)
++    except (ValueError,KeyError,TypeError,OSError,zlib.error,struct.error) as e:
++        print(json.dumps(dict(integrity_complete=False,claude_style_visa=False,error=str(e))),file=sys.stderr);return 1
++    print(json.dumps(result,indent=2,ensure_ascii=False));return 0
++if __name__=='__main__':sys.exit(main())
+diff --git a/tools/native-durability/test_cw081_capture_receipt.py b/tools/native-durability/test_cw081_capture_receipt.py
+new file mode 100644
+--- /dev/null
++++ b/tools/native-durability/test_cw081_capture_receipt.py
+@@ -0,0 +1,83 @@
++"""Strict CW081 negative tests; all images/declarations are SYNTHETIC, not physical evidence."""
++import copy
++import json
++import unittest
++from test_cw076_capture_receipt import SyntheticReceiptTest, SOURCE, RUN
++from cw076_capture_receipt import validate as validate32
++from cw081_capture_receipt import validate, MATRIX, CONTRACT, PROFILE, ATTRIBUTION
++
++
++class TargetedSyntheticTest(unittest.TestCase):
++    def setUp(self):
++        self.fixture=SyntheticReceiptTest()
++        self.fixture.setUp()
++        self.addCleanup(self.fixture.doCleanups)
++        self.root=self.fixture.root
++        m=self.fixture.manifest
++        rows=[]
++        for row in m['captures']:
++            if (row['site'],row['zoom'],row['theme']) not in MATRIX:
++                for key in ('image','basemap_witness_image'):(self.root/row[key]['file']).unlink()
++            else:
++                for key in ('basemap_frame','basemap_frame_after','frame_before','frame_after'):
++                    row[key].update(capture_window_left_px=0,capture_window_top_px=0,capture_window_right_px=8,capture_window_bottom_px=8)
++                rows.append(row)
++        m.update(contract=CONTRACT,profile=PROFILE,expected_final_images=8,collected_final_images=8,
++                 expected_attribution_images=2,collected_attribution_images=2,expected_basemap_witness_images=8,captures=rows)
++        m['attribution_captures']=[]
++        for theme in ('light','dark'):
++            parent=next(r for r in rows if r['site']=='lyon' and r['zoom']==17 and r['theme']==theme)
++            name=f'attribution-lyon-z17-{theme}.png';meta=copy.deepcopy(parent['image']);meta['file']=name
++            (self.root/name).write_bytes((self.root/parent['image']['file']).read_bytes())
++            before=copy.deepcopy(parent['frame_before']);before['pixelcopy_requested_monotonic_ns']=5
++            after=copy.deepcopy(parent['frame_after']);after['pixelcopy_finished_monotonic_ns']=6
++            m['attribution_captures'].append(dict(site='lyon',zoom=17,theme=theme,source=SOURCE,parent_capture=f'lyon-z17-{theme}',
++                component='OutdoorAttribution2027',semantics_tag='outdoor-attribution',text=ATTRIBUTION,
++                pixel_source='android_window_pixelcopy_full_map_no_crop_no_redraw',bounds_stable=True,image=meta,
++                bounds_in_image_px=dict(left=1,top=6,right=7,bottom=8),native_frame_witness=dict(full_frames_before_handshakes=3,
++                    full_frames_after_handshakes=5,serial_repaint_handshakes=2),frame_before=before,frame_after=after))
++        self.m=m;self.write()
++
++    def write(self):(self.root/'manifest.json').write_text(json.dumps(self.m))
++    def receipt(self):return validate(self.root,SOURCE,RUN)
++
++    def test_new_exact_profile_is_complete_but_never_a_visa_or_physical_attestation(self):
++        r=self.receipt();self.assertEqual((8,8,2),(r['final_images'],r['basemap_witness_images'],r['attribution_frames']))
++        self.assertFalse(r['claude_style_visa']);self.assertFalse(r['physical_origin_authenticated'])
++
++    def test_cw076_strict32_refuses_this_targeted_profile(self):
++        with self.assertRaises(ValueError):validate32(self.root,SOURCE,RUN)
++        self.m['contract']='cw076-native-style-captures-v1';self.write()
++        with self.assertRaises(ValueError):self.receipt()
++
++    def test_missing_duplicate_or_wrong_site_cannot_be_8_complete(self):
++        old=copy.deepcopy(self.m['captures'])
++        for rows in (old[:-1],old[:-1]+[old[0]]):
++            self.m['captures']=rows;self.write()
++            with self.assertRaises(ValueError):self.receipt()
++        self.m['captures']=old;self.m['captures'][0]['site']='calanques';self.write()
++        with self.assertRaises(ValueError):self.receipt()
++
++    def test_both_real_product_attribution_declarations_and_in_frame_geometry_required(self):
++        old=copy.deepcopy(self.m['attribution_captures'])
++        for change in ('missing','duplicate','test-label','outside','wrong-parent','old-time'):
++            self.m['attribution_captures']=copy.deepcopy(old)
++            a=self.m['attribution_captures'][0]
++            if change=='missing':self.m['attribution_captures'].pop()
++            if change=='duplicate':self.m['attribution_captures'][1]=copy.deepcopy(a)
++            if change=='test-label':a['component']='TestOnlyText'
++            if change=='outside':a['bounds_in_image_px']['right']=9
++            if change=='wrong-parent':a['parent_capture']='chamonix-z17-light'
++            if change=='old-time':a['frame_before']['pixelcopy_requested_monotonic_ns']=1
++            self.write()
++            with self.subTest(change=change),self.assertRaises(ValueError):self.receipt()
++
++    def test_wrong_source_tampered_png_and_traversal_rejected(self):
++        with self.assertRaises(ValueError):validate(self.root,'b'*40,RUN)
++        a=self.m['attribution_captures'][0]['image'];original=a['file'];a['file']='../'+original;self.write()
++        with self.assertRaises(ValueError):self.receipt()
++        a['file']=original;self.write();p=self.root/original;p.write_bytes(p.read_bytes()+b'altered')
++        with self.assertRaises(ValueError):self.receipt()
++
++
++if __name__=='__main__':unittest.main()
+diff --git a/docs/operations/D20-CW081-TARGETED-CAPTURES.md b/docs/operations/D20-CW081-TARGETED-CAPTURES.md
+new file mode 100644
+--- /dev/null
++++ b/docs/operations/D20-CW081-TARGETED-CAPTURES.md
+@@ -0,0 +1,59 @@
++# CW081 — recette ciblée après les trois corrections du visa CW076
++
++**Préparation postérieure à la candidate CW080 ; elle ne retarde pas son GO.** Le visa Claude `c67d0cfe7e395f5c37ac7f37a94179406452ba7d` accepte les32images source360 avec trois corrections et demande seulement Lyon/Chamonix, z15/17, deux modes, plus deux vues d'attribution. Aucun rejeu32 complet n'est demandé ici. Aucun Gradle, appareil, nouvelle APK ou nouvelle image physique n'est acquis par cet ajout.
++
++## Profil autonome, pas un CW076 partiel
++
++Sélecteur exact :
++
++`com.programmesport.adaptive.NativeCw081TargetedCaptureDeviceTest#collectEightTargetedMapsAndTwoProductAttributionFrames`
++
++Arguments additionnels, après réception et admission D20 de la **future source corrigée** contenant ce sélecteur :
++
++```sh
++adb shell am instrument -w -r \
++  -e class com.programmesport.adaptive.NativeCw081TargetedCaptureDeviceTest#collectEightTargetedMapsAndTwoProductAttributionFrames \
++  -e nativePlatformFixture true \
++  -e nativeD20IsolatedFixture true \
++  -e nativeSourceSha SHA40_EXACT_DE_LA_FUTURE_PAIRE_ADMISE \
++  -e nativeMapRealOsmNetwork true \
++  -e nativeCw081Capture cw081-v1 \
++  -e nativeCw081Run cw081-IDENTIFIANT_UNIQUE \
++  com.programmesport.adaptive.d20.test/androidx.test.runner.AndroidJUnitRunner
++```
++
++Le run est neuf `[a-z0-9][a-z0-9-]{7,39}` ; l'exemple contient un placeholder à remplacer. Nouvelle paire réelle, mêmes gardes/certificat/UID/marqueur/provider du banc D20 existant, source exacte app/test ; pas de reset, purge, nouvelle permission ou clé. Vérifier que la nouvelle classe/méthode est effectivement embarquée : le supplément APK historique couvre CW076, pas automatiquement cette nouvelle classe CW081. Aucun retour Debug ou changement de transport. Test Local garde les opérations physiques.
++
++Contrat `cw081-native-targeted-captures-v1`, profil `lyon-chamonix-z15-z17-attribution-v1`. Sortie privée neuve :
++
++`no_backup/cw081-v1/<SHA40>/<RUN>/`
++
++- **8PNG finaux** : Lyon(45.7640,4.8357) et Chamonix(45.9237,6.8694), z15 puis17, clair/sombre ; noms `<site>-z<zoom>-<light|dark>.png`.
++- **8petits témoins du fond**, mêmes cellules, suffixe `-basemap-witness.png`, gardant le protocole CW076 sans overlays pour prouver la géographie.
++- **2PNG additionnels d'attribution**, mêmes scènes Lyon z17 clair/sombre : `attribution-lyon-z17-<light|dark>.png`. Ce sont des **frames PixelCopy complètes réelles**, sans crop, retouche, mise à l'échelle ou texte redessiné. Les bounds du vrai bandeau dans l'image sont conservées pour lecture, pas pour fabriquer un PNG.
++- `manifest.json` : exactement8captures et2attributions, compteurs séparés, source/run, heures et contexte, caméra/style/source géographique et géométrie avant/après, provenance des frames et absence de visa.
++
++Soit **18PNG +1manifeste**, pas32captures ni10réponses artificiellement promues. `collection_complete=true` exige les8cellules et les2vues d'attribution. Échec/partial reste conservé et JUnit échoue ; aucune omission silencieuse. La sélection historique CW076, son contrat32 et son validateur32 restent stricts ; ce nouveau manifeste est refusé par ce validateur.
++
++## Vrai pipeline, vrai bandeau produit
++
++Le nouveau collecteur réutilise la scène, les gardes SDK, PixelCopy de la vraie fenêtre, requêtes natives `experience-vector`, positions/route/trace synthétiques, vérification du fond et deux handshakes repaint/full-frame de CW076. La méthode JUnit CW07632 n'est jamais appelée par ce scénario. Pas d'URI de police fictive ni tuile de substitution, pas de journal sportif. Chaque scène est fermée et le témoin retiré.
++
++Dans les8images et les2vues supplémentaires, le bandeau est le **composable de production existant** `OutdoorAttribution2027(VectorBasemapSource.ATTRIBUTION)`, tag `outdoor-attribution`, corrigé par le lot attribution CW081. L'ancien `Text` de fixtureCW076 n'est pas utilisé pour ce profil. Son texte sémantique réel est exigé avant capture ; ses bounds viennent de son layout réel. Le composant est rendu dans les mêmes scènes MaterialTheme clair/sombre que le protocole CW076. Le collecteur ne réimplémente pas ses couleurs/fond et ne prétend pas qu'un texte sémantique prouve sa lisibilité.
++
++Pour les2frames d'attribution, deux nouveaux handshakes natifs complets sont attendus après l'image parente Lyon17 ; nouvelle requête PixelCopy réelle, caméra/style/window inchangés, bounds du bandeau stables et entièrement à l'intérieur du rectangle capturé. Aucun contournement de FLAG_SECURE. Le manifeste conserve le nom de l'image parente et les temps monotoniques. Aucun numéro de fenêtre, identifiant matériel privé ou URL de transport n'est exporté.
++
++Seuils de stockage conservateurs : au moins256Mio disponibles avant le lot, plafond d'export192Mio hérité du sauvegardeur existant. Aucune suppression globale ou nettoyage de preuve précédente. Le script conserve les cas suivants après une cellule échouée et écrit le manifeste progressivement.
++
++## Réception hôte et visa
++
++Exporter seulement le dossier neuf via les moyens D20 déjà autorisés, avec stdout/terminaux originaux. Le statut instrumentation `native_cw081_manifest` donne le chemin relatif. Sur la copie :
++
++```sh
++python3 tools/native-durability/cw081_capture_receipt.py DOSSIER_EXPORT \
++  --source SHA40_EXACT_ATTENDU --run IDENTIFIANT_EXACT_ATTENDU
++```
++
++Le validateur spécifique exige les groupes/noms8+2,19fichiers exacts, fichiers réguliers sans traversée/symlink, SHA/tailles/CRC/flux PNG/dimensions, témoins natifs/caméra/style/bounds/provenance/chronologie cohérents et les deux vrais noms de composant/tag déclarés. Il ne peut pas authentifier un appareil ni prouver depuis un JSON que le composant a réellement été rendu ; les pixels et l'admission du banc restent nécessaires. Il ne calcule pas un faux visa de contraste ou collision depuis les seules métadonnées. La contre-revue des8images/2vues revient à Claude ; `claude_style_visa=false`, `physical_origin_authenticated=false`, `fps_gpu_measured=false` restent explicites.
++
++Tests Python : uniquement fixtures PNG/JSON **synthétiques**, aucune image S21 fabriquée, négatifs pour mélange CW076/CW081, matrice incomplète/dupliquée, attribution manquante/clone de test/bounds hors image/parent ou horloge incohérents, altération et traversée. Aucun JUnit AndroidTest, Gradle ou ADB exécuté pour cette préparation.

@@ -1,0 +1,16 @@
+test_altered_png_even_rehashed_rejected (test_cw076_capture_receipt.SyntheticReceiptTest.test_altered_png_even_rehashed_rejected) ... ok
+test_camera_style_and_native_frame_rejections (test_cw076_capture_receipt.SyntheticReceiptTest.test_camera_style_and_native_frame_rejections) ... ok
+test_different_source_and_run_rejected (test_cw076_capture_receipt.SyntheticReceiptTest.test_different_source_and_run_rejected) ... ok
+test_incomplete_and_duplicate_matrix_rejected (test_cw076_capture_receipt.SyntheticReceiptTest.test_incomplete_and_duplicate_matrix_rejected) ... ok
+test_synthetic_complete_structure_grants_no_visa_or_origin (test_cw076_capture_receipt.SyntheticReceiptTest.test_synthetic_complete_structure_grants_no_visa_or_origin) ... ok
+test_traversal_and_symlink_rejected (test_cw076_capture_receipt.SyntheticReceiptTest.test_traversal_and_symlink_rejected) ... ok
+test_both_real_product_attribution_declarations_and_in_frame_geometry_required (test_cw081_capture_receipt.TargetedSyntheticTest.test_both_real_product_attribution_declarations_and_in_frame_geometry_required) ... ok
+test_cw076_strict32_refuses_this_targeted_profile (test_cw081_capture_receipt.TargetedSyntheticTest.test_cw076_strict32_refuses_this_targeted_profile) ... ok
+test_missing_duplicate_or_wrong_site_cannot_be_8_complete (test_cw081_capture_receipt.TargetedSyntheticTest.test_missing_duplicate_or_wrong_site_cannot_be_8_complete) ... ok
+test_new_exact_profile_is_complete_but_never_a_visa_or_physical_attestation (test_cw081_capture_receipt.TargetedSyntheticTest.test_new_exact_profile_is_complete_but_never_a_visa_or_physical_attestation) ... ok
+test_wrong_source_tampered_png_and_traversal_rejected (test_cw081_capture_receipt.TargetedSyntheticTest.test_wrong_source_tampered_png_and_traversal_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.059s
+
+OK

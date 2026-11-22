@@ -1,0 +1,63 @@
+{
+  "specCommit": "64fca74c01349f1e51b87e3361a739004bec9c77",
+  "method": "WCAG sRGB relative luminance, opaque fills, no antialiasing. Static calculation only, not device/visibility proof.",
+  "backgrounds": {
+    "forestLight": "#CDDCC8",
+    "waterLight": "#8DBDCF",
+    "forestDark": "#25332A",
+    "waterDark": "#28485A"
+  },
+  "foregrounds": {
+    "route": "#0E7C66",
+    "measured": "#7051CA",
+    "whiteHalo": "#FFFFFF",
+    "position": "#267BC4"
+  },
+  "ratios": {
+    "route": {
+      "forestLight": 3.582947,
+      "waterLight": 2.519199,
+      "forestDark": 2.581688,
+      "waterDark": 1.890975
+    },
+    "measured": {
+      "forestLight": 3.944077,
+      "waterLight": 2.773113,
+      "forestDark": 2.345302,
+      "waterDark": 1.717832
+    },
+    "whiteHalo": {
+      "forestLight": 1.431773,
+      "waterLight": 2.036348,
+      "forestDark": 13.243972,
+      "waterDark": 9.700637
+    },
+    "position": {
+      "forestLight": 3.112256,
+      "waterLight": 2.188252,
+      "forestDark": 2.972138,
+      "waterDark": 2.176962
+    }
+  },
+  "conclusion": "Fixed opaque route and measured colors do not individually meet 3:1 on all four prescribed backgrounds; white halo alone also does not reach3:1 on either light background. Palette/color arbitration required if requirement applies directly to each color/background pair. No arbitrary palette change.",
+  "accuracyFillAlpha": 0.18,
+  "accuracyFillComposite": {
+    "forestLight": {
+      "color": "#AFCBC7",
+      "ratio": 1.203223
+    },
+    "waterLight": {
+      "color": "#7AB1CD",
+      "ratio": 1.146106
+    },
+    "forestDark": {
+      "color": "#254046",
+      "ratio": 1.198555
+    },
+    "waterDark": {
+      "color": "#28516D",
+      "ratio": 1.149304
+    }
+  },
+  "accuracyNote": "Translucent uncertainty disk is not a solid boundary; unchanged position/precision roles. Ratios use sRGB channel alpha composite as an approximation, not MapLibre pixel sampling."
+}

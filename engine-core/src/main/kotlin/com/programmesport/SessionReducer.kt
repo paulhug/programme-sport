@@ -27,8 +27,11 @@ object SessionReducer {
 
     fun start(id: String, p: Plan, at: Long, clock: BenchmarkClock? = null): Session {
         require(clock == null || clock.wall == at && SessionTime.validClock(clock))
-        return Session(id, p, at, p.steps.firstOrNull()?.id, initialPlan = p,
+        val initial = Session(id, p, at, current = null, stage = Stage.TRANSITION, initialPlan = p,
             timing = clock?.let { SessionTiming(it, issue = if (it.boot == "unknown") SessionClockIssue.UNKNOWN_ORIGIN else null) })
+        // Même éligibilité qu'après READY : l'ordre du plan ne dispense jamais d'un prérequis.
+        val first = choose(initial)
+        return initial.copy(current = first?.id, stage = if (first == null) Stage.TRANSITION else stage(first))
     }
 
     fun apply(s: Session, a: Action): Session {
@@ -207,7 +210,9 @@ object SessionReducer {
                             revised.ordinal == old.ordinal &&
                             revised.at == old.at &&
                             revised.perSide == old.perSide &&
-                            revised.load.copy(kg = old.load.kg) == old.load
+                            (revised.load.copy(kg = old.load.kg) == old.load ||
+                                (old.load.kind == LoadKind.BAND && old.load.valid() &&
+                                    revised.load.copy(band = old.load.band) == old.load))
                     ) {
                         "La correction doit conserver l’identité, l’instant et la convention de cette série"
                     }
@@ -227,6 +232,9 @@ object SessionReducer {
                         requireNotNull(s.plan.steps.find { it.id == (last?.step ?: a.target) }) {
                             "Exercice introuvable"
                         }
+                    require(target.id !in s.retired) {
+                        "Cette étape a été remplacée ou retirée. Corrige ses séries, ou annule d’abord l’adaptation si elle est encore réversible."
+                    }
                     require(
                         s.actual.any { it.step == target.id } ||
                             target.id in s.done + s.skipped + s.pending
@@ -277,13 +285,13 @@ object SessionReducer {
                             a.at,
                             BenchmarkClock(a.at, a.mono, a.boot),
                         )
-                        .copy(
+                        .let { restarted -> restarted.copy(
                             stage = Stage.PAUSED,
-                            previous = Stage.WARMUP,
+                            previous = restarted.stage,
                             actions = s.actions,
                             corrections =
                                 s.corrections + SessionCorrection(a.id, a.kind.name, a.at),
-                        )
+                        ) }
                 ActionKind.ABORT ->
                     s.copy(stage = Stage.ABORTED, finished = a.at, timer = null, workTimer = null)
                 ActionKind.FINISH ->
@@ -303,13 +311,17 @@ object SessionReducer {
 
     fun activity(s: Session, zone: String): Activity {
         require(s.finished != null)
+        val time = s.timing?.let { SessionTime.reading(s, it.anchor) }
         return Activity(
             id = s.id,
             sport = s.plan.sport,
             at = s.started,
             zone = zone,
             // Activity's contract is positive whole seconds. Keep subsecond facts in Session.
-            duration = s.timing?.let { SessionTime.reading(s, it.anchor).exactMillis?.div(1000)?.takeIf { seconds -> seconds > 0 } },
+            duration = time?.exactMillis?.div(1000)?.takeIf { seconds -> seconds > 0 },
+            // Décision du propriétaire (18/11) : le journal, les totaux et la charge lisent le temps d'effort,
+            // pauses exclues, comme le bilan ; le temps écoulé reste dans `duration`.
+            activeDuration = time?.exactMillis?.let { (it - (time.byStageMillis[Stage.PAUSED] ?: 0)) / 1000 }?.takeIf { it > 0 },
             sources = listOf(Source(Origin.MANUAL, "séance guidée", s.id, s.finished!!)),
             sets = s.actual,
             planned =

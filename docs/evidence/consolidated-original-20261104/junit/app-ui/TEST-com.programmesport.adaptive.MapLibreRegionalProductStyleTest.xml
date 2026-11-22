@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.MapLibreRegionalProductStyleTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:36:05.386Z" hostname="9539f5c5dc39" time="0.145">
+  <properties/>
+  <testcase name="downloadedOpenMapTilesUsesItsActualProfileBelowUnchangedPrivateAndLiveLayers" classname="com.programmesport.adaptive.MapLibreRegionalProductStyleTest" time="0.061"/>
+  <testcase name="finalDownloaderKeepsRealParentZoomsHonestDatesAndPreviousReadyAfterCancellationOrFailure" classname="com.programmesport.adaptive.MapLibreRegionalProductStyleTest" time="0.081"/>
+  <testcase name="unknownRealMetadataCannotSilentlySelectTheLegacyProfile" classname="com.programmesport.adaptive.MapLibreRegionalProductStyleTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

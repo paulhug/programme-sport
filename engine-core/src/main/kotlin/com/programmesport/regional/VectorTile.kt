@@ -17,7 +17,8 @@ object VectorTile {
 
     data class Line(val layer: String, val kind: String, val name: String?, val points: List<Pair<Double, Double>>)
     data class Place(val kind: String, val name: String?, val lat: Double, val lon: Double, val drinking: String?)
-    data class Decoded(val layer: String, val kind: String, val name: String?, val drinking: String?, val lonLat: List<Pair<Double, Double>>)
+    data class Decoded(val layer: String, val kind: String, val name: String?, val drinking: String?, val lonLat: List<Pair<Double, Double>>,
+        val subclass: String? = null, val elevationM: Double? = null)
 
     fun encode(z: Int, x: Int, y: Int, lines: List<Line>, places: List<Place>): ByteArray {
         val layers = linkedMapOf<String, MutableList<Geom>>()
@@ -35,26 +36,40 @@ object VectorTile {
         return out.toByteArray()
     }
 
-    fun decode(tile: ByteArray, z: Int, x: Int, y: Int): List<Decoded> {
+    fun decode(tile: ByteArray, z: Int, x: Int, y: Int,
+        profile: RegionalStyleProfile.Schema = RegionalStyleProfile.Schema.REGIONAL_LINES_V1,
+        namedOnly: Boolean = false, limit: Int = 50_000, labelLayers: Set<String>? = null): List<Decoded> {
+        require(tile.size <= PmTiles.MAX_INFLATE_TILE && limit in 1..50_000)
+        require(z in 0..26 && x in 0 until (1 shl z) && y in 0 until (1 shl z))
         val result = mutableListOf<Decoded>()
         for (field in message(tile)) {
             if (field.number != 3 || field.bytes == null) continue
             val layerBytes = field.bytes
-            var name = ""
+            val layerFields = message(layerBytes)
+            var name = layerFields.firstOrNull { it.number == 1 }?.bytes?.decodeToString().orEmpty()
+            if (labelLayers != null && name !in labelLayers) continue
+            var version = 1
             val keys = mutableListOf<String>()
-            val values = mutableListOf<String?>()
+            val values = mutableListOf<MvtValue>()
             var extent = EXTENT
             val features = mutableListOf<ByteArray>()
-            for (part in message(layerBytes)) {
+            for (part in layerFields) {
                 when (part.number) {
                     1 -> name = part.bytes?.decodeToString() ?: name
                     2 -> part.bytes?.let { features += it }
                     3 -> keys += part.bytes?.decodeToString().orEmpty()
-                    4 -> values += stringValue(part.bytes)
+                    4 -> values += mvtValue(part.bytes)
                     5 -> extent = part.varint?.toInt() ?: extent
+                    15 -> version = part.varint?.toInt() ?: version
                 }
             }
+            require(version == 2 || version == 1 && profile == RegionalStyleProfile.Schema.REGIONAL_LINES_V1)
+            require(extent in 1..65_536 && features.size <= 50_000)
             features.forEach { feature ->
+                if (result.size >= limit) {
+                    require(namedOnly) { "Tuile vectorielle trop dense pour une lecture entière." }
+                    return result
+                }
                 var geomType = 0
                 var tags = IntArray(0)
                 var geometry = IntArray(0)
@@ -66,14 +81,29 @@ object VectorTile {
                     }
                 }
                 val props = mutableMapOf<String, String>()
+                var elevation: Double? = null
                 var i = 0
                 while (i + 1 < tags.size) {
                     val key = keys.getOrNull(tags[i])
                     val value = values.getOrNull(tags[i + 1])
-                    if (key != null && value != null) props[key] = value
+                    if (key != null && value != null) {
+                        value.text?.let { props[key] = it }
+                        if (key == "ele") elevation = (value.number ?: value.text?.toDoubleOrNull())
+                            ?.takeIf { it.isFinite() && it in -12000.0..12000.0 }
+                    }
                     i += 2
                 }
-                result += Decoded(name, props["kind"].orEmpty(), props["name"], props["drinking"], lonLat(z, x, y, extent, geomType, geometry))
+                val openMapTiles = profile == RegionalStyleProfile.Schema.OPENMAPTILES
+                val label = if (openMapTiles) props["name:fr"]?.takeIf { it.isNotBlank() } ?: props["name"] else props["name"]
+                val outdoor = openMapTiles && name == "poi" &&
+                    listOf(props["class"], props["subclass"]).any { it in RegionalLabels.OUTDOOR_KINDS }
+                // Commercial POIs must not consume the bounded local-label budget before settlements.
+                if (openMapTiles && namedOnly && name == "poi" && !outdoor) return@forEach
+                if (!namedOnly || !label.isNullOrBlank() || outdoor) result += Decoded(name,
+                    (if (openMapTiles) props["class"] else props["kind"]).orEmpty(), label,
+                    if (openMapTiles) null else props["drinking"], lonLat(z, x, y, extent, geomType, geometry),
+                    if (openMapTiles) props["subclass"] else null,
+                    if (openMapTiles && name == "mountain_peak") elevation else null)
             }
         }
         return result
@@ -370,7 +400,7 @@ object VectorTile {
     private fun zigzag(value: Int) = (value shl 1) xor (value shr 31)
     private fun unzigzag(value: Int) = (value ushr 1) xor -(value and 1)
 
-    private class Field(val number: Int, val varint: Long?, val bytes: ByteArray?)
+    private class Field(val number: Int, val varint: Long?, val bytes: ByteArray?, val fixed: ByteArray? = null)
 
     private fun message(bytes: ByteArray): List<Field> {
         val fields = mutableListOf<Field>()
@@ -379,6 +409,7 @@ object VectorTile {
             val key = readVarint(bytes, i)
             i = key.second
             val number = (key.first ushr 3).toInt()
+            require(number in 1..536_870_911 && fields.size < 200_000)
             when ((key.first and 7).toInt()) {
                 0 -> {
                     val value = readVarint(bytes, i)
@@ -388,20 +419,38 @@ object VectorTile {
                 2 -> {
                     val length = readVarint(bytes, i)
                     i = length.second
+                    require(length.first in 0..(bytes.size - i).toLong())
                     val size = length.first.toInt()
-                    require(size >= 0 && i + size <= bytes.size)
                     fields += Field(number, null, bytes.copyOfRange(i, i + size))
                     i += size
                 }
+                // Keep numeric slots exact. Only a declared mountain_peak ele becomes a displayed elevation.
+                1 -> { require(bytes.size - i >= 8); fields += Field(number, null, null, bytes.copyOfRange(i, i + 8)); i += 8 }
+                5 -> { require(bytes.size - i >= 4); fields += Field(number, null, null, bytes.copyOfRange(i, i + 4)); i += 4 }
                 else -> error("champ protobuf non utilisé")
             }
         }
         return fields
     }
 
-    private fun stringValue(bytes: ByteArray?): String? {
-        if (bytes == null) return null
-        return message(bytes).firstOrNull { it.number == 1 }?.bytes?.decodeToString()
+    private data class MvtValue(val text: String?, val number: Double?)
+    private fun mvtValue(bytes: ByteArray?): MvtValue {
+        if (bytes == null) return MvtValue(null, null)
+        val fields = message(bytes)
+        val text = fields.firstOrNull { it.number == 1 }?.bytes?.decodeToString()
+        val number = fields.firstNotNullOfOrNull { field ->
+            when (field.number) {
+                2 -> field.fixed?.takeIf { it.size == 4 }?.let {
+                    java.nio.ByteBuffer.wrap(it).order(java.nio.ByteOrder.LITTLE_ENDIAN).float.toDouble() }
+                3 -> field.fixed?.takeIf { it.size == 8 }?.let {
+                    java.nio.ByteBuffer.wrap(it).order(java.nio.ByteOrder.LITTLE_ENDIAN).double }
+                4 -> field.varint?.toDouble()
+                5 -> field.varint?.takeIf { it >= 0L }?.toDouble()
+                6 -> field.varint?.let { ((it ushr 1) xor -(it and 1L)).toDouble() }
+                else -> null
+            }
+        }
+        return MvtValue(text, number)
     }
 
     private fun packed(bytes: ByteArray?): IntArray {

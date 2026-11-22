@@ -90,7 +90,14 @@ object Readings3D {
                     "Écart entre le genou et l'axe du pied (0° = dans l'axe)", guideFr = "dans l'axe des pointes", joint = Joint3(JointKind.KNEE, R),
                     bestView = NamedView.FRONT, value = it) },
             )
-            "leg_press" -> listOf(kneeFlex(p), trunkThigh(p), ankle(p))
+            "leg_press", "reverse_lunge", "goblet_squat" -> listOf(kneeFlex(p), trunkThigh(p), ankle(p))
+            "hip_thrust" -> listOf(kneeFlex(p), trunkThigh(p))
+            "front_plank" -> listOf(
+                elbowFlex(p),
+                Reading3("line", "Ligne du corps", "${bodyLineMm(p).roundToInt()} mm",
+                    "Écart des hanches à la droite épaules–chevilles", guideFr = "corps aligné",
+                    joint = Joint3(JointKind.PELVIS, null), value = bodyLineMm(p)),
+            )
             "lat_pulldown" -> listOf(elbowFlex(p), trunkThigh(p))
             "bar_row" -> listOf(elbowFlex(p), trunkThigh(p))
             "bar_rdl" -> listOf(kneeFlex(p), trunkThigh(p), elbowFlex(p))

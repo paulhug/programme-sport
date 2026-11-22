@@ -1,0 +1,194 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.6.0/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Configure project :app-ui
+Unable to initialize metrics, ensure /home/agent/.android is writable, details: /home/agent/.android/analytics.settings (Read-only file system)
+
+> Task :anatomy-v2:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :domain-model:checkKotlinGradlePluginConfigurationErrors SKIPPED
+
+> Task :domain-model:compileKotlin
+w: file:///workspace/ambition-c6/domain-model/src/main/kotlin/com/programmesport/AssistantMemory.kt:57:50 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///workspace/ambition-c6/domain-model/src/main/kotlin/com/programmesport/AssistantMemory.kt:60:75 Unnecessary non-null assertion (!!) on a non-null receiver of type 'MatchResult'.
+w: file:///workspace/ambition-c6/domain-model/src/main/kotlin/com/programmesport/healtharchive/HealthBrowseProjection.kt:65:14 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///workspace/ambition-c6/domain-model/src/main/kotlin/com/programmesport/healtharchive/HealthBrowseProjection.kt:65:21 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///workspace/ambition-c6/domain-model/src/main/kotlin/com/programmesport/healtharchive/HealthIntervalTotals.kt:71:68 Unnecessary non-null assertion (!!) on a non-null receiver of type 'HealthDashboardValue'.
+w: file:///workspace/ambition-c6/domain-model/src/main/kotlin/com/programmesport/healtharchive/HealthSleepSummary.kt:43:31 Unnecessary non-null assertion (!!) on a non-null receiver of type 'JsonPrimitive'.
+
+> Task :domain-model:compileJava NO-SOURCE
+> Task :domain-model:processResources NO-SOURCE
+> Task :domain-model:classes UP-TO-DATE
+> Task :domain-model:jar
+> Task :anatomy-v2:compileKotlin
+> Task :anatomy-v2:compileJava NO-SOURCE
+> Task :anatomy-v2:processResources
+> Task :anatomy-v2:classes
+> Task :anatomy-v2:jar
+> Task :editorial-2027:checkKotlinGradlePluginConfigurationErrors SKIPPED
+
+> Task :editorial-2027:compileKotlin
+w: file:///workspace/ambition-c6/editorial-2027/src/main/kotlin/com/programmesport/editorial/citation/CitationHistory.kt:57:47 This declaration needs opt-in. Its usage should be marked with '@kotlinx.serialization.ExperimentalSerializationApi' or '@OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)'
+
+> Task :editorial-2027:compileJava NO-SOURCE
+> Task :editorial-2027:processResources
+> Task :editorial-2027:classes
+> Task :editorial-2027:jar
+> Task :engine-core:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :engine-core:compileKotlin
+w: file:///workspace/ambition-c6/engine-core/src/main/kotlin/com/programmesport/CandidateCapacityReader.kt:174:25 Condition is always 'true'.
+w: file:///workspace/ambition-c6/engine-core/src/main/kotlin/com/programmesport/CandidateCapacityReader.kt:177:50 Condition is always 'true'.
+w: file:///workspace/ambition-c6/engine-core/src/main/kotlin/com/programmesport/CapabilityCatalog.kt:139:148 'when' is exhaustive so 'else' is redundant here.
+w: file:///workspace/ambition-c6/engine-core/src/main/kotlin/com/programmesport/CapabilityCatalog.kt:149:21 'when' is exhaustive so 'else' is redundant here.
+w: file:///workspace/ambition-c6/engine-core/src/main/kotlin/com/programmesport/CoachPeriodization.kt:105:40 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Long'.
+w: file:///workspace/ambition-c6/engine-core/src/main/kotlin/com/programmesport/CoachPeriodization.kt:105:64 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Long'.
+w: file:///workspace/ambition-c6/engine-core/src/main/kotlin/com/programmesport/GoalProgress.kt:110:67 Unnecessary safe call on a non-null receiver of type 'BenchmarkProtocol'.
+w: file:///workspace/ambition-c6/engine-core/src/main/kotlin/com/programmesport/GoalProgress.kt:110:104 Unnecessary safe call on a non-null receiver of type 'BenchmarkProtocol'.
+w: file:///workspace/ambition-c6/engine-core/src/main/kotlin/com/programmesport/GoalProgress.kt:111:69 Unnecessary safe call on a non-null receiver of type 'BenchmarkProtocol'.
+w: file:///workspace/ambition-c6/engine-core/src/main/kotlin/com/programmesport/GoalProgress.kt:112:41 Unnecessary safe call on a non-null receiver of type 'BenchmarkProtocol'.
+w: file:///workspace/ambition-c6/engine-core/src/main/kotlin/com/programmesport/HyroxPrograms.kt:216:48 Unnecessary safe call on a non-null receiver of type 'ExerciseExposure'.
+w: file:///workspace/ambition-c6/engine-core/src/main/kotlin/com/programmesport/HyroxPrograms.kt:217:51 Unnecessary safe call on a non-null receiver of type 'ExerciseExposure'.
+w: file:///workspace/ambition-c6/engine-core/src/main/kotlin/com/programmesport/HyroxPrograms.kt:305:31 Condition is always 'true'.
+w: file:///workspace/ambition-c6/engine-core/src/main/kotlin/com/programmesport/HyroxPrograms.kt:307:41 Condition is always 'true'.
+w: file:///workspace/ambition-c6/engine-core/src/main/kotlin/com/programmesport/LiveSuggestions.kt:252:54 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Load'.
+w: file:///workspace/ambition-c6/engine-core/src/main/kotlin/com/programmesport/PaceQuestions.kt:105:54 Condition is always 'true'.
+w: file:///workspace/ambition-c6/engine-core/src/main/kotlin/com/programmesport/RouteDuration.kt:94:104 Condition is always 'true'.
+w: file:///workspace/ambition-c6/engine-core/src/main/kotlin/com/programmesport/RouteMath.kt:59:64 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Double'.
+w: file:///workspace/ambition-c6/engine-core/src/main/kotlin/com/programmesport/RunningPrograms.kt:128:107 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Activity'.
+w: file:///workspace/ambition-c6/engine-core/src/main/kotlin/com/programmesport/SelfCompute.kt:352:33 Condition is always 'true'.
+w: file:///workspace/ambition-c6/engine-core/src/main/kotlin/com/programmesport/SelfCompute.kt:352:53 Condition is always 'true'.
+w: file:///workspace/ambition-c6/engine-core/src/main/kotlin/com/programmesport/SessionOnDemand.kt:388:99 Unnecessary non-null assertion (!!) on a non-null receiver of type 'RunSessionsOnDemand.Kind'.
+w: file:///workspace/ambition-c6/engine-core/src/main/kotlin/com/programmesport/SessionOnDemand.kt:805:17 Unnecessary safe call on a non-null receiver of type 'Plan'.
+w: file:///workspace/ambition-c6/engine-core/src/main/kotlin/com/programmesport/SessionOnDemandConversation.kt:225:31 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionKind'.
+w: file:///workspace/ambition-c6/engine-core/src/main/kotlin/com/programmesport/SessionReducer.kt:179:41 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Step'.
+
+> Task :engine-core:compileJava NO-SOURCE
+> Task :engine-core:processResources
+> Task :engine-core:classes
+> Task :engine-core:jar
+> Task :experience-2027:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :map-v2:checkKotlinGradlePluginConfigurationErrors SKIPPED
+
+> Task :map-v2:compileKotlin
+w: file:///workspace/ambition-c6/map-v2/src/main/kotlin/com/programmesport/map/RouteIndex.kt:173:45 Unnecessary non-null assertion (!!) on a non-null receiver of type 'RouteIndex.RoutePosition'.
+w: file:///workspace/ambition-c6/map-v2/src/main/kotlin/com/programmesport/map/RouteIndex.kt:177:50 Unnecessary non-null assertion (!!) on a non-null receiver of type 'RouteIndex.RoutePosition'.
+
+> Task :map-v2:compileJava NO-SOURCE
+> Task :map-v2:processResources NO-SOURCE
+> Task :map-v2:classes UP-TO-DATE
+> Task :map-v2:jar
+> Task :route-safety-v2:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :route-safety-v2:compileKotlin
+> Task :route-safety-v2:compileJava NO-SOURCE
+> Task :route-safety-v2:processResources NO-SOURCE
+> Task :route-safety-v2:classes UP-TO-DATE
+> Task :route-safety-v2:jar
+
+> Task :experience-2027:compileKotlin
+w: file:///workspace/ambition-c6/experience-2027/src/main/kotlin/com/programmesport/experience/chapters/Chapters.kt:388:64 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Double'.
+w: file:///workspace/ambition-c6/experience-2027/src/main/kotlin/com/programmesport/experience/copilot/AskComposer.kt:520:71 'when' is exhaustive so 'else' is redundant here.
+w: file:///workspace/ambition-c6/experience-2027/src/main/kotlin/com/programmesport/experience/health/HealthSync.kt:529:73 Unnecessary non-null assertion (!!) on a non-null receiver of type 'LocalDate'.
+w: file:///workspace/ambition-c6/experience-2027/src/main/kotlin/com/programmesport/experience/health/HealthSync.kt:530:34 Unnecessary non-null assertion (!!) on a non-null receiver of type 'BackfillWindow'.
+w: file:///workspace/ambition-c6/experience-2027/src/main/kotlin/com/programmesport/experience/outdoor/OutdoorGuidanceSession.kt:495:104 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Long'.
+w: file:///workspace/ambition-c6/experience-2027/src/main/kotlin/com/programmesport/experience/outdoor/OutdoorGuidanceSession.kt:529:82 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Long'.
+w: file:///workspace/ambition-c6/experience-2027/src/main/kotlin/com/programmesport/experience/outdoor/OutdoorGuidanceSession.kt:558:77 Unnecessary non-null assertion (!!) on a non-null receiver of type 'ManeuverInput2027'.
+w: file:///workspace/ambition-c6/experience-2027/src/main/kotlin/com/programmesport/experience/outdoor/OutdoorGuidanceSession.kt:562:26 Unnecessary non-null assertion (!!) on a non-null receiver of type 'ManeuverInput2027'.
+w: file:///workspace/ambition-c6/experience-2027/src/main/kotlin/com/programmesport/experience/timeline/LifeTimeline.kt:460:13 'when' is exhaustive so 'else' is redundant here.
+w: file:///workspace/ambition-c6/experience-2027/src/main/kotlin/com/programmesport/experience/training/SessionSwitch.kt:430:98 Unnecessary safe call on a non-null receiver of type 'SwitchSport'.
+
+> Task :experience-2027:compileJava NO-SOURCE
+> Task :experience-2027:processResources
+> Task :experience-2027:classes
+> Task :experience-2027:jar
+> Task :content:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :content:compileKotlin
+> Task :content:compileJava NO-SOURCE
+> Task :content:processResources
+> Task :content:classes
+> Task :content:jar
+> Task :exercise-visual-2027:checkKotlinGradlePluginConfigurationErrors SKIPPED
+
+> Task :exercise-visual-2027:compileKotlin
+w: file:///workspace/ambition-c6/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/AuthoredPose2027.kt:652:65 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///workspace/ambition-c6/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/AuthoredPose2027.kt:652:78 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///workspace/ambition-c6/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/AuthoredPose2027.kt:661:43 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///workspace/ambition-c6/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/AuthoredPose2027.kt:661:98 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///workspace/ambition-c6/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/AuthoredPose2027.kt:670:30 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///workspace/ambition-c6/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/AuthoredPose2027.kt:670:144 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///workspace/ambition-c6/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/FigureScene2027.kt:139:71 Unnecessary non-null assertion (!!) on a non-null receiver of type 'StanceSpec'.
+w: file:///workspace/ambition-c6/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/IllustrationCoverage2027.kt:27:9 Redundant creation of Json format. Creating instances for each use can be slow.
+w: file:///workspace/ambition-c6/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/rig3d/Lcl37Motions3D.kt:59:115 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///workspace/ambition-c6/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/rig3d/Lcl37Motions3D.kt:99:115 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///workspace/ambition-c6/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/rig3d/Lcl37Motions3D.kt:122:115 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///workspace/ambition-c6/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/rig3d/Lcl37Motions3D.kt:153:114 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///workspace/ambition-c6/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/rig3d/Lcl37Motions3D.kt:181:121 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///workspace/ambition-c6/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/rig3d/Lcl37Motions3D.kt:205:34 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///workspace/ambition-c6/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/rig3d/Lcl37Motions3D.kt:235:34 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///workspace/ambition-c6/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/rig3d/Lcl37Motions3D.kt:254:115 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///workspace/ambition-c6/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/rig3d/Lcl37Motions3D.kt:285:34 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///workspace/ambition-c6/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/rig3d/Lcl42Motions3D.kt:96:34 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///workspace/ambition-c6/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/rig3d/Lcl42Motions3D.kt:139:43 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///workspace/ambition-c6/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/rig3d/Lcl42Motions3D.kt:158:34 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///workspace/ambition-c6/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/rig3d/Lcl42Motions3D.kt:226:34 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///workspace/ambition-c6/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/rig3d/Lcl44Motions3D.kt:48:34 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///workspace/ambition-c6/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/rig3d/Lcl44Motions3D.kt:113:34 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///workspace/ambition-c6/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/rig3d/Lcl44Motions3D.kt:177:34 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///workspace/ambition-c6/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/rig3d/Lcl45Motions3D.kt:52:34 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///workspace/ambition-c6/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/rig3d/Lcl45Motions3D.kt:86:34 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///workspace/ambition-c6/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/rig3d/Lcl45Motions3D.kt:126:34 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///workspace/ambition-c6/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/rig3d/Lcl45Motions3D.kt:157:34 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///workspace/ambition-c6/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/rig3d/Machines3D.kt:48:34 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///workspace/ambition-c6/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/rig3d/Machines3D.kt:125:83 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///workspace/ambition-c6/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/rig3d/Machines3D.kt:146:115 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///workspace/ambition-c6/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/rig3d/Motions3D.kt:544:84 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///workspace/ambition-c6/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/rig3d/Motions3D.kt:550:122 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///workspace/ambition-c6/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/rig3d/Motions3D.kt:609:96 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+
+> Task :exercise-visual-2027:compileJava NO-SOURCE
+> Task :exercise-visual-2027:processResources
+> Task :exercise-visual-2027:classes
+> Task :exercise-visual-2027:jar
+
+> Task :experience-2027:compileTestKotlin
+w: file:///workspace/ambition-c6/experience-2027/src/test/kotlin/com/programmesport/experience/assistant/AssistantResumeTest.kt:39:35 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///workspace/ambition-c6/experience-2027/src/test/kotlin/com/programmesport/experience/chapters/ReferenceChapters.kt:234:64 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Double'.
+w: file:///workspace/ambition-c6/experience-2027/src/test/kotlin/com/programmesport/experience/engines/TrajectoryExplainerTest.kt:49:44 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///workspace/ambition-c6/experience-2027/src/test/kotlin/com/programmesport/experience/engines/TrajectoryExplainerTest.kt:49:89 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///workspace/ambition-c6/experience-2027/src/test/kotlin/com/programmesport/experience/health/HealthEngineTest.kt:95:49 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SeriesStats'.
+w: file:///workspace/ambition-c6/experience-2027/src/test/kotlin/com/programmesport/experience/health/HealthEngineTest.kt:203:39 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Regularity'.
+w: file:///workspace/ambition-c6/experience-2027/src/test/kotlin/com/programmesport/experience/health/HealthHistoryTest.kt:50:46 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///workspace/ambition-c6/experience-2027/src/test/kotlin/com/programmesport/experience/health/HealthHistoryTest.kt:70:56 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///workspace/ambition-c6/experience-2027/src/test/kotlin/com/programmesport/experience/health/HealthHistoryTest.kt:71:94 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///workspace/ambition-c6/experience-2027/src/test/kotlin/com/programmesport/experience/health/HealthHistoryTest.kt:71:134 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///workspace/ambition-c6/experience-2027/src/test/kotlin/com/programmesport/experience/health/HealthHistoryTest.kt:97:54 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///workspace/ambition-c6/experience-2027/src/test/kotlin/com/programmesport/experience/health/HealthHistoryTest.kt:100:63 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Crumb'.
+w: file:///workspace/ambition-c6/experience-2027/src/test/kotlin/com/programmesport/experience/health/HealthHistoryTest.kt:105:71 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Crumb'.
+w: file:///workspace/ambition-c6/experience-2027/src/test/kotlin/com/programmesport/experience/health/HealthHistoryTest.kt:105:96 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Crumb'.
+w: file:///workspace/ambition-c6/experience-2027/src/test/kotlin/com/programmesport/experience/health/HealthUniverseTest.kt:26:100 Unnecessary safe call on a non-null receiver of type 'SeriesKey'.
+w: file:///workspace/ambition-c6/experience-2027/src/test/kotlin/com/programmesport/experience/health/HealthUniverseTest.kt:27:109 Unnecessary safe call on a non-null receiver of type 'SeriesKey'.
+w: file:///workspace/ambition-c6/experience-2027/src/test/kotlin/com/programmesport/experience/health/HealthUniverseTest.kt:30:76 Cast is redundant.
+w: file:///workspace/ambition-c6/experience-2027/src/test/kotlin/com/programmesport/experience/health/HealthUniverseTest.kt:35:95 Unnecessary safe call on a non-null receiver of type 'SeriesKey'.
+w: file:///workspace/ambition-c6/experience-2027/src/test/kotlin/com/programmesport/experience/health/HealthUniverseTest.kt:36:89 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SeriesKey'.
+w: file:///workspace/ambition-c6/experience-2027/src/test/kotlin/com/programmesport/experience/health/HealthUniverseTest.kt:223:42 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SeriesStats'.
+w: file:///workspace/ambition-c6/experience-2027/src/test/kotlin/com/programmesport/experience/outdoor/OutdoorReliefTest.kt:39:32 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Steep'.
+w: file:///workspace/ambition-c6/experience-2027/src/test/kotlin/com/programmesport/experience/outdoor/OutdoorReliefTest.kt:39:56 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Steep'.
+w: file:///workspace/ambition-c6/experience-2027/src/test/kotlin/com/programmesport/experience/outdoor/OutdoorReliefTest.kt:63:52 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///workspace/ambition-c6/experience-2027/src/test/kotlin/com/programmesport/experience/outdoor/OutdoorRouteTest.kt:80:50 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///workspace/ambition-c6/experience-2027/src/test/kotlin/com/programmesport/experience/timeline/FutureArmCorrespondanceTest.kt:96:62 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Long'.
+w: file:///workspace/ambition-c6/experience-2027/src/test/kotlin/com/programmesport/experience/timeline/SimulationFutureAdapterTest.kt:86:62 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Long'.
+w: file:///workspace/ambition-c6/experience-2027/src/test/kotlin/com/programmesport/experience/today/TodayComposerTest.kt:70:81 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Epigraph'.
+w: file:///workspace/ambition-c6/experience-2027/src/test/kotlin/com/programmesport/experience/today/TodayPrototype.kt:36:16 Redundant creation of Json format. Creating instances for each use can be slow.
+w: file:///workspace/ambition-c6/experience-2027/src/test/kotlin/com/programmesport/experience/training/SessionSwitchJourneyTest.kt:133:72 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SwitchOnSiteScene'.
+w: file:///workspace/ambition-c6/experience-2027/src/test/kotlin/com/programmesport/experience/training/SessionSwitchJourneyTest.kt:152:69 Unnecessary non-null assertion (!!) on a non-null receiver of type 'RefusalScene2027'.
+w: file:///workspace/ambition-c6/experience-2027/src/test/kotlin/com/programmesport/experience/training/SessionSwitchJourneyTest.kt:162:64 Unnecessary non-null assertion (!!) on a non-null receiver of type 'RefusalScene2027'.
+w: file:///workspace/ambition-c6/experience-2027/src/test/kotlin/com/programmesport/experience/training/SportWeek2027Test.kt:131:53 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+
+> Task :experience-2027:compileTestJava NO-SOURCE
+> Task :experience-2027:processTestResources
+> Task :experience-2027:testClasses
+> Task :experience-2027:test
+
+[Incubating] Problems report is available at: file:///workspace/ambition-c6/build/reports/problems/problems-report.html
+
+BUILD SUCCESSFUL in 1m 31s
+27 actionable tasks: 27 executed
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.6.0/userguide/configuration_cache_enabling.html

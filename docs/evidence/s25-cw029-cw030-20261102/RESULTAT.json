@@ -1,0 +1,125 @@
+{
+  "base": "43ac57e40d0e695f38b078927448dfa7ee112049",
+  "claudeFrom": "6522abf3ef849ef50968281fad4ebb734c5147ae",
+  "claudeTo": "d94279e912fe5446c36be1c231280b9d7e36f09a",
+  "productionCommit": "0c770fbba62b0a670d42deec0db4aa8a85cc6360",
+  "distinctTargetedTests": 102,
+  "retainedXmlTests": 81,
+  "reports": [
+    {
+      "name": "com.programmesport.StreamingBackupTest",
+      "tests": "3",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "com.programmesport.adaptive.CloudAssistantTest",
+      "tests": "21",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "com.programmesport.adaptive.AssistantStreamingBoundTest",
+      "tests": "2",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "com.programmesport.adaptive.AssistantOriginReturnPinnedTest",
+      "tests": "1",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "com.programmesport.adaptive.BackupApplicationBoundaryTest",
+      "tests": "1",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "com.programmesport.adaptive.CloudReceptionContractTest",
+      "tests": "12",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "com.programmesport.ContinuationRoutingTest",
+      "tests": "2",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "com.programmesport.adaptive.LargeSportBackupRestoreTest",
+      "tests": "3",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "com.programmesport.adaptive.SportBackupStagingTest",
+      "tests": "1",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "com.programmesport.experience.assistant.AssistantReadinessTest",
+      "tests": "3",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "com.programmesport.adaptive.D29AndroidRoutingTest",
+      "tests": "8",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "com.programmesport.ContinuationTest",
+      "tests": "1",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "com.programmesport.AssistantRoutingTest",
+      "tests": "6",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "com.programmesport.adaptive.NanoAssistantTest",
+      "tests": "17",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    }
+  ],
+  "additionalPreviouslySuccessfulBackupTests": {
+    "EncryptedBackupTest": 6,
+    "BackupConvergenceSafetyTest": 3,
+    "SportJournalBackupReliabilityCampaignTest": 2,
+    "EncryptedBackupIntegrationTest": 10
+  },
+  "verification": "strict",
+  "native": {
+    "emulator": "NOT_EXECUTED_NO_KVM_NO_ADB_DEVICE",
+    "S21+": "NOT_EXECUTED_NOT_CONNECTED",
+    "S25+": "NOT_EXECUTED_NOT_CONNECTED",
+    "realProviders": "NOT_EXECUTED_NO_AUTHORIZED_TEST_KEY",
+    "gemmaProcessDeath": "NOT_EXECUTED_SECONDARY"
+  },
+  "ownerApkDelivery": false,
+  "samsungSdk": "OFFICIAL_AAR_VERIFIED",
+  "samsungSigningAuthorization": "UNVERIFIED_NO_ADAPTED_SIGNING_KEY_AVAILABLE"
+}

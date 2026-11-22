@@ -1,0 +1,22 @@
+[
+  {
+    "class": "com.programmesport.adaptive.PlanningPendingWriteJourneyTest",
+    "name": "theCompletedOlderSaveKeepsItsRealUndoAfterANewDraftWasOpened",
+    "status": "PASS"
+  },
+  {
+    "class": "com.programmesport.adaptive.PlanningPendingWriteJourneyTest",
+    "name": "aLateCanonicalRefusalCannotContaminateTheNewCourseDraft",
+    "status": "PASS"
+  },
+  {
+    "class": "com.programmesport.adaptive.HealthBrowseIndexRollbackTest",
+    "name": "sqlFailureAfterActualDerivedRowsRollsBackWithoutInvalidatingTheSourceStamp",
+    "status": "PASS"
+  },
+  {
+    "class": "com.programmesport.adaptive.HealthBrowseIndexRollbackTest",
+    "name": "cancellationOnSecondPageRollsBackActualFirstPageOnAnotherThread",
+    "status": "PASS"
+  }
+]

@@ -59,7 +59,9 @@ class NarrationRevocationRaceTest {
 @Config(sdk = [34], qualifiers = "fr-rFR-w411dp-h891dp", application = TestSportApplication::class)
 class NarrationSettingsRevocationTest {
     @get:Rule val compose = createAndroidComposeRule<MainActivity>()
-    private fun vm() = ViewModelProvider(compose.activity)[AppModel::class.java]
+    // Cached after the first read on Main: repository fixtures call vm() off Main, where the Activity is unreachable.
+    private var vmCached: AppModel? = null
+    private fun vm(): AppModel = vmCached ?: ViewModelProvider(compose.activity)[AppModel::class.java].also { vmCached = it }
     private val scene = HealthBriefScene(BriefMoment.MORNING, "Synthétique", "fixture", listOf(BriefLine("Fait synthétique", null)), null, "fixture", "fixture")
 
     @Test fun withdrawingTheHealthConsentInSettingsRemovesTheShownNarrativeAndBlocksNewOnes() {
@@ -67,12 +69,24 @@ class NarrationSettingsRevocationTest {
         compose.repositoryFixture { vm.repo.reset() }
         compose.awaitOrDump("journal", 20_000) { vm.state.value.loaded }
         // L'interrupteur « Accès Santé de l'Assistant » écrit les préférences de cette façon (AssistantSettingsScreen.update).
-        compose.runOnIdle { vm.save("settings", "preferences", Codec.json.encodeToString(vm.state.value.settings.copy(assistantHealthAccess = true))) }
-        compose.awaitOrDump("accès Santé enregistré", 20_000) { vm.state.value.settings.assistantHealthAccess }
+        // V1.1 (c26de146e) : le modèle du téléphone rédige par défaut, sans rien envoyer ; ce parcours porte sur le
+        // consentement Santé EN LIGNE, donc le modèle local est désactivé pour que seul le chemin en ligne reste.
+        compose.runOnIdle { vm.save("settings", "preferences", Codec.json.encodeToString(vm.state.value.settings.copy(assistantHealthAccess = true, localAssistantEnabled = false))) }
+        compose.awaitOrDump("accès Santé enregistré", 20_000) { vm.state.value.settings.assistantHealthAccess && !vm.state.value.settings.localAssistantEnabled }
         compose.runOnIdle { vm.cloudPreferences.enabled = true; vm.cloudPreferences.healthConsent = true }
         compose.awaitOrDump("politique Santé ouverte", 10_000) { vm.narrationPolicy.value.health }
         val narrator: suspend (FactNarrator.Scene, List<String>, String) -> String? = { _, _, _ -> "Lecture synthétique autorisée" }
         compose.activity.setContent { MaterialTheme {
+            // V1.1 (61e49f3ce) : remplacer le contenu de MainActivity ferme son autorité de gestes du journal, et la
+            // politique de narration devient inactive. Cet hôte réinstalle la même liaison que MainActivity (autorité
+            // liée à l'activité au premier plan, observation de présentation), sans rien contourner d'autre.
+            val activity = compose.activity
+            val gestures = remember { JournalGestureAuthority(generation = { 0L },
+                allowed = { activity.lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED) },
+                sourceGeneration = { vm.dataEpoch.value }) }
+            SideEffect { vm.bindJournalGestureAuthority(gestures) }
+            ObserveNarrationPresentation(vm)
+            DisposableEffect(gestures) { onDispose { gestures.close() } }
             val policy by vm.narrationPolicy.collectAsState()
             CompositionLocalProvider(LocalNarrate provides narrator, LocalNarrationPolicy provides policy) { HealthBrief2027(scene) {} }
         } }

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.experience.progress.ProgressPeriodBoundaryTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:05:12.904Z" hostname="9539f5c5dc39" time="0.015">
+  <properties/>
+  <testcase name="allRetainsTheFirstActivityNearMidnightAndDoesNotInventAnExercise" classname="com.programmesport.experience.progress.ProgressPeriodBoundaryTest" time="0.013"/>
+  <testcase name="changingDisplayZoneRecomputesThePeriodWithoutChangingStoredFacts" classname="com.programmesport.experience.progress.ProgressPeriodBoundaryTest" time="0.001"/>
+  <testcase name="theFirstCivilMidnightIsIncludedButThePreviousMillisecondAndFutureAreExcluded" classname="com.programmesport.experience.progress.ProgressPeriodBoundaryTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

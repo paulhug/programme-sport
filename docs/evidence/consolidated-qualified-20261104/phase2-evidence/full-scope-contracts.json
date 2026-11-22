@@ -1,0 +1,152 @@
+[
+  {
+    "phase": "phase1",
+    "class": "com.programmesport.adaptive.GuideThumbnailAndroidTest",
+    "tests": 1,
+    "failures": 1,
+    "cases": [
+      "com.programmesport.adaptive.GuideThumbnailAndroidTest#recycledExerciseAndThemeNeverRetainTheOtherGuidesIdentity"
+    ],
+    "originalXml": "/workspace/qualification-consolidated-final/junit/app-ui/TEST-com.programmesport.adaptive.GuideThumbnailAndroidTest.xml"
+  },
+  {
+    "phase": "phase2",
+    "class": "com.programmesport.adaptive.AmbitionC6ApplicationJourneyTest",
+    "tests": 1,
+    "failures": 1,
+    "cases": [
+      "com.programmesport.adaptive.AmbitionC6ApplicationJourneyTest#freelyExpressedAmbitionReachesCanonicalAdoptionAndItsFreshPageThroughTheRealApplication"
+    ],
+    "originalXml": "/workspace/qualification-consolidated-final/junit/app-ui/TEST-com.programmesport.adaptive.AmbitionC6ApplicationJourneyTest.xml"
+  },
+  {
+    "phase": "phase2",
+    "class": "com.programmesport.adaptive.DataSourcesJourney20261031Test",
+    "tests": 1,
+    "failures": 1,
+    "cases": [
+      "com.programmesport.adaptive.DataSourcesJourney20261031Test#from absent source to consulted data provenance coverage and back"
+    ],
+    "originalXml": "/workspace/qualification-consolidated-final/junit/app-ui/TEST-com.programmesport.adaptive.DataSourcesJourney20261031Test.xml"
+  },
+  {
+    "phase": "phase2",
+    "class": "com.programmesport.adaptive.WorkoutStudioAdvancedJourneyTest",
+    "tests": 2,
+    "failures": 0,
+    "cases": [
+      "com.programmesport.adaptive.WorkoutStudioAdvancedJourneyTest#searchTwoHundredSimilarModelsDeleteTheChosenOneAndUndoAtLargeText",
+      "com.programmesport.adaptive.WorkoutStudioAdvancedJourneyTest#createASupersetPerformAlternateSetsPauseRecreateAndKeepTheRealJournal"
+    ],
+    "originalXml": "/workspace/qualification-consolidated-final/junit/app-ui/TEST-com.programmesport.adaptive.WorkoutStudioAdvancedJourneyTest.xml"
+  },
+  {
+    "phase": "phase2",
+    "class": "com.programmesport.adaptive.GoalProgramComposerJourneyTest",
+    "tests": 8,
+    "failures": 0,
+    "cases": [
+      "com.programmesport.adaptive.GoalProgramComposerJourneyTest#multiple free objectives keep order draft and fixed save through restoration[34]",
+      "com.programmesport.adaptive.GoalProgramComposerJourneyTest#description only draft survives restoration and requires explicit discard[34]",
+      "com.programmesport.adaptive.GoalProgramComposerJourneyTest#priority exception keeps the effective inherited date until one final save[34]",
+      "com.programmesport.adaptive.GoalProgramComposerJourneyTest#existing goals remain searchable after pagination and carry the exact attachment baseline[34]",
+      "com.programmesport.adaptive.GoalProgramComposerJourneyTest#multiple free objectives keep order draft and fixed save through restoration",
+      "com.programmesport.adaptive.GoalProgramComposerJourneyTest#description only draft survives restoration and requires explicit discard",
+      "com.programmesport.adaptive.GoalProgramComposerJourneyTest#priority exception keeps the effective inherited date until one final save",
+      "com.programmesport.adaptive.GoalProgramComposerJourneyTest#existing goals remain searchable after pagination and carry the exact attachment baseline"
+    ],
+    "originalXml": "/workspace/qualification-consolidated-final/junit/app-ui/TEST-com.programmesport.adaptive.GoalProgramComposerJourneyTest.xml"
+  },
+  {
+    "phase": "phase2",
+    "class": "com.programmesport.adaptive.LivingBody2027StatesTest",
+    "tests": 5,
+    "failures": 0,
+    "cases": [
+      "com.programmesport.adaptive.LivingBody2027StatesTest#a failed reading is said and no muscle is invented",
+      "com.programmesport.adaptive.LivingBody2027StatesTest#data without a figure keeps the data and says the figure is missing",
+      "com.programmesport.adaptive.LivingBody2027StatesTest#an empty journal rests and says so",
+      "com.programmesport.adaptive.LivingBody2027StatesTest#a reading in progress is not an error",
+      "com.programmesport.adaptive.LivingBody2027StatesTest#the reader runs outside the Android main thread"
+    ],
+    "originalXml": "/workspace/qualification-consolidated-final/junit/app-ui/TEST-com.programmesport.adaptive.LivingBody2027StatesTest.xml"
+  },
+  {
+    "phase": "phase2",
+    "class": "com.programmesport.adaptive.DigitalBodyComparisonAccessibilityTest",
+    "tests": 1,
+    "failures": 0,
+    "cases": [
+      "com.programmesport.adaptive.DigitalBodyComparisonAccessibilityTest#comparisonIsOneNamedSwitchWhoseActionAndRestorationKeepTheComparisonAtLargeText"
+    ],
+    "originalXml": "/workspace/qualification-consolidated-final/junit/app-ui/TEST-com.programmesport.adaptive.DigitalBodyComparisonAccessibilityTest.xml"
+  },
+  {
+    "phase": "phase2",
+    "class": "com.programmesport.adaptive.DigitalBodyJourneyTest",
+    "tests": 6,
+    "failures": 0,
+    "cases": [
+      "com.programmesport.adaptive.DigitalBodyJourneyTest#twoYearsOfBodyAreTraversedAndEveryOpeningReturnsToTheRegion",
+      "com.programmesport.adaptive.DigitalBodyJourneyTest#anEmptyJournalLightsNothingAndSaysSo",
+      "com.programmesport.adaptive.DigitalBodyJourneyTest#regionsAndLayersExposeOpenAndAskTalkBackActions",
+      "com.programmesport.adaptive.DigitalBodyJourneyTest#dark",
+      "com.programmesport.adaptive.DigitalBodyJourneyTest#large",
+      "com.programmesport.adaptive.DigitalBodyJourneyTest#reducedMotionKeepsTheBodyReadable"
+    ],
+    "originalXml": "/workspace/qualification-consolidated-final/junit/app-ui/TEST-com.programmesport.adaptive.DigitalBodyJourneyTest.xml"
+  },
+  {
+    "phase": "phase2",
+    "class": "com.programmesport.adaptive.ChaptersJourneyTest",
+    "tests": 10,
+    "failures": 0,
+    "cases": [
+      "com.programmesport.adaptive.ChaptersJourneyTest#recordsAndVoyageDark",
+      "com.programmesport.adaptive.ChaptersJourneyTest#reducedMotionKeepsTheBookReadable",
+      "com.programmesport.adaptive.ChaptersJourneyTest#twoYearsBecomeChaptersAndEveryOpeningReturns",
+      "com.programmesport.adaptive.ChaptersJourneyTest#anEmptyJournalWritesNothingAndSaysSo",
+      "com.programmesport.adaptive.ChaptersJourneyTest#selfKnowledgeReadsTheEmptyCurrentJournal",
+      "com.programmesport.adaptive.ChaptersJourneyTest#dark",
+      "com.programmesport.adaptive.ChaptersJourneyTest#large",
+      "com.programmesport.adaptive.ChaptersJourneyTest#chapterObjectsExposeOpenAndAskTalkBackActions",
+      "com.programmesport.adaptive.ChaptersJourneyTest#recordsWallAndBodyVoyageReadTheSameJournal",
+      "com.programmesport.adaptive.ChaptersJourneyTest#recordsAndVoyageLarge"
+    ],
+    "originalXml": "/workspace/qualification-consolidated-final/junit/app-ui/TEST-com.programmesport.adaptive.ChaptersJourneyTest.xml"
+  },
+  {
+    "phase": "phase2",
+    "class": "com.programmesport.adaptive.TodayFunctionalConvergenceTest",
+    "tests": 3,
+    "failures": 0,
+    "cases": [
+      "com.programmesport.adaptive.TodayFunctionalConvergenceTest#todayResumesTheSameOpenSessionWithoutCreatingAProposalOrResult",
+      "com.programmesport.adaptive.TodayFunctionalConvergenceTest#realGestureGoalTrajectoryAndWeekRemainLinkedToCurrentProgramAndCompletedFacts",
+      "com.programmesport.adaptive.TodayFunctionalConvergenceTest#anOldOpenSessionWaitsInTheBarUntilExplicitlyResumed"
+    ],
+    "originalXml": "/workspace/qualification-consolidated-final/junit/app-ui/TEST-com.programmesport.adaptive.TodayFunctionalConvergenceTest.xml"
+  },
+  {
+    "phase": "phase2",
+    "class": "com.programmesport.adaptive.TodayResponsiveRecipeTest",
+    "tests": 1,
+    "failures": 0,
+    "cases": [
+      "com.programmesport.adaptive.TodayResponsiveRecipeTest#whyAndHideReasoningHaveRoomAt320DpAndLargeText"
+    ],
+    "originalXml": "/workspace/qualification-consolidated-final/junit/app-ui/TEST-com.programmesport.adaptive.TodayResponsiveRecipeTest.xml"
+  },
+  {
+    "phase": "phase2",
+    "class": "com.programmesport.adaptive.SketchFigure2027JourneyTest",
+    "tests": 3,
+    "failures": 0,
+    "cases": [
+      "com.programmesport.adaptive.SketchFigure2027JourneyTest#anAdmittedLegacyExerciseKeepsItsOriginalDrawing",
+      "com.programmesport.adaptive.SketchFigure2027JourneyTest#theFirstLotIsTheReviewedOneAndEveryFigureRenders",
+      "com.programmesport.adaptive.SketchFigure2027JourneyTest#theSheetShowsThe2027FigureAndKeepsItsSteps"
+    ],
+    "originalXml": "/workspace/qualification-consolidated-final/junit/app-ui/TEST-com.programmesport.adaptive.SketchFigure2027JourneyTest.xml"
+  }
+]

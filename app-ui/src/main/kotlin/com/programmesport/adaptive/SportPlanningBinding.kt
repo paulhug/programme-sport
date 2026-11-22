@@ -4,9 +4,13 @@ import com.programmesport.*
 import com.programmesport.WeeklyBudgets as DomainWeeklyBudgets
 import com.programmesport.experience.planning.*
 import java.time.ZoneId
+import java.time.LocalDate
 
 /** Copie des champs moteur vers l'Experience admise L-CL-25, sans moteur de calendrier parallèle. */
 internal object SportPlanningBinding {
+    /** Training input intentionally excludes PLANNED activities. Read canonical heads for their agenda cards. */
+    fun canonicalActivities(snapshot: SportJournalSnapshot): List<Activity> = snapshot.entries
+        .filter { it.kind == "activity" && !it.deleted }.map { Codec.json.decodeFromString<Activity>(it.payload) }
     const val DST_REFUSAL = "Un horaire calculé ne correspond pas à l’heure déclarée. Aucun cours ni activité n’a été modifié."
     fun experience(e: SportEngagement) = Engagement2027(e.id, e.label, e.sport,
         Engagement2027.Recurrence.valueOf(e.recurrence.name), e.dayIso, e.dayAt, e.startMinute, e.minutes,
@@ -20,6 +24,10 @@ internal object SportPlanningBinding {
         })
     private fun occurrence(e: SportPlanner.EngagementOccurrence): Occurrence2027 = Occurrence2027(
         e.engagementId, e.label, e.sport, e.startAt, e.minutes, e.cancelled, e.movedTo?.let(::occurrence))
+    private fun contradiction(c: SportPlanner.ContradictoryOccurrence) = ContradictoryOccurrence2027(
+        c.engagementId, c.label, c.zoneId, c.localDate, c.localStartMinute, c.minutes,
+        c.candidates.map { ContradictoryOccurrence2027.Candidate(EngagementException2027.Kind.valueOf(it.kind.name), it.targetDate, it.targetStartMinute) },
+        c.reason, originStartAt = c.originStartAt)
     /** Read-only extended horizon; the existing planner owns recurrence, exceptions and DST. */
     fun commitments(pack:Pack,snapshot:SportJournalSnapshot,now:Long,zoneId:String,horizonDays:Int=1096):PlanningInput2027 {
         val active=snapshot.engagements.filter {it.status==SportEngagement.Status.ACTIVE}
@@ -28,7 +36,25 @@ internal object SportPlanningBinding {
         val input=snapshot.input.copy(settings=snapshot.input.settings.copy(timeZoneId=zoneId))
         val plan=SportPlanner.plan(pack,input,snapshot.engagements,now,horizonDays,commitmentsOnly=true)
         return PlanningInput2027(snapshot.engagements.map(::experience),plan.occurrences.map(::occurrence),
-            emptyList(),plan.discarded,emptyList(),now,zoneId,horizonDays)
+            emptyList(),plan.discarded,emptyList(),now,zoneId,horizonDays,
+            contradictions = plan.contradictions.map(::contradiction))
+    }
+    data class CalendarRead(val input: PlanningInput2027, val unresolved: List<SportPlanner.UnresolvedOccurrence>)
+    /** Keep the real 'now' and proposals, while reading declared courses for the visible civil week. */
+    fun calendarInput(pack: Pack, snapshot: SportJournalSnapshot, base: PlanningInput2027,
+        startDate: LocalDate, days: Int): CalendarRead {
+        require(days in 1..31)
+        val zone = ZoneId.of(base.zoneId)
+        // Include the prior day so a course crossing midnight remains available to the view.
+        val declared = SportPlanner.plan(pack, snapshot.input.copy(settings = snapshot.input.settings.copy(timeZoneId = base.zoneId)),
+            snapshot.engagements, CivilInstant.startOfDay(startDate.minusDays(1), zone), days + 1, commitmentsOnly = true)
+        // The prior day only lends courses that cross midnight into the browsed week; earlier ones stay out.
+        val weekStart = CivilInstant.startOfDay(startDate, zone)
+        val visible = declared.occurrences.filter { o -> o.startAt >= weekStart || o.startAt + o.minutes * 60_000L > weekStart ||
+            o.movedTo?.let { it.startAt >= weekStart } == true }
+        return CalendarRead(base.copy(occurrences = visible.map(::occurrence),
+            contradictions = (base.contradictions + declared.contradictions.map(::contradiction)).distinctBy { listOf(it.engagementId, it.localDate, it.localStartMinute) }),
+            declared.unresolved)
     }
     /** Relit le vrai moteur avant une écriture, sans altérer le journal ni choisir un décalage UTC. */
     fun unresolvedChange(pack: Pack, snapshot: SportJournalSnapshot, updated: List<SportEngagement>,
@@ -49,8 +75,10 @@ internal object SportPlanningBinding {
         // Jour civil = fuseau transmis par l'écran, qui est Settings.timeZoneId. Jamais un jour UTC.
         val budgets = DomainWeeklyBudgets.availability(input.settings)
         val planning = requireNotNull(SportDirector.overview(pack, input, snapshot.tests, now,
-            engagements = snapshot.engagements, horizonDays = 14, weeklyAvailability = budgets).planning
-            ?: SportPlanner.plan(pack, input, snapshot.engagements, now, 14, budgets))
+            engagements = snapshot.engagements, horizonDays = 14, weeklyAvailability = budgets,
+            plannedActivities = snapshot.plannedActivities).planning
+            ?: SportPlanner.plan(pack, input, snapshot.engagements, now, 14, budgets,
+                plannedActivities = snapshot.plannedActivities))
         // Contrôle des invariants du portage CivilInstant ; les jours de 23 h et 25 h sont légitimes.
         planning.occurrences.forEach { occurrence ->
             val engagement = snapshot.engagements.single { it.id == occurrence.engagementId }

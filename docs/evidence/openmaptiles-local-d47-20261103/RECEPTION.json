@@ -1,0 +1,36 @@
+{
+  "base": "6039d829",
+  "before": {
+    "numericValues": {
+      "tests": 1,
+      "failed": 1,
+      "cause": "Standard float/double wire types unsupported"
+    },
+    "labelBudget": {
+      "tests": 1,
+      "failed": 1,
+      "cause": "600 unrelated named POI features consumed local label budget before place layer"
+    }
+  },
+  "after": {
+    "uniqueTests": 19,
+    "passed": 19,
+    "failed": 0,
+    "skipped": 0,
+    "classNames": [
+      "RegionalOpenMapTilesTest",
+      "RegionalOfflineStyleTest",
+      "RegionalMapTest"
+    ]
+  },
+  "styleValidation": {
+    "package": "@maplibre/maplibre-gl-style-spec26.5.1",
+    "profile": "OPENMAPTILES_LOCAL",
+    "lightErrors": 0,
+    "darkErrors": 0
+  },
+  "actualScope": "Synthetic standard MVT point/line/polygon and real local PMTiles import/reopen. No live provider dataset downloaded, no Android/MapLibre pixels or device measured.",
+  "rendererIntegrationRequired": true,
+  "liveDownloadPerformed": false,
+  "writer": "Existing PmTiles.build accepts uncompressed MVT and writes gzip. Eager ByteArray construction is not proof of safe Android RAM at 50MB."
+}

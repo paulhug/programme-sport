@@ -16,7 +16,8 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk=[36],application=TestSportApplication::class)
 class CoachCycleIntegrationTest {
-    private fun database()=Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext<Context>(),LocalDatabase::class.java).build()
+    @get:org.junit.Rule(order=0) val restoreOwner=RestoreBackupOwnerRule()
+    private fun database()=Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext<Context>(),LocalDatabase::class.java).build().also(restoreOwner::attach)
     @Test fun InvalidOrDuplicateDraftBatchesRollbackAndRevisionsSurviveRestore()=runBlocking {
         val db=database();val repo=Repository(db)
         try {

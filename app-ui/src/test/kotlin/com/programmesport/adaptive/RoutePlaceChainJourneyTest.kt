@@ -10,6 +10,9 @@ import com.programmesport.GeoPoint
 import com.programmesport.RouteController
 import com.programmesport.RouteService
 import com.programmesport.Settings
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -51,7 +54,7 @@ class RoutePlaceChainJourneyTest {
         }
         search("Annecy")
         compose.onNodeWithTag("place-homonyms").assertExists()
-        compose.onNodeWithText("Annecy, France").performScrollTo().performClick()
+        compose.onNodeWithTag(exactPlaceFixtureTag("""{"features":[${feature("Annecy", "Annecy", 6.13, 45.9, "municipality", "poi", "commune")}]}""")).assertTextContains("Annecy").performScrollTo().performClick()
         compose.onNodeWithTag("place-confirm").assertDoesNotExist()
         compose.onNodeWithText("Ce résultat est imprécis.", substring = true).assertExists()
         compose.onNodeWithText("1. Annecy", substring = true).assertDoesNotExist()
@@ -65,7 +68,7 @@ class RoutePlaceChainJourneyTest {
         compose.onNodeWithTag("route-shape-POINT_TO_POINT").performScrollTo().performClick()
         compose.onNodeWithText("Ajouter l’arrivée").performScrollTo().performClick()
         searchStep("12 rue de la Gare")
-        compose.onNodeWithTag("outdoor-place-place-0").performScrollTo().performClick()
+        compose.onNodeWithTag(exactPlaceFixtureTag("""{"features":[${feature("12 rue de la Gare", "Ceillac", 6.78, 44.66, "housenumber", "address", null)}]}""")).performScrollTo().performClick()
         compose.onNodeWithText("1. 12 rue de la Gare", substring = true).assertDoesNotExist()
         compose.onNodeWithTag("place-confirm").performScrollTo().performClick()
         compose.onNodeWithText("1. 12 rue de la Gare — Ceillac, France").performScrollTo().assertExists()
@@ -74,19 +77,99 @@ class RoutePlaceChainJourneyTest {
         compose.onNodeWithText("1. 12 rue de la Gare — Ceillac, France").assertExists()
     }
 
+    @Test fun returningToDepartureRetiresArrivalResultsAndTheirRetry() {
+        var calls = 0
+        open { calls++; feature("12 rue de la Gare", "Ceillac", 6.78, 44.66, "housenumber", "address", null) }
+        compose.onNodeWithTag("route-shape-POINT_TO_POINT").performScrollTo().performClick()
+        compose.onNodeWithText("Ajouter l’arrivée").performScrollTo().performClick()
+        searchStep("12 rue de la Gare")
+        compose.onNodeWithTag(exactPlaceFixtureTag("""{"features":[${feature("12 rue de la Gare", "Ceillac", 6.78, 44.66, "housenumber", "address", null)}]}""")).performScrollTo().performClick()
+        compose.onNodeWithTag("place-confirm").assertExists()
+        compose.onNodeWithText("Revenir au point de départ").performScrollTo().performClick()
+        // The old arrival must not become a confirmable departure or a retryable search.
+        compose.onNodeWithTag("place-confirm").assertDoesNotExist()
+        compose.onNodeWithTag(exactPlaceFixtureTag("""{"features":[${feature("12 rue de la Gare", "Ceillac", 6.78, 44.66, "housenumber", "address", null)}]}""")).assertDoesNotExist()
+        compose.onNodeWithTag("route-departure-line").assertTextEquals("Départ · Ceillac")
+        compose.runOnIdle { controller!!.retry() }
+        compose.runOnIdle { assertEquals(1, calls) }
+        assertTrue(runBlocking { app.repo.current() }.none { it.kind in setOf("route", "activity", "session") })
+    }
+
+    @Test fun returningToDepartureDiscardsALateArrivalReply() {
+        val entered = CompletableDeferred<Unit>()
+        val release = CompletableDeferred<Unit>()
+        var calls = 0
+        open {
+            calls++
+            entered.complete(Unit)
+            withContext(NonCancellable) { release.await() }
+            feature("12 rue de la Gare", "Ceillac", 6.78, 44.66, "housenumber", "address", null)
+        }
+        try {
+            compose.onNodeWithTag("route-shape-POINT_TO_POINT").performScrollTo().performClick()
+            compose.onNodeWithText("Ajouter l’arrivée").performScrollTo().performClick()
+            searchStep("12 rue de la Gare")
+            compose.runOnIdle { assertTrue(entered.isCompleted) }
+            compose.onNodeWithText("Revenir au point de départ").performScrollTo().performClick()
+        } finally {
+            release.complete(Unit)
+        }
+        compose.waitForIdle()
+        compose.onNodeWithTag(exactPlaceFixtureTag("""{"features":[${feature("12 rue de la Gare", "Ceillac", 6.78, 44.66, "housenumber", "address", null)}]}""")).assertDoesNotExist()
+        compose.onNodeWithTag("route-departure-line").assertTextEquals("Départ · Ceillac")
+        compose.runOnIdle {
+            assertTrue(controller!!.state.value.places.isEmpty())
+            assertTrue(!controller!!.state.value.loading)
+            assertTrue(!controller!!.state.value.canRetry)
+            controller!!.retry()
+            assertEquals(1, calls)
+        }
+    }
+
+    @Test fun dismissingPlacesPreservesTheSelectedGeometry() {
+        val owner = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
+        var calls = 0
+        val routeController = RouteController(owner, RouteService {
+            if (it.contains("photon.komoot.io")) return@RouteService """{"features":[]}"""
+            calls++
+            """{"features":[${feature("12 rue de la Gare", "Ceillac", 6.78, 44.66, "housenumber", "address", null)}]}"""
+        })
+        val origin = GeoPoint(44.668, 6.777)
+        val end = GeoPoint(44.669, 6.778)
+        val route = com.programmesport.RunningRoute("retained-route", "Synthetic selected route", origin,
+            listOf(origin, end), com.programmesport.RouteMath.distance(origin, end), null, null,
+            mode = com.programmesport.RunMode.EASY, computedAt = 1)
+        try {
+            routeController.showSaved(route)
+            routeController.search("12 rue de la Gare", false)
+            assertTrue(routeController.state.value.places.isNotEmpty())
+            assertTrue(routeController.state.value.canRetry)
+            routeController.dismissPlaces()
+            assertEquals(route, routeController.state.value.selected)
+            assertEquals(listOf(route), routeController.state.value.routes)
+            assertTrue(routeController.state.value.places.isEmpty())
+            assertTrue(!routeController.state.value.canRetry)
+            routeController.retry()
+            assertEquals(1, calls)
+        } finally { owner.cancel() }
+    }
+
     @Test fun aLakeIsNotTurnedIntoAnExactStageAndCancelCreatesNothing() {
         open { feature("Lac Sainte-Anne", "Ceillac", 6.8117, 44.6168, "poi", "poi", "lac") }
         compose.onNodeWithTag("route-shape-POINT_TO_POINT").performScrollTo().performClick()
         compose.onNodeWithText("Ajouter l’arrivée").performScrollTo().performClick()
         searchStep("Lac Sainte-Anne")
-        compose.onNodeWithTag("outdoor-place-place-0").performScrollTo().performClick()
-        compose.onNodeWithText("n’est pas une position exacte", substring = true).assertExists()
+        compose.onNodeWithTag(exactPlaceFixtureTag("""{"features":[${feature("Lac Sainte-Anne", "Ceillac", 6.8117, 44.6168, "poi", "poi", "lac")}]}""")).performScrollTo().performClick()
+        compose.onNodeWithText("Ce lieu est une étendue d’eau. Choisis un point de départ sur la rive.").assertExists()
         compose.onNodeWithTag("place-confirm").assertDoesNotExist()
         compose.onNodeWithText("1. Lac Sainte-Anne", substring = true).assertDoesNotExist()
         compose.onNodeWithTag("place-on-map").performScrollTo().performClick()
         compose.onNodeWithText("Touche la carte pour placer", substring = true).assertExists()
         compose.onNodeWithText("1. Lac Sainte-Anne", substring = true).assertDoesNotExist()
+        // Nouvelle interface : la pose sur carte ferme le panneau ; on annule d'abord la pose
+        // (bouton du bandeau), puis la recherche entière par son bouton réel.
         compose.onNodeWithText("Annuler", substring=false).performClick()
+        compose.onNodeWithTag("place-cancel").performScrollTo().performClick()
         compose.onNodeWithTag("place-cancel").assertDoesNotExist()
         compose.onNodeWithText("1. Lac Sainte-Anne", substring = true).assertDoesNotExist()
         assertTrue(runBlocking { app.repo.current() }.none { it.kind in setOf("route", "activity", "session") })
@@ -111,10 +194,11 @@ class RoutePlaceChainJourneyTest {
         compose.onNodeWithText("Rechercher l’arrivée").performScrollTo().performClick()
     }
 
-    private fun open(body: (String) -> String) {
+    private fun open(body: suspend (String) -> String) {
         app = AppModel(ApplicationProvider.getApplicationContext())
         scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
-        controller = RouteController(scope!!, RouteService { url -> """{"features":[${body(url)}]}""" })
+        // La recherche mondiale part en parallèle de l'IGN : elle ne répond rien ici et ne compte pas comme appel IGN.
+        controller = RouteController(scope!!, RouteService { url -> if (url.contains("photon.komoot.io")) """{"features":[]}""" else """{"features":[${body(url)}]}""" })
         val snapshot = runBlocking {
             app.repo.reset()
             app.repo.put("settings", "preferences", Codec.json.encodeToString(Settings(departure = GeoPoint(44.668, 6.777), departureLabel = "Ceillac")))

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.OutdoorRoute2027JourneyTest" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:38:21.746Z" hostname="9539f5c5dc39" time="0.899">
+  <properties/>
+  <testcase name="anInterruptedLocalDownloadKeepsTheOldPackage" classname="com.programmesport.adaptive.OutdoorRoute2027JourneyTest" time="0.088"/>
+  <testcase name="passagesClimbsAndPreparationLeadToTheSamePoint" classname="com.programmesport.adaptive.OutdoorRoute2027JourneyTest" time="0.152"/>
+  <testcase name="anUncertainOutingSaysWhyAndShowsNoProgress" classname="com.programmesport.adaptive.OutdoorRoute2027JourneyTest" time="0.058"/>
+  <testcase name="touchingOrDraggingTheProfileReadsTheExactPoint" classname="com.programmesport.adaptive.OutdoorRoute2027JourneyTest" time="0.059"/>
+  <testcase name="theOutingShowsWhatIsLeftAndWhereIAmOnlyWhenReliable" classname="com.programmesport.adaptive.OutdoorRoute2027JourneyTest" time="0.066"/>
+  <testcase name="aReadyLocalPackageIsNotADownload" classname="com.programmesport.adaptive.OutdoorRoute2027JourneyTest" time="0.058"/>
+  <testcase name="theProfilePointIsChosenByTouchVisibleButtonsOrTalkBack" classname="com.programmesport.adaptive.OutdoorRoute2027JourneyTest" time="0.081"/>
+  <testcase name="trackingGivesProgressOnlyWhenReliable" classname="com.programmesport.adaptive.OutdoorRoute2027JourneyTest" time="0.051"/>
+  <testcase name="anImportedFileIsNotRecalculatedWhileTheCalculationRuns" classname="com.programmesport.adaptive.OutdoorRoute2027JourneyTest" time="0.05"/>
+  <testcase name="theRouteSaysWhatItIsAndWhatIsMissing" classname="com.programmesport.adaptive.OutdoorRoute2027JourneyTest" time="0.069"/>
+  <testcase name="theOutingControlsAndPositionReasonRemainAccessibleAtFontScaleTwo" classname="com.programmesport.adaptive.OutdoorRoute2027JourneyTest" time="0.066"/>
+  <testcase name="withoutACalculatedRouteNothingIsDrawn" classname="com.programmesport.adaptive.OutdoorRoute2027JourneyTest" time="0.042"/>
+  <testcase name="aMissingLocalPackageIsSaid" classname="com.programmesport.adaptive.OutdoorRoute2027JourneyTest" time="0.052"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

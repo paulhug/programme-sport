@@ -3,8 +3,7 @@ package com.programmesport.adaptive
 import androidx.compose.ui.test.*
 import androidx.lifecycle.ViewModelProvider
 import com.programmesport.healtharchive.HealthDataFiles
-import java.time.LocalDate
-import java.time.ZoneId
+import java.time.Instant
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -60,18 +59,23 @@ class DataSourcesJourney20261031Test {
             compose.onNodeWithText("Connecter une source").performClick()
             awaitText("Ton historique, relié à ses origines.")
             // 2. La carte Health Connect ouvre son écran d'import ; « Retour » ramène au hub, puis à Santé : rien n'est écrit.
+            compose.openSyncAdvanced() // sources live under « Réglages avancés »
             compose.onNodeWithTag("source-health_connect").performScrollTo().performClick()
-            awaitText("Autoriser la sélection Health Connect")
+            awaitText("La période à importer") // l’écran d’import Health Connect est ouvert
             compose.onNodeWithText("Retour").performScrollTo().performClick()
             awaitText("Ton historique, relié à ses origines.")
             compose.onNodeWithText("Retour").performScrollTo().performClick()
             awaitText("Aucune donnée Santé pour l'instant")
             // 3. Des données arrivent : la consultation les montre, données réelles et sources.
-            val today = LocalDate.now(ZoneId.systemDefault())
-            fun at(hour: Int) = today.atTime(hour, 0).atZone(ZoneId.systemDefault()).toInstant()
+            // All observations precede both this import and the home's earlier captured now.
+            // Civil times such as today 08:00 would correctly stay hidden during a night run.
+            val importedAt = Instant.now()
+            val weightAt = importedAt.minusSeconds(2 * 3600L)
+            val stepsFrom = importedAt.minusSeconds(90 * 60L)
+            val stepsUntil = importedAt.minusSeconds(30 * 60L)
             HealthFactFixture.put(database.data, listOf(
-                HealthFactFixture.record("w", a = at(8), b = at(8), v = 81, type = "WeightRecord"),
-                HealthFactFixture.record("s", a = at(9), b = at(10), v = 6_000, type = "StepsRecord"),
+                HealthFactFixture.record("w", a = weightAt, b = weightAt, v = 81, type = "WeightRecord"),
+                HealthFactFixture.record("s", a = stepsFrom, b = stepsUntil, v = 6_000, type = "StepsRecord"),
             ))
             cache.set(HealthDataFiles, database.data)
             compose.onNodeWithTag("nav-today").performClick()
@@ -87,7 +91,7 @@ class DataSourcesJourney20261031Test {
             compose.onNodeWithText("Retour").performScrollTo().performClick()
             awaitText("Poids")
             // 5. Couverture de l'état des lectures, puis retour système à l'accueil consulté.
-            compose.onNodeWithTag("health-coverage-entry").performScrollTo().performClick()
+            compose.openSyncAdvanced(); compose.onNodeWithTag("health-coverage-entry").performScrollTo().performClick()
             awaitText("Le calendrier de tes données")
             compose.runOnIdle { compose.activity.onBackPressedDispatcher.onBackPressed() }
             compose.waitForIdle()

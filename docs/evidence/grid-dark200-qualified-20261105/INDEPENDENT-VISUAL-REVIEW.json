@@ -1,0 +1,265 @@
+{
+  "checkedUtc": "2026-11-05T04:36:03.752556+00:00",
+  "source": "61fa2c61ea0b471a324f9425b0b3bb56589b937a",
+  "scope": "Actualqualifiedonecasegrand-sombre,15PNG/tree pairs visually reviewed; no replay",
+  "priorLight200": "Existingec5large15pairs read in grid3-visual-review; @Config2f source, no independentruntimefontscalar there",
+  "actualDark200": "ActivityruntimefontScale2, width360dp, uiMode33(night); explicitlocalOutdoorattribution1.3cap remains",
+  "originalPairs": [
+    {
+      "category": "accepted",
+      "name": "grand-sombre-01-corps.png",
+      "path": "/tmp/qualification-grid-dark200-20261105/collected-grid-exports/accepted/grand-sombre-01-corps.png",
+      "bytes": 129787,
+      "sha256": "1bf8efd600c9a0b1313f3ac9f6fdbefcc34e1a86be3127a5c6428ef8bb4ae15b"
+    },
+    {
+      "category": "accepted",
+      "name": "grand-sombre-01-corps.txt",
+      "path": "/tmp/qualification-grid-dark200-20261105/collected-grid-exports/accepted/grand-sombre-01-corps.txt",
+      "bytes": 40292,
+      "sha256": "65e72b735a8d6862185b5aa7b3a4088d9628e0d94f93b014738126b109565bc9"
+    },
+    {
+      "category": "accepted",
+      "name": "grand-sombre-01b-corps-bas.png",
+      "path": "/tmp/qualification-grid-dark200-20261105/collected-grid-exports/accepted/grand-sombre-01b-corps-bas.png",
+      "bytes": 104389,
+      "sha256": "73aed212ffdc12f3576badf0f11615f7f18b01738527bd07d8a995f3128691ad"
+    },
+    {
+      "category": "accepted",
+      "name": "grand-sombre-01b-corps-bas.txt",
+      "path": "/tmp/qualification-grid-dark200-20261105/collected-grid-exports/accepted/grand-sombre-01b-corps-bas.txt",
+      "bytes": 40254,
+      "sha256": "edcdf3e115689ee5f4aacc80d5249251e0521783a952d54f2c194894a0a8dd59"
+    },
+    {
+      "category": "accepted",
+      "name": "grand-sombre-02-progres.png",
+      "path": "/tmp/qualification-grid-dark200-20261105/collected-grid-exports/accepted/grand-sombre-02-progres.png",
+      "bytes": 149209,
+      "sha256": "df2c7f60bb6ba6120f80a87c7c62825ad8eade73126a42facd868ff43754f724"
+    },
+    {
+      "category": "accepted",
+      "name": "grand-sombre-02-progres.txt",
+      "path": "/tmp/qualification-grid-dark200-20261105/collected-grid-exports/accepted/grand-sombre-02-progres.txt",
+      "bytes": 53292,
+      "sha256": "4ebeec0815401b0f44f6538e29e06fe23b687c795f9e1ee60f4145b7ce288af8"
+    },
+    {
+      "category": "accepted",
+      "name": "grand-sombre-02b-progres-bas.png",
+      "path": "/tmp/qualification-grid-dark200-20261105/collected-grid-exports/accepted/grand-sombre-02b-progres-bas.png",
+      "bytes": 150574,
+      "sha256": "48529da8d0a646bb20ae74bcbaa9efe001907817a85b8ab3b02441f75a29f331"
+    },
+    {
+      "category": "accepted",
+      "name": "grand-sombre-02b-progres-bas.txt",
+      "path": "/tmp/qualification-grid-dark200-20261105/collected-grid-exports/accepted/grand-sombre-02b-progres-bas.txt",
+      "bytes": 53272,
+      "sha256": "b0a3d3ead16e170c82f21d1840409d8829e23d5e60f233df1dd084c8ef3c7290"
+    },
+    {
+      "category": "accepted",
+      "name": "grand-sombre-03-fil.png",
+      "path": "/tmp/qualification-grid-dark200-20261105/collected-grid-exports/accepted/grand-sombre-03-fil.png",
+      "bytes": 166226,
+      "sha256": "40af01566eb1c5c097745a159debb268ffd3e401890562fc8eddca1ee83da012"
+    },
+    {
+      "category": "accepted",
+      "name": "grand-sombre-03-fil.txt",
+      "path": "/tmp/qualification-grid-dark200-20261105/collected-grid-exports/accepted/grand-sombre-03-fil.txt",
+      "bytes": 33553,
+      "sha256": "3cb56356ffd740adc5dc33786b52a59606e19722f23191a527bf6b2604d0a0eb"
+    },
+    {
+      "category": "accepted",
+      "name": "grand-sombre-03b-fil-bas.png",
+      "path": "/tmp/qualification-grid-dark200-20261105/collected-grid-exports/accepted/grand-sombre-03b-fil-bas.png",
+      "bytes": 101958,
+      "sha256": "ce250dcfffd5c72fcd28173ef5bafbd3fd4ae73052c707e56da222457014b81d"
+    },
+    {
+      "category": "accepted",
+      "name": "grand-sombre-03b-fil-bas.txt",
+      "path": "/tmp/qualification-grid-dark200-20261105/collected-grid-exports/accepted/grand-sombre-03b-fil-bas.txt",
+      "bytes": 33530,
+      "sha256": "5c7898046ddc36766faae3362c7c67a04a3ac66eb5a828c1febc86b3b6d6d45c"
+    },
+    {
+      "category": "accepted",
+      "name": "grand-sombre-04-chapitres.png",
+      "path": "/tmp/qualification-grid-dark200-20261105/collected-grid-exports/accepted/grand-sombre-04-chapitres.png",
+      "bytes": 188064,
+      "sha256": "2cd73006dc9b130becb62ce9f0f56d3c84c42baf5adc34f5b0b008063315cf3a"
+    },
+    {
+      "category": "accepted",
+      "name": "grand-sombre-04-chapitres.txt",
+      "path": "/tmp/qualification-grid-dark200-20261105/collected-grid-exports/accepted/grand-sombre-04-chapitres.txt",
+      "bytes": 17123,
+      "sha256": "378068a59ec146d05a91034172f34fd2f775d0d69e50ae24263d0f550f32b96c"
+    },
+    {
+      "category": "accepted",
+      "name": "grand-sombre-04b-chapitres-bas.png",
+      "path": "/tmp/qualification-grid-dark200-20261105/collected-grid-exports/accepted/grand-sombre-04b-chapitres-bas.png",
+      "bytes": 119924,
+      "sha256": "0100909c29b433252d9a84df1489df7b1b29f40e2778f448bd6c0346a2f014ff"
+    },
+    {
+      "category": "accepted",
+      "name": "grand-sombre-04b-chapitres-bas.txt",
+      "path": "/tmp/qualification-grid-dark200-20261105/collected-grid-exports/accepted/grand-sombre-04b-chapitres-bas.txt",
+      "bytes": 36549,
+      "sha256": "39ec967abc9a5f456c5ed4a9f412f2ea25bac7ee1399c2bcdc478cbca0e82e86"
+    },
+    {
+      "category": "accepted",
+      "name": "grand-sombre-05-exercices.png",
+      "path": "/tmp/qualification-grid-dark200-20261105/collected-grid-exports/accepted/grand-sombre-05-exercices.png",
+      "bytes": 157954,
+      "sha256": "3d7ad660c4562c9c600b5608c8fc2f7beb2231c6de2611320d70b2c213d98ebc"
+    },
+    {
+      "category": "accepted",
+      "name": "grand-sombre-05-exercices.txt",
+      "path": "/tmp/qualification-grid-dark200-20261105/collected-grid-exports/accepted/grand-sombre-05-exercices.txt",
+      "bytes": 76725,
+      "sha256": "92c2ba645f9c52d51cd54cdb4b304bfbc20bf5d815790f77c0573cd02f7dd8ca"
+    },
+    {
+      "category": "accepted",
+      "name": "grand-sombre-06-fiche-exercice.png",
+      "path": "/tmp/qualification-grid-dark200-20261105/collected-grid-exports/accepted/grand-sombre-06-fiche-exercice.png",
+      "bytes": 202819,
+      "sha256": "8ebc5bdaaee741e864d5f2349626e8d8c35924e26951a940846552659d9dfa04"
+    },
+    {
+      "category": "accepted",
+      "name": "grand-sombre-06-fiche-exercice.txt",
+      "path": "/tmp/qualification-grid-dark200-20261105/collected-grid-exports/accepted/grand-sombre-06-fiche-exercice.txt",
+      "bytes": 45368,
+      "sha256": "fe7642d69a1aaac35fb3797c591355081aee48e01526b4b3087bfc8c908d1f2c"
+    },
+    {
+      "category": "accepted",
+      "name": "grand-sombre-07-studio.png",
+      "path": "/tmp/qualification-grid-dark200-20261105/collected-grid-exports/accepted/grand-sombre-07-studio.png",
+      "bytes": 60804,
+      "sha256": "88093e4e40d328c0d1bc43560cdcba74a71716a9d261e4d40e7d2ed1b17970d0"
+    },
+    {
+      "category": "accepted",
+      "name": "grand-sombre-07-studio.txt",
+      "path": "/tmp/qualification-grid-dark200-20261105/collected-grid-exports/accepted/grand-sombre-07-studio.txt",
+      "bytes": 33206,
+      "sha256": "ebc225646a9a3fe1f68b79c95ce4168a65ece44e594d35ea9bc4b5ca8974b78d"
+    },
+    {
+      "category": "accepted",
+      "name": "grand-sombre-08-parametres.png",
+      "path": "/tmp/qualification-grid-dark200-20261105/collected-grid-exports/accepted/grand-sombre-08-parametres.png",
+      "bytes": 213054,
+      "sha256": "cc8b408f39f597facef340c3a8e865aab0203f4c077daf099cf973c752c29136"
+    },
+    {
+      "category": "accepted",
+      "name": "grand-sombre-08-parametres.txt",
+      "path": "/tmp/qualification-grid-dark200-20261105/collected-grid-exports/accepted/grand-sombre-08-parametres.txt",
+      "bytes": 37435,
+      "sha256": "13c2746990a6b7b6cc7dfc8c2a4d17e789dac5e580333beb9dfa9dc36c5c9fcf"
+    },
+    {
+      "category": "accepted",
+      "name": "grand-sombre-08b-parametres-bas.png",
+      "path": "/tmp/qualification-grid-dark200-20261105/collected-grid-exports/accepted/grand-sombre-08b-parametres-bas.png",
+      "bytes": 88988,
+      "sha256": "9288664911a9f53ada22e15902876f114713a39f3e3abfc963693e5eeb5765ea"
+    },
+    {
+      "category": "accepted",
+      "name": "grand-sombre-08b-parametres-bas.txt",
+      "path": "/tmp/qualification-grid-dark200-20261105/collected-grid-exports/accepted/grand-sombre-08b-parametres-bas.txt",
+      "bytes": 37419,
+      "sha256": "90b69ce8e94d6e8495b6eb82648c61dacb11da8c7da087c36ca53b35b8950d63"
+    },
+    {
+      "category": "accepted",
+      "name": "grand-sombre-08c-parametres-fin.png",
+      "path": "/tmp/qualification-grid-dark200-20261105/collected-grid-exports/accepted/grand-sombre-08c-parametres-fin.png",
+      "bytes": 158210,
+      "sha256": "1ed80f764a50fc88c2d421cdcd03147cdf105f0903c79556fe3c1285354b0736"
+    },
+    {
+      "category": "accepted",
+      "name": "grand-sombre-08c-parametres-fin.txt",
+      "path": "/tmp/qualification-grid-dark200-20261105/collected-grid-exports/accepted/grand-sombre-08c-parametres-fin.txt",
+      "bytes": 37671,
+      "sha256": "8bee6593a3a5887ccce209d023223db587da6f71ff4ddb92c43a7219b1971b43"
+    },
+    {
+      "category": "accepted",
+      "name": "grand-sombre-09-explorer.png",
+      "path": "/tmp/qualification-grid-dark200-20261105/collected-grid-exports/accepted/grand-sombre-09-explorer.png",
+      "bytes": 86986,
+      "sha256": "496fd1872ed05539cd9b0d2865ab50e320087c0b3beff778ce6be72c5d5a4bb6"
+    },
+    {
+      "category": "accepted",
+      "name": "grand-sombre-09-explorer.txt",
+      "path": "/tmp/qualification-grid-dark200-20261105/collected-grid-exports/accepted/grand-sombre-09-explorer.txt",
+      "bytes": 17073,
+      "sha256": "31e175709a36fcfdcb8dec9fa39e0e1e8487c80d48c4e8722a2262cdbee08aa3"
+    }
+  ],
+  "probeValues": {
+    "configuration": {
+      "config": "grand-sombre",
+      "fontScale": 2,
+      "screenWidthDp": 360,
+      "uiMode": 33,
+      "limits": "Activity resources; individual components can retain explicit local font caps"
+    },
+    "studio-add-reached": {
+      "config": "grand-sombre",
+      "phase": "studio-add-reached",
+      "nodeId": 2503,
+      "bounds": "Rect.fromLTRB(0.0, 82.0, 360.0, 581.0)",
+      "value": 6,
+      "max": 3991
+    },
+    "settings-before-end": {
+      "config": "grand-sombre",
+      "phase": "settings-before-end",
+      "nodeId": 2705,
+      "bounds": "Rect.fromLTRB(0.0, 50.0, 360.0, 616.0)",
+      "value": 1014,
+      "max": 6976
+    },
+    "settings-after-end": {
+      "config": "grand-sombre",
+      "phase": "settings-after-end",
+      "nodeId": 2705,
+      "bounds": "Rect.fromLTRB(0.0, 50.0, 360.0, 616.0)",
+      "value": 6976,
+      "max": 6976
+    }
+  },
+  "observations": [
+    "StudioactualDialogpictured, Addtabclick/display/selected/fullviewportchecks passed in actualJUnit; reachedownerscroll6 resolvesprior6pxclipquestion throughstandardaction",
+    "TestreturnsStudioscrolltop beforePNG, so finalPNGcanagainshowpartiallyclippedAddtab; thisdoesnotnegatepassedreachabilityaction",
+    "Settingsactualscroll1014->6976,max6976; final08cshowsapplication/versionfooter, trueend unlikeprior2029/7014",
+    "Partialtabs/chips/contentinotherframeshaveScrollBy/ranges; no newlyprovenunreachableaction/content",
+    "No new visible defect established requiring productpatch"
+  ],
+  "limits": [
+    "Hostsyntheticpixelsandsemantics, notphysical/Claudeestheticvisa",
+    "Notalloffscreenactionsreplayed; only actualselectedStudioandSettingsassertions acquired",
+    "15darknewpairs donotretconoldFullBEred orold08cfilename",
+    "No Gradle/ADB/rootmodification"
+  ]
+}

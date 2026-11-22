@@ -200,9 +200,9 @@ object AssistantSignals {
         "te", "plait", "stp", "svp", "merci", "fais", "le", "la", "moi", "sur", "avec", "plaisir", "bonne", "idee",
     )
     private val YES_HEAD = Regex(
-        "^(?:oui|ouais|ouaip|ok|okay|okey|d accord|dac|vas y|go|parfait|super|top|yes|yep|carrement|volontiers|banco|" +
-            "valide|je confirme|confirme|ca marche|c est parti|allons y|allez|bonne idee|avec plaisir|bien sur|" +
-            "fais le|fais la|evidemment|absolument|exactement)\\b",
+        "^(?:oui|ouais|ouaip|ok|okay|okey|d accord|dac|vas y|yes|yep|carrement|volontiers|banco|parfait|" +
+            "valide|je confirme|confirme|ca marche|c est parti|allons y|bonne idee|avec plaisir|bien sur|" +
+            "fais le|fais la)\\b",
     )
     private val NO_HEAD = Regex(
         "^(?:non|nan|pas maintenant|plus tard|laisse tomber|laisse|annule|non merci|pas besoin|stop|pas pour l instant|" +

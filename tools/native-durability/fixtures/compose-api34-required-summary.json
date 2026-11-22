@@ -1,0 +1,231 @@
+{
+  "status": "NON_REPRODUCTION_NO_CULPRIT",
+  "source": "0f283ba2dc21a0d1b90ec72359634b312ef77090",
+  "smokePatchSha256": "e4b752dde474356c77b54ab29186eef09c4a499756d3b8cc56ce1218671fe2fb",
+  "rows": [
+    {
+      "source": "02a9f791cd0153d42258afa4032842a6c8d0e43a",
+      "repeat": 0,
+      "verdict": "PASS",
+      "exceptionClass": null,
+      "api": 34,
+      "abi": "x86_64",
+      "gpu": "swiftshader_indirect",
+      "freshAvd": true,
+      "smokePatchSha256": "e4b752dde474356c77b54ab29186eef09c4a499756d3b8cc56ce1218671fe2fb",
+      "oracle": "COMPOSE",
+      "overlays": [
+        [
+          "tools/native-durability/fixtures/native-ready-smoke-status-0b592.patch",
+          "4ea1e95fb2d91c2af97f359690fb39bb1e0f86a4a1ea23262d4fde60bc93835c"
+        ],
+        [
+          "tools/native-durability/fixtures/native-compose-ready-smoke-status-0b592.patch",
+          "e4b752dde474356c77b54ab29186eef09c4a499756d3b8cc56ce1218671fe2fb"
+        ]
+      ],
+      "buildReused": false,
+      "sourceTree": "1f96a0b01fc83f35e417c9cc97ca8d3d5a11d8ec",
+      "buildReceiptDirectory": "00-02a9f791-0",
+      "apks": [
+        {
+          "name": "app-ui-debug.apk",
+          "sha256": "cef0459c1989464cd388e6949e0cb00350ea4b94ec3f3be9673b61302e4ac23d",
+          "bytes": 197335722
+        },
+        {
+          "name": "app-ui-debug-androidTest.apk",
+          "sha256": "d1b224d214514ba8426956f89f49a04611f2fae49cb1c4857c6f2bb8c00141f7",
+          "bytes": 4603693
+        }
+      ],
+      "postBuildFreeSpaceReady": true,
+      "preBootKvmReady": true,
+      "instrumentationExit": 0,
+      "receipt": {
+        "completedWithinWait": true,
+        "stageAtDeadline": "MAP_READY_CALLBACK",
+        "firstViewElapsedNs": 971044905,
+        "callbackElapsedNs": 1014930866,
+        "failureClass": null,
+        "testPid": 4015,
+        "mainPid": 4015,
+        "javaTerminal": "{\"attached\":true,\"shown\":true,\"width\":320,\"height\":616,\"hardware\":true,\"texturePresent\":true,\"textureAvailable\":true,\"lifecycle\":\"RESUMED\",\"ownerPresent\":true,\"callbackViewStillOwned\":true,\"createdDelta\":1,\"destroyedDelta\":0}",
+        "productionCallbackSeparatelyObserved": false
+      }
+    },
+    {
+      "source": "02a9f791cd0153d42258afa4032842a6c8d0e43a",
+      "repeat": 1,
+      "verdict": "PASS",
+      "exceptionClass": null,
+      "api": 34,
+      "abi": "x86_64",
+      "gpu": "swiftshader_indirect",
+      "freshAvd": true,
+      "smokePatchSha256": "e4b752dde474356c77b54ab29186eef09c4a499756d3b8cc56ce1218671fe2fb",
+      "oracle": "COMPOSE",
+      "overlays": [
+        [
+          "tools/native-durability/fixtures/native-ready-smoke-status-0b592.patch",
+          "4ea1e95fb2d91c2af97f359690fb39bb1e0f86a4a1ea23262d4fde60bc93835c"
+        ],
+        [
+          "tools/native-durability/fixtures/native-compose-ready-smoke-status-0b592.patch",
+          "e4b752dde474356c77b54ab29186eef09c4a499756d3b8cc56ce1218671fe2fb"
+        ]
+      ],
+      "buildReused": true,
+      "sourceTree": "1f96a0b01fc83f35e417c9cc97ca8d3d5a11d8ec",
+      "buildReceiptDirectory": "00-02a9f791-0",
+      "apks": [
+        {
+          "name": "app-ui-debug.apk",
+          "sha256": "cef0459c1989464cd388e6949e0cb00350ea4b94ec3f3be9673b61302e4ac23d",
+          "bytes": 197335722
+        },
+        {
+          "name": "app-ui-debug-androidTest.apk",
+          "sha256": "d1b224d214514ba8426956f89f49a04611f2fae49cb1c4857c6f2bb8c00141f7",
+          "bytes": 4603693
+        }
+      ],
+      "postBuildFreeSpaceReady": true,
+      "preBootKvmReady": true,
+      "instrumentationExit": 0,
+      "receipt": {
+        "completedWithinWait": true,
+        "stageAtDeadline": "MAP_READY_CALLBACK",
+        "firstViewElapsedNs": 1099193627,
+        "callbackElapsedNs": 1144278147,
+        "failureClass": null,
+        "testPid": 4182,
+        "mainPid": 4182,
+        "javaTerminal": "{\"attached\":true,\"shown\":true,\"width\":320,\"height\":616,\"hardware\":true,\"texturePresent\":true,\"textureAvailable\":true,\"lifecycle\":\"RESUMED\",\"ownerPresent\":true,\"callbackViewStillOwned\":true,\"createdDelta\":1,\"destroyedDelta\":0}",
+        "productionCallbackSeparatelyObserved": false
+      }
+    },
+    {
+      "source": "f220864f5f3cea81e64e2f42c48843a61ff28fa2",
+      "repeat": 0,
+      "verdict": "PASS",
+      "exceptionClass": null,
+      "api": 34,
+      "abi": "x86_64",
+      "gpu": "swiftshader_indirect",
+      "freshAvd": true,
+      "smokePatchSha256": "e4b752dde474356c77b54ab29186eef09c4a499756d3b8cc56ce1218671fe2fb",
+      "oracle": "COMPOSE",
+      "overlays": [
+        [
+          "tools/native-durability/fixtures/native-ready-smoke-status-0b592.patch",
+          "4ea1e95fb2d91c2af97f359690fb39bb1e0f86a4a1ea23262d4fde60bc93835c"
+        ],
+        [
+          "tools/native-durability/fixtures/native-compose-ready-smoke-status-0b592.patch",
+          "e4b752dde474356c77b54ab29186eef09c4a499756d3b8cc56ce1218671fe2fb"
+        ]
+      ],
+      "buildReused": false,
+      "sourceTree": "269be7a83cb3309a49aa027e701030f321323c1b",
+      "buildReceiptDirectory": "02-f220864f-0",
+      "apks": [
+        {
+          "name": "app-ui-debug.apk",
+          "sha256": "43612f6bd0eb563888deae3ee600fe2f03a4f47fcbdd4ba16475768d4a6ed2f5",
+          "bytes": 197417642
+        },
+        {
+          "name": "app-ui-debug-androidTest.apk",
+          "sha256": "2a4d6a0272e84d05b8c26c48aaeaecc3def2bec538de8b42bc53ac81d44cc2a7",
+          "bytes": 4615801
+        }
+      ],
+      "postBuildFreeSpaceReady": true,
+      "preBootKvmReady": true,
+      "instrumentationExit": 0,
+      "receipt": {
+        "completedWithinWait": true,
+        "stageAtDeadline": "MAP_READY_CALLBACK",
+        "firstViewElapsedNs": 980617138,
+        "callbackElapsedNs": 1025274758,
+        "failureClass": null,
+        "testPid": 4125,
+        "mainPid": 4125,
+        "javaTerminal": "{\"attached\":true,\"shown\":true,\"width\":320,\"height\":616,\"hardware\":true,\"texturePresent\":true,\"textureAvailable\":true,\"lifecycle\":\"RESUMED\",\"ownerPresent\":true,\"callbackViewStillOwned\":true,\"createdDelta\":1,\"destroyedDelta\":0}",
+        "productionCallbackSeparatelyObserved": false
+      }
+    },
+    {
+      "source": "f220864f5f3cea81e64e2f42c48843a61ff28fa2",
+      "repeat": 1,
+      "verdict": "PASS",
+      "exceptionClass": null,
+      "api": 34,
+      "abi": "x86_64",
+      "gpu": "swiftshader_indirect",
+      "freshAvd": true,
+      "smokePatchSha256": "e4b752dde474356c77b54ab29186eef09c4a499756d3b8cc56ce1218671fe2fb",
+      "oracle": "COMPOSE",
+      "overlays": [
+        [
+          "tools/native-durability/fixtures/native-ready-smoke-status-0b592.patch",
+          "4ea1e95fb2d91c2af97f359690fb39bb1e0f86a4a1ea23262d4fde60bc93835c"
+        ],
+        [
+          "tools/native-durability/fixtures/native-compose-ready-smoke-status-0b592.patch",
+          "e4b752dde474356c77b54ab29186eef09c4a499756d3b8cc56ce1218671fe2fb"
+        ]
+      ],
+      "buildReused": true,
+      "sourceTree": "269be7a83cb3309a49aa027e701030f321323c1b",
+      "buildReceiptDirectory": "02-f220864f-0",
+      "apks": [
+        {
+          "name": "app-ui-debug.apk",
+          "sha256": "43612f6bd0eb563888deae3ee600fe2f03a4f47fcbdd4ba16475768d4a6ed2f5",
+          "bytes": 197417642
+        },
+        {
+          "name": "app-ui-debug-androidTest.apk",
+          "sha256": "2a4d6a0272e84d05b8c26c48aaeaecc3def2bec538de8b42bc53ac81d44cc2a7",
+          "bytes": 4615801
+        }
+      ],
+      "postBuildFreeSpaceReady": true,
+      "preBootKvmReady": true,
+      "instrumentationExit": 0,
+      "receipt": {
+        "completedWithinWait": true,
+        "stageAtDeadline": "MAP_READY_CALLBACK",
+        "firstViewElapsedNs": 884848112,
+        "callbackElapsedNs": 971519465,
+        "failureClass": null,
+        "testPid": 3910,
+        "mainPid": 3910,
+        "javaTerminal": "{\"attached\":true,\"shown\":true,\"width\":320,\"height\":616,\"hardware\":true,\"texturePresent\":true,\"textureAvailable\":true,\"lifecycle\":\"RESUMED\",\"ownerPresent\":true,\"callbackViewStillOwned\":true,\"createdDelta\":1,\"destroyedDelta\":0}",
+        "productionCallbackSeparatelyObserved": false
+      }
+    }
+  ],
+  "physicalDeviceClaim": false,
+  "oracle": "COMPOSE",
+  "overlays": [
+    [
+      "tools/native-durability/fixtures/native-ready-smoke-status-0b592.patch",
+      "4ea1e95fb2d91c2af97f359690fb39bb1e0f86a4a1ea23262d4fde60bc93835c"
+    ],
+    [
+      "tools/native-durability/fixtures/native-compose-ready-smoke-status-0b592.patch",
+      "e4b752dde474356c77b54ab29186eef09c4a499756d3b8cc56ce1218671fe2fb"
+    ]
+  ],
+  "prerequisite": {
+    "source": "a174154f77d4eb5589938fce24b4aeda2547cc5b",
+    "summarySha256": "9218da48502db0a7432c241460b3b1a6e1a32b983b01eb8d28309572315912af",
+    "provenanceSha256": "2e8fc3c4850f777d11e2cd591015a7380f2d4f3a5af674b2e8e0e12326093229",
+    "rootVerifiedRun": 41951104823,
+    "rootReceivedArtifactSha256": "f14e2176f81a05c56cf54737a20f8cb4a270ba41995524dab90dbf45de5c2f18",
+    "independentAuthenticationClaim": false
+  }
+}

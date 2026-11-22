@@ -33,7 +33,7 @@ class OutdoorMapLocationTest {
     private fun cameraMode()=compose.onNodeWithTag("map-gestures").fetchSemanticsNode()
         .config[SemanticsProperties.StateDescription]
 
-    @Test fun plannerKeepsLiveViewportPrivateAfterStoppingAndDoesNotSaveThePosition() {
+    @Test fun plannerKeepsTheBackgroundEnabledAcrossGpsActivationWithoutSavingThePosition() {
         val application=ApplicationProvider.getApplicationContext<TestSportApplication>()
         shadowOf(application).denyPermissions(Manifest.permission.ACCESS_FINE_LOCATION,Manifest.permission.ACCESS_COARSE_LOCATION)
         val vm=AppModel(application)
@@ -46,11 +46,12 @@ class OutdoorMapLocationTest {
         compose.onNodeWithTag("outdoor-live-network-paused").assertDoesNotExist()
         compose.onNodeWithTag("outdoor-layers-button").performClick()
         compose.onNodeWithTag("outdoor-location-activate").performScrollTo().performClick()
-        compose.onNodeWithTag("outdoor-live-network-paused").performScrollTo().assertIsDisplayed()
+        assertTrue(MapBackgroundPreference(application.getSharedPreferences(MapBackgroundPreference.FILE,android.content.Context.MODE_PRIVATE)).value)
         compose.onNodeWithTag("outdoor-location-stop").performScrollTo().performClick()
+        compose.onNodeWithTag("outdoor-location-detail").performScrollTo().performClick()
         compose.onNodeWithText("Localisation inactive").assertExists()
-        compose.onNodeWithTag("outdoor-live-network-paused").performScrollTo().assertIsDisplayed()
-        compose.onNodeWithText("Autoriser les fonds IGN / OSM autour de ma position").assertExists()
+        assertTrue(MapBackgroundPreference(application.getSharedPreferences(MapBackgroundPreference.FILE,android.content.Context.MODE_PRIVATE)).value)
+        compose.onNodeWithText("Autoriser les fonds IGN / OSM autour de ma position").assertDoesNotExist()
         assertTrue(runBlocking {vm.repo.current()}.none {it.kind in setOf("route","activity","session")})
     }
 
@@ -74,7 +75,7 @@ class OutdoorMapLocationTest {
         assertTrue(cameraMode().contains("Position indisponible"))
     }
 
-    @Test fun onlineBackgroundRequiresDistinctLiveConsentAndExternalCentreRequiresAnExplicitAction() {
+    @Test fun onlinePreferenceIsIndependentFromGpsAndExternalCentreRequiresAnExplicitAction() {
         assertFalse(outdoorOnlineAllowed(true,true,false))
         assertTrue(outdoorOnlineAllowed(true,true,true))
         assertTrue(outdoorOnlineAllowed(true,false,false))
@@ -84,14 +85,15 @@ class OutdoorMapLocationTest {
             NativeRouteMap(point,null,null,false,location=OutdoorLocationState(OutdoorLocationStatus.ACTIVE,
                 OutdoorLocationPermission.APPROXIMATE,fix(accuracy=2000.0)),locationEnabled=enabled,privateViewport=true)
         }}}
+        compose.onNodeWithTag("map-about").performScrollTo().performClick()
         compose.onNodeWithTag("open-topo25").performScrollTo().performClick()
-        compose.onNodeWithText("Ouvrir la zone chez IGN ?").assertIsDisplayed()
+        compose.onNodeWithText("Ouvrir la zone chez IGN ?").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("Rester sur l’appareil").performClick()
         compose.onNodeWithText("Ouvrir la zone chez IGN ?").assertDoesNotExist()
         compose.runOnIdle {enabled=false}
         // The retained viewport is still private after acquisition has stopped.
         compose.onNodeWithTag("open-topo25").performScrollTo().performClick()
-        compose.onNodeWithText("Ouvrir la zone chez IGN ?").assertIsDisplayed()
+        compose.onNodeWithText("Ouvrir la zone chez IGN ?").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("Rester sur l’appareil").performClick()
     }
 

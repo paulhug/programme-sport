@@ -41,6 +41,16 @@ object GuideThumbnails {
             "Marche farmer : pied gauche devant, un haltère par main, buste droit, charges basses."),
         "db_step_up" to Choice(1f, "Debout sur la marche",
             "Les deux pieds sur la box, genoux tendus, haltères le long du corps."),
+        "burpee" to Choice(0.55f, "Pompe basse",
+            "Burpee avec pompe : poitrine proche du sol, mains plantées — le cœur du geste."),
+        "box_jump" to Choice(0.8f, "Réception",
+            "Deux pieds sur la box, genoux souples : distinct du step-up."),
+        "front_plank" to Choice(0.5f, "Maintien",
+            "Ligne talons–tête sur avant-bras : le gainage isométrique, sans fausse amplitude."),
+        "hip_thrust" to Choice(1f, "Haut",
+            "Bassin haut, dos sur le banc : l'alignement épaules–bassin–genoux nomme le geste."),
+        "reverse_lunge" to Choice(1f, "Bas",
+            "Fente arrière basse : genou avant fléchi, pas arrière lisible — debout, le geste disparaît."),
     )
 
     /**
@@ -49,19 +59,11 @@ object GuideThumbnails {
      * Codex copie les entrées retenues dans CHOICES à l'admission.
      */
     val CANDIDATE_CHOICES: Map<String, Choice> = mapOf(
-        "reverse_lunge" to Choice(1f, "Bas",
-            "Fente arrière basse : genou avant fléchi, pas arrière lisible — debout, le geste disparaît."),
         "strict_press" to Choice(0.5f, "Poussée",
             "Barre à mi-course devant le visage : départ aux épaules et verrouillage se lisent ensemble."),
-        "hip_thrust" to Choice(1f, "Haut",
-            "Bassin haut, dos sur le banc : l'alignement épaules–bassin–genoux nomme le geste."),
 
-        "front_plank" to Choice(0.5f, "Maintien",
-            "Ligne talons–tête sur avant-bras : le gainage isométrique, sans fausse amplitude."),
         "dips" to Choice(1f, "Bas",
             "Corps bas entre les barres, coudes fléchis : le dip se reconnaît ; bras tendus, ce n'est qu'un appui."),
-        "goblet_squat" to Choice(1f, "Bas",
-            "Squat bas, kettlebell contre la poitrine : charge frontale et profondeur se lisent ensemble."),
         "dead_hang" to Choice(0.5f, "Maintien",
             "Suspension active : bras tendus, pieds hors sol, épaules engagées."),
         "bear_crawl" to Choice(0.5f, "Pas croisé",
@@ -74,10 +76,8 @@ object GuideThumbnails {
             "Traction à la corde : main avancée, mou derrière, genoux souples."),
         "bulgarian_split" to Choice(1f, "Bas",
             "Pied avant au sol, dessus du pied arrière sur le banc, cuisse avant proche de l'horizontale."),
-        "burpee" to Choice(0.55f, "Pompe basse",
-            "Burpee avec pompe : poitrine proche du sol, mains plantées — le cœur du geste."),
-        "box_jump" to Choice(0.8f, "Réception",
-            "Deux pieds sur la box, genoux souples : distinct du step-up."),
+        "goblet_squat" to Choice(1f, "Bas",
+            "Squat bas, kettlebell contre la poitrine : charge frontale et profondeur se lisent ensemble."),
     )
 
     /** Rendu léger, carré, sans texte : ce que la liste montre. */

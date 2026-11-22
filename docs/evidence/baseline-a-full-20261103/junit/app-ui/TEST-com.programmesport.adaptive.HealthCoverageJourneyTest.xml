@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.HealthCoverageJourneyTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:28:11.845Z" hostname="9539f5c5dc39" time="3.585">
+  <properties/>
+  <testcase name="calendarShowsRealSourceDaysAndPreservesMonthChannelAndSelection" classname="com.programmesport.adaptive.HealthCoverageJourneyTest" time="1.818"/>
+  <testcase name="unreadableProducerBackfillLeavesTheChannelCalendarAvailableAndDoesNotBecomeUnknownSamsungData" classname="com.programmesport.adaptive.HealthCoverageJourneyTest" time="0.246"/>
+  <testcase name="oldPausedImportDoesNotHideANewerConfirmationOrItsRequestedWindow" classname="com.programmesport.adaptive.HealthCoverageJourneyTest" time="0.188"/>
+  <testcase name="futureCalendarDaysAreNotOfferedAsMissingDataToInspect" classname="com.programmesport.adaptive.HealthCoverageJourneyTest" time="0.078"/>
+  <testcase name="healthConnectProducerFiltersKeepUnknownExplicitAndDoNotMixInSamsungDirect" classname="com.programmesport.adaptive.HealthCoverageJourneyTest" time="0.53"/>
+  <testcase name="oldPausedImportDoesNotHideANewerReadingOrItsRequestedWindow" classname="com.programmesport.adaptive.HealthCoverageJourneyTest" time="0.183"/>
+  <testcase name="coverageCalendarIsReadableWithLargeTypeInLightAndDarkAndEmptyDaysRemainInspectable" classname="com.programmesport.adaptive.HealthCoverageJourneyTest" time="0.529"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

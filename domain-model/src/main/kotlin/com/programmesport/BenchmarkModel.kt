@@ -3,7 +3,7 @@ package com.programmesport
 import kotlinx.serialization.Serializable
 
 object BenchmarkDefinitions {
-    val distances = listOf(5000.0, 10000.0, 15000.0, 21000.0, 30000.0, 42000.0)
+    val distances = listOf(5000.0, 10000.0, 15000.0, 21000.0, 30000.0, 42000.0, 21097.5, 42195.0)
     const val SHUTTLE_VERSION = "ps-leger20-8p5-nearest60-v1"
 }
 
@@ -44,6 +44,46 @@ data class BenchmarkConditions(
     @OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)
     @kotlinx.serialization.EncodeDefault(kotlinx.serialization.EncodeDefault.Mode.NEVER)
     val battery: BenchmarkBatteryContext? = null,
+    /** Optional measured manual protocol context. Legacy/guided results keep their exact encoding. */
+    @OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)
+    @kotlinx.serialization.EncodeDefault(kotlinx.serialization.EncodeDefault.Mode.NEVER)
+    val manual: ManualProtocolConditions? = null,
+)
+
+/** Closed fields only; the D35 backend validates exact protocol/version and comparability. */
+@Serializable
+data class ManualProtocolConditions(
+    val protocol: String,
+    val axis: String? = null,
+    val side: String? = null,
+    val surface: String? = null,
+    val terrain: String? = null,
+    val modality: String? = null,
+    val segmentId: String? = null,
+    val ascentM: Double? = null,
+    val weather: String? = null,
+    /** Personal segment orientation, explicitly declared; never inferred from its name. */
+    @OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)
+    @kotlinx.serialization.EncodeDefault(kotlinx.serialization.EncodeDefault.Mode.NEVER)
+    val segmentDirection: String? = null,
+    /** null is unknown, not a declaration that poles were absent. */
+    @OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)
+    @kotlinx.serialization.EncodeDefault(kotlinx.serialization.EncodeDefault.Mode.NEVER)
+    val poles: Boolean? = null,
+    /** Actual chosen bag mass for a personal itinerary; absence remains unknown. */
+    @OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)
+    @kotlinx.serialization.EncodeDefault(kotlinx.serialization.EncodeDefault.Mode.NEVER)
+    val carriedKg: Double? = null,
+    /** D35 manual pushup context: null remains unknown, never a maximum or inferred RIR. */
+    @OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)
+    @kotlinx.serialization.EncodeDefault(kotlinx.serialization.EncodeDefault.Mode.NEVER)
+    val variant: String? = null,
+    @OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)
+    @kotlinx.serialization.EncodeDefault(kotlinx.serialization.EncodeDefault.Mode.NEVER)
+    val amplitude: String? = null,
+    @OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)
+    @kotlinx.serialization.EncodeDefault(kotlinx.serialization.EncodeDefault.Mode.NEVER)
+    val margin: String? = null,
 )
 
 @Serializable
@@ -119,6 +159,10 @@ data class BenchmarkRun(
     val scoreNote: String? = null,
     val corrections: List<String> = emptyList(),
     val audioClock: BenchmarkClock? = null,
+    /** Observed STOP/INTERRUPT UTC+monotone clock; absent on legacy records. */
+    @OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)
+    @kotlinx.serialization.EncodeDefault(kotlinx.serialization.EncodeDefault.Mode.NEVER)
+    val effortEndClock: BenchmarkClock? = null,
 )
 
 @Serializable

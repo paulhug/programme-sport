@@ -158,6 +158,25 @@ class OutdoorGuidanceChainTest {
         assertEquals("Annonce non rendue ; le texte reste affiché.",g.state.value.message)
     }
 
+    @Test fun aJournalRejectedJumpCannotAdvanceRouteGuidanceOrTriggerAnArrival()=runBlocking {
+        val out=Heard();val g=guidance(out);val r=recording(g)
+        r.start(OutdoorKind.RUN,"Synthetic rejected source",route.distanceM,route.id,true,true)
+        assertTrue(g.open(route,OutdoorKind.RUN))
+        feed(r,walk(0,3))
+        val before=g.state.value
+        val said=out.spoken.size;val pulses=out.haptics.size
+        time=time.plusSeconds(1)
+        r.accept(end.lat,end.lon,time,4.0,null)
+        assertEquals(SampleUse.JUMP,store.loadRecording(r.state.value.metadata!!.id)!!.samples.last().use)
+        assertEquals(before.update,g.state.value.update)
+        assertEquals(before.lastFixTimeMs,g.state.value.lastFixTimeMs)
+        assertTrue(g.state.value.active)
+        assertEquals(said,out.spoken.size);assertEquals(pulses,out.haptics.size)
+        assertTrue(out.paused>0)
+        assertEquals(OutdoorRecordingPhase.RECORDING,r.state.value.phase)
+        r.finish()
+    }
+
     companion object {
         fun densify(points:List<GeoPoint>,stepM:Double=20.0):List<GeoPoint> {
             val out=ArrayList<GeoPoint>()

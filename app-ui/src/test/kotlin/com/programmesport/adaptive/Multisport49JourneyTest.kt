@@ -49,6 +49,9 @@ class Multisport49JourneyTest {
         assertEquals("walk",started.plan.sport)
         assertTrue(started.plan.steps.any {it.block==Block.MAIN && it.sets>1})
         assertTrue(started.actual.isEmpty())
+        // Audit du 21/11 (n° 5) : une séance à la demande neuve a son horloge de séance (sinon « Durée inconnue » d'emblée).
+        assertNotNull("horloge de séance posée au départ", started.timing)
+        assertNotEquals(com.programmesport.SessionClockIssue.LEGACY_NO_ORIGIN, started.timing?.issue)
 
     }
     @Test fun swimmingWithoutPoolIsRefusedAndNewCrawlDetailHasWrittenInstructionsOnly() {

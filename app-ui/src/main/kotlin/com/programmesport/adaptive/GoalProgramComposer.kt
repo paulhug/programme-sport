@@ -12,8 +12,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.programmesport.*
-import kotlinx.serialization.decodeFromString
-import kotlinx.serialization.encodeToString
 import java.util.UUID
 
 /** Draft only: the canonical journal is updated once, on final confirmation. */
@@ -24,18 +22,49 @@ internal fun GoalProgramComposer(
     dismiss: () -> Unit,
     busy: Boolean = false,
     failure: String? = null,
+    submit: ((ProgramComposerContinuity.Submission, (String) -> Unit, () -> Unit) -> Unit)? = null,
+    onCreated: (String) -> Unit = {},
+    onOpenExisting: (String) -> Unit = {},
     save: (GoalProgram, List<Goal>, Map<String, Goal?>) -> Unit,
 ) {
-    val id = rememberSaveable { UUID.randomUUID().toString() }
-    val created = rememberSaveable { System.currentTimeMillis() }
+    val memory: CentralNavigationMemory = androidx.lifecycle.viewmodel.compose.viewModel()
+    val owner = rememberVolatileEditorOwner(memory, "program-composer")
+    VolatileUiStateHost(memory.editorUiState(owner)) {
+        GoalProgramComposerContent(state, pack, { memory.releaseEditor(owner); dismiss() }, busy, failure,
+            submit, { id -> onCreated(id); memory.releaseEditor(owner) },
+            { id -> onOpenExisting(id); memory.releaseEditor(owner) }, save)
+    }
+}
+
+@Composable
+private fun GoalProgramComposerContent(
+    state: Snapshot, pack: Pack, dismiss: () -> Unit, busy: Boolean, failure: String?,
+    submit: ((ProgramComposerContinuity.Submission, (String) -> Unit, () -> Unit) -> Unit)?,
+    onCreated: (String) -> Unit, onOpenExisting: (String) -> Unit,
+    save: (GoalProgram, List<Goal>, Map<String, Goal?>) -> Unit,
+) {
+    val continuity = rememberSaveable { ProgramComposerContinuity() }
+    val id = continuity.id
+    val created = continuity.created
+    val submitting = continuity.pending != null || continuity.committed != null
+    val locked = busy || submitting
+    val completed = continuity.committed
+    val currentCreated by rememberUpdatedState(onCreated)
+    val lifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
+    val lifecycleState by lifecycle.currentStateFlow.collectAsState()
+    LaunchedEffect(completed?.token, lifecycleState) {
+        if (completed != null && lifecycleState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED) && continuity.acknowledge(completed))
+            currentCreated(completed.program.id)
+    }
+    LaunchedEffect(failure) { failure?.let { reason -> continuity.pending?.let { continuity.fail(it, reason) } } }
     var title by rememberSaveable { mutableStateOf("") }
     var description by rememberSaveable { mutableStateOf("") }
     var priority by rememberSaveable { mutableStateOf("1.0") }
     var deadline by rememberSaveable { mutableStateOf("") }
-    var encoded by rememberSaveable { mutableStateOf("[]") }
-    var baselineEncoded by rememberSaveable { mutableStateOf("[]") }
-    val baseline = remember(baselineEncoded) { Codec.json.decodeFromString<List<Goal>>(baselineEncoded) }
-    val goals = remember(encoded) { Codec.json.decodeFromString<List<Goal>>(encoded) }
+    val baseline = continuity.rows.mapNotNull { it.source }
+    val goals = continuity.rows.map { it.value }
+    val renderedRevision = continuity.revision
+    val gestures = rememberConsentSettingsGestures(continuity to renderedRevision) { continuity to continuity.revision }
     var selection by rememberSaveable { mutableStateOf(setOf<String>()) }
     var editor by rememberSaveable { mutableStateOf<String?>(null) }
     var editingId by rememberSaveable { mutableStateOf<String?>(null) }
@@ -48,12 +77,20 @@ internal fun GoalProgramComposer(
     var protocolId by rememberSaveable { mutableStateOf(protocols.firstOrNull()?.id.orEmpty()) }
 
     fun replace(values: List<Goal>) {
-        encoded = Codec.json.encodeToString(values)
-        selection = selection.intersect(values.map { it.id }.toSet())
-        error = null
+        gestures.bind {
+            if (continuity.replace(renderedRevision, values)) {
+                selection = selection.intersect(values.map { it.id }.toSet())
+                error = null
+            }
+        }()
     }
-    val close = {
-        if (!busy) {
+    fun open(source: Goal?): ProgramComposerContinuity.Editor? {
+        var result: ProgramComposerContinuity.Editor? = null
+        gestures.bind { result = continuity.open(source, renderedRevision) }()
+        return result
+    }
+    val close = gestures.bind {
+        if (!locked && editor == null && !batch) {
             if (title.isNotBlank() || description.isNotBlank() || priority != "1.0" ||
                 deadline.isNotBlank() || goals.isNotEmpty()) discard = true
             else dismiss()
@@ -72,26 +109,44 @@ internal fun GoalProgramComposer(
             searchText(goal.name).contains(searchText(attachmentSearch))
     }
 
-    FormDialog("Composer un programme", close, actions = {
-        (error ?: failure)?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-        if (busy) {
+    val existing = state.goalPrograms.singleOrNull { it.id == id }
+    val conflicts = continuity.conflicts(state.goals)
+    FormDialog("Composer un programme", close, dismissEnabled = !locked && editor == null && !batch, actions = {
+        (error ?: continuity.error ?: failure)?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+        if (locked) {
             LinearProgressIndicator(Modifier.fillMaxWidth())
-            Text("Enregistrement du programme et de ses objectifs…", style = MaterialTheme.typography.bodySmall)
+            Text(if (submitting) "Enregistrement du programme et de ses objectifs…"
+                else "Une autre opération est en cours. Ton brouillon reste conservé.", style = MaterialTheme.typography.bodySmall)
         } else Text("${goals.size} objectif(s) · une confirmation pour enregistrer l’ensemble",
             style = MaterialTheme.typography.bodySmall)
-        WideButton("Créer le programme et ses objectifs", !busy) {
+        if (existing != null && !submitting) {
+            Text("Un programme avec cette identité existe déjà. Ce brouillon ne sera pas réenregistré.")
+            Secondary("Ouvrir le programme enregistré") { onOpenExisting(existing.id) }
+        }
+        if (conflicts.isNotEmpty()) Text("Une source a changé. Retire-la du brouillon puis rattache sa version actuelle pour la relire.", color = MaterialTheme.colorScheme.error)
+        WideButton("Créer le programme et ses objectifs", !locked && editor == null && !batch && existing == null && conflicts.isEmpty(), onClick = gestures.bind {
             try {
-                val program = draft.copy(defaultDeadline = GoalDates.parse(deadline), modified = System.currentTimeMillis())
+                val program = draft.copy(title = title.trim(), description = description.trim().ifBlank { null },
+                    defaultPriority = priority.toDoubleOrNull(), defaultDeadline = GoalDates.parse(deadline),
+                    goalOrder = continuity.rows.map { it.value.id }, modified = System.currentTimeMillis())
                 require(GoalPrograms.valid(program)) { "Vérifie le titre et les valeurs communes." }
                 require(goals.isNotEmpty()) { "Ajoute au moins un objectif." }
-                val current = state.goals.associateBy { it.id }
-                require(goals.none { current[it.id]?.programId?.let { p -> p != id } == true }) {
-                    "Un objectif appartient maintenant à un autre programme. Retire-le du brouillon."
+                val ticket = continuity.begin(program, state.goals, renderedRevision)
+                if (ticket != null) {
+                    if (submit != null) submit(ticket, { continuity.fail(ticket, it) }, { continuity.complete(ticket) })
+                    else save(ticket.program, ticket.goals, ticket.expected)
                 }
-                save(program, goals, goals.associate { goal -> goal.id to baseline.find { it.id == goal.id } })
-            } catch (e: IllegalArgumentException) { error = e.message ?: "Vérifie les valeurs." }
-        }
+            } catch (e: IllegalArgumentException) {
+                val reason = e.message ?: "Vérifie les valeurs."
+                continuity.pending?.let { continuity.fail(it, reason) }
+                error = reason
+            }
+        })
     }) {
+        if (locked) {
+            Text("Valeurs confirmées · ${draft.title}", style = MaterialTheme.typography.titleLarge)
+            goals.forEach { Text(it.name); ProgramDraftGoalFacts(it, pack, draft, parsedDeadline.isFailure) }
+        } else {
         SignatureSurface(SignatureTone.WARM, Modifier.testTag("program-composer-v2")) {
             Overline("Ton prochain cap · brouillon")
             Text(title.trim().ifBlank { "Plusieurs objectifs. Une direction." }, style = MaterialTheme.typography.headlineLarge)
@@ -118,14 +173,14 @@ internal fun GoalProgramComposer(
         Panel("Créer pour ce programme") {
             Text("Choisis ce que tu veux suivre. Les cibles restent distinctes de tes performances enregistrées.",
                 style = MaterialTheme.typography.bodyMedium)
-            Secondary("Sport ou compétence libre") { editingId = null; editor = "custom" }
-            Secondary("Performance sur un exercice") { editingId = null; editor = "exercise" }
-            Secondary("Qualité physique") { editingId = null; editor = "general" }
+            Secondary("Sport ou compétence libre") { if (open(null) != null) { editingId = null; editor = "custom" } }
+            Secondary("Performance sur un exercice") { if (open(null) != null) { editingId = null; editor = "exercise" } }
+            Secondary("Qualité physique") { if (open(null) != null) { editingId = null; editor = "general" } }
         }
         if (protocols.isNotEmpty()) Panel("Course et épreuves") {
             Choose("Épreuve de course", protocolId, protocols.associate { it.id to it.name }) { protocolId = it }
-            Secondary("Objectif pour cette épreuve") { editingId = null; editor = "running" }
-            Secondary("Course sur une distance libre") { editingId = null; editor = "running-custom" }
+            Secondary("Objectif pour cette épreuve") { if (open(null) != null) { editingId = null; editor = "running" } }
+            Secondary("Course sur une distance libre") { if (open(null) != null) { editingId = null; editor = "running-custom" } }
             Text("Distance, temps ou navettes : ces formulaires utilisent les objectifs de course du moteur. Définir une cible ne crée aucun résultat de test.",
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
@@ -141,8 +196,7 @@ internal fun GoalProgramComposer(
                     Text(programDraftTarget(goal, pack), style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Secondary("Rattacher · ${goal.name}") {
-                        baselineEncoded = Codec.json.encodeToString(baseline.filterNot { it.id == goal.id } + goal)
-                        replace(goals + goal.copy(programId = id, modified = System.currentTimeMillis()))
+                        gestures.bind { continuity.attach(goal) }()
                     }
                 }
             }
@@ -155,15 +209,15 @@ internal fun GoalProgramComposer(
         if (goals.isEmpty()) EmptyState(SportIcons.Goals, "Le programme prend forme ici",
             "Crée un objectif ou rattache un objectif existant. Tu pourras ensuite modifier l’ordre et les valeurs communes.")
         else {
-            Secondary("Sélectionner tous les objectifs") { selection = goals.map { it.id }.toSet() }
+            Secondary("Sélectionner tous les objectifs", gestures.bind { selection = goals.map { it.id }.toSet() })
             if (selection.isNotEmpty()) SignatureSurface(SignatureTone.CALM) {
                 Text("${selection.size} objectifs sélectionnés", style = MaterialTheme.typography.titleMedium)
                 Secondary("Valeurs communes pour ${selection.size} objectif(s)") {
                     replace(goals.map { if (it.id in selection) it.copy(inheritProgramPriority = true, inheritProgramDeadline = true) else it })
                 }
-                Secondary("Exceptions pour ${selection.size} objectif(s)") { batch = true }
+                Secondary("Exceptions pour ${selection.size} objectif(s)", gestures.bind { batch = true })
                 Secondary("Retirer la sélection du brouillon") { replace(goals.filterNot { it.id in selection }) }
-                Secondary("Annuler la sélection") { selection = emptySet() }
+                Secondary("Annuler la sélection", gestures.bind { selection = emptySet() })
             }
         }
         goals.forEachIndexed { index, goal ->
@@ -171,11 +225,12 @@ internal fun GoalProgramComposer(
                 val previous = baseline.find { it.id == goal.id }
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Checkbox(goal.id in selection,
-                        { checked -> selection = if (checked) selection + goal.id else selection - goal.id },
+                        gestures.repeated<Boolean> { checked -> selection = if (checked) selection + goal.id else selection - goal.id },
                         Modifier.semantics { contentDescription = "Sélectionner · ${goal.name}" })
                     Text(if (previous == null) "Objectif à créer" else "Objectif enregistré · à rattacher",
                         Modifier.weight(1f), style = MaterialTheme.typography.labelLarge)
                 }
+                if (goal.id in conflicts) Text("Source modifiée ou retirée depuis le rattachement. Les valeurs affichées restent celles que tu as relues.", color = MaterialTheme.colorScheme.error)
                 if (previous != null) {
                     Overline("Avant le rattachement")
                     if (previous.name != goal.name) Text(previous.name, style = MaterialTheme.typography.titleMedium)
@@ -184,8 +239,10 @@ internal fun GoalProgramComposer(
                     Overline("Dans ce programme")
                 }
                 ProgramDraftGoalFacts(goal, pack, draft, parsedDeadline.isFailure)
+                if (com.programmesport.chemin.c6.AmbitionAdoption.isAmbition(goal)) CompositeProgramAxes2027(goal, state, pack,
+                    programs = state.goalPrograms.filterNot { it.id == draft.id } + draft, draft = true)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    OutlinedButton({ editingId = goal.id; editor = "edit" },
+                    OutlinedButton({ if (open(goal) != null) { editingId = goal.id; editor = "edit" } },
                         Modifier.heightIn(min = 48.dp).semantics { contentDescription = "Modifier · ${goal.name}" }) { Text("Modifier") }
                     if (index > 0) OutlinedButton({ replace(goals.toMutableList().apply { add(index - 1, removeAt(index)) }) },
                         Modifier.heightIn(min = 48.dp).semantics { contentDescription = "Monter · ${goal.name}" }) { Text("Monter") }
@@ -209,27 +266,28 @@ internal fun GoalProgramComposer(
             Text("L’ordre et les valeurs ci-dessus seront enregistrés ensemble. Les objectifs déjà enregistrés gardent leurs repères ; le rattachement ne valide aucune performance.",
                 style = MaterialTheme.typography.bodyMedium)
         }
+        }
     }
     val old = goals.find { it.id == editingId }
+    val lease = continuity.editor
+    val closeEditor: () -> Unit = { if (continuity.cancel(lease)) editor = null }
     val accept: (Goal) -> Unit = { goal ->
-        // Individual choices in the specialised forms must not be silently replaced by defaults.
-        val useCommon = old == null && editor == "custom"
-        val child = goal.copy(programId = id,
-            inheritProgramPriority = if (useCommon) true else goal.inheritProgramPriority,
-            inheritProgramDeadline = if (useCommon) true else goal.inheritProgramDeadline)
-        replace(if (old == null) goals + child else goals.map { if (it.id == child.id) child else it })
-        editor = null
+        if (continuity.accept(lease, goal, old == null && editor == "custom")) editor = null
     }
+
+    CompositionLocalProvider(LocalGoalEditorPrograms provides (state.goalPrograms.filterNot { it.id == draft.id } + draft)) {
     when (editor) {
-        "exercise" -> ExerciseGoalForm(null, pack, pack.equipment, { editor = null }, accept)
-        "general" -> GeneralGoalForm(null, pack, { editor = null }, accept)
-        "custom" -> FreeGoalForm(null, { editor = null }, accept)
-        "running" -> protocols.find { it.id == protocolId }?.let { RunningGoalForm(null, it, { editor = null }, accept) }
-        "running-custom" -> CustomRunningGoalForm(pack, { editor = null }, accept)
+        "exercise" -> ExerciseGoalForm(null, pack, pack.equipment, closeEditor, accept)
+        "general" -> GeneralGoalForm(null, pack, closeEditor, accept)
+        "custom" -> FreeGoalForm(null, closeEditor, accept)
+        "running" -> protocols.find { it.id == protocolId }?.let { RunningGoalForm(null, it, closeEditor, accept) }
+        "running-custom" -> CustomRunningGoalForm(pack, closeEditor, accept)
         "edit" -> if (old != null) {
-            if (old.metric.startsWith("custom_")) FreeGoalForm(old, { editor = null }, accept)
-            else GoalForm(old, pack, { editor = null }, accept)
+            if (com.programmesport.chemin.c6.AmbitionAdoption.isAmbition(old)) AmbitionProgramMetadataForm(old, closeEditor, save = accept)
+            else if (old.metric.startsWith("custom_")) FreeGoalForm(old, closeEditor, accept)
+            else GoalForm(old, pack, closeEditor, accept)
         }
+    }
     }
     if (batch) GoalBatchDialog(draft, goals, selection, { batch = false }) { replace(it); batch = false }
     if (discard) Confirm("Abandonner le brouillon ?",
@@ -238,6 +296,8 @@ internal fun GoalProgramComposer(
 }
 
 private fun programDraftTarget(goal: Goal, pack: Pack): String {
+    if (com.programmesport.chemin.c6.AmbitionAdoption.isAmbition(goal))
+        return "Ambition confirmée · une source conservée avec toutes ses cibles exprimées"
     val target = goal.target ?: return "Cible qualitative · sans valeur imposée"
     val protocol = RunningGoals.protocol(pack, goal)
     return "Cible : " + if (protocol != null) runningGoalValue(protocol, target) else "${number(target)} ${goal.unit}".trim()
@@ -257,6 +317,9 @@ private fun ProgramDraftGoalFacts(goal: Goal, pack: Pack, program: GoalProgram? 
                 style = MaterialTheme.typography.bodySmall)
         }
     } else Text(programDraftTarget(goal, pack), style = MaterialTheme.typography.bodyLarge)
+    if (com.programmesport.chemin.c6.AmbitionAdoption.isAmbition(goal)) {
+        Text("Le rattachement conserve cette ambition, ses choix de pratique et son chemin relu. Il ne crée ni seconde ambition ni séance.", style = MaterialTheme.typography.bodySmall)
+    }
     Text("Statut : ${goalLabel(goal.status)}", style = MaterialTheme.typography.bodyMedium)
     goal.lowerIsBetter?.let { Text(if (it) "Une valeur plus faible est meilleure" else "Une valeur plus élevée est meilleure",
         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
@@ -284,6 +347,8 @@ private fun ProgramDraftGoalFacts(goal: Goal, pack: Pack, program: GoalProgram? 
 
 @Composable
 private fun FreeGoalForm(old: Goal?, dismiss: () -> Unit, save: (Goal) -> Unit) {
+    val draftId = rememberSaveable { old?.id ?: UUID.randomUUID().toString() }
+    val draftCreated = rememberSaveable { old?.created ?: System.currentTimeMillis() }
     var name by rememberSaveable { mutableStateOf(old?.name ?: "") }
     var target by rememberSaveable { mutableStateOf(old?.target?.toString() ?: "") }
     var unit by rememberSaveable { mutableStateOf(old?.unit ?: "") }
@@ -299,11 +364,11 @@ private fun FreeGoalForm(old: Goal?, dismiss: () -> Unit, save: (Goal) -> Unit) 
         error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
         WideButton(if (old == null) "Ajouter au brouillon" else "Mettre à jour le brouillon") {
             val value = target.replace(',', '.').toDoubleOrNull()
-            if (name.isBlank() || target.isNotBlank() && (value == null || !value.isFinite() || value < 0 || unit.isBlank())) {
+            if (name.isBlank() || target.isNotBlank() && (value == null || !value.isFinite() || value <= 0 || unit.isBlank())) { // V1.1 : une cible nulle n'est pas une cible
                 error = "Indique un nom et, pour une cible chiffrée, une valeur positive et son unité."
             } else {
                 val now = System.currentTimeMillis()
-                val goal = old ?: Goal(UUID.randomUUID().toString(), name.trim(), null, "custom_progress", null, "", 1.0, null, GoalStatus.ACTIVE, now, now)
+                val goal = old ?: Goal(draftId, name.trim(), null, "custom_progress", null, "", 1.0, null, GoalStatus.ACTIVE, draftCreated, now)
                 save(goal.copy(name = name.trim(), target = value, unit = unit.trim(), lowerIsBetter = lower, modified = now))
             }
         }
@@ -321,8 +386,37 @@ private fun FreeGoalForm(old: Goal?, dismiss: () -> Unit, save: (Goal) -> Unit) 
             Checkbox(lower, { lower = it })
             Text("Une valeur plus faible est meilleure", Modifier.weight(1f))
         }
-        Empty("Sans cible, l’objectif reste qualitatif. Aucune performance ni prescription spécifique n’est inventée.")
+        Empty("Sans chiffre à atteindre, l’objectif reste une intention : rien n’est inventé à ta place.")
     }
     if (discard) Confirm("Abandonner cet objectif ?", "Les valeurs non ajoutées au brouillon seront abandonnées.",
+        "Abandonner", { discard = false }, dismiss)
+}
+
+/** A composite ambition has no single numeric unit or direction. Edit its place, not a fake measure. */
+@Composable
+internal fun AmbitionProgramMetadataForm(old: Goal, dismiss: () -> Unit,
+    draftOnly: Boolean = true, save: (Goal) -> Unit) {
+    val metadata = rememberGoalInheritedMetadata(old)
+    var error by rememberSaveable { mutableStateOf<String?>(null) }
+    var discard by rememberSaveable { mutableStateOf(false) }
+    val close = { if (metadata.changed) discard = true else dismiss() }
+    FormDialog(if (old.programId == null) "Réglages de l’ambition" else "Réglages de l’ambition dans ce programme", close, actions = {
+        error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+        WideButton(if (draftOnly) "Appliquer au brouillon" else "Enregistrer les réglages de l’ambition") {
+            try { save(metadata.apply(old.copy(modified = System.currentTimeMillis()))) }
+            catch (e: IllegalArgumentException) { error = e.message ?: "Vérifie la priorité et l’échéance." }
+            catch (_: java.time.DateTimeException) { error = "Vérifie l’échéance." }
+        }
+    }) {
+        Text(old.name, style = MaterialTheme.typography.titleLarge)
+        Text("Cette ambition conserve toutes ses cibles et ses choix de pratique. Ici, tu règles seulement sa priorité et son échéance ; aucune mesure unique n’est demandée.")
+        GoalInheritedMetadataNotice(metadata)
+        Choose("Priorité", metadata.priority, priorityChoices) { metadata.choosePriority(it); error = null }
+        Field("Échéance facultative", metadata.deadline, { metadata.editDeadline(it); error = null }, "JJ/MM/AAAA")
+        Text(if (draftOnly) "Les réglages restent dans le brouillon jusqu’à la confirmation du programme."
+            else "Seuls ces réglages seront enregistrés. Les cibles, les séances et les performances restent conservées.", style = MaterialTheme.typography.bodySmall)
+    }
+    if (discard) Confirm("Abandonner ces réglages ?", if (draftOnly) "L’ambition et le programme restent dans le brouillon avec leurs réglages précédents."
+        else "Les réglages non enregistrés seront abandonnés. L’ambition garde ses valeurs enregistrées.",
         "Abandonner", { discard = false }, dismiss)
 }

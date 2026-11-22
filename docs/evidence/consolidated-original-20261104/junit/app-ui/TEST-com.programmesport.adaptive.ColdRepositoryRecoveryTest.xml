@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.ColdRepositoryRecoveryTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:19:56.811Z" hostname="9539f5c5dc39" time="2.246">
+  <properties/>
+  <testcase name="confirmedOutdoorWaypointsSurviveColdReopenAndTemporaryUndoCannotAuthorizeOldGeometry" classname="com.programmesport.adaptive.ColdRepositoryRecoveryTest" time="1.769"/>
+  <testcase name="assistantRecoversCommittedHistoryAndViewportButNeverPromotesAnUncommittedStream" classname="com.programmesport.adaptive.ColdRepositoryRecoveryTest" time="0.321"/>
+  <testcase name="voluntaryStreamingStopCommitsItsActualResultAndRebuildsTheRuntimeFromThatResult" classname="com.programmesport.adaptive.ColdRepositoryRecoveryTest" time="0.152"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

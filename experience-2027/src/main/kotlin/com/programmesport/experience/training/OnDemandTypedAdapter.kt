@@ -6,6 +6,7 @@ import com.programmesport.HyroxPrograms
 import com.programmesport.MultisportOnDemand
 import com.programmesport.Pack
 import com.programmesport.Plan
+import com.programmesport.PlanDurationPresentation
 import com.programmesport.RunSessionsOnDemand
 import com.programmesport.RunTrainingZones
 import com.programmesport.SessionKind
@@ -41,7 +42,7 @@ object OnDemandTypedAdapter {
         val state: State,
         val reference: SportReasons.Reference?,
     ) {
-        enum class State { ABSENT, EXPIRED, UNUSABLE, COOPER_WITHOUT_ZONES, APPLIED_LEGER }
+        enum class State { ABSENT, EXPIRED, UNUSABLE, COOPER_WITHOUT_ZONES, APPLIED_LEGER, APPLIED_COOPER, PREFERRED_TEN_KM }
     }
 
     /**
@@ -252,9 +253,11 @@ object OnDemandTypedAdapter {
             report = OnDemandReport2027(
                 request = requestOf(request),
                 estimatedMinutes = estimatedMinutes,
+                displayMinutes = plan?.let(PlanDurationPresentation::minutes),
                 budgetMinutes = budgetOf(request, refusalReasons + noticeReasons),
                 volume = volumeOf(noticeReasons),
                 paceTestAt = paceTestAt(noticeReasons, prescriptions),
+                paceTestEstimated = reference?.state == RunReferenceReading.State.APPLIED_COOPER,
                 carried = carriedOf(noticeReasons, prescriptions),
                 confirmations = confirmation.effective,
                 sessionEquipmentFr = equipmentNames(pack, noticeReasons),
@@ -356,7 +359,8 @@ object OnDemandTypedAdapter {
             .mapNotNull { it.facts.referenceSeconds }
             .maxOrNull()
             ?.let { (it / 60).toInt() }
-        return RefusalContext2027(cooperInHistory = cooper, longestConfirmedRunMinutes = longest)
+        return RefusalContext2027(cooperInHistory = cooper, longestConfirmedRunMinutes = longest,
+            preferredTenKm = reasons.any { it.facts.reference?.kind == SportReasons.ReferenceKind.TEN_KM_TEST })
     }
 
     private fun runReference(
@@ -368,13 +372,18 @@ object OnDemandTypedAdapter {
             prescriptions.any { it.pace?.basis == StepPrescriptions.PaceBasis.LEGER_TEST }
         val cooperNotice = reasons.any { it.code == SportReasons.Code.RUN_ZONES_FROM_COOPER_ESTIMATE } ||
             prescriptions.any { it.pace?.basis == StepPrescriptions.PaceBasis.COOPER_ESTIMATE }
+        val cooperApplied = prescriptions.any { it.pace?.basis == StepPrescriptions.PaceBasis.COOPER_ESTIMATE }
         val missing = reasons.firstOrNull { it.code == SportReasons.Code.RUN_REFERENCE_MISSING }
         val legerNotice = reasons.firstOrNull { it.code == SportReasons.Code.RUN_ZONES_FROM_LEGER }
         if (!applied && !cooperNotice && missing == null && legerNotice == null) return null
         val windowStart = now - RunTrainingZones.WINDOW_DAYS * DAY_MS
-        val reference = legerNotice?.facts?.reference ?: missing?.facts?.reference
+        val reference = legerNotice?.facts?.reference
+            ?: reasons.firstOrNull { it.code == SportReasons.Code.RUN_ZONES_FROM_COOPER_ESTIMATE }?.facts?.reference
+            ?: missing?.facts?.reference
         val state = when {
             applied -> RunReferenceReading.State.APPLIED_LEGER
+            cooperApplied -> RunReferenceReading.State.APPLIED_COOPER
+            reference?.kind == SportReasons.ReferenceKind.TEN_KM_TEST -> RunReferenceReading.State.PREFERRED_TEN_KM
             reference?.kind == SportReasons.ReferenceKind.COOPER_ESTIMATE || cooperNotice ->
                 RunReferenceReading.State.COOPER_WITHOUT_ZONES
             reference?.kind == SportReasons.ReferenceKind.LEGER_TEST &&
@@ -411,9 +420,9 @@ object OnDemandTypedAdapter {
         notices: List<SportReasons.Reason>,
         prescriptions: List<StepPrescriptions.Prescription>,
     ): Long? {
-        if (notices.any { it.code == SportReasons.Code.RUN_ZONES_FROM_COOPER_ESTIMATE }) return null
         return notices.firstOrNull { it.code == SportReasons.Code.RUN_ZONES_FROM_LEGER }?.facts?.reference?.at
             ?: prescriptions.firstOrNull { it.pace?.basis == StepPrescriptions.PaceBasis.LEGER_TEST }?.pace?.basisAt
+            ?: prescriptions.firstOrNull { it.pace?.basis == StepPrescriptions.PaceBasis.COOPER_ESTIMATE }?.pace?.basisAt
     }
 
     private fun carriedOf(

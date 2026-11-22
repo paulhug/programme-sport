@@ -15,9 +15,8 @@ object AssistantPrivacyPolicy {
         return personal && (health || AssistantHealthRequests.safetyQuestion(text)) ||
             AssistantHealthRequests.parse(text, now, zone) != null
     }
-    fun privateTurn(turn: AssistantTurn): Boolean = turn.selectedContext?.kind == "health_metric" ||
-        privateQuestion(turn.userText) || turn.engineFacts.contains(AssistantHealthAnalysis.VERSION) ||
-        turn.engineFacts.contains(AssistantHealthMetricAnalysis.VERSION)
+    fun privateTurn(turn: AssistantTurn): Boolean = turn.healthContextUsed == true || turn.selectedContext?.kind == "health_metric" ||
+        privateQuestion(turn.userText) || turn.engineFacts.any(AssistantModelPrivacy::containsHealthFacts)
     fun visibleHealth(history: List<AssistantTurn>, visibleIds: Set<String>?): Boolean =
         history.any { (visibleIds == null || it.id in visibleIds) && privateTurn(it) }
 }

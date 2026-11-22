@@ -100,7 +100,7 @@ private fun Fact(label: String, text: String, tag: String? = null) {
 internal fun SessionDose2027(d: SessionDose) {
     Surface(color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = .55f), shape = RoundedCornerShape(20.dp), modifier = Modifier.fillMaxWidth().testTag("exercise-dose")) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Overline("DANS VOTRE SÉANCE")
+            Overline("Dans ta séance")
             Text(d.doseFr, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
             Fact("Charge", d.loadFr, "exercise-dose-load")
             d.paceFr?.let { Fact("Allure", it, "exercise-dose-pace") }
@@ -127,7 +127,7 @@ internal fun ExerciseFacts2027(f: ExerciseFacts) {
                 Fact("Muscles principaux", muscles(m.primary), "exercise-muscles-primary")
                 if (m.secondary.isNotEmpty()) Fact("Muscles secondaires", muscles(m.secondary), "exercise-muscles-secondary")
                 if (m.stabilizers.isNotEmpty()) Fact("Stabilisateurs", muscles(m.stabilizers))
-                Text("Description anatomique du geste, pas une règle : vos restrictions restent celles de vos séances.",
+                Text("Ce geste est décrit anatomiquement. Les restrictions de tes séances restent applicables.",
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
@@ -139,7 +139,7 @@ internal fun ExerciseFacts2027(f: ExerciseFacts) {
 internal fun LearningStage2027(l: LearningStageScene, choose: (LearningStage) -> Unit) {
     Surface(color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = .5f), shape = RoundedCornerShape(20.dp), modifier = Modifier.fillMaxWidth().testTag("learning-stage")) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Overline("VOTRE ÉTAPE AVEC CE GESTE")
+            Overline("Ton étape avec ce geste")
             Text(l.stage.labelFr, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.semantics { heading() }.testTag("learning-stage-label"))
             Text(l.stage.focusFr, style = MaterialTheme.typography.bodyMedium)
@@ -182,7 +182,7 @@ internal fun GlossaryTerms2027(terms: List<GlossaryTerm>, title: String, tag: St
             Surface(color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = .6f), shape = RoundedCornerShape(16.dp),
                 modifier = Modifier.fillMaxWidth().testTag("glossary-definition")) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Overline(t.category.uppercase())
+                    Overline(t.category)
                     Text(t.term, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                     Text(t.definition, style = MaterialTheme.typography.bodyMedium)
                     Text("Exemple : ${t.example}", style = MaterialTheme.typography.bodySmall)

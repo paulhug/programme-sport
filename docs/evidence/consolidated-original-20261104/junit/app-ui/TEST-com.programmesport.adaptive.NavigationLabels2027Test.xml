@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.NavigationLabels2027Test" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:36:42.942Z" hostname="9539f5c5dc39" time="4.696">
+  <properties/>
+  <testcase name="everyLabelIsWholeOnANarrowBar" classname="com.programmesport.adaptive.NavigationLabels2027Test" time="4.638"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

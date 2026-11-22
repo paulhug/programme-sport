@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.chemin.c5.PersonalHyroxDeclarationAdapterTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:04:52.917Z" hostname="9539f5c5dc39" time="0.519">
+  <properties/>
+  <testcase name="unsupportedSkiErgIsARealRefusalRatherThanAnAllowedCustomSequence" classname="com.programmesport.chemin.c5.PersonalHyroxDeclarationAdapterTest" time="0.018"/>
+  <testcase name="customOrderKeepsRecoveryPainAndTheWholeSolverBudgetAsRefusals" classname="com.programmesport.chemin.c5.PersonalHyroxDeclarationAdapterTest" time="0.079"/>
+  <testcase name="sourceAmendmentAndTombstoneNeverSilentlySelectAnotherPersonalChain" classname="com.programmesport.chemin.c5.PersonalHyroxDeclarationAdapterTest" time="0.114"/>
+  <testcase name="canonicalPersonalSequenceFlowsThroughTheActualOfferC4AndHeldWithExactSolverBytes" classname="com.programmesport.chemin.c5.PersonalHyroxDeclarationAdapterTest" time="0.15"/>
+  <testcase name="aRealHeldV1RemainsReadableAndRequiresVoluntaryMethodV2Adoption" classname="com.programmesport.chemin.c5.PersonalHyroxDeclarationAdapterTest" time="0.158"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

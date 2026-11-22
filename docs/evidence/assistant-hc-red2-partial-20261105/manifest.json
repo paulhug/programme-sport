@@ -1,0 +1,181 @@
+{
+  "phase": "red",
+  "createdUtc": "2026-11-05T04:44:59.562052+00:00",
+  "source": "6b1f8495f51c73ba6031ef7dba3b69d2f306b7b0",
+  "actualExit": {
+    "exitCode": 1,
+    "source": "6b1f8495f51c73ba6031ef7dba3b69d2f306b7b0",
+    "finishedUtc": "2026-11-05T04:42:10.220509+00:00",
+    "capturedBy": "actual subprocess.wait, persisted before any source/XML parsing"
+  },
+  "counts": {
+    "PASS": 0,
+    "FAIL": 2,
+    "ERROR": 0,
+    "SKIP": 0
+  },
+  "gatePassed": false,
+  "archive": {
+    "path": "assistant-hc-red-originals.tar.gz",
+    "bytes": 279346,
+    "sha256": "dae7aa45afa11ab3eeaf25f162688b38c5a78ee592b98c63b29725b92575e14f"
+  },
+  "members": [
+    {
+      "member": "run/README.md",
+      "origin": "/workspace/qualification-assistant-hc-red-20261105/README.md",
+      "bytes": 629,
+      "sha256": "dc747ce3b5bdab1aeb41e8f83af01b87f6a93cc186939d304e684a1b04f0185d"
+    },
+    {
+      "member": "run/ROOT-CAUSAL-RECEPTION.json",
+      "origin": "/workspace/qualification-assistant-hc-red-20261105/ROOT-CAUSAL-RECEPTION.json",
+      "bytes": 2538,
+      "sha256": "f8f66b9df45e98d519ae39217665033cd3c4103cee21ae4a4563fcf1351ba388"
+    },
+    {
+      "member": "run/SUMMARY.json",
+      "origin": "/workspace/qualification-assistant-hc-red-20261105/SUMMARY.json",
+      "bytes": 1497,
+      "sha256": "c5e2f8d16f211cf645486707044db49db8793ce36cc13ab6d2f97c62772b87ea"
+    },
+    {
+      "member": "run/cases.json",
+      "origin": "/workspace/qualification-assistant-hc-red-20261105/cases.json",
+      "bytes": 357,
+      "sha256": "cab943f50d3d5c900696624ab87fd0da116864150bcd17bd4bac5de49a806195"
+    },
+    {
+      "member": "run/collect.py",
+      "origin": "/workspace/qualification-assistant-hc-red-20261105/collect.py",
+      "bytes": 6099,
+      "sha256": "2d18193f0acebcadb83f07cb1d4527642b5c014087c63996d5e4891c1f4f59f2"
+    },
+    {
+      "member": "run/disk-policy.json",
+      "origin": "/workspace/qualification-assistant-hc-red-20261105/disk-policy.json",
+      "bytes": 191,
+      "sha256": "3d28b37d0391509a2bc7269ebfde6f05ecd7e76cf22e0b7a38d58c115dcc27b1"
+    },
+    {
+      "member": "run/exit.json",
+      "origin": "/workspace/qualification-assistant-hc-red-20261105/exit.json",
+      "bytes": 1008,
+      "sha256": "a65b5a0225b6180d344aaa0a5d7698ab6744f6aefde001169d1cbec9765a3789"
+    },
+    {
+      "member": "run/expected-selection.json",
+      "origin": "/workspace/qualification-assistant-hc-red-20261105/expected-selection.json",
+      "bytes": 2271,
+      "sha256": "ad957446a21acdb029f13f648c873e97b912c89e923d5d3dc02148d27e982ff6"
+    },
+    {
+      "member": "run/fresh.init.gradle",
+      "origin": "/workspace/qualification-assistant-hc-red-20261105/fresh.init.gradle",
+      "bytes": 917,
+      "sha256": "cfc42fd93a21549486b67101c3745eb15ea740a9d7ed7499b1e483023932cdc2"
+    },
+    {
+      "member": "run/gradle.log",
+      "origin": "/workspace/qualification-assistant-hc-red-20261105/gradle.log",
+      "bytes": 363185,
+      "sha256": "a690dabbbf39b8834c815e65af7f67855c3060e72dfad901f5ac9cabc6382df0"
+    },
+    {
+      "member": "run/helpers-sha256.json",
+      "origin": "/workspace/qualification-assistant-hc-red-20261105/helpers-sha256.json",
+      "bytes": 618,
+      "sha256": "f5eb62062f796bd02825f28fb80d43aab5816e032cfc83dffdca98fceb8c6dc1"
+    },
+    {
+      "member": "run/invocation.json",
+      "origin": "/workspace/qualification-assistant-hc-red-20261105/invocation.json",
+      "bytes": 1015,
+      "sha256": "7ee7c1f9dc97f68f4a45d1793ff25802f9528120e9bea023e032fb8506505883"
+    },
+    {
+      "member": "run/prepare-source.py",
+      "origin": "/workspace/qualification-assistant-hc-red-20261105/prepare-source.py",
+      "bytes": 3880,
+      "sha256": "7400f99c92f431e8d27cc33b3995a4f1cff6fed2b89fcdd11d820e9d7e2daf54"
+    },
+    {
+      "member": "run/prepared-inputs.json",
+      "origin": "/workspace/qualification-assistant-hc-red-20261105/prepared-inputs.json",
+      "bytes": 1320,
+      "sha256": "22c96e11441f1de6db1fbdea3644089ca4b313cd65067004d0572a7caf59d3f4"
+    },
+    {
+      "member": "run/process-exit.json",
+      "origin": "/workspace/qualification-assistant-hc-red-20261105/process-exit.json",
+      "bytes": 211,
+      "sha256": "88eae572a10b6309339619a404915060d36117fc0fb7e64bb8ef8f1c789c58e1"
+    },
+    {
+      "member": "run/process.json",
+      "origin": "/workspace/qualification-assistant-hc-red-20261105/process.json",
+      "bytes": 51,
+      "sha256": "83ccf08a3a17714a99d4d7d9e51f55dfcef7f1bd2a5e535a62be9ca094871c86"
+    },
+    {
+      "member": "run/run.py",
+      "origin": "/workspace/qualification-assistant-hc-red-20261105/run.py",
+      "bytes": 5462,
+      "sha256": "885a822ea2f35fb57120797915927b43e76324df9471b7d1dcf8a809445c7184"
+    },
+    {
+      "member": "run/runner-pins.json",
+      "origin": "/workspace/qualification-assistant-hc-red-20261105/runner-pins.json",
+      "bytes": 717,
+      "sha256": "37678d78af820a512ac09a48cddf5525d26abf5d0437bddfa60d8b114a3ac09d"
+    },
+    {
+      "member": "run/selection.json",
+      "origin": "/workspace/qualification-assistant-hc-red-20261105/selection.json",
+      "bytes": 444,
+      "sha256": "21f27a53763817c0dd532e37eada1114ce05d8e22e2e28e770b32b927b33f2cc"
+    },
+    {
+      "member": "run/source-after.json",
+      "origin": "/workspace/qualification-assistant-hc-red-20261105/source-after.json",
+      "bytes": 206,
+      "sha256": "d21a78d3308d9a30a9d4fba78edf669fb2897e63a3ce2a16b2822a62c8a2826b"
+    },
+    {
+      "member": "run/source-before.json",
+      "origin": "/workspace/qualification-assistant-hc-red-20261105/source-before.json",
+      "bytes": 917226,
+      "sha256": "f3292ec9938cd6dad4d6accd25aa6323ee2ee4af51d0a26bd34dd67827429afb"
+    },
+    {
+      "member": "temporary/junit/app-ui/TEST-com.programmesport.adaptive.AssistantStopActionTest.xml",
+      "origin": "/tmp/qualification-assistant-hc-red-20261105/junit/app-ui/TEST-com.programmesport.adaptive.AssistantStopActionTest.xml",
+      "bytes": 7771,
+      "sha256": "aeb0c50fcd727d4225b516b3081a9522ff08cc3b36bab21029382e96af720986"
+    },
+    {
+      "member": "temporary/junit/app-ui/TEST-com.programmesport.adaptive.HealthConnectDataImportTest.xml",
+      "origin": "/tmp/qualification-assistant-hc-red-20261105/junit/app-ui/TEST-com.programmesport.adaptive.HealthConnectDataImportTest.xml",
+      "bytes": 4083,
+      "sha256": "1f480544681e3966a54d4c407522f73ccbb3a6939b735de864358046971eb6b9"
+    },
+    {
+      "member": "temporary/observer/events.jsonl",
+      "origin": "/tmp/qualification-assistant-hc-red-20261105/observer/events.jsonl",
+      "bytes": 1031,
+      "sha256": "c7cd53dbf5ec189aa2b17caeb6b39176d84c97ef93dc6e8ad606415a79d5e438"
+    },
+    {
+      "member": "temporary/observer/gradle.log",
+      "origin": "/tmp/qualification-assistant-hc-red-20261105/observer/gradle.log",
+      "bytes": 363084,
+      "sha256": "ca09d95108d2af5014c45b57fa75d2f78d383e320973f0cdedbb1530366536d6"
+    },
+    {
+      "member": "temporary/observer/result.json",
+      "origin": "/tmp/qualification-assistant-hc-red-20261105/observer/result.json",
+      "bytes": 1011,
+      "sha256": "a61d14ab0460949b7ed40e72aeb2e599812e34300215ac6ae173d387b8ed5a93"
+    }
+  ]
+}

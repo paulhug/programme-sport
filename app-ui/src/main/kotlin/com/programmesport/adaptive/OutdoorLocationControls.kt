@@ -9,6 +9,7 @@ import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -17,8 +18,8 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.Switch
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -28,6 +29,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
@@ -170,6 +172,7 @@ internal fun OutdoorLocationControls(
     onOpenLocationSettings: () -> Unit = {},
     settingsError: String? = null,
     modifier: Modifier = Modifier,
+    compact: Boolean = false,
 ) {
     val haptic = LocalHapticFeedback.current
     val allowHaptic = LocalSportHaptics.current
@@ -221,7 +224,15 @@ internal fun OutdoorLocationControls(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text("Ma position", style = MaterialTheme.typography.titleLarge)
+            if (compact) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment=Alignment.CenterVertically) {
+                    Text("Ma position", Modifier.weight(1f), style=MaterialTheme.typography.titleMedium)
+                    Switch(requested, { enabled -> act(if(enabled) onActivate else onStop) },
+                        Modifier.testTag(if(requested) "outdoor-location-stop" else "outdoor-location-activate"))
+                }
+                Text("Utilisée seulement sur ce téléphone.", style=MaterialTheme.typography.bodySmall)
+            } else Text("Ma position", style = MaterialTheme.typography.titleLarge)
+            @Composable fun PositionDetails() {
             Text(
                 title,
                 Modifier.semantics { liveRegion = LiveRegionMode.Polite }.testTag("outdoor-location-status"),
@@ -254,11 +265,11 @@ internal fun OutdoorLocationControls(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            if (!requested) {
+            if (!requested && !compact) {
                 Button({ act(onActivate) }, Modifier.fillMaxWidth().testTag("outdoor-location-activate")) {
                     Text("Ma position")
                 }
-            } else {
+            } else if (requested) {
                 if (state.status in setOf(OutdoorLocationStatus.DENIED, OutdoorLocationStatus.UNAVAILABLE,
                         OutdoorLocationStatus.STALE)) {
                     Button({ act(onRetry) }, Modifier.fillMaxWidth().testTag("outdoor-location-retry")) {
@@ -279,10 +290,13 @@ internal fun OutdoorLocationControls(
                         Text("Réglages de localisation Android")
                     }
                 }
-                OutlinedButton({ act(onStop) }, Modifier.fillMaxWidth().testTag("outdoor-location-stop")) {
+                if (!compact) OutlinedButton({ act(onStop) }, Modifier.fillMaxWidth().testTag("outdoor-location-stop")) {
                     Text("Arrêter la localisation")
                 }
             }
+            }
+            if (compact) Disclosure("Détail de la position", tag="outdoor-location-detail") { PositionDetails() }
+            else PositionDetails()
         }
     }
 }

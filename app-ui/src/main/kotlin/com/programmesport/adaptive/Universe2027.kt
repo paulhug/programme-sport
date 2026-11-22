@@ -43,23 +43,25 @@ data class UniversePalette(
     val tint: Color,
     val onTint: Color,
 ) {
-    val brush: Brush get() = Brush.linearGradient(hero)
+    /** Refonte 2026-11 : une couleur pleine (la teinte médiane du héros), jamais un dégradé. */
+    val brush: Brush get() = androidx.compose.ui.graphics.SolidColor(hero[1])
 }
 
 enum class Universe { TODAY, TRAINING, HEALTH, OUTDOOR, ASSISTANT }
 
 object Universes {
     fun palette(u: Universe, dark: Boolean): UniversePalette = when (u) {
+        // Recette 18/11 : plus d'orange dans l'appli ; l'entraînement prend un bleu cobalt calme, proche du bleu d'action.
         Universe.TRAINING -> if (dark) UniversePalette(
-            hero = listOf(Color(0xFFB2361F), Color(0xFFA1245A), Color(0xFF4B2A9E)),
-            onHero = Color.White, onHeroMuted = Color(0xFFFFE3DA),
-            accent = Color(0xFFFF8A66), onAccent = Color(0xFF3A0E02),
-            tint = Color(0xFF3A1F22), onTint = Color(0xFFFFD9CC),
+            hero = listOf(Color(0xFF26457E), Color(0xFF223F74), Color(0xFF1E3868)),
+            onHero = Color.White, onHeroMuted = Color(0xFFDCE7FF),
+            accent = Color(0xFF8FB4FF), onAccent = Color(0xFF0D2A6B),
+            tint = Color(0xFF1A2438), onTint = Color(0xFFDCE7FF),
         ) else UniversePalette(
-            hero = listOf(Color(0xFFE5532F), Color(0xFFC8306C), Color(0xFF5B34C4)),
-            onHero = Color.White, onHeroMuted = Color(0xFFFFE8E0),
-            accent = Color(0xFFD9442A), onAccent = Color.White,
-            tint = Color(0xFFFFE9E2), onTint = Color(0xFF5A1A0B),
+            hero = listOf(Color(0xFF2F62D6), Color(0xFF2A5AC6), Color(0xFF2552B6)),
+            onHero = Color.White, onHeroMuted = Color(0xFFE3ECFF),
+            accent = Color(0xFF2459D6), onAccent = Color.White,
+            tint = Color(0xFFE3ECFF), onTint = Color(0xFF0D2A6B),
         )
         Universe.HEALTH -> if (dark) UniversePalette(
             hero = listOf(Color(0xFF0E6A6A), Color(0xFF145A8C), Color(0xFF22346E)),
@@ -84,26 +86,26 @@ object Universes {
             tint = Color(0xFFE3F3DE), onTint = Color(0xFF13380F),
         )
         Universe.ASSISTANT -> if (dark) UniversePalette(
-            hero = listOf(Color(0xFF2D2A7A), Color(0xFF4B2F94), Color(0xFF6A2E8E)),
+            hero = listOf(Color(0xFF1E3F8F), Color(0xFF1B3884), Color(0xFF183178)),
             onHero = Color.White, onHeroMuted = Color(0xFFE5E0FF),
-            accent = Color(0xFFB4A6FF), onAccent = Color(0xFF221A55),
-            tint = Color(0xFF26233F), onTint = Color(0xFFE2DCFF),
+            accent = Color(0xFF8FB4FF), onAccent = Color(0xFF0D2A6B),
+            tint = Color(0xFF1A2A4D), onTint = Color(0xFFDCE7FF),
         ) else UniversePalette(
-            hero = listOf(Color(0xFF3B3AA8), Color(0xFF5C3BC0), Color(0xFF8A3CB4)),
+            hero = listOf(Color(0xFF2F6BEF), Color(0xFF2A61DC), Color(0xFF2557C8)),
             onHero = Color.White, onHeroMuted = Color(0xFFEDE9FF),
-            accent = Color(0xFF5641C2), onAccent = Color.White,
-            tint = Color(0xFFECE8FF), onTint = Color(0xFF231A5C),
+            accent = Color(0xFF2459D6), onAccent = Color.White,
+            tint = Color(0xFFDDE7FF), onTint = Color(0xFF0D2A6B),
         )
         Universe.TODAY -> if (dark) UniversePalette(
-            hero = listOf(Color(0xFF4B2A9E), Color(0xFF145A8C), Color(0xFF14674F)),
+            hero = listOf(Color(0xFF1E3F8F), Color(0xFF1B3884), Color(0xFF183178)),
             onHero = Color.White, onHeroMuted = Color(0xFFE5E8FF),
-            accent = Color(0xFFC3B2FF), onAccent = Color(0xFF271850),
-            tint = Color(0xFF25233C), onTint = Color(0xFFE9E0FF),
+            accent = Color(0xFF8FB4FF), onAccent = Color(0xFF0D2A6B),
+            tint = Color(0xFF1A2A4D), onTint = Color(0xFFDCE7FF),
         ) else UniversePalette(
-            hero = listOf(Color(0xFF5B34C4), Color(0xFF1A6FB0), Color(0xFF178060)),
+            hero = listOf(Color(0xFF2F6BEF), Color(0xFF2A61DC), Color(0xFF2557C8)),
             onHero = Color.White, onHeroMuted = Color(0xFFEAE6FF),
-            accent = Color(0xFF6750B7), onAccent = Color.White,
-            tint = Color(0xFFEAE2FF), onTint = Color(0xFF302056),
+            accent = Color(0xFF2459D6), onAccent = Color.White,
+            tint = Color(0xFFDDE7FF), onTint = Color(0xFF0D2A6B),
         )
     }
 }
@@ -112,12 +114,9 @@ object Universes {
 @Composable
 internal fun universe(u: Universe): UniversePalette = Universes.palette(u, MaterialTheme.colorScheme.background.luminance() < .2f)
 
-/** Un fond de héros : le dégradé de l'univers, avec une lumière douce en haut à droite. */
+/** Un fond de héros : la couleur pleine de l'univers. */
 @Composable
 internal fun HeroBackground(palette: UniversePalette, modifier: Modifier = Modifier, content: @Composable BoxScope.() -> Unit) {
-    Box(modifier.background(palette.brush).drawBehind {
-        val c = androidx.compose.ui.geometry.Offset(size.width * .92f, 0f)
-        val r = size.maxDimension * .75f
-        drawCircle(Brush.radialGradient(listOf(Color.White.copy(alpha = .20f), Color.Transparent), center = c, radius = r), radius = r, center = c)
-    }, content = content)
+    // Refonte 2026-11 : un aplat de la couleur de l'univers, sans halo ni dégradé.
+    Box(modifier.background(palette.brush), content = content)
 }

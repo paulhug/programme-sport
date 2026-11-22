@@ -42,7 +42,7 @@ internal fun AssistantReviewDialog(proposal:AssistantProposal,goals:List<Goal>,d
             }
         }
         Panel("Tu gardes la main") {
-            Empty("La provenance restera « déclaré via assistant ». Tu pourras corriger ces données depuis leurs écrans habituels.")
+            Empty("Ces données seront marquées « dites à l'assistant ». Tu pourras les corriger depuis leurs écrans habituels.")
             ExplainedAction("Tout enregistrer", proposal.issues, Modifier.fillMaxWidth()) { confirm(reviewed) }
             OutlinedButton(dismiss,Modifier.fillMaxWidth()) {Text("Modifier")}
         }

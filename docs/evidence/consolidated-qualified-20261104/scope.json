@@ -1,0 +1,31 @@
+{
+  "frozen": true,
+  "reason": "Root committed clean source and exact scopes verified against original full XML",
+  "selection": {
+    "phase1": {
+      "app-ui": [
+        "com.programmesport.adaptive.GuideThumbnailAndroidTest"
+      ]
+    },
+    "phase2": {
+      "app-ui": [
+        "com.programmesport.adaptive.AmbitionC6ApplicationJourneyTest",
+        "com.programmesport.adaptive.DataSourcesJourney20261031Test",
+        "com.programmesport.adaptive.WorkoutStudioAdvancedJourneyTest",
+        "com.programmesport.adaptive.GoalProgramComposerJourneyTest",
+        "com.programmesport.adaptive.LivingBody2027StatesTest",
+        "com.programmesport.adaptive.DigitalBodyComparisonAccessibilityTest",
+        "com.programmesport.adaptive.DigitalBodyJourneyTest",
+        "com.programmesport.adaptive.ChaptersJourneyTest",
+        "com.programmesport.adaptive.TodayFunctionalConvergenceTest",
+        "com.programmesport.adaptive.TodayResponsiveRecipeTest",
+        "com.programmesport.adaptive.SketchFigure2027JourneyTest"
+      ]
+    }
+  },
+  "source": "7a434f8f5808093b8e28a5d55e3da5f7b967a6f4",
+  "expectedCaseCountsFromOriginalXml": {
+    "phase1": 1,
+    "phase2": 41
+  }
+}

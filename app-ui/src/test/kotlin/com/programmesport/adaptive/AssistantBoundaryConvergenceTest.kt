@@ -36,9 +36,12 @@ class AssistantBoundaryConvergenceTest {
         repo.put("activity",unknown.id,Codec.json.encodeToString(unknown))
         val before=repo.current();val snapshot=Snapshot(before,true)
         assertTrue(snapshot.activities.single {it.id==manual.id}.rawObservationIds.isNotEmpty())
-        val world=AssistantModelPrivacy.world(assistantWorld(snapshot,ContentPack.load(),now))
+        val domain=assistantWorld(snapshot,ContentPack.load(),now)
+        val world=AssistantModelPrivacy.world(domain)
         assertEquals(listOf(manual.id),world.activities.map {it.id})
-        assertEquals(listOf(manual.id),world.input.activities.map {it.id})
+        assertEquals(domain.input.copy(settings=domain.input.settings.copy(assistantHealthAccess=world.settings.assistantHealthAccess)), world.input)
+        assertEquals(snapshot.activities,world.input.activities)
+        assertEquals(listOf(manual.id),AssistantModelPrivacy.readerWorld(world).input.activities.map {it.id})
         assertEquals(before,repo.current())
         val stored=snapshot.activities.single {it.id==manual.id}
         repo.saveActivity(stored.copy(at=now-172800000,duration=1500,corrected=true))
@@ -88,8 +91,11 @@ class AssistantBoundaryConvergenceTest {
         val file = own.copy(id = "file", sources = listOf(fileSource), rawObservationIds = setOf(fileSource.recordId!!))
         val legacySource = fileSource.copy(recordId = "tcx:synthetic:1", dataDomain = null)
         val legacyFile = file.copy(id = "legacy-file", sources = listOf(legacySource), rawObservationIds = setOf(legacySource.recordId!!))
-        val legacyRaw = RawActivityObservation(legacySource.recordId!!, legacyFile, receivedAt = now)
-        repo.put("raw_activity", legacyRaw.id, Codec.json.encodeToString(legacyRaw), source = "tcx")
+        for (canonical in listOf(file, legacyFile)) {
+            val rawId = canonical.rawObservationIds.single()
+            val raw = RawActivityObservation(rawId, canonical.copy(rawObservationIds = emptySet()), receivedAt = now)
+            repo.put("raw_activity", raw.id, Codec.json.encodeToString(raw), at = now, source = "tcx", sourceId = raw.id)
+        }
         for (a in listOf(health, merged, own, file, legacyFile)) repo.put("activity", a.id, Codec.json.encodeToString(a))
         repo.put("settings", "preferences", Codec.json.encodeToString(Settings(assistantHealthAccess = false)))
         val old = turn("health-turn", "thread").copy(userText = "Texte volontaire conservé", answer = "7777 valeur Santé",
@@ -98,9 +104,12 @@ class AssistantBoundaryConvergenceTest {
         val ordinary = turn("ordinary", "thread").copy(at = 2000, answer = "Réponse historique ordinaire", healthContextUsed = false)
         repo.put("assistant_turn", ordinary.id, Codec.json.encodeToString(ordinary))
         val state = Snapshot(repo.current(), true)
-        val world = AssistantModelPrivacy.world(assistantWorld(state, ContentPack.load(), now))
+        val domain = assistantWorld(state, ContentPack.load(), now)
+        val world = AssistantModelPrivacy.world(domain)
         assertEquals(setOf("own", "file", "legacy-file"), world.activities.map { it.id }.toSet())
-        assertEquals(setOf("own", "file", "legacy-file"), world.input.activities.map { it.id }.toSet())
+        assertEquals(domain.input.copy(settings=domain.input.settings.copy(assistantHealthAccess=world.settings.assistantHealthAccess)), world.input)
+        assertEquals(state.activities, world.input.activities)
+        assertEquals(setOf("own", "file", "legacy-file"), AssistantModelPrivacy.readerWorld(world).input.activities.map { it.id }.toSet())
         val warmed = assistantConversation(repo, state, ContentPack.load(), "thread", now)
         val replay = warmed.replay.toString()
         assertTrue(replay.contains("Texte volontaire conservé")); assertTrue(replay.contains("Réponse historique ordinaire"))
@@ -122,11 +131,15 @@ class AssistantBoundaryConvergenceTest {
         val enabled = AssistantModelPrivacy.world(assistantWorld(Snapshot(repo.current(), true), ContentPack.load(), now))
         assertEquals(5, enabled.activities.size)
         for (allowed in listOf(false, true)) {
-            AssistantTurnRunner.run("Texte volontaire 424242", enabled.copy(settings = enabled.settings.copy(assistantHealthAccess = allowed)),
+            message = ""
+            val outcome = AssistantTurnRunner.run("Texte volontaire 424242", enabled.copy(settings = enabled.settings.copy(assistantHealthAccess = allowed)),
                 emptyList(), "typed-health-$allowed", ContentPack.assistantChatInstructions(), backend, true,
                 healthAnswer = AssistantHealthAnswer("Résultat 989898", listOf("Mesure locale 989898")))
-            assertEquals(allowed, message.contains("989898"))
-            assertTrue(message.contains("Texte volontaire 424242"))
+            assertFalse("No health value without access", (message + outcome.answer).contains("989898") && !allowed)
+            if (allowed) assertTrue(message.contains("989898"))
+            // Without access the app may answer locally; when the model is called, the voluntary text is kept.
+            if (message.isNotEmpty()) assertTrue(message.contains("Texte volontaire 424242"))
+            else assertFalse(allowed)
         }
     }
 

@@ -175,7 +175,7 @@ object SportReasons {
     )
 
     /** Nature d'une référence citée. */
-    enum class ReferenceKind { ACTIVITY, EXERCISE_EXPOSURE, LEGER_TEST, COOPER_ESTIMATE, DECLARED_SETTING, CATALOGUE_DEFAULT }
+    enum class ReferenceKind { ACTIVITY, EXERCISE_EXPOSURE, LEGER_TEST, COOPER_ESTIMATE, DECLARED_SETTING, CATALOGUE_DEFAULT, TEN_KM_TEST }
 
     /** Référence datée : identifiant, date, provenance, admissibilité — chaque champ inconnu reste `null`. */
     data class Reference(

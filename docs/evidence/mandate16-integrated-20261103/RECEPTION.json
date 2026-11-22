@@ -1,0 +1,797 @@
+{
+  "source": "9df4092461a2496aa23cfeb12f6dea148ebe00b6",
+  "tree": "ab084ef53d1b3b9557dc4472f3f158fe0e1dd096",
+  "build": "PASS",
+  "buildLogSha256": "50f889dd6fd23b750c84e5daefde26826c141f4953bcae88c89bd6432bf1cde7",
+  "runtimeSha256": "9080cd3d2a30edff56b0a1997abd2ec5e0ae894d8db6c58c18b1d26585c9fa8b",
+  "uniqueCases": 114,
+  "qualifiedCounts": {
+    "PASS": 110,
+    "FAIL": 0,
+    "SKIP": 4
+  },
+  "rawExecutions": [
+    {
+      "group": "health-mandate16",
+      "cases": [
+        {
+          "test": "com.programmesport.adaptive.HealthBackupAuthenticationJourneyTest#cancellingSystemConfirmationReleasesPreparationThenAFreshReviewRestoresTheExactArchive",
+          "verdict": "PASS",
+          "group": "health-mandate16"
+        },
+        {
+          "test": "com.programmesport.adaptive.HealthBackupJourneyTest#restoringUiStateNeverRestoresThePasswordOrSilentlyResumesExport",
+          "verdict": "PASS",
+          "group": "health-mandate16"
+        },
+        {
+          "test": "com.programmesport.adaptive.HealthBackupJourneyTest#passwordDialogIsScrollableAndAcceptsInputOnASmallPhone",
+          "verdict": "PASS",
+          "group": "health-mandate16"
+        },
+        {
+          "test": "com.programmesport.adaptive.HealthBackupJourneyTest#replacementPhoneCanOpenBackupWithoutSamsungOrHcPermissionAndScreenIsProtected",
+          "verdict": "PASS",
+          "group": "health-mandate16"
+        },
+        {
+          "test": "com.programmesport.adaptive.HealthBackupJourneyTest#restoreReviewShowsExistingVersionsPolicyAndRequiresSystemAuthentication",
+          "verdict": "PASS",
+          "group": "health-mandate16"
+        },
+        {
+          "test": "com.programmesport.adaptive.HealthConnectDataImportTest#interruptedImportReopensAndResumesAtChangesWithoutRepeatingSnapshot",
+          "verdict": "PASS",
+          "group": "health-mandate16"
+        },
+        {
+          "test": "com.programmesport.adaptive.HealthConnectDataImportTest#revokedPermissionDoesNotPersistItsResponseOrAdvanceToken",
+          "verdict": "PASS",
+          "group": "health-mandate16"
+        },
+        {
+          "test": "com.programmesport.adaptive.HealthConnectDataImportTest#reservePrecedesSnapshotAndConfirmationCommitsTokenWithSources",
+          "verdict": "PASS",
+          "group": "health-mandate16"
+        },
+        {
+          "test": "com.programmesport.adaptive.HealthConnectDataImportTest#deletionWithoutSourceTimestampIsAppliedOnlyThroughConfirmedTokenChain",
+          "verdict": "PASS",
+          "group": "health-mandate16"
+        },
+        {
+          "test": "com.programmesport.adaptive.HealthConnectDataImportTest#tenRepeatedImportsKeepOneLogicalHeadAndSourceRevision",
+          "verdict": "PASS",
+          "group": "health-mandate16"
+        },
+        {
+          "test": "com.programmesport.adaptive.HealthConnectDataImportTest#expiredTokenIsExplicitAndRebootstrapNeverDeletesMissingData",
+          "verdict": "PASS",
+          "group": "health-mandate16"
+        },
+        {
+          "test": "com.programmesport.adaptive.HealthConnectDataImportTest#atomicGroupRollsBackFirstPageIfLaterPageIsInvalid",
+          "verdict": "PASS",
+          "group": "health-mandate16"
+        },
+        {
+          "test": "com.programmesport.adaptive.HealthConnectDataImportTest#repeatedIdChangesAreOrderedAtomicallyAndNewerUpsertCanFollowDeletion",
+          "verdict": "PASS",
+          "group": "health-mandate16"
+        },
+        {
+          "test": "com.programmesport.adaptive.HealthConnectHistoryRevocationTest#recentResponseDoesNotRequireExtendedHistoryAccess",
+          "verdict": "PASS",
+          "group": "health-mandate16"
+        },
+        {
+          "test": "com.programmesport.adaptive.HealthConnectHistoryRevocationTest#historyRevokedDuringResponseDoesNotPersistPageOrAdvanceCoverage",
+          "verdict": "PASS",
+          "group": "health-mandate16"
+        },
+        {
+          "test": "com.programmesport.adaptive.HealthConnectHistoryRevocationTest#authorizedHistoricalResponseRemainsImportable",
+          "verdict": "PASS",
+          "group": "health-mandate16"
+        }
+      ],
+      "counts": {
+        "PASS": 16,
+        "FAIL": 0,
+        "SKIP": 0
+      }
+    },
+    {
+      "group": "assistant-mandate16",
+      "cases": [
+        {
+          "test": "com.programmesport.adaptive.AssistantGoalReceiptJourneyTest#theConfirmedGoalOpensOnlyAfterCommitAndUsesTheCanonicalReceipt",
+          "verdict": "PASS",
+          "group": "assistant-mandate16"
+        },
+        {
+          "test": "com.programmesport.adaptive.AssistantGoalReceiptJourneyTest#aRefusedConfirmationNeverOpensAnotherGoalWithTheSameTargetTime",
+          "verdict": "PASS",
+          "group": "assistant-mandate16"
+        },
+        {
+          "test": "com.programmesport.adaptive.AssistantGoalReceiptJourneyTest#aCompletedConfirmationDoesNotPullAnotherConversationBackToItsGoal",
+          "verdict": "PASS",
+          "group": "assistant-mandate16"
+        },
+        {
+          "test": "com.programmesport.adaptive.CloudAccessRevocationTest#revokingOnlineHealthInvalidatesThePendingConversationBeforeReturning",
+          "verdict": "PASS",
+          "group": "assistant-mandate16"
+        },
+        {
+          "test": "com.programmesport.adaptive.CloudAccessRevocationTest#switchingOffCloudInvalidatesThePendingConversationBeforeReturning",
+          "verdict": "PASS",
+          "group": "assistant-mandate16"
+        },
+        {
+          "test": "com.programmesport.adaptive.CloudAccessRevocationTest#pausingOneProviderInvalidatesThePendingTurnWithoutPausingTheOther",
+          "verdict": "PASS",
+          "group": "assistant-mandate16"
+        },
+        {
+          "test": "com.programmesport.adaptive.CloudAccessRevocationTest#grantsAndRepeatedRefusalsDoNotTriggerAnotherRevocation",
+          "verdict": "PASS",
+          "group": "assistant-mandate16"
+        },
+        {
+          "test": "com.programmesport.adaptive.CloudApplicationFlowTest#naturalQuestionUsesRoutingCanonicalToolsAndPersistsOnlyTheConversation",
+          "verdict": "PASS",
+          "group": "assistant-mandate16"
+        },
+        {
+          "test": "com.programmesport.adaptive.CloudKeyCheckTest#claudeChecksBothModelsWithItsHeaders",
+          "verdict": "PASS",
+          "group": "assistant-mandate16"
+        },
+        {
+          "test": "com.programmesport.adaptive.CloudKeyCheckTest#anUnknownModelIsNamed",
+          "verdict": "PASS",
+          "group": "assistant-mandate16"
+        },
+        {
+          "test": "com.programmesport.adaptive.CloudKeyCheckTest#redirectsAreReportedWithoutFollowingOrReadingTheirBody",
+          "verdict": "PASS",
+          "group": "assistant-mandate16"
+        },
+        {
+          "test": "com.programmesport.adaptive.CloudKeyCheckTest#mistralOkWhenTheConfiguredModelExists",
+          "verdict": "PASS",
+          "group": "assistant-mandate16"
+        },
+        {
+          "test": "com.programmesport.adaptive.CloudKeyCheckTest#refusedKeyNetworkAndOtherStatusesAreDistinct",
+          "verdict": "PASS",
+          "group": "assistant-mandate16"
+        },
+        {
+          "test": "com.programmesport.adaptive.CloudKeyCheckTest#anAcceptedModelListClosesTheResponseStream",
+          "verdict": "PASS",
+          "group": "assistant-mandate16"
+        },
+        {
+          "test": "com.programmesport.adaptive.CloudKeyCheckTest#aHugeModelListStopsReadingAtTheBoundAndClosesTheConnection",
+          "verdict": "PASS",
+          "group": "assistant-mandate16"
+        },
+        {
+          "test": "com.programmesport.adaptive.CloudReceptionContractTest#arbiterCancellationIsPropagated",
+          "verdict": "PASS",
+          "group": "assistant-mandate16"
+        },
+        {
+          "test": "com.programmesport.adaptive.CloudReceptionContractTest#stoppingBetweenToolRoundsCannotStartAnotherBillableRequest",
+          "verdict": "PASS",
+          "group": "assistant-mandate16"
+        },
+        {
+          "test": "com.programmesport.adaptive.CloudReceptionContractTest#eofWithoutACompletedStreamIsUncertainEvenWithoutVisibleText",
+          "verdict": "PASS",
+          "group": "assistant-mandate16"
+        },
+        {
+          "test": "com.programmesport.adaptive.CloudReceptionContractTest#everyToolRoundIsSettledExactlyOnceAtItsOwnConfirmedCost",
+          "verdict": "PASS",
+          "group": "assistant-mandate16"
+        },
+        {
+          "test": "com.programmesport.adaptive.CloudReceptionContractTest#arbiterUnknownBillingDoesNotSilentlyTryItsOtherProvider",
+          "verdict": "PASS",
+          "group": "assistant-mandate16"
+        },
+        {
+          "test": "com.programmesport.adaptive.CloudReceptionContractTest#partialUploadIsUncertainAndNeverReplayed",
+          "verdict": "PASS",
+          "group": "assistant-mandate16"
+        },
+        {
+          "test": "com.programmesport.adaptive.CloudReceptionContractTest#anExplicit401IsFreeAndAllowsThePlannedFallback",
+          "verdict": "PASS",
+          "group": "assistant-mandate16"
+        },
+        {
+          "test": "com.programmesport.adaptive.CloudReceptionContractTest#aLostToolContinuationNeverReplaysTheAlreadyProcessedTurn",
+          "verdict": "PASS",
+          "group": "assistant-mandate16"
+        },
+        {
+          "test": "com.programmesport.adaptive.CloudReceptionContractTest#lostResponseAfterTransmissionKeepsAnUncertainReservationAndNeverReplays",
+          "verdict": "PASS",
+          "group": "assistant-mandate16"
+        },
+        {
+          "test": "com.programmesport.adaptive.CloudReceptionContractTest#anUnusableButProcessedArbiterReplyNeverSilentlyBillsAnotherProvider",
+          "verdict": "PASS",
+          "group": "assistant-mandate16"
+        },
+        {
+          "test": "com.programmesport.adaptive.CloudReceptionContractTest#cancellationAfterUploadEscapesWithoutAnotherRequest",
+          "verdict": "PASS",
+          "group": "assistant-mandate16"
+        },
+        {
+          "test": "com.programmesport.adaptive.CloudReceptionContractTest#anthropicUsageThenSseErrorDoesNotBecomeAFreeRetry",
+          "verdict": "PASS",
+          "group": "assistant-mandate16"
+        },
+        {
+          "test": "com.programmesport.adaptive.CloudTransportRevocationBoundaryTest#arbiterKeyRemovalAtHttpOpeningDoesNotWriteContext",
+          "verdict": "PASS",
+          "group": "assistant-mandate16"
+        },
+        {
+          "test": "com.programmesport.adaptive.CloudTransportRevocationBoundaryTest#anthropicExplicitStopAtHttpOpeningDoesNotWriteContext",
+          "verdict": "PASS",
+          "group": "assistant-mandate16"
+        },
+        {
+          "test": "com.programmesport.adaptive.CloudTransportRevocationBoundaryTest#anthropicDoesNotWriteContextAfterCancellationWhileOpeningHttp",
+          "verdict": "PASS",
+          "group": "assistant-mandate16"
+        },
+        {
+          "test": "com.programmesport.adaptive.CloudTransportRevocationBoundaryTest#arbiterDoesNotWriteContextAfterCancellationWhileOpeningHttp",
+          "verdict": "PASS",
+          "group": "assistant-mandate16"
+        },
+        {
+          "test": "com.programmesport.adaptive.CloudTransportRevocationBoundaryTest#mistralExplicitStopAtHttpOpeningDoesNotWriteContext",
+          "verdict": "PASS",
+          "group": "assistant-mandate16"
+        },
+        {
+          "test": "com.programmesport.adaptive.CloudTransportRevocationBoundaryTest#mistralDoesNotWriteContextAfterCancellationWhileOpeningHttp",
+          "verdict": "PASS",
+          "group": "assistant-mandate16"
+        }
+      ],
+      "counts": {
+        "PASS": 33,
+        "FAIL": 0,
+        "SKIP": 0
+      }
+    },
+    {
+      "group": "chemin-mandate16",
+      "cases": [
+        {
+          "test": "com.programmesport.adaptive.AmbitionDetail2027JourneyTest#revisionKeepsOneGuaranteeBelowTheDecisionAndDoesNotConfirmOnOpening",
+          "verdict": "PASS",
+          "group": "chemin-mandate16"
+        },
+        {
+          "test": "com.programmesport.adaptive.AmbitionDetail2027JourneyTest#changingTheFactsRemovesOldCandidatesAndKeepsNotesExplicitlyHistorical",
+          "verdict": "PASS",
+          "group": "chemin-mandate16"
+        },
+        {
+          "test": "com.programmesport.adaptive.AmbitionDetail2027JourneyTest#pauseAndAbandonOnlyPrepareTheExistingP4CardUntilTheHostCommits",
+          "verdict": "PASS",
+          "group": "chemin-mandate16"
+        },
+        {
+          "test": "com.programmesport.adaptive.AmbitionDetail2027JourneyTest#largeTextInBothThemesDoesNotClipTheCanonicalTitleOrInventProgress",
+          "verdict": "PASS",
+          "group": "chemin-mandate16"
+        },
+        {
+          "test": "com.programmesport.adaptive.AmbitionDetail2027JourneyTest#loadingShowsOneJournalMessageWithoutStackingStaleCoverageOrProofStates",
+          "verdict": "PASS",
+          "group": "chemin-mandate16"
+        },
+        {
+          "test": "com.programmesport.adaptive.AmbitionDetail2027JourneyTest#previewAndPlacementAreDistinctGesturesForTheExactCurrentCandidate",
+          "verdict": "PASS",
+          "group": "chemin-mandate16"
+        },
+        {
+          "test": "com.programmesport.adaptive.AmbitionDetail2027JourneyTest#realCurrentPathOpensTheExactPlanAndProofKeepsItsMeasuredNature",
+          "verdict": "PASS",
+          "group": "chemin-mandate16"
+        },
+        {
+          "test": "com.programmesport.adaptive.AmbitionPlacement2027JourneyTest#writingKeepsTheReviewedChoiceStableAndReturnsControlsAfterRefusal",
+          "verdict": "PASS",
+          "group": "chemin-mandate16"
+        },
+        {
+          "test": "com.programmesport.adaptive.AmbitionPlacement2027JourneyTest#aRevisionErrorOrAnEditedChoiceCannotConfirmAnOldReview",
+          "verdict": "PASS",
+          "group": "chemin-mandate16"
+        },
+        {
+          "test": "com.programmesport.adaptive.AmbitionPlacement2027JourneyTest#narrowLargeTextKeepsBothThemesReadableAndClosingWritesNothing",
+          "verdict": "PASS",
+          "group": "chemin-mandate16"
+        },
+        {
+          "test": "com.programmesport.adaptive.AmbitionPlacement2027JourneyTest#exactOffGridTimeIsNotChosenByDefaultAndOnlyP4ConfirmCanRequestAWrite",
+          "verdict": "PASS",
+          "group": "chemin-mandate16"
+        },
+        {
+          "test": "com.programmesport.adaptive.AmbitionPlacement2027JourneyTest#thePhoneZoneIsHiddenAndOneGuaranteeFollowsThePrimaryAction",
+          "verdict": "PASS",
+          "group": "chemin-mandate16"
+        },
+        {
+          "test": "com.programmesport.adaptive.AmbitionPlacement2027JourneyTest#exactCarriedMassIsVisibleAndADifferentActivityMassCannotBeConfirmed",
+          "verdict": "PASS",
+          "group": "chemin-mandate16"
+        },
+        {
+          "test": "com.programmesport.adaptive.AmbitionPlacement2027JourneyTest#autumnOverlapRequiresThePersonsExplicitOffsetWithoutPickingTheFirstOccurrence",
+          "verdict": "PASS",
+          "group": "chemin-mandate16"
+        },
+        {
+          "test": "com.programmesport.adaptive.AmbitionProtocol2027JourneyTest#unknownRemainsUnknownAndMeasuringOpensTheExactExistingPackProtocol",
+          "verdict": "PASS",
+          "group": "chemin-mandate16"
+        },
+        {
+          "test": "com.programmesport.adaptive.AmbitionProtocol2027JourneyTest#anEditedFourthChoiceRemainsVisibleAfterUnknownWhileOnlyThreePanelsAreDisplayed",
+          "verdict": "PASS",
+          "group": "chemin-mandate16"
+        },
+        {
+          "test": "com.programmesport.adaptive.AmbitionProtocol2027JourneyTest#aKnownChoiceCanBeEditedAndBecomesUnknownWithoutLosingItsQuestionAtTwoHundredPercent",
+          "verdict": "PASS",
+          "group": "chemin-mandate16"
+        },
+        {
+          "test": "com.programmesport.adaptive.AmbitionProtocol2027JourneyTest#explicitProtocolLoadAndGripChangeAdmissionWithoutRetrofittingAnOldMeasurement",
+          "verdict": "PASS",
+          "group": "chemin-mandate16"
+        },
+        {
+          "test": "com.programmesport.adaptive.AmbitionProtocol2027JourneyTest#threeUsefulQuestionsReplaceLegacyRowsAndLockedGoalModeRemainsReadableAtTwoHundredPercent",
+          "verdict": "PASS",
+          "group": "chemin-mandate16"
+        },
+        {
+          "test": "com.programmesport.adaptive.AmbitionProtocol2027JourneyTest#aComparableMeasuredReferenceIsNotAskedAgainAndQualifiedD35OptionsRemainAvailable",
+          "verdict": "PASS",
+          "group": "chemin-mandate16"
+        },
+        {
+          "test": "com.programmesport.adaptive.AmbitionProtocolConditionInputTest#frenchDecimalSlopeReachesTheExistingDownhillDescriptorAndOutOfRangeStaysRefused",
+          "verdict": "PASS",
+          "group": "chemin-mandate16"
+        },
+        {
+          "test": "com.programmesport.adaptive.AmbitionProtocolConditionInputTest#invalidCalendarAndNonMondayCycleCannotBeSubmittedAndBlankDurationStaysUnknown",
+          "verdict": "PASS",
+          "group": "chemin-mandate16"
+        },
+        {
+          "test": "com.programmesport.adaptive.AmbitionProtocolConditionInputTest#frenchDecimalUltraDurationPreservesTheRealAccompaniedThreshold",
+          "verdict": "PASS",
+          "group": "chemin-mandate16"
+        },
+        {
+          "test": "com.programmesport.adaptive.AmbitionProtocolDraftRestorationTest#aNewCanonicalSelectionReplacesTheUnsavedDraftAndUnknownStillClearsIt",
+          "verdict": "PASS",
+          "group": "chemin-mandate16"
+        },
+        {
+          "test": "com.programmesport.adaptive.AmbitionProtocolDraftRestorationTest#typedAndChosenProtocolConditionsSurviveRecreationWithoutBeingApplied",
+          "verdict": "PASS",
+          "group": "chemin-mandate16"
+        },
+        {
+          "test": "com.programmesport.adaptive.AmbitionProtocolDraftRestorationTest#declaredDateBindingAndExplicitUnknownSurviveRecreationWithoutInventingValues",
+          "verdict": "PASS",
+          "group": "chemin-mandate16"
+        },
+        {
+          "test": "com.programmesport.adaptive.D38ConfigurationFormJourneyTest#unknownsStayExplicitAndChangingMethodCannotInventAnExistingRunAtLargeText",
+          "verdict": "PASS",
+          "group": "chemin-mandate16"
+        }
+      ],
+      "counts": {
+        "PASS": 27,
+        "FAIL": 0,
+        "SKIP": 0
+      }
+    },
+    {
+      "group": "studio-score-navigation-mandate16",
+      "cases": [
+        {
+          "test": "com.programmesport.adaptive.AmbitionPlacementApplicationJourneyTest#realApplicationPlacesOneChosenPrescriptionThroughP4ReopensItAndUndoesIt",
+          "verdict": "PASS",
+          "group": "studio-score-navigation-mandate16"
+        },
+        {
+          "test": "com.programmesport.adaptive.GoalNavigationApplicationJourneyTest#searchOpensCanonicalAmbitionAndClassicCoachPreservesQueryAndJournal",
+          "verdict": "PASS",
+          "group": "studio-score-navigation-mandate16"
+        },
+        {
+          "test": "com.programmesport.adaptive.SessionScore2027JourneyTest#largeTextKeepsBothScoreActionsReadableAndTouchable",
+          "verdict": "PASS",
+          "group": "studio-score-navigation-mandate16"
+        },
+        {
+          "test": "com.programmesport.adaptive.SessionScore2027JourneyTest#aHorizontalDragScrubsAndTalkBackHasTheSameSteps",
+          "verdict": "PASS",
+          "group": "studio-score-navigation-mandate16"
+        },
+        {
+          "test": "com.programmesport.adaptive.SessionScore2027JourneyTest#walkingTheScoreSetBySetSaysWhatYouWouldDo",
+          "verdict": "PASS",
+          "group": "studio-score-navigation-mandate16"
+        },
+        {
+          "test": "com.programmesport.adaptive.WorkoutTemplateRemovalJourneyTest#changingTheOpenedTemplateClosesTheOldConfirmationWithoutDeletingEitherTemplate",
+          "verdict": "PASS",
+          "group": "studio-score-navigation-mandate16"
+        },
+        {
+          "test": "com.programmesport.adaptive.WorkoutTemplateRemovalJourneyTest#changedTemplateIsNotDeletedByAnOlderConfirmationAndFreshRemovalRemainsUndoable",
+          "verdict": "FAIL",
+          "group": "studio-score-navigation-mandate16"
+        }
+      ],
+      "counts": {
+        "PASS": 6,
+        "FAIL": 1,
+        "SKIP": 0
+      }
+    },
+    {
+      "group": "native-fixtures-mandate16",
+      "cases": [
+        {
+          "test": "com.programmesport.adaptive.NativeFiveContinuityNamespaceTest#expectedCheckpointFilesCanNeverBeLinksEvenToAnotherExpectedSibling",
+          "verdict": "SKIP",
+          "group": "native-fixtures-mandate16"
+        },
+        {
+          "test": "com.programmesport.adaptive.NativeFiveContinuityNamespaceTest#existingRunDirectoryIsOnlyObservedAndNeverChanged",
+          "verdict": "PASS",
+          "group": "native-fixtures-mandate16"
+        },
+        {
+          "test": "com.programmesport.adaptive.NativeFiveContinuityNamespaceTest#traversalSeparatorsAndUnboundedRunIdsAreRefused",
+          "verdict": "PASS",
+          "group": "native-fixtures-mandate16"
+        },
+        {
+          "test": "com.programmesport.adaptive.NativeFiveContinuityNamespaceTest#unavailableParentAndNonDirectoryRunRefuseWithoutDeletingAnything",
+          "verdict": "PASS",
+          "group": "native-fixtures-mandate16"
+        },
+        {
+          "test": "com.programmesport.adaptive.NativeFiveContinuityNamespaceTest#danglingAndOutsideRootLinksAreRefusedWithoutRepair",
+          "verdict": "SKIP",
+          "group": "native-fixtures-mandate16"
+        },
+        {
+          "test": "com.programmesport.adaptive.NativeFiveContinuityNamespaceTest#unknownFilesAndDirectoriesRefuseWithoutRemovingTheUnexpectedEntry",
+          "verdict": "PASS",
+          "group": "native-fixtures-mandate16"
+        },
+        {
+          "test": "com.programmesport.adaptive.NativeFiveContinuityNamespaceTest#canonicalParentIsAcquiredBeforeComparingTheSyntheticChild",
+          "verdict": "PASS",
+          "group": "native-fixtures-mandate16"
+        },
+        {
+          "test": "com.programmesport.adaptive.NativeFiveContinuityNamespaceTest#metadataLinksOutsideTheRunRefuseBeforeAnyContentRead",
+          "verdict": "SKIP",
+          "group": "native-fixtures-mandate16"
+        },
+        {
+          "test": "com.programmesport.adaptive.NativeFiveContinuityNamespaceTest#rootLinksToSiblingsAreRefusedEvenWhenTheirTargetStaysInThePrivateParent",
+          "verdict": "SKIP",
+          "group": "native-fixtures-mandate16"
+        },
+        {
+          "test": "com.programmesport.adaptive.NativeFixtureAdmissionTest#anAdmittedFixtureStillResetsAndCleansUp",
+          "verdict": "PASS",
+          "group": "native-fixtures-mandate16"
+        },
+        {
+          "test": "com.programmesport.adaptive.NativeFixtureAdmissionTest#anExactDebugMarkerNeverAdmitsPersonalPhysicalUser0",
+          "verdict": "PASS",
+          "group": "native-fixtures-mandate16"
+        },
+        {
+          "test": "com.programmesport.adaptive.NativeFixtureAdmissionTest#onlyInitializedEmulatorOrSecondaryDebugUserAreAdmitted",
+          "verdict": "PASS",
+          "group": "native-fixtures-mandate16"
+        },
+        {
+          "test": "com.programmesport.adaptive.NativeFixtureAdmissionTest#aFailedTestBodyStillCleansAnAdmittedFixture",
+          "verdict": "PASS",
+          "group": "native-fixtures-mandate16"
+        },
+        {
+          "test": "com.programmesport.adaptive.NativeFixtureAdmissionTest#invalidMarkerIsNeverRepairedByAdmission",
+          "verdict": "PASS",
+          "group": "native-fixtures-mandate16"
+        },
+        {
+          "test": "com.programmesport.adaptive.NativeFixtureAdmissionTest#aRejectedBeforeCannotResetAnythingDuringAfter",
+          "verdict": "PASS",
+          "group": "native-fixtures-mandate16"
+        },
+        {
+          "test": "com.programmesport.adaptive.NativeFixtureAdmissionTest#missingMarkerIsNeverCreatedByAdmission",
+          "verdict": "PASS",
+          "group": "native-fixtures-mandate16"
+        },
+        {
+          "test": "com.programmesport.adaptive.NativeFixtureAdmissionTest#isolatedAdmissionNamesOnlyTheReviewedMethods",
+          "verdict": "PASS",
+          "group": "native-fixtures-mandate16"
+        },
+        {
+          "test": "com.programmesport.adaptive.NativeOpeningRasterPixelsTest#exactCoverageNeedsSixtyPercentOfEveryQuarterAndCountsEveryRoiPixel",
+          "verdict": "PASS",
+          "group": "native-fixtures-mandate16"
+        },
+        {
+          "test": "com.programmesport.adaptive.NativeOpeningRasterPixelsTest#actualObservedWindowAndPixelCallbackBoundControlTheTwoStrictDeadlines",
+          "verdict": "PASS",
+          "group": "native-fixtures-mandate16"
+        },
+        {
+          "test": "com.programmesport.adaptive.NativeOpeningRasterPixelsTest#aFastFirstFrameAndElapsedTimeAloneCannotCertifyTenSecondsOfObservation",
+          "verdict": "PASS",
+          "group": "native-fixtures-mandate16"
+        },
+        {
+          "test": "com.programmesport.adaptive.NativeOpeningRasterPixelsTest#neutralRendererAndSparseMarkerCannotCertifyRaster",
+          "verdict": "PASS",
+          "group": "native-fixtures-mandate16"
+        },
+        {
+          "test": "com.programmesport.adaptive.NativeOpeningRasterPixelsTest#reversedPixelTimestampsAreRejected",
+          "verdict": "PASS",
+          "group": "native-fixtures-mandate16"
+        },
+        {
+          "test": "com.programmesport.adaptive.NativeOpeningRasterPixelsTest#undersizedGeometryCannotBecomePixelEvidence",
+          "verdict": "PASS",
+          "group": "native-fixtures-mandate16"
+        },
+        {
+          "test": "com.programmesport.adaptive.NativeOpeningRasterPixelsTest#replayOfOriginalTimestampsFindsDetailedRasterAtNineHundredMsWithoutRewritingTheNativeFailure",
+          "verdict": "PASS",
+          "group": "native-fixtures-mandate16"
+        },
+        {
+          "test": "com.programmesport.adaptive.NativeOpeningRasterPixelsTest#aDetailedRasterOutsideTheCalibratedFixtureCannotSatisfyEitherDeadline",
+          "verdict": "PASS",
+          "group": "native-fixtures-mandate16"
+        },
+        {
+          "test": "com.programmesport.adaptive.NativeOpeningRasterPixelsTest#missingQuarterAndTransparentPixelsRemainUnavailable",
+          "verdict": "PASS",
+          "group": "native-fixtures-mandate16"
+        },
+        {
+          "test": "com.programmesport.adaptive.NativeOpeningRasterPixelsTest#allFiftyOriginalCapturesMatchTheirReviewedRasterState",
+          "verdict": "PASS",
+          "group": "native-fixtures-mandate16"
+        },
+        {
+          "test": "com.programmesport.adaptive.NativeOpeningRasterPixelsTest#neutralToleranceIsInclusiveThreePerChannelAndDoesNotInventTexture",
+          "verdict": "PASS",
+          "group": "native-fixtures-mandate16"
+        },
+        {
+          "test": "com.programmesport.adaptive.NativeOpeningRasterPixelsTest#uniformSource8BeigeAndOtherSolidColoursAreNoLongerRasterWitnesses",
+          "verdict": "PASS",
+          "group": "native-fixtures-mandate16"
+        },
+        {
+          "test": "com.programmesport.adaptive.NativeOpeningRasterPixelsTest#openingViewportMatchesTheRealSingleOriginFitAndRejectsOtherViews",
+          "verdict": "PASS",
+          "group": "native-fixtures-mandate16"
+        },
+        {
+          "test": "com.programmesport.adaptive.NativeOpeningRasterPixelsTest#source8ShortNeutralReopenCannotBeAdmittedAsACompleteWindow",
+          "verdict": "PASS",
+          "group": "native-fixtures-mandate16"
+        }
+      ],
+      "counts": {
+        "PASS": 27,
+        "FAIL": 0,
+        "SKIP": 4
+      }
+    },
+    {
+      "group": "studio-private-error-fixture-mandate16",
+      "cases": [
+        {
+          "test": "com.programmesport.adaptive.WorkoutTemplateRemovalJourneyTest#changingTheOpenedTemplateClosesTheOldConfirmationWithoutDeletingEitherTemplate",
+          "verdict": "PASS",
+          "group": "studio-private-error-fixture-mandate16"
+        },
+        {
+          "test": "com.programmesport.adaptive.WorkoutTemplateRemovalJourneyTest#changedTemplateIsNotDeletedByAnOlderConfirmationAndFreshRemovalRemainsUndoable",
+          "verdict": "PASS",
+          "group": "studio-private-error-fixture-mandate16"
+        }
+      ],
+      "counts": {
+        "PASS": 2,
+        "FAIL": 0,
+        "SKIP": 0
+      }
+    }
+  ],
+  "testOnlyCorrection": "Studio expected private public error; original failure preserved, no product overlay.",
+  "skippedReason": "Four symbolic-link creation cases require unavailable Windows privilege.",
+  "runtimeValidationCorrection": "Successful fresh KSP producer with no generated outputs is admitted only with its actual declarations and compiled JUnit classes; failed and unexecuted producers remain refused.",
+  "deviceRuns": 0,
+  "files": [
+    {
+      "path": "health-mandate16/health-mandate16-runtime-provenance.json",
+      "sha256": "2a6600571c962c2269a25b4a3d9a06434b5b63ad71b1a3afa22de69db8bf5214"
+    },
+    {
+      "path": "health-mandate16/TEST-com.programmesport.adaptive.HealthBackupAuthenticationJourneyTest.xml",
+      "sha256": "eaff801288c3ca966ef4f1585174f382d6e22b34c37aadcc323127599edf3363"
+    },
+    {
+      "path": "health-mandate16/TEST-com.programmesport.adaptive.HealthBackupJourneyTest.xml",
+      "sha256": "c5d275a587b4b0af867562d3c12e100265a769e759bc6f8ebae4edceab8898af"
+    },
+    {
+      "path": "health-mandate16/TEST-com.programmesport.adaptive.HealthConnectDataImportTest.xml",
+      "sha256": "bc1b606e55d7b287ba7211d079b1336e649a7112fc85b770a84db5bdcc0e665e"
+    },
+    {
+      "path": "health-mandate16/TEST-com.programmesport.adaptive.HealthConnectHistoryRevocationTest.xml",
+      "sha256": "1ffb47c1e2d26a1dffcb81a698b05cf62241cb714b9146e3ca198185d8e79efe"
+    },
+    {
+      "path": "assistant-mandate16/assistant-mandate16-runtime-provenance.json",
+      "sha256": "ec569ff5e39dc28cc929accdfbf3d190a1e3b9bc758730ca390bb6eb7c6af0bb"
+    },
+    {
+      "path": "assistant-mandate16/TEST-com.programmesport.adaptive.AssistantGoalReceiptJourneyTest.xml",
+      "sha256": "f5a71a217a14faa942831e9c915878596c87b2c5b6b352643a0108ba094a292d"
+    },
+    {
+      "path": "assistant-mandate16/TEST-com.programmesport.adaptive.CloudAccessRevocationTest.xml",
+      "sha256": "f5d6982172763e6f5ab33209a80a3ef0ac663724dda0812cb436714b6c79173a"
+    },
+    {
+      "path": "assistant-mandate16/TEST-com.programmesport.adaptive.CloudApplicationFlowTest.xml",
+      "sha256": "d3c8ddc91ef4f121fe797e3555f7d31f929ef69609a3aa5f67e6a94aa0c6fd76"
+    },
+    {
+      "path": "assistant-mandate16/TEST-com.programmesport.adaptive.CloudKeyCheckTest.xml",
+      "sha256": "a7a19af7af8f1b21c98dfc7c1d42a3fd21e7292d1dfe54f8ea139e1dc8930d9e"
+    },
+    {
+      "path": "assistant-mandate16/TEST-com.programmesport.adaptive.CloudReceptionContractTest.xml",
+      "sha256": "6e47c723e2f55d3176b29c6c963dc9a394bcd7283f04f389bd2ba1e1526b9a87"
+    },
+    {
+      "path": "assistant-mandate16/TEST-com.programmesport.adaptive.CloudTransportRevocationBoundaryTest.xml",
+      "sha256": "8c9a5199dd43f53f2daa0bc228aff7454c7ec50d5a2874e4c2d6a0fcfb649e31"
+    },
+    {
+      "path": "chemin-mandate16/chemin-mandate16-runtime-provenance.json",
+      "sha256": "016a19843f14b04443391cbc7172e96d15a1aa89f56456025fbf985c8355ce83"
+    },
+    {
+      "path": "chemin-mandate16/TEST-com.programmesport.adaptive.AmbitionDetail2027JourneyTest.xml",
+      "sha256": "dcb3fa89b3a789abc072b6dfdb76671a268dd1ecfd4ae902f01254f068b55e4e"
+    },
+    {
+      "path": "chemin-mandate16/TEST-com.programmesport.adaptive.AmbitionPlacement2027JourneyTest.xml",
+      "sha256": "ac1c5251f40a501ca9626886d3232c0b0a54c83c885450d097dd4badba49f483"
+    },
+    {
+      "path": "chemin-mandate16/TEST-com.programmesport.adaptive.AmbitionProtocol2027JourneyTest.xml",
+      "sha256": "eee216a4d9fc4b9d7abcad0ccc90d62d29c4f41f1cf71fc32b68a6a5b35442be"
+    },
+    {
+      "path": "chemin-mandate16/TEST-com.programmesport.adaptive.AmbitionProtocolConditionInputTest.xml",
+      "sha256": "d788f5fd55c83a2c95cbd93e4f952ce6cb073a4629d5c98061547c375606a65a"
+    },
+    {
+      "path": "chemin-mandate16/TEST-com.programmesport.adaptive.AmbitionProtocolDraftRestorationTest.xml",
+      "sha256": "0ec6a6b91464539680b67c88b1fcbbf0824435a5950829bc8e9a0c76b30b59d8"
+    },
+    {
+      "path": "chemin-mandate16/TEST-com.programmesport.adaptive.D38ConfigurationFormJourneyTest.xml",
+      "sha256": "dc7a2e396dacce2494cf7d85b4720f9542f36e843fbdac1dcf395c593d026be5"
+    },
+    {
+      "path": "studio-score-navigation-mandate16/studio-score-navigation-mandate16-runtime-provenance.json",
+      "sha256": "e30d3086135b664cb239d9c2de1bb53afebca222c7c5accdd6b70dd715d997d1"
+    },
+    {
+      "path": "studio-score-navigation-mandate16/TEST-com.programmesport.adaptive.AmbitionPlacementApplicationJourneyTest.xml",
+      "sha256": "c8ded572f38d0f9c3a4c6e3f0070e9b5ab1ba80d37b0b99ca2b056d990d3df31"
+    },
+    {
+      "path": "studio-score-navigation-mandate16/TEST-com.programmesport.adaptive.GoalNavigationApplicationJourneyTest.xml",
+      "sha256": "4908c6add051de22b3d3ed27a7faffa331534f47db9225bf8c70a30fb3569473"
+    },
+    {
+      "path": "studio-score-navigation-mandate16/TEST-com.programmesport.adaptive.SessionScore2027JourneyTest.xml",
+      "sha256": "7a3f4ae220fb72da6b2bb01c0508d704b58ab832d7424a8b341e2b4da8165c0f"
+    },
+    {
+      "path": "studio-score-navigation-mandate16/TEST-com.programmesport.adaptive.WorkoutTemplateRemovalJourneyTest.xml",
+      "sha256": "7e74f729ba70e89a4a402b7ac2496275b5a3f558ac2bdf3e3b51d22058799a57"
+    },
+    {
+      "path": "native-fixtures-mandate16/native-fixtures-mandate16-runtime-provenance.json",
+      "sha256": "7aeffc0c22c02100bf0acc23a75a78699206d519ec95ad021f35626d148b34a2"
+    },
+    {
+      "path": "native-fixtures-mandate16/TEST-com.programmesport.adaptive.NativeFiveContinuityNamespaceTest.xml",
+      "sha256": "a067d888f1d2314b2ddcf56286fa4f6a2d8ced8e42584bbf5da78b34e3cd4fcf"
+    },
+    {
+      "path": "native-fixtures-mandate16/TEST-com.programmesport.adaptive.NativeFixtureAdmissionTest.xml",
+      "sha256": "0ba411592a7a545ee88797507a705eda163a0b25df2f746d2dd8fea0c1a3d37a"
+    },
+    {
+      "path": "native-fixtures-mandate16/TEST-com.programmesport.adaptive.NativeOpeningRasterPixelsTest.xml",
+      "sha256": "b4846d6fa7d050c141324589d3a666eda5127d53fc827c528a0f6ac143fbae23"
+    },
+    {
+      "path": "studio-private-error-fixture-mandate16/studio-private-error-fixture-mandate16-runtime-provenance.json",
+      "sha256": "bb6626111b70e806b381496a6c084e4fcc99e27839d71a35cee0b329bdb33817"
+    },
+    {
+      "path": "studio-private-error-fixture-mandate16/TEST-com.programmesport.adaptive.WorkoutTemplateRemovalJourneyTest.xml",
+      "sha256": "8a19ddf46ecd6efcb2b09b1239d5d7d7b6f82649de50c392594b3c7022686461"
+    },
+    {
+      "path": "mandate16-runtime-validation.json",
+      "sha256": "b1dc00dcf7c2dd77314cf86b89c2b8fa7f7f322622219522d38bde2987c79dde"
+    },
+    {
+      "path": "mandate16-source-snapshot.json",
+      "sha256": "bb17e158cc2ac035d87ba2111e90a0aed87c5cbd336ddf828aa31b9259647311"
+    },
+    {
+      "path": "mandate16-source-verification-after-build.json",
+      "sha256": "3d5a3e44bb4053af4b2f775f9ce6cc4d9e88e870f4ddfe95d44c04e4410a03f8"
+    },
+    {
+      "path": "host-reporter-compilation.json",
+      "sha256": "2c380f2e978dafe0c62bb2b82544245968058d7c9f318d87ab312e91b590df0c"
+    }
+  ]
+}

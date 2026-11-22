@@ -1,0 +1,61 @@
+{
+  "base": "8f6d13628da50a0b129f45f19571873b9b79cd1a",
+  "source": "7a434f8f5808093b8e28a5d55e3da5f7b967a6f4",
+  "changedInputs": {
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/Chapters2027.kt": {
+      "before": "f7215da703bf9397985439000734b00f8284be231de9022477d0b31bcf88288a",
+      "after": "af49285dbc408ba5bf130016b05bd671b054c6cf7cb23e3afe97eb7820e8b12c"
+    },
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/DigitalBody2027.kt": {
+      "before": "ed19b5653437b4858fc0e6a5cfb58264fa2905c2a48ec7e8bc817173664f3f5c",
+      "after": "73dea73c51bdabf3c444cf7f503e0138a061e6a532899d62abd65358e3d71881"
+    },
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/ExerciseDetails.kt": {
+      "before": "c0c29bb5791356a0ab36b393d294ed5142afb74dcf903e66297f8c00fa0c13d1",
+      "after": "1dfbaec644514a627afd663f5cdf076073303b9495cf547cbb25500603db5954"
+    },
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/GuideThumbnail2027.kt": {
+      "before": "f2adbfab3948013f4cd88c27948e005370c3d7f32c14e48524c438706d7c6c55",
+      "after": "2c58c9acfa95c0e1d6e6c88344b9cc2f0d415159f7c9f7c66c397f798d7d834d"
+    },
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/LivingBody2027.kt": {
+      "before": "0de9f1d4085a14d746e6746e97700e569f15817577f90fbe8ff416e0d573a929",
+      "after": "cf2c102081a80e3dc2815ee19b68a5d09054a3a851b83aa8f0da22f6eba6a7d0"
+    },
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/Today2027.kt": {
+      "before": "8c47470ac3e86f4d07189069c3f7115ffd0a78bb87b6955cd10e665fa3f1a496",
+      "after": "77a0e442a07d76dcb0b6b98fab2bb616918dd449e8519f3383d268c9ba50d9d5"
+    },
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/AmbitionC6ApplicationJourneyTest.kt": {
+      "before": "2c8e9bfc23b80cfb493c14b56a4218d842ea980dcf756d3fc84d847b44d9445f",
+      "after": "127d10e8ff603cc2ee765fd418e1ee639ee1b1af6772675a4dd0cefcb6b03dda"
+    },
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/CloudReceptionContractTest.kt": {
+      "before": "84e9f5c59f5098f8462221f9f5f67232cbecabe91be9b7a8b1a001db04be7e49",
+      "after": "4f2ef8cb815f6b4570a321b1f970a2b363faf03c5882e37f731db1a1406bb0a1"
+    },
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/DataSourcesJourney20261031Test.kt": {
+      "before": "02d1297df11fcd28c92b34efbb492eb7c5a516bf5f7548cdea7505aa3c4afdc7",
+      "after": "d4404fd9fb7d26e89c6f23c5840afcf57dd230f9d214ffaf784dd570f6bebe78"
+    },
+    "engine-core/src/test/kotlin/com/programmesport/regional/RegionalMapTest.kt": {
+      "before": "1b3b04dfdcdaaa2b441a82ac05477a49f98a972f5d9837d8b2ecf9150f15136d",
+      "after": "4fd82da0500839af19d5f1869dd0f900470b0e7a694c9c9ea8c14971075a5aa6"
+    }
+  },
+  "permittedProductionChanges": [
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/Chapters2027.kt",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/DigitalBody2027.kt",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/ExerciseDetails.kt",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/GuideThumbnail2027.kt",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/LivingBody2027.kt",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/Today2027.kt"
+  ],
+  "testChanges": [
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/AmbitionC6ApplicationJourneyTest.kt",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/CloudReceptionContractTest.kt",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/DataSourcesJourney20261031Test.kt",
+    "engine-core/src/test/kotlin/com/programmesport/regional/RegionalMapTest.kt"
+  ],
+  "allOtherSourceBuildInputsIdentical": true
+}

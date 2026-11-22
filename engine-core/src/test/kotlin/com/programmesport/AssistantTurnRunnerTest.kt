@@ -45,6 +45,62 @@ class AssistantTurnRunnerTest {
                 onChunk = { chunks?.add(it) })
         }
 
+    @Test fun sixSuccessiveQuestionsSendTheLatestMessageAndKeepGeneralKnowledgeOffSportNotes() {
+        val questions=listOf(
+            "Combien de temps pour 15 km à 4:33/km ?",
+            "Explique la VMA pour un semi-marathon.",
+            "Quelle est la capitale du Sierra Leone ?",
+            "Qui es-tu ?",
+            "Et pour un 10 km ?",
+            "Les nuages mangent-ils des chaussettes ?",
+        )
+        val replies=listOf("", "Le semi-marathon se court à une allure adaptée.", "Freetown.",
+            "Je suis l'assistant de Programme Sport.", "L'allure dépend de la distance demandée.",
+            "Je ne peux pas répondre à ça sans connexion.")
+        val previous=mutableListOf<AssistantTurn>()
+        for((index,text) in questions.withIndex()) {
+            val fake=Fake {_,_->ChatReply(replies[index])}
+            val outcome=run(text,fake,previous)
+            if(index==0 || index==3) {
+                assertEquals(AssistantEngine.DETERMINISTIC,outcome.report.engine)
+                if(index==0) assertTrue(outcome.answer.contains("1 h 08 min 15 s"))
+                else assertTrue(outcome.answer,outcome.answer.contains("Programme Sport"))
+                assertEquals(null,fake.seenMessage)
+            } else {
+                val message=requireNotNull(fake.seenMessage)
+                assertTrue("Latest question missing: $message",message.contains(text))
+                if(index in setOf(2,3,5)) {
+                    assertFalse("Old sport reference leaked into current notes: $message",message.contains("Référence — VMA"))
+                    assertTrue(outcome.plan.facts.isEmpty())
+                }
+                assertEquals(text,replies[index],outcome.answer)
+            }
+            assertTrue(text,outcome.plan.proposal.intents.isEmpty())
+            previous+=profile.turn(text,outcome.answer).copy(engineFacts=outcome.plan.facts,actions=outcome.plan.actions,engineReport=outcome.report)
+        }
+    }
+
+    @Test fun explicitIdentityQuestionsDoNotAskAModelToInventItsIdentity() {
+        val previous=listOf(profile.turn("Explique la VMA pour un semi-marathon.","Une allure adaptée au semi."))
+        for(text in listOf("Qui es-tu ?", "Gemma ? ou local N", "Tu utilises quel modèle ?", "Quel moteur répond ?")) {
+            val fake=Fake {_,_->ChatReply("Je suis Gemma 4, pas un modèle de langage.",modelId="gemini-nano-aicore")}
+            val outcome=run(text,fake,previous)
+            assertEquals(text,null,fake.seenMessage)
+            assertEquals(text,AssistantEngine.DETERMINISTIC,outcome.report.engine)
+            assertTrue(text,outcome.report.modelId.isBlank())
+            assertTrue(outcome.answer,outcome.answer.contains("Programme Sport"))
+            assertFalse(outcome.answer,outcome.answer.contains("Gemma"))
+            assertTrue(text,outcome.plan.actions.isEmpty())
+            assertTrue(text,outcome.plan.proposal.intents.isEmpty())
+        }
+        // Asking about installation or training remains a normal conversation.
+        for(text in listOf("Comment installer Gemma ?", "Explique la VMA pour un semi-marathon.")) {
+            val fake=Fake {_,_->ChatReply("Je peux expliquer cette demande.")}
+            run(text,fake,previous)
+            assertTrue(text,fake.seenMessage?.contains(text)==true)
+        }
+    }
+
     @Test fun replyProvenanceDoesNotFollowALaterModelSelection() {
         val backend=object:LocalChatBackend {
             override var modelId="SYNTHETIC-requested"
@@ -100,6 +156,16 @@ class AssistantTurnRunnerTest {
         assertEquals(null,fake.seenMessage)
         assertEquals(null,fake.seenConversation)
         assertTrue(chunks.isEmpty())
+    }
+
+    @Test
+    fun `en mode Auto une reponse locale ecartee par le garde-fou est reprise en ligne, jamais publiee`() {
+        val online = Fake { _, _ -> ChatReply("Vise une progression régulière, avec une séance de seuil par semaine.", modelId = "mistral-large-4") }
+        val o = runSuspend { AssistantTurnRunner.run("Je vise 10 km en 35 minutes.", profile.world(), emptyList(), "conv", instructions,
+            Fake { _, _ -> ChatReply("Le moteur estime qu'il te faudrait environ 10 à 12 semaines.") }, modelEnabled = true, relay = online) }
+        assertFalse(o.answer, o.answer.contains("10 à 12 semaines"))
+        assertTrue(o.answer, o.answer.startsWith("Vise une progression") && o.answer.endsWith("(Réponse complétée par l'IA en ligne.)"))
+        assertEquals("mistral-large-4", o.report.modelId)
     }
 
     @Test

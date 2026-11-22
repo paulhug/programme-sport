@@ -92,16 +92,19 @@ internal object AssistantJournalReads {
         val from = today.atStartOfDay(zone).toInstant().toEpochMilli()
         val until = today.plusDays(7).atStartOfDay(zone).toInstant().toEpochMilli()
         val rows = mutableListOf<Pair<Long, String>>()
+        var privateCalculation: String? = null
         world.activities.filter { it.state in setOf(ActivityState.PLANNED, ActivityState.PROPOSED) && it.at in from until until }
             .forEach { rows += it.at to "${day(it.at, zone)} ${activityLabel(it)}" }
         if (world.engagements.isNotEmpty()) runCatching {
-            val plan = SportPlanner.plan(world.pack, world.input, world.engagements, world.now, 7)
+            privateCalculation = AssistantCalculationPrivacy.fact(world)
+            val plan = SportPlanner.plan(world.pack, world.input, world.engagements, world.now, 7,
+                weeklyAvailability=WeeklyBudgets.availability(world.input.settings),plannedActivities=world.activities)
             plan.occurrences.filter { !it.cancelled }.forEach { o ->
                 val effective = o.movedTo ?: o
                 rows += effective.startAt to "${day(effective.startAt, zone)} ${o.label.take(60)} ${clock(effective.startAt, zone)}"
             }
             plan.proposals.forEach { p ->
-                p.proposal.plan?.let { s -> rows += p.slot.dayAt to "${day(p.slot.dayAt, zone)} ${s.plan.name.take(60)}, ${s.estimatedMinutes} min (proposée)" }
+                p.proposal.plan?.let { s -> rows += p.slot.startAt to "${day(p.slot.startAt, zone)} ${clock(p.slot.startAt, zone)} ${s.plan.name.take(60)}, ${s.estimatedMinutes} min (proposée)" }
             }
         }
         val planned = rows.sortedBy { it.first }.map { it.second }
@@ -118,12 +121,14 @@ internal object AssistantJournalReads {
             fallback = "Prévu sur 7 jours : " + listed(shown) + " $doneLine"
         } else {
             facts += "Planning des 7 prochains jours — aucune séance planifiée dans le journal."
+            privateCalculation = AssistantCalculationPrivacy.fact(world)
             val suggestion = runCatching { Coach.build(world.pack, world.input, world.tests, world.now).sessions.firstOrNull() }.getOrNull()
             fallback = "Rien n'est planifié dans le journal pour les 7 prochains jours." +
                 (suggestion?.let { " Aujourd'hui, je te propose : ${it.plan.name}, environ ${PlanDurationPresentation.minutes(it.plan)} min." }.orEmpty()) +
                 " $doneLine"
             suggestion?.let { facts += "Séance conseillée aujourd'hui : ${it.plan.name}, environ ${PlanDurationPresentation.minutes(it.plan)} min." }
         }
+        privateCalculation?.let { facts += it }
         facts += "Réalisé — $doneLine"
         facts += INSTRUCTION
         return AssistantTurnPlan(AssistantTopic.TODAY_ADVICE, proposal, facts, emptyList(), fallback)
@@ -158,15 +163,17 @@ internal object AssistantJournalReads {
     // ------------------------------------------------------------------------------------------
 
     private fun record(text: String, flat: String, world: AssistantWorld, proposal: AssistantProposal, detail: Boolean): AssistantTurnPlan {
+        // A record lookup must not reintroduce personal timings through its dated context.
+        val recordWorld = world.copy(tests = world.tests.filterNot { PersonalBenchmarkRecords.excludes(it.protocol) })
         // Les résumés datés du journal, comme pour toute question d'historique : le modèle peut y citer le contexte.
         val facts = JournalLookup.anticipate(text).map { (theme, period) ->
-            "Recherche — " + (runCatching { JournalLookup.library(world)[JournalLookup.key(theme, period)] }.getOrNull().orEmpty())
+            "Recherche — " + (runCatching { JournalLookup.library(recordWorld)[JournalLookup.key(theme, period)] }.getOrNull().orEmpty())
                 .replace("\n- ", " ; ").replace("\n", " ")
         }.toMutableList()
         val lines = mutableListOf<String>()
         // 1. Les tests standardisés : la seule source d'un vrai record chronométré.
         val protocols = world.pack.tests.associateBy { it.id }
-        val best = world.tests.groupBy { it.protocol }.mapValues { (_, results) ->
+        val best = recordWorld.tests.groupBy { it.protocol }.mapValues { (_, results) ->
             if (results.first().lowerIsBetter) results.minBy { it.value } else results.maxBy { it.value }
         }
         val wanted = best.filterKeys { id -> protocolNamed(flat, id, protocols[id]) }

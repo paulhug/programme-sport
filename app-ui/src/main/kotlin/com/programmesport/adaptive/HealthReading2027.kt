@@ -11,6 +11,7 @@ import com.programmesport.experience.health.HealthSync
 import com.programmesport.experience.health.SourceRead
 import com.programmesport.experience.health.SourceReadKind
 import com.programmesport.healtharchive.*
+import com.programmesport.HealthDailyCivilScope
 import java.math.BigDecimal
 import java.time.Instant
 import java.time.LocalDate
@@ -18,11 +19,14 @@ import java.time.ZoneId
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.yield
 
 /**
- * Lectures Santé 2027 : uniquement les lectures bornées de Work (`readDashboard`, fenêtre fine,
- * agrégation journalière en flux, jalons d'import) ; ce fichier ne fait que traduire leurs résultats
- * vers les entrées neutres du moteur `experience-2027`. Aucune nouvelle requête de stockage.
+ * Lectures Santé 2027 : projections chiffrées de Work déjà dérivées à l'import, puis
+ * détails bornés demandés par un geste. La façade traduit ces faits vers les entrées neutres
+ * du moteur `experience-2027`, sans reconstruire l'univers à chaque visite.
  */
 internal data class HealthUniverseRead(
     val from: LocalDate,
@@ -44,13 +48,131 @@ internal object HealthReading2027 {
     /** Fenêtre lue pour une famille : 30 jours montrés, 60 jours précédents pour la plage habituelle. */
     const val FAMILY_DAYS = 90L
 
-    suspend fun universe(data: HealthDataStore, from: LocalDate, through: LocalDate, zone: ZoneId, progress: (LocalDate) -> Unit = {}): HealthUniverseRead {
-        val read = readDashboard(data, from, through, zone, progress = progress)
-        if (read.limited) return HealthUniverseRead(from, through, emptyList(), emptyList(), emptyList(), emptyList(), emptyList(), true)
+    /** The imported projection owns its rule, zone and generation. Legacy preparation is
+     * bounded and cancellable on IO; a visit never rebuilds an already projected universe. */
+    private suspend fun committedProjection(data: HealthDataStore, from: LocalDate, through: LocalDate,
+                                            zone: ZoneId, series:HealthSeriesId?=null, prepareMissing:Boolean=true): HealthDashboardProjection? {
+        val owner=currentCoroutineContext()
+        suspend fun read()=withContext(Dispatchers.IO) {
+            if(series==null)data.dashboardProjection(from,through,zone)
+            else data.dashboardAggregateProjection(from,through,zone,series,checkActive={owner.ensureActive()})
+        }
+        var known=read()
+        if(known==null && prepareMissing) {
+            // A visit needs its own window, not completion of unrelated historical days.
+            while(known==null && withContext(Dispatchers.IO) {data.prepareDashboardProjection(zone,checkActive={owner.ensureActive()})}) {
+                owner.ensureActive();yield();known=read()
+            }
+            if(known==null)known=read()
+        }
+        owner.ensureActive()
+        return known?.takeIf { withContext(Dispatchers.IO) {data.dashboardProjectionGeneration()}==it.generation }
+    }
+
+    /** Independent of raw projection readiness: no archive decode or SDK access on entry. */
+    suspend fun dailyTotals(data:HealthDataStore,from:LocalDate,through:LocalDate,zone:ZoneId,
+        currentDeviceZone:()->ZoneId=ZoneId::systemDefault):HealthConnectDailyRead = withContext(Dispatchers.IO) {
+        require(java.time.temporal.ChronoUnit.DAYS.between(from,through) in 0 until HOME_DAYS)
+        val owner=currentCoroutineContext();owner.ensureActive()
+        val lease=HealthDailyCivilScope.ReadLease(currentDeviceZone(),data.changes.value,data.presentationEpoch.value)
+        val window=HealthDailyCivilScope.Window(from,through.plusDays(1),zone)
+        val totals=data.healthConnectDailyTotals(from,through.plusDays(1),zone).filter {HealthDailyCivilScope.contains(it,window)}
+        val known=totals.isNotEmpty() || data.sourceBounds(HealthImportSource.HEALTH_CONNECT)!=null ||
+            data.pendingImports(HealthImportSource.HEALTH_CONNECT).isNotEmpty() ||
+            HealthConnectDurableImport.latestManual(data)?.let(HealthManualDailyProgress::hasProgress)==true
+        owner.ensureActive()
+        check(lease.current(currentDeviceZone(),data.changes.value,data.presentationEpoch.value)) {"HEALTH_DAILY_READ_RETIRED"}
+        HealthConnectDailyRead(totals,known)
+    }
+
+    /** The first home image may contain complete published days while another day is
+     * unavailable. Strict getters and their refusals remain unchanged; no archive is opened. */
+    private suspend fun publishedHomeProjection(data:HealthDataStore,from:LocalDate,through:LocalDate,zone:ZoneId):HealthDashboardProjection? {
+        if(java.time.temporal.ChronoUnit.DAYS.between(from,through) !in 0 until HOME_DAYS)return null
+        val owner=currentCoroutineContext()
+        return withContext(Dispatchers.IO) {
+            val epoch=data.presentationEpoch.value
+            val generation=data.dashboardProjectionGeneration() ?: return@withContext null
+            val published=ArrayList<HealthDashboardProjection>()
+            var headerCount=0
+            var day=from
+            while(day<=through) {
+                owner.ensureActive()
+                data.dashboardProjection(day,day,zone)?.takeIf {it.complete}?.let { part ->
+                    if(part.generation!=generation)return@withContext null
+                    // Preserve the whole-window scalar budget, including excluded headers.
+                    val count=part.values.size+(part.exclusions.excluded ?: 0)
+                    if(count>20_000-headerCount)return@withContext null
+                    headerCount+=count
+                    published+=part
+                }
+                day=day.plusDays(1)
+            }
+            owner.ensureActive()
+            if(data.presentationEpoch.value!=epoch || data.dashboardProjectionGeneration()!=generation)return@withContext null
+            val first=published.firstOrNull() ?: return@withContext null
+            first.copy(from=from,through=through,complete=false,
+                values=published.flatMap {it.values}.distinctBy {it.id},
+                descriptors=published.flatMap {it.descriptors}.groupBy {it.key}.map {(_,values)->values.maxBy {it.at}},
+                days=published.flatMap {it.days},
+                events=HealthEpisodeViews.singleViews(published.flatMap {it.events},{it.id},{it.identity},{it.observations}).values.sortedByDescending {it.start},
+                intervalObservations=published.flatMap {it.intervalObservations}.distinctBy {it.id},
+                exclusions=HealthExclusionCounts(emptyList(),false,HealthObservationScope.SCALAR_HEADERS),
+                exclusionsByDay=published.flatMap {it.exclusionsByDay.entries}.associate {it.key to it.value},
+                timeIssues=published.flatMap {it.timeIssues}.distinctBy {it.revision})
+        }
+    }
+
+    suspend fun universe(data: HealthDataStore, from: LocalDate, through: LocalDate, zone: ZoneId, prepareMissing:Boolean=true, progress: (LocalDate) -> Unit = {}): HealthUniverseRead {
+        val known=committedProjection(data,from,through,zone,prepareMissing=prepareMissing)
+            ?: if(!prepareMissing)publishedHomeProjection(data,from,through,zone) else null
+        if(known==null || !known.complete && prepareMissing)
+            return HealthUniverseRead(from,through,emptyList(),emptyList(),emptyList(),emptyList(),emptyList(),true)
         return withContext(Dispatchers.Default) {
-            val fine = read.descriptors.filter { it.fine }.map { FineMetricInput(SeriesKey(it.metric, it.unit, it.sourceKey), it.label, it.family, it.source, it.at) }
-            HealthUniverseRead(from, through, read.values, read.episodes, nights(read.episodes, read.values, summaries = read.sleepSummaries), activities(read.episodes), fine, false,
-                read.intervalObservations, read.factWindow, read.exclusions)
+            val views=HealthEpisodeViews.singleViews(known.events,{it.id},{it.identity},{it.observations})
+            val events=views.values
+            val fine=known.descriptors.filter {it.fine}.map {
+                FineMetricInput(SeriesKey(it.metric,it.unit,it.sourceKey),it.label,it.family,it.source,it.at)
+            }
+            val nights=events.filter {it.kind==HealthEpisodeKind.SLEEP}.map { event ->
+                SleepNightInput(event.id,event.start,event.end,null,event.providedSleepSeconds,event.providedSourceFr,
+                    event.scoreSamsung,event.sourcesFr,event.observations,event.evidenceRevision,
+                    phasesKnown=false,summary=event.sleepSummary,identity=event.identity)
+            }
+            val activities=events.filter {it.kind!=HealthEpisodeKind.SLEEP && it.kind!=HealthEpisodeKind.UNASSIGNED}.map { event ->
+                ActivityEventInput(event.id,event.title,event.start,event.end,event.declaredSeconds,event.distanceMeters,
+                    event.calories,event.sourcesFr,event.observations,event.conflictsFr.map {metricLabel(it).lowercase()},event.personal,event.evidenceRevision,event.identity)
+            }
+            // These bounds are used only to open the existing bounded detail reader after a
+            // Sources/corrections gesture. No raw event or chronology is loaded on entry.
+            val overviews=events.map { event ->
+                HealthEpisode(event.id,event.kind,event.title,event.start,event.end,ContextConfidence.UNKNOWN,
+                    emptyList(),emptyList(),listOfNotNull(event.evidenceRevision),"")
+            }
+            // Raw cumulative values give way only to a daily Health Connect total that really exists for their type.
+            val totalTypes=withContext(Dispatchers.IO) { runCatching { data.healthConnectDailyTotals(from,through.plusDays(1),zone).map {it.type}.toSet() }.getOrDefault(emptySet()) }
+            val superseded={ v:HealthDashboardValue -> HealthConnectDailyPresentation.rawCumulative(v) && HealthConnectDailyPresentation.typeOf(v.metric) in totalTypes }
+            HealthUniverseRead(from,through,known.values.filterNot(superseded),overviews,nights,activities,fine,!known.complete || views.ambiguous,
+                known.intervalObservations.filterNot(superseded),if(known.complete)HealthMetricRange(from.atStartOfDay(zone).toInstant(),through.plusDays(1).atStartOfDay(zone).toInstant()) else null,known.exclusions)
+        }
+    }
+
+    /** Legacy preparation runs beside the first home image, never inside its persisted read.
+     * Stop as soon as this window is usable; every batch remains cancellable and bounded. */
+    suspend fun prepareHomeWindow(data:HealthDataStore,from:LocalDate,through:LocalDate,zone:ZoneId):Boolean {
+        val owner=currentCoroutineContext()
+        val before=withContext(Dispatchers.IO) {data.dashboardProjectionGeneration()}
+        var changed=false
+        while(withContext(Dispatchers.IO) {data.dashboardProjection(from,through,zone)}==null) {
+            owner.ensureActive()
+            val more=withContext(Dispatchers.IO) {data.prepareDashboardProjection(zone,checkActive={owner.ensureActive()})}
+            // The final batch may publish facts while returning false (no work remains).
+            changed=true
+            if(!more)break
+            yield()
+        }
+        return changed && withContext(Dispatchers.IO) {
+            data.dashboardProjectionGeneration()!=before || data.dashboardProjection(from,through,zone)!=null
         }
     }
 
@@ -174,7 +296,29 @@ internal object HealthReading2027 {
             val confirmed = attempts.firstOrNull { it.status == HealthImportStatus.CONFIRMED }
             val problem = pending.any { it.id == latest?.id && it.problem != null }
             if (latest == null && confirmed == null) return@mapNotNull null
-            val state = HealthCoverage.readState(latest, confirmed, problem)
+            val ordinary = HealthCoverage.readState(latest, confirmed, problem)
+            // REVIEW retains unpublished private pages; an adopted durable run is not
+            // awaiting the manual confirmation that this flow no longer offers.
+            val state = if(latest?.let {HealthConnectDurableImport.ownsRun(data,it.id)}==true && !problem) {
+                when(HealthConnectDurableImport.latestManual(data)?.phase) {
+                    HealthManualImportPhase.RUNNING,HealthManualImportPhase.RETRYING -> HealthCoverageReadState.READING
+                    HealthManualImportPhase.WAITING_FOREGROUND -> HealthCoverageReadState.PAUSED
+                    HealthManualImportPhase.FAILED -> HealthCoverageReadState.PARTIAL
+                    HealthManualImportPhase.CANCELLED -> HealthCoverageReadState.CANCELLED
+                    else -> ordinary
+                }
+            } else if(source==HealthImportSource.SAMSUNG_DIRECT && latest?.let {SamsungManualImports.ownsRun(data,it.id)}==true && !problem) {
+                when(SamsungManualImports.latest(data)?.phase) {
+                    SamsungManualImportPhase.RUNNING, SamsungManualImportPhase.RETRYING -> HealthCoverageReadState.READING
+                    SamsungManualImportPhase.FAILED -> HealthCoverageReadState.PARTIAL
+                    SamsungManualImportPhase.CANCELLED -> HealthCoverageReadState.CANCELLED
+                    else -> ordinary
+                }
+            } else if(latest!=null && ordinary==HealthCoverageReadState.REVIEW && samsungHasPublishedFamilies(latest)) {
+                HealthCoverageReadState.PARTIAL
+            } else if(latest!=null && ordinary==HealthCoverageReadState.REVIEW && healthConnectHasPublishedFamilies(latest)) {
+                HealthCoverageReadState.PARTIAL
+            } else ordinary
             when (state) {
                 HealthCoverageReadState.FAILED, HealthCoverageReadState.PARTIAL, HealthCoverageReadState.PAUSED,
                 HealthCoverageReadState.READING, HealthCoverageReadState.REVIEW, HealthCoverageReadState.CANCELLED ->
@@ -220,34 +364,54 @@ internal object HealthReading2027 {
     }
 
     suspend fun metric(data: HealthDataStore, key: SeriesKey, fine: Boolean, period: HealthPeriod, through: LocalDate,
-                       first: LocalDate?, zone: ZoneId): MetricRead {
-        val from = period.from(through, first)
-        val range = HealthMetricRange(from.atStartOfDay(zone).toInstant(), through.plusDays(1).atStartOfDay(zone).toInstant())
-        return try {
-            when {
-                period == HealthPeriod.DAY -> {
-                    val read = readHealthMetricWindow(data, range, zone, includeSourceSummaries = !fine)
-                    if (read.limited) MetricRead.Limited else MetricRead.Values(read.values, emptyList(), read.episodes, read.intervalObservations, range, read.exclusions)
-                }
-                fine || period in setOf(HealthPeriod.QUARTER, HealthPeriod.YEAR, HealthPeriod.ALL) -> {
-                    val agg = readHealthMetricAggregation(data, key.metric, key.unit, key.sourceKey, range, zone)
-                    if (agg.limited) MetricRead.Limited else MetricRead.Aggregates(agg.days, false, agg.exclusions)
-                }
-                else -> {
-                    // Semaine, mois, 3 mois : la période et la précédente, pour comparer et situer la plage habituelle.
-                    val read = readDashboard(data, period.from(through.minusDays(period.days!!), first), through, zone)
-                    if (read.limited) {
-                        // A dense overview must not block a source-specific metric. Stream the
-                        // requested range at daily resolution; never return a truncated overview.
-                        val agg = readHealthMetricAggregation(data, key.metric, key.unit, key.sourceKey, range, zone)
-                        if (agg.limited) MetricRead.Limited else MetricRead.Aggregates(agg.days, false, agg.exclusions)
-                    }
-                    else MetricRead.Values(read.values.filter { SeriesKey.of(it) == key }, read.values.filter { SeriesKey.of(it) == key },
-                        intervalObservations = read.intervalObservations, factWindow = read.factWindow, exclusions = read.exclusionWindow(from,through,zone))
+                       first: LocalDate?, zone: ZoneId): MetricRead = withContext(Dispatchers.Default) {
+        val from=period.from(through,first)
+        val range=HealthMetricRange(from.atStartOfDay(zone).toInstant(),through.plusDays(1).atStartOfDay(zone).toInstant())
+        try {
+            // Opening a fine day is an explicit, bounded detail request. Broad graphs consume
+            // the daily facts computed at import, including when nights/activities coexist.
+            if(period==HealthPeriod.DAY && fine) {
+                val read=readHealthMetricWindow(data,range,zone,includeSourceSummaries=false)
+                return@withContext if(read.limited)MetricRead.Limited else MetricRead.Values(read.values,emptyList(),read.episodes,read.intervalObservations,range,read.exclusions)
+            }
+            val aggregateSeries=if(fine || period in setOf(HealthPeriod.QUARTER,HealthPeriod.YEAR,HealthPeriod.ALL))
+                HealthSeriesId(key.metric,key.unit,key.sourceKey) else null
+            val known=committedProjection(data,from,through,zone,aggregateSeries)
+            if(known==null || !known.complete)return@withContext MetricRead.Limited
+            val admittedTypes=metricRecordTypes(key.metric)
+            fun refusesTime(facts:HealthDashboardProjection,from:Instant,until:Instant):Boolean {
+                // The legacy default scans all dashboard types. A known scalar witness can
+                // narrow that default without inventing a second metric/type catalogue.
+                val witnessed=if(admittedTypes==HealthBrowseProjection.dashboardTypes)
+                    (facts.values.asSequence()+facts.days.asSequence().map {it.latest})
+                        .filter {SeriesKey.of(it)==key}.mapNotNull {it.recordKey?.type}.toSet() else emptySet()
+                val types=if(witnessed.isEmpty())admittedTypes else admittedTypes.intersect(witnessed)
+                return facts.timeIssues.any { issue ->
+                    val a=minOf(issue.from,issue.until)
+                    val b=maxOf(issue.from,issue.until)
+                    issue.sourceKey==key.sourceKey && issue.recordType in types &&
+                        a<until && (if(a==b)a>=from else b>from)
                 }
             }
-        } catch (c: CancellationException) { throw c }
-        catch (t: Throwable) { if (healthViewLimit(t)) MetricRead.Limited else throw t }
+            if(refusesTime(known,range.from,range.until))return@withContext MetricRead.Limited
+            val sampled=fine || known.descriptors.any {it.fine && SeriesKey(it.metric,it.unit,it.sourceKey)==key}
+            if(sampled || period in setOf(HealthPeriod.QUARTER,HealthPeriod.YEAR,HealthPeriod.ALL)) {
+                // Scalar-header exclusions cannot certify a complete fine-point count.
+                val exclusions=if(sampled)HealthExclusionCounts(emptyList(),false,HealthObservationScope.WINDOW_OBSERVATIONS) else known.exclusions
+                return@withContext MetricRead.Aggregates(known.days.filter {SeriesKey.of(it.latest)==key},false,exclusions)
+            }
+            val previousFrom=period.days?.let {period.from(through.minusDays(it),first)} ?: from
+            val comparison=if(previousFrom<from)committedProjection(data,previousFrom,through,zone) else known
+            val facts=comparison?.takeIf {it.complete && !refusesTime(it,it.from.atStartOfDay(zone).toInstant(),it.through.plusDays(1).atStartOfDay(zone).toInstant())} ?: known
+            val values=facts.values.filter {SeriesKey.of(it)==key}
+            val overviews=facts.events.map {event ->
+                HealthEpisode(event.id,event.kind,event.title,event.start,event.end,ContextConfidence.UNKNOWN,
+                    emptyList(),emptyList(),listOfNotNull(event.evidenceRevision),"")
+            }
+            MetricRead.Values(values,values,overviews,facts.intervalObservations,
+                HealthMetricRange(facts.from.atStartOfDay(zone).toInstant(),facts.through.plusDays(1).atStartOfDay(zone).toInstant()),known.exclusions)
+        } catch(c:CancellationException) {throw c}
+        catch(t:Throwable) {if(healthViewLimit(t))MetricRead.Limited else throw t}
     }
 
     /**
@@ -314,4 +478,44 @@ internal data class HealthSearchRead(val series:List<HealthSearchSeries>,val des
 internal data class FamilySeriesDoor(val key: SeriesKey, val sourceFr: String, val scalarCount: Long?,
     val latestAt: Instant?, val latestValue: BigDecimal?, val latestUnit: String?, val excluded: Int?) {
     override fun toString() = "FamilySeriesDoor(REDACTED)"
+}
+
+/** Persisted provider aggregates are display facts, never fabricated original revisions. */
+internal data class HealthConnectDailyRead(val totals:List<HealthConnectDailyTotal>,val knownSource:Boolean) {
+    override fun toString()="HealthConnectDailyRead(REDACTED)"
+}
+internal object HealthConnectDailyPresentation {
+    val types=listOf("StepsRecord","DistanceRecord","ActiveCaloriesBurnedRecord","TotalCaloriesBurnedRecord")
+    private val rawMetrics=setOf("steps","distance","active_energy","total_energy")
+    fun typeOf(metric:String):String? = when(metric) {"steps"->"StepsRecord";"distance"->"DistanceRecord";
+        "active_energy"->"ActiveCaloriesBurnedRecord";"total_energy"->"TotalCaloriesBurnedRecord";else->null}
+    fun rawCumulative(value:HealthDashboardValue):Boolean {
+        if(value.metric !in rawMetrics)return false
+        return value.recordKey?.let {it.provider=="health_connect" && it.type in types} ?: run {
+            val source=try {kotlinx.serialization.json.Json.parseToJsonElement(value.sourceKey) as? kotlinx.serialization.json.JsonArray}
+                catch(_:IllegalArgumentException) {null}
+            (source?.firstOrNull() as? kotlinx.serialization.json.JsonPrimitive)?.content=="health_connect"
+        }
+    }
+    fun labels(totals:List<HealthConnectDailyTotal>,day:LocalDate,zone:ZoneId):List<Pair<String,String>> {
+        val own=totals.filter {it.day==day.toString() && it.zone==zone.id}.groupBy {it.type}
+        return types.map {type->
+            val row=own[type]?.maxByOrNull {Instant.parse(it.readAt)}
+            val value=row?.value?.takeIf {it.isFinite() && it>=0}
+            val label=when(type) {"StepsRecord"->"Pas";"DistanceRecord"->"Distance";"ActiveCaloriesBurnedRecord"->"Énergie active";else->"Énergie totale"}
+            val expected=when(type) {"StepsRecord"->"count";"DistanceRecord"->"m";else->"kcal"}
+            val text=if(value==null || row?.unit!=expected)"Non reçu" else {
+                val number=java.text.NumberFormat.getNumberInstance(java.util.Locale.FRENCH).apply {
+                    maximumFractionDigits=if(type=="DistanceRecord")2 else 0
+                    minimumFractionDigits=0
+                }.format(if(type=="DistanceRecord")value/1000.0 else value)
+                number+when(type) {"StepsRecord"->" pas";"DistanceRecord"->" km";else->" kcal"}
+            }
+            // A cache read during its civil day remains partial after midnight and
+            // after permission withdrawal. Another family's newer read must not close it.
+            val partial=row!=null && value!=null && row.unit==expected &&
+                Instant.parse(row.readAt)<day.plusDays(1).atStartOfDay(zone).toInstant()
+            (if(partial)"$label · total partiel" else label) to text
+        }
+    }
 }

@@ -91,7 +91,7 @@ class MapHttp(
         url.host == "data.geopf.fr" && "/navigation/" in url.path -> "L’itinéraire piéton (IGN Géoportail)"
         url.host == "data.geopf.fr" && "/geocodage/" in url.path -> "La recherche de lieux (IGN Géoportail)"
         url.host == "data.geopf.fr" && "/altimetrie/" in url.path -> "L’altitude (IGN Géoportail)"
-        url.host == OsmPlaces.HOST -> "La recherche de lieux (Overpass, OpenStreetMap)"
+        url.host in OsmPlaces.HOSTS -> "La recherche de lieux (Overpass, OpenStreetMap)"
         url.host == CopernicusDem.HOST -> "Le relief Copernicus (AWS Open Data)"
         url.host == Terrarium.HOST -> "Le relief des tuiles terrain AWS"
         else -> "Le service cartographique"
@@ -125,7 +125,8 @@ class MapHttp(
                 }
                 val result = runCatching {
                     checkActive()
-                    connection.connectTimeout = 15000
+                    // Overpass : une instance injoignable se sait en 5 s, pour passer vite à la suivante.
+                    connection.connectTimeout = if (connection.url.host in OsmPlaces.HOSTS) 5000 else 15000
                     connection.readTimeout = 25000
                     connection.instanceFollowRedirects = false
                     connection.setRequestProperty("User-Agent", USER_AGENT)
@@ -139,7 +140,7 @@ class MapHttp(
                     when (status) {
                         200, 206 -> Unit
                         404, 403 -> return@runCatching ReliefBlob(status, ByteArray(0), headers["Last-Modified"], headers["x-amz-meta-x-imagery-sources"])
-                        429 -> throw MapServiceUnavailable("$service a répondu 429 : trop de demandes. Réessayez plus tard.", 429)
+                        429 -> throw MapServiceUnavailable("$service a répondu 429 : trop de demandes. Réessaie plus tard.", 429)
                         in 500..599, 408 -> throw MapServiceUnavailable("$service a répondu $status. Le service est temporairement indisponible.", status)
                         else -> throw MapRequestRejected("$service n’a pas pu répondre ($status).", status)
                     }
@@ -189,14 +190,14 @@ class MapHttp(
                         200 -> Unit
                         429 ->
                             throw MapServiceUnavailable(
-                                "$service a répondu 429 : trop de demandes. Réessayez plus tard.",
+                                "$service a répondu 429 : trop de demandes. Réessaie plus tard.",
                                 429,
                             )
                         in 500..599,
                         408 ->
                             throw MapServiceUnavailable(
                                 "$service a répondu $status. Le service est temporairement indisponible. " +
-                                    "La connexion a abouti : ce n’est ni un délai local, ni une adresse refusée, ni une redirection. Réessayez plus tard.",
+                                    "La connexion a abouti : ce n’est ni un délai local, ni une adresse refusée, ni une redirection. Réessaie plus tard.",
                                 status,
                             )
                         else -> {
@@ -228,7 +229,7 @@ class MapHttp(
                                     detail.contains("operation killed")
                             )
                                 throw MapCandidateInterrupted(
-                                    "Le service vélo a interrompu cette tentative de calcul. Réessayez plus tard si aucune autre boucle n’aboutit."
+                                    "Le service vélo a interrompu cette tentative de calcul. Réessaie plus tard si aucune autre boucle n’aboutit."
                                 )
                             throw MapRequestRejected("$service n’a pas pu calculer cette demande ($status).", status)
                         }
@@ -265,12 +266,19 @@ class RouteService(private val get: suspend (String) -> String) {
     private val legs = linkedMapOf<RouteRequest, CachedLeg>()
 
     suspend fun search(query: String, placesOnly: Boolean = false,around:GeoPoint?=null,autocomplete:Boolean=false): List<PlaceResult> {
-        require(query.trim().length in 3..200) { "Précisez une adresse ou un lieu et sa commune" }
+        require(query.trim().length in 3..200) { "Précise une adresse ou un lieu et sa commune" }
         require(around==null || around.valid())
         if(autocomplete) {
             val params=linkedMapOf("text" to query.trim(),"type" to if(placesOnly)"PositionOfInterest" else "PositionOfInterest,StreetAddress","maximumResponses" to "15")
             around?.let { params["lonlat"]="${it.lon},${it.lat}" }
-            return RouteGeography.completion(get("https://data.geopf.fr/geocodage/completion/?"+RouteMath.query(params)))
+            // V1.1 : une complétion IGN refusée ou illisible (hors France, service en panne) n'arrête pas la
+            // recherche : le géocodeur mondial répond comme pour une liste vide.
+            return kotlinx.coroutines.coroutineScope {
+                val world = async { worldwide(query, around) }
+                val french=try { RouteGeography.completion(get("https://data.geopf.fr/geocodage/completion/?"+RouteMath.query(params))) }
+                    catch (c: CancellationException) { throw c } catch (_: Exception) { emptyList() }
+                mergeRanked(query, french, world.await(), around)
+            }
         }
         val params =
             linkedMapOf(
@@ -280,14 +288,153 @@ class RouteService(private val get: suspend (String) -> String) {
                 "autocomplete" to "0",
             )
         around?.let { params["lat"]=it.lat.toString();params["lon"]=it.lon.toString() }
-        return RouteGeography.disambiguate(RouteMath.parsePlaces(
-            get("https://data.geopf.fr/geocodage/search?" + RouteMath.query(params))
-        ))
+        return kotlinx.coroutines.coroutineScope {
+            // Recherche mondiale en parallèle de l'IGN : « New York » ou « Moscou » ne deviennent jamais un hôtel de Chessy.
+            val world = async { worldwide(query, around) }
+            val french=RouteGeography.disambiguate(RouteMath.parsePlaces(
+                get("https://data.geopf.fr/geocodage/search?" + RouteMath.query(params))
+            ))
+            mergeRanked(query, french, world.await(), around)
+        }.let { villageCentres(it) }
+    }
+
+    /**
+     * Fusion des réponses IGN (France) et Photon (monde) : le nom exact d'abord, puis l'importance du lieu (pays, capitale,
+     * ville, village…), puis la proximité de la carte. L'IGN passe devant pour une adresse (un numéro dans la demande) ou
+     * quand son lieu porte exactement le nom demandé. Un même lieu reçu des deux côtés n'apparaît qu'une fois.
+     */
+    internal fun mergeRanked(query: String, french: List<PlaceResult>, world: List<PlaceResult>, around: GeoPoint?): List<PlaceResult> {
+        fun norm(t: String) = java.text.Normalizer.normalize(t, java.text.Normalizer.Form.NFD).replace(Regex("\\p{M}+"), "")
+            .lowercase().replace(Regex("[’'`-]"), " ").replace(Regex("\\s+"), " ").trim()
+        val q = norm(query).removeSuffix(" city").trim()
+        val address = query.any { it.isDigit() }
+        fun name(p: PlaceResult) = norm(p.label.substringBefore(","))
+        fun exact(p: PlaceResult) = name(p) == q
+        val fr = french.map { it.copy(countryCode = it.countryCode ?: "FR") }
+        if (address) return dedupe(fr + world, ::name)
+        // Devant l'IGN : un lieu mondial au nom exact (village et plus), ou une grande ville dont le nom commence par la demande.
+        val front = world.filter { val imp = it.importance ?: 1.0; (exact(it) && imp >= 4) || (imp >= 6 && name(it).startsWith(q)) }
+            .sortedWith(compareByDescending<PlaceResult> { if (exact(it)) 1 else 0 }.thenByDescending { it.importance ?: 1.0 }
+                .thenBy { p -> around?.let { RouteMath.distance(it, p.point) } ?: 0.0 })
+        val leadingCommune = fr.firstOrNull()?.takeIf { exact(it) && it.ignType == "municipality" && front.none { f -> (f.importance ?: 0.0) >= 8 } }
+        val ordered = if (leadingCommune != null) listOf(leadingCommune) + front + fr.drop(1) + world else front + fr + world
+        return dedupe(ordered, ::name)
+    }
+
+    private fun dedupe(list: List<PlaceResult>, name: (PlaceResult) -> String): List<PlaceResult> {
+        val kept = mutableListOf<PlaceResult>()
+        // Recette S21+ : « New York, United States » arrivait deux fois (la ville et l'État, à 200 km l'un de l'autre). Deux lignes
+        // au libellé identique ne se distinguent pas à l'écran : seule la première, la mieux classée, reste.
+        fun label(p: PlaceResult) = java.text.Normalizer.normalize(p.label, java.text.Normalizer.Form.NFD).replace(Regex("\\p{M}+"), "").lowercase().trim()
+        for (p in list) if (kept.none { it === p || label(it) == label(p) || (name(it) == name(p) && RouteMath.distance(it.point, p.point) < 3_000) }) kept += p
+        return kept.take(15)
+    }
+
+    /**
+     * V1.1 : l'IGN place une commune au centre de son territoire. En montagne (Ceillac), ce point tombe
+     * dans une vallée, loin du village. Le lieu habité d'OpenStreetMap du même nom, à moins de 20 km,
+     * donne le centre du village. Sans réponse, le point IGN reste.
+     */
+    private suspend fun villageCentres(places: List<PlaceResult>): List<PlaceResult> {
+        var asked = 0
+        return places.map { place ->
+            if (place.ignType != "municipality" || asked >= 2) return@map place
+            asked++
+            val name = place.label.substringBefore(" — ").substringBefore(",").trim()
+            val village = worldwide(name, place.point).firstOrNull { candidate ->
+                candidate.kind in setOf("city", "town", "village", "hamlet", "suburb") &&
+                    candidate.label.substringBefore(",").trim().equals(name, ignoreCase = true) &&
+                    RouteMath.distance(place.point, candidate.point) <= 20_000.0
+            }
+            if (village == null) place else place.copy(point = village.point)
+        }
+    }
+
+    /**
+     * V1.1 : le géocodeur IGN ne couvre que la France. Hors de France, Photon (OpenStreetMap,
+     * sans clé) répond. Une panne du repli rend une liste vide, jamais une erreur de plus.
+     */
+    private suspend fun worldwide(query: String, around: GeoPoint?): List<PlaceResult> = try {
+        val params=linkedMapOf("q" to query.trim(),"limit" to "10","lang" to "fr")
+        around?.let { params["lat"]=it.lat.toString();params["lon"]=it.lon.toString() }
+        parsePhoton(get("https://photon.komoot.io/api/?"+RouteMath.query(params))).also { lastSearchFailureFr = null }
+    } catch (c: CancellationException) { throw c } catch (e: Exception) {
+        // Jamais muet : la cause lisible reste disponible pour le diagnostic (recette du 20/11).
+        lastSearchFailureFr = "Recherche mondiale (Photon) indisponible : " + (if (e is IllegalArgumentException) "adresse refusée par la politique réseau" else e.javaClass.simpleName)
+        emptyList()
+    }
+
+    /** La dernière cause d'échec de la recherche mondiale, pour le diagnostic de la carte et du tour ; null après un succès. */
+    @Volatile var lastSearchFailureFr: String? = null
+        private set
+
+    /**
+     * Un lieu nommé pour l'Assistant, partout dans le monde : Photon (OpenStreetMap) d'abord, qui classe les villes par
+     * importance (Kehl en Allemagne, pas un lieu-dit mosellan) ; l'IGN ensuite, seulement si le nom reçu correspond à la
+     * demande (« Durrës » ne devient jamais « les Dures Terres »). Null plutôt qu'un lieu deviné.
+     */
+    suspend fun resolvePlace(query: String, around: GeoPoint? = null, country: String? = null): PlaceResult? {
+        val wantedCountry = country?.trim()?.uppercase()?.takeIf { it.length == 2 }
+        if (wantedCountry != null) {
+            // Un pays demandé : seul un lieu de ce pays convient ; l'IGN ne sert que pour la France.
+            val world = worldwide(query.trim(), around).filter { it.countryCode == wantedCountry }
+            fun n(t: String) = java.text.Normalizer.normalize(t, java.text.Normalizer.Form.NFD).replace(Regex("\\p{M}+"), "").lowercase()
+            return world.firstOrNull { n(it.label).startsWith(n(query.trim()).substringBefore(",")) } ?: world.firstOrNull()
+                ?: if (wantedCountry == "FR") resolvePlace(query, around) else null
+        }
+        val q = query.trim(); if (q.length !in 2..200) return null
+        fun norm(t: String) = java.text.Normalizer.normalize(t, java.text.Normalizer.Form.NFD).replace(Regex("\\p{M}+"), "")
+            .lowercase().replace(Regex("[’'`-]"), " ").replace(Regex("\\s+"), " ").trim()
+        val wanted = norm(q).substringBefore(",").trim()
+        fun matches(p: PlaceResult) = norm(p.label).startsWith(wanted)
+        val world = worldwide(q, around)
+        world.firstOrNull(::matches)?.let { return it }
+        val french = if (q.length < 3) emptyList() else try {
+            RouteMath.parsePlaces(get("https://data.geopf.fr/geocodage/search?" + RouteMath.query(linkedMapOf("q" to q, "limit" to "5", "index" to "poi", "autocomplete" to "0"))))
+        } catch (c: CancellationException) { throw c } catch (_: Exception) { emptyList() }
+        return french.firstOrNull(::matches)?.copy(countryCode = "FR") ?: world.firstOrNull()
+    }
+
+    /** Rang d'importance d'un résultat Photon d'après son type OSM : pays > capitale/ville > village > lieu ponctuel. */
+    internal fun photonRank(type: String?, osmValue: String?): Double = when {
+        type == "country" -> 10.0
+        osmValue == "city" || type == "city" && osmValue in setOf(null, "administrative") -> 8.0
+        osmValue == "town" -> 6.0
+        type == "state" || type == "county" -> 5.0
+        osmValue == "village" || osmValue == "suburb" -> 4.0
+        osmValue == "hamlet" || type == "district" || type == "locality" -> 3.0
+        type == "street" -> 2.0
+        else -> 1.0
+    }
+
+    internal fun parsePhoton(raw: String): List<PlaceResult> {
+        val root = kotlinx.serialization.json.Json.parseToJsonElement(raw) as? kotlinx.serialization.json.JsonObject ?: return emptyList()
+        val features = root["features"] as? kotlinx.serialization.json.JsonArray ?: return emptyList()
+        fun str(o: kotlinx.serialization.json.JsonObject, k: String) = (o[k] as? kotlinx.serialization.json.JsonPrimitive)?.takeIf { it.isString }?.content
+        return features.mapNotNull { f ->
+            val obj = f as? kotlinx.serialization.json.JsonObject ?: return@mapNotNull null
+            val props = obj["properties"] as? kotlinx.serialization.json.JsonObject ?: return@mapNotNull null
+            val coords = ((obj["geometry"] as? kotlinx.serialization.json.JsonObject)?.get("coordinates") as? kotlinx.serialization.json.JsonArray)
+                ?.mapNotNull { (it as? kotlinx.serialization.json.JsonPrimitive)?.content?.toDoubleOrNull() } ?: return@mapNotNull null
+            if (coords.size < 2) return@mapNotNull null
+            val point = GeoPoint(coords[1], coords[0]).takeIf { it.valid() } ?: return@mapNotNull null
+            val name = str(props, "name") ?: listOfNotNull(str(props, "street"), str(props, "housenumber")).joinToString(" ").ifBlank { null } ?: return@mapNotNull null
+            val city = str(props, "city") ?: str(props, "county")
+            val country = str(props, "country")
+            val type = when (str(props, "type")) {
+                "house" -> "housenumber"; "street" -> "street"
+                "city", "district", "locality", "county", "state", "country" -> "municipality"
+                else -> null
+            }
+            val label = listOfNotNull(name, city?.takeIf { it != name }, country).joinToString(", ")
+            PlaceResult(label.take(200), point, city, str(props, "osm_value"), emptyList(), type,
+                countryCode = str(props, "countrycode")?.uppercase()?.takeIf { it.length == 2 }, importance = photonRank(str(props, "type"), str(props, "osm_value")))
+        }.distinctBy { it.label to it.point }
     }
 
     /** Nearby named sports facilities, never a certified or measured shuttle track. */
     suspend fun nearbyVenues(origin: GeoPoint, publish: (List<PlaceResult>) -> Unit = {}): List<PlaceResult> {
-        require(origin.valid()) { "Choisissez un départ valide" }
+        require(origin.valid()) { "Choisis un départ valide" }
         val found = mutableListOf<PlaceResult>()
         for ((query, category) in listOf("stade" to "stade", "sport" to "complexe sportif couvert")) {
             val params = linkedMapOf("q" to query, "index" to "poi", "category" to category,
@@ -307,8 +454,19 @@ class RouteService(private val get: suspend (String) -> String) {
         onNotice: (String) -> Unit = {},
         onAttempt: (RouteAttempt) -> Unit = {},
         onSegments: (List<RouteSegmentResult>) -> Unit = {},
+        /**
+         * Option « Nouveauté » : 0.0 = comportement historique, strictement inchangé ; 1.0 = priorité
+         * aux rues jamais parcourues d'après [noveltyHistory]. Sans historique, aucun effet.
+         */
+        noveltyPreference: Double = 0.0,
+        noveltyHistory: NoveltyIndex? = null,
+        /** Lectures « X % de rues nouvelles », appelées avec chaque présentation (non persistées). */
+        onNovelty: (List<NoveltyReading>) -> Unit = {},
     ): List<RunningRoute> {
-        require(request.origin.valid()) { "Choisissez le point de départ" }
+        require(noveltyPreference.isFinite() && noveltyPreference in 0.0..1.0) {
+            "La préférence de nouveauté doit être comprise entre 0 et 1"
+        }
+        require(request.origin.valid()) { "Choisis le point de départ" }
         if (!onlineAllowed) {
             throw RouteFailure(
                 RouteFailureCode.CONSENTEMENT_ABSENT,
@@ -326,7 +484,7 @@ class RouteService(private val get: suspend (String) -> String) {
         if (venue != null) {
             onAttempt(RouteAttempt(0, RouteAttemptStatus.RUNNING))
             require(venue.valid() && RouteMath.distance(request.origin, venue) in 50.0..20000.0) {
-                "Choisissez un terrain situé entre 50 m et 20 km du départ"
+                "Choisis un terrain situé entre 50 m et 20 km du départ"
             }
             progress("Calcul de l’accès piéton au terrain…")
             val venueLeg = listOf(request.origin, venue, request.origin)
@@ -361,6 +519,11 @@ class RouteService(private val get: suspend (String) -> String) {
         if(request.shape!=RouteShape.GENERATED_LOOP)
             return computeItinerary(request,onRoutes,progress,onAttempt,onSegments,alternativeBudget)
         val target = RouteMath.target(request)
+        val novelty = noveltyHistory?.takeIf { noveltyPreference > 0.0 }?.let { Novelty(it, noveltyPreference) }
+        // Nouveauté > 0 : on explore d'autres directions (graine) ; sinon la graine demandée, inchangée.
+        val seed =
+            novelty?.let { RouteNovelty.explorationSeed(request.origin, target, request.seed, it.index) }
+                ?: request.seed
         val result = mutableListOf<RunningRoute>()
         var lastError: Exception? = null
         var interruptedCandidates = 0
@@ -387,7 +550,7 @@ class RouteService(private val get: suspend (String) -> String) {
             onAttempt(RouteAttempt(variant, RouteAttemptStatus.RUNNING))
             try {
                 suspend fun compute(scale: Double): RunningRoute {
-                    val shape = RouteMath.waypoints(request.origin, target, request.seed, variant, scale)
+                    val shape = RouteMath.waypoints(request.origin, target, seed, variant, scale)
                     val abroad = request.travel != TravelMode.BIKE && shape.any { !FranceCoverage.contains(it.lat, it.lon) }
                     if (alternativeBudget.stopped) throw MapServiceUnavailable("Recherche interrompue après une indisponibilité du service.")
                     val primary = RouteMath.routeUrl(shape, request.mode, request.travel, abroadOnFoot = abroad)
@@ -489,7 +652,7 @@ class RouteService(private val get: suspend (String) -> String) {
                 if (result.none { similar(it, route) }) {
                     result += route
                     currentCoroutineContext().ensureActive()
-                    onRoutes(present(result, request, target))
+                    onRoutes(present(result, request, target, novelty, onNovelty))
                     onAttempt(RouteAttempt(variant, RouteAttemptStatus.FOUND))
                 } else {
                     onAttempt(
@@ -621,14 +784,35 @@ class RouteService(private val get: suspend (String) -> String) {
                             "Moins de trois boucles distinctes restent dans ±10 % de la distance demandée. Aucune n'est inventée.",
                 )
         }
-        return present(result, request, target).also {
+        return present(result, request, target, novelty, onNovelty).also {
             currentCoroutineContext().ensureActive()
             onRoutes(it)
         }
     }
 
     /** Présente une variante déjà reçue plus à pied devant, sans en retirer ni en fabriquer. */
-    private fun present(result: List<RunningRoute>, request: RouteRequest, target: Double): List<RunningRoute> {
+    private class Novelty(val index: NoveltyIndex, val preference: Double)
+
+    /**
+     * Sans [novelty] : ordre historique, strictement inchangé. Avec : tri stable par score
+     * (écart de distance + nouveauté) appliqué à l'ordre historique, qui sert de départage, puis
+     * lecture « X % de rues nouvelles » remise à [onNovelty].
+     */
+    private fun present(
+        result: List<RunningRoute>,
+        request: RouteRequest,
+        target: Double,
+        novelty: Novelty?,
+        onNovelty: (List<NoveltyReading>) -> Unit,
+    ): List<RunningRoute> {
+        val ordered = presentByHistoricalOrder(result, request, target)
+        if (novelty == null) return ordered
+        val ranked = RouteNovelty.rank(ordered, target, novelty.preference, novelty.index)
+        onNovelty(RouteNovelty.readings(ranked, novelty.index))
+        return ranked
+    }
+
+    private fun presentByHistoricalOrder(result: List<RunningRoute>, request: RouteRequest, target: Double): List<RunningRoute> {
         val base = sorted(result, request.mode, target)
         val practice = RouteNetworkRank.practice(request.travel, request.mode)
         if (base.size < 2 || (practice != RouteNetworkRank.Practice.HIKE && practice != RouteNetworkRank.Practice.TRAIL_RUN))

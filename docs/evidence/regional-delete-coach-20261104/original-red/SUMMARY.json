@@ -1,0 +1,85 @@
+{
+  "source": "741c022ada1d808bdb050b444fb93a08153a861f",
+  "phase": "phase2",
+  "selectionFromActualCommand": {
+    "app-ui": [
+      "com.programmesport.adaptive.RegionalMapDeletionControllerTest"
+    ]
+  },
+  "exitCode": 1,
+  "exitProvenance": "persistent-runner-record",
+  "terminalOutcome": "FAILED",
+  "gatePassed": false,
+  "checks": {
+    "actualExitZero": false,
+    "terminalSuccess": false,
+    "sourceUnchanged": true,
+    "allExpectedClassesPassing": false,
+    "extraTasksComplete": true,
+    "lintZeroErrors": true
+  },
+  "uniqueHostCases": {
+    "tests": 3,
+    "failures": 2,
+    "errors": 0,
+    "skipped": 0
+  },
+  "modules": [
+    {
+      "module": "app-ui",
+      "task": ":app-ui:testDebugUnitTest",
+      "taskOutcome": "FAILED",
+      "expectedClasses": [
+        "com.programmesport.adaptive.RegionalMapDeletionControllerTest"
+      ],
+      "observed": [
+        {
+          "class": "com.programmesport.adaptive.RegionalMapDeletionControllerTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.RegionalMapDeletionControllerTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 3,
+          "failures": 2,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "missingClasses": [],
+      "staleExcluded": [],
+      "unexpectedFreshClasses": [],
+      "passing": false
+    }
+  ],
+  "failures": [
+    {
+      "class": "com.programmesport.adaptive.RegionalMapDeletionControllerTest",
+      "case": "deletingAnArchiveOwnsTheSlotBeforeDiskDispatchAndRejectsCompetingStarts",
+      "type": "java.lang.AssertionError",
+      "message": "java.lang.AssertionError"
+    },
+    {
+      "class": "com.programmesport.adaptive.RegionalMapDeletionControllerTest",
+      "case": "stoppingDuringDeletionWaitsForRemovalAndSelectionPublication",
+      "type": "java.lang.AssertionError",
+      "message": "java.lang.AssertionError: expected null, but was:<ofm-dd1f5d1a-23ea-4ab0-ac3c-a09a6ecdda28>"
+    }
+  ],
+  "skips": [],
+  "extraTasks": {},
+  "lint": {},
+  "deviceTestsExecuted": 0,
+  "sourceInputCount": 3171,
+  "collectedAtUtc": "2026-11-04T07:00:13.395627+00:00",
+  "stage": "red-test-only",
+  "productionBaselineUnchanged": {
+    "redSource": "741c022ada1d808bdb050b444fb93a08153a861f",
+    "productionBaseline": "325775ea41c6a64ef94cdbcdc4b0906f6eb6d7cf",
+    "file": "app-ui/src/main/kotlin/com/programmesport/adaptive/RegionalMapController.kt",
+    "sha256": "754dbc18c0c6408140f6459415f903ec962109ff131c0cef43178167c56b1e6d",
+    "byteIdentical": true
+  },
+  "limits": [
+    "Three new deletion tests compiled and executed against unchanged325775 production. Two observed product assertions failed; the already-cancelled owner case passed.",
+    "No exports, device execution or full-suite replay was performed."
+  ]
+}

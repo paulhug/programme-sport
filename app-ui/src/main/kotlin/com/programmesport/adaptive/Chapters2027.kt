@@ -11,6 +11,8 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.snap
@@ -25,7 +27,9 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
@@ -91,60 +95,86 @@ import kotlinx.coroutines.withContext
  * La Galerie est le mur de toutes les signatures ; le Coup d'œil, ce que l'écran d'accueil montrera hors de l'application.
  * Tout se touche et mène à son objet ; ce qui s'y ouvre (bilan, activité, test) ramène au chapitre.
  */
-private val Ink = Color(0xFF0C0810)
-private val Violet = Color(0xFFB9A6FF)
-private val Teal = Color(0xFF5FE0C0)
-private val Gold = Color(0xFFE9B865)
-private val Ember = Color(0xFFFF6A4A)
+// Refonte 2026-11 : le livre est posé sur les surfaces du thème ; Ink ne reste que pour simuler le widget sur un fond d'écran.
+private val Ink = Color(0xFF14181F)
+private val Violet = Color(0xFF2F6BEF)
+private val Teal = Color(0xFF0F8784)
+private val Gold = Color(0xFF1D3F9E)
+private val Ember = Color(0xFF2459D6)
 
 private fun momentColor(k: MomentKind) = when (k) {
     MomentKind.RECORD_LOAD, MomentKind.RECORD_DISTANCE, MomentKind.RECORD_TEST -> Gold
-    MomentKind.GOAL -> Teal; MomentKind.RETURN -> Ember; MomentKind.BEGINNING -> Violet; MomentKind.FIRST -> Color.White.copy(alpha = .75f)
+    MomentKind.GOAL -> Teal; MomentKind.RETURN -> Ember; MomentKind.BEGINNING -> Violet; MomentKind.FIRST -> Color(0xFF6B7280)
+}
+
+private fun momentIcon(k: MomentKind) = when (k) {
+    MomentKind.RECORD_LOAD, MomentKind.RECORD_DISTANCE, MomentKind.RECORD_TEST -> SportIcons.Trophy
+    MomentKind.GOAL -> SportIcons.Goals; MomentKind.RETURN -> SportIcons.Resume; MomentKind.BEGINNING -> SportIcons.Flame; MomentKind.FIRST -> SportIcons.Check
 }
 
 private data class StoryData(val book: ChapterBook, val reports: Map<String, SessionReport>, val recordSessions: Set<String>, val wall: RecordsWallScene)
 
 /** Hôte : la vue (chapitres, galerie, coup d'œil) et le chapitre ouvert survivent au retour d'un bilan ou d'une activité. */
 @Composable
-internal fun Story2027(world: SelfWorld?, exercises: Map<String, Exercise>, live: Session?, act: (AskAction) -> Unit, openRecap: (String) -> Unit) {
+internal fun Story2027(world: SelfWorld?, exercises: Map<String, Exercise>, live: Session?, act: (AskAction) -> Unit, openRecap: (String) -> Unit, preparedBook: ChapterBook? = null, bookPreparedByHost: Boolean = false) {
+    val motion = rememberSportMotion()
     var view by rememberSaveable { mutableStateOf("chapters") }
     var openId by rememberSaveable { mutableStateOf<String?>(null) }
-    val data by produceState<StoryData?>(null, world) {
-        val w = world ?: return@produceState
-        value = withContext(Dispatchers.Default) {
-            runCatching {
-                val book = Chapters.book(w)
-                val reports = w.sessions.filter { it.finished != null }.associate { s ->
-                    s.id to TrainingReports.of(s, exercises, DurationView.Elapsed(s.finished!! - s.started), w.zone)
-                }
-                val records = book.years.flatMap { it.months }.flatMap { it.moments }.mapNotNull { (it.node as? SelfNode.SetRecord)?.sessionId }.toSet()
-                StoryData(book, reports, records, RecordsWall.scene(w))
-            }.getOrNull()
+    // Keep the gallery choice while its reading is refreshed; leaving the view still resets it.
+    var galleryOnlyRecords by rememberSaveable(view) { mutableStateOf(false) }
+    // Retain only the opened IDs while readings change; leaving the view clears them.
+    var recordHistoryIds by rememberSaveable(view) { mutableStateOf(emptyList<String>()) }
+    val recordsListState = rememberSaveable(view, saver = LazyListState.Saver) { LazyListState() }
+    val galleryGridState = rememberSaveable(view, saver = LazyGridState.Saver) { LazyGridState() }
+    // Key the state slot with equality, without hashing the complete journal into a movable group.
+    // A changed world owns a fresh empty slot immediately; cancelled work retains only its old slot.
+    var data by remember(world, preparedBook, bookPreparedByHost) { mutableStateOf<StoryData?>(null) }
+    LaunchedEffect(world, preparedBook, bookPreparedByHost) {
+        val w = world ?: return@LaunchedEffect
+        // The host already owns this computation: do not launch a competing cold read.
+        if (bookPreparedByHost && preparedBook == null) return@LaunchedEffect
+        withContext(Dispatchers.Main.immediate) {
+            data = withContext(Dispatchers.Default) {
+                runCatching {
+                    val book = preparedBook ?: Chapters.book(w)
+                    val reports = w.sessions.filter { it.finished != null }.associate { s ->
+                        s.id to TrainingReports.of(s, exercises, DurationView.Elapsed(s.finished!! - s.started), w.zone)
+                    }
+                    val records = book.years.flatMap { it.months }.flatMap { it.moments }.mapNotNull { (it.node as? SelfNode.SetRecord)?.sessionId }.toSet()
+                    StoryData(book, reports, records, RecordsWall.scene(w))
+                }.getOrNull()
+            }
         }
     }
     BackHandler(enabled = openId != null) { openId = null }
+    val tabsScroll = rememberScrollState()
     Column(Modifier.fillMaxSize().testTag("story")) {
-        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(Modifier.fillMaxWidth().rightOverflowFade(tabsScroll).horizontalScroll(tabsScroll).padding(horizontal = 16.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf("chapters" to "Chapitres", "records" to "Records", "gallery" to "Galerie", "glance" to "Coup d'œil", "self" to "Ce que je sais").forEach { (k, l) ->
                 FilterChip(view == k, { view = k; if (k != "chapters") openId = null }, { Text(l) }, Modifier.testTag("story-view-$k"))
             }
         }
         val d = data
         when {
+            world != null && d == null && preparedBook != null && view == "chapters" && openId == null ->
+                Book2027(preparedBook, act) { openId = it }
             world == null || d == null -> Box(Modifier.fillMaxWidth().padding(40.dp), contentAlignment = Alignment.Center) {
                 Text("Lecture de ton histoire…", Modifier.testTag("story-loading"))
             }
-            view == "gallery" -> Gallery2027(d, openRecap)
-            view == "records" -> RecordsWall2027(d, act, openRecap)
+            view == "gallery" -> Gallery2027(d, openRecap, galleryOnlyRecords, galleryGridState) { galleryOnlyRecords = it }
+            view == "records" -> RecordsWall2027(d, act, openRecap, recordHistoryIds, recordsListState) { id ->
+                recordHistoryIds = if (id in recordHistoryIds) recordHistoryIds.filterNot { it == id } else recordHistoryIds + id
+            }
             view == "glance" -> Glance2027(remember(world, live) { Glance.snapshot(world, live) })
             view == "self" -> SelfKnowledge2027(
                 world.knowledge ?: SelfKnowledge.empty("Relecture des sources en cours. Aucun constat ancien affiché."),
                 act,
             )
             else -> AnimatedContent(openId?.let(d.book::month), transitionSpec = {
-                (fadeIn(tween(260)) + slideInVertically(tween(320)) { it / 12 }) togetherWith fadeOut(tween(160))
+                if (motion) (fadeIn(tween(260)) + slideInVertically(tween(320)) { it / 12 }) togetherWith fadeOut(tween(160))
+                else EnterTransition.None togetherWith ExitTransition.None
             }, label = "chapter") { opened ->
-                if (opened == null) Book2027(d, act) { openId = it }
+                if (opened == null) Book2027(d.book, act) { openId = it }
                 else ChapterPage2027(world, d, opened, act, openRecap, { openId = it }, { view = "gallery" }) { openId = null }
             }
         }
@@ -154,16 +184,15 @@ internal fun Story2027(world: SelfWorld?, exercises: Map<String, Exercise>, live
 // ── Le livre : souvenirs, années, mois ─────────────────────────────────────────────────────────────────────────────────
 
 @Composable
-private fun Book2027(d: StoryData, act: (AskAction) -> Unit, open: (String) -> Unit) {
-    val book = d.book
+private fun Book2027(book: ChapterBook, act: (AskAction) -> Unit, open: (String) -> Unit) {
     LazyColumn(Modifier.fillMaxSize().testTag("story-book"), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 120.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)) {
         item {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text("TON HISTOIRE", style = SportType.overline, color = MaterialTheme.colorScheme.primary)
+                CalmLabel("Ton histoire")
                 Text(book.firstDay?.let { "Depuis le ${DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.FRENCH).format(it)}" } ?: "Le premier chapitre t'attend",
                     style = MaterialTheme.typography.headlineMedium, modifier = Modifier.semantics { heading() })
-                Text("Composée seulement depuis ton journal : un record est ce qui bat tout ce qui précède, une estimation le dit.",
+                Text("Tirée de ton journal. Un record bat tout ce qui le précède.",
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
@@ -183,18 +212,15 @@ internal fun EmptyCard(text: String, tag: String) {
 @Composable
 private fun Memories(memories: List<Memory>, act: (AskAction) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.testTag("story-memories")) {
-        Text("CE JOUR-LÀ", style = SportType.overline, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        CalmLabel("Ce jour-là")
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             memories.forEach { m ->
                 val u = universe(Universe.TODAY)
-                Surface(onClick = { m.node?.let { act(AskAction.Open(it)) } }, shape = RoundedCornerShape(24.dp), color = Color.Transparent,
+                Surface(onClick = { m.node?.let { act(AskAction.Open(it)) } }, shape = Calm.cardShape, color = u.tint,
                     modifier = Modifier.widthIn(min = 220.dp, max = 300.dp).askable(m.node, m.titleFr).testTag("story-memory-${m.id}")) {
-                    HeroBackground(u) {
-                        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Text(m.offsetFr.uppercase(Locale.FRENCH), style = SportType.overline, color = u.onHeroMuted)
-                            Text(m.titleFr, style = MaterialTheme.typography.titleMedium, color = u.onHero)
-                            Text(m.detailFr, style = MaterialTheme.typography.bodySmall, color = u.onHeroMuted)
-                        }
+                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(m.offsetFr, style = MaterialTheme.typography.labelMedium, color = u.onTint)
+                        Text(m.titleFr, style = MaterialTheme.typography.titleMedium, color = u.onTint)
                     }
                 }
             }
@@ -205,21 +231,23 @@ private fun Memories(memories: List<Memory>, act: (AskAction) -> Unit) {
 @Composable
 private fun YearCover(shelf: YearShelf, open: (String) -> Unit, act: (AskAction) -> Unit) {
     val c = shelf.chapter
-    Surface(shape = RoundedCornerShape(32.dp), color = Ink, contentColor = Color.White, modifier = Modifier.fillMaxWidth().testTag("story-year-${shelf.year}")) {
+    Surface(shape = Calm.cardShape, color = MaterialTheme.colorScheme.surfaceContainerLow, modifier = Modifier.fillMaxWidth().testTag("story-year-${shelf.year}")) {
         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text("${shelf.year}", style = SportType.hero.copy(fontSize = 72.sp, lineHeight = 70.sp),
+                Text("${shelf.year}", style = SportType.hero.copy(fontSize = 56.sp, lineHeight = 56.sp),
                     modifier = Modifier.clickable(role = Role.Button) { open(c.id) }.semantics { heading(); contentDescription = "Année ${shelf.year}, ouvrir son chapitre" }
                         .testTag("story-year-open-${shelf.year}"))
                 c.kickerFr?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = Gold, modifier = Modifier.padding(bottom = 10.dp).weight(1f)) }
             }
-            Figures(c.figures, dark = true)
+            Figures(c.figures, dark = false)
             MonthRelief(shelf, open)
-            Text(c.storyFr, style = MaterialTheme.typography.bodyMedium, color = Color.White.copy(alpha = .82f))
+            Text(c.storyFr, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             c.moments.take(3).forEach { moment ->
-                MomentLine(moment, dark = true, onClick = moment.node?.let { node -> { act(AskAction.Open(node)) } })
+                MomentLine(moment, dark = false, onClick = moment.node?.let { node -> { act(AskAction.Open(node)) } })
             }
-            TextButton({ open(c.id) }, Modifier.testTag("story-year-read-${shelf.year}")) { Text("Lire l'année", color = Violet) }
+            TextButton({ open(c.id) }, Modifier.heightIn(min = 48.dp).testTag("story-year-read-${shelf.year}")) {
+                Icon(SportIcons.Book, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text("Lire l'année")
+            }
         }
     }
 }
@@ -232,6 +260,8 @@ private fun MonthRelief(shelf: YearShelf, open: (String) -> Unit) {
     val top = months.maxOfOrNull { it.figures.activities }?.coerceAtLeast(1) ?: 1
     val motion = rememberSportMotion()
     val rise = remember(shelf.year, motion) { Animatable(if (motion) 0f else 1f) }
+    val track = MaterialTheme.colorScheme.outlineVariant; val bar = universe(Universe.TODAY).accent
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant
     LaunchedEffect(shelf.year, motion) { if (motion) rise.animateTo(1f, tween(900, 120, FastOutSlowInEasing)) }
     Row(Modifier.fillMaxWidth().height(96.dp), horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.Bottom) {
         months.forEach { m ->
@@ -245,12 +275,11 @@ private fun MonthRelief(shelf: YearShelf, open: (String) -> Unit) {
                 .testTag("chapter-month-${m.id}"), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Bottom) {
                 Canvas(Modifier.fillMaxWidth().weight(1f)) {
                     val h = if (n == 0) 0f else (size.height * n / top * rise.value).coerceAtLeast(6f)
-                    if (n == 0) drawLine(Color.White.copy(alpha = .25f), Offset(size.width * .2f, size.height - 1f), Offset(size.width * .8f, size.height - 1f), 2f,
-                        pathEffect = PathEffect.dashPathEffect(floatArrayOf(4f, 4f)))
-                    else drawRoundRect(Brush.verticalGradient(listOf(if (m.kickerFr != null) Gold else Violet, Violet.copy(alpha = .35f)), size.height - h, size.height),
+                    if (n == 0) drawLine(track, Offset(size.width * .2f, size.height - 1f), Offset(size.width * .8f, size.height - 1f), 2f)
+                    else drawRoundRect(if (m.kickerFr != null) Gold else bar,
                         Offset(size.width * .15f, size.height - h), Size(size.width * .7f, h), CornerRadius(6f))
                 }
-                Text(label, style = MaterialTheme.typography.labelSmall, color = Color.White.copy(alpha = .6f), maxLines = 1, softWrap = false)
+                Text(label, style = MaterialTheme.typography.labelSmall, color = muted, maxLines = 1, softWrap = false)
             }
         }
     }
@@ -279,14 +308,14 @@ private fun MomentLine(m: Moment, dark: Boolean, onClick: (() -> Unit)?) {
         .askable(m.node, m.titleFr, openAction = onClick, askActionLabelFr = "Demander")
         .semantics { contentDescription = "${m.kind.labelFr}, ${DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.FRENCH).format(m.day)} : ${m.titleFr}. ${m.detailFr}. Source : ${m.sourceFr}." }
         .padding(vertical = 6.dp).testTag("chapter-moment-${m.id}"),
-        horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.Top) {
-        Box(Modifier.padding(top = 4.dp).size(10.dp).clip(CircleShape).background(momentColor(m.kind)))
+        horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+        IconBadge(momentIcon(m.kind), momentColor(m.kind), 32.dp)
         Column(Modifier.weight(1f)) {
-            Text("${m.kind.labelFr.uppercase(Locale.FRENCH)} · ${DateTimeFormatter.ofPattern("d MMM", Locale.FRENCH).format(m.day)}", style = SportType.overline, color = momentColor(m.kind))
+            Text("${m.kind.labelFr} · ${DateTimeFormatter.ofPattern("d MMM", Locale.FRENCH).format(m.day)}", style = MaterialTheme.typography.labelMedium, color = muted)
             Text(m.titleFr, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, color = if (dark) Color.White else MaterialTheme.colorScheme.onSurface)
             Text(m.detailFr, style = MaterialTheme.typography.bodySmall, color = muted)
-            Text(m.sourceFr, style = MaterialTheme.typography.labelSmall, color = muted.copy(alpha = .8f))
         }
+        if (onClick != null) CalmChevron()
     }
 }
 
@@ -307,35 +336,38 @@ private fun ChapterPage2027(
     val u = universe(Universe.TODAY)
     LazyColumn(Modifier.fillMaxSize().testTag("chapter-page"), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 120.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        item { TextButton(close, Modifier.testTag("chapter-back")) { Text("‹ Tous les chapitres") } }
+        item { TextButton(close, Modifier.heightIn(min = 48.dp).testTag("chapter-back"), contentPadding = PaddingValues(horizontal = 0.dp)) {
+            Icon(SportIcons.Back, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text("Tous les chapitres")
+        } }
         item {
-            Surface(shape = RoundedCornerShape(32.dp), color = Color.Transparent, modifier = Modifier.fillMaxWidth().testTag("chapter-cover")) {
-                HeroBackground(u) {
+            Surface(shape = Calm.cardShape, color = u.tint, modifier = Modifier.fillMaxWidth().testTag("chapter-cover")) {
+                run {
+                    val onHero = u.onTint; val onHeroMuted = u.onTint.copy(alpha = .78f)
                     Column(Modifier.padding(22.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Text((c.kickerFr ?: if (c.scale == ChapterScale.YEAR) "L'année" else "Chapitre").uppercase(Locale.FRENCH), style = SportType.overline, color = u.onHeroMuted,
+                        Text(c.kickerFr ?: if (c.scale == ChapterScale.YEAR) "L'année" else "Chapitre", style = MaterialTheme.typography.labelLarge, color = onHeroMuted,
                             modifier = Modifier.testTag("chapter-kicker"))
-                        Text(c.titleFr, style = MaterialTheme.typography.displaySmall, color = u.onHero, modifier = Modifier.semantics { heading() }.testTag("chapter-title"))
+                        Text(c.titleFr, style = MaterialTheme.typography.headlineMedium, color = onHero, modifier = Modifier.semantics { heading() }.testTag("chapter-title"))
                         // IA-6 : un récit rédigé par l'IA en ligne sur les faits du chapitre ; la phrase de l'application reste dessous.
                         val chapterFacts = remember(c) { ChapterFacts.of(c) }
                         val told = rememberNarration(com.programmesport.FactNarrator.Scene.CHAPTER, chapterFacts, c.titleFr, enabled = c.figures.activities > 0)
-                        told?.let { Text(it, style = MaterialTheme.typography.bodyLarge, color = u.onHero, modifier = Modifier.testTag("chapter-told")) }
+                        told?.let { Text(it, style = MaterialTheme.typography.bodyLarge, color = onHero, modifier = Modifier.testTag("chapter-told")) }
                         Text(c.storyFr, style = if (told == null) MaterialTheme.typography.bodyLarge else MaterialTheme.typography.bodySmall,
-                            color = if (told == null) u.onHero else u.onHeroMuted, modifier = Modifier.testTag("chapter-story"))
-                        if (told != null) Text("Récit rédigé par l'IA en ligne à partir des faits du chapitre.", style = MaterialTheme.typography.labelSmall, color = u.onHeroMuted)
-                        c.comparedFr?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = u.onHeroMuted, modifier = Modifier.testTag("chapter-compared")) }
+                            color = if (told == null) onHero else onHeroMuted, modifier = Modifier.testTag("chapter-story"))
+                        if (told != null) Text("Récit rédigé par l'IA en ligne à partir des faits du chapitre.", style = MaterialTheme.typography.labelSmall, color = onHeroMuted)
+                        c.comparedFr?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = onHeroMuted, modifier = Modifier.testTag("chapter-compared")) }
                     }
                 }
             }
         }
         c.emptyFr?.let { e -> item { EmptyCard(e, "chapter-empty") } }
         if (c.figures.activities > 0) item {
-            Surface(shape = RoundedCornerShape(28.dp), color = Ink, contentColor = Color.White, modifier = Modifier.fillMaxWidth()) {
+            Surface(shape = Calm.cardShape, color = MaterialTheme.colorScheme.surfaceContainerLow, modifier = Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                    Figures(c.figures, dark = true)
+                    Figures(c.figures, dark = false)
                     if (c.scale == ChapterScale.MONTH) WeekRelief(Chapters.weeks(world, c))
                     else d.book.years.firstOrNull { it.chapter.id == c.id }?.let { MonthRelief(it, openChapter) }
                     if (c.figures.lanes.size > 1) Text(c.figures.lanes.joinToString(" · ") { "${it.lane.labelFr} ${it.count}" }, style = MaterialTheme.typography.bodySmall,
-                        color = Color.White.copy(alpha = .7f))
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         }
@@ -343,7 +375,7 @@ private fun ChapterPage2027(
         val firsts = c.moments.filter { it.kind == MomentKind.FIRST }
         if (shown.isNotEmpty() || firsts.isNotEmpty()) item {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.testTag("chapter-moments")) {
-                Text("CE QUI S'EST PASSÉ", style = SportType.overline, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                CalmLabel("Ce qui s'est passé")
                 shown.forEach { m -> MomentLine(m, dark = false, onClick = m.node?.let { n -> { act(AskAction.Open(n)) } }) }
                 if (firsts.isNotEmpty()) Text("Premières fois : " + firsts.joinToString(", ") { it.titleFr }, style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp).testTag("chapter-firsts"))
@@ -351,9 +383,9 @@ private fun ChapterPage2027(
         }
         if (c.periods.isNotEmpty()) item {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.testTag("chapter-periods")) {
-                Text("PÉRIODES", style = SportType.overline, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                CalmLabel("Périodes")
                 c.periods.forEach { p ->
-                    Surface(shape = RoundedCornerShape(18.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh, modifier = Modifier.fillMaxWidth()) {
+                    Surface(shape = RoundedCornerShape(18.dp), color = MaterialTheme.colorScheme.surfaceContainerLow, modifier = Modifier.fillMaxWidth()) {
                         Column(Modifier.padding(14.dp)) {
                             Text("${p.kind.labelFr} · ${p.titleFr}", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                             Text(p.detailFr, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -365,7 +397,7 @@ private fun ChapterPage2027(
         if (c.body.isNotEmpty()) item { ChapterBody(c) }
         if (c.signatures.isNotEmpty()) item {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.testTag("chapter-signatures")) {
-                Text("SIGNATURES · ${c.signatures.size}", style = SportType.overline, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                CalmLabel("Signatures · ${c.signatures.size}")
                 Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     c.signatures.takeLast(12).reversed().forEach { id -> d.reports[id]?.let { r -> SignatureTile(r, id in d.recordSessions, Modifier.width(112.dp)) { openRecap(id) } } }
                 }
@@ -374,7 +406,7 @@ private fun ChapterPage2027(
         }
         item {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton({ act(AskAction.OpenTimeline(c.from)) }, Modifier.testTag("chapter-open-thread")) { Text("Voir dans le Fil") }
+                FilledTonalButton({ act(AskAction.OpenTimeline(c.from)) }, Modifier.heightIn(min = 48.dp).testTag("chapter-open-thread")) { Text("Voir dans le Fil") }
                 if (c.figures.activities > 0) Button({ share = true }, Modifier.testTag("chapter-share")) { Text("Montrer ce chapitre") }
             }
         }
@@ -386,15 +418,16 @@ private fun ChapterPage2027(
 @Composable
 private fun WeekRelief(weeks: List<Pair<String, Int>>) {
     val top = weeks.maxOfOrNull { it.second }?.coerceAtLeast(1) ?: 1
+    val track = MaterialTheme.colorScheme.outlineVariant; val muted = MaterialTheme.colorScheme.onSurfaceVariant
     Row(Modifier.fillMaxWidth().height(64.dp).testTag("chapter-weeks"), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.Bottom) {
         weeks.forEach { (label, n) ->
             Column(Modifier.weight(1f).fillMaxHeight().semantics(mergeDescendants = true) { contentDescription = "Semaine ${label.drop(1)} : $n activité${if (n > 1) "s" else ""}" },
                 horizontalAlignment = Alignment.CenterHorizontally) {
                 Canvas(Modifier.fillMaxWidth().weight(1f)) {
                     val h = if (n == 0) 2f else size.height * n / top
-                    drawRoundRect(if (n == 0) Color.White.copy(alpha = .2f) else Teal, Offset(size.width * .2f, size.height - h), Size(size.width * .6f, h), CornerRadius(5f))
+                    drawRoundRect(if (n == 0) track else Teal, Offset(size.width * .2f, size.height - h), Size(size.width * .6f, h), CornerRadius(5f))
                 }
-                Text(label, style = MaterialTheme.typography.labelSmall, color = Color.White.copy(alpha = .55f), maxLines = 1, softWrap = false)
+                Text(label, style = MaterialTheme.typography.labelSmall, color = muted, maxLines = 1, softWrap = false)
             }
         }
     }
@@ -403,26 +436,27 @@ private fun WeekRelief(weeks: List<Pair<String, Int>>) {
 @Composable
 private fun ChapterBody(c: Chapter) {
     val ops by produceState<NativeDrawOps?>(null, c.id) {
-        value = withContext(Dispatchers.Default) {
-            runCatching { compileHolo(c.bodyHighlights.map { (id, v) -> Highlight(StructureId(id), role = when { v >= .6f -> HighlightRole.PRIMARY; v >= .3f -> HighlightRole.SECONDARY; else -> HighlightRole.STABILIZER }, intensity = v.coerceIn(.15f, 1f)) }) }.getOrNull()
+        withContext(Dispatchers.Main.immediate) {
+            value = withContext(Dispatchers.Default) {
+                runCatching { compileHolo(c.bodyHighlights.map { (id, v) -> Highlight(StructureId(id), role = when { v >= .6f -> HighlightRole.PRIMARY; v >= .3f -> HighlightRole.SECONDARY; else -> HighlightRole.STABILIZER }, intensity = v.coerceIn(.15f, 1f)) }) }.getOrNull()
+            }
         }
     }
-    Surface(shape = RoundedCornerShape(28.dp), color = Ink, contentColor = Color.White, modifier = Modifier.fillMaxWidth().testTag("chapter-body")) {
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    Surface(shape = Calm.cardShape, color = MaterialTheme.colorScheme.surfaceContainerLow, modifier = Modifier.fillMaxWidth().testTag("chapter-body")) {
         Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text("LE CORPS DE CE CHAPITRE · ESTIMATION", style = SportType.overline, color = Color.White.copy(alpha = .7f))
+            CalmCardHeader(SportIcons.Body, "Le corps de ce chapitre · estimation", universe(Universe.TRAINING).accent)
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(width = 150.dp, height = 170.dp), contentAlignment = Alignment.Center) {
                     ops?.let { o -> Canvas(Modifier.fillMaxSize()) {
                         drawIntoCanvas { o.draw(it.nativeCanvas, size.width, size.height) }
-                        val step = 8.dp.toPx(); var x = -size.height
-                        while (x < size.width) { drawLine(Color.White.copy(alpha = .05f), Offset(x, size.height), Offset(x + size.height, 0f), 1.2f); x += step }
                     } } ?: CircularProgressIndicator(strokeWidth = 2.dp, modifier = Modifier.size(24.dp))
                 }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    c.body.forEach { (n, v) -> Column { Text(n, style = MaterialTheme.typography.titleSmall, color = Color.White); Text(v, style = MaterialTheme.typography.labelSmall, color = Color.White.copy(alpha = .6f)) } }
+                    c.body.forEach { (n, v) -> Column { Text(n, style = MaterialTheme.typography.titleSmall); Text(v, style = MaterialTheme.typography.labelSmall, color = muted) } }
                 }
             }
-            Text("Estimé d'après tes séries : pas une fatigue, pas une récupération.", style = MaterialTheme.typography.bodySmall, color = Color.White.copy(alpha = .6f))
+            Text("Estimé d'après tes séries : pas une fatigue, pas une récupération.", style = MaterialTheme.typography.bodySmall, color = muted)
         }
     }
 }
@@ -455,7 +489,9 @@ private fun ShareSheet(c: Chapter, dismiss: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val image by produceState<Bitmap?>(null, c.id) {
-        value = withContext(Dispatchers.Default) { runCatching { ChapterShareImage.render(context, c) }.getOrNull() }
+        withContext(Dispatchers.Main.immediate) {
+            value = withContext(Dispatchers.Default) { runCatching { ChapterShareImage.render(context, c) }.getOrNull() }
+        }
     }
     // Survit à la rotation : le retour du sélecteur retrouve son fichier.
     var pending by rememberSaveable { mutableStateOf<String?>(null) }
@@ -506,31 +542,35 @@ private fun ShareSheet(c: Chapter, dismiss: () -> Unit) {
  * entière et propose les mêmes gestes en actions.
  */
 @Composable
-private fun RecordsWall2027(d: StoryData, act: (AskAction) -> Unit, openRecap: (String) -> Unit) {
+private fun RecordsWall2027(d: StoryData, act: (AskAction) -> Unit, openRecap: (String) -> Unit,
+    historyIds: List<String>, listState: LazyListState, toggleHistory: (String) -> Unit) {
     val wall = d.wall
-    LazyColumn(Modifier.fillMaxSize().testTag("records-wall"), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 120.dp),
+    LazyColumn(Modifier.fillMaxSize().testTag("records-wall"), state = listState, contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 120.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)) {
         item {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text("MUR DES RECORDS", style = SportType.overline, color = MaterialTheme.colorScheme.primary)
+                CalmLabel("Mur des records")
                 Text(if (wall.records.isEmpty()) "Aucun record pour l'instant" else "${wall.records.size} record${if (wall.records.size > 1) "s" else ""}, chacun prouvé par ton journal",
                     style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
                 Text(wall.ruleFr, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("records-rule"))
             }
         }
         wall.emptyFr?.let { e -> item { EmptyCard(e, "records-empty") } }
-        items(wall.records, key = { it.id }) { r -> RecordCard(r, r.sessionId?.let(d.reports::get), act, openRecap) }
+        items(wall.records, key = { it.id }) { r ->
+            RecordCard(r, r.sessionId?.let(d.reports::get), act, openRecap, r.id in historyIds) { toggleHistory(r.id) }
+        }
     }
 }
 
 @Composable
-private fun RecordCard(r: WallRecord, report: SessionReport?, act: (AskAction) -> Unit, openRecap: (String) -> Unit) {
-    var history by rememberSaveable(r.id) { mutableStateOf(false) }
+private fun RecordCard(r: WallRecord, report: SessionReport?, act: (AskAction) -> Unit, openRecap: (String) -> Unit,
+    history: Boolean, toggleHistory: () -> Unit) {
     val openSource = { r.node?.let { act(AskAction.Open(it)) } ?: Unit }
     // Le chiffre géant garde 88 dp quelle que soit la taille de texte : déjà lisible à bout de bras, il ne déborde jamais.
     val heroSize = with(androidx.compose.ui.platform.LocalDensity.current) { 88.dp.toSp() }
     val heroLine = with(androidx.compose.ui.platform.LocalDensity.current) { 84.dp.toSp() }
-    Surface(onClick = openSource, shape = RoundedCornerShape(28.dp), color = Ink, contentColor = Color.White,
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    Surface(onClick = openSource, shape = Calm.cardShape, color = MaterialTheme.colorScheme.surfaceContainerLow,
         modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) {
             role = Role.Button
             contentDescription = r.descriptionFr
@@ -538,39 +578,39 @@ private fun RecordCard(r: WallRecord, report: SessionReport?, act: (AskAction) -
             customActions = listOfNotNull(
                 androidx.compose.ui.semantics.CustomAccessibilityAction("Ouvrir la source") { openSource(); true },
                 report?.let { androidx.compose.ui.semantics.CustomAccessibilityAction("Ouvrir le bilan de la séance") { openRecap(r.sessionId!!); true } },
-                androidx.compose.ui.semantics.CustomAccessibilityAction(if (history) "Masquer l'historique" else "Voir l'historique") { history = !history; true },
+                androidx.compose.ui.semantics.CustomAccessibilityAction(if (history) "Masquer l'historique" else "Voir l'historique") { toggleHistory(); true },
             )
         }.testTag("record-${r.id}")) {
         Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("${r.family.labelFr.uppercase(Locale.FRENCH)} · ${r.protocolFr.uppercase(Locale.FRENCH)}", style = SportType.overline, color = Gold)
-            Text(r.titleFr, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            CalmCardHeader(SportIcons.Trophy, r.titleFr, Gold)
+            Text("${r.family.labelFr} · ${r.protocolFr}", style = MaterialTheme.typography.labelMedium, color = muted)
             // Le chiffre en Barlow géant, son unité plus petite à côté ; borné en grand texte pour ne jamais couper.
             FlowRow(verticalArrangement = Arrangement.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(r.valueFr, style = SportType.hero.copy(fontSize = heroSize, lineHeight = heroLine),
                     maxLines = 1, softWrap = false, modifier = Modifier.testTag("record-value-${r.id}"))
                 Column(Modifier.padding(bottom = 10.dp)) {
-                    Text(r.unitFr, style = SportType.metricUnit, color = Color.White.copy(alpha = .8f))
-                    r.detailFr?.let { Text(it, style = MaterialTheme.typography.labelLarge, color = Color.White.copy(alpha = .8f)) }
+                    Text(r.unitFr, style = SportType.metricUnit, color = muted)
+                    r.detailFr?.let { Text(it, style = MaterialTheme.typography.labelLarge, color = muted) }
                 }
             }
             Text("Le ${RecordsWallDates.fr(r.day)} · ${if(r.lowerIsBetter) "en dessous de" else "au-dessus de"} ${r.previous.valueFr} ${r.unitFr} (${RecordsWallDates.fr(r.previous.day)})",
-                style = MaterialTheme.typography.bodySmall, color = Color.White.copy(alpha = .78f))
-            Text(r.sourceFr, style = MaterialTheme.typography.labelSmall, color = Color.White.copy(alpha = .6f))
+                style = MaterialTheme.typography.bodySmall, color = muted)
+            Text(r.sourceFr, style = MaterialTheme.typography.labelSmall, color = muted)
             RecordSteps(r)
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                if (report != null) Surface(onClick = { openRecap(r.sessionId!!) }, shape = RoundedCornerShape(18.dp), color = Color.White.copy(alpha = .06f),
+                if (report != null) Surface(onClick = { openRecap(r.sessionId!!) }, shape = RoundedCornerShape(18.dp), color = muted,
                     modifier = Modifier.size(56.dp).testTag("record-signature-${r.id}")) {
                     SignatureArt(report, Modifier.fillMaxSize().padding(4.dp), animate = false, rings = false)
                 }
-                TextButton({ history = !history }, Modifier.heightIn(min = 48.dp).testTag("record-history-toggle-${r.id}")) {
-                    Text(if (history) "Masquer l'historique" else "Historique · ${r.improvements} amélioration${if (r.improvements > 1) "s" else ""}", color = Violet)
+                TextButton(toggleHistory, Modifier.heightIn(min = 48.dp).testTag("record-history-toggle-${r.id}")) {
+                    Text(if (history) "Masquer l'historique" else "Historique · ${r.improvements} amélioration${if (r.improvements > 1) "s" else ""}")
                 }
             }
             if (history) Column(Modifier.testTag("record-history-${r.id}"), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 r.history.reversed().forEachIndexed { i, step ->
                     val first = i == r.history.lastIndex
                     Text("${RecordsWallDates.fr(step.day)} · ${step.valueFr} ${r.unitFr}${step.detailFr?.let { " $it" } ?: ""}${if (first) " · première référence" else ""}",
-                        style = MaterialTheme.typography.bodySmall, color = Color.White.copy(alpha = if (i == 0) 1f else .7f))
+                        style = MaterialTheme.typography.bodySmall, color = if (i == 0) MaterialTheme.colorScheme.onSurface else muted)
                 }
             }
         }
@@ -582,13 +622,14 @@ private fun RecordCard(r: WallRecord, report: SessionReport?, act: (AskAction) -
 private fun RecordSteps(r: WallRecord) {
     val values = r.history.map { it.value }
     val lo = values.min(); val hi = values.max()
+    val track = MaterialTheme.colorScheme.outlineVariant
     Canvas(Modifier.fillMaxWidth().height(28.dp)) {
         val n = values.size
         val stepW = size.width / n
         values.forEachIndexed { i, v ->
             val f = if (hi == lo) 1f else ((v - lo) / (hi - lo)).toFloat()
             val h = size.height * (.25f + .75f * if (r.lowerIsBetter) 1f - f else f)
-            drawRoundRect(if (i == n - 1) Gold else Color.White.copy(alpha = if (i == 0) .25f else .45f), Offset(i * stepW + 2f, size.height - h),
+            drawRoundRect(if (i == n - 1) Gold else if (i == 0) track.copy(alpha = .6f) else track, Offset(i * stepW + 2f, size.height - h),
                 Size(stepW - 4f, h), CornerRadius(4f))
         }
     }
@@ -603,7 +644,7 @@ private object RecordsWallDates {
 
 @Composable
 private fun SignatureTile(r: SessionReport, record: Boolean, modifier: Modifier = Modifier, open: () -> Unit) {
-    Surface(onClick = open, shape = RoundedCornerShape(22.dp), color = Ink, contentColor = Color.White,
+    Surface(onClick = open, shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surfaceContainerLow,
         modifier = modifier.askable(SelfNode.Session(r.sessionId), r.titleFr, openAction = open, askActionLabelFr = "Demander")
             .semantics { role = Role.Button; contentDescription = "${r.titleFr}, ${r.dateFr} : ${r.totals.setsDone} série${if (r.totals.setsDone > 1) "s" else ""}${if (record) ", record de charge" else ""}. Ouvrir le bilan." }
             .testTag("gallery-tile-${r.sessionId}")) {
@@ -612,28 +653,29 @@ private fun SignatureTile(r: SessionReport, record: Boolean, modifier: Modifier 
                 SignatureArt(r, Modifier.fillMaxWidth(), animate = false, rings = false)
                 if (record) Box(Modifier.align(Alignment.TopEnd).size(10.dp).clip(CircleShape).background(Gold))
             }
-            Text(r.dateFr.substringAfter(' '), style = MaterialTheme.typography.labelSmall, color = Color.White.copy(alpha = .72f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(r.dateFr.substringAfter(' '), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }
 
 @Composable
-private fun Gallery2027(d: StoryData, openRecap: (String) -> Unit) {
-    var onlyRecords by rememberSaveable { mutableStateOf(false) }
+private fun Gallery2027(d: StoryData, openRecap: (String) -> Unit, onlyRecords: Boolean,
+    gridState: LazyGridState, chooseRecords: (Boolean) -> Unit) {
     // Le plus récent d'abord : les mois du livre, puis leurs séances closes dans l'ordre inverse du temps.
     val byMonth = d.book.years.flatMap { it.months }.map { m -> m to m.signatures.reversed().filter { it in d.reports && (!onlyRecords || it in d.recordSessions) } }
         .filter { it.second.isNotEmpty() }
-    LazyVerticalGrid(GridCells.Adaptive(104.dp), Modifier.fillMaxSize().testTag("gallery"), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 120.dp),
+    LazyVerticalGrid(GridCells.Adaptive(104.dp), Modifier.fillMaxSize().testTag("gallery"), state = gridState, contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 120.dp),
         horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         item(span = { GridItemSpan(maxLineSpan) }) {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text("GALERIE DES SIGNATURES", style = SportType.overline, color = MaterialTheme.colorScheme.primary)
-                Text("${d.reports.size} œuvre${if (d.reports.size > 1) "s" else ""}, chacune dessinée par une séance réelle", style = MaterialTheme.typography.titleMedium,
+                CalmLabel("Galerie des signatures")
+                Text(if (d.reports.isEmpty()) "Ta galerie se remplira avec tes séances."
+                    else "${d.reports.size} œuvre${if (d.reports.size > 1) "s" else ""}, chacune dessinée par une séance réelle", style = MaterialTheme.typography.titleMedium,
                     modifier = Modifier.semantics { heading() })
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FilterChip(!onlyRecords, { onlyRecords = false }, { Text("Toutes") }, Modifier.testTag("gallery-all"))
-                    FilterChip(onlyRecords, { onlyRecords = true }, { Text("Avec un record") }, Modifier.testTag("gallery-records"),
-                        leadingIcon = { Box(Modifier.size(8.dp).clip(CircleShape).background(Gold)) })
+                    FilterChip(!onlyRecords, { chooseRecords(false) }, { Text("Toutes") }, Modifier.testTag("gallery-all"))
+                    FilterChip(onlyRecords, { chooseRecords(true) }, { Text("Avec un record") }, Modifier.testTag("gallery-records"),
+                        leadingIcon = { Icon(SportIcons.Trophy, null, Modifier.size(16.dp), Gold) })
                 }
             }
         }
@@ -662,9 +704,9 @@ private fun Glance2027(g: GlanceSnapshot) {
         verticalArrangement = Arrangement.spacedBy(16.dp)) {
         item {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text("COUP D'ŒIL", style = SportType.overline, color = MaterialTheme.colorScheme.primary)
+                CalmLabel("Coup d'œil")
                 Text("Ton écran d'accueil, sans ouvrir l'application", style = MaterialTheme.typography.headlineSmall, modifier = Modifier.semantics { heading() })
-                Text("Aperçu exact du widget, calculé maintenant depuis ton journal. Sur l'écran d'accueil, il se met à jour avec le journal et au moins toutes les 30 minutes, sans réveiller le téléphone.",
+                Text("Le widget de ton écran d'accueil.",
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("glance-pending"))
             }
         }
@@ -703,15 +745,17 @@ private fun GlancePin() {
 /** Un fond d'écran neutre pour montrer le widget dans son contexte. */
 @Composable
 private fun Wallpaper(content: @Composable () -> Unit) {
-    Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(Brush.linearGradient(listOf(Color(0xFF1C2A3A), Color(0xFF3A2D4F), Color(0xFF203B3A)))).padding(16.dp)) { content() }
+    Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(Color(0xFF2B3440)).padding(16.dp)) { content() }
 }
 
 /** La figure du coup d'œil, compilée une seule fois et partagée par les deux tailles. */
 @Composable
 private fun rememberGlanceFigure(g: GlanceSnapshot): NativeDrawOps? {
     val ops by produceState<NativeDrawOps?>(null, g.highlights) {
-        value = withContext(Dispatchers.Default) {
-            runCatching { compileHolo(g.highlights.map { (id, v) -> Highlight(StructureId(id), role = if (v >= .6f) HighlightRole.PRIMARY else HighlightRole.SECONDARY, intensity = v.coerceIn(.2f, 1f)) }) }.getOrNull()
+        withContext(Dispatchers.Main.immediate) {
+            value = withContext(Dispatchers.Default) {
+                runCatching { compileHolo(g.highlights.map { (id, v) -> Highlight(StructureId(id), role = if (v >= .6f) HighlightRole.PRIMARY else HighlightRole.SECONDARY, intensity = v.coerceIn(.2f, 1f)) }) }.getOrNull()
+            }
         }
     }
     return ops
@@ -748,21 +792,21 @@ private fun GlanceWide(g: GlanceSnapshot, ops: NativeDrawOps?) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 val l = g.live
                 if (l != null) {
-                    Text("EN COURS", style = SportType.overline, color = Ember)
+                    Text("En cours", style = MaterialTheme.typography.labelMedium, color = Ember)
                     Text(l.titleFr, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, maxLines = 2)
                     l.currentFr?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = Color.White.copy(alpha = .75f)) }
                     LinearProgressIndicator({ if (l.planned == 0) 0f else l.done.toFloat() / l.planned }, Modifier.fillMaxWidth().testTag("glance-live-progress"), color = Ember, trackColor = Color.White.copy(alpha = .15f))
                     Text(l.progressFr, style = MaterialTheme.typography.labelSmall, color = Color.White.copy(alpha = .7f))
                 } else if (g.next != null) {
-                    Text(g.next!!.natureFr.uppercase(Locale.FRENCH), style = SportType.overline, color = Violet)
+                    Text(g.next!!.natureFr, style = MaterialTheme.typography.labelMedium, color = Color(0xFF8FB4FF))
                     Text(g.next!!.titleFr, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, maxLines = 2, modifier = Modifier.testTag("glance-next"))
                     Text(g.next!!.whenFr, style = MaterialTheme.typography.bodySmall, color = Color.White.copy(alpha = .75f))
                 } else {
-                    Text("RIEN DE PRÉVU", style = SportType.overline, color = Violet)
+                    Text("Rien de prévu", style = MaterialTheme.typography.labelMedium, color = Color(0xFF8FB4FF))
                     Text("Aucune séance au planning", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, modifier = Modifier.testTag("glance-nothing"))
                 }
                 Text(g.weekFr, style = MaterialTheme.typography.labelSmall, color = Color.White.copy(alpha = .7f))
-                Text(g.chapterFr, style = MaterialTheme.typography.labelSmall, color = Gold)
+                Text(g.chapterFr, style = MaterialTheme.typography.labelSmall, color = Color(0xFFB9CCFF))
             }
         }
     }
@@ -772,7 +816,7 @@ private fun GlanceWide(g: GlanceSnapshot, ops: NativeDrawOps?) {
 @Composable
 private fun LiveNotice(l: GlanceLive) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text("NOTIFICATION DE SÉANCE EN COURS", style = SportType.overline, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        CalmLabel("Notification de séance en cours")
         Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surfaceContainerHighest, modifier = Modifier.fillMaxWidth().testTag("glance-notification")) {
             Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text("Programme Sport", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)

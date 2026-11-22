@@ -1,0 +1,113 @@
+--- a/app-ui/src/test/kotlin/com/programmesport/adaptive/WeeklyBudgetsPersistenceTest.kt
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/WeeklyBudgetsPersistenceTest.kt
+@@ -25,6 +25,7 @@
+ @Config(sdk = [34], application = TestSportApplication::class)
+ @SQLiteMode(SQLiteMode.Mode.NATIVE)
+ class WeeklyBudgetsPersistenceTest {
++    @get:org.junit.Rule(order=0) val restoreOwner=RestoreBackupOwnerRule()
+     private val context get() = ApplicationProvider.getApplicationContext<Context>()
+     private val pack = ContentPack.load()
+     private val paris = ZoneId.of("Europe/Paris")
+@@ -79,7 +80,12 @@
+             val rewritten = Codec.json.decodeFromString<Settings>(Codec.json.encodeToString(repo.sportSnapshot(pack).input.settings))
+             assertEquals(legacy(), rewritten)
+             repo.reset()
+-            repo.restore(before)
++            restoreOwner.attach(db)
++            val receipt=repo.restore(before)
++            assertEquals(0,receipt.automaticBackup.entryCount)
++            restoreOwner.assertPrivateArchive(db,receipt.automaticBackup)
++            assertEquals(listOf(receipt.automaticBackup),repo.automaticJournalBackups())
++            assertEquals(before.entries,repo.backup().entries)
+             assertEquals(legacy(), repo.sportSnapshot(pack).input.settings)
+             assertEquals(course, repo.sportSnapshot(pack).engagements.single())
+             assertTrue(repo.sportSnapshot(pack).input.activities.isEmpty())
+@@ -127,7 +133,12 @@
+             assertEquals(60, moved.declaredDayBudgetMinutes)
+             val backup = repo.backup()
+             repo.reset()
+-            repo.restore(backup)
++            restoreOwner.attach(db)
++            val receipt=repo.restore(backup)
++            assertEquals(0,receipt.automaticBackup.entryCount)
++            restoreOwner.assertPrivateArchive(db,receipt.automaticBackup)
++            assertEquals(listOf(receipt.automaticBackup),repo.automaticJournalBackups())
++            assertEquals(backup.entries,repo.backup().entries)
+             assertEquals(thursday.after, repo.sportSnapshot(pack).input.settings.weeklyMinutes)
+             db.close()
+             db = open(name)
+--- a/app-ui/src/test/kotlin/com/programmesport/adaptive/WorkoutStudioPersistenceTest.kt
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/WorkoutStudioPersistenceTest.kt
+@@ -15,6 +15,7 @@
+ @RunWith(RobolectricTestRunner::class)
+ @Config(sdk = [34], application = TestSportApplication::class)
+ class WorkoutStudioPersistenceTest {
++    @get:org.junit.Rule(order=0) val restoreOwner=RestoreBackupOwnerRule()
+     private val context: Context get() = ApplicationProvider.getApplicationContext()
+     private fun draft() = WorkoutDraft(name = "Force personnelle", steps = listOf(
+         Step("squat-personal", "squat", Block.MAIN, 2, reps = 8, rest = 60, rir = 4,
+@@ -42,9 +43,16 @@
+             val backup = Journal.inspect(Codec.json.encodeToString(reopened.backup()))
+             val other = Room.inMemoryDatabaseBuilder(context, LocalDatabase::class.java).build()
+             try {
++                restoreOwner.attach(other)
+                 val restored = Repository(other)
+-                restored.restore(backup)
+-                restored.restore(backup)
++                val first=restored.restore(backup)
++                val second=restored.restore(backup)
++                assertEquals(0,first.automaticBackup.entryCount)
++                assertEquals(backup.entries.size,second.automaticBackup.entryCount)
++                restoreOwner.assertPrivateArchive(other,first.automaticBackup)
++                restoreOwner.assertPrivateArchive(other,second.automaticBackup)
++                assertEquals(setOf(first.automaticBackup,second.automaticBackup),restored.automaticJournalBackups().toSet())
++                assertEquals(backup.entries,restored.backup().entries)
+                 assertEquals(snapshot.values<WorkoutDraft>(WorkoutStudio.DRAFT),
+                     Snapshot(restored.current(), true).values<WorkoutDraft>(WorkoutStudio.DRAFT))
+                 assertEquals(1, Snapshot(restored.current(), true).values<WorkoutTemplate>(WorkoutStudio.TEMPLATE).size)
+@@ -119,7 +127,14 @@
+             assertTrue(runCatching { repo.restoreWorkoutTemplate(template,deletion) }.isFailure)
+             val restored = Repository(restoredDb)
+             val backup = Journal.inspect(Codec.json.encodeToString(repo.backup()))
+-            restored.restore(backup); restored.restore(backup)
++            restoreOwner.attach(restoredDb)
++            val first=restored.restore(backup);val second=restored.restore(backup)
++            assertEquals(0,first.automaticBackup.entryCount)
++            assertEquals(backup.entries.size,second.automaticBackup.entryCount)
++            restoreOwner.assertPrivateArchive(restoredDb,first.automaticBackup)
++            restoreOwner.assertPrivateArchive(restoredDb,second.automaticBackup)
++            assertEquals(setOf(first.automaticBackup,second.automaticBackup),restored.automaticJournalBackups().toSet())
++            assertEquals(backup.entries,restored.backup().entries)
+             val result = Snapshot(restored.current(),true)
+             assertEquals(201,result.values<WorkoutTemplate>(WorkoutStudio.TEMPLATE).size)
+             assertEquals(listOf(activity),result.activities)
+--- a/app-ui/src/test/kotlin/com/programmesport/adaptive/WorkoutStudioSportJourneysTest.kt
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/WorkoutStudioSportJourneysTest.kt
+@@ -17,7 +17,8 @@
+ @Config(sdk=[34],qualifiers="fr-rFR-w411dp-h891dp",fontScale=2f,application=TestSportApplication::class)
+ @GraphicsMode(GraphicsMode.Mode.NATIVE)
+ class WorkoutStudioSportJourneysTest {
+-    @get:Rule val compose=createAndroidComposeRule<MainActivity>()
++    @get:org.junit.Rule(order=0) val restoreOwner=RestoreBackupOwnerRule()
++    @get:Rule(order=1) val compose=createAndroidComposeRule<MainActivity>()
+     private fun vm()=ViewModelProvider(compose.activity)[AppModel::class.java]
+     private fun waitFor(label:String, p:()->Boolean)=compose.awaitOrDump(label,20_000,p)
+     private fun tap(tag:String) {
+@@ -100,7 +101,16 @@
+         val before=activity
+         compose.repositoryFixture {
+             val backup=Journal.inspect(Codec.json.encodeToString(model.repo.backup()))
+-            model.repo.reset();model.repo.restore(backup);model.repo.restore(backup)
++            model.repo.reset()
++            val database=(compose.activity.application as TestSportApplication).fixtureJournalDatabase
++            restoreOwner.attach(database)
++            val first=model.repo.restore(backup);val second=model.repo.restore(backup)
++            assertEquals(0,first.automaticBackup.entryCount)
++            assertEquals(backup.entries.size,second.automaticBackup.entryCount)
++            restoreOwner.assertPrivateArchive(database,first.automaticBackup)
++            restoreOwner.assertPrivateArchive(database,second.automaticBackup)
++            assertEquals(setOf(first.automaticBackup,second.automaticBackup),model.repo.automaticJournalBackups().toSet())
++            assertEquals(backup.entries,model.repo.backup().entries)
+         }
+         waitFor("bilan restauré"){vm().state.value.activities.singleOrNull()?.id==session.id}
+         assertEquals(before,vm().state.value.activities.single())

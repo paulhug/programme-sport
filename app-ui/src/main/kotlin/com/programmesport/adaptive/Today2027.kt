@@ -85,20 +85,18 @@ import com.programmesport.experience.discovery.FirstUseFacts
 import com.programmesport.experience.journal.ActivityOutcome
 import com.programmesport.experience.discovery.FirstUseScreen
 import com.programmesport.experience.today.*
+import com.programmesport.experience.ambition.AmbitionPathFeedScene
 import com.programmesport.experience.training.LivePresence
 import com.programmesport.experience.training.NextAfterSessionBinding
-import com.programmesport.healtharchive.HealthDataFiles
 import java.time.Clock
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
-import java.time.ZoneOffset
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -128,6 +126,9 @@ internal fun Today2027(
     /** La séance ouverte reprend le premier plan (barre de reprise). */
     resumeLive: () -> Unit = {},
     onSessionSwitchAction: (com.programmesport.experience.training.OnDemandAction2027) -> Unit = {},
+    pathFeed: AmbitionPathFeedScene = AmbitionPathFeedScene(),
+    onReviewPath: ((String) -> Unit)? = null,
+    proactive: (@Composable () -> Unit)? = null,
 ) {
     val batterySnapshot by vm.sportState.collectAsState()
     val batteryLine = computed(batterySnapshot?.revision, System.currentTimeMillis() / 60_000) {
@@ -144,29 +145,29 @@ internal fun Today2027(
     val motion = rememberForegroundMotion()
     val lifecycleState by androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle.currentStateFlow.collectAsState()
     val foreground = lifecycleState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)
-    val zone = ZoneId.systemDefault()
+    val civilClock = rememberCivilClock(state.settings)
+    val zone = civilClock.zone
 
     var declined by rememberSaveable {
-        mutableStateOf(DayChoice.declined(state.decisions, state.activities, System.currentTimeMillis()))
+        mutableStateOf(DayChoice.declined(state.decisions, state.activities, civilClock.now, zone))
     }
     var withoutEquipment by rememberSaveable { mutableStateOf(false) }
     var demandGear by remember { mutableStateOf(false) }
     var sessionChangeOpen by rememberSaveable { mutableStateOf(false) }
     var retryCalculation by remember { mutableIntStateOf(0) }
-    var refreshTick by remember { mutableLongStateOf(System.currentTimeMillis()) }
-    LaunchedEffect(Unit) { while (true) { delay(60000); refreshTick = System.currentTimeMillis() } }
-    val tick = remember(state.entries, refreshTick, retryCalculation) { System.currentTimeMillis() }
-    val persistedRest = remember(state.decisions, state.activities, tick / 60_000) {
-        DayChoice.declined(state.decisions, state.activities, tick)
+    val tick = civilClock.now
+    val persistedRest = remember(state.decisions, state.activities, civilClock.day, zone, civilClock.refresh, tick / 60_000) {
+        DayChoice.declined(state.decisions, state.activities, tick, zone)
     }
     LaunchedEffect(persistedRest) { declined = persistedRest }
-    val calculation = computed(state.entries, declined, withoutEquipment, tick / 60000, retryCalculation) {
-        val input = state.input(vm.pack).copy(declined = declined)
+    val calculation = computed(state.entries, declined, withoutEquipment, tick / 60000, zone, civilClock.refresh, retryCalculation) {
+        val input = state.input(vm.pack).let { input -> input.copy(declined = declined,
+            settings = input.settings.copy(timeZoneId = zone.id)) }
         val trajectory = Coach.build(vm.pack, input, state.tests, tick, withoutEquipment)
         vm.noteProposal(trajectory, input, state.tests, tick)
-        Engine(vm.pack, Clock.fixed(Instant.ofEpochMilli(tick), ZoneOffset.UTC)).recommend(input) to trajectory
+        Engine(vm.pack, Clock.fixed(Instant.ofEpochMilli(tick), zone)).recommend(input) to trajectory
     }
-    val today = remember(tick) { Instant.ofEpochMilli(tick).atZone(zone).toLocalDate() }
+    val today = civilClock.day
 
     // Bibliothèque éditoriale et atlas : chargés une fois, hors fil principal.
     var editorial by remember(today) { mutableStateOf<TodayEditorial?>(null) }
@@ -179,20 +180,19 @@ internal fun Today2027(
         catch (c: CancellationException) { throw c }
         catch (e: Exception) { vm.message.value = "Historique éditorial non chargé ; données conservées." }
     }
-    val anatomy by produceState<TodayAnatomy?>(null) { value = withContext(Dispatchers.Default) { runCatching { TodayAnatomy.shared }.getOrNull() } }
+    val anatomy by produceState<TodayAnatomy?>(null) {
+        withContext(Dispatchers.Main.immediate) {
+            value = withContext(Dispatchers.Default) { runCatching { TodayAnatomy.shared }.getOrNull() }
+        }
+    }
     var favorites by remember(editorial) { mutableStateOf(editorial?.store?.favoriteIds ?: emptySet()) }
 
-    var signals by remember { mutableStateOf<SignalsInput>(SignalsInput.Loading) }
     var retrySignals by remember { mutableIntStateOf(0) }
-    LaunchedEffect(retrySignals) {
-        signals = SignalsInput.Loading
-        signals = try {
-            val data = withContext(Dispatchers.IO) { HealthDataFiles.open(context) }
-            SignalsInput.Ready(readTodayHealthSignals(data, Instant.now(), zone).map { ObservedSignal(it.key, it.label, it.value, it.at, it.source) })
-        } catch (c: CancellationException) { throw c } catch (t: Throwable) {
-            if (ScreenFailures.fatal(t)) throw t
-            SignalsInput.Failed
-        }
+    val signalRead = rememberTodayHealthSignalRead(civilClock, retrySignals)
+    val signals = when {
+        signalRead.error != null -> SignalsInput.Failed
+        signalRead.value == null -> SignalsInput.Loading
+        else -> SignalsInput.Ready(signalRead.value.map { ObservedSignal(it.key, it.label, it.value, it.at, it.source) })
     }
 
     val names = remember(vm.pack) { vm.pack.exercises.associate { it.id to it.fr } }
@@ -216,7 +216,9 @@ internal fun Today2027(
     val firstPlan = sessions.firstOrNull()?.plan
     val gestureExercises = firstPlan?.steps?.map { it.exercise }?.distinct().orEmpty()
     val gestureFacts by produceState(emptyMap<String, GestureFacts>(), gestureExercises) {
-        value = withContext(Dispatchers.Default) { gestureExercises.mapNotNull { id -> todayGestureFacts(id)?.let { id to it } }.toMap() }
+        withContext(Dispatchers.Main.immediate) {
+            value = withContext(Dispatchers.Default) { gestureExercises.mapNotNull { id -> todayGestureFacts(id)?.let { id to it } }.toMap() }
+        }
     }
     val exercisesById = remember(vm.pack) { vm.pack.exercises.associateBy { it.id } }
     val live = state.live?.let { s -> LivePresence.badge(s, exercisesById, tick, zone) }?.let { LiveNote(it.titleFr, it.nowFr) }
@@ -224,16 +226,18 @@ internal fun Today2027(
     // Source unique : `NextAfterSessionBinding` — aucune deuxième rédaction de l'explication.
     val selfHost = rememberSelfHost(vm, state)
     val doneSession by produceState<DoneSessionCard?>(null, selfHost, state.sessions, tick) {
-        value = withContext(Dispatchers.Default) {
-            val day = Instant.ofEpochMilli(tick).atZone(zone).toLocalDate()
-            state.sessions
-                .filter { it.finished != null }
-                .filter { Instant.ofEpochMilli(it.finished!!).atZone(zone).toLocalDate() == day }
-                .maxByOrNull { it.finished!! }
-                ?.let { closed ->
-                    val next = NextAfterSessionBinding.of(selfHost.world, closed, { id -> names[id] ?: id }, zone, tick)
-                    DoneSessionCard(closed.id, closed.plan.name, next.changeFr, next.change)
-                }
+        withContext(Dispatchers.Main.immediate) {
+            value = withContext(Dispatchers.Default) {
+                val day = Instant.ofEpochMilli(tick).atZone(zone).toLocalDate()
+                state.sessions
+                    .filter { it.finished != null }
+                    .filter { Instant.ofEpochMilli(it.finished!!).atZone(zone).toLocalDate() == day }
+                    .maxByOrNull { it.finished!! }
+                    ?.let { closed ->
+                        val next = NextAfterSessionBinding.of(selfHost.world, closed, { id -> names[id] ?: id }, zone, tick)
+                        DoneSessionCard(closed.id, com.programmesport.SessionTitlePresentation.title(closed.plan.name), next.changeFr, next.change)
+                    }
+            }
         }
     }
     // Same effective goals as the existing planner: paused/archived parents are not active caps,
@@ -246,20 +250,14 @@ internal fun Today2027(
         activities = activities, signals = signals, daily = editorial?.daily, weekTitle = editorial?.weekTitle,
         pastPhrases = editorial?.past.orEmpty(), retiredPhraseDays = editorial?.retiredDays.orEmpty(), activeGoalsFr = activeGoals.map { it.name },
         sections = state.settings.homeSections.toSet(), exerciseNames = names, pastDays = 2,
-        goals = activeGoals.map { g -> TodayGoal(g.id, g.name, g.deadline?.let { Instant.ofEpochMilli(it).atZone(zone).toLocalDate() }) },
+        goals = activeGoals.map { g -> TodayGoal(g.id, g.name, g.deadline?.let { Instant.ofEpochMilli(it).atZone(zone).toLocalDate() },
+            state.goalPrograms.firstOrNull { it.id == g.programId }?.title) },
         live = live,
         doneSession = doneSession,
     )
     val composer = remember(anatomy, gestureFacts) { TodayComposer(anatomy?.catalog, GestureSource { gestureFacts[it] }) }
     val scene = remember(inputs, composer) { composer.compose(inputs) }
 
-    // Mesures de santé visibles : capture d'écran bloquée (politique de Work), seulement pendant l'affichage.
-    val secure = (scene.signals as? SignalsView.Ready)?.secureWindow == true
-    val window = context.healthActivity()?.window
-    DisposableEffect(window, secure) {
-        val release = if (secure) HealthWindowPrivacy.acquire(window) else ({})
-        onDispose { release() }
-    }
 
     val pagerState = rememberPagerState(initialPage = scene.todayPage) { scene.pages.size }
     val savedKey = "today-v1-$today"
@@ -319,12 +317,7 @@ internal fun Today2027(
         Column(Modifier.fillMaxWidth().testTag("today-2027").semantics { contentDescription = scene.contentDescriptionFr },
             verticalArrangement = Arrangement.spacedBy(18.dp)) {
             TodayHeader(scene.header) { dispatch(TodayEvent.TapWeekTitle) }
-            // P2 : ce qui mérite ton attention ce matin, composé par le moteur (ou une seule ligne calme).
-            MorningBrief2027(motion)
-            WeekReviewEntry()
-            // Voiture du futur (26/10) : l'accueil s'ouvre sur le corps, allumé par les séries réelles des 7 derniers jours.
-            LivingBody2027(state.sessions, tick, motion)
-            scene.rhythm?.let { WeekCockpit(it, motion) { dispatch(TodayEvent.OpenProgress) } }
+            // Peau 2026-11 : la séance du jour d'abord, puis les tuiles (semaine, corps, objectif), le reste ensuite.
             val (firstHint, closeFirstHint) = rememberFirstUseHint(
                 FirstUseScreen.TODAY,
                 FirstUseFacts(
@@ -339,6 +332,35 @@ internal fun Today2027(
                 when (val page = scene.pages[index]) {
                     is DayPage.Today -> Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(18.dp)) {
                         batteryLine?.let { Text(it, Modifier.testTag("today-battery-line"), style = MaterialTheme.typography.bodyMedium) }
+                        // V1.1 : le programme en cours, en une ligne par objectif avec le repère à jour.
+                        val programCardReading = computed(state.entries, civilClock.day, civilClock.zone.id, civilClock.refresh, vm.pack) {
+                            val input = state.input(vm.pack)
+                            state.goals.asSequence()
+                                .filter { com.programmesport.chemin.c6.AmbitionAdoption.isAmbition(it) && Coach.active(it) }
+                                .mapNotNull { goal ->
+                                    try { com.programmesport.programme.CanonicalProgramContext.resolve(goal, state.goalPrograms,
+                                        civilClock.now, civilClock.zone, vm.pack.exercises) }
+                                    catch (_: IllegalArgumentException) { null }
+                                }
+                                .firstOrNull { it.trainingEnabled }?.let { canonical ->
+                                    val references = com.programmesport.programme.ProgramReferences.read(canonical.sheet, input, state.tests,
+                                        civilClock.now, state.observations)
+                                    // Every axis keeps its line; an axis without a measured reference still says what it aims at.
+                                    canonical.sheet.goals.map { goal ->
+                                        references.firstOrNull { it.goal == goal }?.let(com.programmesport.programme.ProgramReferences::lineFr)
+                                            ?: com.programmesport.programme.ProgramSheet.lineFr(goal)
+                                    }
+                                }.orEmpty()
+                        }
+                        val programCard = programCardReading.value.orEmpty()
+                        if (programCard.isNotEmpty()) HomeFold("program", "Ton programme", programCard.first()) {
+                            Card(onClick = { navigate("programs") }, shape = RoundedCornerShape(20.dp),
+                                modifier = Modifier.fillMaxWidth().testTag("today-program")) {
+                                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    programCard.forEach { Text("• $it", style = MaterialTheme.typography.bodyMedium) }
+                                }
+                            }
+                        }
                         TodayPageContent(page, scene.actions, ui, favorites, anatomy, busy, motion, live, resumeLive, ::dispatch) {
                         demandGear = withoutEquipment
                         sessionChangeOpen = true
@@ -348,11 +370,20 @@ internal fun Today2027(
                     is DayPage.Next -> NextPageContent(page, ::dispatch)
                 }
             }
+            scene.rhythm?.let { HomeFold("cockpit", "Ta semaine") { WeekCockpit(it, motion) { dispatch(TodayEvent.OpenProgress) } } }
+            // Voiture du futur (26/10) : l'accueil s'ouvre sur le corps, allumé par les séries réelles des 7 derniers jours.
+            HomeFold("body", "Ton corps cette semaine") { LivingBody2027(state.sessions, tick, motion) }
+            scene.cap?.let { cap -> HomeFold("cap", "Le cap", cap.goals.firstOrNull()?.let { shortTitleFr(it.nameFr) }) { CapModule(cap, ::dispatch) } }
+            // P2 : ce qui mérite ton attention ce matin, composé par le moteur (ou une seule ligne calme).
+            MorningBrief2027(motion)
+            proactive?.invoke()
+            if (onReviewPath != null && pathFeed.hasVisibleBriefContent)
+                AmbitionPathDay2027(pathFeed, onReviewPath)
+            WeekReviewEntry()
             // Bas de page 2027 (recette 0.46 : « trop plat, parfois vide ») : quatre modules utiles, chacun sa forme.
-            scene.rhythm?.let { WeekModule(it, ui.rhythmFocus, motion, ::dispatch) }
-            scene.gesture?.let { GestureCard(it, { id -> ExerciseSketchPreview(id, Modifier.fillMaxSize().padding(6.dp)) }, ::dispatch) }
-            SignalsBlock(scene.signals, ::dispatch)
-            scene.cap?.let { CapModule(it, ::dispatch) }
+            scene.rhythm?.let { HomeFold("rhythm", "Ton rythme") { WeekModule(it, ui.rhythmFocus, motion, ::dispatch) } }
+            scene.gesture?.let { HomeFold("gesture", "Geste du jour") { GestureCard(it, { id -> ExerciseSketchPreview(id, Modifier.fillMaxSize().padding(6.dp)) }, ::dispatch) } }
+            HomeFold("signals", "Signaux santé") { SignalsBlock(scene.signals, ::dispatch) }
         }
         HomePersonalization(vm, state)
     }
@@ -388,11 +419,23 @@ internal fun Today2027(
             onRestToday = { vm.declineToday(it) },
             onClose = { vm.sessionSwitchRetention.clear(); sessionChangeOpen = false },
             retention = vm.sessionSwitchRetention,
+            sourceEpoch = editorialEpoch,
             onStart = { session, view, done ->
+                val openingRevision = vm.sessionSwitchRetention.revision
+                val openingEpoch = editorialEpoch
                 vm.startOnDemand(
                     session, vm.pack, onDemandFacts(state, declinedToday = false), view, view.consultation.proposal.request.bodyweightOnly,
+                    expectedDataEpoch = editorialEpoch,
                     onError = { done(false, it) },
-                    onSaved = { done(true, null); sessionChangeOpen = false; onSessionSwitchAction(com.programmesport.experience.training.OnDemandAction2027.RESUME_SESSION) },
+                    onSaved = {
+                        val followReceipt = sessionChangeOpen && vm.sessionSwitchRetention.revision == openingRevision &&
+                            vm.dataEpoch.value == openingEpoch
+                        done(true, null)
+                        if (followReceipt) {
+                            sessionChangeOpen = false
+                            onSessionSwitchAction(com.programmesport.experience.training.OnDemandAction2027.RESUME_SESSION)
+                        }
+                    },
                 )
             },
         )
@@ -471,8 +514,8 @@ private fun TodayHeader(header: Header, openWeekTitle: () -> Unit) {
             // Le titre de la semaine est une citation : sa source est dite dessous, sinon la phrase se lit comme adressée
             // à la personne (revue des états vides, 30/10). Toujours sur deux lignes : côte à côte, le titre se coupait.
             Column(box, verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(title.textFr, style = MaterialTheme.typography.titleLarge.copy(fontFamily = FontFamily.Serif))
-                Text(listOf("titre de la semaine", title.attributionFr).filter { it.isNotBlank() }.joinToString(" · "),
+                Text(title.textFr, style = MaterialTheme.typography.titleLarge)
+                Text(title.attributionFr,
                     style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
@@ -496,13 +539,14 @@ private fun DayTabs(pages: List<DayPage>, current: Int, select: (Int) -> Unit) {
 
 @Composable
 private fun EpigraphView(epigraph: Epigraph, favorite: Boolean, dispatch: (TodayEvent) -> Unit) {
-    val size = when (epigraph.size) { EpigraphSize.LARGE -> 28.sp; EpigraphSize.MEDIUM -> 22.sp; EpigraphSize.SMALL -> 18.sp }
+    // Recette 18/11 : la phrase du jour accompagne, elle ne domine plus l'Accueil.
+    val size = when (epigraph.size) { EpigraphSize.LARGE -> 19.sp; EpigraphSize.MEDIUM -> 17.sp; EpigraphSize.SMALL -> 16.sp }
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
         .combinedClickable(onClickLabel = "Voir la fiche de la phrase", onLongClickLabel = if (favorite) "Retirer des favoris" else "Ajouter aux favoris",
             onLongClick = { dispatch(TodayEvent.LongPressEpigraph) }) { dispatch(TodayEvent.TapEpigraph) }
         .testTag("today-epigraph").semantics { contentDescription = "Phrase du jour : ${epigraph.line.textFr}, ${epigraph.line.attributionFr}" + if (favorite) ", favori" else "" },
         verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text("« ${epigraph.line.textFr} »", style = MaterialTheme.typography.headlineSmall.copy(fontFamily = FontFamily.Serif, fontStyle = FontStyle.Italic,
+        Text("« ${epigraph.line.textFr} »", style = MaterialTheme.typography.titleMedium.copy(fontStyle = FontStyle.Italic,
             fontSize = size, lineHeight = size * 1.2f))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("— ${epigraph.line.attributionFr}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f, fill = false))
@@ -522,10 +566,10 @@ private fun TodayPageContent(page: DayPage.Today, actions: List<QuickAction>, ui
     }
     val entry = DayActions.available(planned, live != null, page.hero is Hero.Computing)
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(18.dp)) {
-        page.epigraph?.let { EpigraphView(it, it.line.entryId in favorites, dispatch) }
+        page.epigraph?.let { HomeFold("epigraph", "Phrase du jour", it.line.textFr) { EpigraphView(it, it.line.entryId in favorites, dispatch) } }
         if (live != null) SignatureSurface(SignatureTone.CALM) {
             Overline("Séance en cours")
-            Text(live.nameFr, style = MaterialTheme.typography.headlineSmall)
+            Text(com.programmesport.SessionTitlePresentation.title(live.nameFr), style = MaterialTheme.typography.headlineSmall)
             Text(live.nowFr, style = MaterialTheme.typography.bodyMedium)
             Button(resumeLive, Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("today-open-session")) {
                 Text(DayActions.RESUME_FR)
@@ -615,7 +659,7 @@ private fun TeaserCard(teaser: SessionTeaser, open: () -> Unit) {
                         modifier = Modifier.testTag("today-teaser-why-${teaser.rank}"))
                 }
             }
-            Text("→", style = MaterialTheme.typography.titleLarge)
+            Icon(SportIcons.ChevronForward, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
@@ -640,19 +684,19 @@ private fun HeroObject(hero: Hero, ui: TodayUi, anatomy: TodayAnatomy?, busy: Bo
                 when (hero) {
                     is Hero.Session -> SessionHeroContent(hero, ui, anatomy, d, busy, motion, dispatch)
                     is Hero.Rest -> {
-                        Text("AUJOURD'HUI", style = SportType.overline, color = d.muted)
+                        Text("Aujourd'hui", style = SportType.overline, color = d.muted)
                         Text(hero.titleFr, style = MaterialTheme.typography.displaySmall.copy(fontWeight = FontWeight.ExtraBold))
                         Text(hero.bodyFr, style = MaterialTheme.typography.bodyMedium, color = d.muted)
                         hero.next?.let { TeaserCard(it) { dispatch(TodayEvent.OpenTeaser(it.planId)) } }
                     }
                     is Hero.Start -> {
-                        Text("POUR COMMENCER", style = SportType.overline, color = d.muted)
+                        Text("Pour commencer", style = SportType.overline, color = d.muted)
                         Text(hero.titleFr, style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.ExtraBold))
                         Text(hero.bodyFr, style = MaterialTheme.typography.bodyMedium, color = d.muted)
                         Button({ dispatch(TodayEvent.TapHero) }, colors = ButtonDefaults.buttonColors(containerColor = d.ink, contentColor = d.colors.first())) { Text(hero.actionFr) }
                     }
                     is Hero.Computing -> {
-                        Text("PROCHAINE SÉANCE", style = SportType.overline, color = d.muted)
+                        Text("Prochaine séance", style = SportType.overline, color = d.muted)
                         Text(hero.messageFr, style = MaterialTheme.typography.titleLarge)
                         LinearProgressIndicator(Modifier.fillMaxWidth())
                     }
@@ -667,21 +711,45 @@ private fun HeroObject(hero: Hero, ui: TodayUi, anatomy: TodayAnatomy?, busy: Bo
     }
 }
 
+/** Carte de séance repliée ou dépliée : mémoire de session en RAM seulement (aucun stockage), par séance. */
+internal object TodaySessionCardMemory {
+    private val collapsed = androidx.compose.runtime.mutableStateMapOf<String, Boolean>()
+    fun expanded(planId: String): Boolean = collapsed[planId] != true
+    fun set(planId: String, expanded: Boolean) { if (expanded) collapsed.remove(planId) else collapsed[planId] = true }
+    internal fun resetForTest() = collapsed.clear()
+}
+
 @Composable
 private fun SessionHeroContent(hero: Hero.Session, ui: TodayUi, anatomy: TodayAnatomy?, d: Dawn, busy: Boolean, motion: Boolean, dispatch: (TodayEvent) -> Unit) {
+    // Repliable : repliée = titre + durée + Démarrer ; dépliée (par défaut, comportement d'avant) = détail.
+    // L'état est gardé pendant la session pour cette séance (planId).
+    val expanded = TodaySessionCardMemory.expanded(hero.planId)
+    val title = com.programmesport.SessionTitlePresentation.title(hero.nameFr)
     // Une séance est ouverte : le héros le dit et la reprend, au lieu d'en proposer une seconde.
     hero.live?.let { live ->
         Row(Modifier.background(d.ink.copy(alpha = .10f), RoundedCornerShape(50)).padding(horizontal = 12.dp, vertical = 6.dp).testTag("today-hero-live"),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Box(Modifier.size(8.dp).background(d.ink, CircleShape))
-            Text("Séance en cours · ${live.nameFr} · ${live.nowFr}", style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+            Text("Séance en cours · ${com.programmesport.SessionTitlePresentation.title(live.nameFr)} · ${live.nowFr}", style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
                 maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
-    Text(hero.overlineFr.uppercase(Locale.FRENCH), style = SportType.overline, color = d.muted)
-    Text(hero.nameFr, style = MaterialTheme.typography.displaySmall.copy(fontWeight = FontWeight.ExtraBold, lineHeight = 38.sp))
+    if (!expanded) {
+        Text(title, style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.ExtraBold), maxLines = 2, overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.testTag("today-session-title"))
+        Text(hero.durationFr, style = SportType.metric.copy(fontSize = 36.sp, lineHeight = 40.sp), modifier = Modifier.testTag("today-session-duration"))
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Button({ dispatch(TodayEvent.TapHero) }, enabled = !busy, colors = ButtonDefaults.buttonColors(containerColor = d.ink, contentColor = d.colors.first()),
+                modifier = Modifier.testTag("today-open-session")) { Text(if (hero.live != null) "Reprendre la séance" else "Démarrer") }
+            TextButton({ TodaySessionCardMemory.set(hero.planId, true) }, Modifier.testTag("today-session-expand")) { Text("Voir le détail", color = d.ink) }
+        }
+        return
+    }
+    Text(hero.overlineFr, style = SportType.overline, color = d.muted)
+    Text(title, style = MaterialTheme.typography.displaySmall.copy(fontWeight = FontWeight.ExtraBold, lineHeight = 38.sp),
+        modifier = Modifier.testTag("today-session-title"))
     FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(hero.durationFr, style = SportType.metric.copy(fontSize = 40.sp, lineHeight = 44.sp))
+        Text(hero.durationFr, style = SportType.metric.copy(fontSize = 40.sp, lineHeight = 44.sp), modifier = Modifier.testTag("today-session-duration"))
         Chip("Intensité ${hero.intensityFr}", d)
         Chip(hero.priorityFr, d)
     }
@@ -695,6 +763,7 @@ private fun SessionHeroContent(hero: Hero.Session, ui: TodayUi, anatomy: TodayAn
         TextButton({ dispatch(TodayEvent.ToggleWhy) }, Modifier.testTag("today-why")) {
             Text(if (ui.why) "Masquer le raisonnement" else "Pourquoi cette séance ?", color = d.ink)
         }
+        TextButton({ TodaySessionCardMemory.set(hero.planId, false) }, Modifier.testTag("today-session-collapse")) { Text("Replier", color = d.ink) }
     }
     AnimatedVisibility(ui.why, enter = if (motion) fadeIn() + expandVertically() else EnterTransition.None,
         exit = if (motion) fadeOut() + shrinkVertically() else ExitTransition.None) {
@@ -712,7 +781,7 @@ private fun Chip(text: String, d: Dawn) {
 }
 
 private fun blockColor(block: Block, dark: Boolean): Color = when (block) {
-    Block.WARMUP -> if (dark) Color(0xFFF2A862) else Color(0xFFE8913F)
+    Block.WARMUP -> if (dark) Color(0xFF6FD6CC) else Color(0xFF13877E)
     Block.MAIN -> if (dark) Color(0xFF8EA0FF) else Color(0xFF2F4FE8)
     Block.CORE -> if (dark) Color(0xFF45C9AD) else Color(0xFF179E86)
     Block.MOBILITY -> if (dark) Color(0xFFB996F2) else Color(0xFF9A6BE0)
@@ -747,7 +816,7 @@ internal fun SessionStructure(timeline: SessionTimeline, focus: Int?, d: Dawn, d
             timeline.blocks.forEach { b ->
                 val weight = (b.end - b.start).coerceAtLeast(0.001f)
                 Box(Modifier.weight(weight)) {
-                    if (b.end - b.start >= 0.14f) Text(b.labelFr.uppercase(Locale.FRENCH), style = SportType.overline.copy(fontSize = 9.sp), color = d.muted, maxLines = 1, overflow = TextOverflow.Clip)
+                    if (b.end - b.start >= 0.14f) Text(b.labelFr, style = SportType.overline.copy(fontSize = 9.sp), color = d.muted, maxLines = 1, overflow = TextOverflow.Clip)
                 }
             }
         }
@@ -765,7 +834,9 @@ internal fun SessionStructure(timeline: SessionTimeline, focus: Int?, d: Dawn, d
 internal fun MuscleFocusRow(focus: MuscleFocus, anatomy: TodayAnatomy?, d: Dawn) {
     val dark = MaterialTheme.colorScheme.background.luminance() < .2f
     val ops by produceState<NativeDrawOps?>(null, anatomy, focus.highlights, dark) {
-        value = anatomy?.let { a -> withContext(Dispatchers.Default) { runCatching { compileFocus(a.renderer, focus.highlights, dark) }.getOrNull() } }
+        withContext(Dispatchers.Main.immediate) {
+            value = anatomy?.let { a -> withContext(Dispatchers.Default) { runCatching { compileFocus(a.renderer, focus.highlights, dark) }.getOrNull() } }
+        }
     }
     // Grand texte : la figure passe au-dessus des noms (côte à côte, ils s'écrasaient en colonne de mots) ; sinon, inchangé.
     @Composable fun Figure() = Box(Modifier.size(width = 120.dp, height = 146.dp).background(d.ink.copy(alpha = .06f), RoundedCornerShape(16.dp))
@@ -788,7 +859,7 @@ private fun MuscleWords(focus: MuscleFocus, d: Dawn, modifier: Modifier) {
     var open by rememberSaveable(focus.primaryFr, focus.secondaryFr) { mutableStateOf(false) }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Column(Modifier.testTag("today-muscles").clearAndSetSemantics { contentDescription = view.spokenFr }, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text("FAIT TRAVAILLER", style = SportType.overline, color = d.muted)
+            Text("Fait travailler", style = SportType.overline, color = d.muted)
             Text(view.shownFr.joinToString(", "), style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold))
             if (open && view.morePrimaryFr.isNotEmpty()) Text("Principaux aussi : ${view.morePrimaryFr.joinToString(", ")}",
                 style = MaterialTheme.typography.bodySmall, color = d.ink, modifier = Modifier.testTag("today-muscles-more-primary"))
@@ -816,7 +887,21 @@ private fun compileFocus(renderer: AnatomyRenderer2027, highlights: List<Highlig
 // ------------------------------------------------------------------------------- rythme, signaux, cap
 
 @Composable
-private fun SignalsBlock(signals: SignalsView, dispatch: (TodayEvent) -> Unit) {
+internal fun SignalsBlock(signals: SignalsView, dispatch: (TodayEvent) -> Unit) {
+    // Mesures de santé visibles : capture d'écran bloquée (politique de Work), seulement pendant leur affichage réel.
+    // Recette S21+ (F2) : posée au niveau de l'accueil, la protection restait active pli fermé et noircissait toute l'app.
+    // Passe 5 du S21+ : basculer FLAG_SECURE recrée la surface et fait clignoter l'écran. Un rafraîchissement des signaux
+    // (Prêts → Chargement → Prêts) ne doit donc pas retirer puis remettre la protection : une fois des valeurs montrées,
+    // elle tient jusqu'à ce que le bloc quitte l'écran (pli fermé, accueil quitté) ou que les signaux soient retirés.
+    val ready = (signals as? SignalsView.Ready)?.secureWindow == true
+    var secure by remember { mutableStateOf(false) }
+    if (ready) secure = true
+    if (signals == SignalsView.Hidden) secure = false
+    val window = LocalContext.current.healthActivity()?.window
+    DisposableEffect(window, secure) {
+        val release = if (secure) HealthWindowPrivacy.acquire(window) else ({})
+        onDispose { release() }
+    }
     when (signals) {
         SignalsView.Hidden -> Unit
         SignalsView.Loading -> Unit
@@ -875,8 +960,8 @@ internal fun QuoteSheetDialog(entry: EditorialEntry, editorial: TodayEditorial?,
             }
             Column(Modifier.fillMaxWidth().heightIn(max = textCap).verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text("« ${entry.textFr} »", style = MaterialTheme.typography.headlineSmall.copy(fontFamily = FontFamily.Serif, fontStyle = FontStyle.Italic))
-                entry.original?.takeIf { it != entry.textFr }?.let { Text(it, style = MaterialTheme.typography.bodyLarge.copy(fontFamily = FontFamily.Serif), color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                Text("« ${entry.textFr} »", style = MaterialTheme.typography.headlineSmall)
+                entry.original?.takeIf { it != entry.textFr }?.let { Text(it, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                 Text("— ${entry.attributionFr}", style = MaterialTheme.typography.titleSmall)
                 entry.contextFr?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
                 listOfNotNull(

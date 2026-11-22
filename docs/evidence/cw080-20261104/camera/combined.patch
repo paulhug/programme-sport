@@ -1,0 +1,588 @@
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt
+@@ -1247,6 +1247,10 @@
+         shuttlePlayer = player
+         shuttleId = id
+         return player
++    }
++
++    internal val outdoorCamera by lazy {
++        OutdoorCameraOwner({ getApplication<SportApplication>().outdoorUniverse }, viewModelScope)
+     }
+ 
+     override fun onCleared() {
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/MapLibreRouteRenderer.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/MapLibreRouteRenderer.kt
+@@ -413,6 +413,8 @@
+     editableWaypoints: List<RouteWaypoint> = emptyList(),
+     onMoveWaypoint: ((String, GeoPoint) -> Unit)? = null,
+     regionalTypedLabels: List<RegionalLabels.Label> = emptyList(),
++    initialCamera: com.programmesport.experience.outdoor.OutdoorCameraPose? = null,
++    onCameraSnapshot: ((com.programmesport.experience.outdoor.OutdoorCameraPose) -> Unit)? = null,
+ ) {
+     // SDK ambient clearing owns the renderer admission until its real callback.
+     val cachePurging by GuardedMapResources.cachePurge.collectAsState()
+@@ -434,6 +436,7 @@
+     val inspect = rememberUpdatedState(onInspect)
+     val loadingCallback = rememberUpdatedState(onLoading)
+     val camera = rememberUpdatedState(onCamera)
++    val snapshotCamera = rememberUpdatedState(onCameraSnapshot)
+     val bearingCallback = rememberUpdatedState(onBearing)
+     val viewport = rememberUpdatedState(onViewport)
+     val isLocal = rememberUpdatedState(local)
+@@ -470,7 +473,7 @@
+     }
+     val view = remember(context,owner) {
+         MapView(context, MapLibreMapOptions()
+-            .camera(CameraPosition.Builder().target(LatLng(center.lat,center.lon)).zoom(zoom).bearing(0.0).tilt(0.0).build())
++            .camera(CameraPosition.Builder().target(LatLng(center.lat,center.lon)).zoom(zoom).bearing(initialCamera?.bearing ?: 0.0).tilt(initialCamera?.tilt ?: 0.0).build())
+             .textureMode(true).logoEnabled(false).attributionEnabled(false)
+             .compassEnabled(!externalChrome).zoomGesturesEnabled(true).scrollGesturesEnabled(true).rotateGesturesEnabled(true).tiltGesturesEnabled(false)
+             .setPrefetchesTiles(true).setPrefetchZoomDelta(1).actionJournalEnabled(false)).apply {
+@@ -505,7 +508,13 @@
+                     if(!lifetime.alive)return@addOnCameraIdleListener
+                     navigationReadiness=navigationReadiness.idle()
+                     val at = ready.cameraPosition
+-                    at.target?.let { camera.value(GeoPoint(it.latitude, it.longitude), at.zoom) }
++                    bearingCallback.value(at.bearing.toFloat())
++                    at.target?.let {
++                        val point=GeoPoint(it.latitude,it.longitude)
++                        val listener=snapshotCamera.value
++                        if(listener==null)camera.value(point,at.zoom)
++                        else listener(com.programmesport.experience.outdoor.OutdoorCameraPose(point,at.zoom,at.bearing,at.tilt))
++                    }
+                     if (isLocal.value) {
+                         val bounds = ready.projection.visibleRegion.latLngBounds
+                         val area = MapBounds(bounds.longitudeWest, bounds.latitudeSouth,
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/NativeMap.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/NativeMap.kt
+@@ -230,6 +230,8 @@
+     editableWaypoints: List<RouteWaypoint> = emptyList(),
+     initialLayer: MapLayer = MapLayer.OSM,
+     onMoveWaypoint: ((String, GeoPoint) -> Unit)? = null,
++    restoredCamera: com.programmesport.experience.outdoor.OutdoorCameraPose? = null,
++    onCameraSettled: (com.programmesport.experience.outdoor.OutdoorCameraPose) -> Unit = {},
+ ) {
+     val context = LocalContext.current
+     // The Canvas/raster fallback still uses light paper: match D48's light trace variants.
+@@ -268,11 +270,23 @@
+     var tilesLoading by remember { mutableStateOf(true) }
+     val inspectCallback = rememberUpdatedState(onInspectPoint)
+     // Camera coordinates can contain a live fix; never put them in saved instance state.
+-    val cameraTarget = remember { OutdoorCameraTarget(origin ?: GeoPoint(46.6,2.5)) }
++    require(restoredCamera==null || restoredCamera.valid()) { "Caméra Outdoor restaurée invalide." }
++    val cameraTarget = remember { OutdoorCameraTarget(restoredCamera?.center ?: origin ?: GeoPoint(46.6,2.5)).also { target ->
++        restoredCamera?.let {target.expectViewport(it.zoom)}
++    } }
++    var restoreAwaitingAck by remember {mutableStateOf(restoredCamera!=null)}
++    val settledCamera = rememberUpdatedState(onCameraSettled)
+     var lat by cameraTarget::latitude
+     var lon by cameraTarget::longitude
+-    var zoom by rememberSaveable { mutableDoubleStateOf(if (origin == null) 5.0 else 14.0) }
++    var zoom by remember { mutableDoubleStateOf(restoredCamera?.zoom ?: if (origin == null) 5.0 else 14.0) }
+     var pixels by remember { mutableStateOf(IntSize(1, 1)) }
++    LaunchedEffect(native,lat,lon,zoom,pixels) {
++        if(!native && pixels.width>1 && pixels.height>1) {
++            delay(180)
++            val pose=com.programmesport.experience.outdoor.OutdoorCameraPose(GeoPoint(lat,lon),zoom,0.0,0.0)
++            if(pose.valid())settledCamera.value(pose)
++        }
++    }
+     var columnInRoot by remember { mutableStateOf(Offset.Zero) }
+     var columnSize by remember { mutableStateOf(IntSize.Zero) }
+     var canvasInRoot by remember { mutableStateOf(Offset.Zero) }
+@@ -293,7 +307,7 @@
+     val liveFix = location.fix.takeIf { locationEnabled && location.status == OutdoorLocationStatus.ACTIVE &&
+         location.permission != OutdoorLocationPermission.NONE && it?.valid()==true }
+     fun feedback() { if(haptics)haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove) }
+-    fun freeCamera() { following=false;followChoice=false;firstCenter=false;cameraTarget.freeCamera() }
++    fun freeCamera() { following=false;followChoice=false;firstCenter=false;restoreAwaitingAck=false;cameraTarget.freeCamera() }
+     fun recenter() {
+         liveFix?.let { fix ->
+             val requestedZoom=zoom.coerceAtLeast(if(location.permission==OutdoorLocationPermission.PRECISE)15.0 else 11.0)
+@@ -314,6 +328,7 @@
+     }
+     LaunchedEffect(liveFix,following) {
+         if(following && liveFix!=null) {
++            restoreAwaitingAck=false
+             lat=liveFix.point.lat;lon=liveFix.point.lon
+             if(firstCenter) {
+                 zoom=zoom.coerceAtLeast(if(location.permission==OutdoorLocationPermission.PRECISE)15.0 else 11.0)
+@@ -490,6 +505,7 @@
+         val frameH = inset.usableHeight(pixels.height)
+         if (frameW < 2 || frameH < 2) return
+         if (points.isNotEmpty()) {
++            restoreAwaitingAck=false
+             val minLat = points.minOf { it.lat }
+             val maxLat = points.maxOf { it.lat }
+             val minLon = points.minOf { it.lon }
+@@ -515,10 +531,15 @@
+         val base = if (planned.isNotEmpty()) planned else listOfNotNull(origin, venue)
+         return if (recorded.isNotEmpty()) base + recorded else base
+     }
+-    var pendingFit by remember { mutableStateOf(true) }
++    var pendingFit by remember { mutableStateOf(restoredCamera==null) }
++    var initialFraming by remember { mutableStateOf(true) }
+     var seenOrigin by remember { mutableStateOf(origin?.lat to origin?.lon) }
+     var frameDeparture by remember { mutableStateOf(false) }
+     LaunchedEffect(origin?.lat, origin?.lon, route?.id, venue) {
++        if(initialFraming) {
++            initialFraming=false
++            if(restoredCamera!=null) {pendingFit=false;return@LaunchedEffect}
++        }
+         val key = origin?.lat to origin?.lon
+         if (origin != null && key != seenOrigin) {
+             // A newly retained departure must stay on screen. Follow would keep the
+@@ -804,7 +825,7 @@
+             c.zoomIn = { freeCamera(); zoom=(zoom+1).coerceAtMost(18.0) }
+             c.zoomOut = { freeCamera(); zoom=(zoom-1).coerceAtLeast(3.0) }
+             c.locate = { toggleFollowing() }
+-            c.resetNorth = { northReset++ }
++            c.resetNorth = { restoreAwaitingAck=false; northReset++ }
+         }
+     }
+     DisposableEffect(controls) {
+@@ -841,7 +862,23 @@
+                 cameraPadding=inset, externalChrome=bare, northReset=northReset, onBearing={ controls?.bearing=it }, cameraRequest=cameraTarget.request,
+                 measured=measured, measuredAnchors=measuredAnchors,
+                 regionalMode=regionalOn, regionalFile=regionalPath?.let(::File), regionalAttribution=regionalAttribution,
+-                regionalTypedLabels=regionalLabels, retryRequest=retryRequest, onLoading={tilesLoading=it})
++                regionalTypedLabels=regionalLabels, retryRequest=retryRequest, onLoading={tilesLoading=it},
++                initialCamera=restoredCamera,
++                onCameraSnapshot=snapshot@{pose ->
++                    val initial=restoredCamera
++                    if(cameraTarget.request>0L)restoreAwaitingAck=false // a newer explicit recenter owns the view
++                    if(restoreAwaitingAck && initial!=null) {
++                        if(abs(pose.center.lat-initial.center.lat)>1e-7 || abs(pose.center.lon-initial.center.lon)>1e-7 ||
++                            abs(pose.zoom-initial.zoom)>1e-7 || abs(pose.bearing-initial.bearing)>1e-7 || abs(pose.tilt-initial.tilt)>1e-7)
++                            return@snapshot
++                        restoreAwaitingAck=false
++                    }
++                    val gpsOwnsTarget=following && liveFix!=null
++                    val accepted=cameraTarget.rendererIdle(pose.center,pose.zoom,gpsOwnsTarget) {zoom=it}
++                    val followsCurrentTarget=gpsOwnsTarget && abs(pose.center.lat-lat)<=1e-7 &&
++                        abs(pose.center.lon-lon)<=1e-7 && abs(pose.zoom-zoom)<=1e-7
++                    if(pose.valid() && (accepted || followsCurrentTarget))settledCamera.value(pose)
++                })
+             else Canvas(
+                 Modifier.fillMaxSize()
+                     .clipToBounds()
+--- /dev/null
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorCameraOwner.kt
+@@ -0,0 +1,24 @@
++package com.programmesport.adaptive
++
++import com.programmesport.experience.outdoor.*
++import kotlinx.coroutines.*
++import kotlinx.coroutines.flow.MutableStateFlow
++import kotlinx.coroutines.flow.StateFlow
++
++/** IO belongs to this ViewModel. No camera data is copied to preferences, bundles or logs. */
++internal class OutdoorCameraOwner(private val store:()->OutdoorUniverseStore,private val scope:CoroutineScope) {
++    private val _problem=MutableStateFlow<String?>(null)
++    val problem:StateFlow<String?> = _problem
++    suspend fun open(context:String):OutdoorCameraAccess=withContext(Dispatchers.IO) {store().openCamera(context)}
++    fun save(access:OutdoorCameraAccess,snapshot:OutdoorCameraSnapshot) {
++        val sequence=access.reserveWrite() // reserve before dispatch; IO completion order cannot rewind the last pose
++        scope.launch(Dispatchers.IO) {
++            try {if(store().saveCamera(access,snapshot,sequence))_problem.value=null}
++            catch(cancelled:CancellationException) {throw cancelled}
++            catch(failure:Throwable) {
++                if(com.programmesport.ScreenFailures.fatal(failure))throw failure
++                _problem.value="La dernière vue Outdoor n’a pas pu être conservée. Tes traces sont intactes."
++            }
++        }
++    }
++}
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/RoutePlanner.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/RoutePlanner.kt
+@@ -12,6 +12,7 @@
+ import androidx.compose.runtime.*
+ import androidx.compose.runtime.saveable.rememberSaveable
+ import androidx.compose.ui.Modifier
++import androidx.compose.ui.Alignment
+ import androidx.compose.ui.platform.testTag
+ import androidx.compose.ui.layout.onGloballyPositioned
+ import androidx.compose.ui.layout.positionInParent
+@@ -135,6 +136,24 @@
+     var liveTilesConsent by remember { mutableStateOf(false) }
+     // Stopping GPS doesn't make the retained camera centre public again.
+     var privateViewport by remember { mutableStateOf(false) }
++    var cameraReadRequest by remember { mutableIntStateOf(0) }
++    val cameraRead by key(vm,cameraReadRequest) {
++        produceState<Computed<com.programmesport.experience.outdoor.OutdoorCameraAccess>>(Computed()) {
++        withContext(Dispatchers.Main.immediate) {
++            value=Computed()
++            try { value=Computed(vm.outdoorCamera.open("route-planner")) }
++            catch(cancelled:kotlinx.coroutines.CancellationException) {throw cancelled}
++            catch(failure:Throwable) {
++                if(com.programmesport.ScreenFailures.fatal(failure))throw failure
++                value=Computed(error="La dernière vue Outdoor ne peut pas être relue. Réessaie ; tes traces sont intactes.")
++            }
++        }
++        }
++    }
++    val retainedPrivateViewport=privateViewport || cameraRead.value?.snapshot?.privateViewport==true ||
++        recordingState.phase in setOf(OutdoorRecordingPhase.RECORDING,OutdoorRecordingPhase.PAUSED,OutdoorRecordingPhase.INTERRUPTED)
++    val cameraProblem by vm.outdoorCamera.problem.collectAsStateWithLifecycle()
++
+     LaunchedEffect(recordingState.phase) {
+         if(recordingState.phase in setOf(OutdoorRecordingPhase.RECORDING,OutdoorRecordingPhase.PAUSED,OutdoorRecordingPhase.INTERRUPTED)) {privateViewport=true;liveTilesConsent=false}
+     }
+@@ -470,7 +489,16 @@
+     val terrain=atlasTerrain?.takeIf {it.first==atlasKey}?.second
+ 
+     val retainedMap = rememberRetainedOutdoorMap { mapModifier, compact, cameraPadding ->
+-                NativeRouteMap(
++        val cameraAccess=cameraRead.value
++        when {
++            cameraRead.error!=null -> Column(mapModifier.padding(16.dp)) {
++                Text(requireNotNull(cameraRead.error))
++                TextButton({cameraReadRequest++}) {Text("Réessayer")}
++            }
++            cameraAccess==null -> Box(mapModifier,contentAlignment=Alignment.Center) {
++                Text("Lecture de la dernière vue…",Modifier.testTag("outdoor-camera-loading"))
++            }
++            else -> key(cameraAccess) { NativeRouteMap(
+                     state.selected?.takeIf { it.imported }?.origin ?: origin,
+                     state.selected,
+                     if (special) venue else null,
+@@ -503,7 +531,7 @@
+                     onOfflineViewport = offlineController::viewport,
+                     inspectedPoint = inspectedRoutePoint,
+                     onInspectPoint = { inspectedRoutePoint=it },
+-                    location=visiblePosition,locationEnabled=location.requested || recordingState.phase==OutdoorRecordingPhase.RECORDING,diagnosticsEnabled=snapshot.settings.developerDiagnosticsEnabled,privateViewport=privateViewport,modifier=mapModifier,compact=compact,
++                    location=visiblePosition,locationEnabled=location.requested || recordingState.phase==OutdoorRecordingPhase.RECORDING,diagnosticsEnabled=snapshot.settings.developerDiagnosticsEnabled,privateViewport=retainedPrivateViewport,modifier=mapModifier,compact=compact,
+                     // The foreground recording owns this fix; the stopped consultation
+                     // controller cannot supply acquisition timings for another provider session.
+                     acquisitionProbe=if(recordingOwnsPosition)null else location.acquisitionProbe,regionalMaps=vm.regionalMaps,
+@@ -541,8 +569,13 @@
+                             regionalState.publishing, mapNetworkAvailable, vm.regionalDownload::startExplicit,
+                             vm.regionalDownload::cancel, { regionalDownloadOpen = false })
+                         if (regionalDownloadOpen) RegionalDownloadNotice(regionalState.message, regionalState.error)
++                        cameraProblem?.let {Text(it)}
+                     },
+-                )
++                    restoredCamera = cameraAccess.snapshot?.pose,
++                    onCameraSettled = {pose -> vm.outdoorCamera.save(cameraAccess,
++                        com.programmesport.experience.outdoor.OutdoorCameraSnapshot(pose,retainedPrivateViewport))},
++                ) }
++        }
+     }
+     if (outingVisible) {
+         val line=com.programmesport.experience.outdoor.OutingRecording.line(recordingExperience,System.currentTimeMillis(),java.time.ZoneId.systemDefault())
+--- /dev/null
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorCameraEncryptedStoreTest.kt
+@@ -0,0 +1,31 @@
++package com.programmesport.adaptive
++
++import com.programmesport.*
++import com.programmesport.experience.outdoor.*
++import javax.crypto.spec.SecretKeySpec
++import org.junit.Assert.*
++import org.junit.Test
++
++class OutdoorCameraEncryptedStoreTest {
++    @Test fun existingOutdoorCipherReopensExactPrivateCameraWithoutPlainCoordinates() {
++        val root=kotlin.io.path.createTempDirectory("synthetic-camera-cipher-").toFile()
++        try {
++            // Test-only injected material; production retains EncryptedOutingPersistence's existing alias.
++            val key=SecretKeySpec(ByteArray(32){(it+17).toByte()},"AES")
++            val store=OutdoorUniverseStore(EncryptedOutingPersistence(root){key})
++            val pose=OutdoorCameraPose(GeoPoint(45.0007,6.0014),14.25,37.0,12.0)
++            val expected=OutdoorCameraSnapshot(pose,true)
++            val access=store.openCamera("route-planner")
++            assertTrue(store.saveCamera(access,expected))
++            val encrypted=root.listFiles()!!.single().readBytes()
++            val bytesAsText=encrypted.toString(Charsets.ISO_8859_1)
++            assertFalse(bytesAsText.contains("45.0007"));assertFalse(bytesAsText.contains("6.0014"))
++            assertFalse(bytesAsText.contains("route-planner"))
++            val reopened=OutdoorUniverseStore(EncryptedOutingPersistence(root){key})
++            assertEquals(expected,reopened.openCamera("route-planner").snapshot)
++            store.purgeLocalData()
++            assertTrue(root.listFiles()!!.isEmpty())
++            assertFalse(store.saveCamera(access,expected))
++        } finally {root.deleteRecursively()}
++    }
++}
+--- /dev/null
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorCameraOwnerTest.kt
+@@ -0,0 +1,36 @@
++package com.programmesport.adaptive
++
++import com.programmesport.*
++import com.programmesport.outing.OutingPersistence
++import com.programmesport.experience.outdoor.*
++import kotlinx.coroutines.*
++import org.junit.Assert.*
++import org.junit.Test
++
++class OutdoorCameraOwnerTest {
++    @Test fun ownerReadsAndWritesOffCallerThreadAndKeepsTheNewestAcceptedPose()=runBlocking {
++        val caller=Thread.currentThread().id
++        val threads=java.util.concurrent.ConcurrentLinkedQueue<Long>()
++        val documents=linkedMapOf<String,List<String>>()
++        val disk=object:OutingPersistence {
++            override fun ids():List<String> {threads+=Thread.currentThread().id;return documents.keys.toList()}
++            override fun lines(id:String):List<String> {threads+=Thread.currentThread().id;return documents[id].orEmpty()}
++            override fun append(id:String,line:String) {threads+=Thread.currentThread().id;documents[id]=lines(id)+line}
++            override fun delete(id:String):Boolean {threads+=Thread.currentThread().id;return documents.remove(id)!=null}
++            override fun importAbsent(id:String,lines:List<String>) {threads+=Thread.currentThread().id;check(id !in documents);documents[id]=lines}
++        }
++        val store=OutdoorUniverseStore(disk)
++        val scope=CoroutineScope(SupervisorJob()+Dispatchers.Default)
++        try {
++            val owner=OutdoorCameraOwner({store},scope)
++            val access=owner.open("route-planner")
++            val first=OutdoorCameraSnapshot(OutdoorCameraPose(GeoPoint(45.0007,6.0014),14.25,37.0),true)
++            val latest=first.copy(pose=first.pose.copy(zoom=15.875,bearing=89.0))
++            owner.save(access,first);owner.save(access,latest)
++            withTimeout(5000) {scope.coroutineContext[Job]!!.children.toList().joinAll()}
++            assertEquals(latest,owner.open("route-planner").snapshot)
++            assertTrue(threads.isNotEmpty());assertTrue(threads.all {it!=caller})
++            assertNull(owner.problem.value)
++        } finally {scope.cancel()}
++    }
++}
+--- /dev/null
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorCameraRestorationJourneyTest.kt
+@@ -0,0 +1,32 @@
++package com.programmesport.adaptive
++
++import androidx.compose.material3.MaterialTheme
++import androidx.compose.ui.test.*
++import androidx.compose.ui.test.junit4.createComposeRule
++import com.programmesport.*
++import com.programmesport.experience.outdoor.OutdoorCameraPose
++import org.junit.Assert.*
++import org.junit.Rule
++import org.junit.Test
++import org.junit.runner.RunWith
++import org.robolectric.RobolectricTestRunner
++import org.robolectric.annotation.Config
++
++@RunWith(RobolectricTestRunner::class)
++@Config(sdk=[34],application=TestSportApplication::class)
++class OutdoorCameraRestorationJourneyTest {
++    @get:Rule val compose=createComposeRule()
++    @Test fun retainedCameraIsRenderedInsteadOfRefittingTheDepartureAfterLayout() {
++        val restored=OutdoorCameraPose(GeoPoint(45.0007,6.0014),14.25,0.0)
++        val actual=java.util.concurrent.atomic.AtomicReference<OutdoorCameraPose?>()
++        compose.setContent {MaterialTheme {
++            NativeRouteMap(GeoPoint(46.0,7.0),null,null,false,bare=true,
++                restoredCamera=restored,onCameraSettled={actual.set(it)})
++        }}
++        compose.waitUntil(5000) {
++            compose.onAllNodesWithTag("map-gestures").fetchSemanticsNodes().isNotEmpty() && actual.get()!=null
++        }
++        assertEquals(restored,actual.get())
++        compose.onNodeWithTag("map-gestures").assertIsDisplayed()
++    }
++}
+--- a/experience-2027/src/main/kotlin/com/programmesport/experience/outdoor/AtomicOutdoorDocuments.kt
++++ b/experience-2027/src/main/kotlin/com/programmesport/experience/outdoor/AtomicOutdoorDocuments.kt
+@@ -12,7 +12,7 @@
+         id.startsWith("xu-e-") -> "xu-s-e-" + id.removePrefix("xu-e-")
+         id.startsWith("xu-a-") -> "xu-s-a-" + id.removePrefix("xu-a-")
+         id.startsWith("xu-p-") -> "xu-s-p-" + id.removePrefix("xu-p-")
+-        id.startsWith("alti-") -> "xu-s-$id"
++        id.startsWith("alti-") || id.startsWith("oc-camera-") -> "xu-s-$id"
+         else -> error("Document Outdoor non publiable.")
+     }
+ 
+@@ -20,7 +20,7 @@
+         stage.startsWith("xu-s-e-") -> "xu-e-" + stage.removePrefix("xu-s-e-")
+         stage.startsWith("xu-s-a-") -> "xu-a-" + stage.removePrefix("xu-s-a-")
+         stage.startsWith("xu-s-p-") -> "xu-p-" + stage.removePrefix("xu-s-p-")
+-        stage.startsWith("xu-s-alti-") -> stage.removePrefix("xu-s-")
++        stage.startsWith("xu-s-alti-") || stage.startsWith("xu-s-oc-camera-") -> stage.removePrefix("xu-s-")
+         else -> null
+     }
+ 
+--- /dev/null
++++ b/experience-2027/src/main/kotlin/com/programmesport/experience/outdoor/OutdoorCameraPose.kt
+@@ -0,0 +1,19 @@
++package com.programmesport.experience.outdoor
++
++import com.programmesport.GeoPoint
++import java.util.concurrent.atomic.AtomicLong
++
++/** Private camera data belongs only to its explicit Outdoor document owner, never SavedState. */
++data class OutdoorCameraPose(val center:GeoPoint,val zoom:Double,val bearing:Double,val tilt:Double=0.0) {
++    fun valid()=center.valid() && center.lat in -85.05112878..85.05112878 && zoom.isFinite() && zoom in 3.0..18.0 &&
++        bearing.isFinite() && bearing in -360.0..360.0 && tilt.isFinite() && tilt in 0.0..60.0
++}
++data class OutdoorCameraSnapshot(val pose:OutdoorCameraPose,val privateViewport:Boolean)
++
++/** A new owner or canonical purge invalidates older callbacks, including queued IO writes. */
++class OutdoorCameraAccess internal constructor(internal val store:OutdoorUniverseStore,
++    internal val documentId:String,internal val context:String,val snapshot:OutdoorCameraSnapshot?) {
++    private val latest=AtomicLong()
++    fun reserveWrite():Long=latest.incrementAndGet()
++    internal fun current(sequence:Long)=sequence>0 && latest.get()==sequence
++}
+--- a/experience-2027/src/main/kotlin/com/programmesport/experience/outdoor/OutdoorUniverseStore.kt
++++ b/experience-2027/src/main/kotlin/com/programmesport/experience/outdoor/OutdoorUniverseStore.kt
+@@ -25,6 +25,50 @@
+ 
+     data class RestoreReport(val added: Int, val unchanged: Int, val conflicts: List<String>)
+ 
++    @Serializable private data class CameraDocument(val context:String,val latitude:Double,val longitude:Double,
++        val zoom:Double,val bearing:Double,val tilt:Double,val privateViewport:Boolean)
++    private val cameraOwners=HashMap<String,OutdoorCameraAccess>()
++    private fun cameraId(context:String):String {
++        require(context.isNotBlank() && context.length<=200 && context.none {it.isISOControl()}) { "Contexte caméra Outdoor invalide." }
++        return "oc-camera-"+com.programmesport.AssistantGateway.digest(context.toByteArray(Charsets.UTF_8))
++    }
++    /** Call off Main. Coordinates stay in the existing authenticated Outdoor store, excluded from portable copies. */
++    @Synchronized fun openCamera(context:String):OutdoorCameraAccess {
++        val id=cameraId(context)
++        cameraOwners.remove(id) // A failed new read must also retire callbacks from its previous owner.
++        AtomicOutdoorDocuments.recover(persistence)
++        val snapshot=if(id !in persistence.ids()) null else {
++            val document=read(id,"camera")?.let {runCatching {json.decodeFromString(CameraDocument.serializer(),it)}.getOrNull()}
++                ?: error("La dernière vue Outdoor ne peut pas être relue.")
++            check(document.context==context) { "Le contexte caméra Outdoor ne correspond pas." }
++            val pose=OutdoorCameraPose(com.programmesport.GeoPoint(document.latitude,document.longitude),document.zoom,document.bearing,document.tilt)
++            check(pose.valid()) { "La dernière vue Outdoor est invalide." }
++            OutdoorCameraSnapshot(pose,document.privateViewport)
++        }
++        return OutdoorCameraAccess(this,id,context,snapshot).also {cameraOwners[id]=it}
++    }
++    /** Reserve on the callback's owner thread before dispatching IO so late writes cannot rewind the camera. */
++    @Synchronized fun saveCamera(access:OutdoorCameraAccess,snapshot:OutdoorCameraSnapshot,
++        sequence:Long=access.reserveWrite()):Boolean {
++        if(access.store!==this || cameraOwners[access.documentId]!==access || !access.current(sequence)) return false
++        require(snapshot.pose.valid()) { "Caméra Outdoor invalide." }
++        val p=snapshot.pose
++        val document=CameraDocument(access.context,p.center.lat,p.center.lon,p.zoom,p.bearing,p.tilt,snapshot.privateViewport)
++        val payload=json.encodeToString(CameraDocument.serializer(),document)
++        AtomicOutdoorDocuments.publish(persistence,access.documentId,listOf("1|camera|1",payload),keepPreviousAsUndo=false)
++        return true
++    }
++
++    /** Remove only this context, including an interrupted publication, and retire queued callbacks. */
++    @Synchronized fun forgetCamera(access:OutdoorCameraAccess):Boolean {
++        if(access.store!==this || cameraOwners[access.documentId]!==access) return false
++        cameraOwners.remove(access.documentId)
++        val ids=setOf(access.documentId,AtomicOutdoorDocuments.stageId(access.documentId))
++        ids.forEach {id -> if(id in persistence.ids())check(persistence.delete(id)) { "Effacement caméra Outdoor non confirmé." }}
++        check(persistence.ids().none {it in ids}) { "La caméra Outdoor n’a pas été effacée." }
++        return true
++    }
++
+     @Synchronized fun index(): Index {
+         AtomicOutdoorDocuments.recover(persistence)
+         var unreadable = 0
+@@ -67,6 +111,7 @@
+ 
+     /** Global erasure also removes undo documents and interrupted publications: neither may revive a carnet. */
+     @Synchronized fun purgeLocalData() {
++        cameraOwners.clear() // Invalidate callbacks before erasure, including when erasure is refused part way.
+         persistence.ids().forEach { id -> check(persistence.delete(id)) { "Outdoor universe erasure not acknowledged." } }
+         check(persistence.ids().isEmpty()) { "Outdoor universe documents remain after erasure." }
+     }
+--- /dev/null
++++ b/experience-2027/src/test/kotlin/com/programmesport/experience/outdoor/OutdoorCameraStoreTest.kt
+@@ -0,0 +1,101 @@
++package com.programmesport.experience.outdoor
++
++import com.programmesport.*
++import com.programmesport.outing.OutingPersistence
++import kotlinx.serialization.json.*
++import org.junit.Assert.*
++import org.junit.Test
++
++class OutdoorCameraStoreTest {
++    private class Disk:OutingPersistence {
++        val data=linkedMapOf<String,List<String>>()
++        var fail:String?=null
++        override fun ids()=data.keys.toList()
++        override fun lines(id:String)=data[id].orEmpty()
++        override fun append(id:String,line:String) {data[id]=lines(id)+line}
++        override fun delete(id:String)=data.remove(id)!=null
++        override fun importAbsent(id:String,lines:List<String>) {
++            if(id==fail)throw java.io.IOException("synthetic publication failure")
++            check(id !in data);data[id]=lines.toList()
++        }
++    }
++    private val pose=OutdoorCameraPose(GeoPoint(45.0007,6.0014),14.25,37.0,12.0)
++    private val snapshot=OutdoorCameraSnapshot(pose,true)
++    @Test fun exactCameraAndPrivateClassificationSurviveReopeningTheRealDocumentStore() {
++        val disk=Disk();val store=OutdoorUniverseStore(disk)
++        val access=store.openCamera("route-planner")
++        assertNull(access.snapshot)
++        assertTrue(store.saveCamera(access,snapshot))
++        assertEquals(snapshot,OutdoorUniverseStore(disk).openCamera("route-planner").snapshot)
++        assertTrue(disk.ids().single().startsWith("oc-camera-"))
++        assertFalse(disk.ids().single().contains("route-planner"))
++    }
++    @Test fun separateContextNeverBorrowsAnotherCameraAndReplacingOwnerInvalidatesOldCallbacks() {
++        val disk=Disk();val store=OutdoorUniverseStore(disk)
++        val old=store.openCamera("route-planner");store.saveCamera(old,snapshot)
++        assertNull(store.openCamera("d20-public-camera").snapshot)
++        val current=store.openCamera("route-planner")
++        assertFalse(store.saveCamera(old,snapshot.copy(pose=pose.copy(zoom=16.0))))
++        assertTrue(store.saveCamera(current,snapshot))
++        assertFalse(OutdoorUniverseStore(disk).saveCamera(current,snapshot))
++    }
++    @Test fun lateIoCannotOverwriteTheMostRecentlyReservedSnapshot() {
++        val store=OutdoorUniverseStore(Disk());val access=store.openCamera("route-planner")
++        val older=access.reserveWrite();val newer=access.reserveWrite()
++        val latest=snapshot.copy(pose=pose.copy(zoom=16.375,bearing=82.5))
++        assertTrue(store.saveCamera(access,latest,newer))
++        assertFalse(store.saveCamera(access,snapshot,older))
++        assertEquals(latest,store.openCamera("route-planner").snapshot)
++    }
++    @Test fun canonicalPurgeInvalidatesAlreadyQueuedWritesAndLeavesNoCoordinateDocumentOrUndo() {
++        val disk=Disk();val store=OutdoorUniverseStore(disk);val access=store.openCamera("route-planner")
++        store.saveCamera(access,snapshot);val queued=access.reserveWrite()
++        store.purgeLocalData()
++        assertFalse(store.saveCamera(access,snapshot,queued))
++        assertTrue(disk.ids().isEmpty())
++        assertNull(store.openCamera("route-planner").snapshot)
++    }
++    @Test fun cameraIsNotAddedToPortableBackupOrRestoredAsAnAdventure() {
++        val disk=Disk();val store=OutdoorUniverseStore(disk);store.saveCamera(store.openCamera("route-planner"),snapshot)
++        // Generated test-only passphrase; no credential literal or application key is supplied.
++        val password=CharArray(24) { ('a'.code+it%26).toChar() }
++        val encrypted=store.exportEncrypted(password)
++        val plain=EncryptedBackup.decrypt(encrypted,password)
++        try {assertTrue(Json.parseToJsonElement(plain.decodeToString()).jsonObject.getValue("documents").jsonArray.isEmpty())}
++        finally {plain.fill(0);password.fill('\u0000')}
++        assertEquals(0,store.index().unreadable)
++    }
++    @Test fun interruptedAtomicPublicationReopensTheActualStagedCamera() {
++        val disk=Disk();val store=OutdoorUniverseStore(disk);val access=store.openCamera("route-planner")
++        store.saveCamera(access,snapshot)
++        val id=disk.ids().single();disk.fail=id
++        val newer=snapshot.copy(pose=pose.copy(zoom=15.75,bearing=91.0))
++        assertTrue(runCatching {store.saveCamera(access,newer)}.isFailure)
++        assertFalse(id in disk.ids());assertTrue(AtomicOutdoorDocuments.stageId(id) in disk.ids())
++        disk.fail=null
++        assertEquals(newer,OutdoorUniverseStore(disk).openCamera("route-planner").snapshot)
++        assertEquals(listOf(id),disk.ids())
++    }
++    @Test fun invalidOrUnreadableCameraNeverBecomesAnInventedDefaultPose() {
++        val disk=Disk();val store=OutdoorUniverseStore(disk);val access=store.openCamera("route-planner")
++        for(p in listOf(pose.copy(zoom=Double.NaN),pose.copy(center=GeoPoint(90.0,6.0)),pose.copy(bearing=Double.POSITIVE_INFINITY),pose.copy(tilt=61.0)))
++            assertTrue(runCatching {store.saveCamera(access,snapshot.copy(pose=p))}.isFailure)
++        assertTrue(disk.ids().isEmpty());assertTrue(runCatching {store.openCamera(" ")}.isFailure)
++        store.saveCamera(access,snapshot);val id=disk.ids().single();disk.data[id]=listOf("1|camera|1","not json")
++        assertTrue(runCatching {store.openCamera("route-planner")}.isFailure)
++        assertFalse(store.saveCamera(access,snapshot))
++        assertEquals(listOf("1|camera|1","not json"),disk.lines(id))
++    }
++    @Test fun scopedCleanupLeavesTheOtherContextIntactAndCannotBeUndoneByALateWrite() {
++        val disk=Disk();val store=OutdoorUniverseStore(disk)
++        val planner=store.openCamera("route-planner");store.saveCamera(planner,snapshot)
++        val bench=store.openCamera("d20-public-camera");store.saveCamera(bench,snapshot.copy(privateViewport=false))
++        val late=bench.reserveWrite()
++        assertTrue(store.forgetCamera(bench))
++        assertFalse(store.saveCamera(bench,snapshot,late))
++        assertNull(store.openCamera("d20-public-camera").snapshot)
++        assertEquals(snapshot,store.openCamera("route-planner").snapshot)
++        assertEquals(1,disk.ids().size)
++    }
++
++}

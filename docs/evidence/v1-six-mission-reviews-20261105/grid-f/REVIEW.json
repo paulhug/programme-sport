@@ -1,0 +1,28 @@
+{
+  "scope": "Owner 6656364116 / mission 3 Grid",
+  "reviewedPublication": "98facb3312b9dcf064575ca0599805118886f705",
+  "historicalFull": "FullBE: 6798 cases, 6797 PASS, one Grid.large failure, zero skips; original before/after mismatch trees not preserved; cause UNKNOWN",
+  "instrumentedSource": "e3e82cf79ac26d11704499b8330c89d9f2afcfe3",
+  "observed": {
+    "casesPassed": 1,
+    "acceptedPairs": 15,
+    "phase06Attempts": 1,
+    "mutations": 0,
+    "rejections": 0,
+    "retryBranchExercised": false
+  },
+  "decision": "A single uninstrumented run is not decisive for historical causality or absence of intermittence. Do not impose it as a new V1 blocker. Retain explicit UNKNOWN reserve; current instrumented sample is not an uninstrumented qualification.",
+  "narrowOptionalRun": "Only if Root needs an export sample under the ordinary recipe on the delivery source: one original large method, diagnostics unset, all original strict guards unchanged. PASS closes only that sample/observer-effect evidence gap; FAIL preserves failure and blocks admission of the inconsistent export, not automatically the product.",
+  "closureCriterion": "Historical cause closes only with a retained failing before/after pair and causal discriminant tied to an actual producer/action, followed by unchanged-guard evidence; otherwise UNKNOWN remains in delivery notes. No repeated sampling until green.",
+  "selector": "com.programmesport.adaptive.GridFinishTourCaptureTest.large",
+  "environment": {
+    "GRID_TOUR": "1",
+    "GRID_EXERCISE_DIAGNOSTIC": "UNSET"
+  },
+  "execution": "NONE; Root alone may authorize/run",
+  "limits": [
+    "No product defect established by capture mismatch",
+    "No aesthetic, physical, GL, final private visa or global qualification inferred",
+    "Existing 10-second/three-attempt pairing contract retained; no extra waits or forced actions"
+  ]
+}

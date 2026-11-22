@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.RepositoryRestoreSafetyTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-11-03T23:16:53.019Z" hostname="9539f5c5dc39" time="5.044">
+  <properties/>
+  <testcase name="failureAfterOnePurgedPageRollsBackEveryDeletionAfterReopen[34]" classname="com.programmesport.adaptive.RepositoryRestoreSafetyTest" time="0.091"/>
+  <testcase name="collidingImmutableIdOrMalformedSnapshotNeverPartiallyReplacesJournal[34]" classname="com.programmesport.adaptive.RepositoryRestoreSafetyTest" time="0.049"/>
+  <testcase name="oldSnapshotCannotResurrectLocalDeletionAndFailureSurvivesReopen[34]" classname="com.programmesport.adaptive.RepositoryRestoreSafetyTest" time="1.906"/>
+  <testcase name="erasureRemovesMoreThanTwoThousandTurnsIncludingOldAndDeletedVersions[34]" classname="com.programmesport.adaptive.RepositoryRestoreSafetyTest" time="0.537"/>
+  <testcase name="failureAfterOnePurgedPageRollsBackEveryDeletionAfterReopen" classname="com.programmesport.adaptive.RepositoryRestoreSafetyTest" time="0.128"/>
+  <testcase name="collidingImmutableIdOrMalformedSnapshotNeverPartiallyReplacesJournal" classname="com.programmesport.adaptive.RepositoryRestoreSafetyTest" time="0.027"/>
+  <testcase name="oldSnapshotCannotResurrectLocalDeletionAndFailureSurvivesReopen" classname="com.programmesport.adaptive.RepositoryRestoreSafetyTest" time="1.735"/>
+  <testcase name="erasureRemovesMoreThanTwoThousandTurnsIncludingOldAndDeletedVersions" classname="com.programmesport.adaptive.RepositoryRestoreSafetyTest" time="0.56"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

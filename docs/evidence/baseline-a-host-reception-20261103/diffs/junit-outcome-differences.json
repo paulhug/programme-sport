@@ -1,0 +1,354 @@
+{
+  "harness-516-before-errno-fix--harness-f03-errno-green": [
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.RestoreFixtureDirectorySyncTest",
+      "case": "unregisteredDirectoriesStillUseTheOriginalFailingRobolectricLinux",
+      "before": {
+        "status": "FAIL",
+        "xml": "runs/harness-516-before-errno-fix/junit/app-ui/TEST-com.programmesport.adaptive.RestoreFixtureDirectorySyncTest.xml",
+        "failureDetail": {
+          "type": "java.lang.AssertionError",
+          "message": "java.lang.AssertionError: unexpected exception type thrown; expected:<android.system.ErrnoException> but was:<java.lang.RuntimeException>",
+          "textSha256": "ac7a02b228432265d1bb5676293215f5b1e2d52144a091b8a92e477ea71ea45e"
+        }
+      },
+      "after": {
+        "status": "PASS",
+        "xml": "runs/harness-f03-errno-green/junit/app-ui/TEST-com.programmesport.adaptive.RestoreFixtureDirectorySyncTest.xml",
+        "failureDetail": null
+      },
+      "note": ""
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.RestoreFixtureDirectorySyncTest",
+      "case": "unregisteredDirectoriesStillUseTheOriginalFailingRobolectricLinux[34]",
+      "before": {
+        "status": "FAIL",
+        "xml": "runs/harness-516-before-errno-fix/junit/app-ui/TEST-com.programmesport.adaptive.RestoreFixtureDirectorySyncTest.xml",
+        "failureDetail": {
+          "type": "java.lang.AssertionError",
+          "message": "java.lang.AssertionError: unexpected exception type thrown; expected:<android.system.ErrnoException> but was:<java.lang.RuntimeException>",
+          "textSha256": "52112fe1f8741843efc3c3b01ac9701d590830b3dd857632bf1d389e2192ad2f"
+        }
+      },
+      "after": {
+        "status": "PASS",
+        "xml": "runs/harness-f03-errno-green/junit/app-ui/TEST-com.programmesport.adaptive.RestoreFixtureDirectorySyncTest.xml",
+        "failureDetail": null
+      },
+      "note": ""
+    }
+  ],
+  "phase1-090-before-host-fsync--phase1-f03": [
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.ActivityCourseBindingTest",
+      "case": "explicitAssociationSurvivesDiskReopenCorrectionEncryptedBackupAndDeletion",
+      "before": {
+        "status": "FAIL",
+        "xml": "runs/phase1-090-before-host-fsync/junit/app-ui/TEST-com.programmesport.adaptive.ActivityCourseBindingTest.xml",
+        "failureDetail": {
+          "type": "java.lang.IllegalStateException",
+          "message": "java.lang.IllegalStateException: La sauvegarde automatique prot\u00e9g\u00e9e n\u2019a pas pu \u00eatre cr\u00e9\u00e9e. Le journal n\u2019a pas \u00e9t\u00e9 remplac\u00e9.",
+          "textSha256": "f1ff5c46da04715c882c0240f0c21a6485ad4fb0c2dcbd6d9c77a70502938115"
+        }
+      },
+      "after": {
+        "status": "PASS",
+        "xml": "runs/phase1-f03/junit/app-ui/TEST-com.programmesport.adaptive.ActivityCourseBindingTest.xml",
+        "failureDetail": null
+      },
+      "note": ""
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.AmbitionAdoptionTest",
+      "case": "explicitGoalOnlyAdoptionPersistsExactPhraseAndBackupWithoutInventedPlanning",
+      "before": {
+        "status": "FAIL",
+        "xml": "runs/phase1-090-before-host-fsync/junit/app-ui/TEST-com.programmesport.adaptive.AmbitionAdoptionTest.xml",
+        "failureDetail": {
+          "type": "java.lang.IllegalStateException",
+          "message": "java.lang.IllegalStateException: La sauvegarde automatique prot\u00e9g\u00e9e n\u2019a pas pu \u00eatre cr\u00e9\u00e9e. Le journal n\u2019a pas \u00e9t\u00e9 remplac\u00e9.",
+          "textSha256": "06935117289137547d30265084ee45a805c57bc282da94a45ffae321194f478f"
+        }
+      },
+      "after": {
+        "status": "PASS",
+        "xml": "runs/phase1-f03/junit/app-ui/TEST-com.programmesport.adaptive.AmbitionAdoptionTest.xml",
+        "failureDetail": null
+      },
+      "note": ""
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.BackupConvergenceSafetyTest",
+      "case": "olderBackupCannotUndoTheDeviceHealthRevocation",
+      "before": {
+        "status": "FAIL",
+        "xml": "runs/phase1-090-before-host-fsync/junit/app-ui/TEST-com.programmesport.adaptive.BackupConvergenceSafetyTest.xml",
+        "failureDetail": {
+          "type": "java.lang.IllegalStateException",
+          "message": "java.lang.IllegalStateException: La sauvegarde automatique prot\u00e9g\u00e9e n\u2019a pas pu \u00eatre cr\u00e9\u00e9e. Le journal n\u2019a pas \u00e9t\u00e9 remplac\u00e9.",
+          "textSha256": "eb3fa06c684b67f3e9b84532a13958fb11dbdeeb986227ac7d3db3f52bd9fd02"
+        }
+      },
+      "after": {
+        "status": "PASS",
+        "xml": "runs/phase1-f03/junit/app-ui/TEST-com.programmesport.adaptive.BackupConvergenceSafetyTest.xml",
+        "failureDetail": null
+      },
+      "note": ""
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.BackupConvergenceSafetyTest",
+      "case": "olderSnapshotRestoresExactlyAndItsAutomaticArchiveKeepsTheNewerCorrection",
+      "before": {
+        "status": "FAIL",
+        "xml": "runs/phase1-090-before-host-fsync/junit/app-ui/TEST-com.programmesport.adaptive.BackupConvergenceSafetyTest.xml",
+        "failureDetail": {
+          "type": "java.lang.IllegalStateException",
+          "message": "java.lang.IllegalStateException: La sauvegarde automatique prot\u00e9g\u00e9e n\u2019a pas pu \u00eatre cr\u00e9\u00e9e. Le journal n\u2019a pas \u00e9t\u00e9 remplac\u00e9.",
+          "textSha256": "ffcd66fbfc23361cbcdaadd9afe5ef72db48c8aa188b87d5ac8f741a54368f32"
+        }
+      },
+      "after": {
+        "status": "PASS",
+        "xml": "runs/phase1-f03/junit/app-ui/TEST-com.programmesport.adaptive.BackupConvergenceSafetyTest.xml",
+        "failureDetail": null
+      },
+      "note": ""
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.BackupConvergenceSafetyTest",
+      "case": "unrelatedArchiveReplacesExactlyAndKeepsTheLocalJournalInItsPrivateReturnArchive",
+      "before": {
+        "status": "FAIL",
+        "xml": "runs/phase1-090-before-host-fsync/junit/app-ui/TEST-com.programmesport.adaptive.BackupConvergenceSafetyTest.xml",
+        "failureDetail": {
+          "type": "java.lang.IllegalStateException",
+          "message": "java.lang.IllegalStateException: La sauvegarde automatique prot\u00e9g\u00e9e n\u2019a pas pu \u00eatre cr\u00e9\u00e9e. Le journal n\u2019a pas \u00e9t\u00e9 remplac\u00e9.",
+          "textSha256": "03d46036597329eb3b28aeb512465b4ce95551a5b99dc5653ae35f0cf0535071"
+        }
+      },
+      "after": {
+        "status": "PASS",
+        "xml": "runs/phase1-f03/junit/app-ui/TEST-com.programmesport.adaptive.BackupConvergenceSafetyTest.xml",
+        "failureDetail": null
+      },
+      "note": ""
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.EncryptedBackupIntegrationTest",
+      "case": "encryptedExportWrongPasswordAndExplicitRestore",
+      "before": {
+        "status": "FAIL",
+        "xml": "runs/phase1-090-before-host-fsync/junit/app-ui/TEST-com.programmesport.adaptive.EncryptedBackupIntegrationTest.xml",
+        "failureDetail": {
+          "type": "java.lang.AssertionError",
+          "message": "java.lang.AssertionError: L'op\u00e9ration n'a pas pu \u00eatre termin\u00e9e. Relis l'\u00e9tat actuel avant de r\u00e9essayer. expected:<1> but was:<0>",
+          "textSha256": "4aaeced2e9e054eda515ec8cfd9cd8b101014ee1ad9d39a76b7682b96d577783"
+        }
+      },
+      "after": {
+        "status": "FAIL",
+        "xml": "runs/phase1-f03/junit/app-ui/TEST-com.programmesport.adaptive.EncryptedBackupIntegrationTest.xml",
+        "failureDetail": {
+          "type": "java.lang.AssertionError",
+          "message": "java.lang.AssertionError: expected:<[Entry(id=c283ab96-5bf9-4f11-ae15-85b74554106d, entity=protected, kind=activity, at=1793746374824, recorded=1793746374827, zone=Etc/UTC, payload={\"id\":\"protected\",\"sport\":\"walk\",\"at\":1793746374817,\"zone\":\"UTC\",\"duration\":90,\"distanceM\":null,\"rpe\":null,\"carriedKg\":null,\"sources\":[{\"origin\":\"MANUAL\",\"name\":\"Essai chiffr\u00e9\",\"recordId\":null,\"at\":1793746374820,\"dataDomain\":null}],\"sets\":[],\"planned\":{},\"context\":\"normal\",\"notes\":null,\"targets\":[],\"state\":\"COMPLETED\",\"corrected\":false,\"fieldSources\":{},\"rawObservationIds\":[],\"reviewState\":\"VERIFIED\",\"conflicts\":{},\"activeDuration\":null,\"effortContinuity\":\"PAR_DEFAULT\"}, supersedes=null, deleted=false, source=manual, sourceId=null, schema=18)]> but was:<[Entry(id=c283ab96-5bf9-4f11-ae15-85b74554106d, entity=protected, kind=activity, at=1793746374824, recorded=1793746374827, zone=Etc/UTC, payload={\"id\":\"protected\",\"sport\":\"walk\",\"at\":1793746374817,\"zone\":\"UTC\",\"duration\":90,\"distanceM\":null,\"rpe\":null,\"carriedKg\":null,\"sources\":[{\"origin\":\"MANUAL\",\"name\":\"Essai chiffr\u00e9\",\"recordId\":null,\"at\":1793746374820,\"dataDomain\":null}],\"sets\":[],\"planned\":{},\"context\":\"normal\",\"notes\":null,\"targets\":[],\"state\":\"COMPLETED\",\"corrected\":false,\"fieldSources\":{},\"rawObservationIds\":[],\"reviewState\":\"VERIFIED\",\"conflicts\":{},\"activeDuration\":null,\"effortContinuity\":\"PAR_DEFAULT\"}, supersedes=null, deleted=false, source=manual, sourceId=null, schema=18), Entry(id=68391b49-6e27-411c-b5a4-efc54af93a6d, entity=daily-2026-11-03, kind=editorial_shown, at=1793664000000, recorded=1793746377271, zone=Etc/UTC, payload={\"entryId\":\"oss-dictature\",\"day\":\"2026-11-03\",\"slot\":\"DAILY\",\"isoWeek\":\"2026-W45\",\"programId\":null,\"format\":1}, supersedes=null, deleted=false, source=manual, sourceId=null, schema=18), Entry(id=a2c649ba-55c8-41cc-8281-ac665ddefd73, entity=week-2026-W45, kind=editorial_shown, at=1793664000000, recorded=1793746377281, zone=Etc/UTC, payload={\"entryId\":\"la-memento-mori\",\"day\":\"2026-11-03\",\"slot\":\"WEEK_TITLE\",\"isoWeek\":\"2026-W45\",\"programId\":null,\"format\":1}, supersedes=null, deleted=false, source=manual, sourceId=null, schema=18)]>",
+          "textSha256": "354ec951721bae01086fd87e54ad6829175653abc17f49b59da00d3275261047"
+        }
+      },
+      "note": ""
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.EncryptedBackupIntegrationTest",
+      "case": "encryptedExportWrongPasswordAndExplicitRestore[34]",
+      "before": {
+        "status": "FAIL",
+        "xml": "runs/phase1-090-before-host-fsync/junit/app-ui/TEST-com.programmesport.adaptive.EncryptedBackupIntegrationTest.xml",
+        "failureDetail": {
+          "type": "java.lang.AssertionError",
+          "message": "java.lang.AssertionError: L'op\u00e9ration n'a pas pu \u00eatre termin\u00e9e. Relis l'\u00e9tat actuel avant de r\u00e9essayer. expected:<1> but was:<0>",
+          "textSha256": "4aaeced2e9e054eda515ec8cfd9cd8b101014ee1ad9d39a76b7682b96d577783"
+        }
+      },
+      "after": {
+        "status": "FAIL",
+        "xml": "runs/phase1-f03/junit/app-ui/TEST-com.programmesport.adaptive.EncryptedBackupIntegrationTest.xml",
+        "failureDetail": {
+          "type": "java.lang.AssertionError",
+          "message": "java.lang.AssertionError: expected:<[Entry(id=8e4c1ffe-da71-47c2-b3f1-92bc93fb1283, entity=protected, kind=activity, at=1793746362622, recorded=1793746362625, zone=Etc/UTC, payload={\"id\":\"protected\",\"sport\":\"walk\",\"at\":1793746362614,\"zone\":\"UTC\",\"duration\":90,\"distanceM\":null,\"rpe\":null,\"carriedKg\":null,\"sources\":[{\"origin\":\"MANUAL\",\"name\":\"Essai chiffr\u00e9\",\"recordId\":null,\"at\":1793746362617,\"dataDomain\":null}],\"sets\":[],\"planned\":{},\"context\":\"normal\",\"notes\":null,\"targets\":[],\"state\":\"COMPLETED\",\"corrected\":false,\"fieldSources\":{},\"rawObservationIds\":[],\"reviewState\":\"VERIFIED\",\"conflicts\":{},\"activeDuration\":null,\"effortContinuity\":\"PAR_DEFAULT\"}, supersedes=null, deleted=false, source=manual, sourceId=null, schema=18)]> but was:<[Entry(id=8e4c1ffe-da71-47c2-b3f1-92bc93fb1283, entity=protected, kind=activity, at=1793746362622, recorded=1793746362625, zone=Etc/UTC, payload={\"id\":\"protected\",\"sport\":\"walk\",\"at\":1793746362614,\"zone\":\"UTC\",\"duration\":90,\"distanceM\":null,\"rpe\":null,\"carriedKg\":null,\"sources\":[{\"origin\":\"MANUAL\",\"name\":\"Essai chiffr\u00e9\",\"recordId\":null,\"at\":1793746362617,\"dataDomain\":null}],\"sets\":[],\"planned\":{},\"context\":\"normal\",\"notes\":null,\"targets\":[],\"state\":\"COMPLETED\",\"corrected\":false,\"fieldSources\":{},\"rawObservationIds\":[],\"reviewState\":\"VERIFIED\",\"conflicts\":{},\"activeDuration\":null,\"effortContinuity\":\"PAR_DEFAULT\"}, supersedes=null, deleted=false, source=manual, sourceId=null, schema=18), Entry(id=9c5c0122-2d69-4eff-a170-001e9e9fd839, entity=daily-2026-11-03, kind=editorial_shown, at=1793664000000, recorded=1793746364835, zone=Etc/UTC, payload={\"entryId\":\"oss-dictature\",\"day\":\"2026-11-03\",\"slot\":\"DAILY\",\"isoWeek\":\"2026-W45\",\"programId\":null,\"format\":1}, supersedes=null, deleted=false, source=manual, sourceId=null, schema=18), Entry(id=e9799b01-dc8f-4690-aecd-b26eb275fe3b, entity=week-2026-W45, kind=editorial_shown, at=1793664000000, recorded=1793746364842, zone=Etc/UTC, payload={\"entryId\":\"la-memento-mori\",\"day\":\"2026-11-03\",\"slot\":\"WEEK_TITLE\",\"isoWeek\":\"2026-W45\",\"programId\":null,\"format\":1}, supersedes=null, deleted=false, source=manual, sourceId=null, schema=18)]>",
+          "textSha256": "0a4b4fd4f12d7f12c6c485443013e60d8fecabfd728997f28b6417c507dabeca"
+        }
+      },
+      "note": ""
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.RestoreHealthConsentSafetyTest",
+      "case": "explicitDeviceAgreementAllowsExactSnapshotWithoutMergingLocalFacts",
+      "before": {
+        "status": "FAIL",
+        "xml": "runs/phase1-090-before-host-fsync/junit/app-ui/TEST-com.programmesport.adaptive.RestoreHealthConsentSafetyTest.xml",
+        "failureDetail": {
+          "type": "java.lang.IllegalStateException",
+          "message": "java.lang.IllegalStateException: La sauvegarde automatique prot\u00e9g\u00e9e n\u2019a pas pu \u00eatre cr\u00e9\u00e9e. Le journal n\u2019a pas \u00e9t\u00e9 remplac\u00e9.",
+          "textSha256": "f78ac8929b5fa3cebf4d23bc4861dc679c7174cd0f0771111b1cfa195618775d"
+        }
+      },
+      "after": {
+        "status": "PASS",
+        "xml": "runs/phase1-f03/junit/app-ui/TEST-com.programmesport.adaptive.RestoreHealthConsentSafetyTest.xml",
+        "failureDetail": null
+      },
+      "note": ""
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.RestoreHealthConsentSafetyTest",
+      "case": "explicitRefusalRejectsArchiveBeforeWritingAnyAutomaticBackup",
+      "before": {
+        "status": "FAIL",
+        "xml": "runs/phase1-090-before-host-fsync/junit/app-ui/TEST-com.programmesport.adaptive.RestoreHealthConsentSafetyTest.xml",
+        "failureDetail": {
+          "type": "java.lang.IllegalStateException",
+          "message": "java.lang.IllegalStateException: La sauvegarde automatique prot\u00e9g\u00e9e n\u2019a pas pu \u00eatre cr\u00e9\u00e9e. Le journal n\u2019a pas \u00e9t\u00e9 remplac\u00e9.",
+          "textSha256": "21091bafe9df5b7b475acdd96cbaa0e060e082557520dd01819ff1c287ee42de"
+        }
+      },
+      "after": {
+        "status": "PASS",
+        "xml": "runs/phase1-f03/junit/app-ui/TEST-com.programmesport.adaptive.RestoreHealthConsentSafetyTest.xml",
+        "failureDetail": null
+      },
+      "note": ""
+    },
+    {
+      "module": "engine-core",
+      "class": "com.programmesport.CwEngines002GoldenTest",
+      "case": "d44MigrationDoesNotAcceptNearbyWordingOrAnotherEngine",
+      "before": {
+        "status": "PASS",
+        "xml": "runs/phase1-090-before-host-fsync/junit/engine-core/TEST-com.programmesport.CwEngines002GoldenTest.xml",
+        "failureDetail": null
+      },
+      "after": null,
+      "note": "Not selected/re-executed in this run"
+    },
+    {
+      "module": "engine-core",
+      "class": "com.programmesport.CwEngines002GoldenTest",
+      "case": "historical outputs are unchanged on the whole scenario matrix",
+      "before": {
+        "status": "PASS",
+        "xml": "runs/phase1-090-before-host-fsync/junit/engine-core/TEST-com.programmesport.CwEngines002GoldenTest.xml",
+        "failureDetail": null
+      },
+      "after": null,
+      "note": "Not selected/re-executed in this run"
+    },
+    {
+      "module": "engine-core",
+      "class": "com.programmesport.CwEngines002GoldenTest",
+      "case": "theHistoricalRendererRejectsPresentationInsteadOfSilentlyIgnoringIt",
+      "before": {
+        "status": "PASS",
+        "xml": "runs/phase1-090-before-host-fsync/junit/engine-core/TEST-com.programmesport.CwEngines002GoldenTest.xml",
+        "failureDetail": null
+      },
+      "after": null,
+      "note": "Not selected/re-executed in this run"
+    },
+    {
+      "module": "engine-core",
+      "class": "com.programmesport.CwEngines002GoldenTest",
+      "case": "theHistoricalRendererStillDistinguishesDoseLoadPaceAndRecovery",
+      "before": {
+        "status": "PASS",
+        "xml": "runs/phase1-090-before-host-fsync/junit/engine-core/TEST-com.programmesport.CwEngines002GoldenTest.xml",
+        "failureDetail": null
+      },
+      "after": null,
+      "note": "Not selected/re-executed in this run"
+    },
+    {
+      "module": "engine-core",
+      "class": "com.programmesport.SessionActionSafetyRefusalTest",
+      "case": "currentRestrictionsAndAlertsHaveOnlyTypedFixedPublicReasons",
+      "before": {
+        "status": "PASS",
+        "xml": "runs/phase1-090-before-host-fsync/junit/engine-core/TEST-com.programmesport.SessionActionSafetyRefusalTest.xml",
+        "failureDetail": null
+      },
+      "after": null,
+      "note": "Not selected/re-executed in this run"
+    },
+    {
+      "module": "engine-core",
+      "class": "com.programmesport.WeeklyCapabilityTest",
+      "case": "chapterCacheStopsAtAFutureRestrictionAndKeepsFullPackContentInItsIdentity",
+      "before": {
+        "status": "PASS",
+        "xml": "runs/phase1-090-before-host-fsync/junit/engine-core/TEST-com.programmesport.WeeklyCapabilityTest.xml",
+        "failureDetail": null
+      },
+      "after": null,
+      "note": "Not selected/re-executed in this run"
+    },
+    {
+      "module": "engine-core",
+      "class": "com.programmesport.WeeklyCapabilityTest",
+      "case": "exactDeepSquatPredicateKeepsUnknownRulesAndHistoricalSetsIntact",
+      "before": {
+        "status": "PASS",
+        "xml": "runs/phase1-090-before-host-fsync/junit/engine-core/TEST-com.programmesport.WeeklyCapabilityTest.xml",
+        "failureDetail": null
+      },
+      "after": null,
+      "note": "Not selected/re-executed in this run"
+    },
+    {
+      "module": "engine-core",
+      "class": "com.programmesport.WeeklyCapabilityTest",
+      "case": "guideCandidatesNeedTheActualAdmissionRegistryAndReservedGuidesStayUnavailable",
+      "before": {
+        "status": "PASS",
+        "xml": "runs/phase1-090-before-host-fsync/junit/engine-core/TEST-com.programmesport.WeeklyCapabilityTest.xml",
+        "failureDetail": null
+      },
+      "after": null,
+      "note": "Not selected/re-executed in this run"
+    },
+    {
+      "module": "engine-core",
+      "class": "com.programmesport.WeeklyCapabilityTest",
+      "case": "modelCannotChooseUnaskedBudgetOrGrantItselfAReviewPermit",
+      "before": {
+        "status": "PASS",
+        "xml": "runs/phase1-090-before-host-fsync/junit/engine-core/TEST-com.programmesport.WeeklyCapabilityTest.xml",
+        "failureDetail": null
+      },
+      "after": null,
+      "note": "Not selected/re-executed in this run"
+    },
+    {
+      "module": "engine-core",
+      "class": "com.programmesport.WeeklyCapabilityTest",
+      "case": "sameCanonicalRecordsSeparateRepetitionsLoadKindsAndKeepPastDespiteCurrentRestriction",
+      "before": {
+        "status": "PASS",
+        "xml": "runs/phase1-090-before-host-fsync/junit/engine-core/TEST-com.programmesport.WeeklyCapabilityTest.xml",
+        "failureDetail": null
+      },
+      "after": null,
+      "note": "Not selected/re-executed in this run"
+    }
+  ]
+}

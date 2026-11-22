@@ -1,0 +1,16 @@
+{
+  "base": "8f6d13628da50a0b129f45f19571873b9b79cd1a",
+  "patch_sha256": "30aeedb890207ece43d0f65f3e952a1ae3856084a9527082d485b3791b0df751",
+  "failure": "Poids absent at night; home correctly filters at.isAfter(now)",
+  "product_guard": "experience-2027/src/main/kotlin/com/programmesport/experience/health/HealthHome.kt:140",
+  "fix": "one captured Instant; observations at -120m and interval -90m..-30m",
+  "unchanged": [
+    "late singleton cache injection",
+    "navigation",
+    "Poids/provenance/coverage/back assertions",
+    "all timeouts",
+    "production now/filter/clock"
+  ],
+  "gradle_executed": false,
+  "scanner_findings": []
+}

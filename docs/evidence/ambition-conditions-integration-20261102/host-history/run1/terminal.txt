@@ -1,0 +1,74 @@
+> Task :app-ui:testDebugUnitTest
+
+AmbitionAtelierControllerTest > phraseAndFourStepsPrepareWithoutWritingThenExplicitConfirmationCreatesCanonicalFreeGoalAndUndo STARTED
+
+AmbitionAtelierControllerTest > editingThePhraseInvalidatesAnAlreadyPreparedActionAndRequiresAnotherUnderstandingConfirmation STARTED
+
+AmbitionAtelierControllerTest > recreatingAControllerRestoresOnlyTheDraftAndCannotReplayTheFormerReviewOrPermit STARTED
+
+AmbitionConfiguredPageBindingTest > legacyGoalStaysReadableAndStaleConfigurationNeverSilentlyBecomesAnUnconfiguredPlan STARTED
+
+AmbitionDraftStoreTest > phraseAndEnumNameAreBoundedWithoutTruncation STARTED
+
+AmbitionDraftStoreTest > independentInstancesSerializeReplacementAndReadersOnlySeeCompleteDrafts STARTED
+
+AmbitionDraftStoreTest > failedEncryptionPreservesThePreviousSnapshotAndTamperingFailsClosed STARTED
+
+AmbitionDraftStoreTest > replacingIsBoundedAndClearCannotResurrectAnEarlierDraft STARTED
+
+AmbitionDraftStoreTest > anInterruptedStagingWriteNeverReplacesThePublishedSnapshotAndNextSaveCleansIt STARTED
+
+AmbitionDraftStoreTest > symlinkedStorageIsRejectedWithoutTouchingItsTarget STARTED
+
+AmbitionDraftStoreTest > recreationRestoresOnlyTheThreeEditingFieldsAndDiskNeverContainsThePhrase STARTED
+
+AmbitionProtocolApplicationJourneyTest > declaredConditionsReachCanonicalGoalReopenAndReviewedUpdateWithoutInventingOrCorrectingAMeasurement STARTED
+
+AmbitionProtocolApplicationJourneyTest > declaredConditionsReachCanonicalGoalReopenAndReviewedUpdateWithoutInventingOrCorrectingAMeasurement FAILED
+    java.lang.AssertionError: real canonical test preparation : toujours faux après 20000 ms.
+    — fenêtre 1 sur 1 —
+    Text = '[Tests physiques]'
+    Text = '[Protocoles internes · repères datés, sans échéance obligatoire]'
+    Text = '[Retour à Programmes]'
+    Text = '[Suspension · préhension]'
+    Text = '[Tous les tests]'
+    Text = '[Même barre et prise à chaque mesure. Coudes tendus, pieds hors du sol, épaules dans une position confortable ; aucune traction active. Ne pas replacer volontairement la prise. Arrêter le temps au lâcher ou au contact des pieds avec le support.]'
+    Text = '[Voir l’exercice en détail]'
+    Text = '[Poids du corps uniquement. Les variantes assistées ou lestées restent des conditions différentes.]'
+    Text = '[Préparer]'
+    Text = '[Résultats]'
+    Text = '[D'abord, un repère facile]'
+    Text = '[Ce test se prépare à partir d'une prise de repères de moins de 7 jours : deux séries faciles, sans aller à l'échec.]'
+    Text = '[Aucune prise de repères guidée n'existe encore pour ce test. Une séance facile qui contient cet exercice, avec deux séries complètes et une technique confirmée, en tient lieu.]'
+    Text = '[Assistant]'
+    Text = '[Jour]'
+    Text = '[Entraîner]'
+    Text = '[Explorer]'
+    Text = '[Corps]'
+        at com.programmesport.adaptive.JourneySupportKt.awaitOrDump(JourneySupport.kt:46)
+        at com.programmesport.adaptive.AmbitionProtocolApplicationJourneyTest.declaredConditionsReachCanonicalGoalReopenAndReviewedUpdateWithoutInventingOrCorrectingAMeasurement(AmbitionProtocolApplicationJourneyTest.kt:53)
+
+        Caused by:
+        androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 20000 ms
+            at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:901)
+            at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:500)
+            at com.programmesport.adaptive.JourneySupportKt.awaitOrDump(JourneySupport.kt:41)
+            ... 1 more
+
+12 tests completed, 1 failed
+
+> Task :app-ui:testDebugUnitTest FAILED
+
+[Incubating] Problems report is available at: file:///workspace/ambition-conditions-integration/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':app-ui:testDebugUnitTest'.
+> There were failing tests. See the report at: file:///workspace/ambition-conditions-integration/app-ui/build/reports/tests/testDebugUnitTest/index.html
+
+* Try:
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+
+BUILD FAILED in 3m 5s
+93 actionable tasks: 93 executed

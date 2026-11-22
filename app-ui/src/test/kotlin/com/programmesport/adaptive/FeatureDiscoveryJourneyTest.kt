@@ -20,7 +20,8 @@ import org.robolectric.annotation.GraphicsMode
 @Config(sdk = [34, 36], qualifiers = "fr-rFR-w411dp-h891dp", application = TestSportApplication::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class FeatureDiscoveryJourneyTest {
-    @get:Rule val compose = createAndroidComposeRule<MainActivity>()
+    @get:Rule(order=0) val restoreOwner=RestoreBackupOwnerRule()
+    @get:Rule(order=1) val compose = createAndroidComposeRule<MainActivity>()
 
     private fun ready(): AppModel {
         val vm = ViewModelProvider(compose.activity)[AppModel::class.java]
@@ -35,14 +36,14 @@ class FeatureDiscoveryJourneyTest {
     private fun click(text: String) {
         compose.awaitOrDump("action $text") {compose.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty()}
         val node = compose.onAllNodesWithText(text).onLast()
-        if (text == "Enregistrer") node.assertIsDisplayed().performClick()
+        if (text == "Enregistrer") node.performScrollTo().assertIsDisplayed().performClick()
         else node.performScrollTo().performClick()
     }
     private fun field(text: String, value: String) {
         compose.awaitOrDump("champ $text") {compose.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty()}
         compose.onNodeWithText(text).let {node ->
         if(!node.isDisplayed())node.performScrollTo()
-        node.assertIsDisplayed().performTextReplacement(value)
+        node.performScrollTo().assertIsDisplayed().performTextReplacement(value)
         }
     }
 
@@ -58,7 +59,7 @@ class FeatureDiscoveryJourneyTest {
     }
 
     @Test
-    fun AllEightRunningTestsAreReachableFromHomeWithoutAnExerciseSearch() {
+    fun AllTenRunningTestsAreReachableFromHomeWithoutAnExerciseSearch() {
         val vm = ready()
         capture("accueil-clair")
         compose.repositoryFixture { vm.repo.put("settings", "settings", Codec.json.encodeToString(Settings(theme = "dark"))) }
@@ -72,7 +73,14 @@ class FeatureDiscoveryJourneyTest {
             throw AssertionError("Rechercher un test never appeared after shortcut-tests click.\n" + compose.onRoot().printToString(), e)
         }
         val tests = vm.pack.tests.filter { it.guided?.mode?.isRun == true }
-        assertEquals(8, tests.size)
+        assertEquals(10, tests.size)
+        assertEquals(setOf("cooper_720", "run_5k", "run_10k", "run_15k", "run_21k", "run_30k", "run_42k", "leger_20m",
+            "run_half_marathon_21097p5", "run_marathon_42195"), tests.map { it.id }.toSet())
+        // Official distances coexist with the exact legacy 21 km and 42 km protocols.
+        for ((id, metres) in mapOf("run_21k" to 21000.0, "run_42k" to 42000.0,
+            "run_half_marathon_21097p5" to 21097.5, "run_marathon_42195" to 42195.0)) {
+            assertEquals(id, metres, requireNotNull(tests.single { it.id == id }.guided?.distanceM), 0.0)
+        }
         for (test in tests) {
             field("Rechercher un test", test.name)
             click("Préparer : ${test.name}")
@@ -95,7 +103,7 @@ class FeatureDiscoveryJourneyTest {
         }
         compose.onNodeWithTag("body-view-back").performScrollTo().performClick()
         compose.onNodeWithTag("body-back-dos-central").performScrollTo().performClick()
-        compose.onNodeWithTag("body-selection").assertTextContains("Sélection : Dos · Central")
+        compose.assertTagShowsText("body-selection", "Sélection : Dos · Central")
         compose.onNodeWithTag("body-map").performScrollTo()
         capture("carte-corporelle")
         click("Signaler sur cette zone")
@@ -109,7 +117,7 @@ class FeatureDiscoveryJourneyTest {
     fun CourseSearchInBuilderNeverPresentsASquatAsTheResult() {
         val vm = ready()
         compose.onNodeWithTag("find-feature").performClick()
-        field("Que cherchez-vous ?", "composer")
+        field("Que cherches-tu ?", "composer")
         compose.awaitOrDump("fonction composer canonique") {compose.onAllNodesWithTag("global-search-hit-feature-builder").fetchSemanticsNodes().isNotEmpty()}
         compose.onNodeWithTag("global-search-hit-feature-builder").performScrollTo().performClick()
         field("Chercher un exercice", "course")
@@ -133,26 +141,35 @@ class FeatureDiscoveryJourneyTest {
         compose.repositoryFixture { vm.repo.put("equipment", pair.id, Codec.json.encodeToString(pair)) }
         compose.waitUntil(15000) { compose.onAllNodes(isRoot()).fetchSemanticsNodes(); vm.state.value.equipment.any { it.id == pair.id } }
         compose.onNodeWithTag("find-feature").performClick()
-        field("Que cherchez-vous ?", "poids")
+        field("Que cherches-tu ?", "poids")
         compose.awaitOrDump("fonction matériel canonique") {compose.onAllNodesWithTag("global-search-hit-feature-equipment").fetchSemanticsNodes().isNotEmpty()}
         compose.onNodeWithTag("global-search-hit-feature-equipment").performScrollTo().performClick()
-        click(pair.name + " · confirmé")
+        compose.awaitOrDump("matériel confirmé ${pair.name}") { compose.onAllNodes(confirmedEquipment(pair.name)).fetchSemanticsNodes().isNotEmpty() }
+        compose.onAllNodes(confirmedEquipment(pair.name)).onLast().performScrollTo().performClick()
         compose.onNodeWithText("Masses disponibles par main, séparées par ;").assertTextContains("2 ; 50")
         compose.onNodeWithTag("choice-Saisie des charges").performScrollTo().performClick()
         compose.onNode(hasText("Minimum et maximum") and hasClickAction() and !hasSetTextAction()).performClick()
         field("Charge minimale (kg)", "2")
         field("Charge maximale (kg)", "50")
         capture("charges-halteres")
+        // Switching to a range asks for a new on-site verification (EquipmentFormDraft.recheck): confirm it explicitly.
+        compose.onNodeWithTag("equipment-verify").performScrollTo().performClick()
         click("Enregistrer")
         compose.waitUntil(15000) { compose.onAllNodes(isRoot()).fetchSemanticsNodes(); vm.state.value.equipment.any { it.id == pair.id && it.hasRange } }
         val saved = vm.state.value.equipment.single { it.id == pair.id }
         assertTrue(saved.values.isEmpty())
         assertTrue(saved.allows(Load(LoadKind.PAIR, 22.5, pair.id)))
         assertFalse(saved.allows(Load(LoadKind.PAIR, 51.0, pair.id)))
+        val database=(compose.activity.application as TestSportApplication).fixtureJournalDatabase
         compose.repositoryFixture {
             val backup = vm.repo.backup()
             vm.repo.reset()
-            vm.repo.restore(Journal.inspect(Codec.json.encodeToString(backup)))
+            restoreOwner.attach(database)
+            val receipt=vm.repo.restore(Journal.inspect(Codec.json.encodeToString(backup)))
+            assertEquals(0,receipt.automaticBackup.entryCount)
+            restoreOwner.assertPrivateArchive(database,receipt.automaticBackup)
+            assertEquals(listOf(receipt.automaticBackup),vm.repo.automaticJournalBackups())
+            assertEquals(backup.entries,vm.repo.backup().entries)
         }
         compose.waitUntil(15000) { compose.onAllNodes(isRoot()).fetchSemanticsNodes(); vm.state.value.equipment.singleOrNull { it.id == pair.id } == saved }
         assertTrue(vm.state.value.activities.isEmpty())

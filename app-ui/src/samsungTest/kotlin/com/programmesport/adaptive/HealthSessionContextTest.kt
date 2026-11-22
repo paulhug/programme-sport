@@ -17,11 +17,11 @@ import org.robolectric.annotation.*
 @Config(sdk=[34],application=TestSportApplication::class)
 @SQLiteMode(SQLiteMode.Mode.NATIVE)
 class HealthSessionContextTest {
-    @Test fun fortyRealSdkReadPermissionsAreDeclaredAndNoWritePermissionIsRequested() {
+    @Test fun thirtyOneSportSdkReadPermissionsAreDeclaredAndNoWritePermissionIsRequested() {
         val context=ApplicationProvider.getApplicationContext<Context>()
         val declared=context.packageManager.getPackageInfo(context.packageName,PackageManager.GET_PERMISSIONS).requestedPermissions!!.toSet()
         val expected=AndroidHealthConnectArchiveTransport.types.keys.map(AndroidHealthConnectArchiveTransport::permission).toSet()
-        assertEquals(40,AndroidHealthConnectArchiveTransport.types.size)
+        assertEquals(31,AndroidHealthConnectArchiveTransport.types.size)
         assertTrue("Missing: ${expected-declared}",declared.containsAll(expected))
         assertFalse(declared.any { it.startsWith("android.permission.health.WRITE_") })
         assertFalse("android.permission.health.READ_EXERCISE_ROUTES" in declared)

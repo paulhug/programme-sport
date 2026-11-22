@@ -1,0 +1,56 @@
+{
+  "observedAtUtc": "2026-11-04T02:45:50.476376+00:00",
+  "logFailures": [
+    {
+      "taskContext": ":engine-core:test",
+      "testDisplay": "RegionalMapTest > aShortRoadRoundTripsAtTwoZoomsWithoutAStraightJoin",
+      "cause": "java.lang.AssertionError at RegionalMapTest.kt:111"
+    },
+    {
+      "taskContext": ":app-ui:testDebugUnitTest",
+      "testDisplay": "AmbitionC6ApplicationJourneyTest > freelyExpressedAmbitionReachesCanonicalAdoptionAndItsFreshPageThroughTheRealApplication",
+      "cause": "androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 20000 ms"
+    },
+    {
+      "taskContext": ":app-ui:testDebugUnitTest",
+      "testDisplay": "CloudReceptionContractTest > anUnfundedToolContinuationReturnsTheAlreadyPaidPartialReplyWithoutReplay",
+      "cause": "java.lang.AssertionError"
+    },
+    {
+      "taskContext": ":app-ui:testDebugUnitTest",
+      "testDisplay": "DataSourcesJourney20261031Test > from absent source to consulted data provenance coverage and back",
+      "cause": "java.lang.AssertionError: \u00ab Poids \u00bb affich\u00e9 : toujours faux apr\u00e8s 20000 ms."
+    },
+    {
+      "taskContext": ":app-ui:testDebugUnitTest",
+      "testDisplay": "GuideThumbnailAndroidTest > recycledExerciseAndThemeNeverRetainTheOtherGuidesIdentity",
+      "cause": "android.view.ViewRootImpl$CalledFromWrongThreadException: Only the original thread that created a view hierarchy can touch its views. Expected: SDK 34 Main Thread @kotlinx.coroutines.test runner#35103 Calling: DefaultDispatcher-worker-3 @coroutine#35126"
+    }
+  ],
+  "newLogFailures": [],
+  "compileErrors": [],
+  "freshXmlFailures": [
+    {
+      "module": "engine-core",
+      "class": "com.programmesport.regional.RegionalMapTest",
+      "case": "aShortRoadRoundTripsAtTwoZoomsWithoutAStraightJoin",
+      "type": "java.lang.AssertionError",
+      "message": "java.lang.AssertionError: expected:<[Vue g\u00e9n\u00e9rale]> but was:<[]>"
+    }
+  ],
+  "xmlParseIssuesWhileRunActive": [],
+  "lastLines": [
+    "",
+    "UiJourneyTest > exerciseDetailReturnsToTheLiveDraftWithoutValidatingIt STARTED",
+    "",
+    "UiJourneyTest > exerciseProgressUsesComparableWorkAndReturnsFromItsExerciseDetail STARTED",
+    "",
+    "UiJourneyTest > assistantConversationDoesNotBlockScreenshots STARTED",
+    "",
+    "UiJourneyTest > editingAValidatedSeriesKeepsTheSessionPositionAndTimers STARTED"
+  ],
+  "terminal": [],
+  "persistentExitPresent": false,
+  "freeMiB": 765.2,
+  "limits": "Progress only; no completion or passing verdict inferred from STARTED."
+}

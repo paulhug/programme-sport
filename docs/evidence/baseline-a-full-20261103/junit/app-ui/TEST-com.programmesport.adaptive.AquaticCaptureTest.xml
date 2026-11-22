@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.AquaticCaptureTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:15:50.717Z" hostname="9539f5c5dc39" time="9.314">
+  <properties/>
+  <testcase name="dark" classname="com.programmesport.adaptive.AquaticCaptureTest" time="5.227"/>
+  <testcase name="empty" classname="com.programmesport.adaptive.AquaticCaptureTest" time="1.156"/>
+  <testcase name="light" classname="com.programmesport.adaptive.AquaticCaptureTest" time="1.441"/>
+  <testcase name="largeText" classname="com.programmesport.adaptive.AquaticCaptureTest" time="1.461"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+]]></system-err>
+</testsuite>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.NextSportSessionJourneyTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:37:11.501Z" hostname="9539f5c5dc39" time="3.189">
+  <properties/>
+  <testcase name="uneSeanceSansSerieNInventeAucunRealise" classname="com.programmesport.adaptive.NextSportSessionJourneyTest" time="1.645"/>
+  <testcase name="uneSeanceEcritureOuvreLaProchaineSeanceAvecSesDurees" classname="com.programmesport.adaptive.NextSportSessionJourneyTest" time="0.895"/>
+  <testcase name="choisirSoixanteMinutesResteVisibleEtTouchableA360DpAvecTexte200PourCent" classname="com.programmesport.adaptive.NextSportSessionJourneyTest" time="0.646"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

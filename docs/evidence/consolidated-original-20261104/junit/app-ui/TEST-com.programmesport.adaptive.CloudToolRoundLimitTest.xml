@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.CloudToolRoundLimitTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:18:51.261Z" hostname="9539f5c5dc39" time="0.038">
+  <properties/>
+  <testcase name="mistralRefusesFifthToolRoundWithoutReplayingTheConversation" classname="com.programmesport.adaptive.CloudToolRoundLimitTest" time="0.016"/>
+  <testcase name="anthropicRefusesFifthToolRoundWithoutReplayingTheConversation" classname="com.programmesport.adaptive.CloudToolRoundLimitTest" time="0.009"/>
+  <testcase name="mistralCanFinishAfterFourToolsWithEveryReceiptAndTokenCountPreserved" classname="com.programmesport.adaptive.CloudToolRoundLimitTest" time="0.007"/>
+  <testcase name="anthropicCanFinishAfterFourToolsWithEveryReceiptAndTokenCountPreserved" classname="com.programmesport.adaptive.CloudToolRoundLimitTest" time="0.006"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

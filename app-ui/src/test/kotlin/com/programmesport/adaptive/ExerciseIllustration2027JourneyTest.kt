@@ -56,7 +56,7 @@ class ExerciseIllustration2027JourneyTest {
             assertEquals(IllustrationKind.AUTHORED, ExerciseIllustration2027.kind(e.id))
             assertTrue("${e.id} : la 3D ne doit pas contourner l'absence d'admission", !ExerciseIllustration2027.shows3D(e.id))
         }
-        assertEquals(mapOf(IllustrationShow.AUTHORED to 186, IllustrationShow.GUIDE to 11,
+        assertEquals(mapOf(IllustrationShow.AUTHORED to 185, IllustrationShow.GUIDE to 16,
             IllustrationShow.LEGACY to 1, IllustrationShow.NONE to 5),
             IllustrationReview2027.effectiveEntries.values.groupingBy { it.show }.eachCount())
         IllustrationReview2027.effectiveEntries.forEach { (id, entry) ->
@@ -89,7 +89,7 @@ class ExerciseIllustration2027JourneyTest {
         compose.onNodeWithTag("sketch-caption").assertTextContains("3/3",substring=true)
         compose.onNodeWithTag("exercise-sketch").performScrollTo().assertIsDisplayed()
         compose.onNodeWithTag("sketch-enlarge").performScrollTo().performClick()
-        compose.onNodeWithText("Mouvement en grand").assertIsDisplayed()
+        compose.onNodeWithText("Mouvement en grand").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("Revenir à la fiche").performScrollTo().performClick()
         assertTrue(!ExplorerGuides.has(exercise.id))
         assertTrue(exercise.technique.steps.isNotEmpty())

@@ -1,0 +1,9 @@
+{
+  "base": "fe020d65f82bed0dea4aa0a5dd4d25a79e0d6bfa",
+  "head": "2ace2d73acddc0973ddf8460dd81377e87ad8b10",
+  "changedPaths": [
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/MapOpeningPresentationJourneyTest.kt"
+  ],
+  "mainAppBuildUnchanged": true,
+  "scope": "Git tracked source comparison, not APK/SDK inspection"
+}

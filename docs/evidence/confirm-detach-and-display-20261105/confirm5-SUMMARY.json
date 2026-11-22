@@ -1,0 +1,47 @@
+{
+  "source": "ed8ffaed7fa9bcd163950c39217cbcf16e4ce82c",
+  "tree": "8fa292c8f294fa1726397ac49167f40a05f46e24",
+  "counts": {
+    "PASS": 5,
+    "FAIL": 0,
+    "ERROR": 0,
+    "SKIP": 0
+  },
+  "checks": {
+    "actualExitPersistedBeforeParsing": true,
+    "preparedHelpersUnchanged": true,
+    "exactSelectedClasses": true,
+    "closedFreshObserver": true,
+    "exitZero": true,
+    "sourceUnchanged": true,
+    "cleanSource": true,
+    "sameHead": true,
+    "sdkUnchanged": true,
+    "nonemptyTests": true,
+    "zeroFailureErrorSkip": true,
+    "uniqueCases": true,
+    "allExpectedClassesPresent": true,
+    "freshXml": true,
+    "observedExactlyOnce": true,
+    "unitTaskExecuted": true,
+    "nativeCompilationExecuted": true,
+    "lintExecuted": true,
+    "lintReportFresh": true,
+    "lintZeroError": true,
+    "engineTaskNotSelected": true,
+    "exactCaseCounts": true,
+    "closedMethodIdentities": true
+  },
+  "gatePassed": true,
+  "lint": {
+    "Warning": 98,
+    "Hint": 8
+  },
+  "observerModeIsNotSuiteScope": "full watcher mode with targeted app-ui D51 confirmation/owner detach selection; not a nine-module qualification",
+  "expectedClassCount": 2,
+  "actualClassCount": 2,
+  "limits": [
+    "Only five new D51 AppModel/Room concurrency and production detach-helper cases; earlier15/55/8 not replayed.",
+    "AndroidTest compilation and Lint do not execute GL, callbacks on screen or physical Health Connect."
+  ]
+}

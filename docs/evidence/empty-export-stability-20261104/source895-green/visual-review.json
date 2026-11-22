@@ -1,0 +1,160 @@
+{
+  "qualification": {
+    "exitCode": 0,
+    "source": "8955a6b48947c96a704cdb9d249d941b9d85dfd3",
+    "finishedUtc": "2026-11-04T04:11:20.922176+00:00",
+    "capturedBy": "parent subprocess.wait, persisted independently of tool session"
+  },
+  "junit": {
+    "path": "/workspace/qualification-empty-stable-final/evidence/junit/app-ui/TEST-com.programmesport.adaptive.EmptyStatesTourCaptureTest.xml",
+    "sha256": "92b863a01dbe85e067edf0512c96361d54e4ce741d8529fc7380660787a575f7",
+    "tests": "2",
+    "failures": "0",
+    "errors": "0"
+  },
+  "method": "Direct view_image of7 real PNGs plus associated TXT inspection. No edits or new captures.",
+  "files": [
+    {
+      "name": "empty-20-studio-seance",
+      "png": "/workspace/reception-guard/app-ui/build/screenshots/empty-20-studio-seance.png",
+      "tree": "/workspace/reception-guard/app-ui/build/screenshots/empty-20-studio-seance.txt",
+      "widthPx": 411,
+      "heightPx": 891,
+      "pngSha256": "678f67f077039e678343908ed2a375c7d4e182d3e8759635886031116f64af4d",
+      "treeSha256": "6d7988ef3538a7befe354759d3239e286a3459eaae0650d06a14f1730beaec09",
+      "isDialog": false,
+      "studioTag": false,
+      "selectedStudioTab": [],
+      "visualContent": "Activity exercise catalogue behind dialog"
+    },
+    {
+      "name": "empty-20-studio-seance-r1",
+      "png": "/workspace/reception-guard/app-ui/build/screenshots/empty-20-studio-seance-r1.png",
+      "tree": "/workspace/reception-guard/app-ui/build/screenshots/empty-20-studio-seance-r1.txt",
+      "widthPx": 411,
+      "heightPx": 891,
+      "pngSha256": "ab8dbf37d8442dc280c5f1cbc88d03ee6783906f3b9b99217973a342f1311b0d",
+      "treeSha256": "2eff6ce5472c785b167c288fbded70095e6b08c8cde6ee2f022f1bf6c46e35ef",
+      "isDialog": true,
+      "studioTag": true,
+      "selectedStudioTab": [
+        "COMPOSE"
+      ],
+      "visualContent": "Actual Studio dialog"
+    },
+    {
+      "name": "empty-21-studio-ajouter",
+      "png": "/workspace/reception-guard/app-ui/build/screenshots/empty-21-studio-ajouter.png",
+      "tree": "/workspace/reception-guard/app-ui/build/screenshots/empty-21-studio-ajouter.txt",
+      "widthPx": 411,
+      "heightPx": 891,
+      "pngSha256": "a3d8595ce9d79e29160afbae915a6e50c02cee5dafd54afeac00d76402db6e30",
+      "treeSha256": "6d7988ef3538a7befe354759d3239e286a3459eaae0650d06a14f1730beaec09",
+      "isDialog": false,
+      "studioTag": false,
+      "selectedStudioTab": [],
+      "visualContent": "Activity exercise catalogue behind dialog"
+    },
+    {
+      "name": "empty-21-studio-ajouter-r1",
+      "png": "/workspace/reception-guard/app-ui/build/screenshots/empty-21-studio-ajouter-r1.png",
+      "tree": "/workspace/reception-guard/app-ui/build/screenshots/empty-21-studio-ajouter-r1.txt",
+      "widthPx": 411,
+      "heightPx": 891,
+      "pngSha256": "ab8dbf37d8442dc280c5f1cbc88d03ee6783906f3b9b99217973a342f1311b0d",
+      "treeSha256": "2eff6ce5472c785b167c288fbded70095e6b08c8cde6ee2f022f1bf6c46e35ef",
+      "isDialog": true,
+      "studioTag": true,
+      "selectedStudioTab": [
+        "COMPOSE"
+      ],
+      "visualContent": "Actual Studio dialog"
+    },
+    {
+      "name": "empty-22-studio-modeles",
+      "png": "/workspace/reception-guard/app-ui/build/screenshots/empty-22-studio-modeles.png",
+      "tree": "/workspace/reception-guard/app-ui/build/screenshots/empty-22-studio-modeles.txt",
+      "widthPx": 411,
+      "heightPx": 891,
+      "pngSha256": "678f67f077039e678343908ed2a375c7d4e182d3e8759635886031116f64af4d",
+      "treeSha256": "6d7988ef3538a7befe354759d3239e286a3459eaae0650d06a14f1730beaec09",
+      "isDialog": false,
+      "studioTag": false,
+      "selectedStudioTab": [],
+      "visualContent": "Activity exercise catalogue behind dialog"
+    },
+    {
+      "name": "empty-22-studio-modeles-r1",
+      "png": "/workspace/reception-guard/app-ui/build/screenshots/empty-22-studio-modeles-r1.png",
+      "tree": "/workspace/reception-guard/app-ui/build/screenshots/empty-22-studio-modeles-r1.txt",
+      "widthPx": 411,
+      "heightPx": 891,
+      "pngSha256": "5e63823a6a2a76d99f139d2609f08282883124fcdcf9fad48782f63ced8c5d0b",
+      "treeSha256": "6f5b87bbdf7228450dffc681c68b21cc4501e75bd39613ea82c4443f6bfe2ae5",
+      "isDialog": true,
+      "studioTag": true,
+      "selectedStudioTab": [
+        "MODELS"
+      ],
+      "visualContent": "Actual Studio dialog"
+    },
+    {
+      "name": "empty-10-progres",
+      "png": "/workspace/reception-guard/app-ui/build/screenshots/empty-10-progres.png",
+      "tree": "/workspace/reception-guard/app-ui/build/screenshots/empty-10-progres.txt",
+      "widthPx": 411,
+      "heightPx": 891,
+      "pngSha256": "ac173dbc3b2b645515f1e61718f29eaabdba1ca3bc85788fc72e51b503274aa7",
+      "treeSha256": "3ae662d64c831bdd925f3c7a835b6befa13db6067a3774f6ee2a95f2dffb478c",
+      "visualContent": "Progress empty-journal view; Ton histoire commence ici; Explorer tout l’historique matches semantics."
+    }
+  ],
+  "comparisons": [
+    {
+      "name": "empty-20-studio-seance",
+      "activityAndDialogPngDifferent": true
+    },
+    {
+      "name": "empty-21-studio-ajouter",
+      "activityAndDialogPngDifferent": true
+    },
+    {
+      "name": "empty-22-studio-modeles",
+      "activityAndDialogPngDifferent": true
+    }
+  ],
+  "exportDiagnostics": [
+    "EMPTY_EXPORT name=02-fil attempts=1 refusals={} collected=true",
+    "EMPTY_EXPORT name=03-chapitres attempts=1 refusals={} collected=true",
+    "EMPTY_EXPORT name=04-entrainer-seances attempts=1 refusals={} collected=true",
+    "EMPTY_EXPORT name=05-entrainer-programmes attempts=1 refusals={} collected=true",
+    "EMPTY_EXPORT name=06-entrainer-exercices attempts=1 refusals={} collected=true",
+    "EMPTY_EXPORT name=07-explorer attempts=1 refusals={} collected=true",
+    "EMPTY_EXPORT name=08-corps attempts=1 refusals={} collected=true",
+    "EMPTY_EXPORT name=09-sante attempts=1 refusals={} collected=true",
+    "EMPTY_EXPORT name=10-progres attempts=1 refusals={} collected=true",
+    "EMPTY_EXPORT name=11-assistant attempts=1 refusals={} collected=true",
+    "EMPTY_EXPORT name=20-studio-seance attempts=1 refusals={} collected=true",
+    "EMPTY_EXPORT name=21-studio-ajouter attempts=1 refusals={} collected=true",
+    "EMPTY_EXPORT name=22-studio-modeles attempts=1 refusals={} collected=true"
+  ],
+  "retryObserved": false,
+  "previousEvidence": [
+    {
+      "path": "/workspace/grid-replay5-export-review-20261104.json",
+      "sha256": "ed1be7639cba83f133b3bef642115a21653d988b093dab046eb1f23e66660b1a",
+      "fact": "Source987 Empty Studio root0/r1 PNGs were byte-identical catalogue while TXT-r1 described Dialog."
+    },
+    {
+      "path": "/tmp/empty-stable-export-fix/RECEPTION.json",
+      "sha256": "d0b9527c33559bd226d59d37e9cbd13f1612debf7b50e9982bb1fff4b2a18a1f",
+      "fact": "Source d46 Studio real Dialog fixed; Progress unstable-tree check refused, exit1. Source895 retains strict guard with bounded retry, current14captures accepted onfirstattempt."
+    }
+  ],
+  "conclusion": "No image/tree window divergence observed in these7pairs; all6Studio files411x891 with actual Dialog only-r1. Progress411x891 nonempty and semantics-consistent.",
+  "remainingCoverage": "Filename20-studio-seance does NOT qualify SESSION tab: both20 and21 select COMPOSE in pixels+TXT. Empty builder defaultsCOMPOSE (Screens.kt519); test does not explicitly selectSESSION before20. MODELS verified for22.",
+  "noPhysicalVisa": true,
+  "noAestheticVisa": true,
+  "GradleExecutedByReviewer": false,
+  "filesModifiedByReviewer": "This receipt only; all PNG/TXT and earlier receipts preserved."
+}

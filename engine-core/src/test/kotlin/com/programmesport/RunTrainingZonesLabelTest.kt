@@ -4,13 +4,19 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Test
+import org.junit.Before
+import org.junit.After
+import java.util.Locale
 import kotlin.math.roundToInt
 
 /**
  * PaceWindow.labelFr collait « /km » après [RunningGoals.paceLabel], qui rend déjà « m:ss/km ».
- * Les secondes/km, les km/h, les bornes de zone et la politique Léger/Cooper ne changent pas.
+ * Les secondes/km, les km/h et les bornes Léger restent inchangés ; D-44 qualifie séparément Cooper.
  */
 class RunTrainingZonesLabelTest {
+    private lateinit var previousLocale: Locale
+    @Before fun useRecordedLabelLocale() { previousLocale = Locale.getDefault(Locale.Category.FORMAT); Locale.setDefault(Locale.Category.FORMAT, Locale.US) }
+    @After fun restoreLocale() { Locale.setDefault(Locale.Category.FORMAT, previousLocale) }
     private val at = 1_800_000_000_000L
 
     @Test fun stageSixLabelsUseOneMinutePerKilometreUnit() {
@@ -63,7 +69,7 @@ class RunTrainingZonesLabelTest {
             assertEquals(RunTrainingZones.kmh(window.fastestSecondsPerKm), window.fastestKmh, 0.0)
             assertEquals(RunTrainingZones.secondsPerKm(window.fastestKmh), window.fastestSecondsPerKm)
         }
-        assertNull(RunTrainingZones.fromCooper(2600.0, at))
+        assertEquals(13.0, RunTrainingZones.fromCooper(2600.0, at)!!.vmaKmh, 1e-12)
         assertNull(RunTrainingZones.fromShuttle(1, 1, at))
         val partial = RunTrainingZones.fromShuttle(6, 1, at)!!
         assertEquals(ShuttleBenchmark.speed(5), partial.vmaKmh, 0.0)

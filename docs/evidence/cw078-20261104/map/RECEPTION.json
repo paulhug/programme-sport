@@ -1,0 +1,24 @@
+{
+  "observedHead": "c4f900c6148945a230a5ad76251e7e27d937b240",
+  "claudeDecision": "196cb13cc30b4d2a9a044eb139629321d6538eed CW078",
+  "completePatch": "cw078-map-collectors-complete.patch",
+  "patchSha256": "41d3b11a8749f058ced4d0466761f7f76f65f12d4ba9b9c2717dad0da8d68938",
+  "integration": "Apply COMPLETE patch only. It includes and supersedes the three partial patches already provided; do not apply both. All central files untouched by this agent.",
+  "files": 8,
+  "cw076": "Direct renderer fixture bypassed NativeRouteMap SDK initialization; production GuardedMapResources.initialize is called on Main before first MapView, after existing D20/network gates.",
+  "vectorProfile": "omt-public-45-6-effective-background-nonuniform-geography-v1; same qualitative CW076 pixels: opaque, non-background, nonuniform. Actual native source-specific rendered feature queries before/after PixelCopy, same camera/style/background/dimensions; product layers excluded. No arbitrary coverage or variance calibration invented.",
+  "compatibility": "Old raster profile and 50 original fixtures unchanged. Old receipt raster names are explicit legacy aliases; new basemap fields and versioned classifier identify vector semantics.",
+  "performance": "Strict callback deadlines1000/300ms unchanged; window remains10seconds. Late cold target stays JUnitFAIL but independent gestures and a genuinely visible baseline can be collected before assertion. Reader still requires actual new process, source/run/dimensions. All-neutral baseline refused.",
+  "hostVerification": {
+    "command": "pure Kotlin compiler and JUnit CLI; no Gradle",
+    "exitCode": 0,
+    "junitCases": 21,
+    "existingRasterCases": 14,
+    "newVectorCases": 7,
+    "log": "tests.log",
+    "oldRasterFixtureRows": 50,
+    "newRealDevicePngs": 0
+  },
+  "pending": "No source7a PNGs available here. Original witnesses requested externally for counter-review. No new native SDK/JNI execution, S21 timing, APK admission or style visa claimed. Parent must compile changed androidTest and Test Local must run actual phone collection.",
+  "timestampUtc": "2026-11-04T09:46:20.650548+00:00"
+}

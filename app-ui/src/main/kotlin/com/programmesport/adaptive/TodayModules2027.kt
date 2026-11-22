@@ -65,7 +65,7 @@ internal fun todayGestureFacts(exerciseId: String): GestureFacts? =
 /** Une couleur par famille de sport, lisible en clair et en sombre ; toujours doublée d'une légende écrite. */
 internal fun familyColor(f: SportFamily, dark: Boolean): Color = when (f) {
     SportFamily.STRENGTH -> if (dark) Color(0xFF9EA7FF) else Color(0xFF4B53D6)
-    SportFamily.RUN -> if (dark) Color(0xFFF3A55E) else Color(0xFFDD7A1F)
+    SportFamily.RUN -> if (dark) Color(0xFFFF8FB1) else Color(0xFFC2255C)
     SportFamily.WALK -> if (dark) Color(0xFF6DD3A0) else Color(0xFF23915D)
     SportFamily.BIKE -> if (dark) Color(0xFF7FC4FF) else Color(0xFF1F78D1)
     SportFamily.SWIM -> if (dark) Color(0xFF67D9E6) else Color(0xFF0F94A6)
@@ -90,7 +90,7 @@ internal fun WeekModule(rhythm: Rhythm, focus: Int?, motion: Boolean, dispatch: 
     val n = rhythm.days.size
     Surface(shape = RoundedCornerShape(28.dp), color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = .45f), modifier = Modifier.fillMaxWidth().testTag("today-week")) {
         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            LabelAndTrailing(Modifier.fillMaxWidth(), label = { Text("MA SEMAINE", style = SportType.overline, color = MaterialTheme.colorScheme.onSurfaceVariant) }) {
+            LabelAndTrailing(Modifier.fillMaxWidth(), label = { Text("Ma semaine", style = SportType.overline, color = MaterialTheme.colorScheme.onSurfaceVariant) }) {
                 TextButton({ dispatch(TodayEvent.OpenProgress) }, Modifier.testTag("today-week-details")) { Text("Mes progrès") }
             }
             Text(rhythm.headlineFr, style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold))
@@ -182,7 +182,7 @@ internal fun GestureCard(g: GestureFocus, sketch: @Composable (String) -> Unit, 
                 }
             }
             val content: @Composable (Modifier) -> Unit = { m -> Column(m, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text("LE GESTE DU JOUR · ${g.tierFr.uppercase(Locale.FRENCH)}", style = SportType.overline, color = d.muted)
+                    Text("Le geste du jour · ${g.tierFr}", style = SportType.overline, color = d.muted)
                     Text(g.nameFr, style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.ExtraBold), color = d.ink)
                     Text(g.keyPointFr, style = MaterialTheme.typography.bodyMedium, color = d.ink)
                     g.errorFr?.let { err ->
@@ -201,21 +201,26 @@ internal fun GestureCard(g: GestureFocus, sketch: @Composable (String) -> Unit, 
 @Composable
 internal fun CapModule(cap: Cap, dispatch: (TodayEvent) -> Unit) {
     Column(Modifier.fillMaxWidth().testTag("today-cap"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        if (cap.goals.isEmpty()) Text("LE CAP", style = SportType.overline, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        else LabelAndTrailing(Modifier.fillMaxWidth(), label = { Text("LE CAP", style = SportType.overline, color = MaterialTheme.colorScheme.onSurfaceVariant) }) {
-            TextButton({ dispatch(TodayEvent.TapGoal(null)) }, Modifier.testTag("today-cap-trajectory")) { Text("Trajectoire") }
-        }
         cap.inviteFr?.let { invite ->
             Text(invite, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             FilledTonalButton({ dispatch(TodayEvent.TapGoal(null)) }, Modifier.testTag("today-cap-start")) { Text("Construire ma trajectoire") }
         }
+        var shownProgram: String? = null
         cap.goals.forEach { g ->
+            // Recette S21+ (G1) : le programme qui regroupe ces objectifs est nommé au-dessus d'eux.
+            if (g.programFr != null && g.programFr != shownProgram) {
+                Text("Programme « ${g.programFr} »", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.testTag("today-cap-program"))
+            }
+            shownProgram = g.programFr
             Surface(onClick = { dispatch(TodayEvent.TapGoal(g.id)) }, shape = RoundedCornerShape(18.dp), color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = .45f),
                 modifier = Modifier.fillMaxWidth().testTag("today-goal-${g.id}")) {
                 Row(Modifier.padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     Icon(SportIcons.Goals, null, Modifier.size(20.dp), MaterialTheme.colorScheme.primary)
                     LabelAndTrailing(Modifier.weight(1f), labelShare = .55f, label = {
-                        Text(g.nameFr, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold), maxLines = 3, overflow = TextOverflow.Ellipsis)
+                        // Recette 18/11 : un titre court, pas la demande entière (lue en entier par TalkBack).
+                        Text(shortTitleFr(g.nameFr), style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold), maxLines = 1,
+                            overflow = TextOverflow.Ellipsis, modifier = Modifier.semantics { contentDescription = g.nameFr })
                     }) {
                         Text(g.deadlineFr, style = MaterialTheme.typography.labelMedium,
                             color = if (g.soon) MaterialTheme.colorScheme.onTertiaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
@@ -226,6 +231,9 @@ internal fun CapModule(cap: Cap, dispatch: (TodayEvent) -> Unit) {
             }
         }
         cap.moreFr?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+        if (cap.goals.isNotEmpty()) TextButton({ dispatch(TodayEvent.TapGoal(null)) }, Modifier.heightIn(min = 48.dp).testTag("today-cap-trajectory")) {
+            Text("Voir la trajectoire"); Icon(SportIcons.ChevronForward, null, Modifier.size(16.dp))
+        }
     }
 }
 
@@ -278,7 +286,7 @@ internal fun WeekCockpit(rhythm: Rhythm, motion: Boolean, open: () -> Unit) {
             }
             val legend: @Composable () -> Unit = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text("MA SEMAINE", style = SportType.overline, color = u.onHeroMuted)
+                    Text("Ma semaine", style = SportType.overline, color = u.onHeroMuted)
                     CockpitFigure(outer.first(), "${(days * t).toInt()}", "jour${if (days > 1) "s" else ""} actif${if (days > 1) "s" else ""}", u)
                     CockpitFigure(inner.first(), "${(minutes * t).toInt()}", "min vérifiées · repère OMS $reference", u)
                 }

@@ -1,0 +1,108 @@
+experience2027-work-20261103\engine-core\src\main\kotlin\com\programmesport\BodyCompositionPersonalReader.kt:80:47: warning: unnecessary safe call on a non-null receiver of type 'CapacityEvidence'.
+                (if (before != null) reference?.sources.orEmpty() else emptyList())).distinct(), span, limits)
+                                              ^^
+experience2027-work-20261103\engine-core\src\main\kotlin\com\programmesport\CandidateCapacityReader.kt:174:25: warning: condition is always 'true'.
+                        protocol != null &&
+                        ^^^^^^^^^^^^^^^^
+experience2027-work-20261103\engine-core\src\main\kotlin\com\programmesport\CandidateCapacityReader.kt:177:50: warning: condition is always 'true'.
+                    val causes = if (canCheck && protocol != null && !manual) BenchmarkPlanning(pack, prepared.now).causes(protocol,
+                                                 ^^^^^^^^^^^^^^^^
+experience2027-work-20261103\engine-core\src\main\kotlin\com\programmesport\CapabilityCatalog.kt:139:148: warning: 'when' is exhaustive so 'else' is redundant here.
+                val target=when(request) { is CapabilityRequest.CompleteGoal -> request.id; is CapabilityRequest.ExtendGoalDeadline -> request.id; else -> error("closed request") }
+                                                                                                                                                   ^^^^
+experience2027-work-20261103\engine-core\src\main\kotlin\com\programmesport\CapabilityCatalog.kt:149:21: warning: 'when' is exhaustive so 'else' is redundant here.
+                    else -> error("closed request")
+                    ^^^^
+experience2027-work-20261103\engine-core\src\main\kotlin\com\programmesport\CoachPeriodization.kt:105:40: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'Long'.
+                if(first.daysToDeadline!!<second.daysToDeadline!!) first else second
+                                       ^^
+experience2027-work-20261103\engine-core\src\main\kotlin\com\programmesport\CoachPeriodization.kt:105:64: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'Long'.
+                if(first.daysToDeadline!!<second.daysToDeadline!!) first else second
+                                                               ^^
+experience2027-work-20261103\engine-core\src\main\kotlin\com\programmesport\GoalProgress.kt:110:67: warning: unnecessary safe call on a non-null receiver of type 'BenchmarkProtocol'.
+                GoalMeasure.REPS -> if(spec.windowSeconds==null) p?.mode==BenchmarkMode.MAX_REPS else p?.mode==BenchmarkMode.FIXED_REPS && p.capSeconds==spec.windowSeconds && r.seconds==spec.windowSeconds!!.toDouble()
+                                                                  ^^
+experience2027-work-20261103\engine-core\src\main\kotlin\com\programmesport\GoalProgress.kt:110:104: warning: unnecessary safe call on a non-null receiver of type 'BenchmarkProtocol'.
+                GoalMeasure.REPS -> if(spec.windowSeconds==null) p?.mode==BenchmarkMode.MAX_REPS else p?.mode==BenchmarkMode.FIXED_REPS && p.capSeconds==spec.windowSeconds && r.seconds==spec.windowSeconds!!.toDouble()
+                                                                                                       ^^
+experience2027-work-20261103\engine-core\src\main\kotlin\com\programmesport\GoalProgress.kt:111:69: warning: unnecessary safe call on a non-null receiver of type 'BenchmarkProtocol'.
+                GoalMeasure.DENSITY -> spec.windowSeconds!=null && p?.mode==BenchmarkMode.FIXED_REPS && p.capSeconds==spec.windowSeconds && r.seconds==spec.windowSeconds!!.toDouble()
+                                                                    ^^
+experience2027-work-20261103\engine-core\src\main\kotlin\com\programmesport\GoalProgress.kt:112:41: warning: unnecessary safe call on a non-null receiver of type 'BenchmarkProtocol'.
+                GoalMeasure.SECONDS -> p?.mode==BenchmarkMode.HOLD && r.seconds==r.value && (p.capSeconds==null || r.value<=p.capSeconds!!)
+                                        ^^
+experience2027-work-20261103\engine-core\src\main\kotlin\com\programmesport\Hrr60PersonalReader.kt:79:47: warning: unnecessary safe call on a non-null receiver of type 'CapacityEvidence'.
+                (if (before != null) reference?.sources.orEmpty() else emptyList())).distinct(),
+                                              ^^
+experience2027-work-20261103\engine-core\src\main\kotlin\com\programmesport\HyroxPrograms.kt:253:48: warning: unnecessary safe call on a non-null receiver of type 'ExerciseExposure'.
+            val doneReps = if (proven) exposure?.sets?.maxOfOrNull { it.reps ?: 0 }?.takeIf { it > 0 } else null
+                                               ^^
+experience2027-work-20261103\engine-core\src\main\kotlin\com\programmesport\HyroxPrograms.kt:254:51: warning: unnecessary safe call on a non-null receiver of type 'ExerciseExposure'.
+            val doneSeconds = if (proven) exposure?.sets?.maxOfOrNull { it.seconds ?: 0 }?.takeIf { it > 0 } else null
+                                                  ^^
+experience2027-work-20261103\engine-core\src\main\kotlin\com\programmesport\HyroxPrograms.kt:342:31: warning: condition is always 'true'.
+                if (proven && exposure != null && basis != LoadBasis.PROGRESSION && station.load.kind != LoadKind.BODYWEIGHT) basis = LoadBasis.REFERENCE_EXPOSURE
+                              ^^^^^^^^^^^^^^^^
+experience2027-work-20261103\engine-core\src\main\kotlin\com\programmesport\HyroxPrograms.kt:344:41: warning: condition is always 'true'.
+                notes.add(if (proven && exposure != null)
+                                        ^^^^^^^^^^^^^^^^
+experience2027-work-20261103\engine-core\src\main\kotlin\com\programmesport\LiveSuggestions.kt:252:54: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'Load'.
+                input.equipment.none { it.allows(load!!) }
+                                                     ^^
+experience2027-work-20261103\engine-core\src\main\kotlin\com\programmesport\LoadedWalkPrograms.kt:84:67: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'Long'.
+            if (kg > prior.carriedKg!! || target > previousSeconds!!) {
+                                                                  ^^
+experience2027-work-20261103\engine-core\src\main\kotlin\com\programmesport\LoadedWalkPrograms.kt:99:45: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'Long'.
+                if (target > previousSeconds!! && target > ActiveDuration.admissibleSeconds(baseline)!! * 120 / 100)
+                                            ^^
+experience2027-work-20261103\engine-core\src\main\kotlin\com\programmesport\PaceQuestions.kt:105:54: warning: condition is always 'true'.
+        val withoutPace = if (paceSeconds != null && paceMatch != null)
+                                                     ^^^^^^^^^^^^^^^^^
+experience2027-work-20261103\engine-core\src\main\kotlin\com\programmesport\RouteDuration.kt:94:104: warning: condition is always 'true'.
+                val climbBesideFlat = request.mode != RunMode.ROAD && flat != null && climb != null && gain != null && gain > 0 &&
+                                                                                                       ^^^^^^^^^^^^
+experience2027-work-20261103\engine-core\src\main\kotlin\com\programmesport\RouteMath.kt:59:64: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'Double'.
+                    request.durationSeconds!!.toDouble() / pace!! * 1000
+                                                               ^^
+experience2027-work-20261103\engine-core\src\main\kotlin\com\programmesport\RunningPrograms.kt:76:121: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'Int'.
+        if (recovery.volumePercent?.let { it < 100 } == true) dose = minOf(dose, longestSeconds * recovery.volumePercent!! / 100)
+                                                                                                                        ^^
+experience2027-work-20261103\engine-core\src\main\kotlin\com\programmesport\RunningPrograms.kt:93:35: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'Pair<Activity, Long>'.
+        if (pair) dose = yesterday!!.second * 55 / 100
+                                  ^^
+experience2027-work-20261103\engine-core\src\main\kotlin\com\programmesport\RunningPrograms.kt:101:44: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'Pair<Activity, Long>'.
+            pair && (dose * 100 < yesterday!!.second * 50 || dose * 100 > yesterday.second * 60))
+                                           ^^
+experience2027-work-20261103\engine-core\src\main\kotlin\com\programmesport\RunningPrograms.kt:220:107: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'Activity'.
+            else "DurÚe totale de course limitÚe au dernier footing facile exploitable du ${dayLabel(basis!!.at)} (plafond ${cap / 60} min), Úchauffement couru et retour au calme inclus.","${recovery.stage} : ${if(returnPercent<100) "volume initial plafonnÚ Ó $returnPercent % du dernier footing facile exploitable" else "aucune rÚduction supplÚmentaire appliquÚe"}.","La marche, le tronc et la mobilitÚ sÆajoutent au temps de course indiquÚ.","Aucune sÚance manquÚe Ó rattraper."),engine=Versions.ENGINE,parameters=pack.policy.version,pack=pack.version)
+                                                                                                          ^^
+experience2027-work-20261103\engine-core\src\main\kotlin\com\programmesport\SelfCompute.kt:352:33: warning: condition is always 'true'.
+                if (admitted && distance != null && pace != null && seconds != null) good += PacePoint(test.at, test.id, "test", distance, pace, seconds)
+                                ^^^^^^^^^^^^^^^^
+experience2027-work-20261103\engine-core\src\main\kotlin\com\programmesport\SelfCompute.kt:352:53: warning: condition is always 'true'.
+                if (admitted && distance != null && pace != null && seconds != null) good += PacePoint(test.at, test.id, "test", distance, pace, seconds)
+                                                    ^^^^^^^^^^^^
+experience2027-work-20261103\engine-core\src\main\kotlin\com\programmesport\SessionOnDemand.kt:388:99: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'RunSessionsOnDemand.Kind'.
+                    val run = RunSessionsOnDemand.explain(pack, input, tests, now, request.runKind!!, budget)
+                                                                                                  ^^
+experience2027-work-20261103\engine-core\src\main\kotlin\com\programmesport\SessionOnDemand.kt:805:17: warning: unnecessary safe call on a non-null receiver of type 'Plan'.
+            pull?.steps?.filter { it.block == Block.WARMUP && it.exercise == "scap_pull" }?.forEach { warmup += it }
+                ^^
+experience2027-work-20261103\engine-core\src\main\kotlin\com\programmesport\SessionOnDemandConversation.kt:225:31: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionKind'.
+            kind = merged.kind!!,
+                              ^^
+experience2027-work-20261103\engine-core\src\main\kotlin\com\programmesport\SessionReducer.kt:179:41: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'Step'.
+                        ?: timer(current!!.seconds!!))
+                                        ^^
+experience2027-work-20261103\engine-core\src\main\kotlin\com\programmesport\chemin\c4\CheminProjector.kt:98:25: warning: unnecessary safe call on a non-null receiver of type 'PathMethod'.
+            offer.method?.selection?.conditions?.get("protocol") in officialRoadProtocols &&
+                        ^^
+experience2027-work-20261103\engine-core\src\main\kotlin\com\programmesport\chemin\c5\D37PracticeRuntime.kt:22:81: warning: unnecessary safe call on a non-null receiver of type 'SourceRef'.
+        if (classifierId.isNullOrBlank() || origin?.id.isNullOrBlank() || origin?.kind.isNullOrBlank() ||
+                                                                                ^^
+experience2027-work-20261103\engine-core\src\main\kotlin\com\programmesport\chemin\c5\D37PracticeRuntime.kt:23:19: warning: unnecessary safe call on a non-null receiver of type 'SourceRef'.
+            origin?.at != signal.at || !signal.alreadyRead || signal.at !in 0..facts.at ||
+                  ^^
+experience2027-work-20261103\engine-core\src\main\kotlin\com\programmesport\chemin\c6\AmbitionProtocols.kt:265:37: warning: condition is always 'false'.
+                if (head == null || current == null) base
+                                    ^^^^^^^^^^^^^^^

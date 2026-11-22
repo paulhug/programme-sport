@@ -1,0 +1,117 @@
+package com.programmesport.experience.ambition
+
+import com.programmesport.Goal
+import com.programmesport.GoalStatus
+import com.programmesport.chemin.c4.PathProject
+import com.programmesport.chemin.c6.AmbitionAdoption
+import java.math.BigDecimal
+import java.time.Instant
+import java.time.ZoneId
+
+/** The exact canonical goal captured when the host recomputed and qualified this read-only project. */
+data class AmbitionPageProjection(val goal: Goal, val project: PathProject)
+
+data class AmbitionCapScene(val chapterTitleFr: String?, val chapterPositionFr: String,
+    val nextMilestoneFr: String?, val trajectoryFr: String, val gapFr: String,
+    val nextSession: SessionScene?)
+
+/** No entries are inferred from Goal.modified or from prose saved at adoption. */
+data class RevisionEntry(val at: Long, val causeFr: String, val decisionFr: String)
+
+data class AmbitionPageScene(val goal: Goal, val titleFr: String, val statusFr: String,
+    val destinationFr: String, val targetFr: String?, val isCurrent: Boolean,
+    val seal: CoverageSeal?, val sealExplanationFr: String, val sealProvenanceFr: String?,
+    val sharedProjectSeal: CoverageSeal?, val cap: AmbitionCapScene,
+    val demands: DemandsScene, val state: StateScene, val path: PathScene,
+    val savedNotesFr: String?, val notesLabelFr: String, val revisions: List<RevisionEntry>,
+    val revisionsNoticeFr: String, val limitsFr: List<String>,
+    val canRequestPause: Boolean, val canRequestAbandon: Boolean,
+    val revision: AmbitionRevisionScene? = null) {
+    val goalId: String get() = goal.id
+    val proofs: List<ProofRow> get() = state.rows
+    val writes: Boolean get() = false
+}
+
+/** Page presentation only: no parser, solver, revision trigger, persistence or placement. */
+object AmbitionPageScenes {
+    fun read(goal: Goal, factsRevision: String, factsAt: Long,
+        projection: AmbitionPageProjection? = null, zone: ZoneId = ZoneId.of("UTC"),
+        protocolNames: Map<String, String> = emptyMap()): AmbitionPageScene {
+        require(factsRevision.isNotBlank() && factsAt >= 0)
+        val p = projection?.project
+        val matching = p?.ambitions?.withIndex()?.filter { it.value.phrase == goal.name }.orEmpty()
+        val unavailable = when {
+            !AmbitionAdoption.isAmbition(goal) -> "Cet objectif n'est pas identifié comme une ambition adoptée."
+            projection == null -> "Relire les faits pour afficher le chemin actuel de cette ambition."
+            projection.goal != goal -> "Ton journal a changé : je relis."
+            p!!.canonicalRevision != factsRevision || p.capacities.canonicalRevision != factsRevision ->
+                "Ton journal a changé : je relis."
+            p.at != factsAt || p.capacities.at != factsAt ->
+                "Ton journal a changé : je relis."
+            matching.size != 1 -> "Ce projet ne correspond pas exactement à cette ambition ; relire son chemin."
+            else -> null
+        }
+        val current = unavailable == null
+        val spec = matching.singleOrNull()?.value?.takeIf { current }
+        val index = matching.singleOrNull()?.index
+        val atelier = spec?.let { AmbitionScenes.atelier(it, p, AtelierStep.PATH, understandingConfirmed = true, protocolNames = protocolNames) }
+        val requirementIds = if (current) p!!.requirements.filter { it.ambitionIndex == index }.map { it.id }.toSet() else emptySet()
+        val active = goal.status in setOf(GoalStatus.ACTIVE, GoalStatus.MAINTAIN)
+        val commonProject = current && p!!.ambitions.size > 1
+        val demands = atelier?.demands?.let { it.copy(rows = it.rows.filter { row -> row.id in requirementIds }) }
+            ?: DemandsScene(emptyList(), "Lecture de ton journal…")
+        val state = atelier?.state?.let { state ->
+            val selections = p!!.requirements.filter { it.id in requirementIds }.map { it.selection }.toSet()
+            val questionIds = p.capacities.questions.filter { it.selection in selections }.map { it.id }.toSet()
+            state.copy(rows = state.rows.filter { it.id in requirementIds }, questions = state.questions.filter { it.id in questionIds },
+                measurementsFr = p.capacities.measurements.filter { it.selection in selections }.map { proposal ->
+                    val label = demands.rows.firstOrNull { it.capacityId == proposal.selection.capacityId }?.labelFr ?: "cette capacité"
+                    "Pour savoir où tu en es en $label : ${protocolNames[proposal.protocolId] ?: "un test"}."
+                }.distinct())
+        } ?: StateScene(emptyList(), emptyList(), emptyList(), emptyList(), "Lecture de ton journal…")
+        val path = atelier?.path?.let { path ->
+            val chapterIds = p!!.chapters.filter { it.requirementIds.any(requirementIds::contains) }.map { it.id }.toSet()
+            val milestoneIds = p.milestones.filter { it.requirementIds.any(requirementIds::contains) }.map { it.id }.toSet()
+            path.copy(seal = if (commonProject) null else path.seal,
+                sealExplanationFr = if (commonProject) "Ce verdict vaut pour toutes tes ambitions ensemble." else path.sealExplanationFr,
+                coverage = path.coverage.filter { it.requirementId in requirementIds },
+                chapters = path.chapters.filter { it.id in chapterIds },
+                milestones = path.milestones.filter { it.id in milestoneIds },
+                sessions = if (active) path.sessions.filter { it.candidate.requirementIds.any(requirementIds::contains) } else emptyList(),
+                notPreparedFr = path.coverage.filter { it.requirementId in requirementIds && it.seal in setOf(CoverageSeal.OUT_OF_SCOPE, CoverageSeal.ACCOMPANIED) }
+                    .map { "${it.labelFr} : ${it.seal.labelFr}. ${it.reasonsFr.joinToString(" ")}" },
+                canRequestAdoption = false)
+        } ?: PathScene(null, "Lecture de ton journal…", null, emptyList(), emptyList(), emptyList(), emptyList(),
+            emptyList(), emptyList(), listOfNotNull(unavailable), emptyList(), false, unavailable)
+        val destination = goal.deadline?.let { "Échéance enregistrée : ${date(it, zone)}" }
+            ?: spec?.horizon?.let { "Horizon exprimé : ${it.text} · aucune date enregistrée" }
+            ?: "Sans date d'échéance enregistrée"
+        val target = goal.target?.let { "Cible enregistrée : ${number(it)} ${goal.unit}".trimEnd() }
+            ?: spec?.target?.let { "Cible exprimée : ${it.raw}" }
+        return AmbitionPageScene(goal, goal.name, status(goal.status), destination, target, current,
+            path.seal, path.sealExplanationFr, path.sealProvenanceFr,
+            atelier?.path?.seal?.takeIf { commonProject },
+            AmbitionCapScene(path.chapters.firstOrNull()?.titleFr,
+                "Étape proposée, sans durée annoncée.",
+                path.milestones.firstOrNull()?.criterionFr,
+                "Données insuffisantes pour situer la trajectoire.", "Écart à la cible non évalué.", path.sessions.firstOrNull()),
+            demands, state, path, goal.notes?.let(AmbitionDisplayText::adoptionReceipt),
+            if (AmbitionDisplayText.isAdoptionReceipt(goal.notes)) "Reçu de l'adoption" else "Tes notes sur cette ambition",
+            emptyList(), "Pas encore de révision.",
+            (listOfNotNull(unavailable) + path.limitsFr +
+                (if (!active) listOf("Ambition ${status(goal.status).lowercase()} : pas de prochaine séance.") else emptyList())).distinct(),
+            AmbitionAdoption.isAmbition(goal) && active,
+            AmbitionAdoption.isAmbition(goal) && goal.status in setOf(GoalStatus.ACTIVE, GoalStatus.MAINTAIN, GoalStatus.PAUSED))
+    }
+
+    private fun date(at: Long, zone: ZoneId) = Instant.ofEpochMilli(at).atZone(zone).toLocalDate().toString()
+    private fun number(value: Double) = if (value.isFinite()) BigDecimal.valueOf(value).stripTrailingZeros().toPlainString() else "à préciser"
+    private fun status(value: GoalStatus) = when (value) {
+        GoalStatus.ACTIVE -> "Active"
+        GoalStatus.MAINTAIN -> "En entretien"
+        GoalStatus.PAUSED -> "En pause"
+        GoalStatus.COMPLETE -> "Terminée"
+        GoalStatus.ABANDONED -> "Abandonnée"
+        GoalStatus.ARCHIVED -> "Archivée"
+    }
+}

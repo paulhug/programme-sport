@@ -54,7 +54,7 @@ import com.programmesport.*
         if (surfaces.isEmpty()) Text("Surfaces et difficulté technique : non renseignées par cette source.")
         else {
             Text("Revêtements fournis · ${number(suppliedDistance / 1000)} km de données", style = MaterialTheme.typography.labelLarge)
-            Text("Touchez une surface pour explorer ses accès et ses passages. Les barres comparent uniquement les distances fournies.", style = MaterialTheme.typography.bodySmall)
+            Text("Touche une surface pour explorer ses accès et ses passages. Les barres comparent uniquement les distances fournies.", style = MaterialTheme.typography.bodySmall)
             surfaces.take(12).forEach { entry ->
                 Surface(onClick = {
                     if (haptics) feedback.performHapticFeedback(HapticFeedbackType.TextHandleMove)

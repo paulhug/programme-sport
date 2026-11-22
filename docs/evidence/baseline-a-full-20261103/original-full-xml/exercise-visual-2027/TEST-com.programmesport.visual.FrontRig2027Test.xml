@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.visual.FrontRig2027Test" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:01:09.120Z" hostname="9539f5c5dc39" time="1.313">
+  <properties/>
+  <testcase name="abductionSpreadsTheLimbInThePlaneOfTheImage" classname="com.programmesport.visual.FrontRig2027Test" time="0.0"/>
+  <testcase name="flankViewRestsOnTheLowerForearmAndFootInLightAndDark" classname="com.programmesport.visual.FrontRig2027Test" time="0.135"/>
+  <testcase name="whatTheFrontViewCannotDrawIsRefused" classname="com.programmesport.visual.FrontRig2027Test" time="0.001"/>
+  <testcase name="aCurvedSpineRoundsAndHollowsTheBackBetweenTheSameSupports" classname="com.programmesport.visual.FrontRig2027Test" time="0.952"/>
+  <testcase name="frontViewRendersInLightAndDarkWithFrontMuscles" classname="com.programmesport.visual.FrontRig2027Test" time="0.122"/>
+  <testcase name="backViewRendersInLightAndDarkWithBackMuscles" classname="com.programmesport.visual.FrontRig2027Test" time="0.1"/>
+  <testcase name="flexionTowardTheViewerIsForeshortenedNeverLengthened" classname="com.programmesport.visual.FrontRig2027Test" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

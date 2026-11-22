@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.FunctionalConvergenceRepositoryTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:25:35.825Z" hostname="9539f5c5dc39" time="3.249">
+  <properties/>
+  <testcase name="editingAResultDoesNotReviveAnActivityExplicitlyCancelledInTheJournal" classname="com.programmesport.adaptive.FunctionalConvergenceRepositoryTest" time="0.238"/>
+  <testcase name="correctionDowngradesCompletedToPartialThenAbandonedWithoutChangingIdentity" classname="com.programmesport.adaptive.FunctionalConvergenceRepositoryTest" time="0.221"/>
+  <testcase name="correctionInvalidatesReviewedWeekAndCannotConfirmStaleP4" classname="com.programmesport.adaptive.FunctionalConvergenceRepositoryTest" time="0.432"/>
+  <testcase name="outdoorReviewAndRestoreKeepTheSameFactsWithoutPromotingAnUnverifiedOuting" classname="com.programmesport.adaptive.FunctionalConvergenceRepositoryTest" time="2.354"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

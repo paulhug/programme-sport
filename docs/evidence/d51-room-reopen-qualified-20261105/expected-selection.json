@@ -1,0 +1,33 @@
+{
+  "phase": "repository-backed persistence",
+  "pendingContracts": false,
+  "patterns": {
+    "app-ui": [
+      "com.programmesport.adaptive.BenchmarkHealthPersistenceJourneyTest.explicitlyConfirmedFractionalHealthDistanceSurvivesRealJournalCloseAndReopen"
+    ]
+  },
+  "expectedClasses": [
+    "com.programmesport.adaptive.BenchmarkHealthPersistenceJourneyTest"
+  ],
+  "expectedCaseCounts": {
+    "com.programmesport.adaptive.BenchmarkHealthPersistenceJourneyTest": 1
+  },
+  "declaredMethods": {
+    "com.programmesport.adaptive.BenchmarkHealthPersistenceJourneyTest": [
+      "explicitlyConfirmedFractionalHealthDistanceSurvivesRealJournalCloseAndReopen"
+    ]
+  },
+  "sourceFiles": {
+    "com.programmesport.adaptive.BenchmarkHealthPersistenceJourneyTest": "app-ui/src/test/kotlin/com/programmesport/adaptive/BenchmarkHealthPersistenceJourneyTest.kt"
+  },
+  "sdkMultiplicities": {
+    "com.programmesport.adaptive.BenchmarkHealthPersistenceJourneyTest": 1
+  },
+  "allowedRawNames": {
+    "com.programmesport.adaptive.BenchmarkHealthPersistenceJourneyTest": [
+      "explicitlyConfirmedFractionalHealthDistanceSurvivesRealJournalCloseAndReopen"
+    ]
+  },
+  "compileAndLint": false,
+  "expectedRedStatuses": {}
+}

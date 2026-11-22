@@ -63,7 +63,7 @@ internal fun ReadinessSheet(scene: ReadinessScene, onAction: () -> Unit, dismiss
 internal fun ReadinessDetails(scene: ReadinessScene, onAction: () -> Unit) {
     Column(Modifier.fillMaxWidth().padding(horizontal = Spacing.pageMargin).padding(bottom = 28.dp).testTag("assistant-readiness"),
         verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text("OÙ EN EST LE MODÈLE", style = SportType.overline, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text("Où en est le modèle", style = SportType.overline, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(scene.headlineFr, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold, modifier = Modifier.semantics { heading() })
         Text(scene.bodyFr, style = MaterialTheme.typography.bodyMedium)
         Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = .5f), modifier = Modifier.fillMaxWidth()) {

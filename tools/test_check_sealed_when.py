@@ -11,7 +11,11 @@ valeurs et un `when` en couvrait cinq. Meme famille, meme cout — un tour de CI
 et le controle ne couvrait alors que les hierarchies scellees.
 """
 
+import contextlib
+import io
 import pathlib
+from unittest.mock import patch
+import check_sealed_when as checker
 import tempfile
 import unittest
 
@@ -248,6 +252,117 @@ class Homonyms(unittest.TestCase):
             families = enum_families(paths)
             self.assertNotIn("Kind", families)
             self.assertIn("Kind", AMBIGUOUS)
+
+
+class QualifiedSealedRegressions(unittest.TestCase):
+    TYPES = """internal sealed interface BodySceneState {
+    data object Reading : BodySceneState
+    data class Read(val scene: BodyLayerScene, val figure: NativeDrawOps?) : BodySceneState
+    data class Failed(val reason: String) : BodySceneState
+}
+internal sealed interface BodyReading {
+    data object Reading : BodyReading
+    data class Read(val load: BodyLoad2027, val figure: NativeDrawOps?) : BodyReading
+    data class Failed(val reason: String) : BodyReading
+}
+"""
+
+    def scan(self, source):
+        with tempfile.TemporaryDirectory() as directory:
+            root=pathlib.Path(directory)
+            (root/'tools').mkdir();(root/'app-ui/src').mkdir(parents=True)
+            (root/'app-ui/src/Example.kt').write_text(source,encoding='utf-8')
+            output=io.StringIO()
+            with patch.object(checker,'__file__',str(root/'tools/check_sealed_when.py')),contextlib.redirect_stdout(output):
+                result=checker.main()
+            return result,output.getvalue()
+
+    def test_actual_body_read_failed_and_reading_object_labels_are_exhaustive(self):
+        for family in ('BodySceneState','BodyReading'):
+            source=self.TYPES+f"""fun describe() = when (val state = reading) {{
+    is {family}.Read -> state.figure
+    is {family}.Failed -> state.reason
+    {family}.Reading -> null
+}}
+"""
+            with self.subTest(family=family): self.assertEqual(0,self.scan(source)[0])
+
+    def test_missing_object_is_reported_only_for_its_qualified_family(self):
+        code=self.TYPES+"""fun describe() = when (val state = reading) {
+    is BodySceneState.Read -> state.figure
+    is BodySceneState.Failed -> state.reason
+}
+"""
+        result,output=self.scan(code)
+        self.assertEqual(1,result)
+        self.assertIn('BodySceneState.Reading',output)
+        self.assertNotIn('`when` sur BodyReading',output)
+
+    def test_actual_capability_object_labels_and_same_line_branches_are_read(self):
+        source="""sealed interface CapabilityRequest {
+    data object WeekReview:CapabilityRequest
+    data object AdoptWeek:CapabilityRequest
+    data class ReplaceWeeklyBudget(val minutes:Map<Int,Int>?):CapabilityRequest
+    data object Goals:CapabilityRequest
+    data object Programs:CapabilityRequest
+}
+fun id(request:CapabilityRequest):String=when(request) {
+    CapabilityRequest.WeekReview -> "read_week"
+    CapabilityRequest.AdoptWeek -> "accept_week"
+    is CapabilityRequest.ReplaceWeeklyBudget -> "modify_weekly_budget"
+    CapabilityRequest.Goals->"read_goals";CapabilityRequest.Programs->"read_programs"
+}
+"""
+        self.assertEqual(0,self.scan(source)[0])
+        self.assertEqual(1,self.scan(source.replace('CapabilityRequest.AdoptWeek -> "accept_week"',''))[0])
+
+    def test_actual_capability_branch_bodies_do_not_become_assistant_operation_labels(self):
+        source="""enum class AssistantOperation { READ_LOCAL, NAVIGATE, ANALYSE_LOCAL, WRITE_LOCAL, EXPORT, DELETE, CLOUD }
+enum class CapabilityEffect { READ, CALCULATE, NAVIGATE, PREPARE }
+val operation=when(contract.effect) {
+    CapabilityEffect.READ->AssistantOperation.READ_LOCAL;CapabilityEffect.CALCULATE->AssistantOperation.ANALYSE_LOCAL
+    CapabilityEffect.NAVIGATE->AssistantOperation.NAVIGATE;CapabilityEffect.PREPARE->AssistantOperation.WRITE_LOCAL
+}
+"""
+        self.assertEqual(0,self.scan(source)[0])
+        self.assertEqual(1,self.scan(source.replace('CapabilityEffect.PREPARE->AssistantOperation.WRITE_LOCAL',''))[0])
+
+    def test_an_outer_else_still_covers_the_family_after_label_extraction(self):
+        source=self.TYPES+"""fun describe() = when (state) {
+    is BodySceneState.Read -> state.figure
+    is BodySceneState.Failed -> state.reason
+    else -> null
+}
+"""
+        self.assertEqual(0,self.scan(source)[0])
+
+    def test_body_type_checks_and_nested_else_do_not_change_the_outer_labels(self):
+        source=self.TYPES+"""fun describe() = when (state) {
+    is BodySceneState.Read -> { when (flag) { else -> state.figure } }
+    is BodySceneState.Failed -> state.reason
+}
+"""
+        self.assertEqual(1,self.scan(source)[0])
+        only_body=self.TYPES+"""fun describe() = when (flag) {
+    true -> { require(x is BodySceneState.Read); require(y is BodySceneState.Failed) }
+    false -> 0
+}
+"""
+        self.assertEqual(0,self.scan(only_body)[0])
+
+    def test_top_level_subtypes_and_sealed_supertype_labels_remain_checked(self):
+        source="""sealed interface Parent
+sealed interface Group:Parent
+class First:Group
+class Second:Group
+class Other:Parent
+class Last:Parent
+fun f(p:Parent)=when(p) { is Group -> 1; is Other -> 2 }
+"""
+        result,output=self.scan(source)
+        self.assertEqual(1,result)
+        self.assertIn('Parent.Last',output)
+        self.assertEqual(0,self.scan(source.replace('is Other -> 2','is Other -> 2; is Last -> 3'))[0])
 
 
 if __name__ == "__main__":

@@ -1,0 +1,139 @@
+{
+  "source": "d5508548576cb00913c93b6919eb8e530cfc8a35",
+  "tree": "528d396eae4c7d10b9ca2f5d53329796833b85d1",
+  "tests": 68.0,
+  "failures": 0.0,
+  "errors": 0.0,
+  "appTests": 57,
+  "coreTests": 11,
+  "overlays": [],
+  "suites": [
+    {
+      "group": "assistant-native18",
+      "name": "com.programmesport.adaptive.InferencePreparationRaceTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "ignored": 0,
+      "xml": "xml/assistant-native18/TEST-com.programmesport.adaptive.InferencePreparationRaceTest.xml",
+      "sha256": "1A5BA1BCE3A1FFCDB1F8FA8F95498FBBE965DF2C822EB40EA22FDE2971333A5C"
+    },
+    {
+      "group": "assistant-native18",
+      "name": "com.programmesport.adaptive.NativeChatStopQuiescenceTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "ignored": 0,
+      "xml": "xml/assistant-native18/TEST-com.programmesport.adaptive.NativeChatStopQuiescenceTest.xml",
+      "sha256": "061DF96C038258B747FFD4859E8C7009F953CFC0C0ABB224FEA858E9DAA247C4"
+    },
+    {
+      "group": "assistant-native18",
+      "name": "com.programmesport.adaptive.NativeStopReceptionTest",
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "ignored": 0,
+      "xml": "xml/assistant-native18/TEST-com.programmesport.adaptive.NativeStopReceptionTest.xml",
+      "sha256": "2AFCF625B6F893B0669E51C4C89FCC1D9188C7E8E1024CF6E0438A117C7F0DFC"
+    },
+    {
+      "group": "assistant-native18",
+      "name": "com.programmesport.adaptive.NativeTaskWorkerTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "ignored": 0,
+      "xml": "xml/assistant-native18/TEST-com.programmesport.adaptive.NativeTaskWorkerTest.xml",
+      "sha256": "4D94C69BD72E552D53791AC74FC91CF82740AEA19BE4052D177409E7131CB98A"
+    },
+    {
+      "group": "assistant-cloud-transport18",
+      "name": "com.programmesport.adaptive.CloudReceptionContractTest",
+      "tests": 12,
+      "failures": 0,
+      "errors": 0,
+      "ignored": 0,
+      "xml": "xml/assistant-cloud-transport18/TEST-com.programmesport.adaptive.CloudReceptionContractTest.xml",
+      "sha256": "6FD5229855783C24629635E53DB5E56B464257CFD9C62310AE4DC066409C68AE"
+    },
+    {
+      "group": "assistant-cloud-transport18",
+      "name": "com.programmesport.adaptive.CloudToolOwnershipTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "ignored": 0,
+      "xml": "xml/assistant-cloud-transport18/TEST-com.programmesport.adaptive.CloudToolOwnershipTest.xml",
+      "sha256": "A200B5D6B30ABD733A67D991D6238D927DEE1E19E17D04F74367C9368C5CDDA9"
+    },
+    {
+      "group": "assistant-cloud-transport18",
+      "name": "com.programmesport.adaptive.CloudToolRoundLimitTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "ignored": 0,
+      "xml": "xml/assistant-cloud-transport18/TEST-com.programmesport.adaptive.CloudToolRoundLimitTest.xml",
+      "sha256": "4EAD4758DD0C560A75B0809C532ACE44EB48A7AF4B39DA42D7919B4B5E2B7D98"
+    },
+    {
+      "group": "assistant-cloud-transport18",
+      "name": "com.programmesport.adaptive.CloudTransportRevocationBoundaryTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "ignored": 0,
+      "xml": "xml/assistant-cloud-transport18/TEST-com.programmesport.adaptive.CloudTransportRevocationBoundaryTest.xml",
+      "sha256": "29697373D1AE30EFCE4EC8C9FF510F8946FB40BDAD8E217A591BB15C8F025FE0"
+    },
+    {
+      "group": "assistant-cloud-revocation18",
+      "name": "com.programmesport.adaptive.CloudAccessRevocationTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "ignored": 0,
+      "xml": "xml/assistant-cloud-revocation18/TEST-com.programmesport.adaptive.CloudAccessRevocationTest.xml",
+      "sha256": "8B8372876074273800089E5C10579243457132F8C5456CF09D116A52F0160A87"
+    },
+    {
+      "group": "assistant-cloud-application18",
+      "name": "com.programmesport.adaptive.CloudApplicationFlowTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "ignored": 0,
+      "xml": "xml/assistant-cloud-application18/TEST-com.programmesport.adaptive.CloudApplicationFlowTest.xml",
+      "sha256": "BDC471C9337CFCB157E93EDA68218EDA88999B7DD401A7BDEA2643E7E4997E69"
+    },
+    {
+      "group": "assistant-core18",
+      "name": "com.programmesport.AssistantToolboxTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "ignored": 0,
+      "xml": "xml/assistant-core18/TEST-com.programmesport.AssistantToolboxTest.xml",
+      "sha256": "434BF9A1A954995D308D9C15F3A08DEA11D68D5D96CB650EB17484BF4E371F25"
+    },
+    {
+      "group": "assistant-core18",
+      "name": "com.programmesport.AssistantToolFailureTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "ignored": 0,
+      "xml": "xml/assistant-core18/TEST-com.programmesport.AssistantToolFailureTest.xml",
+      "sha256": "6BCA9EE7E68713A6F6A3CE8F6918F14ADD2D3007DA926A10A305FC75F9E3EDDE"
+    }
+  ],
+  "source19ChangesNotIncluded": [
+    "dabfc711",
+    "62763521",
+    "d9ae4a2b"
+  ],
+  "noPhysicalJniQualification": true,
+  "noRealProviderGeneration": true
+}

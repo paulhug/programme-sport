@@ -38,7 +38,7 @@ class AquaticLearningJourneyTest {
         }
         compose.awaitOrDump("Accueil",20_000) { compose.onAllNodesWithTag("today-2027").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("find-feature").performClick()
-        compose.onNodeWithText("Que cherchez-vous ?").performTextInput("composer")
+        compose.onNodeWithText("Que cherches-tu ?").performTextInput("composer")
         compose.awaitOrDump("Studio",20_000) { compose.onAllNodesWithTag("global-search-hit-feature-builder").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("global-search-hit-feature-builder").performScrollTo().performClick()
         click("Mon parcours aquatique · préparer et faire le bilan")
@@ -82,7 +82,7 @@ class AquaticLearningJourneyTest {
         compose.repositoryFixture { model.repo.reset() }
         compose.awaitOrDump("chargé",20_000) { vm().state.value.loaded }
         compose.onNodeWithTag("find-feature").performClick()
-        compose.onNodeWithText("Que cherchez-vous ?").performTextInput("composer")
+        compose.onNodeWithText("Que cherches-tu ?").performTextInput("composer")
         compose.awaitOrDump("Studio",20_000) { compose.onAllNodesWithTag("global-search-hit-feature-builder").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("global-search-hit-feature-builder").performScrollTo().performClick()
         click("Mon parcours aquatique · préparer et faire le bilan")

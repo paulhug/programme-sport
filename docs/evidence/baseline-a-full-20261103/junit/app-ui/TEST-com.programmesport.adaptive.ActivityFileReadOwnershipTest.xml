@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.ActivityFileReadOwnershipTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:12:14Z" hostname="9539f5c5dc39" time="14.333">
+  <properties/>
+  <testcase name="aFailedReplacementKeepsTheReviewedActivitiesAndSelection" classname="com.programmesport.adaptive.ActivityFileReadOwnershipTest" time="5.267"/>
+  <testcase name="aCancelledProviderCannotReplaceTheNextPreviewWhenItsReadEventuallyReturns" classname="com.programmesport.adaptive.ActivityFileReadOwnershipTest" time="6.208"/>
+  <testcase name="aCommittedReviewCannotEraseANewerProviderPreview" classname="com.programmesport.adaptive.ActivityFileReadOwnershipTest" time="2.828"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

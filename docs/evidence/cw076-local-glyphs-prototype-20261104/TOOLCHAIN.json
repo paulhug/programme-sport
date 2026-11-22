@@ -1,0 +1,31 @@
+{
+  "package": "fontnik",
+  "version": "0.7.7",
+  "repository": {
+    "url": "git://github.com/mapbox/node-fontnik.git",
+    "type": "git"
+  },
+  "gitHead": "dd14aa539c4888d557f1eb0d9ce6a530b5a18567",
+  "dist": {
+    "shasum": "faa67204d15caea76856c7b735850a63ed61f878",
+    "tarball": "https://registry.npmjs.org/fontnik/-/fontnik-0.7.7.tgz",
+    "fileCount": 33,
+    "integrity": "sha512-ksIBy3itR4h8Gr6r7qYjqw+XZANdB0Xr/pCOC53Gx0qe+WTiTjSqVJ54sEzdyCwFPP8E6GuXPaxg7X+taBYpbw==",
+    "signatures": [
+      {
+        "sig": "MEUCIHFtdQtMZVtON+I7GXtHmTTrMbQaHP50A09JbUrs/9kYAiEApxtxYQmj0cdeIhUwMi+wQ3BkXZgBj1AiYakDDi5AGwY=",
+        "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+      }
+    ],
+    "unpackedSize": 3783101
+  },
+  "tgzSha256": "d93ebf03e611b2dee5ffce3c09457a24c9e163dfd355482716d6b90cc9173d81",
+  "nativeSha256": "7bf5a60fec6d0888aa7a2561f1b19041231ab74b35590d96392026d3a25dead9",
+  "node": "v24.19.0",
+  "fontTools": "4.61.1",
+  "installScriptsExecuted": false,
+  "npmDependenciesInstalled": false,
+  "apiGitHubAccess": "403 CONNECT proxy denied; registry.npmjs.org official package available and SRI verified",
+  "fontUpload": false,
+  "networkDuringGeneration": false
+}

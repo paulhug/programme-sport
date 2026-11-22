@@ -1,0 +1,524 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.6.0/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Configure project :app-ui
+Unable to initialize metrics, ensure /home/agent/.android is writable, details: /home/agent/.android/analytics.settings (No such file or directory)
+
+> Task :domain-model:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :domain-model:compileKotlin UP-TO-DATE
+> Task :domain-model:compileJava NO-SOURCE
+> Task :domain-model:processResources NO-SOURCE
+> Task :domain-model:classes UP-TO-DATE
+> Task :domain-model:jar UP-TO-DATE
+> Task :engine-core:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :engine-core:processResources UP-TO-DATE
+> Task :content:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :content:compileKotlin UP-TO-DATE
+> Task :content:compileJava NO-SOURCE
+> Task :content:processResources UP-TO-DATE
+> Task :content:classes UP-TO-DATE
+> Task :content:jar UP-TO-DATE
+> Task :engine-core:processTestResources UP-TO-DATE
+> Task :anatomy-v2:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :anatomy-v2:compileKotlin UP-TO-DATE
+> Task :anatomy-v2:compileJava NO-SOURCE
+> Task :anatomy-v2:processResources UP-TO-DATE
+> Task :anatomy-v2:classes UP-TO-DATE
+> Task :anatomy-v2:jar UP-TO-DATE
+> Task :exercise-media-v2:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :exercise-media-v2:compileKotlin UP-TO-DATE
+> Task :exercise-media-v2:compileJava NO-SOURCE
+> Task :exercise-media-v2:processResources UP-TO-DATE
+> Task :exercise-media-v2:classes UP-TO-DATE
+> Task :exercise-media-v2:jar UP-TO-DATE
+> Task :editorial-2027:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :editorial-2027:compileKotlin UP-TO-DATE
+> Task :editorial-2027:compileJava NO-SOURCE
+> Task :editorial-2027:processResources UP-TO-DATE
+> Task :editorial-2027:classes UP-TO-DATE
+> Task :editorial-2027:jar UP-TO-DATE
+> Task :experience-2027:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :map-v2:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :map-v2:compileKotlin UP-TO-DATE
+> Task :map-v2:compileJava NO-SOURCE
+> Task :map-v2:processResources NO-SOURCE
+> Task :map-v2:classes UP-TO-DATE
+> Task :map-v2:jar UP-TO-DATE
+> Task :route-safety-v2:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :route-safety-v2:compileKotlin UP-TO-DATE
+> Task :route-safety-v2:compileJava NO-SOURCE
+> Task :route-safety-v2:processResources NO-SOURCE
+> Task :route-safety-v2:classes UP-TO-DATE
+> Task :route-safety-v2:jar UP-TO-DATE
+> Task :experience-2027:processResources UP-TO-DATE
+> Task :outdoor-follow:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :outdoor-follow:processResources NO-SOURCE
+> Task :exercise-visual-2027:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :exercise-visual-2027:compileKotlin UP-TO-DATE
+> Task :exercise-visual-2027:compileJava NO-SOURCE
+> Task :exercise-visual-2027:processResources UP-TO-DATE
+> Task :exercise-visual-2027:classes UP-TO-DATE
+> Task :exercise-visual-2027:jar UP-TO-DATE
+> Task :app-ui:preBuild UP-TO-DATE
+> Task :app-ui:preDebugBuild UP-TO-DATE
+> Task :app-ui:generateDebugBuildConfig UP-TO-DATE
+> Task :app-ui:generateDebugResources UP-TO-DATE
+> Task :app-ui:packageDebugResources UP-TO-DATE
+> Task :connectors:preBuild UP-TO-DATE
+> Task :connectors:preDebugBuild UP-TO-DATE
+> Task :connectors:processDebugNavigationResources UP-TO-DATE
+> Task :data-local:preBuild UP-TO-DATE
+> Task :data-local:preDebugBuild UP-TO-DATE
+> Task :data-local:processDebugNavigationResources UP-TO-DATE
+> Task :app-ui:processDebugNavigationResources UP-TO-DATE
+> Task :app-ui:parseDebugLocalResources UP-TO-DATE
+> Task :app-ui:generateDebugRFile UP-TO-DATE
+> Task :connectors:generateDebugResources UP-TO-DATE
+> Task :connectors:packageDebugResources UP-TO-DATE
+> Task :connectors:parseDebugLocalResources UP-TO-DATE
+> Task :connectors:generateDebugRFile UP-TO-DATE
+> Task :connectors:javaPreCompileDebug UP-TO-DATE
+> Task :data-local:generateDebugResources UP-TO-DATE
+> Task :data-local:packageDebugResources UP-TO-DATE
+> Task :data-local:parseDebugLocalResources UP-TO-DATE
+> Task :data-local:generateDebugRFile UP-TO-DATE
+> Task :data-local:javaPreCompileDebug UP-TO-DATE
+> Task :app-ui:javaPreCompileDebug UP-TO-DATE
+> Task :connectors:writeDebugAarMetadata UP-TO-DATE
+> Task :data-local:writeDebugAarMetadata UP-TO-DATE
+> Task :app-ui:checkDebugAarMetadata UP-TO-DATE
+> Task :app-ui:mapDebugSourceSetPaths UP-TO-DATE
+> Task :app-ui:compileDebugNavigationResources UP-TO-DATE
+> Task :app-ui:mergeDebugResources UP-TO-DATE
+> Task :app-ui:createDebugCompatibleScreenManifests UP-TO-DATE
+> Task :app-ui:extractDeepLinksDebug UP-TO-DATE
+> Task :connectors:extractDeepLinksDebug UP-TO-DATE
+> Task :connectors:processDebugManifest UP-TO-DATE
+> Task :data-local:extractDeepLinksDebug UP-TO-DATE
+> Task :data-local:processDebugManifest UP-TO-DATE
+> Task :app-ui:processDebugMainManifest UP-TO-DATE
+> Task :app-ui:processDebugManifest UP-TO-DATE
+> Task :app-ui:processDebugManifestForPackage UP-TO-DATE
+> Task :connectors:mapDebugSourceSetPaths UP-TO-DATE
+> Task :connectors:compileDebugLibraryResources UP-TO-DATE
+> Task :data-local:mapDebugSourceSetPaths UP-TO-DATE
+> Task :data-local:compileDebugLibraryResources UP-TO-DATE
+> Task :app-ui:processDebugResources UP-TO-DATE
+> Task :app-ui:preDebugUnitTestBuild UP-TO-DATE
+> Task :app-ui:javaPreCompileDebugUnitTest UP-TO-DATE
+> Task :app-ui:generateDebugAssets UP-TO-DATE
+> Task :connectors:generateDebugAssets UP-TO-DATE
+> Task :connectors:mergeDebugAssets UP-TO-DATE
+> Task :data-local:generateDebugAssets UP-TO-DATE
+> Task :data-local:mergeDebugAssets UP-TO-DATE
+> Task :app-ui:mergeDebugAssets UP-TO-DATE
+> Task :app-ui:packageDebugUnitTestForUnitTest UP-TO-DATE
+> Task :app-ui:mergeDebugUnitTestManifest UP-TO-DATE
+> Task :app-ui:processDebugUnitTestManifest UP-TO-DATE
+> Task :app-ui:generateDebugUnitTestConfig UP-TO-DATE
+> Task :engine-core:compileKotlin
+w: file:///workspace/qualification-overlay19/engine-core/src/main/kotlin/com/programmesport/BodyCompositionPersonalReader.kt:80:47 Unnecessary safe call on a non-null receiver of type 'CapacityEvidence'.
+w: file:///workspace/qualification-overlay19/engine-core/src/main/kotlin/com/programmesport/CandidateCapacityReader.kt:179:25 Condition is always 'true'.
+w: file:///workspace/qualification-overlay19/engine-core/src/main/kotlin/com/programmesport/CandidateCapacityReader.kt:182:50 Condition is always 'true'.
+w: file:///workspace/qualification-overlay19/engine-core/src/main/kotlin/com/programmesport/CapabilityCatalog.kt:139:148 'when' is exhaustive so 'else' is redundant here.
+w: file:///workspace/qualification-overlay19/engine-core/src/main/kotlin/com/programmesport/CapabilityCatalog.kt:149:21 'when' is exhaustive so 'else' is redundant here.
+w: file:///workspace/qualification-overlay19/engine-core/src/main/kotlin/com/programmesport/CoachPeriodization.kt:105:40 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Long'.
+w: file:///workspace/qualification-overlay19/engine-core/src/main/kotlin/com/programmesport/CoachPeriodization.kt:105:64 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Long'.
+w: file:///workspace/qualification-overlay19/engine-core/src/main/kotlin/com/programmesport/GoalProgress.kt:110:67 Unnecessary safe call on a non-null receiver of type 'BenchmarkProtocol'.
+w: file:///workspace/qualification-overlay19/engine-core/src/main/kotlin/com/programmesport/GoalProgress.kt:110:104 Unnecessary safe call on a non-null receiver of type 'BenchmarkProtocol'.
+w: file:///workspace/qualification-overlay19/engine-core/src/main/kotlin/com/programmesport/GoalProgress.kt:111:69 Unnecessary safe call on a non-null receiver of type 'BenchmarkProtocol'.
+w: file:///workspace/qualification-overlay19/engine-core/src/main/kotlin/com/programmesport/GoalProgress.kt:112:41 Unnecessary safe call on a non-null receiver of type 'BenchmarkProtocol'.
+w: file:///workspace/qualification-overlay19/engine-core/src/main/kotlin/com/programmesport/Hrr60PersonalReader.kt:79:47 Unnecessary safe call on a non-null receiver of type 'CapacityEvidence'.
+w: file:///workspace/qualification-overlay19/engine-core/src/main/kotlin/com/programmesport/HyroxPrograms.kt:253:48 Unnecessary safe call on a non-null receiver of type 'ExerciseExposure'.
+w: file:///workspace/qualification-overlay19/engine-core/src/main/kotlin/com/programmesport/HyroxPrograms.kt:254:51 Unnecessary safe call on a non-null receiver of type 'ExerciseExposure'.
+w: file:///workspace/qualification-overlay19/engine-core/src/main/kotlin/com/programmesport/HyroxPrograms.kt:342:31 Condition is always 'true'.
+w: file:///workspace/qualification-overlay19/engine-core/src/main/kotlin/com/programmesport/HyroxPrograms.kt:344:41 Condition is always 'true'.
+w: file:///workspace/qualification-overlay19/engine-core/src/main/kotlin/com/programmesport/LiveSuggestions.kt:252:54 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Load'.
+w: file:///workspace/qualification-overlay19/engine-core/src/main/kotlin/com/programmesport/LoadedWalkPrograms.kt:84:67 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Long'.
+w: file:///workspace/qualification-overlay19/engine-core/src/main/kotlin/com/programmesport/LoadedWalkPrograms.kt:99:45 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Long'.
+w: file:///workspace/qualification-overlay19/engine-core/src/main/kotlin/com/programmesport/PaceQuestions.kt:105:54 Condition is always 'true'.
+w: file:///workspace/qualification-overlay19/engine-core/src/main/kotlin/com/programmesport/RouteDuration.kt:94:104 Condition is always 'true'.
+w: file:///workspace/qualification-overlay19/engine-core/src/main/kotlin/com/programmesport/RouteMath.kt:59:64 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Double'.
+w: file:///workspace/qualification-overlay19/engine-core/src/main/kotlin/com/programmesport/RunningPrograms.kt:76:121 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Int'.
+w: file:///workspace/qualification-overlay19/engine-core/src/main/kotlin/com/programmesport/RunningPrograms.kt:93:35 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Pair<Activity, Long>'.
+w: file:///workspace/qualification-overlay19/engine-core/src/main/kotlin/com/programmesport/RunningPrograms.kt:101:44 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Pair<Activity, Long>'.
+w: file:///workspace/qualification-overlay19/engine-core/src/main/kotlin/com/programmesport/RunningPrograms.kt:220:107 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Activity'.
+w: file:///workspace/qualification-overlay19/engine-core/src/main/kotlin/com/programmesport/SelfCompute.kt:352:33 Condition is always 'true'.
+w: file:///workspace/qualification-overlay19/engine-core/src/main/kotlin/com/programmesport/SelfCompute.kt:352:53 Condition is always 'true'.
+w: file:///workspace/qualification-overlay19/engine-core/src/main/kotlin/com/programmesport/SessionOnDemand.kt:388:99 Unnecessary non-null assertion (!!) on a non-null receiver of type 'RunSessionsOnDemand.Kind'.
+w: file:///workspace/qualification-overlay19/engine-core/src/main/kotlin/com/programmesport/SessionOnDemand.kt:805:17 Unnecessary safe call on a non-null receiver of type 'Plan'.
+w: file:///workspace/qualification-overlay19/engine-core/src/main/kotlin/com/programmesport/SessionOnDemandConversation.kt:225:31 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionKind'.
+w: file:///workspace/qualification-overlay19/engine-core/src/main/kotlin/com/programmesport/SessionReducer.kt:179:41 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Step'.
+w: file:///workspace/qualification-overlay19/engine-core/src/main/kotlin/com/programmesport/chemin/c4/CheminProjector.kt:98:25 Unnecessary safe call on a non-null receiver of type 'PathMethod'.
+w: file:///workspace/qualification-overlay19/engine-core/src/main/kotlin/com/programmesport/chemin/c5/D37PracticeRuntime.kt:22:81 Unnecessary safe call on a non-null receiver of type 'SourceRef'.
+w: file:///workspace/qualification-overlay19/engine-core/src/main/kotlin/com/programmesport/chemin/c5/D37PracticeRuntime.kt:23:19 Unnecessary safe call on a non-null receiver of type 'SourceRef'.
+w: file:///workspace/qualification-overlay19/engine-core/src/main/kotlin/com/programmesport/chemin/c5/D38LoadedMethods.kt:226:22 Unnecessary safe call on a non-null receiver of type 'Long'.
+w: file:///workspace/qualification-overlay19/engine-core/src/main/kotlin/com/programmesport/chemin/c5/D41UltraMethods.kt:124:22 Unnecessary safe call on a non-null receiver of type 'Long'.
+w: file:///workspace/qualification-overlay19/engine-core/src/main/kotlin/com/programmesport/chemin/c6/AmbitionProtocols.kt:296:37 Condition is always 'false'.
+w: file:///workspace/qualification-overlay19/engine-core/src/main/kotlin/com/programmesport/chemin/c6/AmbitionProtocols.kt:305:37 Condition is always 'false'.
+w: file:///workspace/qualification-overlay19/engine-core/src/main/kotlin/com/programmesport/chemin/c6/AmbitionProtocols.kt:312:37 Condition is always 'false'.
+
+> Task :engine-core:compileJava NO-SOURCE
+> Task :engine-core:classes UP-TO-DATE
+> Task :engine-core:jar
+> Task :engine-core:compileTestKotlin
+> Task :experience-2027:compileKotlin
+w: file:///workspace/qualification-overlay19/experience-2027/src/main/kotlin/com/programmesport/experience/chapters/Chapters.kt:388:64 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Double'.
+w: file:///workspace/qualification-overlay19/experience-2027/src/main/kotlin/com/programmesport/experience/copilot/AskComposer.kt:520:71 'when' is exhaustive so 'else' is redundant here.
+w: file:///workspace/qualification-overlay19/experience-2027/src/main/kotlin/com/programmesport/experience/health/HealthSync.kt:529:73 Unnecessary non-null assertion (!!) on a non-null receiver of type 'LocalDate'.
+w: file:///workspace/qualification-overlay19/experience-2027/src/main/kotlin/com/programmesport/experience/health/HealthSync.kt:530:34 Unnecessary non-null assertion (!!) on a non-null receiver of type 'BackfillWindow'.
+w: file:///workspace/qualification-overlay19/experience-2027/src/main/kotlin/com/programmesport/experience/outdoor/OutdoorGuidanceSession.kt:495:104 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Long'.
+w: file:///workspace/qualification-overlay19/experience-2027/src/main/kotlin/com/programmesport/experience/outdoor/OutdoorGuidanceSession.kt:529:82 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Long'.
+w: file:///workspace/qualification-overlay19/experience-2027/src/main/kotlin/com/programmesport/experience/outdoor/OutdoorGuidanceSession.kt:558:77 Unnecessary non-null assertion (!!) on a non-null receiver of type 'ManeuverInput2027'.
+w: file:///workspace/qualification-overlay19/experience-2027/src/main/kotlin/com/programmesport/experience/outdoor/OutdoorGuidanceSession.kt:562:26 Unnecessary non-null assertion (!!) on a non-null receiver of type 'ManeuverInput2027'.
+w: file:///workspace/qualification-overlay19/experience-2027/src/main/kotlin/com/programmesport/experience/timeline/LifeTimeline.kt:466:13 'when' is exhaustive so 'else' is redundant here.
+w: file:///workspace/qualification-overlay19/experience-2027/src/main/kotlin/com/programmesport/experience/training/SessionSwitch.kt:430:98 Unnecessary safe call on a non-null receiver of type 'SwitchSport'.
+
+> Task :experience-2027:compileJava NO-SOURCE
+> Task :experience-2027:classes UP-TO-DATE
+> Task :experience-2027:jar UP-TO-DATE
+
+> Task :outdoor-follow:compileKotlin
+w: file:///workspace/qualification-overlay19/outdoor-follow/src/main/kotlin/com/programmesport/nav/LiveGuidance.kt:184:84 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Double'.
+w: file:///workspace/qualification-overlay19/outdoor-follow/src/main/kotlin/com/programmesport/outing/Roadbook.kt:267:69 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Long'.
+
+> Task :outdoor-follow:compileJava NO-SOURCE
+> Task :outdoor-follow:classes UP-TO-DATE
+> Task :outdoor-follow:jar UP-TO-DATE
+
+> Task :engine-core:compileTestKotlin
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/AssessmentBatteryTypedCausesTest.kt:172:36 Unnecessary non-null assertion (!!) on a non-null receiver of type 'RemovedTestFact'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/AssessmentBatteryTypedCausesTest.kt:352:42 Unnecessary non-null assertion (!!) on a non-null receiver of type 'RemovedTestFact'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/AssessmentBatteryTypedCausesTest.kt:387:46 Unnecessary non-null assertion (!!) on a non-null receiver of type 'RecordedCoursePace'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/AssessmentBatteryTypedCausesTest.kt:390:49 Unnecessary non-null assertion (!!) on a non-null receiver of type 'TrialPreparation'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/AssessmentBatteryTypedCausesTest.kt:391:49 Unnecessary non-null assertion (!!) on a non-null receiver of type 'TrialPreparation'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/AssessmentBatteryTypedCausesTest.kt:392:49 Unnecessary non-null assertion (!!) on a non-null receiver of type 'TrialPreparation'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/AssessmentBatteryTypedCausesTest.kt:393:42 Unnecessary non-null assertion (!!) on a non-null receiver of type 'TrialPreparation'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/AssessmentBatteryTypedCausesTest.kt:412:29 Unnecessary non-null assertion (!!) on a non-null receiver of type 'TrialLoad'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/AssessmentBatteryTypedCausesTest.kt:413:29 Unnecessary non-null assertion (!!) on a non-null receiver of type 'TrialLoad'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/AssistantIntelligenceTest.kt:189:43 Unnecessary non-null assertion (!!) on a non-null receiver of type 'RecalibrationState'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/AssistantIntelligenceTest.kt:223:35 Unnecessary non-null assertion (!!) on a non-null receiver of type 'RecalibrationState'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/AtlasChoiceTest.kt:95:47 Unnecessary non-null assertion (!!) on a non-null receiver of type 'RouteRequest'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/AtlasChoiceTest.kt:115:47 Unnecessary non-null assertion (!!) on a non-null receiver of type 'RouteNetworkRank.Report'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/BrickProgramsBudgetTest.kt:52:42 Unnecessary non-null assertion (!!) on a non-null receiver of type 'MultisportContract.MultisportSession'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/BrickProgramsBudgetTest.kt:57:54 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Plan'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/BrickProgramsBudgetTest.kt:60:42 Unnecessary non-null assertion (!!) on a non-null receiver of type 'MultisportContract.MultisportSession'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/BrickProgramsBudgetTest.kt:88:36 Unnecessary non-null assertion (!!) on a non-null receiver of type 'MultisportContract.MultisportSession'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/BrickProgramsBudgetTest.kt:89:36 Unnecessary non-null assertion (!!) on a non-null receiver of type 'MultisportContract.MultisportSession'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/BrickProgramsBudgetTest.kt:140:45 Unnecessary non-null assertion (!!) on a non-null receiver of type 'MultisportContract.MultisportSession'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/BrickUnequalBudgetReceptionTest.kt:24:53 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Plan'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/CapabilityCatalogTest.kt:83:49 Unnecessary non-null assertion (!!) on a non-null receiver of type 'CapabilityResult'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/CheminC1CorpusReplayTest.kt:264:44 Redundant creation of Json format. Creating instances for each use can be slow.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/CoachCycle029Test.kt:79:63 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Goal'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/CoachPlannerCoherenceTest.kt:373:82 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandPlan'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/CoachPlannerCoherenceTest.kt:406:82 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SportPlanner.Plan'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/CoachPlannerCoherenceTest.kt:452:38 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SportPlanner.Plan'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/CoachPlannerCoherenceTest.kt:452:77 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SportPlanner.Plan'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/CoachPlannerCoherenceTest.kt:453:41 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SportPlanner.Plan'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/CoachPlannerCoherenceTest.kt:455:37 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SportPlanner.Plan'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/CoachPlannerCoherenceTest.kt:473:40 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SportPlanner.Plan'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/CoachPlannerCoherenceTest.kt:474:40 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SportPlanner.Plan'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/CoachPlannerCoherenceTest.kt:481:37 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SportPlanner.Plan'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/CoachPlannerCoherenceTest.kt:507:39 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SportPlanner.Plan'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/CoachPlannerCoherenceTest.kt:520:47 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SportPlanner.Plan'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/CoachPlannerCoherenceTest.kt:550:32 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SportPlanner.Plan'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/CoachPlannerCoherenceTest.kt:573:37 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SportPlanner.Plan'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/CoachPlannerCoherenceTest.kt:624:49 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SportPlanner.Plan'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/CoachPlannerCoherenceTest.kt:666:57 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SportPlanner.Plan'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/CooperTrainingZonesD44Test.kt:103:60 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SportReasons.Reference'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/CooperTrainingZonesD44Test.kt:103:115 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SportReasons.Reference'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/CooperTrainingZonesD44Test.kt:116:117 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SportReasons.Reference'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/CooperTrainingZonesD44Test.kt:154:103 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SportReasons.Reference'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/CooperTrainingZonesD44Test.kt:157:47 Unnecessary non-null assertion (!!) on a non-null receiver of type 'StepPrescriptions.Pace'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/CwEngines002ContractsTest.kt:142:125 Unnecessary non-null assertion (!!) on a non-null receiver of type 'StepPrescriptions.Pace'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/CwEngines002ContractsTest.kt:185:86 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Plan'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/CwEngines002TypedTest.kt:92:100 Unnecessary non-null assertion (!!) on a non-null receiver of type 'StepPrescriptions.Pace'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/EnduranceProgressTest.kt:53:37 Unnecessary non-null assertion (!!) on a non-null receiver of type 'EnduranceComparison'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/EnduranceProgressTest.kt:69:33 Unnecessary non-null assertion (!!) on a non-null receiver of type 'EndurancePoint'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/EnduranceProgressTest.kt:151:34 Unnecessary non-null assertion (!!) on a non-null receiver of type 'EndurancePoint'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/EnduranceProgressTest.kt:191:37 Unnecessary non-null assertion (!!) on a non-null receiver of type 'EndurancePoint'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/EnduranceProgressTest.kt:216:33 Unnecessary non-null assertion (!!) on a non-null receiver of type 'EndurancePoint'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/EnduranceProgressTest.kt:217:33 Unnecessary non-null assertion (!!) on a non-null receiver of type 'EndurancePoint'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/EnduranceProgressTest.kt:218:33 Unnecessary non-null assertion (!!) on a non-null receiver of type 'EndurancePoint'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/EnduranceProgressTest.kt:219:33 Unnecessary non-null assertion (!!) on a non-null receiver of type 'EndurancePoint'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/EnduranceProgressTest.kt:220:33 Unnecessary non-null assertion (!!) on a non-null receiver of type 'EndurancePoint'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/EnduranceProgressTest.kt:277:42 Unnecessary non-null assertion (!!) on a non-null receiver of type 'EndurancePoint'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/EnduranceProgressTest.kt:278:42 Unnecessary non-null assertion (!!) on a non-null receiver of type 'EndurancePoint'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/FirstTrainingTest.kt:58:35 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandPlan'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/FirstTrainingTest.kt:98:39 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandPlan'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/FirstTrainingTest.kt:126:36 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandPlan'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/FirstTrainingTest.kt:165:31 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Plan'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/FirstTrainingTest.kt:210:27 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Plan'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/GeoFidelityTest.kt:32:78 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Double'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/GeoFidelityTest.kt:76:64 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Int'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/LoadedWalkIntentTransitionsTest.kt:19:38 Unnecessary non-null assertion (!!) on a non-null receiver of type 'LoadedWalkDose'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/LoadedWalkIntentTransitionsTest.kt:76:38 Unnecessary non-null assertion (!!) on a non-null receiver of type 'LoadedWalkDose'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/LoadedWalkIntentTransitionsTest.kt:94:42 Unnecessary non-null assertion (!!) on a non-null receiver of type 'LoadedWalkDose'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/LoadedWalkProgramsTest.kt:20:83 Unnecessary non-null assertion (!!) on a non-null receiver of type 'LoadedWalkDose'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/LoadedWalkProgramsTest.kt:23:91 Unnecessary non-null assertion (!!) on a non-null receiver of type 'LoadedWalkDose'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/LocalBrain167ReplayTest.kt:81:43 Redundant creation of Json format. Creating instances for each use can be slow.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/M6ExistingSolversEvidenceTest.kt:41:39 Unnecessary non-null assertion (!!) on a non-null receiver of type 'MultisportContract.MultisportSession'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/MultisportOnDemandTest.kt:203:28 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandPlan'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/NextSportSessionTest.kt:84:61 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Plan'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/OutdoorProgressTest.kt:261:63 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Double'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/OutdoorProgressTest.kt:261:98 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Double'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/OutdoorProgressTest.kt:262:50 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Double'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/PainPhrasesTest.kt:35:15 Name contains character(s) that can cause problems on Windows: "
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/PerformanceReviewTest.kt:73:44 Unnecessary non-null assertion (!!) on a non-null receiver of type 'ComparableReference'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/PerformanceReviewTest.kt:74:62 Unnecessary non-null assertion (!!) on a non-null receiver of type 'ComparableReference'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/PerformanceReviewTest.kt:88:33 Unnecessary non-null assertion (!!) on a non-null receiver of type 'PerformancePoint'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/PerformanceReviewTest.kt:177:46 Unnecessary non-null assertion (!!) on a non-null receiver of type 'HistoricalEstimate'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/PersonalHyroxChainTest.kt:112:66 Unnecessary non-null assertion (!!) on a non-null receiver of type 'HyroxChain.Chain'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/PortableHealthBackupTest.kt:27:69 Expression is unused.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/RaceKitRunTest.kt:34:88 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Plan'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/RunSessionsOnDemandD37Test.kt:59:58 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Plan'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/RunSessionsOnDemandD37Test.kt:60:39 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Plan'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/RunSessionsOnDemandD37Test.kt:63:88 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Plan'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/RunSessionsOnDemandTest.kt:71:25 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandPlan'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/RunSessionsOnDemandTest.kt:73:26 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandPlan'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/RunSessionsOnDemandTest.kt:292:61 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandPlan'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/SelfModelETest.kt:141:110 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/SelfModelETest.kt:278:60 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Double'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/SelfModelETest.kt:279:52 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Double'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/SessionFocusTest.kt:78:23 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandPlan'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/SessionFocusTest.kt:203:32 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandPlan'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/SessionFocusTest.kt:250:23 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandPlan'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/SessionOnDemandBridgeTest.kt:102:37 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Session'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/SessionOnDemandBridgeTest.kt:103:37 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Session'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/SessionOnDemandConversationTest.kt:258:88 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandPlan'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/SessionOnDemandDurationTest.kt:127:59 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandPlan'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/SessionOnDemandDurationTest.kt:313:38 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandPlan'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/SessionOnDemandTest.kt:124:33 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandPlan'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/SessionOnDemandTest.kt:224:33 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandPlan'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/SessionOnDemandTest.kt:234:68 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandPlan'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/SessionOnDemandTest.kt:244:59 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandPlan'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/SessionOnDemandTest.kt:247:34 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandPlan'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/SessionOnDemandTest.kt:266:33 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandPlan'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/SessionOnDemandTest.kt:445:33 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandPlan'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/SessionOnDemandTest.kt:475:33 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandPlan'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/SessionOnDemandTest.kt:567:33 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandPlan'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/SessionOnDemandTest.kt:724:33 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandPlan'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/SessionOnDemandTest.kt:735:68 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandPlan'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/SessionOnDemandVolumeTest.kt:122:38 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandPlan'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/SessionOnDemandVolumeTest.kt:178:56 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandPlan'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/SessionOnDemandVolumeTest.kt:178:104 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandPlan'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/SportIntegrationReadinessTest.kt:69:39 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandProposal'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/SportIntegrationReadinessTest.kt:118:40 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Plan'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/SportIntegrationReadinessTest.kt:145:40 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Plan'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/SportLab46IntegrationTest.kt:65:41 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandPlan'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/SportLab46IntegrationTest.kt:72:40 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandPlan'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/SportPlannerGoalAttributionTest.kt:80:178 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandPlan'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/SportPlannerGoalAttributionTest.kt:80:248 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandPlan'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/SportPlannerP5CommitmentsTest.kt:31:54 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SportPlanner.EngagementOccurrence'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/SportPlannerTest.kt:243:54 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandPlan'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/SportReceptionLoopTest.kt:334:26 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandProposal'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/SportReceptionLoopTest.kt:371:30 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandPlan'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/SportReceptionLoopTest.kt:394:37 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Plan'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/SportReceptionLoopTest.kt:399:21 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Plan'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/TrajectorySimulatorTest.kt:248:52 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandPlan'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/chemin/CheminC2BlindReplay.kt:93:51 Redundant creation of Json format. Creating instances for each use can be slow.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/chemin/c4/CheminProjectorJourneyTest.kt:73:98 Unnecessary safe call on a non-null receiver of type 'Magnitude'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/chemin/c4/CheminProjectorJourneyTest.kt:78:42 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Magnitude'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/chemin/c4/D42CoverageRoutingTest.kt:96:62 Unnecessary non-null assertion (!!) on a non-null receiver of type 'PathMethod'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/chemin/c4/D42CoverageRoutingTest.kt:98:133 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Goal'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/chemin/c4/D42OfficialRoadEvidenceTest.kt:34:50 Unnecessary non-null assertion (!!) on a non-null receiver of type 'CapacityDatum'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/chemin/c4/methods/PathMethodsTest.kt:44:32 Unnecessary non-null assertion (!!) on a non-null receiver of type 'PathMethod'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/chemin/c4/methods/PathMethodsTest.kt:45:45 Unnecessary non-null assertion (!!) on a non-null receiver of type 'PathMethod'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/chemin/c4/methods/PathMethodsTest.kt:56:26 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Goal'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/chemin/c4/methods/PathMethodsTest.kt:57:41 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Goal'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/chemin/c4/methods/PathMethodsTest.kt:156:98 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Goal'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/chemin/c4/methods/PathMethodsTest.kt:157:54 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Goal'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/chemin/c5/D35CanonicalDeclarationsTest.kt:53:67 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Goal'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/chemin/c5/D35CanonicalDeclarationsTest.kt:55:79 Unnecessary non-null assertion (!!) on a non-null receiver of type 'PathMethod'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/chemin/c5/D35CanonicalDeclarationsTest.kt:56:28 Unnecessary non-null assertion (!!) on a non-null receiver of type 'PathMethod'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/chemin/c5/D35CanonicalDeclarationsTest.kt:58:55 Unnecessary non-null assertion (!!) on a non-null receiver of type 'PathMethod'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/chemin/c5/D35CanonicalDeclarationsTest.kt:202:68 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Goal'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/chemin/c5/D35CanonicalDeclarationsTest.kt:203:90 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Goal'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/chemin/c5/D35DownhillTest.kt:55:82 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Plan'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/chemin/c5/D35DownhillTest.kt:57:25 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Plan'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/chemin/c5/D35DownhillTest.kt:58:87 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Plan'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/chemin/c5/D35DownhillTest.kt:73:67 Unnecessary non-null assertion (!!) on a non-null receiver of type 'PathMethod'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/chemin/c5/D35HipRomTest.kt:37:99 Unnecessary non-null assertion (!!) on a non-null receiver of type 'PathMethod'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/chemin/c5/D35HipRomTest.kt:38:63 Unnecessary non-null assertion (!!) on a non-null receiver of type 'PathMethod'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/chemin/c5/D35HipRomTest.kt:40:24 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Plan'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/chemin/c5/D35HipRomTest.kt:103:87 Unnecessary non-null assertion (!!) on a non-null receiver of type 'PathMethod'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/chemin/c5/D35LegacyMethodsTest.kt:125:28 Unnecessary non-null assertion (!!) on a non-null receiver of type 'PathMethod'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/chemin/c5/D35LegacyMethodsTest.kt:181:39 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Magnitude'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/chemin/c5/D35LegacyMethodsTest.kt:182:41 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Magnitude'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/chemin/c5/D41UltraMethodsTest.kt:47:32 Unnecessary non-null assertion (!!) on a non-null receiver of type 'PathMethod'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/chemin/c5/D41UltraMethodsTest.kt:49:63 Unnecessary non-null assertion (!!) on a non-null receiver of type 'PathMethod'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/chemin/c5/D41UltraMethodsTest.kt:50:51 Unnecessary non-null assertion (!!) on a non-null receiver of type 'PathMethod'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/chemin/c5/D41UltraMethodsTest.kt:57:129 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Goal'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/chemin/c5/D41UltraMethodsTest.kt:105:63 Unnecessary non-null assertion (!!) on a non-null receiver of type 'PathMethod'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/chemin/c5/PersonalHyroxDeclarationAdapterTest.kt:86:98 Unnecessary non-null assertion (!!) on a non-null receiver of type 'PathMethod'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/chemin/c7/CheminC7ReplayTest.kt:182:38 Unnecessary non-null assertion (!!) on a non-null receiver of type 'PathProject'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/chemin/c7/HeldPathPlacementTest.kt:69:57 Unnecessary non-null assertion (!!) on a non-null receiver of type 'PathTimeEnvelope'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/chemin/c7/HeldPathPlacementTest.kt:70:57 Unnecessary non-null assertion (!!) on a non-null receiver of type 'PathTimeEnvelope'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/chemin/c7/HeldPathPlacementTest.kt:71:57 Unnecessary non-null assertion (!!) on a non-null receiver of type 'PathTimeEnvelope'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/chemin/c7/HeldPathPlacementTest.kt:71:102 Unnecessary non-null assertion (!!) on a non-null receiver of type 'PathTimeEnvelope'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/chemin/c7/HeldPathPlacementTest.kt:72:57 Unnecessary non-null assertion (!!) on a non-null receiver of type 'PathTimeEnvelope'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/chemin/c7/PathRevisionCoreSafetyTest.kt:79:39 Unnecessary non-null assertion (!!) on a non-null receiver of type 'PathProject'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/chemin/c7/PathRevisionPlanningAndContentTest.kt:41:101 Unnecessary non-null assertion (!!) on a non-null receiver of type 'PathRevisionProposal'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/chemin/c7/PathRevisionPlanningAndContentTest.kt:52:60 Unnecessary non-null assertion (!!) on a non-null receiver of type 'PathRevisionProposal'.
+w: file:///workspace/qualification-overlay19/engine-core/src/test/kotlin/com/programmesport/chemin/c7/PathRevisionPlanningAndContentTest.kt:53:43 Unnecessary non-null assertion (!!) on a non-null receiver of type 'PathRevisionProposal'.
+
+> Task :engine-core:compileTestJava NO-SOURCE
+> Task :engine-core:testClasses UP-TO-DATE
+> Task :engine-core:test
+
+> Task :connectors:compileDebugKotlin
+w: file:///workspace/qualification-overlay19/connectors/src/main/kotlin/com/programmesport/OfflineMapService.kt:78:34 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Int'.
+
+> Task :connectors:compileDebugJavaWithJavac NO-SOURCE
+> Task :connectors:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :connectors:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :connectors:processDebugJavaRes UP-TO-DATE
+> Task :data-local:kspDebugKotlin
+
+> Task :data-local:compileDebugKotlin
+w: file:///workspace/qualification-overlay19/data-local/src/main/kotlin/com/programmesport/ActiveSessionRuntime.kt:144:54 Unnecessary safe call on a non-null receiver of type 'Session'.
+w: file:///workspace/qualification-overlay19/data-local/src/main/kotlin/com/programmesport/LocalStore.kt:1147:97 Unnecessary safe call on a non-null receiver of type 'Activity'.
+w: file:///workspace/qualification-overlay19/data-local/src/main/kotlin/com/programmesport/LocalStore.kt:1578:46 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///workspace/qualification-overlay19/data-local/src/main/kotlin/com/programmesport/LocalStore.kt:2424:56 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///workspace/qualification-overlay19/data-local/src/main/kotlin/com/programmesport/ProofSourceReader.kt:28:83 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///workspace/qualification-overlay19/data-local/src/main/kotlin/com/programmesport/healtharchive/HealthDataStore.kt:459:141 Unnecessary non-null assertion (!!) on a non-null receiver of type 'JsonObject'.
+w: file:///workspace/qualification-overlay19/data-local/src/main/kotlin/com/programmesport/healtharchive/HealthPortableStore.kt:190:88 Unnecessary non-null assertion (!!) on a non-null receiver of type 'HealthImportRun'.
+w: file:///workspace/qualification-overlay19/data-local/src/main/kotlin/com/programmesport/healtharchive/HealthPortableStore.kt:201:46 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Throwable'.
+
+> Task :data-local:compileDebugJavaWithJavac NO-SOURCE
+> Task :data-local:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :data-local:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :data-local:processDebugJavaRes UP-TO-DATE
+> Task :app-ui:compileDebugKotlin
+w: file:///workspace/qualification-overlay19/app-ui/src/main/kotlin/com/programmesport/adaptive/ActivityFileImportScreen.kt:95:162 Redundant call of conversion method.
+w: file:///workspace/qualification-overlay19/app-ui/src/main/kotlin/com/programmesport/adaptive/AmbitionProtocol2027.kt:57:40 Condition is always 'true'.
+w: file:///workspace/qualification-overlay19/app-ui/src/main/kotlin/com/programmesport/adaptive/AmbitionRevisionController.kt:59:25 Condition is always 'true'.
+w: file:///workspace/qualification-overlay19/app-ui/src/main/kotlin/com/programmesport/adaptive/AndroidSceneViewport.kt:4:42 Non-public primary constructor is exposed via the generated 'copy()' method of the 'data' class.
+
+The generated 'copy()' will change its visibility in future releases.
+
+To suppress the warning do one of the following:
+- Annotate the data class with the '@ConsistentCopyVisibility' annotation.
+- Use the '-Xconsistent-data-class-copy-visibility' compiler flag.
+- Annotate the data class with the '@ExposedCopyVisibility' annotation 
+  (Discouraged, but can be used to keep binary compatibility).
+
+To learn more, see the documentation of the '@ConsistentCopyVisibility' and '@ExposedCopyVisibility' annotations.
+
+This will become an error in language version 2.5. See https://youtrack.jetbrains.com/issue/KT-11914.
+w: file:///workspace/qualification-overlay19/app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt:86:58 'static field TRIM_MEMORY_RUNNING_LOW: Int' is deprecated. Deprecated in Java.
+w: file:///workspace/qualification-overlay19/app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt:2144:52 Unnecessary non-null assertion (!!) on a non-null receiver of type 'BackupImportFile'.
+w: file:///workspace/qualification-overlay19/app-ui/src/main/kotlin/com/programmesport/adaptive/AssessmentBatteryScreen.kt:110:64 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///workspace/qualification-overlay19/app-ui/src/main/kotlin/com/programmesport/adaptive/Brief2027.kt:56:25 Condition is always 'false'.
+w: file:///workspace/qualification-overlay19/app-ui/src/main/kotlin/com/programmesport/adaptive/CapacitiesScreen.kt:63:76 Redundant call of conversion method.
+w: file:///workspace/qualification-overlay19/app-ui/src/main/kotlin/com/programmesport/adaptive/CapacitiesScreen.kt:73:112 Redundant call of conversion method.
+w: file:///workspace/qualification-overlay19/app-ui/src/main/kotlin/com/programmesport/adaptive/CoachScreen.kt:97:58 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///workspace/qualification-overlay19/app-ui/src/main/kotlin/com/programmesport/adaptive/CoachScreen.kt:141:48 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///workspace/qualification-overlay19/app-ui/src/main/kotlin/com/programmesport/adaptive/CoachScreen.kt:252:110 Unnecessary safe call on a non-null receiver of type 'GoalProgram'.
+w: file:///workspace/qualification-overlay19/app-ui/src/main/kotlin/com/programmesport/adaptive/DigitalBody2027.kt:266:105 Unnecessary non-null assertion (!!) on a non-null receiver of type 'VoyagePeriod'.
+w: file:///workspace/qualification-overlay19/app-ui/src/main/kotlin/com/programmesport/adaptive/EnduranceProgressScreen.kt:146:220 Redundant call of conversion method.
+w: file:///workspace/qualification-overlay19/app-ui/src/main/kotlin/com/programmesport/adaptive/ExerciseProgressScreen.kt:336:94 Redundant call of conversion method.
+w: file:///workspace/qualification-overlay19/app-ui/src/main/kotlin/com/programmesport/adaptive/GoalProgramsScreen.kt:124:58 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///workspace/qualification-overlay19/app-ui/src/main/kotlin/com/programmesport/adaptive/GoalProgramsScreen.kt:148:58 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///workspace/qualification-overlay19/app-ui/src/main/kotlin/com/programmesport/adaptive/Health2027.kt:1375:34 Unnecessary safe call on a non-null receiver of type 'HealthExclusionCounts'.
+w: file:///workspace/qualification-overlay19/app-ui/src/main/kotlin/com/programmesport/adaptive/HealthAutoSettings.kt:155:23 Unnecessary safe call on a non-null receiver of type 'HealthAccess'.
+w: file:///workspace/qualification-overlay19/app-ui/src/main/kotlin/com/programmesport/adaptive/HealthAutoSettings.kt:164:24 Unnecessary non-null assertion (!!) on a non-null receiver of type 'HealthAccess'.
+w: file:///workspace/qualification-overlay19/app-ui/src/main/kotlin/com/programmesport/adaptive/HealthBackfillHost.kt:178:5 Expression is unused.
+w: file:///workspace/qualification-overlay19/app-ui/src/main/kotlin/com/programmesport/adaptive/HealthBackfillHost.kt:257:48 Unnecessary safe call on a non-null receiver of type 'JsonObject'.
+w: file:///workspace/qualification-overlay19/app-ui/src/main/kotlin/com/programmesport/adaptive/HealthDataCoverageScreen.kt:211:44 Unnecessary safe call on a non-null receiver of type 'HealthCoverageProducer'.
+w: file:///workspace/qualification-overlay19/app-ui/src/main/kotlin/com/programmesport/adaptive/HealthRecordViews.kt:158:92 Cast is redundant.
+w: file:///workspace/qualification-overlay19/app-ui/src/main/kotlin/com/programmesport/adaptive/InferenceService.kt:249:42 'static field TRIM_MEMORY_RUNNING_LOW: Int' is deprecated. Deprecated in Java.
+w: file:///workspace/qualification-overlay19/app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt:1022:122 Expression is unused.
+w: file:///workspace/qualification-overlay19/app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt:1023:62 Expression is unused.
+w: file:///workspace/qualification-overlay19/app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt:1043:69 Expression is unused.
+w: file:///workspace/qualification-overlay19/app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt:1044:105 Expression is unused.
+w: file:///workspace/qualification-overlay19/app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt:1045:101 Expression is unused.
+w: file:///workspace/qualification-overlay19/app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt:1046:72 Expression is unused.
+w: file:///workspace/qualification-overlay19/app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt:1048:61 Expression is unused.
+w: file:///workspace/qualification-overlay19/app-ui/src/main/kotlin/com/programmesport/adaptive/ManualBenchmarkController.kt:125:5 Expression is unused.
+w: file:///workspace/qualification-overlay19/app-ui/src/main/kotlin/com/programmesport/adaptive/MapLibreRouteRenderer.kt:273:54 Unnecessary non-null assertion (!!) on a non-null receiver of type 'TileObservation'.
+w: file:///workspace/qualification-overlay19/app-ui/src/main/kotlin/com/programmesport/adaptive/MapLibreRouteRenderer.kt:296:32 Unnecessary safe call on a non-null receiver of type 'TileObservation'.
+w: file:///workspace/qualification-overlay19/app-ui/src/main/kotlin/com/programmesport/adaptive/MapLibreRouteRenderer.kt:296:96 Unnecessary non-null assertion (!!) on a non-null receiver of type 'TileObservation'.
+w: file:///workspace/qualification-overlay19/app-ui/src/main/kotlin/com/programmesport/adaptive/MapLibreRouteRenderer.kt:456:26 'constructor(): MapLibreMapOptions' is deprecated. Deprecated in Java.
+w: file:///workspace/qualification-overlay19/app-ui/src/main/kotlin/com/programmesport/adaptive/MapLibreRouteRenderer.kt:459:14 'fun setPrefetchesTiles(p0: Boolean): MapLibreMapOptions' is deprecated. Deprecated in Java.
+w: file:///workspace/qualification-overlay19/app-ui/src/main/kotlin/com/programmesport/adaptive/MapLibreRouteRenderer.kt:476:23 'fun setPrefetchesTiles(p0: Boolean): Unit' is deprecated. Deprecated in Java.
+w: file:///workspace/qualification-overlay19/app-ui/src/main/kotlin/com/programmesport/adaptive/MapLibreRouteRenderer.kt:576:26 This declaration overrides a deprecated member but is not marked as deprecated itself. Add the '@Deprecated' annotation or suppress the diagnostic.
+w: file:///workspace/qualification-overlay19/app-ui/src/main/kotlin/com/programmesport/adaptive/MapLibreRouteRenderer.kt:577:81 'static field TRIM_MEMORY_RUNNING_LOW: Int' is deprecated. Deprecated in Java.
+w: file:///workspace/qualification-overlay19/app-ui/src/main/kotlin/com/programmesport/adaptive/NativeMap.kt:331:30 Unnecessary safe call on a non-null receiver of type 'RunningRoute'.
+w: file:///workspace/qualification-overlay19/app-ui/src/main/kotlin/com/programmesport/adaptive/NativeMap.kt:349:75 Unnecessary safe call on a non-null receiver of type 'OfflineMapManifest'.
+w: file:///workspace/qualification-overlay19/app-ui/src/main/kotlin/com/programmesport/adaptive/NativeMap.kt:428:73 Redundant call of conversion method.
+w: file:///workspace/qualification-overlay19/app-ui/src/main/kotlin/com/programmesport/adaptive/NativeMap.kt:429:74 Redundant call of conversion method.
+w: file:///workspace/qualification-overlay19/app-ui/src/main/kotlin/com/programmesport/adaptive/NativeMap.kt:734:33 Unnecessary safe call on a non-null receiver of type 'RegionalMapStore.Open'.
+w: file:///workspace/qualification-overlay19/app-ui/src/main/kotlin/com/programmesport/adaptive/NativeMap.kt:907:40 Unnecessary safe call on a non-null receiver of type 'OfflineMapManifest'.
+w: file:///workspace/qualification-overlay19/app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorActivityRecordHost.kt:53:72 Redundant call of conversion method.
+w: file:///workspace/qualification-overlay19/app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorLocationAcquisitionProbe.kt:72:39 Non-public primary constructor is exposed via the generated 'copy()' method of the 'data' class.
+
+The generated 'copy()' will change its visibility in future releases.
+
+To suppress the warning do one of the following:
+- Annotate the data class with the '@ConsistentCopyVisibility' annotation.
+- Use the '-Xconsistent-data-class-copy-visibility' compiler flag.
+- Annotate the data class with the '@ExposedCopyVisibility' annotation 
+  (Discouraged, but can be used to keep binary compatibility).
+
+To learn more, see the documentation of the '@ConsistentCopyVisibility' and '@ExposedCopyVisibility' annotations.
+
+This will become an error in language version 2.5. See https://youtrack.jetbrains.com/issue/KT-11914.
+w: file:///workspace/qualification-overlay19/app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorLocationController.kt:211:35 'class LocationProvider : Any' is deprecated. Deprecated in Java.
+w: file:///workspace/qualification-overlay19/app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorLocationController.kt:211:52 'static field AVAILABLE: Int' is deprecated. Deprecated in Java.
+w: file:///workspace/qualification-overlay19/app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingPanel.kt:339:35 Unnecessary safe call on a non-null receiver of type 'OutdoorJournalReceipt'.
+w: file:///workspace/qualification-overlay19/app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingService.kt:122:22 Unnecessary safe call on a non-null receiver of type 'Intent'.
+w: file:///workspace/qualification-overlay19/app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingService.kt:140:78 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Intent'.
+w: file:///workspace/qualification-overlay19/app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorUniverse2027.kt:928:32 Unnecessary non-null assertion (!!) on a non-null receiver of type 'OsmLookup'.
+w: file:///workspace/qualification-overlay19/app-ui/src/main/kotlin/com/programmesport/adaptive/ProductActivityVisuals.kt:105:93 Redundant call of conversion method.
+w: file:///workspace/qualification-overlay19/app-ui/src/main/kotlin/com/programmesport/adaptive/ProductActivityVisuals.kt:142:74 Redundant call of conversion method.
+w: file:///workspace/qualification-overlay19/app-ui/src/main/kotlin/com/programmesport/adaptive/ProductActivityVisuals.kt:206:217 Redundant call of conversion method.
+w: file:///workspace/qualification-overlay19/app-ui/src/main/kotlin/com/programmesport/adaptive/ProductHomeScreens.kt:54:131 Redundant call of conversion method.
+w: file:///workspace/qualification-overlay19/app-ui/src/main/kotlin/com/programmesport/adaptive/ProductHomeScreens.kt:74:64 Redundant call of conversion method.
+w: file:///workspace/qualification-overlay19/app-ui/src/main/kotlin/com/programmesport/adaptive/ProgressRestActivity2027.kt:153:83 Redundant call of conversion method.
+w: file:///workspace/qualification-overlay19/app-ui/src/main/kotlin/com/programmesport/adaptive/RawModelSmokeTestScreen.kt:37:21 'val LocalClipboardManager: ProvidableCompositionLocal<ClipboardManager>' is deprecated. Use LocalClipboard instead which supports suspend functions.
+w: file:///workspace/qualification-overlay19/app-ui/src/main/kotlin/com/programmesport/adaptive/RemoteInferenceClient.kt:63:40 Unnecessary safe call on a non-null receiver of type 'Bundle'.
+w: file:///workspace/qualification-overlay19/app-ui/src/main/kotlin/com/programmesport/adaptive/RemoteInferenceClient.kt:71:57 Unnecessary safe call on a non-null receiver of type 'Bundle'.
+w: file:///workspace/qualification-overlay19/app-ui/src/main/kotlin/com/programmesport/adaptive/RemoteInferenceClient.kt:74:82 Unnecessary safe call on a non-null receiver of type 'Bundle'.
+w: file:///workspace/qualification-overlay19/app-ui/src/main/kotlin/com/programmesport/adaptive/RemoteInferenceClient.kt:76:77 Unnecessary safe call on a non-null receiver of type 'Bundle'.
+w: file:///workspace/qualification-overlay19/app-ui/src/main/kotlin/com/programmesport/adaptive/RemoteInferenceClient.kt:88:72 Unnecessary safe call on a non-null receiver of type 'Bundle'.
+w: file:///workspace/qualification-overlay19/app-ui/src/main/kotlin/com/programmesport/adaptive/RunningProgramsScreen.kt:32:66 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///workspace/qualification-overlay19/app-ui/src/main/kotlin/com/programmesport/adaptive/Screens.kt:197:79 Redundant call of conversion method.
+w: file:///workspace/qualification-overlay19/app-ui/src/main/kotlin/com/programmesport/adaptive/SessionChangeSheet.kt:119:65 Unnecessary safe call on a non-null receiver of type 'OnDemandConversationState'.
+w: file:///workspace/qualification-overlay19/app-ui/src/main/kotlin/com/programmesport/adaptive/SessionChangeSheet.kt:119:100 Unnecessary safe call on a non-null receiver of type 'OnDemandConversationState'.
+w: file:///workspace/qualification-overlay19/app-ui/src/main/kotlin/com/programmesport/adaptive/SessionChangeSheet.kt:119:116 Unnecessary safe call on a non-null receiver of type 'OnDemandConversationState'.
+w: file:///workspace/qualification-overlay19/app-ui/src/main/kotlin/com/programmesport/adaptive/SessionChangeSheet.kt:119:134 Unnecessary safe call on a non-null receiver of type 'OnDemandConversationState'.
+w: file:///workspace/qualification-overlay19/app-ui/src/main/kotlin/com/programmesport/adaptive/Today2027.kt:210:73 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///workspace/qualification-overlay19/app-ui/src/main/kotlin/com/programmesport/adaptive/Today2027.kt:215:30 Unnecessary safe call on a non-null receiver of type 'Pair<Recommendation, CoachTrajectory>'.
+w: file:///workspace/qualification-overlay19/app-ui/src/main/kotlin/com/programmesport/adaptive/Today2027.kt:274:39 Unchecked cast of 'MutableState<ClaudeTodayCheckpoint>' to 'MutableState<ClaudeTodayCheckpoint?>'.
+w: file:///workspace/qualification-overlay19/app-ui/src/main/kotlin/com/programmesport/adaptive/Training2027Host.kt:301:109 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+
+> Task :app-ui:compileDebugJavaWithJavac UP-TO-DATE
+> Task :app-ui:bundleDebugClassesToRuntimeJar
+> Task :app-ui:bundleDebugClassesToCompileJar
+> Task :app-ui:processDebugJavaRes UP-TO-DATE
+> Task :app-ui:compileDebugUnitTestKotlin
+e: file:///workspace/qualification-overlay19/app-ui/src/test/kotlin/com/programmesport/adaptive/CloudAccessRevocationTest.kt:66:58 Return type mismatch: expected 'Boolean', actual 'Int'.
+
+> Task :app-ui:compileDebugUnitTestKotlin FAILED
+
+[Incubating] Problems report is available at: file:///workspace/qualification-overlay19/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':app-ui:compileDebugUnitTestKotlin' (registered by plugin 'com.android.internal.application').
+> A failure occurred while executing org.jetbrains.kotlin.compilerRunner.btapi.BuildToolsApiCompilationWork
+   > Kotlin compiler: RETURN_TYPE_MISMATCH
+       Kotlin compiler error
+         Return type mismatch: expected 'Boolean', actual 'Int'.
+         Location: /workspace/qualification-overlay19/app-ui/src/test/kotlin/com/programmesport/adaptive/CloudAccessRevocationTest.kt line 66
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+> Get more help at https://help.gradle.org.
+
+BUILD FAILED in 5m 18s
+94 actionable tasks: 13 executed, 81 up-to-date

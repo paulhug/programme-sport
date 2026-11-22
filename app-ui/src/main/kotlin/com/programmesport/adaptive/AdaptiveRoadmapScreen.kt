@@ -23,7 +23,7 @@ fun AdaptiveRoadmapScreen(
     onOpenSession: ((String) -> Unit)? = null,
 ) {
     Page(
-        title = "Feuille de Route Adaptative",
+        title = "Feuille de route adaptative",
         subtitle = roadmap.title
     ) {
         Secondary("Retour", onBack)
@@ -98,7 +98,7 @@ fun AdaptiveRoadmapScreen(
         // Upcoming 4-5 Probable Sessions
         if (roadmap.upcomingProbableSessions.isNotEmpty()) {
             Panel("Prochaines séances probables") {
-                Empty("Aperçu prévisionnel ajusté en continu par le moteur selon ta récupération réelle.")
+                Empty("Un aperçu qui s'ajuste à ta récupération, au fil des jours.")
                 roadmap.upcomingProbableSessions.forEach { session ->
                     Surface(
                         shape = RoundedCornerShape(12.dp),
@@ -128,7 +128,7 @@ fun AdaptiveRoadmapScreen(
 @Composable
 private fun TrajectoryCard(roadmap: AdaptiveRoadmap, onAdvanceMilestone: (() -> Unit)?) {
     SignatureSurface(SignatureTone.AURORA) {
-        Overline("TA TRAJECTOIRE")
+        Overline("Ta trajectoire")
         Text(roadmap.trajectoryAppreciation.label, style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold)
         roadmap.deadline?.let { Text("Échéance : ${GoalDates.display(it)}", style = MaterialTheme.typography.titleMedium) }
         Text(roadmap.trajectoryExplanation, style = MaterialTheme.typography.bodyLarge)

@@ -1,0 +1,20 @@
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantSettingsScreen.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantSettingsScreen.kt
+@@ -530,7 +530,8 @@
+             }
+             Switch(health, { checked -> vm.cloudPreferences.healthConsent = checked; health = checked }, modifier = Modifier.testTag("assistant-cloud-health"))
+         }
+-        Empty("Au plafond d'un fournisseur, l'autre prend le relais, puis le modèle du téléphone jusqu'au mois suivant. Aucune dépense au-delà.")
++        Empty("Au plafond de l'application pour un fournisseur, l'autre prend le relais, puis le modèle du téléphone jusqu'au mois suivant.")
++        Empty("Pour une garantie côté fournisseur, règle aussi une limite de dépense dans ton compte Mistral et ton compte Anthropic.")
+         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+         val weather by vm.dayWeatherHost.state.collectAsState()
+         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+@@ -598,6 +599,7 @@
+     }
+     val state = budget
+     if (state != null && hasKey) {
++        Text("Plafond de l'application : ${euros(state.ceilingMicros)} ce mois-ci", style = MaterialTheme.typography.bodyMedium)
+         Text("Ce mois-ci : ${euros(state.spentMicros)} sur ${euros(state.ceilingMicros)}", style = MaterialTheme.typography.bodyMedium,
+             modifier = Modifier.testTag("assistant-cloud-spent-$tag"))
+         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

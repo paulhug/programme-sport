@@ -1,0 +1,91 @@
+--- a/app-ui/src/test/kotlin/com/programmesport/adaptive/GridFinishTourCaptureTest.kt
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/GridFinishTourCaptureTest.kt
+@@ -3,6 +3,8 @@
+ import android.graphics.Bitmap
+ import androidx.compose.ui.graphics.asAndroidBitmap
+ import androidx.compose.ui.semantics.SemanticsActions
++import androidx.compose.ui.semantics.SemanticsProperties
++import org.robolectric.shadows.ShadowDialog
+ import androidx.compose.ui.test.*
+ import androidx.compose.ui.test.junit4.createAndroidComposeRule
+ import androidx.lifecycle.ViewModelProvider
+@@ -36,10 +38,49 @@
+ 
+     private fun capture(config: String, name: String) {
+         compose.waitForIdle(); Thread.sleep(300); compose.waitForIdle()
+-        val dir = File("build/screenshots/grid").apply { mkdirs() }
+-        val root = compose.onAllNodes(isRoot()).onLast()
+-        root.captureToImage().asAndroidBitmap().compress(Bitmap.CompressFormat.PNG, 100, File(dir, "$config-$name.png").outputStream())
+-        File(dir, "$config-$name.txt").writeText(compose.onAllNodes(isRoot(), useUnmergedTree = true).onLast().printToString(maxDepth = 40))
++        val studio = name == "07-studio"
++        if (studio) compose.awaitOrDump("Studio dialog laid out before exporting its actual window", 10_000) {
++            val decor = ShadowDialog.getLatestDialog()?.takeIf { it.isShowing }?.window?.decorView
++            has("studio") && decor != null && decor.isAttachedToWindow && decor.isLaidOut && decor.width > 0 && decor.height > 0
++        }
++        // Pin one semantic root for both artifacts; merged/unmerged root ordering may differ.
++        val roots = compose.onAllNodes(if (studio) isRoot() and hasAnyDescendant(hasTestTag("studio")) else isRoot(), useUnmergedTree = true)
++        val id = if (studio) roots.fetchSemanticsNodes().single().id else roots.fetchSemanticsNodes().last().id
++        val rootMatcher = if (studio) isRoot() and hasAnyDescendant(hasTestTag("studio"))
++            else isRoot() and SemanticsMatcher("pinned export root $id") { it.id == id }
++        val root = compose.onNode(rootMatcher, useUnmergedTree = true)
++        check(root.fetchSemanticsNode().id == id) { "Export window root changed before capture" }
++        val before = root.printToString(maxDepth = 40)
++        val rootBounds = root.fetchSemanticsNode().boundsInRoot
++        val studioDialog = if (studio) requireNotNull(ShadowDialog.getLatestDialog()).also { check(it.isShowing) } else null
++        val bitmap = if (studio) {
++            // captureToImage can expose the Activity behind a Dialog under Robolectric.
++            // Draw the real, already-laid-out Dialog decor on Main; never substitute a mock image.
++            lateinit var drawn: Bitmap
++            compose.runOnIdle {
++                val dialog = requireNotNull(studioDialog)
++                check(ShadowDialog.getLatestDialog() === dialog && dialog.isShowing)
++                val decor = requireNotNull(dialog.window).decorView
++                check(decor.isAttachedToWindow && decor.isLaidOut && decor.width > 0 && decor.height > 0)
++                check(kotlin.math.abs(rootBounds.width - decor.width) <= 1 && kotlin.math.abs(rootBounds.height - decor.height) <= 1) {
++                    "Studio semantic root does not match the actual Dialog window bounds"
++                }
++                val frame = Bitmap.createBitmap(decor.width, decor.height, Bitmap.Config.ARGB_8888)
++                try { decor.draw(android.graphics.Canvas(frame)); drawn = frame }
++                catch (failure: Throwable) { frame.recycle(); throw failure }
++            }
++            drawn
++        } else root.captureToImage().asAndroidBitmap()
++        try {
++            val after = root.printToString(maxDepth = 40)
++            if (studio) check(ShadowDialog.getLatestDialog() === studioDialog && studioDialog?.isShowing == true)
++            check(before == after) { "Export root changed during capture; refusing a mismatched PNG/tree pair" }
++            val dir = File("build/screenshots/grid").apply { check(isDirectory || mkdirs()) }
++            File(dir, "$config-$name.png").outputStream().use { output ->
++                check(bitmap.compress(Bitmap.CompressFormat.PNG, 100, output))
++            }
++            File(dir, "$config-$name.txt").writeText(after)
++        } finally { bitmap.recycle() }
+     }
+ 
+     private fun has(tag: String) = compose.onAllNodesWithTag(tag, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
+@@ -49,9 +90,23 @@
+         compose.waitForIdle(); Thread.sleep(400); compose.waitForIdle()
+     }
+     private fun scrollDown() {
+-        runCatching { compose.onAllNodes(isRoot()).onLast().performTouchInput { swipeUp(startY = bottom * .85f, endY = top + bottom * .15f) } }
+-        compose.waitForIdle(); Thread.sleep(300)
++        val vertical = SemanticsMatcher("vertical content scroller") { node ->
++            node.config.contains(SemanticsProperties.VerticalScrollAxisRange) && node.config.contains(SemanticsActions.ScrollBy)
++        }
++        val nodes = compose.onAllNodes(vertical, useUnmergedTree = true).fetchSemanticsNodes()
++            .filter { it.boundsInRoot.width > 1 && it.boundsInRoot.height > 1 }
++        val node = nodes.maxByOrNull { it.boundsInRoot.width * it.boundsInRoot.height } ?: return
++        val range = node.config[SemanticsProperties.VerticalScrollAxisRange]
++        val before = range.value()
++        if (before >= range.maxValue()) return // The entire content fits, or its end is already visible.
++        val target = compose.onNode(SemanticsMatcher("content scroll root ${node.id}") { it.id == node.id }, useUnmergedTree = true)
++        // Coordinates are local to the actual visible content, never the root's bottom dock.
++        target.performTouchInput { swipeUp(startY = bottom * .85f, endY = top + bottom * .15f) }
++        compose.awaitOrDump("content scroller advanced before lower-viewport export", 10_000) {
++            target.fetchSemanticsNode().config[SemanticsProperties.VerticalScrollAxisRange].value() > before
++        }
+     }
++
+     private fun back() { compose.runOnIdle { compose.activity.onBackPressedDispatcher.onBackPressed() }; compose.waitForIdle() }
+ 
+     private fun seed() {

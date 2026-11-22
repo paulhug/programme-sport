@@ -1,0 +1,10 @@
+{
+  "classification": "OFFLINE_LOCAL_PAIR_SELECTION_ONLY",
+  "selected_source": "9df4092461a2496aa23cfeb12f6dea148ebe00b6",
+  "hashes": [
+    "50077d1369a2998baf578fa63c35fc170841efd2f816baa6e9ae745c7866611e",
+    "047e8ab02884a1938d5376019a8c43b5c28a919c4abc06796b7094f43e89e090"
+  ],
+  "live_installed_pair_verified": false,
+  "device_actions": 0
+}

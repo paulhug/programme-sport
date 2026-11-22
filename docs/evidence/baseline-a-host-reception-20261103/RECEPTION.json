@@ -1,0 +1,97 @@
+{
+  "evidenceOnly": true,
+  "runs": {
+    "phase1-090-before-host-fsync": {
+      "source": "090cd92f653837073caad75e14b6ec04e75a2c76",
+      "tree": "3210d1ff98ea20593f8b8321649b145c9e85ef0b",
+      "inputCount": 3128,
+      "sourceUnchanged": true,
+      "exitCode": 1,
+      "terminalOutcome": "FAILED",
+      "gatePassed": false,
+      "hostCases": {
+        "tests": 51,
+        "failures": 9,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    "harness-b1-before-annotation-fix": {
+      "source": "b1cab1f8ea9882c3e8a270e358f4034eb94feef5",
+      "tree": "6e8d35b9b16fe99aaf8a08e1fe97019a39aabf42",
+      "inputCount": 3131,
+      "sourceUnchanged": true,
+      "exitCode": 1,
+      "terminalOutcome": "FAILED",
+      "gatePassed": false,
+      "hostCases": {}
+    },
+    "harness-516-before-errno-fix": {
+      "source": "516ea150cf2699c5851338db460e3b54bd6b17ea",
+      "tree": "a129fb2e7dd244afe5d624021c7cde361ad0f413",
+      "inputCount": 3131,
+      "sourceUnchanged": true,
+      "exitCode": 1,
+      "terminalOutcome": "FAILED",
+      "gatePassed": false,
+      "hostCases": {
+        "tests": 10,
+        "failures": 2,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    "harness-f03-errno-green": {
+      "source": "f03ce091985658963ff6b03d88db574d51bba164",
+      "tree": "1eaf8cf1fc446a44b19350f40cabc378c65b28d8",
+      "inputCount": 3131,
+      "sourceUnchanged": true,
+      "exitCode": 0,
+      "terminalOutcome": "SUCCESSFUL",
+      "gatePassed": true,
+      "hostCases": {
+        "tests": 10,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    "phase1-f03": {
+      "source": "f03ce091985658963ff6b03d88db574d51bba164",
+      "tree": "1eaf8cf1fc446a44b19350f40cabc378c65b28d8",
+      "inputCount": 3131,
+      "sourceUnchanged": true,
+      "exitCode": 1,
+      "terminalOutcome": "FAILED",
+      "gatePassed": false,
+      "hostCases": {
+        "tests": 41,
+        "failures": 2,
+        "errors": 0,
+        "skipped": 0
+      }
+    }
+  },
+  "pendingSource": "b03f30262c13c4f205d5cc1511f851f79987396a",
+  "pendingSourceVerdict": "Not qualified by these runs; its editorial-fixture change requires new execution.",
+  "noApkProduced": true,
+  "noPhysicalDeviceClaim": true,
+  "noOverallDeliveryClaim": true,
+  "infrastructureAttempt": {
+    "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+    "exitCode": 1,
+    "stage": "Gradle service initialization before compilation/tasks",
+    "failure": "Could not determine a usable wildcard IP for this machine",
+    "executedTests": 0,
+    "applicationVerdict": null,
+    "sourceBeforeRecorded": true,
+    "sourceAfterRecorded": false,
+    "evidence": "infrastructure/baseline-final-before-network"
+  },
+  "activeResumption": {
+    "reference": "/workspace/qualification-baseline-final-network",
+    "resultsIncluded": false,
+    "note": "Separate active retry; no results are taken from its live files."
+  },
+  "unappliedD20ToolsReceipt": "/workspace/d20-explicit-toolchain-receipt \u2014 separate preparatory tools lot, not part of these frozen qualification sources"
+}

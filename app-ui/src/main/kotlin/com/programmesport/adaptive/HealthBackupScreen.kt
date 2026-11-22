@@ -19,17 +19,17 @@ import kotlinx.coroutines.*
         issue=null
         try { data=withContext(Dispatchers.IO) { dataOverride ?: HealthDataFiles.open(context) } }
         catch(c:CancellationException) { throw c }
-        catch(t:Throwable) { if(com.programmesport.ScreenFailures.fatal(t))throw t;issue="Stockage santé indisponible. Aucune donnée ou clé réinitialisée." }
+        catch(t:Throwable) { if(com.programmesport.ScreenFailures.fatal(t))throw t;issue="Tes données Santé sont indisponibles. Réessaie." }
     }
-    Page("Sauvegarde des données santé","Retrouver ses sources et décisions sur un autre appareil") {
+    Page("Sauvegarde des données santé","Retrouve tes données sur un autre appareil") {
         Secondary("Retour",back)
         SignatureSurface(SignatureTone.CALM) {
             Overline("CHANGER D’APPAREIL, GARDER SON HISTOIRE")
-            Text("Vos sources et vos décisions", style = MaterialTheme.typography.headlineSmall)
-            Text("Créez un fichier chiffré, puis vérifiez ses ajouts avant de restaurer. La restauration conserve les données déjà présentes.")
+            Text("Tes données et tes corrections", style = MaterialTheme.typography.headlineSmall)
+            Text("Crée une sauvegarde, puis vérifie son contenu avant de restaurer.")
         }
         SectionHeader("Deux sauvegardes complémentaires")
-        Text("Le journal sportif conserve vos séances, programmes et objectifs. La sauvegarde santé conserve vos sources et vos corrections. Conservez les deux fichiers avant de changer de téléphone.")
+        Text("Garde une sauvegarde du journal sportif et une sauvegarde Santé.")
         issue?.let { HealthSourceState("L’archive ne peut pas être ouverte", it, failure=true, retry={attempt++}) }
         if(data==null && issue==null)LinearProgressIndicator(Modifier.fillMaxWidth())
         data?.let { HealthBackupPanel(it) }

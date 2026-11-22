@@ -1,0 +1,39 @@
+[
+  {
+    "id": "run_21k",
+    "name": "Course · 21 km",
+    "metric": "run_21k_seconds",
+    "unit": "secondes",
+    "instruction": "Parcours mesuré de 21000 mètres, plat et identique lors des comparaisons. Extérieur et tapis restent distincts. Chronométrer le temps continu, pauses comprises. Ce profil demande une course facile récente couvrant au moins 21 km pour proposer une allure de départ. Cette condition logicielle ne constitue pas un plan de préparation à la distance. Saisir la distance réellement faite, même si vous vous arrêtez plus tôt. Après le relevé : marcher 5 minutes et revenir progressivement au calme.",
+    "warmup": "15 à 20 minutes : footing progressif 10 min, mobilité cheville/hanche, gammes légères 2 × 20 m, 3 accélérations de 20 s et 60 s de marche après chacune. Toutes les allures sont calculées à partir du repère récent et de l’allure facile confirmée.",
+    "version": "ps-running-distances-1",
+    "guided": {
+      "exercise": "run",
+      "minimumDays": 42,
+      "windowDays": 70,
+      "family": "run",
+      "conditionsHint": "Décrire le même parcours, la surface, la mesure de distance et les conditions à reproduire.",
+      "mode": "RUN_TIME",
+      "distanceM": 21000.0
+    }
+  },
+  {
+    "id": "run_42k",
+    "name": "Course · 42 km",
+    "metric": "run_42k_seconds",
+    "unit": "secondes",
+    "instruction": "Parcours mesuré de 42000 mètres, plat et identique lors des comparaisons. Extérieur et tapis restent distincts. Chronométrer le temps continu, pauses comprises. Ce profil demande une course facile récente couvrant au moins 42 km pour proposer une allure de départ. Cette condition logicielle ne constitue pas un plan de préparation à la distance. Saisir la distance réellement faite, même si vous vous arrêtez plus tôt. Après le relevé : marcher 5 minutes et revenir progressivement au calme.",
+    "warmup": "15 à 20 minutes : footing progressif 10 min, mobilité cheville/hanche, gammes légères 2 × 20 m, 3 accélérations de 20 s et 60 s de marche après chacune. Toutes les allures sont calculées à partir du repère récent et de l’allure facile confirmée.",
+    "version": "ps-running-distances-1",
+    "guided": {
+      "exercise": "run",
+      "minimumDays": 42,
+      "windowDays": 70,
+      "family": "run",
+      "conditionsHint": "Décrire le même parcours, la surface, la mesure de distance et les conditions à reproduire.",
+      "mode": "RUN_TIME",
+      "distanceM": 42000.0
+    }
+  }
+]
+

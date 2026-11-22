@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.AutomaticJournalRecoveryPanelTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:18:22.922Z" hostname="9539f5c5dc39" time="6.769">
+  <properties/>
+  <testcase name="twiceTheTextSizeKeepsTheActionsWholeAndReachable[34]" classname="com.programmesport.adaptive.AutomaticJournalRecoveryPanelTest" time="0.265"/>
+  <testcase name="emptyAndErrorStatesStayReadableAndRetryNeverDisplaysTechnicalDiagnostics[34]" classname="com.programmesport.adaptive.AutomaticJournalRecoveryPanelTest" time="0.153"/>
+  <testcase name="busyDisablesConsultationAndInspectionUntilTheCallerCompletesItsOperation[34]" classname="com.programmesport.adaptive.AutomaticJournalRecoveryPanelTest" time="0.116"/>
+  <testcase name="consultationRequiresAGestureAndOnlyTheChosenOpaqueIdReachesInspection[34]" classname="com.programmesport.adaptive.AutomaticJournalRecoveryPanelTest" time="0.199"/>
+  <testcase name="twiceTheTextSizeKeepsTheActionsWholeAndReachable" classname="com.programmesport.adaptive.AutomaticJournalRecoveryPanelTest" time="5.433"/>
+  <testcase name="emptyAndErrorStatesStayReadableAndRetryNeverDisplaysTechnicalDiagnostics" classname="com.programmesport.adaptive.AutomaticJournalRecoveryPanelTest" time="0.166"/>
+  <testcase name="busyDisablesConsultationAndInspectionUntilTheCallerCompletesItsOperation" classname="com.programmesport.adaptive.AutomaticJournalRecoveryPanelTest" time="0.175"/>
+  <testcase name="consultationRequiresAGestureAndOnlyTheChosenOpaqueIdReachesInspection" classname="com.programmesport.adaptive.AutomaticJournalRecoveryPanelTest" time="0.142"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

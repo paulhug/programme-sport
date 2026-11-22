@@ -34,6 +34,19 @@ import java.time.ZoneId
  */
 object SportPlanner {
 
+    /** Identical adopted work is not a second composite opportunity. This proves no axis achievement.
+     * Legacy sources need a single canonical goal; v1 sources carry the exact occurrence owner. */
+    private fun samePrescription(left: com.programmesport.Plan, right: com.programmesport.Plan): Boolean {
+        if (left.sport != right.sport || left.calibration != right.calibration || left.steps.size != right.steps.size) return false
+        val ids = left.steps.mapIndexed { index, step -> step.id to right.steps[index].id }.toMap()
+        if (ids.size != left.steps.size || right.steps.map { it.id }.distinct().size != right.steps.size) return false
+        return left.steps.zip(right.steps).all { (a, b) ->
+            val dependencies = a.dependsOn.map { ids[it] ?: return false }.toSet()
+            val prepares = a.prepares?.let { ids[it] ?: return false }
+            a.copy(id = b.id, dependsOn = dependencies, prepares = prepares) == b
+        }
+    }
+
     /** Une occurrence concrète d'un engagement sur un jour donné. */
     data class EngagementOccurrence(
         val engagementId: String,
@@ -170,7 +183,7 @@ object SportPlanner {
          * pas la liste [SessionOnDemandPlan.goalsServed] (une séance placée pour un
          * objectif peut en servir d'autres). Null seulement pour un appelant qui
          * construit la séance lui-même. Jamais déduit du titre ni de [reason].
-         * Calculé, jamais persisté.
+         * Calculé ici ; WeekActions conserve cette attribution dans Source.recordId pour une nouvelle intention.
          */
         val placedForGoalId: String? = null,
     )
@@ -277,6 +290,8 @@ object SportPlanner {
             val exceptionIds: List<String>? = null,
             val skippedCivilHours: List<String>? = null,
             val zoneId: String? = null,
+            /** Civil rest applies to this candidate date only; it never cancels a declared club. */
+            val declaredRest: Boolean? = null,
         )
     }
 
@@ -341,6 +356,30 @@ object SportPlanner {
          * Point de réception Codex : ne pas allonger [plan] au-delà de 31 jours sans ce drapeau.
          */
         commitmentsOnly: Boolean = false,
+        /** Canonical calendar intentions, supplied separately from realized training facts. */
+        plannedActivities: List<Activity> = emptyList(),
+    ): Plan = plan(pack, input, engagements, nowAt, horizonDays, weeklyAvailability,
+        disciplineProvider, commitmentsOnly, plannedActivities, proposalFromAt = nowAt)
+
+    /** Same planner and observation clock; only candidate starts are narrowed to the reviewed period. */
+    fun plan(
+        pack: Pack,
+        input: Input,
+        engagements: List<SportEngagement>,
+        nowAt: Long,
+        horizonDays: Int = 7,
+        weeklyAvailability: StructuredAvailability.WeeklyAvailability? = null,
+        disciplineProvider: (Goal) -> SessionKind? = { null },
+        /**
+         * false (défaut) : comportement historique, horizon 1..31, propositions comprises.
+         * true : seules les occurrences déclarées, horizon 1..1096. Aucune séance complémentaire.
+         * Point de réception Codex : ne pas allonger [plan] au-delà de 31 jours sans ce drapeau.
+         */
+        commitmentsOnly: Boolean = false,
+        /** Canonical calendar intentions, supplied separately from realized training facts. */
+        plannedActivities: List<Activity> = emptyList(),
+        /** Earliest proposed start; facts and civil-day decisions are still read at [nowAt]. */
+        proposalFromAt: Long,
     ): Plan {
         val horizonLimit = if (commitmentsOnly) 1096 else 31
         require(horizonDays in 1..horizonLimit) {
@@ -477,7 +516,9 @@ object SportPlanner {
         val uncertainBusy = unresolved.mapNotNull { u -> u.blockedFrom?.let { f -> u.blockedUntil?.let { t -> f to t } } }
         val targetBusy = exactTargetsOfUnresolved.map { it.startAt to it.startAt + it.minutes * 60_000L }
         val contradictionBusy = contradictions.flatMap { it.blocked }
-        val allBusy = busy + movedBusy + uncertainBusy + targetBusy + contradictionBusy
+        val currentPlanned = PlannedSessionFollowUp.pending(plannedActivities,input)
+        val plannedBusy = plannedReservations(currentPlanned, nowAt, horizonStart, horizonEnd, zone, discarded)
+        val allBusy = busy + movedBusy + uncertainBusy + targetBusy + contradictionBusy + plannedBusy
         val freeSlots = mutableListOf<FreeSlot>()
         // Des débuts de créneau ont-ils été écartés parce que déjà passés ? (raison de refus honnête)
         var pastSlotsSkipped = false
@@ -516,9 +557,9 @@ object SportPlanner {
                 } else if (slotStart < windowEnd && slotStart < nowAt) {
                     pastSlotsSkipped = true
                     pastSlotStarts += 1
-                } else if (slotStart < windowEnd) {
-                    // Seules les propositions NOUVELLES sont filtrées : aucun créneau
-                    // commençant avant nowAt ; les occurrences passées restent au plan.
+                } else if (slotStart < windowEnd && slotStart >= proposalFromAt) {
+                    // Existing commitments remain visible. Candidate starts alone respect
+                    // the requested period; it never advances the clock admitting facts.
                     val overlapsStart = allBusy.any { (start, end) -> slotStart < end && start <= slotStart }
                     if (!overlapsStart) {
                         val nextBusyStart = allBusy.filter { (start, _) -> start > slotStart }.minOfOrNull { it.first }
@@ -559,8 +600,9 @@ object SportPlanner {
         val proposals = mutableListOf<ProposedSession>()
         val goalRefusals = mutableListOf<PlanningRefusal>()
         val usedDays = mutableSetOf<LocalDate>()
+        val restNotices = mutableSetOf<LocalDate>()
         val heldBy = linkedMapOf<LocalDate, String>()
-        for (goal in goals) {
+        goalLoop@ for (goal in goals) {
             val kind = disciplineProvider(goal) ?: kindFor(goal)
             if (kind == null) {
                 discarded += "Objectif ${goal.name} : aucune discipline de séance à la demande ne le sert directement — aucune proposition inventée."
@@ -598,12 +640,26 @@ object SportPlanner {
             val budgetRefusedDays = mutableListOf<String>()
             val budgetFailedDays = mutableSetOf<LocalDate>()
             val budgetRefusalFacts = mutableListOf<PlanningRefusal>()
+            val restRefusalFacts = mutableListOf<PlanningRefusal>()
+            val restDays = mutableSetOf<LocalDate>()
             var chosen: Triple<FreeSlot, SessionOnDemandProposal, Int?>? = null
             var historicStop = false
             for ((index, slot) in candidates.withIndex()) {
                 val slotDay = localDate(slot.dayAt, zone)
-                if (slotDay in budgetFailedDays) continue
-                val dayBudget = weeklyAvailability?.minutesByDay?.get(StructuredAvailability.dayOfWeek(slot.startAt, zone))
+                if (slotDay in budgetFailedDays || slotDay in restDays) continue
+                val dayDeclined = (slotDay == today && input.declined) ||
+                    DayRestDecision.declined(input.decisions,input.activities.filter { it.at <= nowAt },slot.startAt,zone)
+                if(dayDeclined && !input.live) {
+                    restDays += slotDay
+                    if(restNotices.add(slotDay)) discarded += "Repos choisi le $slotDay : aucune séance complémentaire ce jour-là ; les autres jours restent possibles, sans rattrapage."
+                    restRefusalFacts += PlanningRefusal(goal.id,PlanningRefusal.Code.OTHER,terminal=false,
+                        facts=PlanningRefusal.Facts(slotDay=slotDay,localDate=slotDay,zoneId=zone.id,declaredRest=true))
+                    continue
+                }
+                val slotInput = if(input.declined == dayDeclined) input else input.copy(declined=dayDeclined)
+                val declaredBudget = weeklyAvailability?.minutesByDay?.get(StructuredAvailability.dayOfWeek(slot.startAt, zone))
+                val plannedMinutes = reservedMinutes(plannedBusy, slotDay, zone)
+                val dayBudget = declaredBudget?.let { (it-plannedMinutes).coerceAtLeast(0) }
                 var minutes = budgetFor(goal, input)
                 // SPORT 54 : la séance doit TENIR dans le créneau — sinon le budget
                 // est réduit au créneau disponible (jamais de chevauchement), et la
@@ -636,7 +692,7 @@ object SportPlanner {
                     sessionEquipment = emptySet(), excludedSports = emptySet(),
                     at = slot.startAt,
                 )
-                val proposal = SessionOnDemand.propose(pack, input, nowAt, request)
+                val proposal = SessionOnDemand.propose(pack, slotInput, nowAt, request)
                 val plan = proposal.plan
                 if (plan == null) {
                     if (budgetCaps) {
@@ -644,8 +700,9 @@ object SportPlanner {
                         val cap = checkNotNull(dayBudget)
                         budgetFailedDays += slotDay
                         budgetRefusedDays += "le $slotDay (${weekdayFr(slotDay.dayOfWeek.value)}, $cap min)"
-                        budgetRefusals += "le $slotDay (${weekdayFr(slotDay.dayOfWeek.value)}, budget déclaré $cap min : ${proposal.blockers.joinToString(" ; ")})"
-                        budgetRefusalFacts += budgetRefusal(goal.id, slotDay, cap, proposal.blockers, null, minutes, kind)
+                        budgetRefusals += if(plannedMinutes>0) "le $slotDay (${weekdayFr(slotDay.dayOfWeek.value)}, budget disponible $cap min après $plannedMinutes min déjà réservées (${declaredBudget} min déclarées) : ${proposal.blockers.joinToString(" ; ")})"
+                        else "le $slotDay (${weekdayFr(slotDay.dayOfWeek.value)}, budget déclaré $cap min : ${proposal.blockers.joinToString(" ; ")})"
+                        budgetRefusalFacts += budgetRefusal(goal.id, slotDay, declaredBudget, proposal.blockers, null, minutes, kind)
                         continue
                     }
                     proposal.blockers.forEach { b -> discarded += "Objectif ${goal.name} : $b" }
@@ -663,28 +720,51 @@ object SportPlanner {
                     historicStop = true
                     break
                 }
+                val adopted = currentPlanned.firstOrNull { activity ->
+                    if (activity.at !in nowAt until horizonEnd || activity.targets.isEmpty()) return@firstOrNull false
+                    val origin = PlannedSessionProvenance.read(activity) ?: return@firstOrNull false
+                    if (PlannedSessionFollowUp.recipe(origin.planId) != PlannedSessionFollowUp.recipe(plan.plan.id)) return@firstOrNull false
+                    runCatching {
+                        val existing = WeekActions.adoptedPlan(activity)
+                        if (origin.attributed) {
+                            origin.goalId == goal.id && origin.programId == goal.programId && samePrescription(existing, plan.plan)
+                        } else {
+                            Coach.serves(pack, existing, goal) ||
+                                (input.goals.singleOrNull()?.id == goal.id &&
+                                    com.programmesport.chemin.c6.AmbitionAdoption.isAmbition(goal) && samePrescription(existing, plan.plan))
+                        }
+                    }.getOrDefault(false)
+                }
+                if(adopted!=null) {
+                    discarded += "Objectif ${goal.name} : une séance de la même famille moteur est déjà prévue (${adopted.id}) dans cet horizon ; relis cette intention, aucune deuxième séance de rattrapage n’est ajoutée."
+                    continue@goalLoop
+                }
                 if (dayBudget != null && plan.estimatedMinutes > dayBudget) {
                     // Garde défensive : une séance qui dépasserait le budget déclaré n'est jamais proposée.
                     budgetFailedDays += slotDay
                     budgetRefusedDays += "le $slotDay (${weekdayFr(slotDay.dayOfWeek.value)}, $dayBudget min)"
-                    budgetRefusals += "le $slotDay (${weekdayFr(slotDay.dayOfWeek.value)}, budget déclaré $dayBudget min, séance composée de ${plan.estimatedMinutes} min)"
-                    budgetRefusalFacts += budgetRefusal(goal.id, slotDay, dayBudget, null, plan.estimatedMinutes, minutes, kind)
+                    budgetRefusals += "le $slotDay (${weekdayFr(slotDay.dayOfWeek.value)}, budget ${if(plannedMinutes>0) "restant" else "déclaré"} $dayBudget min, séance composée de ${plan.estimatedMinutes} min)"
+                    budgetRefusalFacts += budgetRefusal(goal.id, slotDay, declaredBudget, null, plan.estimatedMinutes, minutes, kind)
                     continue
                 }
                 chosen = Triple(slot, proposal, dayBudget)
                 break
             }
             val budgetsTerminal = chosen == null && !historicStop
+            val restTerminal = chosen == null && !historicStop && candidates.all { localDate(it.dayAt,zone) in restDays }
+            goalRefusals += restRefusalFacts.map { if(restTerminal) it.copy(terminal=true) else it }
             goalRefusals += budgetRefusalFacts.map { if (budgetsTerminal) it.copy(terminal = true) else it }
             if (chosen == null) {
                 if (!historicStop) {
-                    discarded += if (budgetRefusals.isNotEmpty())
+                    discarded += if(restTerminal)
+                        "Objectif ${goal.name} : les jours disponibles de cet horizon sont consacrés au repos choisi ; aucune séance ni dette de rattrapage n'est créée."
+                    else if (budgetRefusals.isNotEmpty())
                         "Objectif ${goal.name} : aucune séance complète ne tient dans tes budgets déclarés sur les créneaux libres de l'horizon — ${budgetRefusals.joinToString(" ; ")}. Aucune séance au-delà de ton budget, aucune séance inventée."
                     else if (pastSlotsSkipped)
                         "Objectif ${goal.name} : aucun créneau libre restant dans l'horizon pour une séance complémentaire — les créneaux de tes fenêtres horaires sont déjà passés ou couverts par tes engagements ; élargis l'horizon ou les fenêtres."
                     else
                         "Objectif ${goal.name} : aucun créneau libre dans l'horizon pour une séance complémentaire — les engagements et tes fenêtres horaires couvrent les disponibilités ; suspends un engagement ou élargis les fenêtres."
-                    if (budgetRefusals.isEmpty()) {
+                    if (budgetRefusals.isEmpty() && !restTerminal) {
                         slotAbsenceRefusal(goal.id, slotCensus, freeSlots, usedDays, heldBy, zone)?.let { goalRefusals += it }
                     }
                 }
@@ -696,18 +776,22 @@ object SportPlanner {
             heldBy[day] = goal.id
             // La préférence est « appliquée » seulement si le jour retenu est un jour privilégié.
             val applied = if (preference != null && day in targetDays) preference else null
+            val reserved = reservedMinutes(plannedBusy, day, zone)
+            val declaredDayBudget = weeklyAvailability?.minutesByDay?.get(StructuredAvailability.dayOfWeek(slot.startAt, zone))
             val budgetApplied = dayBudget != null && dayBudget < budgetFor(goal, input).coerceAtMost(slot.minutes)
             val reason = buildString {
                 append("Séance complémentaire pour l'objectif ${goal.name}, placée le $day à ")
                 append(formatHm(slot.startMinute))
-                append(" : créneau libre en dehors de tes engagements")
+                append(if(plannedBusy.isEmpty()) " : créneau libre en dehors de tes engagements" else " : créneau libre en dehors de tes engagements et séances prévues")
+                if(reserved>0) append(", $reserved min déjà réservées ce jour" +
+                    (dayBudget?.let { "; $it min de budget restant sur $declaredDayBudget min déclarées" } ?: ""))
                 if (applied != null) {
                     val iso = day.dayOfWeek.value
                     append(", sur un jour que ton historique de réalisation privilégie (")
                     append("${applied.sessionsByWeekday[iso]} séances pertinentes réalisées le ${weekdayFr(iso)} sur les ${applied.windowDays} derniers jours)")
                 }
                 if (budgetApplied) {
-                    append(", ajustée à ton budget déclaré de $dayBudget min pour le ${weekdayFr(day.dayOfWeek.value)}")
+                    append(", ajustée à ton budget ${if(reserved>0) "restant" else "déclaré"} de $dayBudget min pour le ${weekdayFr(day.dayOfWeek.value)}")
                 }
                 if (budgetRefusals.isNotEmpty()) {
                     append(" ; non placée plus tôt car aucune séance complète ne tenait dans ton budget déclaré ")
@@ -715,7 +799,7 @@ object SportPlanner {
                 }
                 append(".")
             }
-            proposals += ProposedSession(slot, proposal, reason, applied, dayBudget, placedForGoalId = goal.id)
+            proposals += ProposedSession(slot, proposal, reason, applied, declaredDayBudget, placedForGoalId = goal.id)
         }
 
         return Plan(
@@ -724,6 +808,45 @@ object SportPlanner {
             contradictions.sortedWith(compareBy({ it.localDate }, { it.engagementId })),
             examinedGoalIds, (unscopedRefusals + goalRefusals).distinct(),
         )
+    }
+
+    /** Reservations never enter Input.activities, exposure counts or fatigue replay. */
+    private fun plannedReservations(activities: List<Activity>, now: Long, from: Long, until: Long,
+        zone: ZoneId, notices: MutableList<String>): List<Pair<Long,Long>> = activities
+        .filter { it.state==ActivityState.PLANNED }.distinct()
+        .mapNotNull { activity ->
+            val estimated=if(activity.targets.isEmpty()) 0L else
+                runCatching { Coach.estimateMinutes(com.programmesport.Plan(activity.id,"Séance prévue",activity.sport,activity.targets)).toLong()*60 }
+                    .getOrDefault(0L).coerceAtLeast(0)
+            val seconds=maxOf(activity.duration?.takeIf { it>0 } ?: 0L,estimated)
+            val interval=if(seconds>0) {
+                if(activity.at>=until) return@mapNotNull null
+                // Clip before arithmetic: a long reservation never overflows into a free slot.
+                val end=if(activity.at>=from && seconds>(until-activity.at)/1000L) until
+                    else runCatching { Math.addExact(activity.at,Math.multiplyExact(seconds,1000L)) }.getOrDefault(until)
+                if(end<=now || end<=from) return@mapNotNull null
+                maxOf(from,activity.at) to minOf(until,end)
+            } else {
+                val sourceDay=PlannedActivityCalendar.sourceDay(activity,zone)
+                if(sourceDay.untilAt<=now || sourceDay.untilAt<=from || sourceDay.fromAt>=until) return@mapNotNull null
+                notices += "Séance prévue « ${activity.sources.firstOrNull()?.name ?: "sans titre"} » le ${sourceDay.date} (${sourceDay.zone.id}) : durée inconnue ; ce jour reste réservé jusqu’à clarification, aucune durée n’est inventée."
+                maxOf(from,sourceDay.fromAt) to minOf(until,sourceDay.untilAt)
+            }
+            interval.takeIf { it.second>it.first }
+        }
+
+    private fun reservedMinutes(intervals: List<Pair<Long,Long>>, day: LocalDate, zone: ZoneId): Int {
+        val from=CivilInstant.startOfDay(day,zone)
+        val until=CivilInstant.startOfDay(day.plusDays(1),zone)
+        val clipped=intervals.mapNotNull { (a,b) -> (maxOf(a,from) to minOf(b,until)).takeIf { it.second>it.first } }.sortedBy { it.first }
+        var end=from
+        var millis=0L
+        for((a,b) in clipped) {
+            val begin=maxOf(a,end)
+            if(b>begin) millis+=b-begin
+            end=maxOf(end,b)
+        }
+        return ((millis+59_999L)/60_000L).toInt()
     }
 
     // — CW-PLANNING-002 : faits de refus, sans changer le placement —

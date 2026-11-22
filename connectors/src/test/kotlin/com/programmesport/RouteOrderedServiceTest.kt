@@ -106,7 +106,7 @@ class RouteOrderedServiceTest {
 
     @Test fun autocompleteDisambiguatesAndBiasesNearbyWithoutInventingCoordinates()=runBlocking {
         var seen=""
-        val service=RouteService { seen=URLDecoder.decode(it,"UTF-8");"""{"status":"OK","results":[{"x":6.811687,"y":44.61678,"names":["Lac Sainte-Anne"],"city":"Ceillac","zipcode":"05600","kind":"lac"},{"x":181,"y":95,"names":["Invalid"]}]}""" }
+        val service=RouteService { if(it.contains("photon.komoot.io")) return@RouteService """{"features":[]}"""; seen=URLDecoder.decode(it,"UTF-8");"""{"status":"OK","results":[{"x":6.811687,"y":44.61678,"names":["Lac Sainte-Anne"],"city":"Ceillac","zipcode":"05600","kind":"lac"},{"x":181,"y":95,"names":["Invalid"]}]}""" }
         val places=service.search("Lac Sainte-Anne",around=GeoPoint(44.667,6.777),autocomplete=true)
         assertEquals("Lac Sainte-Anne — Ceillac, 05600, France",places.single().label)
         assertEquals(6.811687,places.single().point.lon,0.0)

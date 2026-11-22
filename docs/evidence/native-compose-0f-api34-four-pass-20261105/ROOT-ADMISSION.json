@@ -1,0 +1,34 @@
+{
+  "receivedUtc": "2026-11-05T03:52:52.543019+00:00",
+  "rootDirectGitHubRun": {
+    "id": 41958882742,
+    "source": "0f283ba2dc21a0d1b90ec72359634b312ef77090",
+    "branch": "diagnostic/native-compose-ready-v1-20261105",
+    "path": ".github/workflows/native-compose-ready-v1-diagnostic.yml",
+    "event": "push",
+    "status": "completed",
+    "conclusion": "success",
+    "attempt": 1
+  },
+  "rootDirectGitHubArtifact": {
+    "id": 13385786804,
+    "bytes": 258283,
+    "apiDigestAndOriginalZipSha256": "b4387c9cf1f2ae8c7d8a34dc689d6b73c0714646206ca292437b91ec7c6164ad"
+  },
+  "independentReviewSha256": "e4b98551ef9937f239c635f81cb71afcbd2eff736ced63142c3647961ea99af0",
+  "rawSummarySha256": "479d118b67213294f2e3578b7ea14bfd0cf25a0fd7e2706d07000e1a0124f2f7",
+  "provenanceSha256": "3ce3947b17c405bc3e974e1069642883602040243366d84d7305e5efb3f2cb09",
+  "sdkPrerequisiteLinkExact": true,
+  "localApi35GateVerificationExit": 0,
+  "localPythonTests": {
+    "newApi35": 5,
+    "legacyCompose": 7,
+    "exitCode": 0,
+    "scope": "Pure Python, not native results"
+  },
+  "supplyChain": {
+    "workflows": 25,
+    "findings": []
+  },
+  "activationDecision": "Receive both original API34 prerequisites; materialize exact API35 workflow and trigger one calibration only. No SDK34 or Compose34 replay and no S21/pixel/cache/final admission."
+}

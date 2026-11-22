@@ -1,0 +1,44 @@
+{
+  "reviewedUtc": "2026-11-05T12:21:53.026908+00:00",
+  "source": "16b1941431951711c919a73306be372545ff0996",
+  "tree": "7af41d591982d8143b835c096883e8578f8d4bf1",
+  "exit": {
+    "exitCode": 1,
+    "source": "16b1941431951711c919a73306be372545ff0996",
+    "finishedUtc": "2026-11-05T12:15:21.322184+00:00",
+    "capturedBy": "actual subprocess.wait, persisted before any source/XML parsing"
+  },
+  "counts": {
+    "PASS": 0,
+    "FAIL": 2,
+    "ERROR": 0,
+    "SKIP": 0
+  },
+  "gatePassed": false,
+  "rawXmlRehashedFresh": true,
+  "failureMessages": [
+    {
+      "identity": "com.programmesport.adaptive.OutdoorRecordingWithoutNativeMapJourneyTest#realGpsRecordingClockAndJournalContinueWhenNativeMapCannotInitializeOnTheHost",
+      "failureMessage": "java.lang.AssertionError: Failed to inject touch input.\nReason: Expected exactly '1' node but could not find any node that satisfies: (TestTag = 'recording-journal-confirm')\n"
+    },
+    {
+      "identity": "com.programmesport.adaptive.MapOpeningPresentationJourneyTest#onlyVisibleResumedTimeRevealsTheMessageAndTheCurrentLateReadyClearsIt",
+      "failureMessage": "java.lang.AssertionError: D52 synthetic presentation at frameMs=45312: text unavailable:AssertionError, layout=unavailable:AssertionError; sibling unavailable:AssertionError, layout=unavailable:AssertionError; viewport clippedPx=Rect.fromLTRB(0.0, 0.0, 360.0, 380.0), unclippedDp=DpRect(left=0.0.dp, top=0.0.dp, right=360.0.dp, bottom=380.0.dp); overlay unavailable:AssertionError\nPrinting with useUnmergedTree = 'false'\nNode #3 at (l=0.0, t=0.0, r=360.0, b=380.0)px, Tag: 'd52-viewport'\n |-Node #4 at (l=0.0, t=0.0, r=360.0, b=380.0)px, Tag: 'map-opening-content'\n    |-Node #5 at (l=0.0, t=0.0, r=360.0, b=380.0)px, Tag: 'd52-existing-map-content'"
+    }
+  ],
+  "nativeLint": "NOT_SELECTED, inherited reports ignored",
+  "limits": [
+    "B second-run diagnostic proves absence of text AND sibling, not merely offscreen; first-run assertion alone did not distinguish presence",
+    "C failed at asynchronous journal-confirm node after earlier recorded progression; no final journal admission claimed",
+    "Initial cause unknown without trace, not two product bugs inferred",
+    "No physical/APP/GL result"
+  ],
+  "pins": {
+    "SUMMARY.json": "8217b06e0b6789b251d62f77fbb95e2a783f22d3f5b0a1ceb2cbb37c03c3c008",
+    "process-exit.json": "d4028969a0866bb66fcd7ac610f613f55d5e2637e3fcf702f53b54e233a53e0c",
+    "exit.json": "e7f95b5614573781ea59c913d798e5b87551b657653b452610929af010c0f1fc",
+    "gradle.log": "ad5198a7c6ac1f5f3dac9bad4ebd94b5bea8882fd0e24384df288e7d3923cce7",
+    "source-before.json": "38f59ec951ff3cb0ca42ad44b2338d39ba8e7b46152ac0e83cd7c81aceea9ae9",
+    "source-after.json": "e11977f16dc4c9df8e8eb998980bad45f2dc06daf829d70afbcf05bbdc4ff4a9"
+  }
+}

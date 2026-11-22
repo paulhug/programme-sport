@@ -1,0 +1,9 @@
+{
+  "runtimeSource": "7a434f8f5808093b8e28a5d55e3da5f7b967a6f4",
+  "previousExportSource": "98729d2db0696f158d15f4f5f7ac3abb0aea1f26",
+  "currentSource": "8955a6b48947c96a704cdb9d249d941b9d85dfd3",
+  "changedSourceInputs": [
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/EmptyStatesTourCaptureTest.kt"
+  ],
+  "allRuntimeProductionBuildInputsIdentical": true
+}

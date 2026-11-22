@@ -22,9 +22,9 @@ class HealthBriefTest {
         assertEquals("Ce matin", b.titleFr)
         assertEquals("vendredi 9 octobre, 09:30", b.datedFr)
         assertEquals(HealthFamily.SLEEP, b.lines.first().family)
-        assertTrue(b.lines.first().textFr, b.lines.first().textFr.contains("de sommeil fournies"))
-        assertTrue(b.lines.any { it.textFr.startsWith("FC au repos") })
-        assertTrue(b.basisFr, b.basisFr.startsWith("Fondé sur : nuit, FC au repos"))
+        assertTrue(b.lines.first().textFr, b.lines.first().textFr.contains("de sommeil"))
+        assertTrue(b.lines.any { it.textFr.startsWith("Fréquence cardiaque au repos") })
+        assertTrue(b.basisFr, b.basisFr.startsWith("D’après : nuit, Fréquence cardiaque au repos"))
         assertEquals(HealthBrief.BOUNDARY_FR, b.boundaryFr)
         // Aucun score, aucune cause, aucun diagnostic dans un brief.
         (b.lines.map { it.textFr } + listOfNotNull(b.suggestion?.textFr)).forEach {
@@ -36,7 +36,7 @@ class HealthBriefTest {
         val session = TrainingFact("Force du haut du corps", evening.minusHours(2).toInstant(), "46 min")
         val b = HealthBrief.scene(home(evening), listOf(session), evening, zone)!!
         assertEquals(BriefMoment.EVENING, b.moment)
-        assertTrue(b.lines.first().textFr, b.lines.first().textFr.endsWith("reçus aujourd’hui."))
+        assertTrue(b.lines.first().textFr, b.lines.first().textFr.endsWith("aujourd’hui."))
         assertTrue(b.lines.any { it.textFr == "Séance « Force du haut du corps » terminée aujourd’hui à 19:10, 46 min." })
         val s = b.suggestion
         // Un changement démontrable (nuit, cœur) passe avant la mobilité : il ouvre une lecture, sans conclure.
@@ -51,7 +51,7 @@ class HealthBriefTest {
         val b = HealthBrief.scene(HealthHomeComposer(zone).compose(HealthHomeInputs(morning, today.minusDays(34), HealthDemo.weight())), listOf(old), morning, zone)!!
         assertTrue(b.lines.none { it.textFr.contains("Jambes") })
         assertNull("rien ne soutient une proposition", b.suggestion.takeIf { it?.opening == BriefOpening.MOBILITY })
-        assertTrue(b.basisFr.startsWith("Fondé sur peu de données reçues") || onlyWeight.objects.isNotEmpty())
+        assertTrue(b.basisFr.startsWith("Peu de données disponibles") || onlyWeight.objects.isNotEmpty())
         assertNull("rien de reçu : pas de brief", HealthBrief.scene(HealthHomeComposer(zone).compose(HealthHomeInputs(morning, today.minusDays(34), emptyList())), emptyList(), morning, zone))
     }
 

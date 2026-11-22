@@ -1,0 +1,32 @@
+{
+  "status": "INFRASTRUCTURE_STOP",
+  "source": "375a95d15c64011f841c3238eb7edc015dc0517f",
+  "smokePatchSha256": "11d2a035781226e44aa168fa29ed76114a12f85764f45625668004cdf5ee7881",
+  "rows": [
+    {
+      "source": "02a9f791cd0153d42258afa4032842a6c8d0e43a",
+      "repeat": 0,
+      "verdict": "INFRA",
+      "exceptionClass": "RuntimeError",
+      "api": 34,
+      "abi": "x86_64",
+      "gpu": "swiftshader_indirect",
+      "freshAvd": true,
+      "smokePatchSha256": "11d2a035781226e44aa168fa29ed76114a12f85764f45625668004cdf5ee7881",
+      "sourceTree": "1f96a0b01fc83f35e417c9cc97ca8d3d5a11d8ec",
+      "apks": [
+        {
+          "name": "app-ui-debug.apk",
+          "sha256": "5698f39b7cf2714d62246b62609b2ccbb326c6044613d004e1f8ad4d87e2060a",
+          "bytes": 197335722
+        },
+        {
+          "name": "app-ui-debug-androidTest.apk",
+          "sha256": "def5041a80ef81d0a818bc09eb5323b604931e7fc6ff763cec233f5a1b12e42b",
+          "bytes": 4584801
+        }
+      ]
+    }
+  ],
+  "physicalDeviceClaim": false
+}

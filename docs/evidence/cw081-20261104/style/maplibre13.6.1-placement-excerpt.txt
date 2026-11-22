@@ -1,0 +1,47 @@
+// MapLibre Native c7506d6aff3800e946f89e1a51432fc22d1a6534 (android-v13.6.1)
+// src/mln/text/placement.cpp 201-207
+void Placement::placeLayers(const RenderLayerReferences& layers) {
+    for (auto it = layers.crbegin(); it != layers.crend(); ++it) {
+        std::set<uint32_t> seenCrossTileIDs;
+        placeLayer(*it, seenCrossTileIDs);
+    }
+    commit();
+}
+// src/mln/text/placement.cpp 588-607
+                                         ctx.getLayout().get<TextIgnorePlacement>(),
+                                         bucket.bucketInstanceId,
+                                         collisionGroup.first);
+        }
+    }
+
+    if (placeIcon) {
+        if (placedVerticalIcon.first && symbolInstance.getVerticalIconCollisionFeature()) {
+            collisionIndex.insertFeature(*symbolInstance.getVerticalIconCollisionFeature(),
+                                         iconBoxes,
+                                         ctx.getLayout().get<IconIgnorePlacement>(),
+                                         bucket.bucketInstanceId,
+                                         collisionGroup.first);
+        } else {
+            collisionIndex.insertFeature(symbolInstance.getIconCollisionFeature(),
+                                         iconBoxes,
+                                         ctx.getLayout().get<IconIgnorePlacement>(),
+                                         bucket.bucketInstanceId,
+                                         collisionGroup.first);
+        }
+// src/mln/renderer/layers/render_symbol_layer.cpp 164-179
+
+    if (hasFormatSectionOverrides) {
+        SymbolLayerPaintPropertyOverrides::setOverrides(layout, evaluated);
+    }
+
+    auto hasIconOpacity = evaluated.get<style::IconColor>().constantOr(Color::black()).a > 0 ||
+                          evaluated.get<style::IconHaloColor>().constantOr(Color::black()).a > 0;
+    auto hasTextOpacity = evaluated.get<style::TextColor>().constantOr(Color::black()).a > 0 ||
+                          evaluated.get<style::TextHaloColor>().constantOr(Color::black()).a > 0;
+
+    passes = ((evaluated.get<style::IconOpacity>().constantOr(1) > 0 && hasIconOpacity && iconSize > 0) ||
+              (evaluated.get<style::TextOpacity>().constantOr(1) > 0 && hasTextOpacity && textSize > 0))
+                 ? RenderPass::Translucent
+                 : RenderPass::None;
+    properties->renderPasses = mln::underlying_type(passes);
+    evaluatedProperties = std::move(properties);

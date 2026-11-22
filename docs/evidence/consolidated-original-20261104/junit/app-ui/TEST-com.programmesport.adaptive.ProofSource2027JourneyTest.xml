@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.ProofSource2027JourneyTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:40:08.037Z" hostname="9539f5c5dc39" time="1.209">
+  <properties/>
+  <testcase name="aCurrentVersionRequiresItsOwnGestureAndIsNeverLabeledTheExactProof" classname="com.programmesport.adaptive.ProofSource2027JourneyTest" time="0.476"/>
+  <testcase name="deletedOrInaccessibleEvidenceStaysUnknownAndTheReturnRemainsReachable" classname="com.programmesport.adaptive.ProofSource2027JourneyTest" time="0.387"/>
+  <testcase name="exactHistoricalSourceIsReadableAt360And200PercentAndReturnsToTheSameAmbition" classname="com.programmesport.adaptive.ProofSource2027JourneyTest" time="0.342"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

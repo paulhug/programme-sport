@@ -61,8 +61,9 @@ object AppDestinations {
             keywords = "synchronisation import fichier tcx gpx health connect samsung"),
         Destination("goal-projects", "Programmes d’objectifs",
             "Regrouper plusieurs objectifs · héritage, exceptions et progression"),
-        Destination("programs", "Programmes",
-            "Plan adaptatif, plan lié à un objectif, séance libre"),
+        Destination("programs", "Ambitions",
+            "Exprimer une ambition, relire son chemin et choisir une séance",
+            keywords = "programmes objectifs chemin cap préparation"),
         Destination("running-program", "Programme de course adaptatif",
             "Séances suivantes · endurance, spécifique, appuis, mollets, tronc et mobilité"),
         Destination("equipment", "Matériel et charges",
@@ -71,6 +72,9 @@ object AppDestinations {
             "Phases, jalons prévisionnels, qualités limitantes et risques"),
         Destination("builder", "Composer une séance",
             "Musculation et renforcement · exercices, séries et charges"),
+        Destination("ambition-new", "Créer un programme",
+            "Un objectif en une phrase : perdre du poids, tractions, développé couché, course…",
+            keywords = "ambition programme objectif creer nouveau"),
         Destination("routes", "Carte et parcours",
             "Étapes et destinations, lieux, relief, zones hors ligne et terrains",
             keywords = "outdoor itineraire trajet course a pied velo carte hors ligne lac refuge"),
@@ -87,6 +91,9 @@ object AppDestinations {
         Destination("settings", "Paramètres",
             "Entraînement, corps, Assistant, confidentialité, données et diagnostics",
             keywords = "parametres reglages preferences profil gestion des donnees effacer reinitialiser verrouillage"),
+        Destination("backup", "Sauvegarde et restauration",
+            "Journal sportif et Santé réunis · créer une sauvegarde ou restaurer un ancien fichier",
+            keywords = "sauvegarde sauvegardes sauvegarder restauration restaurer backup fichier mot de passe"),
     )
 
     val ids: Set<String> = all.map { it.id }.toSet()

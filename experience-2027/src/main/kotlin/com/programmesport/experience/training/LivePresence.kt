@@ -128,7 +128,7 @@ object LivePresence {
 object Readable {
     private val technical = Regex("^[a-z0-9]+([_-][a-z0-9]+)+$")
 
-    fun planFr(name: String): String = if (technical.matches(name.trim())) humanize(name) else name.trim().ifEmpty { "Séance" }
+    fun planFr(name: String): String = if (technical.matches(name.trim())) humanize(name) else com.programmesport.SessionTitlePresentation.title(name.trim()).ifEmpty { "Séance" }
 
     fun exerciseFr(id: String): String = if (technical.matches(id.trim()) || id.trim().all { it.isLowerCase() || it.isDigit() }) humanize(id) else id
 

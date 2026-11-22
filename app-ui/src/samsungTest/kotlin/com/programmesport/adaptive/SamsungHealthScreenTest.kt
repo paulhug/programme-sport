@@ -17,17 +17,17 @@ class SamsungHealthScreenTest {
     @get:Rule val compose=createComposeRule()
     @Test fun readPermissionAndArchiveActionsAreReachableWithoutContactingSamsung() {
         compose.setContent { MaterialTheme { SamsungHealthDiagnosticEntry {} } }
-        compose.onNodeWithText("Samsung Health direct").assertExists()
+        compose.onNodeWithText("Samsung Health").assertExists()
         compose.onNodeWithText("Autoriser cette famille").performScrollTo().assertIsEnabled()
         compose.onNodeWithText("Lire une page").performScrollTo().assertIsEnabled()
         compose.onNodeWithText("Archives confirmées (0)").performScrollTo().assertExists()
     }
     @Test fun defaultGpsRequiresExplicitChoiceAndCatalogContainsEnergyScore() {
         compose.setContent { MaterialTheme { SamsungHealthDiagnosticEntry {} } }
-        compose.onNode(isToggleable()).performScrollTo().assertIsOff()
-        compose.onNodeWithText("Famille : Séances sportives").performScrollTo().performClick()
-        compose.onNodeWithText("Energy Score").performScrollTo().performClick()
-        compose.onNodeWithText("Famille : Energy Score").assertExists()
-        compose.onAllNodes(isToggleable()).assertCountEquals(0)
+        compose.onNodeWithTag("samsung-gps-consent").performScrollTo().assertIsOff()
+        compose.onNodeWithText("Catégorie : Séances sportives").performScrollTo().performClick()
+        compose.onNodeWithText("Score d’énergie").performScrollTo().performClick()
+        compose.onNodeWithText("Catégorie : Score d’énergie").assertExists()
+        compose.onAllNodesWithTag("samsung-gps-consent").assertCountEquals(0)
     }
 }

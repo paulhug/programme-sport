@@ -54,7 +54,7 @@ data class PerformanceReview(
                 ExerciseProgress.exposures(activities, exercise, now).filter { it.key == key }
             fun point(e: ExerciseExposure) = PerformancePoint(e.at, e.activity, metric.value(e))
             val recentFrom = now - RECENT_DAYS * DAY
-            val reliable = rows.filter { it.usual && it.techniqueKnown }
+            val reliable = rows.filter { it.completed && it.usual && it.techniqueKnown }
             fun best(exposures: List<ExerciseExposure>) =
                 exposures
                     .map(::point)
@@ -67,7 +67,7 @@ data class PerformanceReview(
             val latest = rows.lastOrNull()
             fun complete(e: ExerciseExposure): Boolean {
                 val target = e.target ?: return false
-                return e.sets.size == target.sets &&
+                return e.completed && e.sets.size == target.sets &&
                     e.sets.map { it.ordinal }.sorted() == (1..target.sets).toList() &&
                     e.sets.all {
                         it.step == target.id &&

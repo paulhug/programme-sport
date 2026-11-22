@@ -1,0 +1,73 @@
+diff --git a/app-ui/src/test/kotlin/com/programmesport/adaptive/SessionChangeGuardSheetTest.kt b/app-ui/src/test/kotlin/com/programmesport/adaptive/SessionChangeGuardSheetTest.kt
+index 5097035..71e14a4 100644
+--- a/app-ui/src/test/kotlin/com/programmesport/adaptive/SessionChangeGuardSheetTest.kt
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/SessionChangeGuardSheetTest.kt
+@@ -268,6 +268,37 @@ class SessionChangeGuardSheetTest {
+         assertEquals(1, closed)
+     }
+ 
++    @Test fun anExistingPainBecomingAnAlertRemovesTheDisplayedSessionBeforeAnotherGesture() {
++        val pain = com.programmesport.Pain("SYNTHETIC-alert", "main", "central", 1, now - 60_000,
++            "SYNTHETIC", emptySet(), until = now + 86_400_000)
++        var facts by mutableStateOf(OnDemandLocalFacts(pain = listOf(pain),
++            settings = com.programmesport.Settings(easyPace = 390)))
++        var started = 0
++        compose.setContent { MaterialTheme {
++            SessionChangeSheetContent(pack, facts, false, {}, { _, _, _ -> started++ }, now = { now })
++        } }
++        compose.onNodeWithTag("session-change-sport-run").performClick()
++        compose.onNodeWithTag("session-change-minutes").performTextReplacement("30")
++        compose.onNodeWithTag("session-change-consult").performScrollTo().performClick()
++        compose.awaitOrDump("proposition réelle avant le signe d'alerte", 10_000) {
++            compose.onAllNodes(androidx.compose.ui.test.hasTestTag("session-change-preview")).fetchSemanticsNodes().size == 1 &&
++                compose.onAllNodes(androidx.compose.ui.test.hasTestTag("session-change-start")).fetchSemanticsNodes().size == 1
++        }
++        compose.runOnIdle { facts = facts.copy(pain = listOf(pain.copy(redFlag = true))) }
++        compose.awaitOrDump("la modification du journal retire l'ancien aperçu et son départ", 5_000) {
++            compose.onAllNodes(androidx.compose.ui.test.hasTestTag("session-change-preview")).fetchSemanticsNodes().isEmpty() &&
++                compose.onAllNodes(androidx.compose.ui.test.hasTestTag("session-change-start")).fetchSemanticsNodes().isEmpty()
++        }
++        assertEquals(0, started)
++        compose.onNodeWithTag("session-change-consult").performScrollTo().performClick()
++        compose.awaitOrDump("nouvelle consultation refusée par le vrai moteur", 10_000) {
++            compose.onAllNodes(androidx.compose.ui.test.hasTestTag("session-change-blockers")).fetchSemanticsNodes().size == 1
++        }
++        compose.onNodeWithTag("session-change-blockers").assertTextContains("signe d'alerte", substring = true)
++        assertTrue(compose.onAllNodes(androidx.compose.ui.test.hasTestTag("session-change-start")).fetchSemanticsNodes().isEmpty())
++        assertEquals(0, started)
++    }
++
+     private fun chooseStrength(minutes: Int) {
+         compose.onNodeWithTag("session-change-sport-strength").performClick()
+         compose.onNodeWithTag("session-change-kind-STRENGTH").performClick()
+diff --git a/app-ui/src/test/kotlin/com/programmesport/adaptive/SessionChangeRedFlagContextTest.kt b/app-ui/src/test/kotlin/com/programmesport/adaptive/SessionChangeRedFlagContextTest.kt
+new file mode 100644
+--- /dev/null
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/SessionChangeRedFlagContextTest.kt
+@@ -0,0 +1,26 @@
++package com.programmesport.adaptive
++
++import com.programmesport.*
++import org.junit.Assert.*
++import org.junit.Test
++
++/** Same canonical pain, only its alert flag changes; the displayed proposal must become stale. */
++class SessionChangeRedFlagContextTest {
++    @Test fun anExistingPainBecomingAnAlertInvalidatesTheDisplayedSessionContext() {
++        val now = 1_800_000_000_000L
++        val pain = Pain("SYNTHETIC-alert", "main", "central", 1, now - 60_000,
++            "SYNTHETIC", emptySet(), until = now + 86_400_000)
++        val facts = OnDemandLocalFacts(pain = listOf(pain), settings = Settings(easyPace = 390))
++        val flagged = facts.copy(pain = listOf(pain.copy(redFlag = true)))
++        val pack = ContentPack.load()
++        val before = SessionChange.consult(pack, facts, now, SessionKind.RUN, 30, false,
++            runKind = RunSessionsOnDemand.Kind.EASY)
++        val after = SessionChange.consult(pack, flagged, now, SessionKind.RUN, 30, false,
++            runKind = RunSessionsOnDemand.Kind.EASY)
++        assertTrue(before.blockers.joinToString(), before.canAccept)
++        assertFalse("The unchanged engine must refuse an alert", after.canAccept)
++        assertTrue(after.blockers.any { it.contains("signe d'alerte") })
++        assertNotEquals("The shown preview must be invalidated when the existing pain becomes an alert",
++            sessionContextFingerprint(facts, false), sessionContextFingerprint(flagged, false))
++    }
++}

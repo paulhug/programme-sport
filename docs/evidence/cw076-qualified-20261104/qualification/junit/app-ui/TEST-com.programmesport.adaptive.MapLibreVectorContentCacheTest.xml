@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.MapLibreVectorContentCacheTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-11-04T01:08:00.179Z" hostname="9539f5c5dc39" time="0.179">
+  <properties/>
+  <testcase name="newInstancesReadStableTileAndGlyphContentWithoutNetworkOrOwnerIdentifiers" classname="com.programmesport.adaptive.MapLibreVectorContentCacheTest" time="0.076"/>
+  <testcase name="twoDifferentViewOwnersUseNewCacheInstancesWithNetworkDisabledOnReopen" classname="com.programmesport.adaptive.MapLibreVectorContentCacheTest" time="0.016"/>
+  <testcase name="gzipIsDecodedOnceAndExpansionCannotExceedTheResourceBound" classname="com.programmesport.adaptive.MapLibreVectorContentCacheTest" time="0.056"/>
+  <testcase name="representationsCannotCrossKindsOrAdmitMalformedEnvelopes" classname="com.programmesport.adaptive.MapLibreVectorContentCacheTest" time="0.018"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.chemin.C2D35RepetitionsCandidateTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:01:28.844Z" hostname="9539f5c5dc39" time="0.015">
+  <properties/>
+  <testcase name="anUnnumberedFirstPullupDoesNotInventARepetitionTargetOrAProtocol" classname="com.programmesport.chemin.C2D35RepetitionsCandidateTest" time="0.0"/>
+  <testcase name="safetyRefusalAndQualifiedSupervisionStillPrecedeTheNewRecognition" classname="com.programmesport.chemin.C2D35RepetitionsCandidateTest" time="0.0"/>
+  <testcase name="twentyExplicitPushupsAreARepetitionTargetWithoutBecomingMaximalPushStrength" classname="com.programmesport.chemin.C2D35RepetitionsCandidateTest" time="0.0"/>
+  <testcase name="fifteenExplicitStrictPullupsAreVerticalEnduranceWithoutRelativeStrengthTransfer" classname="com.programmesport.chemin.C2D35RepetitionsCandidateTest" time="0.001"/>
+  <testcase name="namingRepetitionsDoesNotEraseMobilityOrTheExistingComplementaryCoreNeed" classname="com.programmesport.chemin.C2D35RepetitionsCandidateTest" time="0.0"/>
+  <testcase name="genericSquatsKeepTheirPreviousComplementaryNeedsAndNeverBecomeOneOfTheseGestures" classname="com.programmesport.chemin.C2D35RepetitionsCandidateTest" time="0.001"/>
+  <testcase name="forceLoadAndRelativeStrengthNeverAcquireTheD35RepetitionInterpretation" classname="com.programmesport.chemin.C2D35RepetitionsCandidateTest" time="0.006"/>
+  <testcase name="alternativesMultipleCountsSeriesAndNonIntegerTargetsAreNotSilentlyBoundToAGesture" classname="com.programmesport.chemin.C2D35RepetitionsCandidateTest" time="0.003"/>
+  <testcase name="oneExplicitPullupIsTheFirstThresholdAndNeverARepetitionEnduranceOrRelativeStrengthClaim" classname="com.programmesport.chemin.C2D35RepetitionsCandidateTest" time="0.001"/>
+  <testcase name="explicitlyNumberedDipsHaveOnlyTheRepetitionNeedAndRetainTheirQuotedNumber" classname="com.programmesport.chemin.C2D35RepetitionsCandidateTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

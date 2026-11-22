@@ -33,7 +33,7 @@ internal fun FieldGuides2027(favorites: Set<String>, toggleFavorite: (String) ->
                     modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).testTag("field-guide-${g.id}")) {
                     Row(Modifier.padding(14.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                            Text(g.themeFr.uppercase(java.util.Locale.FRENCH), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(g.themeFr.replaceFirstChar { it.titlecase(java.util.Locale.FRENCH) }, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             Text(g.titleFr, style = MaterialTheme.typography.titleMedium)
                             Text(g.summaryFr, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }

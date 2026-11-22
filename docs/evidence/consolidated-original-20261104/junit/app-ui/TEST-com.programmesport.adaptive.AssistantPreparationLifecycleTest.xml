@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.AssistantPreparationLifecycleTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:16:29.188Z" hostname="9539f5c5dc39" time="1.258">
+  <properties/>
+  <testcase name="forgettingAThreadRetiresItsQueuedPreparationAndAllowsTheNextThread" classname="com.programmesport.adaptive.AssistantPreparationLifecycleTest" time="1.133"/>
+  <testcase name="oldCompletionCannotClearOrBlockNewPreparation" classname="com.programmesport.adaptive.AssistantPreparationLifecycleTest" time="0.029"/>
+  <testcase name="releaseRetiresQueuedPreparationBeforeItCanRebind" classname="com.programmesport.adaptive.AssistantPreparationLifecycleTest" time="0.012"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

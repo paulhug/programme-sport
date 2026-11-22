@@ -2,6 +2,8 @@ package com.programmesport.adaptive
 
 /** Presentation only. Admitted pose bytes and their provenance remain unchanged. */
 internal fun sketchInstructions(id: String?, source: String): String {
+    if (id == "downhill_walk") return "Choisis une descente régulière, non technique, connue et de pente au plus 10 %. " +
+        "Descends en marchant facilement, par petits pas contrôlés ; garde la possibilité de t'arrêter."
     val instruction = when(id) {
         "lateral_raise" -> "Tiens un haltère dans chaque main ; le dessin ne les montre pas. Debout, coudes légèrement fléchis, lève les bras sur les côtés jusqu’à hauteur des épaules, puis redescends lentement."
         "reverse_fly" -> "Tiens un haltère dans chaque main ; le dessin ne les montre pas. Incline le buste, garde le dos droit et écarte les bras, puis reviens sous les épaules. La vue de dos raccourcit visuellement l’inclinaison : ne prends pas le dessin pour une mesure de cet angle."

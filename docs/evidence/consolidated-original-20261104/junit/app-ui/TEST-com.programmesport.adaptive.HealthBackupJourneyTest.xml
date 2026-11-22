@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.HealthBackupJourneyTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:27:20.162Z" hostname="9539f5c5dc39" time="0.268">
+  <properties/>
+  <testcase name="restoringUiStateNeverRestoresThePasswordOrSilentlyResumesExport" classname="com.programmesport.adaptive.HealthBackupJourneyTest" time="0.075"/>
+  <testcase name="passwordDialogIsScrollableAndAcceptsInputOnASmallPhone" classname="com.programmesport.adaptive.HealthBackupJourneyTest" time="0.062"/>
+  <testcase name="replacementPhoneCanOpenBackupWithoutSamsungOrHcPermissionAndScreenIsProtected" classname="com.programmesport.adaptive.HealthBackupJourneyTest" time="0.076"/>
+  <testcase name="restoreReviewShowsExistingVersionsPolicyAndRequiresSystemAuthentication" classname="com.programmesport.adaptive.HealthBackupJourneyTest" time="0.051"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

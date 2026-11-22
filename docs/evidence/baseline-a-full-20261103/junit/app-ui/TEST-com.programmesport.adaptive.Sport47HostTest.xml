@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.Sport47HostTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:45:21.489Z" hostname="9539f5c5dc39" time="0.168">
+  <properties/>
+  <testcase name="allDurationsArePassedToTheSameEngineWithoutAHiddenFortyFiveMinuteDefault" classname="com.programmesport.adaptive.Sport47HostTest" time="0.142"/>
+  <testcase name="explicitDumbbellsStayInThePrescriptionAndAreRecheckedAtStart" classname="com.programmesport.adaptive.Sport47HostTest" time="0.024"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

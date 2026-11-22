@@ -1,9 +1,5 @@
 package com.programmesport.adaptive
 
-import androidx.sqlite.db.SupportSQLiteOpenHelper
-import androidx.sqlite.db.SupportSQLiteDatabase
-import androidx.sqlite.db.framework.FrameworkSQLiteOpenHelperFactory
-import androidx.test.core.app.ApplicationProvider
 import com.programmesport.healtharchive.*
 import com.programmesport.healtharchive.samsung.*
 import java.time.*
@@ -16,19 +12,6 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
-/** Real SQLite transaction tests with SYNTHETIC data; production uses the same schema in SQLCipher.
- * Framework SQLite is injected here only. This does not claim Android Keystore/device validation. */
-internal class SyntheticHealthDatabase(private val name:String="SYNTHETIC-health-${UUID.randomUUID()}.db") {
-    private fun create()=FrameworkSQLiteOpenHelperFactory().create(SupportSQLiteOpenHelper.Configuration.builder(ApplicationProvider.getApplicationContext())
-        .name(name).callback(object: SupportSQLiteOpenHelper.Callback(1) {
-            override fun onConfigure(db: SupportSQLiteDatabase)=HealthDataStore.configureDatabase(db)
-            override fun onCreate(db: SupportSQLiteDatabase)=HealthDataStore.createSchema(db)
-            override fun onUpgrade(db: SupportSQLiteDatabase,a: Int,b: Int)=error("TEST-NO-UPGRADE")
-        }).build())
-    var helper=create();private set
-    val data get()=HealthDataStore(helper.writableDatabase)
-    fun reopen() { helper.close();helper=create() }
-}
 internal object EpisodeFixtures {
     val t=Instant.parse("2026-10-01T00:00:00Z")
     fun record(i: Int,type: String="HeartRateType",fields: JsonObject=buildJsonObject { put("HEART_RATE",buildJsonObject { put("unit","bpm");put("value",100+i%30) }) })=

@@ -26,7 +26,7 @@ class AndroidSessionClock(context: Context) : SessionClock {
 /** No Activity, ViewModel or UI callback is retained here. */
 enum class SessionBackgroundState { STOPPED, STARTING, RUNNING, PAUSED_NOTIFICATION, BLOCKED }
 class AndroidSessionRuntime(private val app: SportApplication) {
-    internal val voiceCoach = SessionVoiceCoach(app)
+    internal val voiceCoach: SessionVoiceCoach = SessionVoiceCoach(app, currentSession = { runtime.state.value.session }, currentClock = { runtime.clock.now() })
     /** Nom d'exercice du catalogue seulement : un identifiant inconnu n'est jamais montré hors de l'application. */
     internal fun catalogExerciseFr(id: String): String? = app.sessionPack.exercises.firstOrNull { it.id == id }?.fr
     internal fun updateVoice(session: Session, now: BenchmarkClock) =
@@ -35,8 +35,11 @@ class AndroidSessionRuntime(private val app: SportApplication) {
     val backgroundState = background.asStateFlow()
     internal fun background(value: SessionBackgroundState) { background.value = value }
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
-    val runtime = ActiveSessionRuntime(object : ActiveSessionStore {
+    val runtime: ActiveSessionRuntime = ActiveSessionRuntime(object : ActiveSessionStore {
         override fun observeActiveSession() = app.repo.observeActiveSession()
+        override suspend fun commitLiveBudget(review: LiveBudgetReview, expectedHeads: Set<String>, pack: Pack,
+            readClock: () -> BenchmarkClock, actionIds: List<String>) =
+            app.repo.commitLiveBudget(review, expectedHeads, app.sessionPack, readClock, actionIds)
         override suspend fun commitSession(command: SessionCommand) = app.repo.commitSession(command) { s, a, pain ->
             SessionActionSafety.check(s, a, pain, app.sessionPack)
         }
@@ -196,6 +199,9 @@ class ActiveSessionService : Service() {
                 stop(); platform.background(SessionBackgroundState.BLOCKED); return START_NOT_STICKY
             }
             foreground = true
+            // A start can reach the same instance after pausedStop(), before onDestroy().
+            // The placeholder replaced the paused notification, so even an unchanged session must render again.
+            lastSession = null
         }
         if (runtime.state.value.session?.id?.let { it != id } == true) {
             runtime.diagnostics.count("stale_service_intent")
@@ -216,17 +222,22 @@ class ActiveSessionService : Service() {
         val commandId = intent.getStringExtra("command_id")
         val validCommand = kind != null && revision?.matches(Regex("[0-9a-f]{64}")) == true && commandId == "notification:$revision:${kind.name}"
         if (intent.action == COMMAND && validCommand) pendingCommands++
-        if (observer?.isActive != true) observer = scope.launch {
-            runtime.state.collectLatest { value ->
-                when (value.status) {
-                    ActiveSessionStatus.RESTORING -> Unit
-                    ActiveSessionStatus.ACTIVE -> {
-                        val s = requireNotNull(value.session)
-                        if (s.id != expectedSession) stop() else if (s != lastSession) render(s)
+        if (observer?.isActive != true) {
+            // Main.immediate may render PAUSED synchronously. Own this Job before pausedStop can cancel it.
+            val nextObserver = scope.launch(start = CoroutineStart.LAZY) {
+                runtime.state.collectLatest { value ->
+                    when (value.status) {
+                        ActiveSessionStatus.RESTORING -> Unit
+                        ActiveSessionStatus.ACTIVE -> {
+                            val s = requireNotNull(value.session)
+                            if (s.id != expectedSession) stop() else if (s != lastSession) render(s)
+                        }
+                        else -> stop()
                     }
-                    else -> stop()
                 }
             }
+            observer = nextObserver
+            nextObserver.start()
         }
         if (intent.action == COMMAND) {
             if (validCommand) {

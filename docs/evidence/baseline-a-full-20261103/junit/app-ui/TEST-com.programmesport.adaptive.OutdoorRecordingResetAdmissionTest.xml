@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.OutdoorRecordingResetAdmissionTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:39:14.757Z" hostname="9539f5c5dc39" time="0.107">
+  <properties/>
+  <testcase name="aColdUnfinishedRecordingRefusesBeforeLazyGuidanceCanEraseItsExpiredSnapshot" classname="com.programmesport.adaptive.OutdoorRecordingResetAdmissionTest" time="0.041"/>
+  <testcase name="anUnstampedIntentCannotAttachOrReadGpsEvenWithConsentAndLocationPermission" classname="com.programmesport.adaptive.OutdoorRecordingResetAdmissionTest" time="0.026"/>
+  <testcase name="anIntentSentBeforeResetCannotAttachWhileANewExplicitIntentStillStartsAndStopsNormally" classname="com.programmesport.adaptive.OutdoorRecordingResetAdmissionTest" time="0.037"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[Intent = Intent { act=android.location.MODE_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.location.MODE_CHANGED (has extras) }; Matching wrappers: []
+]]></system-err>
+</testsuite>

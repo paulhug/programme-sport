@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.SessionChangeGuardSheetTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:44:06.691Z" hostname="9539f5c5dc39" time="1.057">
+  <properties/>
+  <testcase name="changingDurationDropsThePendingResultAndALateAnswerCannotReplaceIt" classname="com.programmesport.adaptive.SessionChangeGuardSheetTest" time="0.208"/>
+  <testcase name="aRunSheetShowsThePaceBand" classname="com.programmesport.adaptive.SessionChangeGuardSheetTest" time="0.176"/>
+  <testcase name="keepingThePlannedSessionStillWritesNothing" classname="com.programmesport.adaptive.SessionChangeGuardSheetTest" time="0.085"/>
+  <testcase name="aCalculationErrorLeavesTheSheetUsableAndARetryCanSucceed" classname="com.programmesport.adaptive.SessionChangeGuardSheetTest" time="0.123"/>
+  <testcase name="closingTheSheetCancelsTheConsultationAndWritesNothing" classname="com.programmesport.adaptive.SessionChangeGuardSheetTest" time="0.126"/>
+  <testcase name="aSecondTapDoesNotStartTwiceAndAContextChangeClearsTheProposal" classname="com.programmesport.adaptive.SessionChangeGuardSheetTest" time="0.201"/>
+  <testcase name="theSheetShowsTheBodyweightSessionBeforeStart" classname="com.programmesport.adaptive.SessionChangeGuardSheetTest" time="0.134"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

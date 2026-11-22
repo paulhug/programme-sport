@@ -18,7 +18,7 @@ import org.robolectric.annotation.Config
 class DeletedDraftPersistenceTest {
     @Test fun staleEditorsCannotResurrectDeletedProgramOrWorkoutAfterReopen() = runBlocking {
         val context = ApplicationProvider.getApplicationContext<Context>()
-        val name = "SYNTHETIC-deleted-draft-${UUID.randomUUID()}.db"
+        val name = ShortFixtureDatabaseNames.next(androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>())
         fun open() = Room.databaseBuilder(context, LocalDatabase::class.java, name).build()
         var db = open()
         try {

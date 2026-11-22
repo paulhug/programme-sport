@@ -139,6 +139,33 @@ class ActiveSessionRuntime(
      * session: a closed/other session has no published revision here to synchronise. Bounded:
      * the write is already durable, so a slow observer delays the receipt, never undoes it.
      */
+    /** The admitted confirmation outlives its screen; the store serializes one durable transaction. */
+    suspend fun budget(review: LiveBudgetReview, expectedHeads: Set<String>, pack: Pack,
+        owner: SessionOwner? = null): RuntimeCommandStatus = scope.async {
+        if (owner != null && !attached(owner)) return@async RuntimeCommandStatus.DETACHED
+        if (state.value.status == ActiveSessionStatus.INVALID_DATA) return@async RuntimeCommandStatus.INVALID
+        val ids = review.edits.map { UUID.randomUUID().toString() }
+        try {
+            val result = store.commitLiveBudget(review, expectedHeads, pack, clock::now, ids)
+            diagnostics.count("command_${result.name.lowercase()}")
+            if (result == SessionCommit.APPLIED) {
+                synchronized(this@ActiveSessionRuntime) {
+                    pendingCues.add(ids.last())
+                    if (pendingCues.size > 128) pendingCues.remove(pendingCues.first())
+                }
+                mutableCues.tryEmit(SessionCue(ids.last(), ActionKind.EDIT_PLAN))
+            }
+            val status = RuntimeCommandStatus.valueOf(result.name)
+            if (result == SessionCommit.APPLIED || result == SessionCommit.REPLAY) {
+                val now = clock.now()
+                awaitPublished(Action(ids.last(), review.source.id, ActionKind.EDIT_PLAN, now.wall, now.mono, now.boot))
+            }
+            status
+        } catch (c: CancellationException) { throw c }
+        catch (e: IllegalArgumentException) { RuntimeCommandStatus.INVALID }
+        catch (e: Exception) { RuntimeCommandStatus.WRITE_FAILED }
+    }.await()
+
     private suspend fun awaitPublished(a: Action) {
         fun settled(st: ActiveSessionState) = st.status != ActiveSessionStatus.ACTIVE ||
             st.session?.id != a.session || st.session?.actions?.contains(a.id) == true

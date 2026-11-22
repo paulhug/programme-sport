@@ -1,0 +1,22 @@
+{
+  "base": "ffb9302c714ae5708345c86f8cfc417c72671416",
+  "patchSha256": "1688c8f9ac85c00c755d9a15a023f5419b6d3fa36984e659b9799e342517f5b3",
+  "gradleRun": false,
+  "cliCompileExitCode": 0,
+  "junit": {
+    "classes": 5,
+    "tests": 15,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "maplibreSchema": {
+    "documents": 4,
+    "errors": 0
+  },
+  "expressionEvaluationBothThemes": true,
+  "deviceTests": 0,
+  "visualVisa": false,
+  "fontAvailability": "OFM distribution source verified for Noto Sans Regular/Bold/Italic; live glyph endpoints not fetched",
+  "unavailableTerrain": "No DEM or contour layer fabricated"
+}

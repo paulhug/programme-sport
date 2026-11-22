@@ -19,6 +19,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.programmesport.DataInventory
 
 /**
@@ -56,6 +57,9 @@ internal fun DataManagementScreen(
     var confirming by rememberSaveable { mutableStateOf<String?>(null) }
     val counts = DataInventory.counts(state.entries)
     val total = DataInventory.totalErasable(state.entries)
+    val recoveryPoints by vm.journalRecoveryPoints.collectAsStateWithLifecycle()
+    val recoveryError by vm.journalRecoveryError.collectAsStateWithLifecycle()
+    val busy by vm.busy.collectAsStateWithLifecycle()
 
     Page(
         "Gestion des données",
@@ -64,33 +68,25 @@ internal fun DataManagementScreen(
         Secondary("Retour", back)
 
         SignatureSurface(SignatureTone.CALM) {
-            Overline("CE QUI EST ENREGISTRÉ")
+            Overline("Journal sportif")
             Text(total.toString(), style = MaterialTheme.typography.displayMedium, fontWeight = FontWeight.Bold)
-            Text("entrées actuelles effaçables", style = MaterialTheme.typography.titleMedium)
+            Text("entrées actuelles du journal", style = MaterialTheme.typography.titleMedium)
             Text("Tes réglages, intégrations et préférences ne sont jamais effacés par catégorie.", style = MaterialTheme.typography.bodyMedium)
         }
-        SectionHeader("Sauvegarder et restaurer")
-        Text("Deux archives complémentaires : le journal sportif et les sources santé avec leurs corrections.",
+        SectionHeader("Sauvegarde et restauration")
+        Text("Le journal sportif et les sources Santé peuvent être sauvegardés ensemble, avec un seul mot de passe.",
             style = MaterialTheme.typography.bodyLarge)
-        Surface(shape = RoundedCornerShape(28.dp), color = MaterialTheme.colorScheme.surfaceContainerLow, modifier = Modifier.fillMaxWidth()) {
-            Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text("Journal sportif", style = MaterialTheme.typography.titleLarge)
-                Text("Programmes, objectifs, parcours et préférences enregistrées. Les boutons du journal ne sauvegardent pas l’archive santé.",
-                    style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                WideButton("Créer une sauvegarde chiffrée", onClick = openBackup)
-                Secondary("Vérifier et restaurer une sauvegarde", openRestore)
-                Secondary("Exporter un CSV non chiffré", openCsvExport)
-            }
-        }
-        Surface(shape = RoundedCornerShape(28.dp), color = MaterialTheme.colorScheme.surfaceContainerLow, modifier = Modifier.fillMaxWidth()) {
-            Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text("Sources santé", style = MaterialTheme.typography.titleLarge)
-                Text("Les données originales et tes corrections, dans leur propre sauvegarde.", style = MaterialTheme.typography.bodyMedium)
-                WideButton("Sauvegarde des sources santé et corrections", onClick = openHealthBackup)
-            }
-        }
+        WideButton("Sauvegarde et restauration", onClick = openBackup)
+        Secondary("Exporter un CSV non chiffré", openCsvExport)
+        AutomaticJournalRecoveryPanel(
+            points = recoveryPoints?.map { JournalRecoveryPointView(it.id, date(it.at), "${it.entryCount} événement(s)") },
+            busy = busy,
+            errorFr = recoveryError,
+            onLoad = vm::loadJournalRecovery,
+            onInspect = vm::inspectJournalRecovery,
+        )
         SectionHeader("Effacer par catégorie")
-        Text("Un effacement demande une authentification et ne peut pas être annulé depuis l’application. Une sauvegarde chiffrée reste restaurable.",
+        Text("Un effacement demande une authentification et ne peut pas être annulé depuis l'application. Les états précédents conservés sur cet appareil sont aussi effacés. Un fichier de sauvegarde exporté reste restaurable.",
             style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         counts.forEach { (category, count) ->
             Surface(shape = RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.surfaceContainerLow, modifier = Modifier.fillMaxWidth()) {

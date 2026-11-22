@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.FeatureDiscoveryJourneyTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:24:31.337Z" hostname="9539f5c5dc39" time="11.724">
+  <properties/>
+  <testcase name="CourseSearchInBuilderNeverPresentsASquatAsTheResult[34]" classname="com.programmesport.adaptive.FeatureDiscoveryJourneyTest" time="0.899"/>
+  <testcase name="WeightSearchConvertsAnExplicitPairListToBoundsAndSurvivesBackupRestore[34]" classname="com.programmesport.adaptive.FeatureDiscoveryJourneyTest" time="1.762"/>
+  <testcase name="AllTenRunningTestsAreReachableFromHomeWithoutAnExerciseSearch[34]" classname="com.programmesport.adaptive.FeatureDiscoveryJourneyTest" time="1.358"/>
+  <testcase name="BodyShortcutSelectsTheBackWithoutInventingAPainRecord[34]" classname="com.programmesport.adaptive.FeatureDiscoveryJourneyTest" time="0.453"/>
+  <testcase name="CourseSearchInBuilderNeverPresentsASquatAsTheResult" classname="com.programmesport.adaptive.FeatureDiscoveryJourneyTest" time="1.249"/>
+  <testcase name="WeightSearchConvertsAnExplicitPairListToBoundsAndSurvivesBackupRestore" classname="com.programmesport.adaptive.FeatureDiscoveryJourneyTest" time="2.419"/>
+  <testcase name="AllTenRunningTestsAreReachableFromHomeWithoutAnExerciseSearch" classname="com.programmesport.adaptive.FeatureDiscoveryJourneyTest" time="2.8"/>
+  <testcase name="BodyShortcutSelectsTheBackWithoutInventingAPainRecord" classname="com.programmesport.adaptive.FeatureDiscoveryJourneyTest" time="0.773"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

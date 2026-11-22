@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.RemoteBinderSendFailureTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:41:39.656Z" hostname="9539f5c5dc39" time="1.277">
+  <properties/>
+  <testcase name="oversizedTransactionDoesNotRetireOtherAcceptedRequests" classname="com.programmesport.adaptive.RemoteBinderSendFailureTest" time="1.04"/>
+  <testcase name="failedStopSignalCannotLeaveTheChatWaitingForAnImpossibleReply" classname="com.programmesport.adaptive.RemoteBinderSendFailureTest" time="0.03"/>
+  <testcase name="deadSendUnbindsAndNextConversationGetsANewMessengerWithoutWaitingForAndroidCallback" classname="com.programmesport.adaptive.RemoteBinderSendFailureTest" time="0.028"/>
+  <testcase name="oldSendFailureCannotRetireANewerBindingOrItsPendingReply" classname="com.programmesport.adaptive.RemoteBinderSendFailureTest" time="0.018"/>
+  <testcase name="rawSendFailureRetiresBindingWithoutInventingAProcessDeath" classname="com.programmesport.adaptive.RemoteBinderSendFailureTest" time="0.056"/>
+  <testcase name="failedSendAlsoTerminatesOtherRequestsOwnedByTheDeadProcess" classname="com.programmesport.adaptive.RemoteBinderSendFailureTest" time="0.018"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

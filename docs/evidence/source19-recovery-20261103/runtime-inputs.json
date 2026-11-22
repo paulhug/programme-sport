@@ -1,0 +1,26 @@
+{
+  "source": "35f51ba3d20ee76656c45b367fef1780690ebcdb",
+  "jdk": "openjdk version \"21.0.12.1\" 2026-08-18 LTS\nOpenJDK Runtime Environment Corretto-21.0.12.9.1 (build 21.0.12.1+9-LTS)\nOpenJDK 64-Bit Server VM Corretto-21.0.12.9.1 (build 21.0.12.1+9-LTS, mixed mode, sharing)\n",
+  "inputs": {
+    "/workspace/sport-cache/samsung-health-data-1.1.0.aar": {
+      "bytes": 501608,
+      "sha256": "f5d3d83cf00b97d0bb1b1db4da076e861eb1c3e6e704d89a34e68909d2f38654"
+    },
+    "/workspace/shared/downloads/sport-toolchain/gradle-9.6.0-bin.zip": {
+      "bytes": 140681093,
+      "sha256": "bbaeb2fef8710818cf0e261201dab964c572f92b942812df0c3620d62a529a01"
+    },
+    "/workspace/shared/downloads/sport-toolchain/java21.tar.gz": {
+      "bytes": 208883738,
+      "sha256": "f79824540cef882da0cdf1369f9d1d69afc14b5a9bc3a771fd5bb795793ce2f2"
+    },
+    "/workspace/shared/downloads/sport-toolchain/java17.tar.gz": {
+      "bytes": 194389344,
+      "sha256": "74ff458657da91ca222681993e3c6b9a8e3629ca8e61c0d8cd90527280da9aa5"
+    },
+    "/workspace/shared/downloads/sport-toolchain/platform-37.0_r02.zip": {
+      "bytes": 67281901,
+      "sha256": "840b23e827f96e64aea4c89a1194aac3dc5f6bad37edb231c5c795d890330e8d"
+    }
+  }
+}

@@ -19,12 +19,13 @@ class CloudReceptionContractTest {
             state=next;return true
         }
     }
-    private class Wire(val status:Int=200,val body:String="",val failure:Throwable?=null,val partial:Boolean=false):HttpURLConnection(URL("https://fixture.invalid")) {
+    private class Wire(val status:Int=200,val body:String="",val failure:Throwable?=null,val partial:Boolean=false,
+        val onResponseCode:()->Unit={}):HttpURLConnection(URL("https://fixture.invalid")) {
         val bytes=ByteArrayOutputStream()
         override fun getOutputStream():OutputStream=if(!partial)bytes else object:OutputStream() {
             override fun write(b:Int) { bytes.write(b);throw IOException("SYNTHETIC partial upload") }
         }
-        override fun getResponseCode():Int { failure?.let {throw it};return status }
+        override fun getResponseCode():Int { failure?.let {throw it};onResponseCode();return status }
         override fun getInputStream()=ByteArrayInputStream(body.toByteArray())
         override fun connect(){};override fun disconnect(){};override fun usingProxy()=false
     }
@@ -37,7 +38,7 @@ class CloudReceptionContractTest {
         try {block();fail("transport should fail")}catch(_:LocalInferenceUnavailable){}
     }
     private fun routed(anthropic:Boolean,primary:LocalChatBackend,other:LocalChatBackend)=DualCloudBackend(
-        if(anthropic)other else primary,{CloudRouting.Budget(true,0.0)},
+        if(anthropic)other else primary,{CloudRouting.Budget(!anthropic,0.0)},
         {if(anthropic)primary else other},{CloudRouting.Budget(true,0.0)},other)
     private fun other(calls:()->Unit)=object:LocalChatBackend {
         override val modelId="SYNTHETIC-other"
@@ -152,10 +153,11 @@ data: [DONE]
     }
 
     @Test fun anUnusableButProcessedArbiterReplyNeverSilentlyBillsAnotherProvider()=runBlocking {
-        val ms=Store();val cs=Store();var calls=0
-        val arbiter=CloudArbiter(key,budget(ms),key,budget(cs),connect={calls++;Wire(body="{}")})
+        val ms=Store();val cs=Store();var calls=0; var sent:Wire?=null
+        val arbiter=CloudArbiter(key,budget(ms),key,budget(cs),connect={calls++;Wire(body="{}").also { sent=it }})
         assertNull(arbiter.verdict("Question",null));assertEquals(1,calls)
-        assertEquals(1000L,ms.state.spentMicros);assertTrue(ms.state.reservations.isEmpty())
+        assertEquals(MistralProtocol.maximumCostMicros("mistral-small-latest", checkNotNull(sent).bytes.toString()),ms.state.spentMicros)
+        assertTrue(ms.state.reservations.isEmpty())
         assertEquals(0L,cs.state.spentMicros);assertTrue(cs.state.reservations.isEmpty())
     }
 
@@ -179,6 +181,32 @@ data: [DONE]
             val failure=runCatching {routed(a,primary,other{others++}).chat(c.copy(demanding=a,toolbox=tb),"Question") {}}.exceptionOrNull()
             assertEquals("no second HTTP request after explicit Stop between tool rounds",1,calls)
             assertEquals(0,others);assertTrue(failure is CancellationException)
+            assertEquals(cost(a,800,40),store.state.spentMicros);assertTrue(store.state.reservations.isEmpty())
+        }
+    }
+
+    @Test fun anUnfundedToolContinuationReturnsTheAlreadyPaidPartialReplyWithoutReplay()=runBlocking {
+        for(a in listOf(false,true)) {
+            val store=Store();val ledger=budget(store);var calls=0;var others=0;val tb=toolbox()
+            val partial=if(a) """data: {"type":"content_block_delta","index":999,"delta":{"type":"text_delta","text":"SYNTHETIC partial"}}"""
+                else """data: {"choices":[{"delta":{"content":"SYNTHETIC partial"}}]}"""
+            var paidBodySeen=false
+            val primary=backend(a,ledger) {
+                calls++
+                lateinit var wire:Wire
+                wire=Wire(body=partial+"\n\n"+toolRound(a),onResponseCode={
+                    // This fixture concerns a paid continuation: the first body must already be transmitted.
+                    assertTrue("Lower the ceiling only after the first upload",wire.bytes.size()>0)
+                    paidBodySeen=true
+                    ledger.setCeiling(cost(a,800,40)+1)
+                })
+                wire
+            }
+            val reply=routed(a,primary,other { others++ }).chat(c.copy(demanding=a,toolbox=tb),"Question") {}
+            assertTrue(reply.text.startsWith("SYNTHETIC partial"))
+            assertTrue(reply.text.endsWith("Je m'arrête ici : la suite pourrait dépasser ton plafond du mois."))
+            assertEquals(1,calls);assertEquals(0,others);assertEquals(1,tb.results.size)
+            assertTrue("The paid first upload must actually be observed",paidBodySeen)
             assertEquals(cost(a,800,40),store.state.spentMicros);assertTrue(store.state.reservations.isEmpty())
         }
     }

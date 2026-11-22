@@ -1,0 +1,47 @@
+{
+  "source": "aa713cc04c8182a8a2d0eb7a98b7b7f936ce0c48",
+  "tree": "8f6d10243bdc14e92d0f1caf188f795fa151b1d4",
+  "counts": {
+    "PASS": 15,
+    "FAIL": 0,
+    "ERROR": 0,
+    "SKIP": 0
+  },
+  "checks": {
+    "actualExitPersistedBeforeParsing": true,
+    "preparedHelpersUnchanged": true,
+    "exactSelectedClasses": true,
+    "closedFreshObserver": true,
+    "exitZero": true,
+    "sourceUnchanged": true,
+    "cleanSource": true,
+    "sameHead": true,
+    "sdkUnchanged": true,
+    "nonemptyTests": true,
+    "zeroFailureErrorSkip": true,
+    "uniqueCases": true,
+    "allExpectedClassesPresent": true,
+    "freshXml": true,
+    "observedExactlyOnce": true,
+    "unitTaskExecuted": true,
+    "nativeCompilationExecuted": true,
+    "lintExecuted": true,
+    "lintReportFresh": true,
+    "lintZeroError": true,
+    "engineTaskNotSelected": true,
+    "exactCaseCounts": true,
+    "closedMethodIdentities": true
+  },
+  "gatePassed": true,
+  "lint": {
+    "Warning": 98,
+    "Hint": 8
+  },
+  "observerModeIsNotSuiteScope": "full watcher mode with targeted app-ui lifecycle/probe selection; not a nine-module qualification",
+  "expectedClassCount": 5,
+  "actualClassCount": 5,
+  "limits": [
+    "Targeted actual lifecycle wrapper exceptions/ownership terminal diagnostic probes, and real AndroidBenchmarkHealthGateway with controlled HealthConnectClient SDK API fixtures; no native GL or provider/device executed by JVM tests.",
+    "AndroidTest compilation does not execute native MapLibre GL or physical tests."
+  ]
+}

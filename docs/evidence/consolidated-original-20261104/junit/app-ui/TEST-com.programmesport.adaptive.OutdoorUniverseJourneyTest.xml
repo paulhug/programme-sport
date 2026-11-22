@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.OutdoorUniverseJourneyTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:38:37.778Z" hostname="9539f5c5dc39" time="1.705">
+  <properties/>
+  <testcase name="anExplicitOsmSearchAttachesAPlaceAndDoesNotRepeatTheRequest" classname="com.programmesport.adaptive.OutdoorUniverseJourneyTest" time="0.277"/>
+  <testcase name="aChosenImageDoesNotKeepALocationMarker" classname="com.programmesport.adaptive.OutdoorUniverseJourneyTest" time="0.051"/>
+  <testcase name="failedDocumentWriteKeepsTheVisibleDraftAndAllowsAnExplicitRetry" classname="com.programmesport.adaptive.OutdoorUniverseJourneyTest" time="0.133"/>
+  <testcase name="withoutReliefThePlanStaysUsableAndTheThirdDimensionStaysClosed" classname="com.programmesport.adaptive.OutdoorUniverseJourneyTest" time="0.18"/>
+  <testcase name="aFailedOsmSearchDoesNotInventAPlaceAndTheAntimeridianSendsNothing" classname="com.programmesport.adaptive.OutdoorUniverseJourneyTest" time="0.301"/>
+  <testcase name="portraitPixelsAreOrientedBeforeTheExifOrientationIsRemoved" classname="com.programmesport.adaptive.OutdoorUniverseJourneyTest" time="0.097"/>
+  <testcase name="fiveDaysStaySharedAcrossTheRoadbookTheReliefAndTheNotebook" classname="com.programmesport.adaptive.OutdoorUniverseJourneyTest" time="0.659"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -72,15 +72,22 @@ internal class NanoAssistant(private val open: () -> NanoEngine = { MlKitNanoEng
     }
     @Volatile private var active: Request? = null
 
-    suspend fun refresh(): Availability = mutex.withLock {
-        availability.value = try {
-            withTimeout(2_000) { open().use { statusOf(it.status()) } }
-        } catch (_: TimeoutCancellationException) { Availability.ERROR }
-        catch (cancelled: CancellationException) { throw cancelled }
-        catch (_: Exception) { Availability.ERROR }
-        if (availability.value == Availability.AVAILABLE) preparation.value = Preparation()
-        availability.value
+    /** Bound lock acquisition as well as checkStatus; an active response must not stall the UI probe. */
+    suspend fun refresh(): Availability = try {
+        withTimeout(STATUS_TIMEOUT_MS) {
+            mutex.withLock {
+                open().use { statusOf(it.status()) }.also { measured ->
+                    availability.value = measured
+                    if (measured == Availability.AVAILABLE) preparation.value = Preparation()
+                }
+            }
+        }
+    } catch (_: TimeoutCancellationException) {
+        currentCoroutineContext().ensureActive()
+        Availability.ERROR.also { availability.value = it }
     }
+    catch (cancelled: CancellationException) { throw cancelled }
+    catch (_: Exception) { Availability.ERROR.also { availability.value = it } }
 
     /** No chat/status call reaches this method. Losing validated Wi-Fi cancels the download flow. */
     suspend fun prepare(wifi: Flow<Boolean>) = mutex.withLock {
@@ -122,7 +129,7 @@ internal class NanoAssistant(private val open: () -> NanoEngine = { MlKitNanoEng
         } finally { preparation.value = preparation.value.copy(active = false) }
     }
 
-    override suspend fun chat(conversation: ChatConversation, message: String, onChunk: (String) -> Unit): ChatReply = mutex.withLock {
+    override suspend fun chat(conversation: ChatConversation, message: String, onChunk: (String) -> Unit): ChatReply = try { mutex.withLock {
         coroutineScope {
             val started = System.nanoTime()
             open().use { engine ->
@@ -164,10 +171,18 @@ internal class NanoAssistant(private val open: () -> NanoEngine = { MlKitNanoEng
         }
     }
 
+    } catch (cancelled: CancellationException) { throw cancelled }
+    catch (unavailable: LocalInferenceUnavailable) { throw unavailable }
+    catch (_: Exception) {
+        throw LocalInferenceUnavailable(AssistantFallbackReason.ENGINE_START_FAILED,
+            "Gemini Nano n'a pas répondu. L'application répond seule ; aucun lancement de Gemma.")
+    }
+
     fun stop() { active?.let { synchronized(it.gate) { it.stopped = true; it.task.cancel() } } }
     override fun forget() { active?.task?.cancel() }
 
     companion object {
+        const val STATUS_TIMEOUT_MS = 2_000L
         const val OUTPUT_TOKENS = 256
         const val INPUT_LIMIT_EXCLUSIVE = 3000
 

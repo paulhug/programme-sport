@@ -1,0 +1,106 @@
+{
+  "scenes": 14,
+  "totalAttempts": 14,
+  "totalRefusals": 0,
+  "records": [
+    {
+      "scene": "01-jour",
+      "attempts": 1,
+      "refusalsRaw": "{}",
+      "collected": true,
+      "originXml": "junit/app-ui/TEST-com.programmesport.adaptive.EmptyStatesTourCaptureTest.xml"
+    },
+    {
+      "scene": "02-fil",
+      "attempts": 1,
+      "refusalsRaw": "{}",
+      "collected": true,
+      "originXml": "junit/app-ui/TEST-com.programmesport.adaptive.EmptyStatesTourCaptureTest.xml"
+    },
+    {
+      "scene": "03-chapitres",
+      "attempts": 1,
+      "refusalsRaw": "{}",
+      "collected": true,
+      "originXml": "junit/app-ui/TEST-com.programmesport.adaptive.EmptyStatesTourCaptureTest.xml"
+    },
+    {
+      "scene": "04-entrainer-seances",
+      "attempts": 1,
+      "refusalsRaw": "{}",
+      "collected": true,
+      "originXml": "junit/app-ui/TEST-com.programmesport.adaptive.EmptyStatesTourCaptureTest.xml"
+    },
+    {
+      "scene": "05-entrainer-programmes",
+      "attempts": 1,
+      "refusalsRaw": "{}",
+      "collected": true,
+      "originXml": "junit/app-ui/TEST-com.programmesport.adaptive.EmptyStatesTourCaptureTest.xml"
+    },
+    {
+      "scene": "06-entrainer-exercices",
+      "attempts": 1,
+      "refusalsRaw": "{}",
+      "collected": true,
+      "originXml": "junit/app-ui/TEST-com.programmesport.adaptive.EmptyStatesTourCaptureTest.xml"
+    },
+    {
+      "scene": "07-explorer",
+      "attempts": 1,
+      "refusalsRaw": "{}",
+      "collected": true,
+      "originXml": "junit/app-ui/TEST-com.programmesport.adaptive.EmptyStatesTourCaptureTest.xml"
+    },
+    {
+      "scene": "08-corps",
+      "attempts": 1,
+      "refusalsRaw": "{}",
+      "collected": true,
+      "originXml": "junit/app-ui/TEST-com.programmesport.adaptive.EmptyStatesTourCaptureTest.xml"
+    },
+    {
+      "scene": "09-sante",
+      "attempts": 1,
+      "refusalsRaw": "{}",
+      "collected": true,
+      "originXml": "junit/app-ui/TEST-com.programmesport.adaptive.EmptyStatesTourCaptureTest.xml"
+    },
+    {
+      "scene": "10-progres",
+      "attempts": 1,
+      "refusalsRaw": "{}",
+      "collected": true,
+      "originXml": "junit/app-ui/TEST-com.programmesport.adaptive.EmptyStatesTourCaptureTest.xml"
+    },
+    {
+      "scene": "11-assistant",
+      "attempts": 1,
+      "refusalsRaw": "{}",
+      "collected": true,
+      "originXml": "junit/app-ui/TEST-com.programmesport.adaptive.EmptyStatesTourCaptureTest.xml"
+    },
+    {
+      "scene": "20-studio-seance",
+      "attempts": 1,
+      "refusalsRaw": "{}",
+      "collected": true,
+      "originXml": "junit/app-ui/TEST-com.programmesport.adaptive.EmptyStatesTourCaptureTest.xml"
+    },
+    {
+      "scene": "21-studio-ajouter",
+      "attempts": 1,
+      "refusalsRaw": "{}",
+      "collected": true,
+      "originXml": "junit/app-ui/TEST-com.programmesport.adaptive.EmptyStatesTourCaptureTest.xml"
+    },
+    {
+      "scene": "22-studio-modeles",
+      "attempts": 1,
+      "refusalsRaw": "{}",
+      "collected": true,
+      "originXml": "junit/app-ui/TEST-com.programmesport.adaptive.EmptyStatesTourCaptureTest.xml"
+    }
+  ],
+  "limits": "All scenes succeeded on their first attempt in this run; no runtime retry or refusal is claimed."
+}

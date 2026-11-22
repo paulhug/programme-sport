@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.UpgradeTest" tests="15" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:47:02.172Z" hostname="9539f5c5dc39" time="1.123">
+  <properties/>
+  <testcase name="versionSeventeenKeepsConversationAndBuildsPortableMetadata" classname="com.programmesport.adaptive.UpgradeTest" time="0.199"/>
+  <testcase name="publishedVersionThreeJournalKeepsItsLiveSessionOnUpgrade" classname="com.programmesport.adaptive.UpgradeTest" time="0.057"/>
+  <testcase name="versionTwelveKeepsRangesAndPainOnUpgrade" classname="com.programmesport.adaptive.UpgradeTest" time="0.054"/>
+  <testcase name="publishedVersionFiveKeepsItsJournalAndTimersOnUpgrade" classname="com.programmesport.adaptive.UpgradeTest" time="0.102"/>
+  <testcase name="versionFourteenKeepsStrengthScoresOnUpgrade" classname="com.programmesport.adaptive.UpgradeTest" time="0.091"/>
+  <testcase name="publishedVersionNineKeepsSessionAndHealthCheckpointOnUpgrade" classname="com.programmesport.adaptive.UpgradeTest" time="0.059"/>
+  <testcase name="publishedVersionEightRetainsItsJournalAndCreatesAnEmptySyncCheckpoint" classname="com.programmesport.adaptive.UpgradeTest" time="0.095"/>
+  <testcase name="versionFifteenKeepsRunningJournalOnUpgrade" classname="com.programmesport.adaptive.UpgradeTest" time="0.051"/>
+  <testcase name="publishedVersionSixKeepsItsLiveSessionAndTimersOnUpgrade" classname="com.programmesport.adaptive.UpgradeTest" time="0.053"/>
+  <testcase name="versionSixteenKeepsJournalAndBuildsSearchIndex" classname="com.programmesport.adaptive.UpgradeTest" time="0.056"/>
+  <testcase name="publishedVersionSevenKeepsCorrectionsOnUpgrade" classname="com.programmesport.adaptive.UpgradeTest" time="0.043"/>
+  <testcase name="publishedVersionElevenKeepsExactInventoryOnUpgrade" classname="com.programmesport.adaptive.UpgradeTest" time="0.106"/>
+  <testcase name="versionThirteenKeepsPainAndScoresOnUpgrade" classname="com.programmesport.adaptive.UpgradeTest" time="0.053"/>
+  <testcase name="publishedVersionFourJournalKeepsItsTimersOnUpgrade" classname="com.programmesport.adaptive.UpgradeTest" time="0.045"/>
+  <testcase name="publishedVersionTenKeepsLiveEditsAndHealthCheckpointOnUpgrade" classname="com.programmesport.adaptive.UpgradeTest" time="0.053"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+]]></system-err>
+</testsuite>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.AmbitionDeclarationSourceRepositoryTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-11-02T17:05:33.343Z" hostname="307fb7d058d1" time="4.992">
+  <properties/>
+  <testcase name="frozenEditsDeletionAndUndoOnlyTouchTheChosenMetadataSource" classname="com.programmesport.adaptive.AmbitionDeclarationSourceRepositoryTest" time="3.324"/>
+  <testcase name="editingASelectedMetadataSourceDoesNotRewriteItsGoalAndPageAndBodyFailClosed" classname="com.programmesport.adaptive.AmbitionDeclarationSourceRepositoryTest" time="0.927"/>
+  <testcase name="rawJournalAndRestoreKeepTheSourceGrammarClosedAndAnOldBackupReadable" classname="com.programmesport.adaptive.AmbitionDeclarationSourceRepositoryTest" time="0.138"/>
+  <testcase name="cancellationExpiryChangedHeadsAndDuplicateConfirmationCannotWrite" classname="com.programmesport.adaptive.AmbitionDeclarationSourceRepositoryTest" time="0.129"/>
+  <testcase name="creatingMetadataViaP4AddsNoCoachGoalPriorityDoseOrSportingFactAndRestoresExactly" classname="com.programmesport.adaptive.AmbitionDeclarationSourceRepositoryTest" time="0.119"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

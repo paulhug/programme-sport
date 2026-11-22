@@ -1,0 +1,36 @@
+{
+  "Commit": "fc2eda747e7f5bc9d533527c4775cb81d3d62cfb",
+  "Kind": "Plain JVM code delta; synthetic HTTP only",
+  "Passed": 29,
+  "Counterexamples": 9,
+  "FinalEvidence": "assistant-tool-final29",
+  "RedEvidence": [
+    "assistant-tool-boundary-red",
+    "assistant-tool-fatal-flow-red"
+  ],
+  "BaseJarEvidence": "tool-boundary-runtime/jar-hashes.json",
+  "AndroidQualification": false,
+  "AlreadyCommittedConnectorEffects": "Preserved; no rollback claimed",
+  "Sources": [
+    {
+      "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\mandate-assistant\\app-ui\\src\\main\\kotlin\\com\\programmesport\\adaptive\\CloudAssistant.kt",
+      "Hash": "A5070D9E2BCBE6344143A05710F8A5A9D35A431D53BCCC1639C9BBD8464B0773"
+    },
+    {
+      "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\mandate-assistant\\engine-core\\src\\main\\kotlin\\com\\programmesport\\AssistantToolbox.kt",
+      "Hash": "6542C3FEB07E3C97FAA30D2EB86D2499F1242349465BC13F0FAC76A84A3C4C0D"
+    },
+    {
+      "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\mandate-assistant\\engine-core\\src\\main\\kotlin\\com\\programmesport\\AssistantTurnRunner.kt",
+      "Hash": "A4DE7EDEA39828658C77873B5F3C37A2574A0AC633690C6C40E09689B9160B76"
+    },
+    {
+      "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\mandate-assistant\\app-ui\\src\\test\\kotlin\\com\\programmesport\\adaptive\\CloudToolOwnershipTest.kt",
+      "Hash": "6616D5C5ACAC51BFD078BB596C118DD35CB6E926BE503BB1A74104D0598C4FC5"
+    },
+    {
+      "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\mandate-assistant\\engine-core\\src\\test\\kotlin\\com\\programmesport\\AssistantToolFailureTest.kt",
+      "Hash": "122F7652858BB95E840842E6D1B1D502FB3FF7CB29DF08DC897A5D75F271EC98"
+    }
+  ]
+}

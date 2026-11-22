@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.AmbitionPlacement2027JourneyTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-11-02T16:14:32.180Z" hostname="307fb7d058d1" time="4.556">
+  <properties/>
+  <testcase name="autumnOverlapRequiresThePersonsExplicitOffsetWithoutPickingTheFirstOccurrence" classname="com.programmesport.adaptive.AmbitionPlacement2027JourneyTest" time="4.091"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

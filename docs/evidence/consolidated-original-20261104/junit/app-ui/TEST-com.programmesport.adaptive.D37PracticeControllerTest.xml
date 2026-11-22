@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.D37PracticeControllerTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:20:26.025Z" hostname="9539f5c5dc39" time="1.723">
+  <properties/>
+  <testcase name="unauthorizedClassificationIsRefusedBeforeConfigurationReviewAndNeverDowngradedToNormal" classname="com.programmesport.adaptive.D37PracticeControllerTest" time="0.302"/>
+  <testcase name="nonRunningCandidateNeverManufacturesAnEasyOutingOrWritesAnything" classname="com.programmesport.adaptive.D37PracticeControllerTest" time="0.225"/>
+  <testcase name="closingAndReopeningTheSurfaceRereadsFactsWithoutKeepingAnyDraftOrReview" classname="com.programmesport.adaptive.D37PracticeControllerTest" time="0.358"/>
+  <testcase name="completeVoluntaryChecklistPreparesCanonicalConditionsWithoutCreatingASecondSessionOrWritingBeforeConfirmation" classname="com.programmesport.adaptive.D37PracticeControllerTest" time="0.515"/>
+  <testcase name="incompleteChecklistCannotIssueConfigurationReviewOrWriteAnyCanonicalFact" classname="com.programmesport.adaptive.D37PracticeControllerTest" time="0.313"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,31 @@
+{
+  "base": "eaacc6d47007cebdb1d2e5da24c3df41ecdc9b88",
+  "foundation": "bfa19912",
+  "tests": {
+    "initial": {
+      "unique": 17,
+      "passed": 16,
+      "failed": 1,
+      "skipped": 0
+    },
+    "initialFailure": "RegionalMapTest.processDeathKeepsTheLastValidatedPair: existing RegionalMapCrashMain helper omitted from overlay compiler inputs. No product failure claimed.",
+    "targetedAfterHelperIncluded": {
+      "unique": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    "unionUniquePassed": 17,
+    "globalReplay": false
+  },
+  "styles": {
+    "validator": "@maplibre/maplibre-gl-style-spec26.5.1",
+    "lightErrors": 0,
+    "darkErrors": 0
+  },
+  "limitations": [
+    "JVM and style documents only; no Android/MapLibre pixels or physical offline qualification.",
+    "Custom regional schema remains supported; OpenMapTiles requires an explicit local reader/labels adapter and is refused before import publication.",
+    "Regional data has no vegetation/building/relief geometry; no such detail is fabricated."
+  ]
+}

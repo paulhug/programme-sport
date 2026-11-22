@@ -1,0 +1,19 @@
+{
+  "commit": "a057b64796492676bd6c8af5454e95292a431a52",
+  "patchSha256": "012bcee37320cf676238e8588b264454103474aef63486e5fed6a353037a9278",
+  "visaSource": "GitHub contents docs/le-chemin/VISA-CLAUDE-D51-TEXTES.md ref0c927a371b368c761e2731d1204d9027c14e5248 independently fetched",
+  "visaSha256": "5c2c7128a13c3b918435dc4817489e21fe41332222f726ff14f0c81df54d71aa",
+  "verdict": "favorable bounded static review",
+  "fiveTextsExact": true,
+  "checked": [
+    "Mesures de ta course exact title",
+    "Local HH h mm and date only when not today; cross-midnight actual local boundaries preserved",
+    "Source X, watch declaration only if actual booltrue; no fabricated device attestation",
+    "Full Fr\u00e9quence cardiaque moyenne wording; null HR emits no Text",
+    "Exact ambiguity sentence at actual engine callsite; no selection/admission alteration",
+    "P4/manual/preview/refresh/measured values and four precision assignments unchanged",
+    "Cached private index independently verifies exact precision combined93bb applies atop E commit"
+  ],
+  "tests": "Author12CLI PASS log read, not independently rerun; no Compose/Gradle by C",
+  "noTriggerOrCentralMutation": true
+}

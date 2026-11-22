@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.CloudConfirmedCostTest" tests="6" failures="0" skipped="0" time="1.200">
+<properties><property name="qualification.source" value="unknown"/><property name="qualification.tree" value="unknown"/><property name="qualification.runtime" value="Gradle-built Android classes; host JUnit/Robolectric; not a device run"/></properties>
+<testcase classname="com.programmesport.adaptive.CloudConfirmedCostTest" name="anthropicStopsCurrentTurnEvenWhenConfirmedCostFitsMonthlyCeiling" time="0.991"></testcase>
+<testcase classname="com.programmesport.adaptive.CloudConfirmedCostTest" name="anthropicRejectsNegativeUsageWithoutReleasingReservation" time="0.043"></testcase>
+<testcase classname="com.programmesport.adaptive.CloudConfirmedCostTest" name="mistralRejectsNegativeUsageWithoutReleasingReservation" time="0.081"></testcase>
+<testcase classname="com.programmesport.adaptive.CloudConfirmedCostTest" name="mistralPreservesCostAboveCeilingAndStops" time="0.024"></testcase>
+<testcase classname="com.programmesport.adaptive.CloudConfirmedCostTest" name="anthropicPreservesCostAboveCeilingAndStops" time="0.022"></testcase>
+<testcase classname="com.programmesport.adaptive.CloudConfirmedCostTest" name="mistralStopsCurrentTurnEvenWhenConfirmedCostFitsMonthlyCeiling" time="0.025"></testcase>
+</testsuite>

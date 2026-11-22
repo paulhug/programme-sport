@@ -1,0 +1,66 @@
+{
+  "canonicalPatchSha256": "a2cef317c24607d465bc0f922d3accae29296fa0755c84ec64f5d3d975f6a0c6",
+  "integration": "Canonical D45 + source20 SSE/key-revision guard retained in2merged files",
+  "files": [
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt",
+      "sha256": "430107dd705afd9a49155c93baf69c3e4de11a8a51ddc0f06fd4393d1896d937",
+      "rootOverlayMatchesFrozen": true
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/CloudAssistant.kt",
+      "sha256": "621bf38a937f2a9cc4dcfd7a9cbdb2dd3ecd8ecaf9e902f452381a7dea80c1d0",
+      "rootOverlayMatchesFrozen": true
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/CloudReceptionContractTest.kt",
+      "sha256": "84e9f5c59f5098f8462221f9f5f67232cbecabe91be9b7a8b1a001db04be7e49",
+      "rootOverlayMatchesFrozen": true
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/CloudResponseSizeTest.kt",
+      "sha256": "6c73911a793c573eef4a8b24baf66229d893b3a1857eb7b45d6cc5057cf41c5b",
+      "rootOverlayMatchesFrozen": true
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/AnthropicProtocol.kt",
+      "sha256": "c86102ebd8c0df8249b77a05029143298d4ee588b0cbd6ed4f89d2a2a4a69380",
+      "rootOverlayMatchesFrozen": true
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/CloudBudgetLedger.kt",
+      "sha256": "0f933afc9fcfe688aa57b14308caec3b4acbed799327880d10be0576550c27f3",
+      "rootOverlayMatchesFrozen": true
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/MistralProtocol.kt",
+      "sha256": "794f6dd0fbf30a37c4bbb2d886828fb38a6b8ee918ba047718a2b3475f5eb8fe",
+      "rootOverlayMatchesFrozen": true
+    },
+    {
+      "path": "engine-core/src/test/kotlin/com/programmesport/MistralProtocolTest.kt",
+      "sha256": "a7f8c500bf60dee9d4b0450bfb3af185ce1a94d6a11ba71233a33f76b2a599a7",
+      "rootOverlayMatchesFrozen": true
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/CloudD45SpendingTest.kt",
+      "sha256": "9b40dda41921deb9508d3e009d546d7037d597c0a3c9484fdc3d1571151b6095",
+      "rootOverlayMatchesFrozen": true
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/CloudWebRiskPreferencesTest.kt",
+      "sha256": "81fda7f2a2711e2223dd7267332fbb29d8a047764bca0765a3fde464e1a00466",
+      "rootOverlayMatchesFrozen": true
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/CloudRequestBounds.kt",
+      "sha256": "facd5cb3ef73dbe24be5b48b6534a9bcd90dbba8515be0db416aad1c26497fe4",
+      "rootOverlayMatchesFrozen": true
+    },
+    {
+      "path": "engine-core/src/test/kotlin/com/programmesport/CloudD45BoundsTest.kt",
+      "sha256": "8f14a672225837528eff937941c7a035b6300f663469284dcc066a44a5e1876c",
+      "rootOverlayMatchesFrozen": true
+    }
+  ]
+}

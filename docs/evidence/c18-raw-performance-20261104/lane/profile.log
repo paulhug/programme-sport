@@ -1,0 +1,4 @@
+[0.870s][info][jfr,startup] Started recording 1. No limit specified, using maxsize=250MB as default.
+[0.870s][info][jfr,startup] 
+[0.870s][info][jfr,startup] Use jcmd 2084369 JFR.dump name=1 to copy recording data to file.
+RAW book count=150 total_ns=9874404169 facts=10000

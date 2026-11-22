@@ -1,0 +1,208 @@
+{
+  "frozen": true,
+  "contracts": [
+    {
+      "module": "engine-core",
+      "class": "com.programmesport.chemin.c4.CheminProjectorJourneyTest",
+      "declaredTestMethods": [
+        "oneProjectCombinesRunningAndStrengthWithRealReferencesAndUnchangedPrescriptions",
+        "missingFactsProposeMeasurementNotAnInventedProgramme",
+        "marathonAndFifteenPullupsDoNotBecomeFortyTwoKilometresAndDeadHang",
+        "aDeletedReferenceNeverReachesALegacySolver",
+        "dangerousOrUnconfirmedOrInventedSpecCannotPrescribe",
+        "aKnownInsufficientCommonBudgetNeverBecomesTwoConcurrentProgrammes"
+      ],
+      "sdkMultiplicity": 1,
+      "source": "engine-core/src/test/kotlin/com/programmesport/chemin/c4/CheminProjectorJourneyTest.kt"
+    },
+    {
+      "module": "engine-core",
+      "class": "com.programmesport.chemin.c4.D42OfficialRoadEvidenceTest",
+      "declaredTestMethods": [
+        "exactOfficialMeasurementKeepsItsActualValueDateProtocolAndCanonicalRevision",
+        "historicalTwentyOneFortyTwoAndTenKilometresNeverBecomeOfficialEventMeasurements",
+        "mislabeledDistanceOrVersionOrFutureOrDeletedResultCannotBecomeAnOfficialMeasurement"
+      ],
+      "sdkMultiplicity": 1,
+      "source": "engine-core/src/test/kotlin/com/programmesport/chemin/c4/D42OfficialRoadEvidenceTest.kt"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.DigitalBodyFirstUsefulStateTest",
+      "declaredTestMethods": [
+        "exactJournalAbsenceIsReadableWhileNativeFigurePreparationIsStillBlockedOffMain",
+        "regionOpensWithCanonicalNameAndCachesExactHistoryOnlyForItsSnapshot"
+      ],
+      "sdkMultiplicity": 1,
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/DigitalBodyFirstUsefulStateTest.kt"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.DigitalBodyJourneyTest",
+      "declaredTestMethods": [
+        "twoYearsOfBodyAreTraversedAndEveryOpeningReturnsToTheRegion",
+        "dark",
+        "large",
+        "anEmptyJournalLightsNothingAndSaysSo",
+        "regionsAndLayersExposeOpenAndAskTalkBackActions",
+        "reducedMotionKeepsTheBodyReadable"
+      ],
+      "sdkMultiplicity": 1,
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/DigitalBodyJourneyTest.kt"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.DigitalBodyComparisonAccessibilityTest",
+      "declaredTestMethods": [
+        "comparisonIsOneNamedSwitchWhoseActionAndRestorationKeepTheComparisonAtLargeText"
+      ],
+      "sdkMultiplicity": 1,
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/DigitalBodyComparisonAccessibilityTest.kt"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.BodyAmbitionHostJourneyTest",
+      "declaredTestMethods": [
+        "canonicalRequirementsOpenTheirAmbitionAndReturnToTheSameRegionAt200Percent",
+        "canonicalRequirementsKeepTheSameReturnInDarkAt200Percent"
+      ],
+      "sdkMultiplicity": 1,
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/BodyAmbitionHostJourneyTest.kt"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.BodyAmbitionHostRevisionTest",
+      "declaredTestMethods": [
+        "rawHeadsRefreshTheBodyEvenWhenDashboardRowsNeverChange"
+      ],
+      "sdkMultiplicity": 1,
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/BodyAmbitionHostRevisionTest.kt"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.OutdoorCameraTargetTest",
+      "declaredTestMethods": [
+        "oldNativeIdleCannotUndoNewGpsTargetButManualExplorationAndZoomStillWork",
+        "aLateInitialIdleAtTheSameCentreCannotReplaceTheRequestedFitZoom",
+        "thePersonCanStillFreeTheCameraAndChooseTheOldZoomDeliberately",
+        "recenterAcknowledgementOwnsBothTheRequestedCentreAndZoom"
+      ],
+      "sdkMultiplicity": 1,
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorCameraTargetTest.kt"
+    },
+    {
+      "module": "experience-2027",
+      "class": "com.programmesport.experience.outdoor.OutdoorCameraStoreTest",
+      "declaredTestMethods": [
+        "exactCameraAndPrivateClassificationSurviveReopeningTheRealDocumentStore",
+        "separateContextNeverBorrowsAnotherCameraAndReplacingOwnerInvalidatesOldCallbacks",
+        "lateIoCannotOverwriteTheMostRecentlyReservedSnapshot",
+        "canonicalPurgeInvalidatesAlreadyQueuedWritesAndLeavesNoCoordinateDocumentOrUndo",
+        "cameraIsNotAddedToPortableBackupOrRestoredAsAnAdventure",
+        "interruptedAtomicPublicationReopensTheActualStagedCamera",
+        "invalidOrUnreadableCameraNeverBecomesAnInventedDefaultPose",
+        "scopedCleanupLeavesTheOtherContextIntactAndCannotBeUndoneByALateWrite"
+      ],
+      "sdkMultiplicity": 1,
+      "source": "experience-2027/src/test/kotlin/com/programmesport/experience/outdoor/OutdoorCameraStoreTest.kt"
+    },
+    {
+      "module": "experience-2027",
+      "class": "com.programmesport.experience.outdoor.AtomicOutdoorRecoveryTest",
+      "declaredTestMethods": [
+        "secondSaveCannotDestroyTheOnlyStageAfterVisiblePublicationFailed",
+        "firstSaveFailureDoesNotCreateAnEmptyVisibleDocument"
+      ],
+      "sdkMultiplicity": 1,
+      "source": "experience-2027/src/test/kotlin/com/programmesport/experience/outdoor/AtomicOutdoorRecoveryTest.kt"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.OutdoorCameraEncryptedStoreTest",
+      "declaredTestMethods": [
+        "existingOutdoorCipherReopensExactPrivateCameraWithoutPlainCoordinates"
+      ],
+      "sdkMultiplicity": 1,
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorCameraEncryptedStoreTest.kt"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.OutdoorCameraOwnerTest",
+      "declaredTestMethods": [
+        "ownerReadsAndWritesOffCallerThreadAndKeepsTheNewestAcceptedPose"
+      ],
+      "sdkMultiplicity": 1,
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorCameraOwnerTest.kt"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.OutdoorCameraRestorationJourneyTest",
+      "declaredTestMethods": [
+        "retainedCameraIsRenderedInsteadOfRefittingTheDepartureAfterLayout"
+      ],
+      "sdkMultiplicity": 1,
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorCameraRestorationJourneyTest.kt"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.NativeMapOpeningCameraTest",
+      "declaredTestMethods": [
+        "anExplicitNondefaultLastCameraRequiresEveryRecordedPoseComponent",
+        "theHistoricalDefaultOracleIsNotLoweredFromFifteenToFourteen",
+        "nonfiniteOrUnavailableNativeCameraCannotBecomeAReopenWitness",
+        "nativeRoundoffAndEquivalentNorthDoNotInventADifferentCamera",
+        "encryptedSnapshotEqualityCannotHideAChangedValueBehindNativeCameraEpsilon"
+      ],
+      "sdkMultiplicity": 1,
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/NativeMapOpeningCameraTest.kt"
+    }
+  ],
+  "pending": [],
+  "extraTasks": [
+    ":app-ui:compileDebugAndroidTestKotlin",
+    ":app-ui:lintDebug"
+  ],
+  "limits": [
+    "Host JUnit and native typecheck only; no physical/native collector execution",
+    "No replay C18 experience23/core17/camera3 without affected source"
+  ],
+  "source": "0e5b6ea68474076d40d156518834329dc35525ae",
+  "phase2": {
+    "engine-core": [
+      "com.programmesport.chemin.c4.CheminProjectorJourneyTest",
+      "com.programmesport.chemin.c4.D42OfficialRoadEvidenceTest"
+    ],
+    "app-ui": [
+      "com.programmesport.adaptive.DigitalBodyFirstUsefulStateTest",
+      "com.programmesport.adaptive.DigitalBodyJourneyTest",
+      "com.programmesport.adaptive.DigitalBodyComparisonAccessibilityTest",
+      "com.programmesport.adaptive.BodyAmbitionHostJourneyTest",
+      "com.programmesport.adaptive.BodyAmbitionHostRevisionTest",
+      "com.programmesport.adaptive.OutdoorCameraTargetTest",
+      "com.programmesport.adaptive.OutdoorCameraEncryptedStoreTest",
+      "com.programmesport.adaptive.OutdoorCameraOwnerTest",
+      "com.programmesport.adaptive.OutdoorCameraRestorationJourneyTest",
+      "com.programmesport.adaptive.NativeMapOpeningCameraTest"
+    ],
+    "experience-2027": [
+      "com.programmesport.experience.outdoor.OutdoorCameraStoreTest",
+      "com.programmesport.experience.outdoor.AtomicOutdoorRecoveryTest"
+    ]
+  },
+  "sourceFiles": {
+    "com.programmesport.chemin.c4.CheminProjectorJourneyTest": "engine-core/src/test/kotlin/com/programmesport/chemin/c4/CheminProjectorJourneyTest.kt",
+    "com.programmesport.chemin.c4.D42OfficialRoadEvidenceTest": "engine-core/src/test/kotlin/com/programmesport/chemin/c4/D42OfficialRoadEvidenceTest.kt",
+    "com.programmesport.adaptive.DigitalBodyFirstUsefulStateTest": "app-ui/src/test/kotlin/com/programmesport/adaptive/DigitalBodyFirstUsefulStateTest.kt",
+    "com.programmesport.adaptive.DigitalBodyJourneyTest": "app-ui/src/test/kotlin/com/programmesport/adaptive/DigitalBodyJourneyTest.kt",
+    "com.programmesport.adaptive.DigitalBodyComparisonAccessibilityTest": "app-ui/src/test/kotlin/com/programmesport/adaptive/DigitalBodyComparisonAccessibilityTest.kt",
+    "com.programmesport.adaptive.BodyAmbitionHostJourneyTest": "app-ui/src/test/kotlin/com/programmesport/adaptive/BodyAmbitionHostJourneyTest.kt",
+    "com.programmesport.adaptive.BodyAmbitionHostRevisionTest": "app-ui/src/test/kotlin/com/programmesport/adaptive/BodyAmbitionHostRevisionTest.kt",
+    "com.programmesport.adaptive.OutdoorCameraTargetTest": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorCameraTargetTest.kt",
+    "com.programmesport.experience.outdoor.OutdoorCameraStoreTest": "experience-2027/src/test/kotlin/com/programmesport/experience/outdoor/OutdoorCameraStoreTest.kt",
+    "com.programmesport.experience.outdoor.AtomicOutdoorRecoveryTest": "experience-2027/src/test/kotlin/com/programmesport/experience/outdoor/AtomicOutdoorRecoveryTest.kt",
+    "com.programmesport.adaptive.OutdoorCameraEncryptedStoreTest": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorCameraEncryptedStoreTest.kt",
+    "com.programmesport.adaptive.OutdoorCameraOwnerTest": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorCameraOwnerTest.kt",
+    "com.programmesport.adaptive.OutdoorCameraRestorationJourneyTest": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorCameraRestorationJourneyTest.kt",
+    "com.programmesport.adaptive.NativeMapOpeningCameraTest": "app-ui/src/test/kotlin/com/programmesport/adaptive/NativeMapOpeningCameraTest.kt"
+  }
+}

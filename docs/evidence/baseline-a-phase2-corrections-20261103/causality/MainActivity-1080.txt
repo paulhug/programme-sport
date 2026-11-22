@@ -1,0 +1,14 @@
+Source b03f30262c13c4f205d5cc1511f851f79987396a app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt
+1080:         }
+1081:     }
+1082:     LaunchedEffect(message,journalUndo) {
+1083:         message?.let { text ->
+1084:             val receipt=journalUndo?.takeUnless {vm.actionReceipt.value?.undo===it}
+1085:             val result=snackbar.showSnackbar(text,actionLabel=if(receipt!=null) "Annuler" else null,
+1086:                 duration=if(receipt!=null) SnackbarDuration.Long else SnackbarDuration.Short)
+1087:             if(result==SnackbarResult.ActionPerformed && receipt!=null)vm.undoJournalChange(receipt)
+1088:             else vm.dismissJournalUndo(receipt)
+1089:             if(vm.message.value==text)vm.message.value=null
+1090:         }
+1091:     }
+1092:     val jsonExport =

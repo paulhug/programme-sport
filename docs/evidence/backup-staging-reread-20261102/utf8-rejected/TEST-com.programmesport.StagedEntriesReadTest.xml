@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.StagedEntriesReadTest" tests="4" skipped="0" failures="1" errors="0" timestamp="2026-11-02T16:11:17.117Z" hostname="307fb7d058d1" time="0.238">
+  <properties/>
+  <testcase name="reportSyntheticRepeatedReadCostAgainstPreviousPrivateEncoding" classname="com.programmesport.StagedEntriesReadTest" time="0.184"/>
+  <testcase name="repeatedReadsDecodeOnlySmallHeadersAndRetainExactEscapedPayloads" classname="com.programmesport.StagedEntriesReadTest" time="0.039"/>
+  <testcase name="privateSpoolCleanupAndClosedLifecycleRemainExact" classname="com.programmesport.StagedEntriesReadTest" time="0.002"/>
+  <testcase name="escapedArchivePayloadRetainsEveryUtf16CodeUnitIncludingIsolatedSurrogates" classname="com.programmesport.StagedEntriesReadTest" time="0.012">
+    <failure message="java.lang.AssertionError: Private spool changed payload UTF16 code units at index=0 expected:&lt;Entry(id=SYNTHETIC-event-0, entity=SYNTHETIC-entity, kind=raw_activity, at=1450000000000, recorded=1450000000000, zone=UTC, payload=?, supersedes=null, deleted=false, source=SYNTHETIC-source, sourceId=SYNTHETIC-identity, schema=18)&gt; but was:&lt;Entry(id=SYNTHETIC-event-0, entity=SYNTHETIC-entity, kind=raw_activity, at=1450000000000, recorded=1450000000000, zone=UTC, payload=?, supersedes=null, deleted=false, source=SYNTHETIC-source, sourceId=SYNTHETIC-identity, schema=18)&gt;" type="java.lang.AssertionError">java.lang.AssertionError: Private spool changed payload UTF16 code units at index=0 expected:&lt;Entry(id=SYNTHETIC-event-0, entity=SYNTHETIC-entity, kind=raw_activity, at=1450000000000, recorded=1450000000000, zone=UTC, payload=?, supersedes=null, deleted=false, source=SYNTHETIC-source, sourceId=SYNTHETIC-identity, schema=18)&gt; but was:&lt;Entry(id=SYNTHETIC-event-0, entity=SYNTHETIC-entity, kind=raw_activity, at=1450000000000, recorded=1450000000000, zone=UTC, payload=?, supersedes=null, deleted=false, source=SYNTHETIC-source, sourceId=SYNTHETIC-identity, schema=18)&gt;
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:120)
+	at com.programmesport.StagedEntriesReadTest.escapedArchivePayloadRetainsEveryUtf16CodeUnitIncludingIsolatedSurrogates(StagedEntriesReadTest.kt:120)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+	at org.junit.runners.BlockJUnit4ClassRunner$1.evaluate(BlockJUnit4ClassRunner.java:100)
+	at org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:366)
+	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:103)
+	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:63)
+	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+	at org.junit.runner.JUnitCore.run(JUnitCore.java:137)
+	at org.junit.runner.JUnitCore.run(JUnitCore.java:115)
+	at org.gradle.api.internal.tasks.testing.junit.JUnitTestExecutor.runRequest(JUnitTestExecutor.java:175)
+	at org.gradle.api.internal.tasks.testing.junit.JUnitTestExecutor.accept(JUnitTestExecutor.java:84)
+	at org.gradle.api.internal.tasks.testing.junit.JUnitTestExecutor.accept(JUnitTestExecutor.java:47)
+	at org.gradle.api.internal.tasks.testing.junit.AbstractJUnitTestDefinitionProcessor.processTestDefinition(AbstractJUnitTestDefinitionProcessor.java:65)
+	at org.gradle.api.internal.tasks.testing.SuiteTestDefinitionProcessor.processTestDefinition(SuiteTestDefinitionProcessor.java:53)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at org.gradle.internal.dispatch.MethodInvocation.invokeOn(MethodInvocation.java:77)
+	at org.gradle.internal.dispatch.ReflectionDispatch.dispatch(ReflectionDispatch.java:28)
+	at org.gradle.internal.dispatch.ReflectionDispatch.dispatch(ReflectionDispatch.java:19)
+	at org.gradle.internal.dispatch.ContextClassLoaderDispatch.dispatch(ContextClassLoaderDispatch.java:33)
+	at org.gradle.internal.dispatch.ProxyDispatchAdapter$DispatchingInvocationHandler.invoke(ProxyDispatchAdapter.java:88)
+	at jdk.proxy1/jdk.proxy1.$Proxy4.processTestDefinition(Unknown Source)
+	at org.gradle.api.internal.tasks.testing.worker.TestWorker$2.run(TestWorker.java:178)
+	at org.gradle.api.internal.tasks.testing.worker.TestWorker.executeAndMaintainThreadName(TestWorker.java:126)
+	at org.gradle.api.internal.tasks.testing.worker.TestWorker.execute(TestWorker.java:103)
+	at org.gradle.api.internal.tasks.testing.worker.TestWorker.execute(TestWorker.java:63)
+	at org.gradle.process.internal.worker.child.ActionExecutionWorker.execute(ActionExecutionWorker.java:56)
+	at org.gradle.process.internal.worker.child.SystemApplicationClassLoaderWorker.call(SystemApplicationClassLoaderWorker.java:122)
+	at org.gradle.process.internal.worker.child.SystemApplicationClassLoaderWorker.call(SystemApplicationClassLoaderWorker.java:72)
+	at worker.org.gradle.process.internal.worker.GradleWorkerMain.run(GradleWorkerMain.java:69)
+	at worker.org.gradle.process.internal.worker.GradleWorkerMain.main(GradleWorkerMain.java:74)
+</failure>
+  </testcase>
+  <system-out><![CDATA[SYNTHETIC_STAGING_VALIDATION entries=8 getCalls=87
+SYNTHETIC_STAGING_REREAD entries=8 passes=8 payloadUtf8Bytes=147953 previousNanos=43794187 currentNanos=10999724 previousAllocatedBytes=73759704 currentAllocatedBytes=37539288
+SYNTHETIC_STAGING_UTF16 index=0 previousExact=false expectedCodeUnits=[55296] previousCodeUnits=[63]
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

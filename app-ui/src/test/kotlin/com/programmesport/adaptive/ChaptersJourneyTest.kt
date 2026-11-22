@@ -39,7 +39,9 @@ import org.robolectric.annotation.GraphicsMode
 class ChaptersJourneyTest {
     @Before fun freshFileProviderRoots() = resetFileProviderRoots()
     @get:Rule val compose = createAndroidComposeRule<MainActivity>()
-    private fun vm() = ViewModelProvider(compose.activity)[AppModel::class.java]
+    // Cached after the first read on Main: repository fixtures call vm() off Main, where the Activity is unreachable.
+    private var vmCached: AppModel? = null
+    private fun vm(): AppModel = vmCached ?: ViewModelProvider(compose.activity)[AppModel::class.java].also { vmCached = it }
     private var n = 0
     private fun capture(name: String) {
         if (System.getenv("CHAPTERS_TOUR") != "1") return
@@ -51,7 +53,10 @@ class ChaptersJourneyTest {
             else compose.onAllNodes(isRoot()).onLast().captureToImage().asAndroidBitmap()
         File(out, "%02d-%s.png".format(++n, name)).outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
-    private fun await(tag: String, ms: Long = 30_000) = compose.awaitOrDump(tag, ms) { has(tag) }
+    private fun await(tag: String, ms: Long = 30_000) {
+        compose.revealBodyTag(tag)
+        compose.awaitOrDump(tag, ms) { has(tag) }
+    }
     private fun has(tag: String) = compose.onAllNodesWithTag(tag, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
     private fun click(tag: String) { await(tag); compose.onAllNodesWithTag(tag, useUnmergedTree = true).onFirst().performSemanticsAction(SemanticsActions.OnClick); compose.waitForIdle() }
     private fun prefix(p: String) = SemanticsMatcher("tag $p") { it.config.getOrElseNullable(SemanticsProperties.TestTag) { null }?.startsWith(p) == true }
@@ -229,11 +234,12 @@ class ChaptersJourneyTest {
         compose.onNodeWithTag("nav-health").performClick(); compose.waitForIdle()
         await("digital-body"); await("body-summary")
         click("body-voyage-MONTH"); await("body-voyage-strip")
-        val label = { compose.onNodeWithTag("body-voyage-label", useUnmergedTree = true).fetchSemanticsNode().config[SemanticsProperties.Text].joinToString { it.text } }
-        val current = label()
+        val label = { compose.onAllNodesWithTag("body-voyage-label", useUnmergedTree = true).fetchSemanticsNodes()
+            .singleOrNull()?.config?.getOrElseNullable(SemanticsProperties.Text) { null }?.joinToString { it.text } }
+        val current = requireNotNull(label())
         assertEquals(java.time.format.DateTimeFormatter.ofPattern("MMMM yyyy", java.util.Locale.FRENCH).format(today).replaceFirstChar { it.uppercase() }, current)
         click("body-voyage-previous")
-        compose.awaitOrDump("mois précédent", 10_000) { label() != current }
+        compose.awaitOrDump("mois précédent", 10_000) { label()?.let { it != current } == true }
         compose.awaitOrDump("figure du mois", 30_000) { has("body-summary") && !has("digital-body-reading") }
         capture("$prefix-corps-voyage")
         // La lecture avance puis se met en pause d'un geste.
@@ -248,13 +254,13 @@ class ChaptersJourneyTest {
         click("body-share-cancel")
         compose.awaitOrDump("feuille refermée", 10_000) { !has("body-share-sheet") }
         click("body-voyage-YEAR")
-        compose.awaitOrDump("année en cours", 10_000) { label() == "${today.year}" }
+        compose.awaitOrDump("année en cours", 10_000) { has("body-voyage-label") && label() == "${today.year}" }
     }
 
     @Test fun anEmptyJournalWritesNothingAndSaysSo() {
         seed(full = false)
         await("story-empty")
-        compose.onNodeWithText("Rien n'est inventé", substring = true, useUnmergedTree = true).assertExists()
+        compose.onNodeWithText("Tes chapitres commenceront avec ta première activité enregistrée.", substring = true, useUnmergedTree = true).assertExists()
         capture("clair-chapitres-vide")
         click("story-view-gallery"); await("gallery-empty")
         click("story-view-records"); await("records-empty")
@@ -272,6 +278,8 @@ class ChaptersJourneyTest {
         assertTrue(customActions(month).map { it.label }.containsAll(listOf("Ouvrir", "Demander")))
         assertTouchableSemantics(month)
         click(month)
+        // The prepared book can be visible before its session details finish on Default.
+        await("chapter-page")
         scrollTo("chapter-page", hasTestTag("chapter-moments"))
         val moment = firstTag("chapter-moment-")
         assertTrue(customActions(moment).map { it.label }.containsAll(listOf("Ouvrir", "Demander")))

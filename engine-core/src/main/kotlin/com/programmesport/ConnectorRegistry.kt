@@ -98,7 +98,7 @@ object ConnectorRegistry {
             readinessName = ConnectorReadiness.NEEDS_THIRD_PARTY.name,
             capability = "Lecture directe des mesures, séries et scores exposés par Samsung Health, " +
                 "avec aperçu puis conservation chiffrée après confirmation dans une archive séparée.",
-            blocker = "Ouvrez Samsung Health direct depuis le Centre de synchronisation. La version de " +
+            blocker = "Ouvre Samsung Health depuis le Centre de synchronisation. La version de " +
                 "recette inclut le SDK officiel 1.1.0 ; une version sans ce module l’indique à l’écran. " +
                 "La lecture nécessite les autorisations Samsung et un accès développeur de test ou " +
                 "un partenariat enregistré. Disponibilité réelle à vérifier sur Galaxy. Les données " +

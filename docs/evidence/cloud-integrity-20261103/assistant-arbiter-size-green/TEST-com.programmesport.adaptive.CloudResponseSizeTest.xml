@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.CloudResponseSizeTest" tests="8" failures="0" skipped="0" time="1.316">
+<properties><property name="qualification.source" value="unknown"/><property name="qualification.tree" value="unknown"/><property name="qualification.runtime" value="Gradle-built Android classes; host JUnit/Robolectric; not a device run"/></properties>
+<testcase classname="com.programmesport.adaptive.CloudResponseSizeTest" name="anthropicBoundsTheWholeSseResponse" time="0.940"></testcase>
+<testcase classname="com.programmesport.adaptive.CloudResponseSizeTest" name="anthropicBoundsOneHugeSseLine" time="0.051"></testcase>
+<testcase classname="com.programmesport.adaptive.CloudResponseSizeTest" name="mistralBoundsTheWholeSseResponse" time="0.061"></testcase>
+<testcase classname="com.programmesport.adaptive.CloudResponseSizeTest" name="anthropicArbiterBoundsJsonBeforeAllocatingIt" time="0.059"></testcase>
+<testcase classname="com.programmesport.adaptive.CloudResponseSizeTest" name="anthropicArbiterAcceptsCompleteResponseExactlyAtLimit" time="0.113"></testcase>
+<testcase classname="com.programmesport.adaptive.CloudResponseSizeTest" name="mistralArbiterBoundsJsonBeforeAllocatingIt" time="0.028"></testcase>
+<testcase classname="com.programmesport.adaptive.CloudResponseSizeTest" name="mistralBoundsOneHugeSseLine" time="0.009"></testcase>
+<testcase classname="com.programmesport.adaptive.CloudResponseSizeTest" name="mistralArbiterAcceptsCompleteResponseExactlyAtLimit" time="0.042"></testcase>
+</testsuite>

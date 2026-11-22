@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.healtharchive.HealthImportReadingScopeTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-11-03T20:53:37.321Z" hostname="9539f5c5dc39" time="0.003">
+  <properties/>
+  <testcase name="associatedSleepRequiresBothTheParentAndChildFamilies" classname="com.programmesport.healtharchive.HealthImportReadingScopeTest" time="0.002"/>
+  <testcase name="legacyEnvelopeCannotBecomeHealthConnectBecauseItsRecordKeptThatProvider" classname="com.programmesport.healtharchive.HealthImportReadingScopeTest" time="0.0"/>
+  <testcase name="healthConnectUsesOnlyTheTaskFamilyNotEveryFamilyOfTheRequest" classname="com.programmesport.healtharchive.HealthImportReadingScopeTest" time="0.0"/>
+  <testcase name="partialConfirmedRecordsHaveAnIdentityButNoCoverageIsCreatedByThatIdentity" classname="com.programmesport.healtharchive.HealthImportReadingScopeTest" time="0.001"/>
+  <testcase name="changesUseTheirCanonicalRecordFamilyWithoutRenamingTheMeasure" classname="com.programmesport.healtharchive.HealthImportReadingScopeTest" time="0.0"/>
+  <testcase name="pendingRunMissingTaskDuplicateTaskAndMismatchedRecordStayUnknown" classname="com.programmesport.healtharchive.HealthImportReadingScopeTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

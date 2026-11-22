@@ -1,6 +1,8 @@
 package com.programmesport.adaptive
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
@@ -11,6 +13,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.programmesport.*
 import com.programmesport.experience.journal.*
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.flowOf
 
@@ -57,7 +62,8 @@ internal fun outdoorActivitySheet(a:Activity,link:OutdoorActivityLink?,trace:Tra
 /** Cadre de lecture unique : la correction et le retrait restent les commandes canoniques de l'hôte. */
 @Composable
 internal fun OutdoorActivityRecordHost(activity:Activity,onCorrect:((Activity)->Unit)?,onRemove:(()->Unit)?,
-    onOpenTrace:((String)->Unit)?,onRestoreTrace:(()->Unit)?,dismiss:()->Unit) {
+    onOpenTrace:((String)->Unit)?,onRestoreTrace:(()->Unit)?,dismiss:()->Unit,
+    onGhostReplay:((GhostReplayPlan)->Unit)?=null) {
     val app=LocalContext.current.applicationContext as SportApplication
     val id=outdoorTraceIdentity(activity)
     val association=remember(app.repo,id) { id?.let { app.repo.outdoorAssociation(it).map { value->value to true } } ?: flowOf(null to true) }
@@ -72,6 +78,11 @@ internal fun OutdoorActivityRecordHost(activity:Activity,onCorrect:((Activity)->
             if(app.outdoorRecording.hasTrace(currentId)) TraceState2027.PRESENT else TraceState2027.ABSENT
         } catch(c:CancellationException) { throw c } catch(_:Exception) { TraceState2027.UNREADABLE }
     }
+    // La mini-carte : le tracé mesuré lu hors du fil principal, une fois par trace présente.
+    val segments by produceState<List<List<com.programmesport.GeoPoint>>?>(null,currentId,trace) {
+        value=if(trace!=TraceState2027.PRESENT || currentId==null) null else try { app.outdoorRecording.measuredReading(currentId).segments }
+            catch(c:CancellationException) { throw c } catch(_:Exception) { null }
+    }
     var scene=outdoorActivitySheet(current,receipt.first?.link,trace,onRemove!=null && receipt.second && !removed)
     if(!receipt.second) scene=scene.copy(status=scene.status.copy(labelFr="Vérification du journal…",sentenceFr=null))
     if(scene.trace?.intent==SheetIntent2027.RestoreTrace) scene=scene.copy(trace=scene.trace!!.copy(
@@ -80,6 +91,8 @@ internal fun OutdoorActivityRecordHost(activity:Activity,onCorrect:((Activity)->
     if(scene.trace?.intent==SheetIntent2027.OpenTrace && onOpenTrace==null)
         scene=scene.copy(trace=scene.trace!!.copy(actionFr=null,intent=null))
     FormDialog(scene.titleFr,dismiss) {
+        if (!removed) segments?.let { s -> TraceThumb2027(s, universe(Universe.OUTDOOR).accent,
+            onOpen=if(onOpenTrace!=null && currentId!=null) ({ onOpenTrace(currentId) }) else null) }
         if (!removed) ActivityCourseSummary(current)
         if(removed) Text("Retirée du journal sportif. La trace reste indépendante.",Modifier.testTag("activity-sheet-removed"))
         ActivitySheet2027(scene,{ intent->when(intent) {
@@ -88,6 +101,25 @@ internal fun OutdoorActivityRecordHost(activity:Activity,onCorrect:((Activity)->
             SheetIntent2027.OpenTrace -> if(trace==TraceState2027.PRESENT && currentId!=null) onOpenTrace?.invoke(currentId)
             SheetIntent2027.RestoreTrace -> onRestoreTrace?.invoke()
         } },canCorrect=onCorrect!=null && receipt.second && !removed)
+        if(!removed && trace==TraceState2027.PRESENT && currentId!=null && onGhostReplay!=null) {
+            var preparing by remember(currentId) { mutableStateOf(false) }
+            var ghostError by remember(currentId) { mutableStateOf<String?>(null) }
+            val scope=rememberCoroutineScope()
+            OutlinedButton({
+                if(!preparing) {
+                    preparing=true;ghostError=null
+                    scope.launch {
+                        val plan=try {
+                            withContext(Dispatchers.IO) { GhostReplay.prepare(app.outdoorRecording.store,currentId,System.currentTimeMillis()) }
+                        } catch(c:CancellationException) { throw c } catch(_:Exception) { null }
+                        preparing=false
+                        if(plan==null) ghostError="Cette trace n'a pas assez de points horodatés pour servir de fantôme."
+                        else onGhostReplay(plan)
+                    }
+                }
+            },Modifier.fillMaxWidth().testTag("ghost-replay")) { Text("Refaire avec le fantôme") }
+            ghostError?.let { Text(it,Modifier.testTag("ghost-replay-error")) }
+        }
         if(trace==TraceState2027.UNREADABLE) TextButton({reload++},Modifier.testTag("activity-sheet-retry-trace")) { Text("Réessayer la lecture de la trace") }
         // Les origines historiques restent consultables, sans changer leur identité ou leur titre dans le stockage.
         var diagnostic by remember { mutableStateOf(false) }

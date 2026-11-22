@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.SamsungEpisodesJourneyTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:41:46.575Z" hostname="9539f5c5dc39" time="3.245">
+  <properties/>
+  <testcase name="normalImportConsumesAllPagesThenOffersSingleConfirmation" classname="com.programmesport.adaptive.SamsungEpisodesJourneyTest" time="0.619"/>
+  <testcase name="galaxySleepActivityAuditAndBackgroundReturn" classname="com.programmesport.adaptive.SamsungEpisodesJourneyTest" time="1.035"/>
+  <testcase name="compactLargeFontJourney" classname="com.programmesport.adaptive.SamsungEpisodesJourneyTest" time="1.578"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

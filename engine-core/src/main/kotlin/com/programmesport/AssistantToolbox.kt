@@ -17,18 +17,29 @@ data class ToolSpec(val name: String, val description: String, val parameters: J
 /** Un outil fourni par l'application (réseau, archive Santé…) : le moteur n'en connaît que le contrat. */
 interface ExternalTool {
     val spec: ToolSpec
+    /** Declare automatic private inputs before the trusted handler opens or computes them. */
+    fun requiresHealthAccess(arguments: JsonObject): Boolean = false
     suspend fun run(arguments: JsonObject): ToolOutput
 }
 
-data class ToolOutput(val text: String, val actions: List<AssistantAction> = emptyList(), val navigation: AssistantNavigation? = null)
+data class ToolOutput(val text: String, val actions: List<AssistantAction> = emptyList(), val navigation: AssistantNavigation? = null,
+    /** Itinéraires à montrer en cartes dans le fil ; jamais transmis au modèle. */
+    val routes: List<RouteProposal> = emptyList())
 
 class AssistantToolbox(
     private val context: CapabilityContext,
     private val external: List<ExternalTool> = emptyList(),
 ) {
-    private val world get() = context.world
+    private val world by lazy {AssistantModelPrivacy.modelWorld(context.world)}
     private val collectedActions = mutableListOf<AssistantAction>()
+    private val collectedRoutes = mutableListOf<RouteProposal>()
+    /** Les itinéraires calculés par les outils pendant ce tour, dans l'ordre (dédoublonnés par id). */
+    val routes: List<RouteProposal> get() = collectedRoutes.distinctBy { it.id }
     private val transcript = mutableListOf<String>()
+    private val canonicalNarration = mutableListOf<String>()
+    private var healthReadPublished = false
+    /** Health findings stay verbatim, like AssistantHealthAnswer; other real tool results remain visible. */
+    val healthNarration: String? get() = canonicalNarration.takeIf {healthReadPublished}?.joinToString("\n\n")
     var navigation: AssistantNavigation? = null
         private set
 
@@ -39,21 +50,54 @@ class AssistantToolbox(
 
     val specs: List<ToolSpec> by lazy { ENGINE_SPECS + external.map { it.spec } }
 
-    suspend fun execute(name: String, argumentsJson: String): String {
+    suspend fun execute(name: String, argumentsJson: String): String = execute(name, argumentsJson) {}
+
+    /** The transport supplies its current turn/access check; engine-core has no coroutine runtime. */
+    suspend fun execute(name: String, argumentsJson: String, ensureCurrent: () -> Unit): String {
+        ensureCurrent()
         val args = runCatching { Json.parseToJsonElement(argumentsJson.ifBlank { "{}" }).jsonObject }.getOrElse { JsonObject(emptyMap()) }
-        val output = runCatching { run(name, args) }.getOrElse { if (it is kotlin.coroutines.cancellation.CancellationException) throw it; ToolOutput("L'outil $name a échoué : ${it.message ?: "erreur"}. Rien n'a été modifié.") }
-        collectedActions += output.actions
-        output.navigation?.let { navigation = it }
-        val text = output.text.take(MAX_RESULT_CHARACTERS)
-        transcript += "Outil $name — $text"
+        val healthRead = external.firstOrNull {it.spec.name == name}?.requiresHealthAccess(args) == true
+        val computed = runCatching { run(name, args) }.getOrElse {
+            if (it is kotlin.coroutines.cancellation.CancellationException || ScreenFailures.fatal(it)) throw it
+            // Exceptions can contain credentials, personal values or private paths. They are
+            // not model grounding and must never become a tool result sent to a provider.
+            ToolOutput("L'outil $name n'a pas pu terminer. Aucun résultat n'est disponible.")
+        }
+        val bounded = if(healthRead && computed.text.length + (if(computed.text.trimStart().startsWith("Santé —")) 0 else "Santé — ".length)>MAX_RESULT_CHARACTERS)
+            ToolOutput("Santé — cette lecture est trop volumineuse pour être transmise intégralement. Aucun extrait ni chiffre partiel n’est publié ; choisis une période plus courte ou une famille précise dans Santé.") else computed
+        val output = if (!world.settings.assistantHealthAccess && AssistantModelPrivacy.containsHealthFacts(bounded.text))
+            ToolOutput("Ce résultat utilise des faits de santé privés. Il reste dans l'application ; aucun détail n'est transmis au modèle.")
+            else bounded
+        ensureCurrent()
+        val body = output.text.take(MAX_RESULT_CHARACTERS)
+        val text = if(healthRead && !body.trimStart().startsWith("Santé —")) "Santé — $body" else body
+        // Des outils indépendants d'un même round peuvent finir en même temps : la publication reste atomique.
+        synchronized(this) {
+            collectedActions += output.actions
+            collectedRoutes += output.routes
+            output.navigation?.let { navigation = it }
+            canonicalNarration += text
+            if(healthRead) healthReadPublished = true
+            transcript += "Outil $name — $text"
+        }
         return text
     }
 
     private fun str(a: JsonObject, k: String) = (a[k] as? JsonPrimitive)?.contentOrNull?.trim()?.takeIf { it.isNotEmpty() }
 
     private suspend fun run(name: String, a: JsonObject): ToolOutput {
+        val positive = AssistantRequestModes.instructions(context.userText)
+        if (!world.settings.assistantHealthAccess && external.firstOrNull { it.spec.name == name }?.requiresHealthAccess(a) == true)
+            return ToolOutput("L'accès Santé du modèle est désactivé. Ce calcul privé reste disponible dans l'application.")
+        if (!AssistantModelPrivacy.toolAllowed(name, context.world))
+            return ToolOutput("Cette préparation utilise des contraintes de santé privées. Demande-la dans l'application : le calcul local les respecte sans les transmettre au modèle.")
+        // La garde vise les propositions d'écriture du moteur ; un connecteur de l'application (preparer_trek, preparer_sortie)
+        // ne fait que calculer et lire : une question (« tu peux me préparer un trek ? ») doit l'atteindre.
+        if (name.startsWith("preparer_") && positive == null && external.none { it.spec.name == name })
+            return ToolOutput("Cette demande est une question, une négation ou une condition non évaluée. Les lectures restent disponibles ; aucune modification n’est préparée.")
         fun capability(request: CapabilityRequest): ToolOutput {
-            val r = CapabilityCatalog.execute(request, context)
+            val r = CapabilityCatalog.execute(request, context.copy(world=world,
+                userText = if (name.startsWith("preparer_")) positive ?: context.userText else context.userText))
             val body = if (r.succeeded) r.message + (r.provenance?.let { "\n(Source : ${it.engine})" } ?: "") else "Refusé : ${r.message}"
             return ToolOutput(body, r.actions, (r.value as? CapabilityValue.Destination)?.navigation)
         }
@@ -110,7 +154,8 @@ class AssistantToolbox(
         if (rows.isEmpty()) return "Aucune activité réalisée enregistrée sur les $days derniers jours."
         val lines = rows.take(40).map { act ->
             listOfNotNull(day(act.at), act.sport, act.distanceM?.let { "%.1f km".format(java.util.Locale.FRANCE, it / 1000) },
-                act.duration?.let { "${it / 60} min" }, "id ${act.id}").joinToString(" · ")
+                act.duration?.let { "${it / 60} min" }, act.activeDuration?.takeIf { it != act.duration }?.let { "${it / 60} min en mouvement" },
+                movingPaceFr(act)?.let { "allure $it" }, "id ${act.id}").joinToString(" · ")
         }
         val total = rows.sumOf { it.distanceM ?: 0.0 } / 1000
         return "Activités réalisées (une ligne = une séance), ${rows.size} sur $days jours" + (if (rows.size > 40) ", 40 plus récentes affichées" else "") + " :\n" +
@@ -177,4 +222,13 @@ class AssistantToolbox(
                 obj("phrase" to string("L'ambition telle que dite."), required = listOf("phrase"))),
         )
     }
+}
+
+/** L'allure d'une séance, toujours sur le temps EN MOUVEMENT (recette S21+ : l'assistant divisait par la durée totale, arrêts compris). */
+internal fun movingPaceFr(a: Activity): String? {
+    val d = a.distanceM?.takeIf { it >= 200 } ?: return null
+    val s = (a.activeDuration ?: a.duration)?.toDouble() ?: return null
+    val perKm = s / (d / 1000)
+    if (perKm !in 120.0..1800.0) return null
+    return "${perKm.toInt() / 60}'${"%02d".format(perKm.toInt() % 60)}\"/km" + if (a.activeDuration != null) " en mouvement" else ""
 }

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.EntityLifecycleJourneyTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:23:02.894Z" hostname="9539f5c5dc39" time="4.598">
+  <properties/>
+  <testcase name="archiving a goal is possible and reversible" classname="com.programmesport.adaptive.EntityLifecycleJourneyTest" time="1.259"/>
+  <testcase name="the four lifecycle actions are one tap from the goal list" classname="com.programmesport.adaptive.EntityLifecycleJourneyTest" time="0.927"/>
+  <testcase name="deleting a goal also removes it from its program order" classname="com.programmesport.adaptive.EntityLifecycleJourneyTest" time="0.986"/>
+  <testcase name="the deletion dialog states the consequences before confirming" classname="com.programmesport.adaptive.EntityLifecycleJourneyTest" time="0.603"/>
+  <testcase name="the running goals screen offers the same lifecycle actions" classname="com.programmesport.adaptive.EntityLifecycleJourneyTest" time="0.82"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

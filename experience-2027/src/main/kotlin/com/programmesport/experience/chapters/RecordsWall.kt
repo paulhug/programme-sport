@@ -56,8 +56,7 @@ data class RecordsWallScene(val records: List<WallRecord>, val emptyFr: String?,
 object RecordsWall {
     private val FR = Locale.FRENCH
     internal val DAY: DateTimeFormatter = DateTimeFormatter.ofPattern("d MMMM yyyy", FR)
-    const val RULE_FR = "Un record bat toutes les valeurs antérieures du même exercice et de la même façon de charger, de la même famille de sortie, " +
-        "ou du même test au protocole respecté. La première valeur n'est qu'une référence, jamais un record."
+    const val RULE_FR = "Un record bat tout ce qui le précède."
 
     private fun num(v: Double) = java.math.BigDecimal.valueOf(v).stripTrailingZeros().toPlainString().replace('.',',')
 

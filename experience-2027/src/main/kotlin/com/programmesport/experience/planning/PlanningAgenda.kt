@@ -158,10 +158,13 @@ object PlanningAgenda {
     /** Ancienne fenêtre de rapprochement, conservée pour compatibilité ; elle ne confirme plus un cours. */
     const val CONFIRM_BEFORE_MS = 60 * 60_000L
 
-    fun scene(input: PlanningInput2027): PlanningScene {
+    fun scene(input: PlanningInput2027, startDate: LocalDate? = null, displayDays: Int? = null): PlanningScene {
+        require((startDate == null) == (displayDays == null)) { "Le début et la durée de la vue se choisissent ensemble." }
+        require(displayDays == null || displayDays in 1..31) { "La vue doit couvrir entre un et trente et un jours." }
         val zone = ZoneId.of(input.zoneId)
         val today = PlanningWords.localDate(input.nowAt, zone)
-        val horizon = (0 until input.horizonDays).map { today.plusDays(it.toLong()) }
+        val horizon = if (startDate != null) (0 until requireNotNull(displayDays)).map { startDate.plusDays(it.toLong()) }
+            else (0 until input.horizonDays).map { today.plusDays(it.toLong()) }
         val byId = input.engagements.associateBy { it.id }
         val unused = input.activities.sortedBy { it.at }.toMutableList()
         val placed = mutableListOf<Pair<LocalDate, PlanningRow>>()
@@ -206,7 +209,19 @@ object PlanningAgenda {
             val (date, natureFr) = if (state == PlannedState.MOVED && effDate !in horizon)
                 PlanningWords.localDate(o.startAt, zone) to "Déplacé au " + PlanningWords.shortDate(effDate) + " · " + PlanningWords.hm(PlanningWords.minuteOfDay(effective.startAt, zone))
             else effDate to nature
-            placed += date to PlannedRow(key, o.engagementId, effective.startAt, time, o.label, natureFr, state, dayKey, recurrent, zoneFr)
+            val sourceRow = PlannedRow(key, o.engagementId, effective.startAt, time, o.label, natureFr, state, dayKey, recurrent, zoneFr)
+            placed += date to sourceRow
+            // Explicit calendar views retain a real overnight occurrence from the prior day.
+            // Its canonical start and occurrence identity stay intact; no second course is invented.
+            if (startDate != null && state != PlannedState.CANCELLED) {
+                val endAt = effective.startAt + effective.minutes * 60_000L
+                val lastDate = PlanningWords.localDate(endAt - 1, zone)
+                horizon.filter { it > effDate && it <= lastDate }.forEach { continuationDate ->
+                    placed += continuationDate to sourceRow.copy(key = "$key-continuation-$continuationDate",
+                        timeFr = "Suite du cours · fin " + PlanningWords.hm(PlanningWords.minuteOfDay(endAt, zone)),
+                        detailFr = "Commencé le " + PlanningWords.shortDate(effDate) + " · " + PlanningWords.hm(PlanningWords.minuteOfDay(effective.startAt, zone)))
+                }
+            }
         }
 
         for (p in input.proposals) {
@@ -248,7 +263,7 @@ object PlanningAgenda {
         for (a in unused) placed += PlanningWords.localDate(a.at, zone) to done(a, a.titleFr, a.engagementId, zone)
 
         val yesterday = today.minusDays(1)
-        val dates = (if (placed.any { it.first == yesterday }) listOf(yesterday) else emptyList()) + horizon
+        val dates = (if (startDate == null && placed.any { it.first == yesterday }) listOf(yesterday) else emptyList()) + horizon
         val order = mapOf(DoneRow::class to 0, PlannedRow::class to 1, ProposedRow::class to 2)
         val days = dates.map { d ->
             PlanningDay(d, PlanningWords.dayTitle(d, today), d == today,
@@ -266,9 +281,9 @@ object PlanningAgenda {
         val nothing = placed.none { it.first in visible } && suspended.isEmpty()
         return PlanningScene(
             titleFr = "Planning",
-            subtitleFr = "Tes cours et les séances du Coach, sur ${input.horizonDays} jours",
+            subtitleFr = "Tes cours et les séances du Coach, sur ${displayDays ?: input.horizonDays} jours",
             addFr = ADD,
-            days = if (nothing) emptyList() else days,
+            days = if (nothing && startDate == null) emptyList() else days,
             unplaced = unplaced(input.discarded - input.contradictions.filter { c -> c.originStartAt?.let { PlanningWords.localDate(it, zone) in horizon } == true }.map { it.reason }.toSet(), input),
             suspended = suspended,
             emptyFr = if (nothing) WELCOME else null,

@@ -22,6 +22,37 @@ import org.junit.Test
 
 class TrainingEngineTest {
 
+    @Test fun aTimedStrengthSetDoesNotInventRepetitionsAndRejectsAnInvalidOptionalCount() {
+        val step = com.programmesport.Step("timed", "pushup", com.programmesport.Block.MAIN, 1,
+            seconds = 180, rest = 0, instruction = "", purpose = "")
+        val draft = SetDraft.seed(step, 1, null)
+        assertNull(draft.reps)
+        assertNull(draft.build("without-count", 1_000)!!.reps)
+        assertEquals(96, draft.copy(reps = 96).build("counted", 1_000)!!.reps)
+        assertEquals(180, draft.copy(reps = 96).build("counted", 1_000)!!.seconds)
+        assertNotNull(draft.copy(reps = 0).blockerFr)
+        assertNull(draft.copy(reps = 0).build("invalid", 1_000))
+    }
+
+    @Test fun kilogramDifferencesRequireTheSameEquipmentConventionAndSides() {
+        val step = com.programmesport.Step("step", "bench", com.programmesport.Block.MAIN, 2, reps = 8,
+            load = Load(LoadKind.OBJECT, 20.0, "object"), rest = 60, instruction = "", purpose = "")
+        val base = com.programmesport.SetResult("result", step.id, step.exercise, step.block, 1, 1_000,
+            step.load.copy(kg = 25.0), reps = 6)
+        assertEquals("−2 rép. · +5 kg par rapport à la cible", TrainingReports.delta(step, base))
+        for (changed in listOf(base.copy(load = base.load.copy(kind = LoadKind.PAIR)),
+                base.copy(load = base.load.copy(equipment = "another-object")))) {
+            val delta = requireNotNull(TrainingReports.delta(step, changed))
+            assertTrue(delta.contains("Charge non comparable"))
+            assertFalse(delta.contains("+5 kg"))
+            assertTrue(delta.contains("−2 rép."))
+        }
+        val sides = requireNotNull(TrainingReports.delta(step, base.copy(perSide = true)))
+        assertTrue(sides.contains("convention par côté"))
+        assertFalse(sides.contains("+5 kg"))
+        assertFalse(sides.contains("−2 rép."))
+    }
+
     @Test fun everyPrescriptionSaysItsLoadItsPaceAndWhatIsMissing() {
         val bench = Prescriptions.of(upper.steps[2], exercises["bench"])
         assertEquals("3 séries × 8 répétitions", bench.doseFr)
@@ -275,7 +306,7 @@ class TrainingEngineTest {
         assertEquals(listOf("Ajouté pendant la séance : Tirage horizontal à la poulie", "Retiré ou remplacé : Tirage d’un haltère avec appui"), report.changesFr)
         assertEquals(LineStatus.RETIRED, report.lines.first { it.stepId == "m2" }.status)
         assertEquals(1, report.lines.first { it.stepId == "m2" }.sets.size)
-        assertEquals("40 min d'effort mesuré · 3 min de pause", report.durationFr)
+        assertEquals("40 min de séance hors pause, repos inclus · 3 min de pause", report.durationFr)
         assertTrue(report.timeline.any { it.textFr == "Séance adaptée" })
     }
 

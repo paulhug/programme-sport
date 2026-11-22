@@ -1,0 +1,43 @@
+{
+  "verdict": "FAVORABLE_BOUNDED_FEASIBILITY_NOT_AN_EXECUTABLE_OR_NATIVE_QUALIFICATION",
+  "sourcesBytePinsVerified": true,
+  "sourcePins": {
+    "02a9f791cd0153d42258afa4032842a6c8d0e43a": {
+      "app-ui/build.gradle.kts": "e94cf7f08048890fc6686474f3f5abd76241f8167c75c2f5db3831447201e23c",
+      "app-ui/src/main/kotlin/com/programmesport/adaptive/MapLibreRasterCache.kt": "cd420b8cc8bb6856fb26c28f366751c84a32b04a736dd7d33c0ae7fc625a4ff0",
+      "app-ui/src/main/kotlin/com/programmesport/adaptive/MapLibreRouteRenderer.kt": "2a06d735fa417c4d77ab8165c99155c427b72edf9bd86c79522d609c941b1b11"
+    },
+    "f220864f5f3cea81e64e2f42c48843a61ff28fa2": {
+      "app-ui/build.gradle.kts": "e94cf7f08048890fc6686474f3f5abd76241f8167c75c2f5db3831447201e23c",
+      "app-ui/src/main/kotlin/com/programmesport/adaptive/MapLibreRasterCache.kt": "685ac0e439978539fe2362e835997ecc5ac578f200f603bc7eb156908b2eb389",
+      "app-ui/src/main/kotlin/com/programmesport/adaptive/MapLibreRouteRenderer.kt": "034ffb8979a201fa05578da12dfcb5f0e8d2eb2e1b79de72b51929f17f9fe507"
+    }
+  },
+  "reviewedFiles": {
+    "APK-INVENTORY-VERDICT.json": "28c2eb923fa3aa651a99e928710782f78d761a15d7825bb52928fe3c4978e668",
+    "APK-INVENTORY-SCOPE.json": "c506d6f7eb5fe715f1265157574cdc3cfcc0fbca06f47392d092a7ddb0204d14",
+    "FEASIBILITY.json": "90f14f78ce9336cc4732e33ff6eb92b2b4b9fd9591c1df87765c74924e3fa029"
+  },
+  "currentlyExecutable": false,
+  "currentBlockers": [
+    "No authorized existing signer/APK pair evidenced in bounded scope; hashes in previous CI are not certificates or APK binaries",
+    "APP callback historical hooks absent and protected D20 probe cannot be enabled for ordinary debug",
+    "Actual bounded public geometry cache warming not established by old fresh callbacks"
+  ],
+  "requirementsRetained": [
+    "same API35 AVD boot/package/version59/UID/dataDir/firstInstallTime and signer certificate",
+    "no uninstall/pm clear/wipe/cache injection/fake geography/key generation",
+    "public real geometry plus actual rendered proof before upgrade, not just getMapAsync",
+    "preserve and compare existing cached payload identities without restoring/copying cache",
+    "SDK ambient and custom stable caches observed separately without private URLs/validators/cache contents in Git",
+    "APP UNKNOWN unless independently authorized and actually observed"
+  ],
+  "operationalClarificationsForFutureRecipe": [
+    "Build BOTH APKs and verify source+certificate equality BEFORE warming baseline, so compilation time does not expire the warmed representation",
+    "Record natural Age/Date/TTL/residence and policy at warm/open; if expired, must-revalidate/no-store/network/provider failures explain geometry absence, classify expected expiry/setup inconclusive/INFRA instead of inventing callback regression",
+    "Map-ready HARNESS <5s remains diagnostic; not physical D50 cold1s/hot300ms or pixel/S21 admission"
+  ],
+  "nativeGradleAdbTriggerOrSignatureByReviewer": false,
+  "noProductPatchSuggestedWithoutRed": true,
+  "reviewedUtc": "2026-11-05T10:07:15.928054+00:00"
+}

@@ -47,12 +47,16 @@ class HealthSync2027JourneyTest {
     }
 
     @Test fun waitingItemsLeadToTheirPreviewAndTheThreeStopsAreDistinct() {
-        show(HealthSync.scene(facts(HealthAutoStatus.NEEDS_REVIEW, pending = 12)))
-        compose.onNodeWithTag("health-sync-headline").assertTextEquals("12 éléments attendent ta confirmation.")
+        val scene = HealthSync.scene(facts(HealthAutoStatus.NEEDS_REVIEW, pending = 12))
+        org.junit.Assert.assertEquals("12 éléments attendent ta confirmation.", scene.headlineFr)
+        show(scene)
+        compose.onNodeWithTag("health-sync-glance-title", useUnmergedTree = true).assertTextEquals(scene.glance.result?.cardLines?.first() ?: scene.glance.titleFr)
+        compose.openSyncReadDetails()
         compose.onNodeWithTag("health-sync-step-confirm").assertContentDescriptionContains("Ta confirmation, à toi", substring = true)
-        compose.onNodeWithTag("health-sync-primary").performScrollTo().performClick()
+        compose.onNodeWithTag("health-sync-glance").performScrollTo().performClick()
         assertEquals(listOf(SyncAction.REVIEW), actions)
         compose.onAllNodesWithTag("health-sync-consequences").assertCountEquals(0)
+        compose.onNodeWithTag("health-sync-stop-open").performScrollTo().performClick()
         compose.onNodeWithTag("health-sync-stop-disconnect").performScrollTo().performClick()
         compose.onNodeWithText("abandonné : il n’était pas encore dans ton journal").performScrollTo().assertExists()
         compose.onNodeWithTag("health-sync-stop-action").performScrollTo().performClick()
@@ -60,21 +64,25 @@ class HealthSync2027JourneyTest {
         // Effacer : ce qui change et ce qui reste, et où cela se fait — aucun bouton ici.
         compose.onNodeWithTag("health-sync-stop-erase").performScrollTo().performClick()
         compose.onAllNodesWithTag("health-sync-stop-action").assertCountEquals(0)
-        compose.onNodeWithText("Réglages", substring = true).performScrollTo().assertExists()
+        compose.onAllNodesWithText("Réglages", substring = true).onLast().performScrollTo().assertExists()
     }
 
     @Test fun nothingToPauseWhenAlreadyPaused() {
-        show(HealthSync.scene(facts(HealthAutoStatus.READY, enabled = false)))
-        compose.onNodeWithTag("health-sync-headline").assertTextEquals("Lectures automatiques en pause : rien n’est relu sans toi.")
+        val scene = HealthSync.scene(facts(HealthAutoStatus.READY, enabled = false))
+        org.junit.Assert.assertEquals("Lectures automatiques en pause : rien n’est relu sans toi.", scene.headlineFr)
+        show(scene)
+        compose.onNodeWithTag("health-sync-glance-title", useUnmergedTree = true).assertTextEquals("En pause")
+        compose.onNodeWithTag("health-sync-stop-open").performScrollTo().performClick()
         compose.onNodeWithTag("health-sync-stop-pause").performScrollTo().performClick()
         compose.onNodeWithTag("health-sync-stop-action").performScrollTo().assertIsNotEnabled()
-        compose.onNodeWithTag("health-sync-primary").performScrollTo().performClick()
+        compose.onNodeWithTag("health-sync-glance").performScrollTo().performClick()
         assertEquals(listOf(SyncAction.RESUME), actions)
         assertTrue(stops.isEmpty())
     }
 
     @Test fun aReadWithoutARecordedConfirmationIsNotAnnouncedAsDone() {
         show(HealthSync.scene(facts(HealthAutoStatus.READY)))
+        compose.openSyncReadDetails()
         val unknown = compose.onNodeWithTag("health-sync-step-journal").fetchSemanticsNode().config[SemanticsProperties.ContentDescription].joinToString()
         assertTrue(unknown.contains("Journal, non indiqué"))
         assertTrue(unknown.contains("n’a confirmé aucun import"))
@@ -83,6 +91,7 @@ class HealthSync2027JourneyTest {
 
     @Test fun aRecordedConfirmationIsAnnouncedAsDoneWithoutClaimingTheReadImportedIt() {
         show(HealthSync.scene(facts(HealthAutoStatus.READY, confirmedAt = at("2026-10-05T09:12:00"))))
+        compose.openSyncReadDetails()
         val recorded = compose.onNodeWithTag("health-sync-step-journal").fetchSemanticsNode().config[SemanticsProperties.ContentDescription].joinToString()
         assertTrue(recorded.contains("Journal, fait"))
         assertTrue(recorded.contains("Confirmation enregistrée lundi 5 octobre à 09:12"))
@@ -91,8 +100,8 @@ class HealthSync2027JourneyTest {
 
     @Test fun theBriefIsDatedAndItsOpeningIsPassedOn() {
         val brief = HealthBriefScene(BriefMoment.MORNING, "Ce matin", "samedi 11 octobre, 09:30",
-            listOf(BriefLine("Cette nuit : 7 h 10 min de sommeil fournies.", HealthFamily.SLEEP)),
-            BriefSuggestion("Votre nuit sort de vos habitudes récentes.", "Voir vos nuits", BriefOpening.SLEEP), "Fondé sur : nuit.", HealthBrief.BOUNDARY_FR)
+            listOf(BriefLine("Cette nuit : 7 h 10 min de sommeil.", HealthFamily.SLEEP)),
+            BriefSuggestion("Ta nuit sort de tes habitudes récentes.", "Voir tes nuits", BriefOpening.SLEEP), "D’après : nuit.", HealthBrief.BOUNDARY_FR)
         var opened: BriefOpening? = null
         compose.setContent {
             MaterialTheme(colorScheme = sportColors(false), typography = SportTypography, shapes = SportShapes) { HealthBrief2027(brief) { opened = it } }
@@ -100,6 +109,7 @@ class HealthSync2027JourneyTest {
         compose.onNodeWithTag("health-brief-date").assertTextEquals("samedi 11 octobre, 09:30")
         compose.onNodeWithTag("health-brief-open").performClick()
         assertEquals(BriefOpening.SLEEP, opened)
+        compose.onNodeWithText("Comment c’est calculé").performClick()
         compose.onNodeWithText(HealthBrief.BOUNDARY_FR).assertExists()
     }
 }

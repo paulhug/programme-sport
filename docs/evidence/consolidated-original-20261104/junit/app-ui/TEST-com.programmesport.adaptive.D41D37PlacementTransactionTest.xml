@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.D41D37PlacementTransactionTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:20:53.118Z" hostname="9539f5c5dc39" time="1.835">
+  <properties/>
+  <testcase name="nightUltraReopenUndo" classname="com.programmesport.adaptive.D41D37PlacementTransactionTest" time="1.833"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.visual.Lcl45EvidenceDump" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:02:07.403Z" hostname="9539f5c5dc39" time="0.0">
+  <properties/>
+  <testcase name="dumpApres3DAndFaultsAndThemes" classname="com.programmesport.visual.Lcl45EvidenceDump" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

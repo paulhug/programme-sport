@@ -12,18 +12,24 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInParent
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.programmesport.*
 import com.programmesport.outing.MeasuredTrace
 import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlinx.serialization.encodeToString
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -59,10 +65,24 @@ internal fun RoutePlannerScreen(
     openRecordingId: String? = null,
     openRecordingRequest: Long = 0L,
     openTraceRestore: Boolean = false,
+    programSessionId:String?=null,
 ) {
+    val context=androidx.compose.ui.platform.LocalContext.current
+    val focusManager = LocalFocusManager.current
+    val keyboard = LocalSoftwareKeyboardController.current
+    val operationBusy by vm.busy.collectAsStateWithLifecycle()
     val state by controller.state.collectAsStateWithLifecycle()
+    // Pendant que la carte est à l'écran, le traitement des cartes téléchargées attend : la fluidité d'abord.
+    DisposableEffect(Unit) { vm.osmModules.mapInUse = true; onDispose { vm.osmModules.mapInUse = false } }
+    val renderedOperation=state.operation
+    val renderedSegments=state.segments
+    val screenOwner=remember(vm,state.selected?.id,consultedTraceId,openSavedRouteId,openSavedRouteRequest,openRecordingId,openRecordingRequest) {
+        java.util.concurrent.atomic.AtomicBoolean(true)
+    }
+    DisposableEffect(screenOwner) {onDispose {screenOwner.set(false)}}
     val atlasPublication by controller.atlasPublication.collectAsStateWithLifecycle()
-    val usableSelection = state.selected?.takeIf { RouteMath.valid(it) && state.kind(it) != RouteProposalKind.PARTIAL }
+    val usableSelection = state.selected?.takeIf { vm.routePlannerPrivateDraft.current.assistantTransferIssue.value==null &&
+        RouteMath.valid(it) && state.kind(it) != RouteProposalKind.PARTIAL }
     val selectedPlanReading by produceState<Pair<RunningRoute, com.programmesport.outing.OutdoorUse.Plan>?>(null, state.selected) {
         value = controller.selectedPlanReading()
     }
@@ -78,6 +98,11 @@ internal fun RoutePlannerScreen(
     val location = rememberOutdoorLocationSession()
     val recordingRuntime=(androidx.compose.ui.platform.LocalContext.current.applicationContext as SportApplication).outdoorRecording
     val recordingState by recordingRuntime.state.collectAsStateWithLifecycle()
+    // Mode fantôme : la référence vit en mémoire dans l'AppModel ; l'écart se relit à chaque point du relevé.
+    val ghostHeld by vm.ghostSession.current.collectAsStateWithLifecycle()
+    val ghostReading = remember(ghostHeld,recordingState.phase,recordingState.metadata?.routeId,recordingState.report) {
+        ghostReadingFor(ghostHeld,recordingState)
+    }
     val recordingExperience = recordingInput(recordingRuntime)
     val recordingBadge = com.programmesport.experience.outdoor.OutingRecording.badge(recordingExperience, System.currentTimeMillis(), java.time.ZoneId.systemDefault())
 
@@ -107,36 +132,115 @@ internal fun RoutePlannerScreen(
         } catch (c: kotlinx.coroutines.CancellationException) { throw c }
           catch (t: Throwable) {
               if (com.programmesport.ScreenFailures.fatal(t)) throw t
-              recordingOpenError = "Cette sortie n'a pas pu être ouverte. Aucune trace n'a été remplacée ; ouvre l'historique pour la retrouver."
+              recordingOpenError = "Cette sortie ne peut pas être ouverte. Retrouve-la dans l’historique."
           }
     }
     val recordingOwnsPosition=recordingState.phase==OutdoorRecordingPhase.RECORDING
     val visiblePosition=if(recordingOwnsPosition) recordingPosition else location.state
+    val privateDraft = vm.routePlannerPrivateDraft.current
+    privateDraft.seed(snapshot.settings)
+    val mapState=privateDraft.map
     val mapControls = remember { OutdoorMapControls() }
     var plannerOpen by rememberSaveable { mutableStateOf(false) }
     var searchOpen by rememberSaveable { mutableStateOf(false) }
-    var outdoorSheet by rememberSaveable { mutableStateOf(OutdoorSheet.HALF) }
-    LaunchedEffect(state.selected?.id) {
-        if (state.selected != null) { plannerOpen=true; outdoorSheet=OutdoorSheet.PEEK }
+    // Option « Nouveauté » : « Mes classiques » (0.0, comportement actuel) ou « Découvrir » (0.8). RAM seulement.
+    var discover by remember(controller) { mutableStateOf(controller.noveltyPreference > 0.0) }
+    val setDiscover: (Boolean) -> Unit = { on ->
+        discover = on
+        controller.noveltyPreference = if (on) RouteNoveltyHistory.DISCOVER_PREFERENCE else 0.0
     }
+    // Un contrôleur sans source d'historique (écran ouvert hors AppModel) reçoit celle des traces enregistrées.
+    LaunchedEffect(controller, vm) { if (controller.noveltyHistory == null) controller.noveltyHistory = { vm.routeNoveltyHistory.index() } }
+    // A searched place is a camera destination, never an implicitly retained departure.
+    var focusedSearchPlace by mapState.place
+    var searchPlaceNoticeVisible by mapState.noticeVisible
+    var outdoorSheet by rememberSaveable { mutableStateOf(OutdoorSheet.HALF) }
     var trackingRoute by remember(state.selected?.id) { mutableStateOf(false) }
-    var showingOuting by remember(state.selected?.id) { mutableStateOf(false) }
+    // Navigation only: restore the exact report, never its measures, permission or a command.
+    var showingOuting by rememberSaveable(privateDraft) { mutableStateOf(false) }
+    var shownOutingRecordingId by rememberSaveable(privateDraft) {mutableStateOf<String?>(null)}
+    var shownOutingRouteId by rememberSaveable(privateDraft) {mutableStateOf<String?>(null)}
+    var consultedTraceIdLocal by rememberSaveable(privateDraft) { mutableStateOf(consultedTraceId) }
+    var lastConsultedArgument by rememberSaveable(privateDraft) { mutableStateOf(consultedTraceId) }
     val recordingOpen=recordingState.metadata!=null && recordingState.phase!=OutdoorRecordingPhase.EMPTY
-    val outingVisible = (trackingRoute || recordingOpen) && showingOuting
+    val recordingActiveNow=recordingState.phase in setOf(OutdoorRecordingPhase.RECORDING,OutdoorRecordingPhase.PAUSED,OutdoorRecordingPhase.INTERRUPTED)
+    val presentedOutingTarget=recordingRuntime.commandTarget(recordingState.metadata?.id)
+    val presentedOutingRoute=state.selected
+    val outingVisible = OutdoorOutingNavigation.visible(showingOuting,shownOutingRecordingId,shownOutingRouteId,
+        recordingState.metadata?.id,state.selected?.id,recordingOpen,recordingActiveNow,trackingRoute)
+    fun openOuting(expected:OutdoorRecordingCommandTarget?=presentedOutingTarget,preview:Boolean=false):Boolean {
+        if(!screenOwner.get() || vm.routePlannerPrivateDraft.current!==privateDraft)return false
+        val current=recordingRuntime.state.value
+        if(!preview && expected!=null) {
+            if(!recordingRuntime.matchesCommandTarget(expected) || current.phase==OutdoorRecordingPhase.EMPTY)return false
+            shownOutingRecordingId=expected.recordingId
+        } else {
+            if(current.phase in setOf(OutdoorRecordingPhase.RECORDING,OutdoorRecordingPhase.PAUSED,OutdoorRecordingPhase.INTERRUPTED) ||
+                presentedOutingRoute==null || controller.state.value.selected!=presentedOutingRoute)return false
+            shownOutingRecordingId=null;trackingRoute=true
+        }
+        shownOutingRouteId=presentedOutingRoute?.id
+        consultedTraceIdLocal=null;showingOuting=true;plannerOpen=false;searchOpen=false
+        return true
+    }
+    fun closeDeletedOuting(expected:OutdoorRecordingCommandTarget?=presentedOutingTarget) {
+        if(screenOwner.get() && vm.routePlannerPrivateDraft.current===privateDraft && expected!=null &&
+            recordingRuntime.commandTicket()==expected.ticket && recordingRuntime.state.value.metadata==null &&
+            (shownOutingRecordingId==null || shownOutingRecordingId==expected.recordingId)) {
+            showingOuting=false;trackingRoute=false;plannerOpen=false;location.stop()
+        }
+    }
+    LaunchedEffect(mapState,state.selected?.id) {
+        if(mapState.observeRoute(state.selected?.id) && shownOutingRouteId!=state.selected?.id) {
+            showingOuting=false;plannerOpen=true
+        }
+    }
+    var previousRecordingId by rememberSaveable(privateDraft) {mutableStateOf(recordingState.metadata?.id)}
+    var previousRecordingActive by rememberSaveable(privateDraft) {mutableStateOf(recordingActiveNow)}
+    LaunchedEffect(recordingState.metadata?.id,recordingState.phase) {
+        val current=recordingState
+        val id=current.metadata?.id
+        if(OutdoorOutingNavigation.completed(previousRecordingId,previousRecordingActive,id,current.phase==OutdoorRecordingPhase.FINISHED)!=null)
+            recordingRuntime.commandTarget(id)?.let {openOuting(it)}
+        // An initial empty read must not erase the restored source before its actual metadata arrives.
+        if(id!=null) {previousRecordingId=id;previousRecordingActive=current.phase in setOf(OutdoorRecordingPhase.RECORDING,OutdoorRecordingPhase.PAUSED,OutdoorRecordingPhase.INTERRUPTED)}
+    }
     var startRecordingRequest by remember {mutableLongStateOf(0L)}
+    var discardRecordingRequest by remember {mutableStateOf<Pair<String,Long>?>(null)}
+    var discardSequence by remember {mutableLongStateOf(0L)}
     LaunchedEffect(openRecordingId,openRecordingRequest,recordingState.metadata?.id,recordingState.phase,consultedTraceId) {
         if(consultedTraceId==null && openRecordingId!=null && recordingState.metadata?.id==openRecordingId && recordingState.phase!=OutdoorRecordingPhase.EMPTY)
-            showingOuting=true
+            recordingRuntime.commandTarget(openRecordingId)?.let {openOuting(it)}
     }
     val notifyOuting by rememberUpdatedState(onOutingVisibilityChanged)
     LaunchedEffect(outingVisible) { notifyOuting(outingVisible) }
     DisposableEffect(Unit) { onDispose { notifyOuting(false) } }
     androidx.activity.compose.BackHandler(outingVisible) { showingOuting = false }
-    var liveTilesConsent by remember { mutableStateOf(false) }
+    var liveTilesConsent by rememberMapLiveTilesConsent()
     // Stopping GPS doesn't make the retained camera centre public again.
     var privateViewport by remember { mutableStateOf(false) }
+    fun markPrivateViewport() {privateViewport=true;mapState.markPrivate()}
+    var cameraReadRequest by remember { mutableIntStateOf(0) }
+    val cameraRead by key(vm,cameraReadRequest) {
+        produceState<Computed<com.programmesport.experience.outdoor.OutdoorCameraAccess>>(Computed()) {
+        withContext(Dispatchers.Main.immediate) {
+            value=Computed()
+            try { value=Computed(vm.outdoorCamera.open("route-planner")) }
+            catch(cancelled:kotlinx.coroutines.CancellationException) {throw cancelled}
+            catch(failure:Throwable) {
+                if(com.programmesport.ScreenFailures.fatal(failure))throw failure
+                value=Computed(error="La dernière vue Outdoor ne peut pas être relue. Réessaie ; tes traces sont intactes.")
+            }
+        }
+        }
+    }
+    val retainedPrivateViewport=privateViewport || mapState.privateViewport || cameraRead.value?.snapshot?.privateViewport==true ||
+        recordingState.phase in setOf(OutdoorRecordingPhase.RECORDING,OutdoorRecordingPhase.PAUSED,OutdoorRecordingPhase.INTERRUPTED) ||
+        outingVisible && shownOutingRecordingId==recordingState.metadata?.id && recordingState.phase==OutdoorRecordingPhase.FINISHED
+    val cameraProblem by vm.outdoorCamera.problem.collectAsStateWithLifecycle()
+
     LaunchedEffect(recordingState.phase) {
-        if(recordingState.phase in setOf(OutdoorRecordingPhase.RECORDING,OutdoorRecordingPhase.PAUSED,OutdoorRecordingPhase.INTERRUPTED)) {privateViewport=true;liveTilesConsent=false}
+        if(recordingState.phase in setOf(OutdoorRecordingPhase.RECORDING,OutdoorRecordingPhase.PAUSED,OutdoorRecordingPhase.INTERRUPTED)) {markPrivateViewport()}
     }
     var progress by remember(state.selected, visiblePosition, trackingRoute) { mutableStateOf<OutdoorRouteProgress?>(null) }
     LaunchedEffect(state.selected,visiblePosition,trackingRoute) {
@@ -151,24 +255,33 @@ internal fun RoutePlannerScreen(
     LaunchedEffect(openRecordingId, openRecordingRequest,openTraceRestore) {
         if (openRecordingId != null || openTraceRestore) {
             plannerOpen = true; outdoorSheet = OutdoorSheet.FULL
-            pageScroll.scrollTo(0)
         }
     }
     // Ancres de défilement (Outdoor 2027) : la planification et les cartes hors ligne sont sous la carte et le parcours.
     var planY by remember { mutableIntStateOf(0) }
     var offlineY by remember { mutableIntStateOf(0) }
-    // Un parcours choisi, calculé ou rouvert s'affiche sur la carte, en haut : on y remonte.
-    LaunchedEffect(state.selected?.id) { if (state.selected != null) pageScroll.animateScrollTo(0) }
+    // The sheet and its scroll remain owned by the person, including after calculation.
     val uiScope = rememberCoroutineScope()
     val outingCommand=rememberOutingCommand(recordingRuntime,
-        onPrivate={privateViewport=true;liveTilesConsent=false;location.stop()},
+        onPrivate={markPrivateViewport();location.stop()},
         onFailure={recordingOpenError=it})
     val outingActive=recordingState.phase in setOf(OutdoorRecordingPhase.RECORDING,OutdoorRecordingPhase.PAUSED,OutdoorRecordingPhase.INTERRUPTED)
     val startEntry=com.programmesport.experience.outdoor.OutdoorStart.entry(usableSelection!=null,outingActive || trackingRoute)
+    // Recette S21+ : une sortie terminée ET déjà gardée au journal ne doit plus remplacer « Démarrer une sortie » par
+    // « Voir le bilan » (il fallait un arrêt forcé). Un bilan pas encore gardé reste prioritaire : rien n'est perdu.
+    val finishedRecap=recordingState.metadata!=null && recordingState.phase==OutdoorRecordingPhase.FINISHED
+    val recapKept=finishedRecap && recordingState.metadata?.id?.let { id ->
+        snapshot.activities.any { a -> a.sources.any { it.recordId == "outdoor:$id" } } } == true
+    val retainedRecap=finishedRecap && !recapKept
+    val mapEntryLabel=if(retainedRecap) "Voir le bilan" else startEntry.labelFr
     fun enterOuting() {
+        if(retainedRecap) {openOuting();return}
+        if(vm.routePlannerPrivateDraft.current.assistantTransferIssue.value!=null && !outingActive && !trackingRoute) {
+            plannerOpen=true;outdoorSheet=OutdoorSheet.FULL;return
+        }
         if (state.selected != null && usableSelection == null && !outingActive && !trackingRoute) return
-        if(!startEntry.opensSheet) showingOuting=true
-        else {plannerOpen=true;outdoorSheet=OutdoorSheet.FULL;startRecordingRequest++}
+        if(!startEntry.opensSheet)openOuting(preview=trackingRoute && shownOutingRecordingId==null)
+        else {plannerOpen=true;startRecordingRequest++}
     }
     var savedOffset by rememberSaveable {mutableIntStateOf(0)}
     var universeOpen by rememberSaveable { mutableStateOf(false) }
@@ -191,44 +304,78 @@ internal fun RoutePlannerScreen(
             }
         }
     }
-    var query by rememberSaveable { mutableStateOf("") }
+    var query by privateDraft.query
     var placeLookup by rememberSaveable { mutableStateOf(false) }
     var pendingIndex by rememberSaveable { mutableIntStateOf(-1) }
-    var lat by rememberSaveable {
-        mutableStateOf(snapshot.settings.departure?.lat?.toString() ?: "")
-    }
-    var lon by rememberSaveable {
-        mutableStateOf(snapshot.settings.departure?.lon?.toString() ?: "")
-    }
-    var startLabel by rememberSaveable { mutableStateOf(snapshot.settings.departureLabel ?: "") }
-    var venueLat by rememberSaveable { mutableStateOf("") }
-    var venueLon by rememberSaveable { mutableStateOf("") }
-    var venueLabel by rememberSaveable { mutableStateOf("") }
+    var lat by privateDraft.lat
+    var lon by privateDraft.lon
+    var startLabel by privateDraft.startLabel
+    var venueLat by privateDraft.venueLat
+    var venueLon by privateDraft.venueLon
+    var venueLabel by privateDraft.venueLabel
     var searchingVenue by rememberSaveable { mutableStateOf(false) }
     var shape by rememberSaveable { mutableStateOf("GENERATED_LOOP") }
-    var stopsJson by rememberSaveable { mutableStateOf("[]") }
+    var advancedSection by rememberSaveable { mutableStateOf<String?>(null) }
+    var routeMenuOpen by remember { mutableStateOf(false) }
+    var fieldSearchTarget by rememberSaveable { mutableStateOf<String?>(null) }
+    var fieldPendingPlace by remember { mutableStateOf<PlaceResult?>(null) }
+    var recentPlacesJson by privateDraft.recentPlacesJson
+    val recentPlaces = remember(recentPlacesJson) { PlaceSearchPresentation.readRecent(recentPlacesJson) }
+    var calculateRevision by remember { mutableLongStateOf(0L) }
+    var clearTarget by remember { mutableStateOf<String?>(null) }
+    var savedRouteToDelete by remember { mutableStateOf<String?>(null) }
+    var clearExpectedRoute by remember { mutableStateOf<RunningRoute?>(null) }
+    var longPressPoint by remember { mutableStateOf<GeoPoint?>(null) }
+    fun rememberPlace(place: PlaceResult) {
+        recentPlacesJson = PlaceSearchPresentation.writeRecent((listOf(place) + recentPlaces.filterNot { PlaceSearchPresentation.samePlace(it, place) }).take(5))
+    }
+    var stopsJson by privateDraft.stopsJson
     val stops=remember(stopsJson) { Codec.json.decodeFromString<List<RouteWaypoint>>(stopsJson) }
-    var searchingStop by rememberSaveable { mutableStateOf<Int?>(null) }
-    var editingStopId by rememberSaveable { mutableStateOf<String?>(null) }
-    var undoStopsJson by rememberSaveable { mutableStateOf<String?>(null) }
+    var searchingStop by privateDraft.searchingStop
+    var editingStopId by privateDraft.editingStopId
+    var undoStopsJson by privateDraft.undoStopsJson
+    val renderedUndo=undoStopsJson
     var undoRoute by remember { mutableStateOf<RunningRoute?>(null) }
     var undoMode by remember { mutableStateOf<String?>(null) }
-    var originWaypointId by rememberSaveable { mutableStateOf(java.util.UUID.randomUUID().toString()) }
+    var undoProof by remember {mutableStateOf<RoutePlannerRequestProof?>(null)}
+    var originFromGps by privateDraft.originFromGps
+    var departureManuallyCleared by privateDraft.departureManuallyCleared
+    var originWaypointId by privateDraft.originWaypointId
+    // Provenance follows a point through reversal and undo, not the current field.
+    // This remains local form state; no GPS origin is promoted to a public search bias.
+    var gpsWaypointsJson by privateDraft.gpsWaypointsJson
+    val gpsWaypoints=remember(gpsWaypointsJson) {Codec.json.decodeFromString<List<RouteWaypoint>>(gpsWaypointsJson)}
+    fun wasGpsWaypoint(id:String,point:GeoPoint)=gpsWaypoints.any {it.id==id && it.point==point}
+    fun retainGpsWaypoint(id:String,point:GeoPoint) {
+        if(!wasGpsWaypoint(id,point))gpsWaypointsJson=Codec.json.encodeToString(gpsWaypoints+RouteWaypoint(id,"",point))
+    }
+    fun restoreOriginProvenance(point:GeoPoint) {
+        vm.routePlannerPrivateDraft.confirmManualDeparture(privateDraft)
+        val known=gpsWaypoints.firstOrNull {it.point==point}
+        originFromGps=known!=null
+        if(known!=null)originWaypointId=known.id
+    }
     var suggestions by rememberSaveable { mutableStateOf(false) }
     var searchAround by rememberSaveable { mutableStateOf(true) }
     var pickOnMap by rememberSaveable { mutableStateOf(false) }
-    var online by rememberSaveable { mutableStateOf(false) }
+    var online by rememberMapBackgroundPreference()
+    val mapNetworkAvailable by rememberMapNetworkAvailability()
+    var regionalDownloadOpen by rememberSaveable { mutableStateOf(false) }
+    var backgroundCovered by remember { mutableStateOf(false) }
+    val regionalState by vm.regionalMaps.state.collectAsState()
+    val regionalImport = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> uri?.let(vm.regionalMaps::importDocument) }
     var mode by rememberSaveable { mutableStateOf("EASY") }
     var travel by rememberSaveable { mutableStateOf("RUN") }
     // One recipe for the saved list and global search. An explicit new selection reloads
     // its current head; rotation preserves form edits, a new controller reloads the same ID.
-    var openedSavedRoute by rememberSaveable { mutableStateOf<String?>(null) }
-    var openedSavedRequest by rememberSaveable { mutableLongStateOf(-1L) }
-    var openedControllerOwner by rememberSaveable { mutableStateOf<String?>(null) }
+    var openedSavedRoute by privateDraft.openedSavedRoute
+    var openedSavedRequest by privateDraft.openedSavedRequest
+    var openedControllerOwner by privateDraft.openedControllerOwner
     fun showSavedRoute(id: String, request: Long? = null, populateForm: Boolean = true) = controller.loadSaved(
         read = {requireNotNull(vm.repo.route(id)) {"Ce parcours n’est plus disponible."}},
         loaded = { route ->
         if (populateForm) {
+            restoreOriginProvenance(route.origin)
             lat = route.origin.lat.toString()
             lon = route.origin.lon.toString()
             shape=route.shape.name
@@ -281,6 +428,28 @@ internal fun RoutePlannerScreen(
     var ascent by rememberSaveable { mutableStateOf("") }
     var seed by rememberSaveable { mutableIntStateOf(0) }
     var localError by remember { mutableStateOf<String?>(null) }
+    val assistantRequest=vm.routePlannerPrivateDraft.pendingAssistantRequest
+    LaunchedEffect(assistantRequest,controller,privateDraft) {
+        if(assistantRequest==null || vm.routePlannerPrivateDraft.current !== privateDraft)return@LaunchedEffect
+        val live=controller.state.value
+        val offered=vm.routePlannerPrivateDraft.consumeAssistantRequest(controller.plannedRequest(),live.selected,live.currentRouteIds,live.operation)
+            ?: run {plannerOpen=true;outdoorSheet=OutdoorSheet.FULL;return@LaunchedEffect}
+        val request=offered.request
+        shape=request.shape.name;mode=request.mode.name;travel=request.travel.name
+        doseMode=if(request.durationSeconds!=null)"time" else "distance"
+        minutes=request.durationSeconds?.let {number(it/60.0)}.orEmpty()
+        kilometres=request.distanceM?.let {number(it/1000.0)}.orEmpty()
+        paceText=request.paceSecondsPerKm?.let(PaceInput::minutesText).orEmpty()
+        walkPace=if(request.travel==TravelMode.WALK)paceText else ""
+        bikeSpeed=request.speedKmh?.let(::number).orEmpty()
+        ascent=request.desiredAscentM?.let(::number).orEmpty();seed=request.seed
+        undoRoute=null;undoMode=null;localError=null;calculateRevision=0
+        searchingVenue=false;searchOpen=false;placeLookup=false;pickOnMap=false;suggestions=false
+        pendingIndex=-1;fieldSearchTarget=null;fieldPendingPlace=null;mapState.clear()
+        // Recette S21+ (D4) : le panneau plein écran restauré cachait la boucle reçue ; elle s'affiche au-dessus du panneau mi-hauteur.
+        // Passe 8 : même à mi-hauteur le panneau couvrait la boucle ; il s'ouvre réduit, la boucle cadrée au-dessus.
+        outdoorSheet=OutdoorSheet.PEEK
+    }
     val special = mode in setOf("INTERVALS", "SHUTTLE")
     val origin =
         decimal(lat)?.let { a -> decimal(lon)?.let { b -> GeoPoint(a, b).takeIf { it.valid() } } }
@@ -288,21 +457,36 @@ internal fun RoutePlannerScreen(
         decimal(venueLat)?.let { a ->
             decimal(venueLon)?.let { b -> GeoPoint(a, b).takeIf { it.valid() } }
         }
+    LaunchedEffect(visiblePosition.fix, location.requested) {
+        val fix = visiblePosition.fix
+        if (privateDraft.permitsAutomaticDeparture(vm.routePlannerPrivateDraft.pendingAssistantRequest!=null) && origin == null &&
+            OutdoorRecordingService.permitted(context) && location.requested && visiblePosition.status == OutdoorLocationStatus.ACTIVE &&
+            fix?.fresh(android.os.SystemClock.elapsedRealtimeNanos()) == true) {
+            lat = fix.point.lat.toString(); lon = fix.point.lon.toString(); startLabel = "Ma position"; originFromGps = true
+            retainGpsWaypoint(originWaypointId,fix.point)
+        }
+    }
     fun invalidate() {
         controller.invalidate()
         localError = null
     }
+    fun draftCurrent()=vm.routePlannerPrivateDraft.current===privateDraft && controller.isCurrent(renderedOperation)
+    fun currentStopsMatch()=Codec.json.decodeFromString<List<RouteWaypoint>>(privateDraft.stopsJson.value)==stops
+    fun requestProof()=RoutePlannerRequestProof(lat,lon,venueLat,venueLon,shape,mode,travel,doseMode,minutes,kilometres,paceText,walkPace,bikeSpeed,ascent)
     fun commitStops(change: RouteWaypointChange) {
-        if (change.before == change.after) return
+        if(vm.routePlannerPrivateDraft.current!==privateDraft || !controller.isCurrent(renderedOperation) ||
+            !privateDraft.commitStops(change))return
+        undoProof=requestProof()
         undoMode = mode
         undoRoute = state.selected?.takeIf { route -> origin != null && RouteFreshness.publishable(route,
             RouteFreshness.Request(origin, change.before, RouteShape.valueOf(shape), TravelMode.valueOf(travel))) != null }
-        stopsJson = Codec.json.encodeToString(change.after)
-        undoStopsJson = Codec.json.encodeToString(change)
+        // The private draft has already committed this exact before/after pair.
         searchingStop = null; editingStopId = null
         invalidate()
+        if (advancedSection == null) calculateRevision++
     }
     fun moveStage(id: String, delta: Int) {
+        if(!draftCurrent() || !currentStopsMatch())return
         val index = if (id.startsWith("leg-")) {
             if (state.segments.size != stops.size) return
             id.removePrefix("leg-").toIntOrNull() ?: return
@@ -313,8 +497,8 @@ internal fun RoutePlannerScreen(
         commitStops(RouteWaypointEdits.move(stops, stop.id, to))
     }
     fun choose(point: GeoPoint, label: String) {
-        val placingDeparture = searchingStop == null && !searchingVenue
         if (searchingStop != null) {
+            if (advancedSection == null) shape = if (stops.size + (if (editingStopId == null) 1 else 0) > 1) "ORDERED" else "POINT_TO_POINT"
             val change = editingStopId?.let { RouteWaypointEdits.replace(stops, it, label.take(240), point) }
                 ?: RouteWaypointEdits.insert(stops, searchingStop!!.coerceIn(0, stops.size),
                     RouteWaypoint(java.util.UUID.randomUUID().toString(), label.take(240), point))
@@ -325,21 +509,63 @@ internal fun RoutePlannerScreen(
             searchingVenue = false; query = ""
         } else {
             invalidate()
+            vm.routePlannerPrivateDraft.confirmManualDeparture(privateDraft)
             lat = point.lat.toString(); lon = point.lon.toString(); startLabel = label
+            originFromGps = false; departureManuallyCleared = false
         }
+        focusManager.clearFocus()
+        keyboard?.hide()
+        fieldPendingPlace?.let(::rememberPlace)
+        fieldPendingPlace = null
+        fieldSearchTarget = null
         placeLookup = false
         pickOnMap = false
         pendingIndex = -1
         plannerOpen = true
-        outdoorSheet = OutdoorSheet.HALF
-        if (placingDeparture) uiScope.launch { pageScroll.animateScrollTo(0) }
+        if (advancedSection == null) calculateRevision++
     }
-    LaunchedEffect(query,suggestions,searchAround,searchingStop,searchingVenue) {
-        if(suggestions && query.trim().length in 3..200) {
+    fun useSearchedPlace(place:PlaceResult,arrival:Boolean=false,manual:Boolean=false) {
+        if(!screenOwner.get() || vm.routePlannerPrivateDraft.current!==privateDraft || !mapState.admits(place))return
+        mapState.clear()
+        fieldPendingPlace=place
+        searchingVenue=false
+        searchingStop=if(arrival) stops.size else null
+        editingStopId=null
+        if(arrival) shape=if(stops.isEmpty()) "POINT_TO_POINT" else "ORDERED"
+        pendingIndex=state.places.indexOf(place)
+        suggestions=false
+        placeLookup=false
+        if(!manual && com.programmesport.experience.outdoor.PlaceAdmission.providerPointConfirmable(place)) {
+            choose(place.point,place.label)
+        } else {
+            // A city/extent can frame the map, but only a deliberate map point can
+            // become a precise departure or stage through the existing confirmation.
+            pickOnMap=true
+            plannerOpen=false
+        }
+    }
+    fun closePlaceSearch() {
+        searchOpen=false;fieldSearchTarget=null;fieldPendingPlace=null
+        suggestions=false;placeLookup=false;controller.dismissPlaces(renderedOperation)
+        focusManager.clearFocus();keyboard?.hide()
+    }
+    LaunchedEffect(mapState.pendingCenter,cameraRead.value,mapControls.centerOwner) {
+        if(cameraRead.value!=null)mapState.deliver(mapControls)
+    }
+    // Recette S21+ (D4, GPX partagé) : à la réouverture d'Outdoor, le texte de recherche restauré d'une visite précédente
+    // relançait une recherche 600 ms après l'ouverture, et cette recherche remplaçait l'état du contrôleur : la boucle
+    // transmise par l'Assistant ou le GPX importé disparaissaient. Seul un texte saisi depuis l'ouverture déclenche une recherche.
+    val openedQuery = remember { query }
+    var queryTypedSinceOpen by remember { mutableStateOf(false) }
+    LaunchedEffect(query) { if (query != openedQuery) queryTypedSinceOpen = true }
+    LaunchedEffect(query,suggestions,searchAround,searchingStop,searchingVenue,queryTypedSinceOpen) {
+        if(queryTypedSinceOpen && suggestions && query.trim().length in 3..200) {
+            val typed = query
             kotlinx.coroutines.delay(600)
+            if (!suggestions || query != typed || vm.routePlannerPrivateDraft.pendingAssistantRequest != null) return@LaunchedEffect
             pendingIndex = -1
             placeLookup = true
-            controller.search(query,searchingVenue,if(searchAround)origin else null,autocomplete=true)
+            controller.search(query,searchingVenue,if(searchAround && !originFromGps)origin else null,autocomplete=true)
         }
     }
     val placePhase = when {
@@ -353,56 +579,27 @@ internal fun RoutePlannerScreen(
         rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
             if (uri != null) vm.importGpx(uri, TravelMode.valueOf(travel))
         }
+    // GPX partagé (« Partager » d'Android) : même chemin que le bouton d'import, après les remises à zéro de l'ouverture.
+    val sharedGpx by vm.pendingSharedGpx.collectAsState()
+    LaunchedEffect(sharedGpx) {
+        val uri = sharedGpx ?: return@LaunchedEffect
+        // Plus de délai : la recherche restaurée qui effaçait l'import à l'ouverture ne part plus (voir plus haut).
+        if (vm.pendingSharedGpx.value != uri) return@LaunchedEffect
+        vm.pendingSharedGpx.value = null
+        vm.importGpx(uri, TravelMode.valueOf(travel))
+    }
     val longImporter =
         rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
             if (uris.isNullOrEmpty()) vm.message.value = "Import annulé : aucune partie lue. Rien n’est assemblé."
             else vm.importLongParts(uris, TravelMode.valueOf(travel))
         }
-    var nextLongFile by rememberSaveable { mutableStateOf<String?>(null) }
-    val protectedExport = rememberProtectedAction { denial ->
-        if (vm.hasPendingLongExport()) {
-            vm.message.value = vm.cancelLongExport()
-        } else {
-            vm.exportPreparedRoute(null)
-            vm.message.value = denial
-        }
-        nextLongFile = null
-    }
-    val export =
-        rememberLauncherForActivityResult(
-            ActivityResultContracts.CreateDocument("application/gpx+xml")
-        ) { uri ->
-            if (vm.hasPendingLongExport()) {
-                if (uri == null) {
-                    vm.message.value = vm.cancelLongExport()
-                } else protectedExport.request("Exporter les coordonnées du parcours GPX") {
-                    vm.writeLongPart(uri) { notice, next ->
-                        vm.message.value = notice
-                        nextLongFile = next
-                    }
-                }
-            } else if (uri == null) vm.exportPreparedRoute(null)
-            else protectedExport.request("Exporter les coordonnées du parcours GPX") { vm.exportPreparedRoute(uri) }
-        }
-    LaunchedEffect(nextLongFile) {
-        val name = nextLongFile ?: return@LaunchedEffect
-        nextLongFile = null
-        export.launch(name)
-    }
-    val startExport: (RunningRoute) -> Unit = { route ->
-        if (LongGpx.needsParts(route)) {
-            val session = vm.beginLongExport(route)
-            val name = session.pendingName()
-            if (name == null) {
-                vm.message.value = session.noticeFr()
-            } else {
-                export.launch(name)
-            }
-        } else {
-            vm.prepareRouteExport(route)
-            export.launch("programme-sport-parcours.gpx")
-        }
-    }
+    val routeExport=rememberOutdoorGpxDocumentPicker<OutdoorPlannedGpxSource>(
+        epoch={vm.dataEpoch.value},
+        sourceCurrent={source -> !vm.busy.value && screenOwner.get() && vm.routePlannerPrivateDraft.current===privateDraft &&
+            controller.isCurrent(source.operation) && controller.state.value.selected===source.route},
+        prepare={source -> plannedOutdoorGpxFiles(source.route)},
+        description="Exporter les coordonnées du parcours GPX",onNotice={vm.message.value=it})
+    val startExport:(RunningRoute)->Unit={route -> routeExport.start(OutdoorPlannedGpxSource(route,renderedOperation))}
     val coverage = offline.coverage2027()
     val profileCalc = computed(state.selected) { state.selected?.let(com.programmesport.experience.outdoor.OutdoorScenes::profile) }
     // A retained route is not made partial by legs belonging to the replacement request.
@@ -421,25 +618,23 @@ internal fun RoutePlannerScreen(
         if (r == null || p == null) null else com.programmesport.experience.outdoor.OutdoorRelief.scene(p) to
             com.programmesport.experience.outdoor.OutdoorConfidence.scene(r, p.totalM)
     }
-    var consultedTraceIdLocal by remember { mutableStateOf(consultedTraceId) }
+    // Opaque navigation IDs only, never trace coordinates or a pending GPS/recording command.
     LaunchedEffect(consultedTraceId) {
-        consultedTraceIdLocal = consultedTraceId
-        if (consultedTraceId != null) { privateViewport = true; liveTilesConsent = false;showingOuting=false;plannerOpen=false }
-    }
-    var measuredReading by remember { mutableStateOf<MeasuredTrace.Reading?>(null) }
-    val liveTraceId = recordingState.metadata?.id?.takeIf {
-        recordingState.phase in setOf(OutdoorRecordingPhase.RECORDING, OutdoorRecordingPhase.PAUSED, OutdoorRecordingPhase.INTERRUPTED)
-    }
-    val shownTraceId = consultedTraceIdLocal ?: liveTraceId
-    LaunchedEffect(shownTraceId, recordingState.samples) {
-        val id = shownTraceId
-        measuredReading = if (id == null) null else withContext(Dispatchers.Default) {
-            runCatching { recordingRuntime.measuredReading(id) }.getOrElse { MeasuredTrace.unreadable(id) }
+        val changed=consultedTraceId!=lastConsultedArgument
+        if(changed) {consultedTraceIdLocal=consultedTraceId;lastConsultedArgument=consultedTraceId}
+        if(consultedTraceId!=null) {
+            markPrivateViewport()
+            if(changed || !showingOuting) {showingOuting=false;plannerOpen=false}
         }
     }
-    val openMeasured: (String) -> Unit = { id ->
-        privateViewport = true
-        liveTilesConsent = false
+    val liveTraceId = OutdoorOutingNavigation.measuredId(recordingState.metadata?.id,recordingActiveNow,
+        recordingState.phase==OutdoorRecordingPhase.FINISHED,outingVisible && shownOutingRecordingId==recordingState.metadata?.id)
+    val shownTraceId = consultedTraceIdLocal ?: liveTraceId
+    val measuredReading=rememberOutdoorMeasuredTrace(recordingRuntime,shownTraceId,recordingState)
+    val openMeasured: (String) -> Unit = open@{ id ->
+        if(!screenOwner.get() || vm.routePlannerPrivateDraft.current!==privateDraft)return@open
+        markPrivateViewport()
+        mapState.measuredFraming.consult(id)
         consultedTraceIdLocal = id
         showingOuting=false;plannerOpen=false
         onConsultTrace(id)
@@ -457,20 +652,54 @@ internal fun RoutePlannerScreen(
         catch(error:Exception) {
             atlasKey to com.programmesport.experience.outdoor.AtlasReading(route.name,route.distanceM,
                 com.programmesport.experience.outdoor.FollowVerdict.INSUFFICIENT,0.0,0.0,null,emptyList(),
-                listOf("Lecture Atlas indisponible ou hors des bornes du moteur. Aucun passage prouvé. Longueur annoncée par l'itinéraire reçu."),null)
+                listOf("Analyse du parcours indisponible. Distance annoncée par l’itinéraire."),null)
         }
     }
     val terrain=atlasTerrain?.takeIf {it.first==atlasKey}?.second
 
+    // Recherche d'une commune : son contour officiel et un repère sur le village (chef-lieu), pas dans la vallée.
+    val searchedCommune by produceState<CommuneOutline?>(null, focusedSearchPlace) {
+        value = null
+        // Recherche complète (« municipality ») ou rapide (catégorie IGN « commune ») : les deux désignent une commune.
+        val place = focusedSearchPlace?.takeIf { it.ignType == "municipality" || "commune" in it.categories } ?: return@produceState
+        value = try { withContext(Dispatchers.IO) { vm.communeOutlines.read(place.point) } }
+            catch (c: CancellationException) { throw c } catch (e: Exception) { null }
+    }
+    // La commune trouvée se voit en entier : le cadrage suit son contour, pas un point.
+    LaunchedEffect(searchedCommune) {
+        val b = searchedCommune?.bounds ?: return@LaunchedEffect
+        val lonSpan = (b.east - b.west).coerceAtLeast(1e-4)
+        val latSpan = ((b.north - b.south) / kotlin.math.cos(Math.toRadians((b.north + b.south) / 2))).coerceAtLeast(1e-4)
+        val zoom = kotlin.math.log2(360.0 * 1.56 / (maxOf(lonSpan, latSpan * 1.6) * 1.3)).coerceIn(9.0, 15.5)
+        mapControls.nextCenterZoom = zoom
+        mapControls.centerOn(GeoPoint((b.north + b.south) / 2, (b.east + b.west) / 2))
+    }
+    // Lieux ouverts depuis l'Assistant (trouver_lieux) : la carte cadre le plus proche, la liste permet d'en choisir un.
+    LaunchedEffect(state.operation) {
+        val places = state.places
+        if (state.operation?.kind != RouteOperation.Kind.IMPORT || places.isEmpty() || state.routes.isNotEmpty()) return@LaunchedEffect
+        mapControls.nextCenterZoom = if (places.size == 1) 15.0 else 13.0
+        mapControls.centerOn(places.first().point)
+    }
     val retainedMap = rememberRetainedOutdoorMap { mapModifier, compact, cameraPadding ->
-                NativeRouteMap(
+        val cameraAccess=cameraRead.value
+        val displayedSearchPlace=focusedSearchPlace
+        when {
+            cameraRead.error!=null -> Column(mapModifier.padding(16.dp)) {
+                Text(requireNotNull(cameraRead.error))
+                TextButton({cameraReadRequest++}) {Text("Réessayer")}
+            }
+            cameraAccess==null -> Box(mapModifier,contentAlignment=Alignment.Center) {
+                Text("Lecture de la dernière vue…",Modifier.testTag("outdoor-camera-loading"))
+            }
+            else -> key(cameraAccess) { NativeRouteMap(
                     state.selected?.takeIf { it.imported }?.origin ?: origin,
                     state.selected,
                     if (special) venue else null,
-                    outdoorOnlineAllowed(online,privateViewport,liveTilesConsent) && !offline.busy,
+                    outdoorOnlineAllowed(online,retainedPrivateViewport,liveTilesConsent),
                     if (pickOnMap && !outingVisible)
                         { point ->
-                            val pending = state.places.getOrNull(pendingIndex)
+                            val pending = fieldPendingPlace
                             choose(
                                 point,
                                 pending?.label ?: if (searchingStop!=null) "Étape choisie sur la carte" else if (searchingVenue) "Terrain choisi sur la carte"
@@ -490,61 +719,97 @@ internal fun RoutePlannerScreen(
                             commitStops(RouteWaypointEdits.replace(stops, id, stop.label, point))
                         }
                     } else null,
+                    onLongPress = if (!outingVisible && !pickOnMap) { point -> longPressPoint = point } else null,
                     alternatives = state.routes,
                     offlineManifest = offline.manifest?.takeUnless { offline.outdated },
                     offlineView = offline.viewport,
                     onOfflineViewport = offlineController::viewport,
                     inspectedPoint = inspectedRoutePoint,
                     onInspectPoint = { inspectedRoutePoint=it },
-                    location=visiblePosition,locationEnabled=location.requested || recordingState.phase==OutdoorRecordingPhase.RECORDING,diagnosticsEnabled=snapshot.settings.developerDiagnosticsEnabled,privateViewport=privateViewport,modifier=mapModifier,compact=compact,
+                    communeOutlineJson = searchedCommune?.lineJson(),
+                    ghostPoint = ghostReading?.ghostPoint,
+                    searchPlacePoint = searchedCommune?.chefLieu ?: displayedSearchPlace?.point,
+                    searchPlaceLabelFr = displayedSearchPlace?.label.orEmpty(),
+                    onSearchPlaceTap = {displayedSearchPlace?.let(mapState::reopen)},
+                    onMapInteraction = { mapState.interact() },
+                    location=visiblePosition,locationEnabled=location.requested || recordingState.phase==OutdoorRecordingPhase.RECORDING,diagnosticsEnabled=snapshot.settings.developerDiagnosticsEnabled,privateViewport=retainedPrivateViewport,modifier=mapModifier,compact=compact,
                     // The foreground recording owns this fix; the stopped consultation
                     // controller cannot supply acquisition timings for another provider session.
                     acquisitionProbe=if(recordingOwnsPosition)null else location.acquisitionProbe,regionalMaps=vm.regionalMaps,
-                    onAllowLiveTiles=if (privateViewport && !liveTilesConsent) {
-                        { liveTilesConsent = true; online = true }
-                    } else null,
+                    demModules=vm.demModules,
+                    onAllowLiveTiles={ online = true },
+                    liveTilesConsentNeeded=online && retainedPrivateViewport && !liveTilesConsent,
+                    onConsentLiveTiles={ liveTilesConsent = true },
+                    onDownloadRegion={ bounds ->
+                        vm.regionalDownload.prepare(bounds.west, bounds.south, bounds.east, bounds.north)
+                        regionalDownloadOpen = true; mapControls.options = true
+                    },
+                    onLocalCoverageChanged={ backgroundCovered = it },
+                    networkAvailable=mapNetworkAvailable,
                     contentPadding = cameraPadding,
                     bare = !outingVisible,
                     controls = mapControls,
                     measured = visibleMeasuredReading?.segments.orEmpty(),
                     measuredAnchors = visibleMeasuredReading?.anchors.orEmpty(),
                     frameMeasured = consultedTraceIdLocal != null,
+                    measuredFrameSourceId=consultedTraceIdLocal,
+                    measuredFramingMemory=mapState.measuredFraming,
                     optionsExtra = {
-                        recordingBadge?.let { badge -> OutdoorNotice2027(badge.noticeFr, badge.openFr, onAction = { showingOuting = true }) }
+                        recordingBadge?.let { badge -> OutdoorNotice2027(badge.noticeFr, badge.openFr, onAction = { openOuting() }) }
                         if(recordingState.phase==OutdoorRecordingPhase.RECORDING) Text("Position de l’enregistrement actif · commandes dans Enregistrement de la sortie.")
                         else OutdoorLocationControls(location.state,location.requested,
-                            onActivate={privateViewport=true;liveTilesConsent=false;location.activate()},
-                            onStop={trackingRoute=false;showingOuting=false;liveTilesConsent=false;location.stop()},
+                            onActivate={markPrivateViewport();location.activate()},
+                            onStop={trackingRoute=false;showingOuting=false;location.stop()},
                             onRetry=location.retry,progress=progress,
                             onOpenAppSettings=location.openAppSettings,onOpenLocationSettings=location.openLocationSettings,
-                            settingsError=location.settingsError)
-                        if (privateViewport && !liveTilesConsent) {
-                            Text("Les fonds en ligne révèlent la zone affichée à leur fournisseur.",Modifier.testTag("outdoor-live-network-paused"))
-                            Secondary("Autoriser les fonds IGN / OSM autour de ma position") { liveTilesConsent=true; online=true }
-                        } else FilterChip(online, { online=!online; if(!online)liveTilesConsent=false }, label={Text("Fonds en ligne")})
+                            settingsError=location.settingsError,compact=true)
+                        if (regionalDownloadOpen) RegionalDownloadPanel(regionalState.plan, regionalState.busy,
+                            regionalState.publishing, mapNetworkAvailable, vm.regionalDownload::startExplicit,
+                            vm.regionalDownload::cancel, { regionalDownloadOpen = false })
+                        if (regionalDownloadOpen) RegionalDownloadNotice(regionalState.message, regionalState.error)
+                        cameraProblem?.let {Text(it)}
                     },
-                )
+                    // Passe 7 (D4) : une boucle reçue de l'Assistant est toujours cadrée, quelle que soit la vue mémorisée (même d'une
+                    // session antérieure, sans identifiant de parcours).
+                    restoredCamera = if (vm.routePlannerPrivateDraft.pendingAssistantRequest != null) null
+                        else mapState.restoredCamera(cameraAccess.snapshot?.pose, state.selected?.id),
+                    onPerspectiveChanged = mapState::requestPerspective,
+                    onCameraSettled = {pose -> if(mapState.settled(pose,mapControls.centerOwner,retainedPrivateViewport))vm.outdoorCamera.save(cameraAccess,
+                        com.programmesport.experience.outdoor.OutdoorCameraSnapshot(pose,retainedPrivateViewport))},
+                ) }
+        }
     }
     if (outingVisible) {
-        val line=com.programmesport.experience.outdoor.OutingRecording.line(recordingExperience,System.currentTimeMillis(),java.time.ZoneId.systemDefault())
+        val displayedRecording=recordingState.takeIf {shownOutingRecordingId!=null && shownOutingRecordingId==it.metadata?.id}
+        val line=displayedRecording?.let {com.programmesport.experience.outdoor.OutingRecording.line(recordingExperience,System.currentTimeMillis(),java.time.ZoneId.systemDefault())}
         val scene = remember(outdoorInputs, profileCalc.value,recordingState.metadata,line,recordingExperience.measuredM) {
-            outdoorRecordedScene(outdoorInputs,profileCalc.value,recordingState.metadata,line,recordingExperience.measuredM)
+            outdoorRecordedScene(outdoorInputs,profileCalc.value,displayedRecording?.metadata,line,displayedRecording?.let {recordingExperience.measuredM})
         }
+        fun sourceCurrent()=screenOwner.get() && vm.routePlannerPrivateDraft.current===privateDraft &&
+            if(displayedRecording!=null)presentedOutingTarget?.let {recordingRuntime.matchesCommandTarget(it)}==true
+            else recordingRuntime.state.value.phase !in setOf(OutdoorRecordingPhase.RECORDING,OutdoorRecordingPhase.PAUSED,OutdoorRecordingPhase.INTERRUPTED) && controller.state.value.selected==presentedOutingRoute
         OutdoorOuting2027(scene,
-            onStop = { showingOuting = false; trackingRoute = false; liveTilesConsent = false; location.stop() },
-            onShowRoute = { showingOuting = false },
+            onStop = { if(sourceCurrent()) {showingOuting=false;trackingRoute=false;plannerOpen=false;location.stop()} },
+            onShowRoute = { if(sourceCurrent())showingOuting=false },
             confidence = outdoorReadings.value?.second,
             terrain = terrain,
-            recording=line,recordingId=recordingState.metadata?.id,onCommand=outingCommand,
+            recording=line,recordingId=displayedRecording?.metadata?.id,onCommand=outingCommand,
+            onDeleteRecording={if(sourceCurrent())displayedRecording?.metadata?.id?.let {id->discardSequence++;discardRecordingRequest=id to discardSequence}},
+            ghost=ghostReading,
             hasPlannedRoute=state.selected!=null && (line==null || recordingState.metadata?.routeId==state.selected?.id),
-            onRecord={showingOuting=false;plannerOpen=true;outdoorSheet=OutdoorSheet.FULL;startRecordingRequest++},
-            recordingControls = if(recordingOpen) ({
+            onRecord={if(sourceCurrent()) {showingOuting=false;plannerOpen=true;outdoorSheet=OutdoorSheet.FULL;startRecordingRequest++}},
+            recordingControls = if(displayedRecording!=null) ({
                 recordingOpenError?.let { Text(it,Modifier.testTag("recording-command-error"),color=MaterialTheme.colorScheme.error) }
-                OutdoorRecordingPanel(recordingRuntime,state.selected,{privateViewport=true;liveTilesConsent=false;location.stop()},onOpenActivity,
+                OutdoorProgramPace2027(plan,recordingRuntime,snapshot.goals,programSessionId)
+                OutdoorRecordingPanel(recordingRuntime,state.selected,{markPrivateViewport();location.stop()},onOpenActivity,
                     guidanceVibration=snapshot.settings.guidanceVibration,onGuidanceVibration={ on -> vm.run { vm.repo.updateGuidanceSettings(vibration=on) } },
                     guidanceHost={ guidance, route, kind, fix -> OutdoorGuidanceControls2027(guidance,route,kind,fix,vm,snapshot.settings,recordingState.phase==OutdoorRecordingPhase.PAUSED,
-                        onShowMap={trackingRoute=true;showingOuting=true;privateViewport=true;liveTilesConsent=false}) },
-                    onOpenMeasuredTrace=openMeasured,compactOuting=true)
+                        onShowMap={if(openOuting()) {trackingRoute=true;markPrivateViewport()}}) },
+                    onOpenMeasuredTrace=openMeasured,compactOuting=true,
+                    discardRequest=discardRecordingRequest,onDiscardRequestConsumed={discardRecordingRequest=null},
+                    canStart={vm.routePlannerPrivateDraft.current===privateDraft && privateDraft.assistantTransferIssue.value==null &&
+                        vm.routePlannerPrivateDraft.pendingAssistantRequest==null && controller.state.value.selected==state.selected},
+                    deleteScope=vm.viewModelScope,onClose={closeDeletedOuting()})
             }) else null,
             map = { m ->
                 val guidance = recordingRuntime.guidance
@@ -556,32 +821,270 @@ internal fun RoutePlannerScreen(
             })
     } else {
         LaunchedEffect(pickOnMap) { if (pickOnMap) plannerOpen=false }
-        androidx.activity.compose.BackHandler(searchOpen || plannerOpen && openSavedRouteId == null) {
+        androidx.activity.compose.BackHandler(searchOpen || plannerOpen && openSavedRouteId == null ||
+            focusedSearchPlace != null && searchPlaceNoticeVisible && !pickOnMap) {
             when {
-                searchOpen -> searchOpen=false
+                searchOpen -> closePlaceSearch()
+                !plannerOpen && searchPlaceNoticeVisible -> searchPlaceNoticeVisible=false
                 outdoorSheet == OutdoorSheet.FULL -> outdoorSheet=OutdoorSheet.HALF
                 outdoorSheet == OutdoorSheet.HALF -> outdoorSheet=OutdoorSheet.PEEK
                 else -> plannerOpen=false
+            }
+        }
+        fun calculateRoute() {
+            try {
+                require(privateDraft.assistantTransferIssue.value==null) { "Choisis à nouveau le départ : la proposition Assistant a expiré." }
+                val start = requireNotNull(origin) { "Choisis le départ avant le calcul" }
+                val inputPace = if (travel == "WALK") walkPace else paceText
+                val pace =
+                    if (travel == "BIKE" || inputPace.isBlank()) null
+                    else PaceInput.parseMinutes(inputPace, TravelMode.valueOf(travel))
+                val chosenVenue =
+                    if (special)
+                        requireNotNull(venue) { "Choisis aussi le terrain d’entraînement" }
+                    else null
+                val request =
+                    RouteRequest(
+                        start,
+                        RunMode.valueOf(mode),
+                        distanceM =
+                            if (!special && shape=="GENERATED_LOOP" && doseMode == "distance")
+                                requireNotNull(decimal(kilometres)) {
+                                    "Renseigne une distance en kilomètres"
+                                } * 1000
+                            else null,
+                        durationSeconds =
+                            if (!special && shape=="GENERATED_LOOP" && doseMode == "time")
+                                (requireNotNull(decimal(minutes)) {
+                                        "Renseigne une durée en minutes"
+                                    } * 60)
+                                    .roundToInt()
+                            else null,
+                        paceSecondsPerKm = pace,
+                        desiredAscentM =
+                            ascent
+                                .takeIf { it.isNotBlank() }
+                                ?.let { requireNotNull(decimal(it)) },
+                        venue = chosenVenue,
+                        seed = seed,
+                        shape=if(special)RouteShape.GENERATED_LOOP else RouteShape.valueOf(shape),
+                        waypoints=if(special)emptyList() else stops,
+                        travel = TravelMode.valueOf(travel),
+                        speedKmh =
+                            if (travel == "BIKE" && bikeSpeed.isNotBlank())
+                                requireNotNull(decimal(bikeSpeed)) {
+                                    "Vitesse en km/h invalide"
+                                }
+                            else null,
+                    )
+                RouteMath.pace(request)
+                if (!special) {
+                    if(request.shape==RouteShape.GENERATED_LOOP)RouteMath.target(request) else RouteItinerary.points(request)
+                }
+                localError = null
+                placeLookup = false
+                if(special) controller.calculate(request) else controller.inquire(AtlasChoice.Intention(
+                    discipline=when(request.travel) {
+                        TravelMode.WALK->AtlasChoice.Discipline.WALK
+                        TravelMode.BIKE->AtlasChoice.Discipline.BIKE
+                        TravelMode.RUN->when(request.mode) {RunMode.TRAIL->AtlasChoice.Discipline.TRAIL;RunMode.HILLS->AtlasChoice.Discipline.HILLS;else->AtlasChoice.Discipline.ROAD_RUN}
+                    },origin=request.origin,shape=request.shape,waypoints=request.waypoints,
+                    distanceM=request.distanceM,durationSeconds=request.durationSeconds,
+                    desiredAscentM=request.desiredAscentM,enteredPaceSecondsPerKm=request.paceSecondsPerKm,
+                    enteredSpeedKmh=request.speedKmh,seed=request.seed))
+                seed++
+            } catch (e: Exception) {
+                localError =
+                    e.message?.takeIf {
+                        !it.startsWith("Failed requirement") &&
+                            !it.startsWith("For input string") &&
+                            !it.startsWith("Required value")
+                    } ?: "Vérifie les nombres ; l’allure se renseigne en minutes par km."
+            }
+        }
+        LaunchedEffect(calculateRevision) {
+            if (vm.routePlannerPrivateDraft.pendingAssistantRequest==null && calculateRevision > 0 && advancedSection == null && origin != null && stops.isNotEmpty()) calculateRoute()
+        }
+        fun beginFieldSearch(target: String, text: String) {
+            controller.dismissPlaces()
+            fieldSearchTarget = target
+            fieldPendingPlace = null
+            searchingVenue = false
+            searchingStop = when {
+                target == "departure" -> null
+                target == "arrival" -> stops.lastIndex.takeIf { it >= 0 } ?: 0
+                else -> stops.size.coerceAtLeast(1) - 1
+            }
+            editingStopId = if (target == "arrival") stops.lastOrNull()?.id else null
+            query = text
+            pendingIndex = -1
+            placeLookup = true
+            suggestions = true
+            searchOpen = true
+        }
+        fun clearDraft(target: String) {
+            controller.invalidate()
+            fieldPendingPlace = null; fieldSearchTarget = null; pendingIndex = -1
+            placeLookup = false; suggestions = false; query = ""
+            if (target != "arrival") { vm.routePlannerPrivateDraft.confirmManualDeparture(privateDraft);lat = ""; lon = ""; startLabel = ""; originFromGps = false; departureManuallyCleared = true }
+            if (target != "departure") stopsJson = "[]"
+            searchingStop = null; editingStopId = null; undoStopsJson = null
+        }
+        fun requestClear(target: String) {
+            if(!draftCurrent())return
+            val expected = state.selected
+            val selectedId = expected?.id
+            if (selectedId == null) clearDraft(target)
+            else uiScope.launch {
+                val stored = withContext(Dispatchers.IO) { vm.repo.route(selectedId) }
+                if (!draftCurrent() || controller.state.value.selected != expected) return@launch
+                if (stored == null) clearDraft(target)
+                else { savedRouteToDelete = selectedId; clearExpectedRoute = expected; clearTarget = target }
+            }
+        }
+        @Composable fun RecordingControls(details: Boolean) {
+                OutdoorProgramPace2027(plan,recordingRuntime,snapshot.goals,programSessionId)
+                OutdoorRecordingPanel((androidx.compose.ui.platform.LocalContext.current.applicationContext as SportApplication).outdoorRecording, state.selected,
+                    onPrivateLocation={markPrivateViewport();location.stop()},onOpenActivity=onOpenActivity,
+                    guidanceVibration=snapshot.settings.guidanceVibration,onGuidanceVibration={ on -> vm.run { vm.repo.updateGuidanceSettings(vibration=on) } },
+                    guidanceHost={ guidance, route, kind, fix -> OutdoorGuidanceControls2027(guidance,route,kind,fix,vm,snapshot.settings,recordingState.phase==OutdoorRecordingPhase.PAUSED,
+                        onShowMap={if(openOuting()) {trackingRoute=true;markPrivateViewport()}}) },
+                    onOpenMeasuredTrace=openMeasured,
+                    following=trackingRoute,showEntry=false,showDetails=details,
+                    startRequest=startRecordingRequest,onStartRequestConsumed={startRecordingRequest=0L},canStart={vm.routePlannerPrivateDraft.current===privateDraft && privateDraft.assistantTransferIssue.value==null &&
+                        vm.routePlannerPrivateDraft.pendingAssistantRequest==null && controller.state.value.selected==state.selected},
+                    deleteScope=vm.viewModelScope,onClose={closeDeletedOuting()},
+                    onRecordStarted={ target ->
+                        val started=recordingRuntime.state.value
+                        if(recordingRuntime.matchesCommandTarget(target) && openOuting(target))
+                            trackingRoute=started.metadata?.routeId?.let {it==presentedOutingRoute?.id}==true
+                    },
+                    onReturnToOuting={recordingRuntime.commandTarget(recordingRuntime.state.value.metadata?.id)?.let {openOuting(it)}},
+                    onFollowOnly={
+                        if(openOuting(preview=true)) {
+                            markPrivateViewport()
+                            if(!location.requested)location.activate()
+                        }
+                    })
+        }
+        @OptIn(ExperimentalMaterial3Api::class)
+        @Composable fun NoveltyChoice() {
+            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().testTag("route-novelty")) {
+                    SegmentedButton(!discover, { setDiscover(false) }, SegmentedButtonDefaults.itemShape(0, 2),
+                        modifier = Modifier.heightIn(min = 48.dp).testTag("route-novelty-classics")) { Text("Mes classiques") }
+                    SegmentedButton(discover, { setDiscover(true) }, SegmentedButtonDefaults.itemShape(1, 2),
+                        modifier = Modifier.heightIn(min = 48.dp).testTag("route-novelty-discover")) { Text("Découvrir") }
+                }
+                Text(if (discover) "Les boucles générées favorisent les rues que tu n'as jamais parcourues, d'après tes traces enregistrées sur cet appareil."
+                    else "Les boucles générées restent celles qui collent le mieux à la distance demandée.",
+                    style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("route-novelty-hint"))
+            }
+        }
+        @Composable fun SimplePlannerBody() {
+            RecordingControls(false)
+            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                recordingOpenError?.let { Text(it, Modifier.testTag("recording-open-error"), color = MaterialTheme.colorScheme.error) }
+                RouteEndpointField("Départ", startLabel.ifBlank { if (origin != null) "Départ mémorisé" else "" }, { beginFieldSearch("departure", it) }, { requestClear("departure") })
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                    IconButton(reverse@{
+                        if(!draftCurrent() || !currentStopsMatch())return@reverse
+                        val last = stops.lastOrNull()
+                        if (origin != null && last != null) {
+                            val reversed = stops.dropLast(1).reversed() + RouteWaypoint(originWaypointId, startLabel.ifBlank { "Départ initial" }, origin)
+                            if(originFromGps)retainGpsWaypoint(originWaypointId,origin)
+                            originFromGps=wasGpsWaypoint(last.id,last.point)
+                            lat = last.point.lat.toString(); lon = last.point.lon.toString(); startLabel = last.label; originWaypointId = last.id
+                            stopsJson = Codec.json.encodeToString(reversed); invalidate(); calculateRevision++
+                        }
+                    }, enabled = origin != null && stops.isNotEmpty(), modifier = Modifier.semantics { contentDescription = "Inverser départ et arrivée" }.testTag("route-reverse")) { Text("⇅") }
+                }
+                RouteEndpointField("Arrivée", stops.lastOrNull()?.label.orEmpty(), { beginFieldSearch("arrival", it) }, { requestClear("arrival") })
+                SimpleRouteStages(stops.dropLast(1), { changed ->
+                    commitStops(RouteWaypointEdits.change(stops, changed + listOfNotNull(stops.lastOrNull())) )
+                }, { id ->
+                    val at = stops.indexOfFirst { it.id == id }
+                    if (at >= 0) { beginFieldSearch("stage", stops[at].label); searchingStop = at; editingStopId = id }
+                })
+                TextButton({ beginFieldSearch("stage", "") }) { Text("+ Ajouter une étape") }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    linkedMapOf("WALK" to "À pied", "RUN" to "Course", "BIKE" to "Vélo").forEach { (id, title) ->
+                        FilterChip(travel == id, { travel = id; if (special) mode = "EASY"; invalidate(); calculateRevision++ },
+                            label = { Text(title) }, modifier = Modifier.weight(1f).testTag("travel-$id"))
+                    }
+                }
+                // La nouveauté ne concerne que les boucles générées (sans arrivée) : avec une arrivée ou des étapes elle est sans effet,
+                // donc elle n'est pas affichée. Ajoutée dans tous les cas, elle allongeait le corps, l'en-tête (« Plus d’options »)
+                // sortait de l'écran au défilement et « Circuit ou aller-retour » devenait inatteignable (relecture Claude 20/11).
+                if (stops.isEmpty()) NoveltyChoice()
+                fieldPendingPlace?.let { place ->
+                    PlaceConfirmation(place, { choose(it.point, it.label) }, { pickOnMap = true; searchOpen = false }, { fieldPendingPlace = null; fieldSearchTarget = null; searchingStop = null; editingStopId = null; pendingIndex = -1; controller.dismissPlaces() })
+                }
+                state.selected?.let { route ->
+                    when (state.kind(route)) {
+                        RouteProposalKind.PARTIAL -> Text("Tracé partiel · itinéraire incomplet", Modifier.testTag("route-simple-state"), color = MaterialTheme.colorScheme.error)
+                        RouteProposalKind.RETAINED -> Text("Tracé précédent", Modifier.testTag("route-simple-state"))
+                        else -> {}
+                    }
+                    val duration = route.durationEstimateSeconds?.let { "${SessionReducer.minutesLabel(it)} estimées" } ?: "Durée inconnue"
+                    val climb = route.ascentM?.let { "+${number(it)} m" } ?: "D+ inconnu"
+                    Text("${number(route.distanceM / 1000)} km · $duration · $climb", Modifier.testTag("route-simple-result"),
+                        style = MaterialTheme.typography.bodyMedium, maxLines = 1)
+                    state.noveltyReadings[route.id]?.let {
+                        Text(RouteNoveltyHistory.label(it), Modifier.testTag("route-novelty-share"), style = MaterialTheme.typography.bodySmall)
+                    }
+                }
+                RouteSearchStatus(state, {controller.cancel(renderedOperation)}, {controller.retry(renderedOperation)})
+                localError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+            }
+        }
+        @Composable fun CalculationDetails() {
+                Text("Recherche et calcul en ligne : l’adresse recherchée et les points du trajet sont envoyés à l’IGN à pied en France, à BRouter à vélo et à pied hors de France (OpenStreetMap). Le relief hors de France, ou en repli d’un trou IGN, interroge Copernicus GLO-30 sur AWS, puis les tuiles terrain AWS si la tuile manque. La recherche de lieux utiles, seulement si tu la lances, interroge Overpass (OpenStreetMap). Le fond choisi est fourni par l’IGN ou OpenStreetMap. Aucune donnée d’entraînement, note, photo ou trace enregistrée n’est envoyée.")
+                Text("Le GPX contient un tracé, pas le fond de carte. Import et consultation des traces fonctionnent hors ligne.")
+                Text("Une boucle automatique essaie cinq orientations ; un parcours par étapes respecte leur ordre. Les tracés distincts s’ajoutent aux propositions jusqu’à un changement de paramètres. Enregistre ceux à garder après fermeture.")
+                Text("Le parcours coché est celui de la carte et de la sortie. Un parcours partiel n’est pas un itinéraire complet. Une recherche ou une analyse n’enregistre pas automatiquement de parcours.")
+                effortReading.value?.let { (effort, activityEffort) ->
+                    Text(activityEffort.duration.formulaFr)
+                    Text(activityEffort.relativeCostM.formulaFr)
+                    (effort.notes + activityEffort.notes).distinct().forEach { Text(it) }
+                }
+                atlasPublication?.experience?.let { reading ->
+                    (reading.provenance + reading.estimates + reading.limits).distinct().forEach { Text(it) }
+                }
+                RouteOfflineCapabilities()
+        }
+        @Composable fun OverflowBody() {
+            TextButton({ advancedSection = null }) { Text("Revenir à l’itinéraire") }
+            when (advancedSection) {
+                "Comment c’est calculé" -> CalculationDetails()
+                "Restaurer une trace GPS" -> RecordingControls(true)
+                "Importer un parcours" -> {
+                    Secondary("Importer un fichier GPX") { importer.launch(arrayOf("application/gpx+xml", "application/xml", "*/*")) }
+                    Secondary("Importer les parties d’un GPX long") { longImporter.launch(arrayOf("application/gpx+xml", "application/xml", "*/*")) }
+                    Text("Parcours en plusieurs fichiers : sélectionne toutes ses parties d’un coup. S’il en manque une, le parcours restera incomplet.")
+                }
+                "Préparer la carte sans réseau" -> {
+                    OutlinedButton({ mapControls.prepareDownload() }, enabled = mapControls.downloadAvailable && mapNetworkAvailable && !regionalState.busy,
+                        modifier = Modifier.fillMaxWidth().testTag("regional-download-prepare-route")) { Text("Préparer la carte de la zone affichée") }
+                    RegionalMapPreparation(state.selected?.origin ?: origin,
+                        regionalState.regions.any { it.presence == com.programmesport.regional.RegionalMapStore.Presence.READY &&
+                            (state.selected?.origin ?: origin)?.let { point -> it.card?.covers(point) } == true },
+                        mapNetworkAvailable, { regionalImport.launch(arrayOf("*/*")) })
+                    OfflineMapPanel(offline, offlineController) { route ->
+                        restoreOriginProvenance(route.origin)
+                        lat = route.origin.lat.toString(); lon = route.origin.lon.toString()
+                        shape = route.shape.name; stopsJson = Codec.json.encodeToString(route.waypoints)
+                        mode = route.mode.name; travel = route.travel.name; startLabel = "Départ du parcours enregistré"
+                        controller.showSaved(route)
+                    }
+                }
             }
         }
         @Composable fun PlannerBody() {
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Spacing.pageGap)) {
                 recordingOpenError?.let { Text(it, Modifier.testTag("recording-open-error"), color = MaterialTheme.colorScheme.error) }
                 OutlinedButton({ universeOpen = true }, Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("outdoor-universe-open")) { Text("Expéditions et carnet") }
-                OutdoorRecordingPanel((androidx.compose.ui.platform.LocalContext.current.applicationContext as SportApplication).outdoorRecording, state.selected,
-                    onPrivateLocation={privateViewport=true;liveTilesConsent=false;location.stop()},onOpenActivity=onOpenActivity,
-                    guidanceVibration=snapshot.settings.guidanceVibration,onGuidanceVibration={ on -> vm.run { vm.repo.updateGuidanceSettings(vibration=on) } },
-                    guidanceHost={ guidance, route, kind, fix -> OutdoorGuidanceControls2027(guidance,route,kind,fix,vm,snapshot.settings,recordingState.phase==OutdoorRecordingPhase.PAUSED,
-                        onShowMap={trackingRoute=true;showingOuting=true;privateViewport=true;liveTilesConsent=false}) },
-                    onOpenMeasuredTrace=openMeasured,
-                    following=trackingRoute,showEntry=false,
-                    startRequest=startRecordingRequest,onStartRequestConsumed={startRecordingRequest=0L},
-                    onRecordStarted={showingOuting=true;trackingRoute=recordingRuntime.state.value.metadata?.routeId?.let {it==state.selected?.id}==true},
-                    onReturnToOuting={showingOuting=true},
-                    onFollowOnly={
-                        trackingRoute=true;showingOuting=true;privateViewport=true;liveTilesConsent=false
-                        if(!location.requested && recordingState.phase!=OutdoorRecordingPhase.RECORDING) location.activate()
-                    })
+                RecordingControls(true)
                 visibleMeasuredReading?.takeIf { consultedTraceIdLocal != null }?.let { reading ->
                     Text(reading.noticeFr, Modifier.testTag("measured-trace-notice"))
                     if (reading.status == MeasuredTrace.Status.DRAWN && state.selected != null)
@@ -606,6 +1109,7 @@ internal fun RoutePlannerScreen(
                         )
                     }
                 }
+                NoveltyChoice()
                 val modeReading = com.programmesport.outing.OutdoorUse.modes().let { modes ->
                     modes.firstOrNull { it.travel.name == travel && it.mode.name == mode }
                         ?: modes.firstOrNull { it.travel.name == travel }
@@ -635,7 +1139,7 @@ internal fun RoutePlannerScreen(
                     )
                 }
                 Text(
-                    "Pour un parcours en plusieurs fichiers, sélectionne toutes les parties du même lot. Une partie manquante, en double ou d’un autre lot n’est pas un parcours complet.",
+                    "Parcours en plusieurs fichiers : sélectionne toutes ses parties d’un coup. S’il en manque une, le parcours restera incomplet.",
                     style = MaterialTheme.typography.bodySmall,
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -645,7 +1149,6 @@ internal fun RoutePlannerScreen(
                             searchingStop = null
                             editingStopId = null
                             pickOnMap = true
-                            online = true
                         },
                         Modifier.weight(1f),
                     ) {
@@ -663,10 +1166,6 @@ internal fun RoutePlannerScreen(
                     style = MaterialTheme.typography.titleMedium,
                     modifier = Modifier.testTag("retained-departure"),
                 )
-            Empty(
-                "Le GPX contient un tracé, pas le fond de carte. Import et consultation des traces fonctionnent hors ligne."
-            )
-            RouteOfflineCapabilities()
             OfflineZones2027(
                 com.programmesport.experience.outdoor.OutdoorPlanning.zones(
                     when {
@@ -682,30 +1181,32 @@ internal fun RoutePlannerScreen(
                 ),
                 onOpen = { id ->
                     offlineController.openSaved(id) { route ->
+                        restoreOriginProvenance(route.origin)
                         lat=route.origin.lat.toString();lon=route.origin.lon.toString()
                         shape=route.shape.name;stopsJson=Codec.json.encodeToString(route.waypoints)
                         mode=route.mode.name;travel=route.travel.name;startLabel="Départ du parcours enregistré"
-                        controller.showSaved(route);uiScope.launch { pageScroll.animateScrollTo(0) }
+                        controller.showSaved(route)
                     }
                 },
                 onRetry = { offlineController.refresh() },
             )
             OfflineMapPanel(offline,offlineController) { route->
+                restoreOriginProvenance(route.origin)
                 lat=route.origin.lat.toString();lon=route.origin.lon.toString()
                 shape=route.shape.name;stopsJson=Codec.json.encodeToString(route.waypoints)
                 mode=route.mode.name;travel=route.travel.name;startLabel="Départ du parcours enregistré"
-                controller.showSaved(route);uiScope.launch { pageScroll.animateScrollTo(0) }
+                controller.showSaved(route)
             }
             Text(when {
                 state.loading && state.requestActive -> "Nouveau tracé en cours de calcul."
                 state.currentRouteIds.isNotEmpty() -> "Nouveau parcours complet disponible."
-                state.segments.any { it.route != null } -> "Nouvelle proposition partielle : seuls les tronçons reçus sont consultables."
-                state.routes.any { RouteMath.valid(it) } -> "Aucun nouveau parcours complet. Un tracé conservé reste consultable."
-                else -> "Aucun parcours exploitable. Choisis un départ et des étapes."
+                state.segments.any { it.route != null } -> "Proposition partielle disponible."
+                state.routes.any { RouteMath.valid(it) } -> "Pas de nouveau parcours complet. Tes tracés restent disponibles."
+                else -> "Choisis un départ et des étapes pour tracer ton parcours."
             }, Modifier.testTag("route-request-status"))
             state.selected?.let { route -> Text(when (state.kind(route)) {
-                RouteProposalKind.RETAINED -> "Ancien tracé conservé : ${route.name}. Les actions concernent ce tracé, pas la nouvelle demande."
-                RouteProposalKind.PARTIAL -> "Tronçon sélectionné : ${route.name}. Il ne constitue pas le parcours complet."
+                RouteProposalKind.RETAINED -> "Tracé précédent sélectionné : ${route.name}."
+                RouteProposalKind.PARTIAL -> "Parcours partiel sélectionné : ${route.name}."
                 RouteProposalKind.CURRENT -> "Nouveau parcours complet sélectionné : ${route.name}."
                 RouteProposalKind.STORED -> "Parcours sélectionné : ${route.name}."
             }, Modifier.testTag("route-selection-identity")) }
@@ -731,14 +1232,17 @@ internal fun RoutePlannerScreen(
                             retained -> "retenu · "
                             onMap && inSearch -> "✓ aperçu · "
                             onMap -> "✓ "
-                            inSearch -> "reçu · "
+                            inSearch -> "disponible · "
                             else -> ""
                         }
                         OutlinedButton(
-                            { controller.select(r) },
+                            { controller.select(r,renderedOperation) },
                             Modifier.fillMaxWidth().heightIn(min = 48.dp),
                         ) {
                             Text("$mark$qualifier${r.name} · ${number(r.distanceM/1000)} km")
+                        }
+                        state.noveltyReadings[r.id]?.let {
+                            Text(RouteNoveltyHistory.label(it), Modifier.testTag("route-novelty-share-${r.id}"), style = MaterialTheme.typography.bodySmall)
                         }
                     }
                     Text(
@@ -746,15 +1250,13 @@ internal fun RoutePlannerScreen(
                             atlasPublication?.selectedId!=null && atlasPublication?.finished==true && atlasPublication?.phase==AtlasRun.Phase.PUBLISHED ->
                                 "« retenu » est le choix de l'analyse. Le coche est le parcours de la carte et de la sortie."
                             atlasPublication!=null ->
-                                "Aperçu des parcours reçus. Tant qu'un parcours n'est pas retenu, il n'est pas un itinéraire complet. Le coche part avec la sortie."
+                                "Choisis le parcours à utiliser pour ta sortie. Les parcours partiels sont indiqués."
                             else -> "Touche un parcours pour l'afficher sur la carte et le prendre au départ."
                         },
                         style=MaterialTheme.typography.bodySmall,
                     )
-                    Empty(
-                        "${state.routes.size} parcours disponibles. Une boucle automatique essaie 5 orientations ; un parcours par étapes respecte leur ordre. Les tracés distincts des relances s’ajoutent à la liste. Ils restent proposés tant que les paramètres ne changent pas. Enregistre ceux à conserver après fermeture."
-                    )
-                    TextButton({ controller.invalidate() }) {
+                    Text("${state.routes.size} parcours disponibles")
+                    TextButton({ controller.invalidate(renderedOperation) }) {
                         Text("Effacer les propositions")
                     }
                 }
@@ -782,13 +1284,13 @@ internal fun RoutePlannerScreen(
                             retained && publication.selectedId==selectedId -> "Retenu par l'analyse et affiché sur la carte. La sortie utilisera cet itinéraire."
                             retained -> "L'analyse a retenu un autre itinéraire. L'affichage actuel est un aperçu, pas ce choix."
                             selectedId!=null && selectedId in ids -> "Aperçu coché pour la carte. Aucun choix automatique. La sortie utilisera ce parcours sans le déclarer complet."
-                            publication.routes.isEmpty() -> "Aucun itinéraire reçu. Rien n'est tracé à la place."
+                            publication.routes.isEmpty() -> "Aucun itinéraire pour l’instant."
                             else -> "Recherche Atlas. Le parcours affiché ne vient pas de cette demande."
                         })
                         when(publication.phase) {
-                            AtlasRun.Phase.CANCELLED -> Text("Recherche annulée. Les parcours déjà reçus restent proposés. Aucune suite n'est inventée.")
+                            AtlasRun.Phase.CANCELLED -> Text("Recherche annulée. Les parcours disponibles restent proposés.")
                             AtlasRun.Phase.INCOMPLETE -> Text("Réponse incomplète. Ce n'est pas un itinéraire complet.")
-                            AtlasRun.Phase.REFUSED -> Text("Aucun itinéraire reçu n'est retenu.")
+                            AtlasRun.Phase.REFUSED -> Text("Aucun itinéraire retenu.")
                             AtlasRun.Phase.SUPERSEDED -> Text("Cette demande a été remplacée.")
                             AtlasRun.Phase.SEARCHING -> Text("Recherche en cours. L'aperçu n'est pas un choix.")
                             else -> if(!publication.finished) Text("Recherche non terminée.")
@@ -796,25 +1298,22 @@ internal fun RoutePlannerScreen(
                         publication.stopFr?.let { Text(it) }
                         publication.report?.linesFr?.forEach { Text(it) }
                         publication.experience?.let { reading ->
-                            (reading.refusals+reading.provenance+reading.estimates+reading.limits).distinct().forEach { Text(it) }
+                            reading.refusals.distinct().forEach { Text(it) }
                         }
-                        Text("Lecture des itinéraires reçus. Aucun parcours enregistré par cette analyse.")
+                        Text("Enregistre le parcours que tu souhaites garder.")
                     }
                 }
                 terrain?.let {TerrainRibbon2027(it)}
                 effortReading.value?.let { (effort, activityEffort) ->
                     Panel("Analyse Atlas · ${when(activityEffort.travel) { TravelMode.RUN -> "course"; TravelMode.WALK -> "marche"; TravelMode.BIKE -> "vélo" }}") {
-                        Text(activityEffort.duration.formulaFr)
-                        activityEffort.duration.value?.let { Text("Durée indicative : ${kotlin.math.round(it / 60).toInt()} min · ${activityEffort.duration.kind}") }
-                        activityEffort.relativeCostM.value?.let { Text("Coût relatif : ${kotlin.math.round(it).toInt()} mètres équivalents de planification") }
-                        Text(activityEffort.relativeCostM.formulaFr)
+                        activityEffort.duration.value?.let { Text("Durée indicative : ${kotlin.math.round(it / 60).toInt()} min · estimation") }
+                        activityEffort.relativeCostM.value?.let { Text("Effort estimé : ${kotlin.math.round(it).toInt()} mètres équivalents") }
                         Text("${effort.segments.size} tronçon(s). Touche le profil pour consulter le tronçon correspondant.")
                         val selectedEffort=cursor?.distanceM?.let { distance -> effort.segments.firstOrNull {distance>=it.fromM && distance<=it.toM} } ?: effort.segments.firstOrNull()
                         listOfNotNull(selectedEffort).forEach { segment ->
                             Text("Tronçon ${segment.index+1} · référence de marche uniquement : " + (segment.effortSeconds?.let { "${kotlin.math.round(it/60).toInt()} min estimées" } ?: "indisponible — ${segment.gapFr.orEmpty()}"))
                         }
                         if(effort.sources.isNotEmpty()) Text("Sources : ${effort.sources.joinToString()}")
-                        (effort.notes + activityEffort.notes).distinct().forEach { Text(it) }
                     }
                 }
                 val relief = readings.value?.first
@@ -840,7 +1339,7 @@ internal fun RoutePlannerScreen(
                 val uriHandler = androidx.compose.ui.platform.LocalUriHandler.current
                 OutdoorRoute2027(outdoorScene, cursor,
                     onCursor = { inspectedRoutePoint = it.point },
-                    onSelectLeg = { controller.selectSegment(it) },
+                    onSelectLeg = { index ->controller.selectSegment(index,renderedOperation,renderedSegments.firstOrNull{it.index==index}?.route) },
                     onRevisitSteps = { uiScope.launch { pageScroll.animateScrollTo(planY) } },
                     onSave = usableSelection?.let { r -> { vm.save("route", r.id, Codec.json.encodeToString(r), r.computedAt) } },
                     onExport = usableSelection?.let { r -> { startExport(r) } },
@@ -890,30 +1389,45 @@ internal fun RoutePlannerScreen(
             Box(Modifier.fillMaxWidth().onGloballyPositioned { planY = it.positionInParent().y.toInt() }) {
                 Text("Préparer un parcours", style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
             }
+            if (!backgroundCovered) {
+                Text("Télécharger la carte de cette zone pour l’utiliser sans réseau")
+                OutlinedButton({ mapControls.prepareDownload() }, enabled = mapControls.downloadAvailable && mapNetworkAvailable && !regionalState.busy,
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("regional-download-prepare-route")) { Text("Préparer la carte de la zone affichée") }
+            }
+            RegionalMapPreparation(state.selected?.origin ?: origin,
+                regionalState.regions.any { it.presence == com.programmesport.regional.RegionalMapStore.Presence.READY &&
+                    (state.selected?.origin ?: origin)?.let { point -> it.card?.covers(point) } == true },
+                mapNetworkAvailable, { regionalImport.launch(arrayOf("*/*")) })
             if(!special) RouteWaypointsEditor(shape,stops,startLabel,
-                onShape={shape=it;searchingStop=null;editingStopId=null;invalidate()},
+                onShape={if(draftCurrent()){shape=it;searchingStop=null;editingStopId=null;invalidate()}},
                 onStops={commitStops(RouteWaypointEdits.change(stops,it))},
-                onAdd={index,map->
+                onAdd=add@{index,map->
+                    if(!draftCurrent() || !currentStopsMatch())return@add
                     searchingStop=index;editingStopId=null;searchingVenue=false;query="";pickOnMap=map
-                    if(map)online=true
-                    uiScope.launch { pageScroll.animateScrollTo(if(map) 0 else planY) }
-                },onEdit={id ->
+                },onEdit=edit@{id ->
+                    if(!draftCurrent() || !currentStopsMatch())return@edit
                     val at=stops.indexOfFirst { it.id==id }
                     if(at>=0) { editingStopId=id;searchingStop=at;searchingVenue=false;query=stops[at].label;pickOnMap=false
                         uiScope.launch { pageScroll.animateScrollTo(planY) } }
-                },onUndo=if(undoStopsJson==null)null else {
-                    { val restored=runCatching { Codec.json.decodeFromString<RouteWaypointChange>(undoStopsJson!!).undo(stops) }
+                },onUndo=if(renderedUndo==null)null else {
+                    undo@{
+                        if(!controller.isCurrent(renderedOperation) || vm.routePlannerPrivateDraft.current!==privateDraft || undoStopsJson!=renderedUndo)return@undo
+                        val liveStops=Codec.json.decodeFromString<List<RouteWaypoint>>(privateDraft.stopsJson.value)
+                        val restored=runCatching { Codec.json.decodeFromString<RouteWaypointChange>(renderedUndo).undo(liveStops) }
                         undoStopsJson=null
                         restored.fold(onSuccess={ stopsJson=Codec.json.encodeToString(it)
                             searchingStop=null;editingStopId=null;pickOnMap=false
-                            val previous = undoRoute?.takeIf { route -> origin != null && undoMode == mode && RouteFreshness.publishable(route,
+                            val previous = undoRoute?.takeIf { route -> origin != null && undoMode == mode && undoProof==requestProof() && RouteFreshness.publishable(route,
                                 RouteFreshness.Request(origin, it, RouteShape.valueOf(shape), TravelMode.valueOf(travel))) != null }
                             invalidate(); previous?.let(controller::showSaved); undoRoute=null },
                             onFailure={ vm.message.value="Cette annulation n’est plus disponible ; les étapes sont conservées." }) }
                 },onReverse=if(origin==null || stops.isEmpty())null else {
-                    {
+                    reverse@{
+                        if(!draftCurrent() || !currentStopsMatch())return@reverse
                         val last=stops.last()
                         val reversed=stops.dropLast(1).reversed()+RouteWaypoint(originWaypointId,startLabel.ifBlank { "Départ initial" },origin)
+                        if(originFromGps)retainGpsWaypoint(originWaypointId,origin)
+                        originFromGps=wasGpsWaypoint(last.id,last.point)
                         lat=last.point.lat.toString();lon=last.point.lon.toString();startLabel=last.label;originWaypointId=last.id;undoStopsJson=null;editingStopId=null
                         stopsJson=Codec.json.encodeToString(reversed);searchingStop=null;invalidate()
                     }
@@ -925,13 +1439,14 @@ internal fun RoutePlannerScreen(
                     com.programmesport.experience.outdoor.OutdoorPlanning.route(stages),
                     onMoveUp = { moveStage(it, -1) },
                     onMoveDown = { moveStage(it, 1) },
+                    showReorderControls = false,
                 )
             }
             val searchingArrival=shape in setOf("ORDERED","POINT_TO_POINT") && searchingStop!=null && stops.isEmpty()
             Panel(if(searchingArrival) "Chercher l’arrivée" else if(searchingStop!=null) "Chercher l’étape ${searchingStop!!+1}" else if (searchingVenue) "Chercher un terrain par son nom" else if(shape=="GENERATED_LOOP") "1 · Choisir le départ" else "Point de départ") {
                 Text(
                     if (startLabel.isBlank())
-                        "Choisis ton départ ; aucune adresse n’est présumée."
+                        "Choisis ton départ."
                     else startLabel
                 )
                 if (searchingVenue || searchingStop!=null) Secondary("Revenir au point de départ") {
@@ -939,24 +1454,23 @@ internal fun RoutePlannerScreen(
                     searchingVenue = false
                     query = ""
                     pendingIndex = -1
-                    controller.cancel()
+                    placeLookup = false
+                    controller.dismissPlaces()
                 }
                 Field(
                     if (searchingVenue) "Nom du terrain et commune" else "Commune, lac, sommet, refuge ou adresse",
                     query,
-                    { query = it },
+                    { query = it;fieldPendingPlace=null;pendingIndex=-1;controller.dismissPlaces() },
                     "Ex. : Lac Sainte-Anne, Ceillac",
                 )
-                Empty(
-                    "Recherche et calcul en ligne : l’adresse recherchée et les points du trajet sont envoyés à l’IGN à pied en France, à BRouter à vélo et à pied hors de France (OpenStreetMap). Le relief hors de France, ou en repli d’un trou IGN, interroge Copernicus GLO-30 sur AWS, puis les tuiles terrain AWS si la tuile manque. La recherche de lieux utiles, seulement si tu la lances, interroge Overpass (OpenStreetMap). Le fond choisi est fourni par l’IGN ou OpenStreetMap. Aucune donnée d’entraînement, note, photo ou trace enregistrée n’est envoyée."
-                )
+                Text("Recherche et calcul en ligne", style=MaterialTheme.typography.bodySmall)
                 Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween) {
                     Text("Suggestions en ligne pendant la saisie",Modifier.weight(1f))
-                    Switch(suggestions,{suggestions=it})
+                    Switch(suggestions,{suggestions=it;if(!it) {placeLookup=false;fieldPendingPlace=null;controller.dismissPlaces(renderedOperation)}})
                 }
                 if(origin!=null) Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween) {
                     Text("Privilégier les lieux près du départ",Modifier.weight(1f))
-                    Switch(searchAround,{searchAround=it})
+                    Switch(searchAround,{searchAround=it;fieldPendingPlace=null;controller.dismissPlaces(renderedOperation)})
                 }
                 WideButton(
                     if(searchingArrival) "Rechercher l’arrivée" else if(searchingStop!=null) "Rechercher cette étape" else if (searchingVenue) "Rechercher le terrain" else "Rechercher le départ",
@@ -969,21 +1483,19 @@ internal fun RoutePlannerScreen(
                         localError = "Recherche vide : aucun lieu n’est proposé."
                     } else {
                         placeLookup = true
-                        controller.search(query, searchingVenue,if(searchAround)origin else null)
+                        controller.search(query, searchingVenue,if(searchAround && !originFromGps)origin else null)
                     }
                 }
                 if ((!special || !searchingVenue) && (placeLookup || state.places.isNotEmpty())) {
                     PlannerPlaceResults(
-                        query, placePhase, state.places, pendingIndex,
-                        { pendingIndex = state.places.indexOf(it) },
-                        { choose(it.point, it.label) },
+                        query, placePhase, state.places, fieldPendingPlace,
+                        { if(it in controller.state.value.places) {fieldPendingPlace=it;pendingIndex=-1} },
+                        { if(it==fieldPendingPlace && it in controller.state.value.places) {controller.dismissPlaces();choose(it.point, it.label)} },
                         {
                             pickOnMap = true
-                            online = true
-                            uiScope.launch { pageScroll.animateScrollTo(0) }
                         },
-                        { pendingIndex = -1 },
-                        controller::retry,
+                        { pendingIndex = -1;fieldPendingPlace=null },
+                        {controller.retry(renderedOperation)},
                     )
                 }
                 var coordinates by rememberSaveable { mutableStateOf(false) }
@@ -995,6 +1507,7 @@ internal fun RoutePlannerScreen(
                         "Latitude du départ",
                         lat,
                         {
+                            vm.routePlannerPrivateDraft.confirmManualDeparture(privateDraft)
                             lat = it
                             startLabel = "Départ saisi"
                             invalidate()
@@ -1009,6 +1522,7 @@ internal fun RoutePlannerScreen(
                         "Longitude du départ",
                         lon,
                         {
+                            vm.routePlannerPrivateDraft.confirmManualDeparture(privateDraft)
                             lon = it
                             startLabel = "Départ saisi"
                             invalidate()
@@ -1018,26 +1532,12 @@ internal fun RoutePlannerScreen(
                 }
                 if (origin != null) {
                     Secondary("Conserver ce départ sur l’appareil") {
-                        vm.save(
-                            "settings",
-                            "preferences",
-                            Codec.json.encodeToString(
-                                snapshot.settings.copy(
-                                    departure = origin,
-                                    departureLabel = startLabel,
-                                )
-                            ),
-                        )
+                        val label = startLabel
+                        vm.updateSettings { copy(departure = origin, departureLabel = label) }
                     }
                     if (snapshot.settings.departure != null)
                         TextButton({
-                            vm.save(
-                                "settings",
-                                "preferences",
-                                Codec.json.encodeToString(
-                                    snapshot.settings.copy(departure = null, departureLabel = null)
-                                ),
-                            )
+                            vm.updateSettings { copy(departure = null, departureLabel = null) }
                         }) {
                             Text("Oublier le départ mémorisé")
                         }
@@ -1181,20 +1681,20 @@ internal fun RoutePlannerScreen(
                     Empty("Stades et salles recensés à moins de 5 km à vol d’oiseau. Liste non exhaustive ; ouverture au public, sol et espace de 20 m non garantis. Le point choisi est envoyé à l’IGN à ta demande.")
                     if (searchingVenue && (placeLookup || state.places.isNotEmpty())) {
                         PlannerPlaceResults(
-                            query, placePhase, state.places, pendingIndex,
-                            { pendingIndex = state.places.indexOf(it) },
+                            query, placePhase, state.places, fieldPendingPlace,
+                            { if(it in controller.state.value.places) {fieldPendingPlace=it;pendingIndex=-1} },
                             {
-                                choose(it.point, it.label)
-                                searchingVenue = false
-                                query = ""
+                                if(it==fieldPendingPlace && it in controller.state.value.places) {
+                                    controller.dismissPlaces();choose(it.point, it.label)
+                                    searchingVenue = false
+                                    query = ""
+                                }
                             },
                             {
                                 pickOnMap = true
-                                online = true
-                                uiScope.launch { pageScroll.animateScrollTo(0) }
-                            },
-                            { pendingIndex = -1 },
-                            controller::retry,
+                                },
+                            { pendingIndex = -1;fieldPendingPlace=null },
+                            {controller.retry(renderedOperation)},
                         )
                     }
                     Secondary("Chercher un terrain par son nom") {
@@ -1206,8 +1706,6 @@ internal fun RoutePlannerScreen(
                     Secondary("Choisir le terrain sur la carte") {
                         searchingVenue = true
                         pickOnMap = true
-                        online = true
-                        uiScope.launch { pageScroll.animateScrollTo(0) }
                     }
                     Empty(
                         "Le calcul ci-dessous prépare l’aller-retour piéton pour rejoindre ce terrain. Les répétitions sur place restent celles de la séance et ne sont pas ajoutées à la distance d’accès."
@@ -1221,7 +1719,7 @@ internal fun RoutePlannerScreen(
                     }
                 }
             }
-            RouteSearchStatus(state, controller::cancel, controller::retry)
+            RouteSearchStatus(state, {controller.cancel(renderedOperation)}, {controller.retry(renderedOperation)})
             WideButton(
                 if (special) "Calculer l’accès aller-retour"
                 else if(shape!="GENERATED_LOOP") "Calculer ce parcours par étapes"
@@ -1229,75 +1727,7 @@ internal fun RoutePlannerScreen(
                 else "Chercher d’autres boucles",
                 !state.loading,
             ) {
-                try {
-                    val start = requireNotNull(origin) { "Choisis le départ avant le calcul" }
-                    val inputPace = if (travel == "WALK") walkPace else paceText
-                    val pace =
-                        if (travel == "BIKE" || inputPace.isBlank()) null
-                        else PaceInput.parseMinutes(inputPace, TravelMode.valueOf(travel))
-                    val chosenVenue =
-                        if (special)
-                            requireNotNull(venue) { "Choisis aussi le terrain d’entraînement" }
-                        else null
-                    val request =
-                        RouteRequest(
-                            start,
-                            RunMode.valueOf(mode),
-                            distanceM =
-                                if (!special && shape=="GENERATED_LOOP" && doseMode == "distance")
-                                    requireNotNull(decimal(kilometres)) {
-                                        "Renseigne une distance en kilomètres"
-                                    } * 1000
-                                else null,
-                            durationSeconds =
-                                if (!special && shape=="GENERATED_LOOP" && doseMode == "time")
-                                    (requireNotNull(decimal(minutes)) {
-                                            "Renseigne une durée en minutes"
-                                        } * 60)
-                                        .roundToInt()
-                                else null,
-                            paceSecondsPerKm = pace,
-                            desiredAscentM =
-                                ascent
-                                    .takeIf { it.isNotBlank() }
-                                    ?.let { requireNotNull(decimal(it)) },
-                            venue = chosenVenue,
-                            seed = seed,
-                            shape=if(special)RouteShape.GENERATED_LOOP else RouteShape.valueOf(shape),
-                            waypoints=if(special)emptyList() else stops,
-                            travel = TravelMode.valueOf(travel),
-                            speedKmh =
-                                if (travel == "BIKE" && bikeSpeed.isNotBlank())
-                                    requireNotNull(decimal(bikeSpeed)) {
-                                        "Vitesse en km/h invalide"
-                                    }
-                                else null,
-                        )
-                    RouteMath.pace(request)
-                    if (!special) {
-                        if(request.shape==RouteShape.GENERATED_LOOP)RouteMath.target(request) else RouteItinerary.points(request)
-                    }
-                    localError = null
-                    online = true
-                    placeLookup = false
-                    if(special) controller.calculate(request) else controller.inquire(AtlasChoice.Intention(
-                        discipline=when(request.travel) {
-                            TravelMode.WALK->AtlasChoice.Discipline.WALK
-                            TravelMode.BIKE->AtlasChoice.Discipline.BIKE
-                            TravelMode.RUN->when(request.mode) {RunMode.TRAIL->AtlasChoice.Discipline.TRAIL;RunMode.HILLS->AtlasChoice.Discipline.HILLS;else->AtlasChoice.Discipline.ROAD_RUN}
-                        },origin=request.origin,shape=request.shape,waypoints=request.waypoints,
-                        distanceM=request.distanceM,durationSeconds=request.durationSeconds,
-                        desiredAscentM=request.desiredAscentM,enteredPaceSecondsPerKm=request.paceSecondsPerKm,
-                        enteredSpeedKmh=request.speedKmh,seed=request.seed))
-                    seed++
-                } catch (e: Exception) {
-                    localError =
-                        e.message?.takeIf {
-                            !it.startsWith("Failed requirement") &&
-                                !it.startsWith("For input string") &&
-                                !it.startsWith("Required value")
-                        } ?: "Vérifie les nombres ; l’allure se renseigne en minutes par km."
-                }
+                calculateRoute()
             }
             if (savedRoutes.isNotEmpty() || savedOffset>0)
                 Panel("Mes parcours prévus") {
@@ -1308,19 +1738,18 @@ internal fun RoutePlannerScreen(
                     if(savedOffset>0) Secondary("Parcours plus récents") {savedOffset=(savedOffset-10).coerceAtLeast(0)}
                     if(savedRoutes.size>10) Secondary("Parcours plus anciens") {savedOffset+=10}
                 }
-            Empty(
-                "Le GPX contient un tracé, pas le fond de carte. Import et consultation des traces fonctionnent hors ligne."
-            )
-            RouteOfflineCapabilities()
             Box(Modifier.onGloballyPositioned { offlineY = it.positionInParent().y.toInt() })
             OfflineMapPanel(offline,offlineController) { route->
+                restoreOriginProvenance(route.origin)
                 lat=route.origin.lat.toString();lon=route.origin.lon.toString()
                 shape=route.shape.name;stopsJson=Codec.json.encodeToString(route.waypoints)
                 mode=route.mode.name;travel=route.travel.name;startLabel="Départ du parcours enregistré"
-                controller.showSaved(route);uiScope.launch { pageScroll.animateScrollTo(0) }
+                controller.showSaved(route)
             }
+            Disclosure("Comment c’est calculé", "route-planner-calculation") { CalculationDetails() }
         }
         }
+        LaunchedEffect(openTraceRestore) { if (openTraceRestore) advancedSection = "Restaurer une trace GPS" }
         val gps = when {
             !location.requested && recordingState.phase != OutdoorRecordingPhase.RECORDING -> OutdoorGps2027(OutdoorGps2027.Kind.OFF)
             visiblePosition.status == OutdoorLocationStatus.ACTIVE -> OutdoorGps2027(OutdoorGps2027.Kind.FIX, visiblePosition.fix?.accuracyM?.roundToInt())
@@ -1332,43 +1761,175 @@ internal fun RoutePlannerScreen(
             OutdoorMap2027(
                 map={m,padding -> retainedMap(m, true, padding)},
                 backLabelFr=returnLabel, onBack=onBack,
-                onSearch={searchOpen=true;placeLookup=true;suggestions=true},
+                onSearch={mapState.clear();fieldSearchTarget=null;fieldPendingPlace=null;query="";searchOpen=true;placeLookup=true;suggestions=true},
                 onLayers={mapControls.options=true},
                 gps=gps,
                 onLocate={
                     if (recordingState.phase == OutdoorRecordingPhase.RECORDING) mapControls.locate()
-                    else if (!location.requested) {privateViewport=true;liveTilesConsent=false;location.activate()}
+                    else if (!location.requested) {markPrivateViewport();location.activate()}
                     else mapControls.locate()
                 },
                 attributionFr=mapControls.attribution,
                 layersActiveFr=mapControls.layer,
                 bearing=mapControls.bearing, onResetNorth={mapControls.resetNorth()},
-                onZoomIn={mapControls.zoomIn()}, onZoomOut={mapControls.zoomOut()},
+                onZoomIn=null, onZoomOut=null, // pincer pour zoomer : la carte garde sa place
                 tracking=mapControls.following,
-                onPrimary={if(usableSelection!=null || outingActive || trackingRoute) enterOuting() else {plannerOpen=true;outdoorSheet=OutdoorSheet.HALF}},
-                primaryFr=if(pickOnMap) null else if(usableSelection!=null || outingActive || trackingRoute) startEntry.labelFr else "Tracer un parcours",
-                secondaryFr=if(pickOnMap) null else if(usableSelection!=null || outingActive || trackingRoute) "Tracer un parcours" else startEntry.labelFr,
-                onSecondary={if(usableSelection!=null || outingActive || trackingRoute) {plannerOpen=true;outdoorSheet=OutdoorSheet.HALF} else enterOuting()},
-                notice=if(pickOnMap || !online || privateViewport && !liveTilesConsent) ({
-                    if(pickOnMap) OutdoorNotice2027("Touche la carte pour placer le point", "Annuler", {pickOnMap=false;pendingIndex=-1;searchingStop=null;editingStopId=null;searchingVenue=false;placeLookup=false;query="";plannerOpen=true})
-                    else if(privateViewport && !liveTilesConsent) OutdoorNotice2027("Fonds en ligne suspendus", "Pourquoi ?", {mapControls.options=true})
-                    else OutdoorNotice2027("Fond de carte désactivé", "Afficher", {online=true})
-                }) else null,
+                onPrimary={mapState.clear();if(retainedRecap || usableSelection!=null || outingActive || trackingRoute) enterOuting() else {plannerOpen=true}},
+                primaryFr=if(pickOnMap) null else if(retainedRecap || usableSelection!=null || outingActive || trackingRoute) mapEntryLabel else "Tracer un parcours",
+                secondaryFr=if(pickOnMap) null else if(retainedRecap || usableSelection!=null || outingActive || trackingRoute) "Tracer un parcours" else startEntry.labelFr,
+                // Recette 18/11 : sans sortie en cours, les deux départs attendent derrière un bouton rond sur le côté.
+                threeD=mapControls.threeD, onToggle3D={mapControls.toggle3D()},
+                actionsCollapsed=!(retainedRecap || usableSelection!=null || outingActive || trackingRoute),
+                onSecondary={mapState.clear();if(retainedRecap || usableSelection!=null || outingActive || trackingRoute) {plannerOpen=true} else enterOuting()},
+                notice=when {
+                    pickOnMap -> ({
+                        OutdoorNotice2027(pickOnMapNoticeFr(fieldPendingPlace, searchingStop != null, searchingVenue), "Annuler", {pickOnMap=false;pendingIndex=-1;searchingStop=null;editingStopId=null;searchingVenue=false;placeLookup=false;query="";plannerOpen=true})
+                    })
+                    else -> null
+                },
+                bottomNotice=focusedSearchPlace?.takeIf { searchPlaceNoticeVisible && !plannerOpen && !pickOnMap }?.let { place ->
+                    { OutdoorSearchPlaceNotice2027(place.label,
+                        onRouteTo={useSearchedPlace(place,arrival=true)},
+                        onStartFrom={useSearchedPlace(place)},
+                        onDismiss={if(screenOwner.get() && vm.routePlannerPrivateDraft.current===privateDraft)mapState.dismiss(place)},
+                        sourceIdentity=PlaceSearchSelection.key(place)) }
+                } ?: mapControls.tappedPoi?.takeIf { !plannerOpen && !pickOnMap }?.let { poi ->
+                    { val facts by localFactsAt(vm, poi.point); OutdoorPoiNotice2027(poi, { mapControls.tappedPoi = null }, facts) }
+                } ?: inspectedRoutePoint?.takeIf { !plannerOpen && !pickOnMap }?.let { touched ->
+                    // Le chemin touché sur le tracé : surface et difficulté si la base locale connaît ce chemin (sinon aucune fiche).
+                    { val facts by localFactsAt(vm, touched)
+                        facts?.path?.takeIf { MapPoiReading.pathFactsFr(it).size > 1 }?.let { path -> OutdoorPathNotice2027(path) { inspectedRoutePoint = null } } }
+                },
                 panel=if(plannerOpen) OutdoorPanel2027(outdoorSheet, {outdoorSheet=it},
-                    header={OutdoorPanelTitle2027(state.selected?.name ?: "Tracer un parcours", {plannerOpen=false})},
-                    body={PlannerBody()},
-                    actions={Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-                        state.selected?.let { OutlinedButton({outdoorSheet=OutdoorSheet.FULL;uiScope.launch {pageScroll.animateScrollTo(offlineY)}},Modifier.weight(1f).heightIn(min=48.dp)) {Text("Carte sans réseau")} }
-                        Button({enterOuting()},Modifier.weight(1f).heightIn(min=48.dp).testTag("recording-start"), enabled=state.selected==null || usableSelection!=null || outingActive || trackingRoute) {Text(startEntry.labelFr)}
+                    header={
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                            Text(if (advancedSection == null) "Itinéraire" else advancedSection.orEmpty(), Modifier.weight(1f), style = MaterialTheme.typography.titleLarge)
+                            Box {
+                                IconButton({ routeMenuOpen = true }, Modifier.semantics { contentDescription = "Plus d’options d’itinéraire" }) { Icon(SportIcons.More, null) }
+                                DropdownMenu(routeMenuOpen, { routeMenuOpen = false }) {
+                                    listOf("Circuit ou aller-retour", "Préparer la carte sans réseau", "Importer un parcours", "Expéditions et carnet", "Restaurer une trace GPS", "Comment c’est calculé").forEach { title ->
+                                        DropdownMenuItem(text = { Text(title) }, onClick = {
+                                            routeMenuOpen = false
+                                            when (title) {
+                                                "Expéditions et carnet" -> universeOpen = true
+                                                else -> advancedSection = title
+                                            }
+                                        })
+                                    }
+                                }
+                            }
+                            // Recette du 20/11 : un geste clair pour revenir à la carte libre, le parcours restant affiché.
+                            if (advancedSection == null) IconButton({ plannerOpen = false },
+                                Modifier.testTag("outdoor-panel-minimize").semantics { contentDescription = "Réduire, revenir à la carte" }) { Icon(SportIcons.ChevronDown, null) }
+                            IconButton({ if (advancedSection == null) requestClear("all") else { advancedSection = null } } /* V1.1 : « Fermer » ne ferme que la section */,
+                                Modifier.testTag("outdoor-panel-close").semantics { contentDescription = if (advancedSection == null) "Effacer l’itinéraire" else "Fermer" }) { Icon(SportIcons.Close, null) }
+                        }
+                    },
+                    body={Column {
+                        privateDraft.assistantTransferIssue.value?.let { Text(it,Modifier.testTag("assistant-route-transfer-expired"),color=MaterialTheme.colorScheme.error) }
+                        when (advancedSection) { null -> SimplePlannerBody(); "Circuit ou aller-retour" -> PlannerBody(); else -> OverflowBody() }
                     }},
+                    actions={if (advancedSection == null || advancedSection == "Circuit ou aller-retour") Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    // Aucun parcours : « Sortie libre » démarre un enregistrement sans itinéraire (enterOuting). « Commencer » seulement avec un parcours choisi.
+                    val nothingYet = !operationBusy && usableSelection == null && !outingActive && !trackingRoute && state.selected == null
+                    val canStartRoute = !operationBusy && (usableSelection != null || outingActive || trackingRoute)
+                    if (nothingYet) Text("Indique un départ et une distance ou une arrivée : le parcours s'affichera ici, prêt à démarrer.",
+                        style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    else if (!canStartRoute && !operationBusy)
+                        Text("Choisis ou calcule un parcours pour pouvoir commencer.", style = MaterialTheme.typography.bodySmall)
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Button({ enterOuting() }, Modifier.weight(1f).heightIn(min = 48.dp).testTag("recording-start"),
+                            enabled = canStartRoute || nothingYet) {
+                            Text(when {
+                                outingActive || trackingRoute -> startEntry.labelFr
+                                nothingYet -> com.programmesport.experience.outdoor.OutdoorStart.FREE_TITLE_FR
+                                else -> "Commencer"
+                            })
+                        }
+                        if (advancedSection == null && !nothingYet) OutlinedButton({ usableSelection?.let { vm.save("route", it.id, Codec.json.encodeToString(it), it.computedAt) } },
+                            Modifier.weight(1f).heightIn(min = 48.dp).testTag("outdoor-save"), enabled = !operationBusy && usableSelection != null) { Text("Enregistrer") }
+                    } }},
                     onDismiss={plannerOpen=false}, scrollState=pageScroll,actionsWhenPeek=true) else null,
             )
-            if(searchOpen) OutdoorSearchOverlay2027(query, {query=it;pendingIndex=-1},
-                state.places.mapIndexed { i,p -> PlaceResult2027(i.toString(),p.label,null,null) },
-                onPick={hit -> pendingIndex=hit.id.toInt();searchOpen=false;plannerOpen=true;outdoorSheet=OutdoorSheet.FULL},
-                onClose={searchOpen=false},
-                statusFr=if(state.loading) "Recherche…" else state.error,
-            )
+            if(searchOpen) {
+                val searchPlaces=PlaceSearchPresentation.results(state.places, recentPlaces, query)
+                val displayedQuery=query
+                val displayedTarget=fieldSearchTarget
+                val displayedStop=searchingStop
+                val displayedEdit=editingStopId
+                val displayedVenue=searchingVenue
+                val displayedAround=searchAround
+                val searchOwner=remember(privateDraft,displayedQuery,displayedTarget,displayedStop,displayedEdit,
+                    displayedVenue,displayedAround,renderedOperation) {java.util.concurrent.atomic.AtomicBoolean(true)}
+                DisposableEffect(searchOwner) {onDispose {searchOwner.set(false)}}
+                fun currentSearch()=searchOwner.get() && screenOwner.get() &&
+                    vm.routePlannerPrivateDraft.current===privateDraft && searchOpen && query==displayedQuery &&
+                    fieldSearchTarget==displayedTarget && searchingStop==displayedStop && editingStopId==displayedEdit &&
+                    searchingVenue==displayedVenue && searchAround==displayedAround && controller.isCurrent(renderedOperation)
+                // Recette S21+ (C1) : frapper vite ne doit perdre aucune lettre. La saisie exige seulement que la recherche
+                // soit encore à cet écran ; l'égalité avec l'état affiché (qui retarde d'une recomposition) reste exigée au choix.
+                fun ownsSearch()=searchOwner.get() && screenOwner.get() && vm.routePlannerPrivateDraft.current===privateDraft && searchOpen
+                OutdoorSearchOverlay2027(query, {if(ownsSearch()) {
+                    query=it;pendingIndex=-1;fieldPendingPlace=null;controller.dismissPlaces(renderedOperation)
+                }},
+                    searchPlaces.map { p -> PlaceResult2027(PlaceSearchSelection.key(p),PlaceSearchPresentation.name(p),PlaceSearchPresentation.detail(p,searchPlaces),null,PlaceSearchPresentation.icon(p)) },
+                    onPick={hit -> if(currentSearch())PlaceSearchSelection.resolveCurrent(hit.id,searchPlaces,
+                        PlaceSearchPresentation.results(controller.state.value.places,PlaceSearchPresentation.readRecent(recentPlacesJson),query))?.let {place ->
+                        searchOwner.set(false)
+                        controller.dismissPlaces(renderedOperation)
+                        rememberPlace(place)
+                        focusManager.clearFocus(); keyboard?.hide()
+                        // V1.1 lot 6 : le zoom suit le type de lieu.
+                        val placeZoom=when (place.ignType) { "municipality" -> 12.0; "street" -> 15.5; "housenumber" -> 16.5
+                            else -> if (place.kind?.contains("sommet", true) == true || place.kind == "peak") 14.5 else 15.0 }
+                        mapState.measuredFraming.explicitViewport(consultedTraceIdLocal!=null,consultedTraceIdLocal)
+                        mapState.requestCenter(place.point,placeZoom)
+                        if (fieldSearchTarget != null) {
+                            fieldPendingPlace = place
+                            pendingIndex = state.places.indexOf(place)
+                            searchOpen = false; suggestions = false; plannerOpen = true
+                        } else {
+                        focusedSearchPlace=place;searchPlaceNoticeVisible=true
+                        pendingIndex=-1;searchOpen=false;plannerOpen=false;placeLookup=false;suggestions=false
+                        }
+                    } },
+                    onClose={if(currentSearch()) {searchOwner.set(false);closePlaceSearch()}},
+                    // Recette 20/11 : un échec de la recherche mondiale se dit, au lieu d'une liste seulement française.
+                    statusFr=if(state.loading) "Recherche…" else state.error ?: controller.searchFailureFr?.takeIf { query.length >= 3 },
+                )
+            }
+            longPressPoint?.let { point ->
+                AlertDialog(onDismissRequest = { longPressPoint = null },
+                    title = { Text("Ce point sur la carte") },
+                    text = { Column {
+                        listOf("Départ ici", "Arrivée ici", "Ajouter une étape ici").forEachIndexed { index, title ->
+                            TextButton({
+                                advancedSection = null
+                                fieldPendingPlace = null; editingStopId = if (index == 1) stops.lastOrNull()?.id else null
+                                searchingVenue = false
+                                searchingStop = when (index) { 0 -> null; 1 -> stops.lastIndex.coerceAtLeast(0); else -> (stops.size - 1).coerceAtLeast(0) }
+                                fieldSearchTarget = when (index) { 0 -> "departure"; 1 -> "arrival"; else -> "stage" }
+                                choose(point, when (index) { 0 -> "Départ choisi sur la carte"; 1 -> "Arrivée choisie sur la carte"; else -> "Étape choisie sur la carte" })
+                                longPressPoint = null
+                            }) { Text(title) }
+                        }
+                    } },
+                    confirmButton = { TextButton({ longPressPoint = null }) { Text("Annuler") } })
+            }
+            clearTarget?.let { target ->
+                AlertDialog(onDismissRequest = { clearTarget = null; savedRouteToDelete = null },
+                    title = { Text("Supprimer ce parcours enregistré ?") },
+                    confirmButton = { TextButton({
+                        val id = savedRouteToDelete
+                        if (!vm.busy.value) {
+                            if (id != null && controller.state.value.selected == clearExpectedRoute) {
+                                vm.delete("route", id); clearDraft(target)
+                            }
+                            clearTarget = null; savedRouteToDelete = null; clearExpectedRoute = null
+                        }
+                    }, enabled = !operationBusy) { Text("Supprimer") } },
+                    dismissButton = { TextButton({ clearTarget = null; savedRouteToDelete = null }) { Text("Annuler") } })
+            }
             if (universeOpen) {
                 var routeOffset by rememberSaveable { mutableIntStateOf(0) }
                 var pinnedRouteIds by remember { mutableStateOf(emptySet<String>()) }
@@ -1428,9 +1989,8 @@ internal fun RoutePlannerScreen(
                     onPrepareOffline = { route ->
                         universeOpen = false
                         offlineController.select(route)
+                        advancedSection = "Préparer la carte sans réseau"
                         plannerOpen = true
-                        outdoorSheet = OutdoorSheet.FULL
-                        uiScope.launch { pageScroll.animateScrollTo(offlineY) }
                     },
                     onShowOnMap = { id ->
                         universeOpen = false
@@ -1483,25 +2043,29 @@ private fun PlannerPlaceResults(
     query: String,
     phase: com.programmesport.experience.outdoor.PlanningPhase,
     places: List<PlaceResult>,
-    pendingIndex: Int,
+    pendingPlace: PlaceResult?,
     onSelect: (PlaceResult) -> Unit,
     onConfirm: (PlaceResult) -> Unit,
     onPlaceOnMap: () -> Unit,
     onCancel: () -> Unit,
     onRetry: () -> Unit,
 ) {
-    val hits = com.programmesport.experience.outdoor.OutdoorPlanningBinding.placeHits(places)
-    val pending = places.getOrNull(pendingIndex)
-    val chosen = pending?.let { hits.getOrNull(pendingIndex)?.id }
+    val displayed = PlaceSearchPresentation.results(places, query = query)
+    val hits = displayed.map { place ->
+        com.programmesport.experience.outdoor.PlaceHit(PlaceSearchSelection.key(place), PlaceSearchPresentation.name(place), PlaceSearchPresentation.detail(place), place.kind)
+    }
+    val pending = pendingPlace?.takeIf {it in displayed}
+    val chosen = pending?.let(PlaceSearchSelection::key)
+    val scene = com.programmesport.experience.outdoor.OutdoorPlanning.places(query, phase, hits, chosen)
     PlaceSearch2027(
-        com.programmesport.experience.outdoor.OutdoorPlanning.places(query, phase, hits, chosen),
+        scene.copy(lines = scene.lines.mapIndexed { index, line -> line.copy(subtitleFr = PlaceSearchPresentation.detail(displayed[index], displayed)) }),
         onChoose = { id ->
-            val index = id.removePrefix("place-").toIntOrNull() ?: return@PlaceSearch2027
-            places.getOrNull(index)?.let(onSelect)
+            PlaceSearchSelection.resolve(id,displayed)?.let(onSelect)
         },
         onRetry = onRetry,
+        icons = displayed.associate {place ->PlaceSearchSelection.key(place) to PlaceSearchPresentation.icon(place)},
     )
-    if (com.programmesport.experience.outdoor.PlaceAdmission.sharesAName(places)) {
+    if (com.programmesport.experience.outdoor.PlaceAdmission.sharesAName(displayed)) {
         Text(
             "Plusieurs lieux portent exactement ce nom : choisis une ligne. Aucune n’est retenue.",
             modifier = Modifier.testTag("place-homonyms"),
@@ -1510,7 +2074,6 @@ private fun PlannerPlaceResults(
     if (pending != null) {
         val confirmation = remember { BringIntoViewRequester() }
         Column(Modifier.bringIntoViewRequester(confirmation)) {
-            LaunchedEffect(pending) { confirmation.bringIntoView() }
             PlaceConfirmation(pending, onConfirm, onPlaceOnMap, onCancel)
         }
     }
@@ -1529,7 +2092,7 @@ private fun PlaceConfirmation(
         when {
             confirmable -> "Confirme ce point pour l’utiliser. Un simple choix ne crée pas d’étape."
             admission.waterExtent(place) ->
-                "Ce lieu est un lac, un étang ou un cours d’eau. Le point reçu n’est pas une position exacte."
+                "Ce lieu est une étendue d’eau. Choisis un point de départ sur la rive."
             else -> "Ce résultat est imprécis. Il n’est pas retenu comme position exacte."
         },
         modifier = Modifier.testTag("place-admission"),
@@ -1623,10 +2186,31 @@ fun RouteSearchStatus(state: PlannerState, onCancel: () -> Unit, onRetry: () -> 
     }
 }
 
-/** Online map consent predating GPS cannot silently authorize revealing a live viewport. */
+/** D46: map background preference is independent from voluntary GPS activation. */
 internal fun outdoorOnlineAllowed(online:Boolean,privateViewport:Boolean,liveTilesConsent:Boolean):Boolean =
     online && (!privateViewport || liveTilesConsent)
 
 /** The dashboard deliberately excludes route geometry. Read only this page and the open expedition. */
 internal suspend fun readOutdoorRoutes(repo: Repository, pageIds: List<String>, referencedIds: Set<String>): List<RunningRoute> =
     (pageIds + referencedIds).distinct().mapNotNull { repo.route(it) }
+
+/** Ce que la base locale « Données détaillées » sait autour d'un point ; null tant que la lecture n'est pas faite ou hors couverture. */
+@Composable
+private fun localFactsAt(vm: AppModel, point: GeoPoint): androidx.compose.runtime.State<com.programmesport.osmdata.LocalFacts?> =
+    androidx.compose.runtime.produceState<com.programmesport.osmdata.LocalFacts?>(null, point) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { runCatching { vm.osmModules.index.facts(point) }.getOrNull() }
+    }
+
+/** Recette S21+ : dire pourquoi un lieu cherché ne suffit pas, et quel point toucher. Sans lieu en attente : la consigne seule. */
+internal fun pickOnMapNoticeFr(place: PlaceResult?, stop: Boolean, venue: Boolean): String {
+    place ?: return "Touche la carte pour placer le point"
+    val commune = place.ignType == "municipality" || place.kind == "commune" || "commune" in place.categories
+    val what = when {
+        commune -> "une commune entière"
+        place.ignType == "street" -> "une rue entière"
+        place.ignType == "locality" -> "un lieu-dit étendu"
+        else -> "une zone"
+    }
+    val target = if (venue) "le terrain exact" else if (stop) "l'étape exacte" else "le départ exact"
+    return "« ${place.label.substringBefore(" — ").substringBefore(",").trim()} » désigne $what, pas un point précis. Touche la carte pour placer $target."
+}

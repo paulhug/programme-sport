@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.AmbitionDeclarationCreationApplicationJourneyTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-11-02T18:32:56.281Z" hostname="307fb7d058d1" time="8.284">
+  <properties/>
+  <testcase name="theFirstDeclarationIsCreatedEditedDeletedUndoneThenExplicitlyChosenAndAdoptedWithoutAProfileGoal" classname="com.programmesport.adaptive.AmbitionDeclarationCreationApplicationJourneyTest" time="7.912"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

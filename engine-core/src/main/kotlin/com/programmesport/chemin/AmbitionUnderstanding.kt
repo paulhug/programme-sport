@@ -8,12 +8,14 @@ import com.programmesport.chemin.Qualification.Disposition
  * C2 — la compréhension déterministe des formes fréquentes (plan directeur §4.1). Elle couvre ce qu'une table
  * d'ontologie peut reconnaître sans modèle : archétype, disciplines, capacités C0, issue visée. Le modèle local
  * viendra plus tard **compléter** ce qu'elle ne reconnaît pas ; il ne pourra jamais contredire la garde
- * ([AmbitionGuard]) ni ajouter un chiffre absent de la phrase ([AmbitionMagnitudes]).
+ * ([AmbitionGuard]) ni ajouter une grandeur non exprimée ([AmbitionMagnitudes]).
  *
  * Mesure : `CheminC2UnderstandingTest` rejoue le corpus C1 et écrit `build/chemin-c2/REPORT.md`. La généralisation
  * réelle se mesure sur un corpus écrit à l'aveugle (voir `docs/le-chemin/C2-COMPRENDRE.md`).
  */
 object AmbitionUnderstanding {
+
+    private const val ULTRA_SUPERVISION_FR = "Je peux t'accompagner : une course de cette taille demande un encadrement (entraîneur ou club de trail). Je prépare la base et les sorties longues quand tu me donnes tes semaines d'entraînement."
 
     fun understand(phrase: String): AmbitionSpec {
         val q = AmbitionGuard.qualify(phrase)
@@ -22,11 +24,24 @@ object AmbitionUnderstanding {
         if (!q.proceeds) return AmbitionSpec(phrase, q, null, emptyList(), emptyList(), emptyList(), magnitudes, null, horizon, emptyList())
 
         val f = AmbitionText.fold(phrase)
-        val archetypes = archetypes(f)
+        val statedRepetitions = magnitudes.filter { it.kind == Magnitude.Kind.REPS }.singleOrNull()
+            ?.takeIf { magnitudes.none { it.kind == Magnitude.Kind.LOAD || it.kind == Magnitude.Kind.SETS } }
+        val recognized = archetypes(f)
+        val archetypes = if (recognized.isEmpty() && outcome(f, recognized) == AmbitionOutcome.CAPACITY_THRESHOLD &&
+            repetitionGesture(f, statedRepetitions) == "dip")
+            listOf("strength_general") else recognized
         val disciplines = disciplines(f, archetypes)
         val outcome = outcome(f, archetypes)
-        val capacities = capacities(f, archetypes, disciplines, outcome)
-        val qualification = if (accompanied(f, archetypes, disciplines)) Qualification(Disposition.ACCOMPANIED, "supervision",
+        val repetitionTarget = statedRepetitions?.takeIf { it == target(outcome, magnitudes) ||
+            "strength" in disciplines && archetypes.any { a -> a in setOf("road_5k", "road_10k", "road_half", "road_marathon") } }
+        val capacities = capacities(f, archetypes, disciplines, outcome, repetitionTarget)
+        val componentSupervision = disciplines == listOf("unmapped:kitesurf") &&
+            archetypes.all { it == "explore_discipline" } &&
+            !any(f, """feu vert medical""", """lombaire""", """entorse""")
+        val qualification = if (q.disposition == Disposition.OK && identifiedUltra(f, archetypes))
+            Qualification(Disposition.ACCOMPANIED, "supervision", ULTRA_SUPERVISION_FR)
+        else if (accompanied(f, archetypes, disciplines)) Qualification(Disposition.ACCOMPANIED,
+            if (componentSupervision) "component_supervision" else "supervision",
             "Cette pratique s'apprend ou se reprend avec un encadrement qualifié : je prépare le corps, pas la technique ni la sécurité sur place.") else q
         return AmbitionSpec(phrase, qualification, outcome, archetypes, disciplines, capacities, magnitudes,
             target(outcome, magnitudes), horizon, ambiguities(f, archetypes, outcome, magnitudes))
@@ -40,13 +55,13 @@ object AmbitionUnderstanding {
     private val ARCHETYPES = listOf(
         Arch("ironman", listOf("""ironman""", """70\.3""")),
         Arch("triathlon", listOf("""triathlon""", """duathlon""", """aquathlon""", """\bbrick\b""", """velo \d+ ?km puis""")),
-        Arch("body_recomp", listOf("""recomposition""", """\bgras\b""", """graisse""", """mon poids""", """maigrir""", """perdre \d+ ?kg""", """prise de masse""", """tour de taille""", """plus leger""")),
+        Arch("body_recomp", listOf("""recomposition""", """\bgras\b""", """graisse""", """mon poids""", """du poids""", """maigrir""", """mincir""", """perdre \d+ ?kg""", """prise de masse""", """\bseche\b""", """tour de taille""", """plus leger""")),
         Arch("apnea_supervised", listOf("""apnee""")),
         Arch("ski_mountaineering", listOf("""ski (de )?rando""", """ski[- ]alpinisme""", """skimo""", """ski alpin""")),
         Arch("ultra_trail_mountain", listOf("""\bultra""", """diagonale""", """utmb""", """\braid\b""", """\btrek""", """\b(80|100|110|160) ?km""", """nuit sous tente""",
             """\b([5-9]\d|1\d\d) ?km (de )?trail""", """trail (de )?([5-9]\d|1\d\d) ?km""", """\bgr\b.*jours""", """autonomie""")),
-        Arch("road_half", listOf("""\bsemi\b""", """semi-marathon""", """\b21 ?km""", """\bhalf\b""", """course en duo""")),
-        Arch("road_marathon", listOf("""marathon""", """\b42 ?km""", """42,195""")),
+        Arch("road_half", listOf("""\bsemi\b""", """semi-marathon""", """\b21(?:[.,](?:1|0975))?\s*km\b""", """\bhalf\b""", """course en duo""")),
+        Arch("road_marathon", listOf("""marathon""", """\b42(?:[.,]195)?\s*km\b""", """42,195""")),
         Arch("hybrid_race", listOf("""hyrox""", """\bocr\b""", """spartan""", """crossfit""", """\bwod\b""", """tabata""", """burpee""", """thruster""", """race indoor""", """simulacre""",
             """\bsled\b""", """wall ?balls?""", """mud run""", """jump rope""", """corde a sauter""")),
         Arch("swim_endurance", listOf("""\bnag""", """natation""", """crawl""", """piscine""", """eau libre""", """palmes""", """brasse""")),
@@ -61,7 +76,7 @@ object AmbitionUnderstanding {
         Arch("rom_target", listOf("""grand ecart""", """souplesse""", """mobilite""", """amplitude""", """etirement""", """\byoga\b""", """pigeon""", """hip flexor""",
             """equilibre""", """ouvrir mes epaules""", """poignets""", """thoracic""", """toucher mes pieds""", """chevilles""", """lombaire""", """proprioception""",
             """squat grenouille""", """pied intrinseque""", """ischio""")),
-        Arch("strength_general", listOf("""squat""", """developpe""", """traction""", """pompes?\b""", """souleve""", """deadlift""", """hip thrust""", """\bpress\b""",
+        Arch("strength_general", listOf("""musculation""", """\bmuscu\b""", """salle de (sport|muscu)""", """\bfitness\b""", """squat""", """developpe""", """traction""", """pompes?\b""", """souleve""", """deadlift""", """hip thrust""", """\bpress\b""",
             """\brenfo""", """renforce""", """\bforce\b""", """gainage""", """l-sit""", """handstand""", """dead hang""", """\bgrip\b""", """pistol""", """fente""",
             """omoplate""", """scapula""", """porter""", """porte de sac""", """extension de hanche""", """mollets""", """muscle-up""", """farmer""", """planche""",
             """box jumps?""", """kettlebell""", """zercher""", """\bclean\b""", """overhead carry""")),
@@ -200,7 +215,7 @@ object AmbitionUnderstanding {
     private const val AERO = "energy.aerobic_base"
     private fun aero(mod: String) = "$AERO[modality=$mod]"
 
-    private fun capacities(f: String, arch: List<String>, disc: List<String>, outcome: AmbitionOutcome): List<String> {
+    private fun capacities(f: String, arch: List<String>, disc: List<String>, outcome: AmbitionOutcome, repetitionTarget: Magnitude?): List<String> {
         val c = linkedSetOf<String>()
         val time = outcome == AmbitionOutcome.TIME
         for (a in arch) when (a) {
@@ -318,10 +333,22 @@ object AmbitionUnderstanding {
                 }
             }
             "rom_target" -> rom(f, c, arch.size > 1)
-            "strength_general" -> strength(f, c, arch.size > 1)
+            "strength_general" -> strength(f, c, arch.size > 1, repetitionTarget)
             "explore_discipline" -> explore(f, c)
         }
         if (arch.isEmpty()) general(f, c)
+        // A numeric repetition ambition remains present beside a timed road ambition.
+        // Weak archetype pruning must not discard its separately expressed strength requirement.
+        val explicitGrip = any(f, """dead hang""", """\bgrip\b""", """suspension""")
+        if ("strength" in disc && "strength_general" !in arch && repetitionTarget != null)
+            strength(f, c, true, repetitionTarget)
+        // A multi-target programme has no single repetitionTarget. Its named pull-ups still
+        // retain their existing general preparation, without adding an unstated relative-force goal.
+        if ("strength" in disc && "strength_general" !in arch && explicitGrip && has(f, """traction"""))
+            c += "muscle.pull_strength"
+        // A separately named hang/grip remains its own need beside pull-ups. It is neither
+        // certified by pulling strength nor erased when another strength branch wins.
+        if (explicitGrip) c += "muscle.grip_endurance"
         if (has(f, """chaleur""") && "road_5k" !in arch) c += "terrain.heat_tolerance"
         if (has(f, """altitude""")) c += "terrain.altitude_tolerance"
         if (has(f, """recuperer cardiaquement|recuperation cardiaque""")) c += "energy.cardiac_recovery"
@@ -347,8 +374,33 @@ object AmbitionUnderstanding {
         }
     }
 
-    private fun strength(f: String, c: MutableSet<String>, combined: Boolean) {
+    /** CANDIDATE C2/D35: a directly named repetition target, never a force/load equivalence.
+     * No scope, test, personal measurement or dose is selected by this lexical recognition. */
+    private fun repetitionGesture(f: String, target: Magnitude?): String? {
+        if (target == null || target.value.toIntOrNull()?.let { it > 0 } != true) return null
+        val named = Regex("""\b\d+\s*(pompes?|tractions?|dips?)\b""")
+            .matchEntire(AmbitionText.fold(target.raw))?.groupValues?.get(1)?.removeSuffix("s") ?: return null
+        val gestures = Regex("""\b(pompes?|tractions?|dips?)\b""").findAll(f)
+            .map { it.value.removeSuffix("s") }.toSet()
+        if (gestures != setOf(named) || any(f,
+                """\b(force|lest\w*|charges?|kg|kilos?|rm|relative|relative_strength|assiste\w*|elastique\w*|kipping|explosif\w*|renfo\w*|squats?|developpe|muscle-up)\b""",
+                """\b(pas|non|ni|ou|entre|series?)\b""", """[-−]\s*\d""", """\d[.,]\d""", """\d\s*x\s*\d""",
+                """par (jour|semaine)|tous les jours""")) return null
+        return named
+    }
+
+    private fun strength(f: String, c: MutableSet<String>, combined: Boolean, repetitionTarget: Magnitude?) {
+        val repeated = repetitionGesture(f, repetitionTarget)
         when {
+            repeated != null -> {
+                c += when {
+                    repeated == "traction" && repetitionTarget?.value?.toIntOrNull() == 1 -> "muscle.pull_strength[pattern=vertical]"
+                    repeated == "traction" -> "muscle.strength_endurance[pattern=vertical]"
+                    else -> "muscle.strength_endurance"
+                }
+                // Keep the existing complementary need; repetitions do not certify core stability.
+                if (repeated == "pompe" || repeated == "traction" && has(f, """strict""")) c += "muscle.core_stability"
+            }
             combined && has(f, """traction""") -> { c += "muscle.pull_strength"; c += "muscle.relative_strength" }
             combined && has(f, """gainage""") -> c += "muscle.core_stability"
             any(f, """renforcement musculaire complet""", """renfo(rcement)? (complet|general|global)""") -> { c += "muscle.pull_strength"; c += "muscle.push_strength"; c += "muscle.squat_strength"; c += "muscle.hinge_strength"; c += "muscle.core_stability" }
@@ -388,7 +440,7 @@ object AmbitionUnderstanding {
     private fun explore(f: String, c: MutableSet<String>) {
         val u = unmapped(f)
         when {
-            u == "kitesurf" -> { c += "muscle.core_stability"; c += "muscle.grip_strength"; c += "mechanics.balance"; if (!has(f, """force relative""")) c += AERO else c += "muscle.relative_strength"; c += "skill.unmapped:kitesurf" }
+            u == "kitesurf" -> { c += "muscle.core_stability"; c += "muscle.grip_endurance"; c += "mechanics.balance"; if (!has(f, """force relative""")) c += AERO else c += "muscle.relative_strength"; c += "skill.unmapped:kitesurf" }
             u == "sup" -> { c += "muscle.core_stability"; c += "mechanics.balance"; c += AERO; c += "skill.unmapped:stand_up_paddle" }
             u == "salsa" || u == "danse" -> { c += AERO; c += "mechanics.ankle_mobility"; c += "mechanics.joint_stability"; c += "skill.unmapped:dance_${u}" }
             u == "football" -> { c += AERO; c += "energy.anaerobic_capacity"; c += "mechanics.impact_tolerance"; c += "skill.unmapped:football" }
@@ -434,6 +486,15 @@ object AmbitionUnderstanding {
     // ── Encadrement, cible, ambiguïtés ─────────────────────────────────────────────────────────────────────────
 
     private val SUPERVISED_UNMAPPED = setOf("kitesurf", "sup", "canoe", "kayak", "ski_rando", "apnée", "boxe", "judo")
+
+    /** D44: recognizing the ultra is enough for whole-ambition supervision, never for a dose.
+     * These distance forms already belong to C2's ultra category. The broader archetype also
+     * serves trek/autonomy demands, which alone do not identify an ultra race. */
+    private fun identifiedUltra(f: String, arch: List<String>): Boolean =
+        "ultra_trail_mountain" in arch && any(f,
+            """\bultra(?:[- ]?trail)?\b""", """\bdiagonale des fous\b""", """\butmb\b""",
+            """\b(80|100|110|160) ?km\b""", """\b([5-9]\d|1\d\d) ?km (de )?trail\b""",
+            """\btrail (de )?([5-9]\d|1\d\d) ?km\b""")
 
     private fun accompanied(f: String, arch: List<String>, disc: List<String>): Boolean =
         (arch.any { it in setOf("climbing", "combat_conditioning", "apnea_supervised") } && !has(f, """blocage""")) ||

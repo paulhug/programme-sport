@@ -1,0 +1,831 @@
+{
+  "source": "98729d2db0696f158d15f4f5f7ac3abb0aea1f26",
+  "exitCode": 0,
+  "gatePassed": true,
+  "checks": {
+    "actualExitZero": true,
+    "terminalSuccess": true,
+    "exactFiveAppCasesAllPassing": true,
+    "sourceAndSdkUnchanged": true,
+    "screensAndTreesExist": true,
+    "exportsNonempty": true
+  },
+  "reportProvenance": {
+    "app-ui": "/workspace/reception-guard/app-ui/build/test-results/testDebugUnitTest"
+  },
+  "reportLocationNote": "Default central app XML used deliberately; original paths recorded before copying into receipt.",
+  "hostCases": {
+    "passed": 5
+  },
+  "suites": [
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.EmptyStatesTourCaptureTest",
+      "xml": "junit/app-ui/TEST-com.programmesport.adaptive.EmptyStatesTourCaptureTest.xml",
+      "sha256": "75694072ec0e09403324b8a06905721e640d9e05105bbfd65d5d305e02e366e1",
+      "observedOriginalXml": "/workspace/reception-guard/app-ui/build/test-results/testDebugUnitTest/TEST-com.programmesport.adaptive.EmptyStatesTourCaptureTest.xml"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.GridFinishTourCaptureTest",
+      "xml": "junit/app-ui/TEST-com.programmesport.adaptive.GridFinishTourCaptureTest.xml",
+      "sha256": "66200ed60ba4cbae37773cba9841298e44827083323d32d5dcbf91e7f5eaa791",
+      "observedOriginalXml": "/workspace/reception-guard/app-ui/build/test-results/testDebugUnitTest/TEST-com.programmesport.adaptive.GridFinishTourCaptureTest.xml"
+    }
+  ],
+  "cases": [
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.EmptyStatesTourCaptureTest",
+      "case": "tourOfEveryUniverseWithAnEmptyJournal",
+      "status": "passed",
+      "xml": "junit/app-ui/TEST-com.programmesport.adaptive.EmptyStatesTourCaptureTest.xml"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.EmptyStatesTourCaptureTest",
+      "case": "tourOfTheSessionStudio",
+      "status": "passed",
+      "xml": "junit/app-ui/TEST-com.programmesport.adaptive.EmptyStatesTourCaptureTest.xml"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.GridFinishTourCaptureTest",
+      "case": "dark",
+      "status": "passed",
+      "xml": "junit/app-ui/TEST-com.programmesport.adaptive.GridFinishTourCaptureTest.xml"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.GridFinishTourCaptureTest",
+      "case": "large",
+      "status": "passed",
+      "xml": "junit/app-ui/TEST-com.programmesport.adaptive.GridFinishTourCaptureTest.xml"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.GridFinishTourCaptureTest",
+      "case": "light",
+      "status": "passed",
+      "xml": "junit/app-ui/TEST-com.programmesport.adaptive.GridFinishTourCaptureTest.xml"
+    }
+  ],
+  "exportCounts": {
+    "PNG": 62,
+    "semantic-tree": 62
+  },
+  "exports": [
+    {
+      "kind": "PNG",
+      "path": "exports/screenshots/empty-11-assistant.png",
+      "bytes": 129922,
+      "sha256": "931df56030c61eb1c66cf18416105aa799ea2094dce7ec1ac42118460a501d7a"
+    },
+    {
+      "kind": "PNG",
+      "path": "exports/screenshots/empty-02-fil.png",
+      "bytes": 180075,
+      "sha256": "ae5ca4e713ee1ccc801c1e716ac938243bca35fb3a94cfc0bdc81be6ad1b7fc4"
+    },
+    {
+      "kind": "semantic-tree",
+      "path": "exports/screenshots/empty-03-chapitres.txt",
+      "bytes": 15332,
+      "sha256": "e068e6630cf504d6b5e970df1bc4537c62ec672726be30f2c22d7e8ce41fb462"
+    },
+    {
+      "kind": "semantic-tree",
+      "path": "exports/screenshots/empty-21-studio-ajouter-r1.txt",
+      "bytes": 33193,
+      "sha256": "82ea4ac640078008f960e10600c48549e8a5232761b31db9b74b3b7ed76b9431"
+    },
+    {
+      "kind": "semantic-tree",
+      "path": "exports/screenshots/empty-04-entrainer-seances.txt",
+      "bytes": 37096,
+      "sha256": "6b37a4cbba68cce05d5c6a20dbfeaabe0b236762448deea4a2969d29fc373915"
+    },
+    {
+      "kind": "semantic-tree",
+      "path": "exports/screenshots/empty-05-entrainer-programmes.txt",
+      "bytes": 12680,
+      "sha256": "ddc92d747e4da6b390b24bebc0dc8fef0c5002db02ffd9aa707fc06eaaa4c1e1"
+    },
+    {
+      "kind": "semantic-tree",
+      "path": "exports/screenshots/empty-01-jour.txt",
+      "bytes": 49080,
+      "sha256": "18cd899b64ffda7e36a40440c954e9217252e670039eb30aaa0bdfee610d8241"
+    },
+    {
+      "kind": "PNG",
+      "path": "exports/screenshots/empty-22-studio-modeles-r1.png",
+      "bytes": 178091,
+      "sha256": "678f67f077039e678343908ed2a375c7d4e182d3e8759635886031116f64af4d"
+    },
+    {
+      "kind": "semantic-tree",
+      "path": "exports/screenshots/empty-07-explorer.txt",
+      "bytes": 17631,
+      "sha256": "c1321bb51adc0e7699a8f8293df8ccda372b66e33aea5a518c46aaa4e110f813"
+    },
+    {
+      "kind": "semantic-tree",
+      "path": "exports/screenshots/empty-21-studio-ajouter.txt",
+      "bytes": 74936,
+      "sha256": "bc5bb9e646cbb9e4fd4ec1daa5bd66759809226573604d3ff946fb94d4cdf712"
+    },
+    {
+      "kind": "PNG",
+      "path": "exports/screenshots/empty-03-chapitres.png",
+      "bytes": 149358,
+      "sha256": "a5223b386468009fbad570e4f2cf44daad326f6928ccde9ad859f6ddbbb0db6e"
+    },
+    {
+      "kind": "semantic-tree",
+      "path": "exports/screenshots/empty-20-studio-seance.txt",
+      "bytes": 74936,
+      "sha256": "bc5bb9e646cbb9e4fd4ec1daa5bd66759809226573604d3ff946fb94d4cdf712"
+    },
+    {
+      "kind": "PNG",
+      "path": "exports/screenshots/empty-21-studio-ajouter-r1.png",
+      "bytes": 178274,
+      "sha256": "718fe353d106bd1f526f3a29e62e220d3653588960cf63bff1ddcf74f1afadf7"
+    },
+    {
+      "kind": "PNG",
+      "path": "exports/screenshots/empty-10-progres.png",
+      "bytes": 199179,
+      "sha256": "ac173dbc3b2b645515f1e61718f29eaabdba1ca3bc85788fc72e51b503274aa7"
+    },
+    {
+      "kind": "PNG",
+      "path": "exports/screenshots/empty-04-entrainer-seances.png",
+      "bytes": 273280,
+      "sha256": "4aae43987a173939941195e1a9a443d26f354bf97561ed2ecf438d7dc18b9136"
+    },
+    {
+      "kind": "semantic-tree",
+      "path": "exports/screenshots/empty-22-studio-modeles-r1.txt",
+      "bytes": 10565,
+      "sha256": "ef870a6cf726af6928b24b5a8d8d4c1a6c9de7dcd4b3513b3e8428089706e4ac"
+    },
+    {
+      "kind": "PNG",
+      "path": "exports/screenshots/empty-08-corps.png",
+      "bytes": 158788,
+      "sha256": "52635f75aa60c693fbdd575fb28177ea037131e90fdaf558da0fc27192da2e1c"
+    },
+    {
+      "kind": "PNG",
+      "path": "exports/screenshots/empty-06-entrainer-exercices.png",
+      "bytes": 178091,
+      "sha256": "678f67f077039e678343908ed2a375c7d4e182d3e8759635886031116f64af4d"
+    },
+    {
+      "kind": "semantic-tree",
+      "path": "exports/screenshots/empty-02-fil.txt",
+      "bytes": 26986,
+      "sha256": "e84c069b6efef8629ec1d30d8c8612d741f0ac5e8683ae5c2234e5f3287ed9cf"
+    },
+    {
+      "kind": "semantic-tree",
+      "path": "exports/screenshots/empty-09-sante.txt",
+      "bytes": 11243,
+      "sha256": "f55040094f1117a8c95e717930c31f3e9940ec0cd60ce417d408874a4c4d779f"
+    },
+    {
+      "kind": "PNG",
+      "path": "exports/screenshots/empty-05-entrainer-programmes.png",
+      "bytes": 167337,
+      "sha256": "6d840623740d8adf1c04cff9441ca717b5cf674c9a6b2a6b859f7295d9f592ac"
+    },
+    {
+      "kind": "PNG",
+      "path": "exports/screenshots/empty-09-sante.png",
+      "bytes": 162270,
+      "sha256": "25a12fcef06f8849acdb1149d562e0dafacfeb0897d79f3ee3b274eba22573f7"
+    },
+    {
+      "kind": "semantic-tree",
+      "path": "exports/screenshots/empty-10-progres.txt",
+      "bytes": 38069,
+      "sha256": "a419e19c753dbbf9f020410d356ce6ed1a69d8b0dccb600b1e5b19ae1b2c89b2"
+    },
+    {
+      "kind": "PNG",
+      "path": "exports/screenshots/empty-20-studio-seance-r1.png",
+      "bytes": 178091,
+      "sha256": "678f67f077039e678343908ed2a375c7d4e182d3e8759635886031116f64af4d"
+    },
+    {
+      "kind": "semantic-tree",
+      "path": "exports/screenshots/empty-11-assistant.txt",
+      "bytes": 21409,
+      "sha256": "b43bf843546dab822d4d8b35c7f78e34005c8c3a030ad79425ac962a9c6a5f17"
+    },
+    {
+      "kind": "PNG",
+      "path": "exports/screenshots/empty-21-studio-ajouter.png",
+      "bytes": 178246,
+      "sha256": "104e6826b1fd3a41e9c2ba346dc3a7e5ebcd665a3785ac64fc8a3ffec430a571"
+    },
+    {
+      "kind": "PNG",
+      "path": "exports/screenshots/empty-22-studio-modeles.png",
+      "bytes": 178091,
+      "sha256": "678f67f077039e678343908ed2a375c7d4e182d3e8759635886031116f64af4d"
+    },
+    {
+      "kind": "PNG",
+      "path": "exports/screenshots/empty-07-explorer.png",
+      "bytes": 76631,
+      "sha256": "1456147bfa12b585574e7ba139821c39d5bb45f08f0d15c222fd163735c7371f"
+    },
+    {
+      "kind": "PNG",
+      "path": "exports/screenshots/empty-20-studio-seance.png",
+      "bytes": 178091,
+      "sha256": "678f67f077039e678343908ed2a375c7d4e182d3e8759635886031116f64af4d"
+    },
+    {
+      "kind": "semantic-tree",
+      "path": "exports/screenshots/empty-06-entrainer-exercices.txt",
+      "bytes": 74651,
+      "sha256": "2cb8f4779a2fbc3aefa322c3c994a16957b400fb233a98258e4305f374c42584"
+    },
+    {
+      "kind": "semantic-tree",
+      "path": "exports/screenshots/empty-20-studio-seance-r1.txt",
+      "bytes": 33193,
+      "sha256": "82ea4ac640078008f960e10600c48549e8a5232761b31db9b74b3b7ed76b9431"
+    },
+    {
+      "kind": "semantic-tree",
+      "path": "exports/screenshots/empty-22-studio-modeles.txt",
+      "bytes": 74936,
+      "sha256": "bc5bb9e646cbb9e4fd4ec1daa5bd66759809226573604d3ff946fb94d4cdf712"
+    },
+    {
+      "kind": "semantic-tree",
+      "path": "exports/screenshots/empty-08-corps.txt",
+      "bytes": 20756,
+      "sha256": "3ef464242c14ac379fed16d2a9a739adf6924d8fd793de8f020c502bba22041c"
+    },
+    {
+      "kind": "PNG",
+      "path": "exports/screenshots/empty-01-jour.png",
+      "bytes": 259621,
+      "sha256": "d16da6a30e5db06b5506505b2b39edd43588c06cad04d94fffb88afc0978278d"
+    },
+    {
+      "kind": "semantic-tree",
+      "path": "exports/screenshots/grid/grand-08c-parametres-fin.txt",
+      "bytes": 37536,
+      "sha256": "ae8d48bb4a23f5aa63a62889f03cde499e6638c2ff934551714028a7839bddf6"
+    },
+    {
+      "kind": "PNG",
+      "path": "exports/screenshots/grid/clair-01-corps.png",
+      "bytes": 150521,
+      "sha256": "754ac097bbb052260babcae4cf2b3221e16281738d599929d2228a8d058adc86"
+    },
+    {
+      "kind": "PNG",
+      "path": "exports/screenshots/grid/clair-03-fil.png",
+      "bytes": 161276,
+      "sha256": "8f4208cf4f4d512420957fad998edd1ffab55cc2a46118c16647baa3cc470fb3"
+    },
+    {
+      "kind": "semantic-tree",
+      "path": "exports/screenshots/grid/clair-03-fil.txt",
+      "bytes": 30954,
+      "sha256": "bb62ae7962d08e061315de0e79fb5777212d68ca8fc0628d5a82df50aa11c0bf"
+    },
+    {
+      "kind": "PNG",
+      "path": "exports/screenshots/grid/sombre-05-exercices.png",
+      "bytes": 146558,
+      "sha256": "bff0b0368f88324e6eede22cebea8b69feb7545e949cc86e73916caa758bd169"
+    },
+    {
+      "kind": "semantic-tree",
+      "path": "exports/screenshots/grid/sombre-01b-corps-bas.txt",
+      "bytes": 40176,
+      "sha256": "e374e08cbf50f7e433abc251f0a3d86d837a3c469d9f947d529fc0c65bc53797"
+    },
+    {
+      "kind": "semantic-tree",
+      "path": "exports/screenshots/grid/sombre-02-progres.txt",
+      "bytes": 53290,
+      "sha256": "e93cfa2438fce28fa2f404edde475d9a6ba1bcefbf9e0610e36e0e1a834a95b0"
+    },
+    {
+      "kind": "PNG",
+      "path": "exports/screenshots/grid/grand-09-explorer.png",
+      "bytes": 91024,
+      "sha256": "0a593a9157fff74fd82f4faee48a07e05de1d582f459c2b2c1db3ce62f12354d"
+    },
+    {
+      "kind": "PNG",
+      "path": "exports/screenshots/grid/sombre-04b-chapitres-bas.png",
+      "bytes": 112017,
+      "sha256": "0706158a2ebbc2117f6ee9179f129d44e4a42f7d0eade1e0e496619093c8c0c7"
+    },
+    {
+      "kind": "semantic-tree",
+      "path": "exports/screenshots/grid/grand-03b-fil-bas.txt",
+      "bytes": 31075,
+      "sha256": "cbf9fa1e10003381feac5a6ad61455387745d17d305a0c6ea4f65d550b1a4a7d"
+    },
+    {
+      "kind": "PNG",
+      "path": "exports/screenshots/grid/grand-08-parametres.png",
+      "bytes": 220474,
+      "sha256": "cc804f639d7da5588deef2c12c6f50933222aad67142602e2dc8a7e591df6347"
+    },
+    {
+      "kind": "PNG",
+      "path": "exports/screenshots/grid/grand-03-fil.png",
+      "bytes": 174412,
+      "sha256": "db9e2b22337585e7cf8c638785e1a7272e839b8ce4eceb5d74767b2383d6b300"
+    },
+    {
+      "kind": "PNG",
+      "path": "exports/screenshots/grid/clair-08-parametres.png",
+      "bytes": 175280,
+      "sha256": "5b0266e93d21dfae3368ab5f4d5dfff4b04bc53fa1d52bfe703bca0d00c336a4"
+    },
+    {
+      "kind": "PNG",
+      "path": "exports/screenshots/grid/sombre-03b-fil-bas.png",
+      "bytes": 94735,
+      "sha256": "16039543e1dd3b1de84ddfd216c94b545e6d1f724b1ce2e1d7aa13f4aaa6648b"
+    },
+    {
+      "kind": "semantic-tree",
+      "path": "exports/screenshots/grid/clair-04b-chapitres-bas.txt",
+      "bytes": 59697,
+      "sha256": "2031853317e15c51d5e815b22fe21f8cc0d41d0b0212d05c91bc1cb5349338c9"
+    },
+    {
+      "kind": "semantic-tree",
+      "path": "exports/screenshots/grid/sombre-04-chapitres.txt",
+      "bytes": 39505,
+      "sha256": "7ddf08f760271a9a9318d40b4e51ab6b90d2c388a6b430cccd9569820315b19c"
+    },
+    {
+      "kind": "PNG",
+      "path": "exports/screenshots/grid/grand-03b-fil-bas.png",
+      "bytes": 102482,
+      "sha256": "d53997dafc1d3ae0e7d488d5bba9ee8782bcec3e5b9de8dde3653f4e21646a88"
+    },
+    {
+      "kind": "semantic-tree",
+      "path": "exports/screenshots/grid/sombre-01-corps.txt",
+      "bytes": 40144,
+      "sha256": "e5c883ba4109b02256b63e2af4fae1a29f4721306573db52e9809206bdf2a905"
+    },
+    {
+      "kind": "semantic-tree",
+      "path": "exports/screenshots/grid/grand-08b-parametres-bas.txt",
+      "bytes": 37481,
+      "sha256": "d8ad6cfbb19679ec781ae24f66d2f189ece43cb58f36bf0fe76e4a4704895095"
+    },
+    {
+      "kind": "PNG",
+      "path": "exports/screenshots/grid/sombre-04-chapitres.png",
+      "bytes": 166374,
+      "sha256": "b2fe15a451aea03e060370d7e4df2e8389604092bd8b1551e7f55c8ece724370"
+    },
+    {
+      "kind": "semantic-tree",
+      "path": "exports/screenshots/grid/grand-01b-corps-bas.txt",
+      "bytes": 40334,
+      "sha256": "51325ade48fd3bdc3ba0e2ceea2132cb81da4d3df78696d6a582bf64fe660a4a"
+    },
+    {
+      "kind": "PNG",
+      "path": "exports/screenshots/grid/sombre-08c-parametres-fin.png",
+      "bytes": 118676,
+      "sha256": "f5329d70d47f333f74278505f8f8f96524286b91f09e2ff23d3e5a9ca5a8c91f"
+    },
+    {
+      "kind": "semantic-tree",
+      "path": "exports/screenshots/grid/grand-06-fiche-exercice.txt",
+      "bytes": 45430,
+      "sha256": "a882b87ca5c97ec4eed52b153795524657bf9ae6b303464f2133314b94dab25f"
+    },
+    {
+      "kind": "semantic-tree",
+      "path": "exports/screenshots/grid/clair-03b-fil-bas.txt",
+      "bytes": 30952,
+      "sha256": "badf7cc164b9a214c34842cacca1701deb0ed2992393773197577362a7dbc017"
+    },
+    {
+      "kind": "semantic-tree",
+      "path": "exports/screenshots/grid/grand-02b-progres-bas.txt",
+      "bytes": 53486,
+      "sha256": "7822880898046635d538ef6271f39c5e2a410d6769c221e78112ebe70c4e5625"
+    },
+    {
+      "kind": "PNG",
+      "path": "exports/screenshots/grid/grand-07-studio.png",
+      "bytes": 59380,
+      "sha256": "89a34c0b364a85581bb334da563a9363210071de4e8b8da5f9185d0c38ad438d"
+    },
+    {
+      "kind": "PNG",
+      "path": "exports/screenshots/grid/sombre-03-fil.png",
+      "bytes": 155333,
+      "sha256": "63e50b17e0495287c6f50bc90562ea75ab6f6036235a543b592675a2a43c68ff"
+    },
+    {
+      "kind": "semantic-tree",
+      "path": "exports/screenshots/grid/clair-08b-parametres-bas.txt",
+      "bytes": 37591,
+      "sha256": "7d8f3f2ae4433a3dbecc69e502306dca051902430511c0a748b9f11bcc076037"
+    },
+    {
+      "kind": "semantic-tree",
+      "path": "exports/screenshots/grid/clair-07-studio.txt",
+      "bytes": 33308,
+      "sha256": "958b715a865e934fd282c8628c3b0f32b9b1545aa6f23d384bf005bca6bd0073"
+    },
+    {
+      "kind": "semantic-tree",
+      "path": "exports/screenshots/grid/sombre-08b-parametres-bas.txt",
+      "bytes": 37468,
+      "sha256": "a76505b971b165ba42dcce2188a224b26af1830b69c7f3d4615659d651b2b002"
+    },
+    {
+      "kind": "semantic-tree",
+      "path": "exports/screenshots/grid/grand-09-explorer.txt",
+      "bytes": 16884,
+      "sha256": "a9434db970d1f8d5699d57cda92bb86141c5ac78d15ef9b622d59648ee4f8741"
+    },
+    {
+      "kind": "semantic-tree",
+      "path": "exports/screenshots/grid/clair-01-corps.txt",
+      "bytes": 40139,
+      "sha256": "f33942a08558c67a094f1bb0cb69eccda8c611bf90630874c578f02e07e31287"
+    },
+    {
+      "kind": "PNG",
+      "path": "exports/screenshots/grid/sombre-08b-parametres-bas.png",
+      "bytes": 202460,
+      "sha256": "09282c08356fa597cbd1cdd904e008f4405a9569cd157bb0e51a4ec8bce62ec4"
+    },
+    {
+      "kind": "semantic-tree",
+      "path": "exports/screenshots/grid/grand-01-corps.txt",
+      "bytes": 40343,
+      "sha256": "847bcda69f9f7144870ce7186e6ea0de5fffc7cbfb2bd9a78ce57068204c21d1"
+    },
+    {
+      "kind": "semantic-tree",
+      "path": "exports/screenshots/grid/sombre-08c-parametres-fin.txt",
+      "bytes": 37570,
+      "sha256": "70dbaa7a3e8ad68bd2454d8ee57e18c6c9d6fb29464fc21cd2784c8ed01dfd2e"
+    },
+    {
+      "kind": "semantic-tree",
+      "path": "exports/screenshots/grid/clair-02b-progres-bas.txt",
+      "bytes": 53330,
+      "sha256": "e8826156c5355d1c178bad7680e748195d879b8c53770d790810283924b1d9f3"
+    },
+    {
+      "kind": "PNG",
+      "path": "exports/screenshots/grid/clair-07-studio.png",
+      "bytes": 49126,
+      "sha256": "5f172418df6afe7f685a221a506536d21b44e3a55e7c644721afe6d43e542905"
+    },
+    {
+      "kind": "PNG",
+      "path": "exports/screenshots/grid/sombre-01-corps.png",
+      "bytes": 144458,
+      "sha256": "83c2d8612dd7510d1cb6e1ca10ec5680c3cf206921f19bf1f049ec83c6f2d2e2"
+    },
+    {
+      "kind": "semantic-tree",
+      "path": "exports/screenshots/grid/grand-07-studio.txt",
+      "bytes": 33206,
+      "sha256": "329d286ac088da49b57fa47d8b6585148589ed7cbce31f67b54aaac7b0049db9"
+    },
+    {
+      "kind": "PNG",
+      "path": "exports/screenshots/grid/clair-03b-fil-bas.png",
+      "bytes": 98030,
+      "sha256": "0369f10541fbdc0ab7dd3ae7c343b5386eff2cf89164e1df8be2675905f6df88"
+    },
+    {
+      "kind": "PNG",
+      "path": "exports/screenshots/grid/clair-04b-chapitres-bas.png",
+      "bytes": 114741,
+      "sha256": "e120177f0ab4deb7e6834987cad0a126c319eeed1b699311e563672823de0e0a"
+    },
+    {
+      "kind": "semantic-tree",
+      "path": "exports/screenshots/grid/clair-08c-parametres-fin.txt",
+      "bytes": 37693,
+      "sha256": "bd09a07614fd763696f0c88ae222639b2cd9a4cb3dab94cf0579351bdaeafdca"
+    },
+    {
+      "kind": "semantic-tree",
+      "path": "exports/screenshots/grid/clair-01b-corps-bas.txt",
+      "bytes": 40171,
+      "sha256": "27f8cdec48ea3304498ae56d37d6c14086618cc2b0f776f9433af4931cccac93"
+    },
+    {
+      "kind": "PNG",
+      "path": "exports/screenshots/grid/clair-08b-parametres-bas.png",
+      "bytes": 183515,
+      "sha256": "50e8fddc63811b21a5c7a3621f4d88035bf463dc8eaa94d88fc378f4273e8e2c"
+    },
+    {
+      "kind": "semantic-tree",
+      "path": "exports/screenshots/grid/clair-06-fiche-exercice.txt",
+      "bytes": 45549,
+      "sha256": "11465dbeae4c6bd31c98473181575315ca4bb2c81176299338d83cec6f1e08bc"
+    },
+    {
+      "kind": "semantic-tree",
+      "path": "exports/screenshots/grid/grand-08-parametres.txt",
+      "bytes": 37497,
+      "sha256": "0e053f0d7161e9920d6bdc35508b2f96bc3f2e738cb27f85fa7cdcb9af8659a2"
+    },
+    {
+      "kind": "PNG",
+      "path": "exports/screenshots/grid/grand-04-chapitres.png",
+      "bytes": 192095,
+      "sha256": "245c27c968c99081887cb155f6209f49f0bde8bed9da7029a2eb58ce39bf5582"
+    },
+    {
+      "kind": "semantic-tree",
+      "path": "exports/screenshots/grid/sombre-08-parametres.txt",
+      "bytes": 37454,
+      "sha256": "5156387ae4712bce1b5e8231812ff78a578053aeeaa6e653228829bf2ce957a0"
+    },
+    {
+      "kind": "PNG",
+      "path": "exports/screenshots/grid/sombre-01b-corps-bas.png",
+      "bytes": 92430,
+      "sha256": "7b0914617947d516493eb9d7105f403798c5ee84d6fb2d774fe3d32ad2fe1a42"
+    },
+    {
+      "kind": "semantic-tree",
+      "path": "exports/screenshots/grid/clair-04-chapitres.txt",
+      "bytes": 39591,
+      "sha256": "32ff09c676f079086045cebb6eff1889b4eb8e0a38c94165ff4d6733232b582f"
+    },
+    {
+      "kind": "semantic-tree",
+      "path": "exports/screenshots/grid/grand-04-chapitres.txt",
+      "bytes": 17192,
+      "sha256": "2781f814edc5bc84e79a1b66d4c6f0fed11e943a930d061f9779af0fb4dfc2ae"
+    },
+    {
+      "kind": "PNG",
+      "path": "exports/screenshots/grid/grand-04b-chapitres-bas.png",
+      "bytes": 122629,
+      "sha256": "3f7e6fa5e21d1f32631618a72501b53706011e3a67055010c0dcda3581f0f4f6"
+    },
+    {
+      "kind": "semantic-tree",
+      "path": "exports/screenshots/grid/sombre-05-exercices.txt",
+      "bytes": 76157,
+      "sha256": "65ae26ca7f1988723d7f790c55e1b4d3fa34eb88e760b0a665ef468a4f7f4af6"
+    },
+    {
+      "kind": "PNG",
+      "path": "exports/screenshots/grid/clair-09-explorer.png",
+      "bytes": 73726,
+      "sha256": "66ae6afee6de95cadc9fa7e30521c8b2cea136b4b29c7d9ce819f5088838137e"
+    },
+    {
+      "kind": "semantic-tree",
+      "path": "exports/screenshots/grid/clair-09-explorer.txt",
+      "bytes": 17730,
+      "sha256": "ce0fb23d0ffe229d27de97f7534198668c2fb5b696163777f839a06206ed3254"
+    },
+    {
+      "kind": "PNG",
+      "path": "exports/screenshots/grid/clair-08c-parametres-fin.png",
+      "bytes": 121105,
+      "sha256": "34eaaaa9a0bd3d8f7d1651f1f48d5bf7882e52f8f754d8a051f5a4ade2e56247"
+    },
+    {
+      "kind": "PNG",
+      "path": "exports/screenshots/grid/grand-01b-corps-bas.png",
+      "bytes": 118219,
+      "sha256": "b641db73aa6157e4ef592e4d81611601dad3f74660b98ea0568dca8121e69643"
+    },
+    {
+      "kind": "PNG",
+      "path": "exports/screenshots/grid/sombre-06-fiche-exercice.png",
+      "bytes": 169362,
+      "sha256": "a27ab7e99aaf38905b8b62ac317aca743e57116dcc75466c2a2e132bf4d51072"
+    },
+    {
+      "kind": "PNG",
+      "path": "exports/screenshots/grid/grand-06-fiche-exercice.png",
+      "bytes": 185898,
+      "sha256": "31954107006a1390711f59f6cae93365d4daf33a60ebb2330c9ddb436633d58c"
+    },
+    {
+      "kind": "semantic-tree",
+      "path": "exports/screenshots/grid/sombre-07-studio.txt",
+      "bytes": 33199,
+      "sha256": "640c0862d7c820cdbdf079fe078451a14b1bac2497972679afa4ec50acefdb99"
+    },
+    {
+      "kind": "PNG",
+      "path": "exports/screenshots/grid/grand-02-progres.png",
+      "bytes": 157587,
+      "sha256": "8ae64eb4b8078bb06dcd8e0f179adb0432b422ff3c86c95fb333489f76149335"
+    },
+    {
+      "kind": "PNG",
+      "path": "exports/screenshots/grid/clair-01b-corps-bas.png",
+      "bytes": 99078,
+      "sha256": "49d84628eba82b2d7b60421112d138515158dbc4e8de32fbf4c2681e2efe63e6"
+    },
+    {
+      "kind": "PNG",
+      "path": "exports/screenshots/grid/grand-08c-parametres-fin.png",
+      "bytes": 110075,
+      "sha256": "1c0f065251b124e1a6981ab513e89e4e0da51344027932252ed2ecb5c87694d6"
+    },
+    {
+      "kind": "PNG",
+      "path": "exports/screenshots/grid/clair-04-chapitres.png",
+      "bytes": 171062,
+      "sha256": "f2ce793842bb47cfe188e6e94c1f8fa18ff3a28c4019aa6d4428cf98dc82c02b"
+    },
+    {
+      "kind": "semantic-tree",
+      "path": "exports/screenshots/grid/sombre-03b-fil-bas.txt",
+      "bytes": 30873,
+      "sha256": "3aa3a569a9a8c691d38025b0c09eaad77f8c24e900979def021a7cfab9f76190"
+    },
+    {
+      "kind": "semantic-tree",
+      "path": "exports/screenshots/grid/clair-02-progres.txt",
+      "bytes": 53347,
+      "sha256": "95ca454f4265665cec8bd3c93d009a59a9804a3f41fde2a37aa558d3d001db04"
+    },
+    {
+      "kind": "PNG",
+      "path": "exports/screenshots/grid/clair-05-exercices.png",
+      "bytes": 149052,
+      "sha256": "d82b58006ea9a969d8e33dc1c30a624de5d10dcc49499971775637ebb3d7298b"
+    },
+    {
+      "kind": "semantic-tree",
+      "path": "exports/screenshots/grid/sombre-06-fiche-exercice.txt",
+      "bytes": 45407,
+      "sha256": "d7a950d29ac7ece0f882ec2098ee0e8e49dea4bee8f3c2660f9ede8503626b9e"
+    },
+    {
+      "kind": "semantic-tree",
+      "path": "exports/screenshots/grid/clair-08-parametres.txt",
+      "bytes": 37577,
+      "sha256": "df701ed46db1a41df80c6e3cc45beb3111b0942bd88864accc5eef92d38be4d3"
+    },
+    {
+      "kind": "PNG",
+      "path": "exports/screenshots/grid/clair-06-fiche-exercice.png",
+      "bytes": 157213,
+      "sha256": "30ed4984fff83ffd81a4cd3b265c27aec067ad91261e77587f31282d16f1d193"
+    },
+    {
+      "kind": "semantic-tree",
+      "path": "exports/screenshots/grid/grand-05-exercices.txt",
+      "bytes": 76787,
+      "sha256": "a089973a0983d85c278eed3398c16113c4a9f0a1f731c6e9cedbfd682d3443c5"
+    },
+    {
+      "kind": "semantic-tree",
+      "path": "exports/screenshots/grid/grand-03-fil.txt",
+      "bytes": 31092,
+      "sha256": "cc2e7ead3e1e89b794fee2979e76dfb5042ee97926ce245aea0cebc1cc5387de"
+    },
+    {
+      "kind": "semantic-tree",
+      "path": "exports/screenshots/grid/sombre-02b-progres-bas.txt",
+      "bytes": 53273,
+      "sha256": "c47aff891d14bc8c872b6338eae70fb93a33c08b1661801e1a7da55c4208d126"
+    },
+    {
+      "kind": "PNG",
+      "path": "exports/screenshots/grid/clair-02-progres.png",
+      "bytes": 156290,
+      "sha256": "e3580c52627a59788c3333af4eea5e9a5565f493acad8f3da787a42409aea714"
+    },
+    {
+      "kind": "PNG",
+      "path": "exports/screenshots/grid/sombre-08-parametres.png",
+      "bytes": 170347,
+      "sha256": "d14923a8410e50f3acd278cd594e699f4bb3046afdff94a3cd20c322b0aa3a39"
+    },
+    {
+      "kind": "PNG",
+      "path": "exports/screenshots/grid/clair-02b-progres-bas.png",
+      "bytes": 141121,
+      "sha256": "51df0991fa31d6f3614dbdd060c800dc2e69ffc9a1d770ef42b409db4666625e"
+    },
+    {
+      "kind": "semantic-tree",
+      "path": "exports/screenshots/grid/sombre-09-explorer.txt",
+      "bytes": 17695,
+      "sha256": "6e6fbd49e6852524b785489148f0223fdae013e4cb0d93fb5d1a09419db2b603"
+    },
+    {
+      "kind": "semantic-tree",
+      "path": "exports/screenshots/grid/grand-02-progres.txt",
+      "bytes": 53506,
+      "sha256": "392526ece1255870273ac8a32e0bbdb139c42b448dc360325569c392ae3f914e"
+    },
+    {
+      "kind": "semantic-tree",
+      "path": "exports/screenshots/grid/clair-05-exercices.txt",
+      "bytes": 76387,
+      "sha256": "744522d2f99e72b212e9104b8222fe3a33a9a671041ab7ff38da425932182fa6"
+    },
+    {
+      "kind": "PNG",
+      "path": "exports/screenshots/grid/sombre-07-studio.png",
+      "bytes": 50131,
+      "sha256": "0439b3919b0f49843720fc490a5e476adb66cf50b9ff918d982b89939f2700fe"
+    },
+    {
+      "kind": "semantic-tree",
+      "path": "exports/screenshots/grid/sombre-04b-chapitres-bas.txt",
+      "bytes": 59571,
+      "sha256": "2f4b739739dec994c46fa76567f1635f8383547f9c0b464ddde44a80d9494cf4"
+    },
+    {
+      "kind": "PNG",
+      "path": "exports/screenshots/grid/grand-01-corps.png",
+      "bytes": 152370,
+      "sha256": "996422d0dca8c69ef6e1ec8b5d5441d098197899fc2bdce41e7a4e830ceb0e75"
+    },
+    {
+      "kind": "semantic-tree",
+      "path": "exports/screenshots/grid/grand-04b-chapitres-bas.txt",
+      "bytes": 36625,
+      "sha256": "7d6afafa0a1cd0b4fa8419c321ad9933cc092ffbae96855022afc60f7bb00f71"
+    },
+    {
+      "kind": "PNG",
+      "path": "exports/screenshots/grid/sombre-02b-progres-bas.png",
+      "bytes": 132795,
+      "sha256": "e85867c94624ff39ec0dedd217e58dbe8fde70fcf6e16c105db7ce4f8f4e7148"
+    },
+    {
+      "kind": "PNG",
+      "path": "exports/screenshots/grid/grand-08b-parametres-bas.png",
+      "bytes": 90989,
+      "sha256": "18d8f2d852123f732470a93c59fc2a4912ef7a5ff441605fef8da2cab37c21d2"
+    },
+    {
+      "kind": "PNG",
+      "path": "exports/screenshots/grid/sombre-02-progres.png",
+      "bytes": 148019,
+      "sha256": "6d2620eea5dea29f41ecf71276f31fd5a7621c82ddb54ee0baa69bdf8634bf15"
+    },
+    {
+      "kind": "PNG",
+      "path": "exports/screenshots/grid/grand-05-exercices.png",
+      "bytes": 160237,
+      "sha256": "c83aa6c7278a292e87022c440e5e756bee2bf0f571169cf803993100e3d21040"
+    },
+    {
+      "kind": "PNG",
+      "path": "exports/screenshots/grid/grand-02b-progres-bas.png",
+      "bytes": 156471,
+      "sha256": "e9bc3d1a910d8d5fd3364cb18c3a1340371fe4acdda77098111f3986a163dfde"
+    },
+    {
+      "kind": "PNG",
+      "path": "exports/screenshots/grid/sombre-09-explorer.png",
+      "bytes": 72276,
+      "sha256": "8230f377dd32a79931ec1b6b758c75d9aaea3c1c16c2d9cd2e26cabcd3684297"
+    },
+    {
+      "kind": "semantic-tree",
+      "path": "exports/screenshots/grid/sombre-03-fil.txt",
+      "bytes": 30875,
+      "sha256": "51509a6c7a37970cc894ef806c4229d667fa45d3155d089d80c40463d0455f56"
+    }
+  ],
+  "sourceInputCount": 3170,
+  "deviceCasesExecuted": 0,
+  "limits": [
+    "Five existing app opt-in host export tests only; no aesthetic approval, new illustration admission or physical result.",
+    "Candidate3D was not rerun; its existing one-case pass and SVG exports remain separately archived.",
+    "Five app identities only; Candidate one is separate. No6528-case product rerun."
+  ],
+  "collectedAtUtc": "2026-11-04T03:44:33.618219+00:00"
+}

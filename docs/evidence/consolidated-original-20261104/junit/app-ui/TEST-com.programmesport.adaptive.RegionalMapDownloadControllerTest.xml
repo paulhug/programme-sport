@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.RegionalMapDownloadControllerTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:40:29.601Z" hostname="9539f5c5dc39" time="1.41">
+  <properties/>
+  <testcase name="busyOwnerRejectsSecondStartAndPrivateTransportFailureStaysPrivate" classname="com.programmesport.adaptive.RegionalMapDownloadControllerTest" time="1.164"/>
+  <testcase name="preparationNeverFetchesAndExplicitDownloadSelectsOnlyCompleteArchive" classname="com.programmesport.adaptive.RegionalMapDownloadControllerTest" time="0.144"/>
+  <testcase name="aStaleReviewedPlanCannotStartItsReplacementBeforeTheFirstFetch" classname="com.programmesport.adaptive.RegionalMapDownloadControllerTest" time="0.019"/>
+  <testcase name="cancellationStopsSuspendedTransportAndNeverPublishesPartialArchive" classname="com.programmesport.adaptive.RegionalMapDownloadControllerTest" time="0.023"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

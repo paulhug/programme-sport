@@ -1,0 +1,13 @@
+{
+  "previousRunner": "/workspace/qualification-d47-792-runtime2",
+  "previousOverlay": "/workspace/d47-overlay-792-runtime2",
+  "previousFingerprint": "c18c08023b3d681d7e981551008afceb46b5d9162edb6b311febb527b2ac30d9",
+  "currentFingerprint": "009a3bc9111690831beaa4c042d54c48f9855a70ed993e795bb8f2d792eb6971",
+  "changedInputsOnly": [
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/MapBackgroundPolicyTest.kt"
+  ],
+  "unchangedInputCount": 3182,
+  "replacedClasses": [
+    "com.programmesport.adaptive.MapBackgroundPolicyTest"
+  ]
+}

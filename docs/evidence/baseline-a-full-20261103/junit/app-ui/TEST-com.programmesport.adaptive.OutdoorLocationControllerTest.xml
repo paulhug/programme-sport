@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.OutdoorLocationControllerTest" tests="44" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:38:31.989Z" hostname="9539f5c5dc39" time="0.822">
+  <properties/>
+  <testcase name="aNewOwnerDoesNotRestoreConsentAndOldCallbacksCannotReachItsNewSession[34]" classname="com.programmesport.adaptive.OutdoorLocationControllerTest" time="0.021"/>
+  <testcase name="permissionRevocationDuringPartialRegistrationRemovesAlreadyRegisteredProvider[34]" classname="com.programmesport.adaptive.OutdoorLocationControllerTest" time="0.017"/>
+  <testcase name="disabledDeviceLocationIsClearAndSettingsBroadcastCanResumeAcquisition[34]" classname="com.programmesport.adaptive.OutdoorLocationControllerTest" time="0.04"/>
+  <testcase name="oemGpsPermissionRejectionKeepsWorkingNetworkFallbackWithoutRepeatedRegistration[34]" classname="com.programmesport.adaptive.OutdoorLocationControllerTest" time="0.022"/>
+  <testcase name="backgroundPauseClearsPointAndLatePreviousSessionCallbacksCannotRestoreIt[34]" classname="com.programmesport.adaptive.OutdoorLocationControllerTest" time="0.021"/>
+  <testcase name="noRegistrationOrPointBeforeExplicitConsentEvenWithPermission[34]" classname="com.programmesport.adaptive.OutdoorLocationControllerTest" time="0.018"/>
+  <testcase name="approximatePermissionCanUseGpsWithoutAnyNetworkProvider[34]" classname="com.programmesport.adaptive.OutdoorLocationControllerTest" time="0.019"/>
+  <testcase name="currentRequestsRaceProvidersAndCancelWithoutAcceptingLateOrStaleResult[34]" classname="com.programmesport.adaptive.OutdoorLocationControllerTest" time="0.014"/>
+  <testcase name="unavailableNetworkDoesNotEraseFreshGpsButCannotKeepAnExpiredPoint[34]" classname="com.programmesport.adaptive.OutdoorLocationControllerTest" time="0.012"/>
+  <testcase name="optOutAndDisposalRemoveCallbacksReceiverAndDoNotRestart[34]" classname="com.programmesport.adaptive.OutdoorLocationControllerTest" time="0.013"/>
+  <testcase name="rejectsInvalidFutureStaleAndOutOfOrderFixesWithoutReplacingFreshPoint[34]" classname="com.programmesport.adaptive.OutdoorLocationControllerTest" time="0.012"/>
+  <testcase name="acquisitionCountsOnlyTheVoluntaryObservationAndSeparatesWaitingFromFixAge[34]" classname="com.programmesport.adaptive.OutdoorLocationControllerTest" time="0.013"/>
+  <testcase name="coldAcquisitionBecomesTemporarilyUnavailableButCanRecoverOnRealFix[34]" classname="com.programmesport.adaptive.OutdoorLocationControllerTest" time="0.021"/>
+  <testcase name="preciseRevocationFallsBackToCoarseWithoutRetainingPrecisePointThenDenialStops[34]" classname="com.programmesport.adaptive.OutdoorLocationControllerTest" time="0.015"/>
+  <testcase name="precisePermissionUsesGpsAndPlatformFallbackThenPublishesActualAccuracy[34]" classname="com.programmesport.adaptive.OutdoorLocationControllerTest" time="0.014"/>
+  <testcase name="noAccuracyIsNotInventedAndLastKnownLocationIsNotReadOnOptIn[34]" classname="com.programmesport.adaptive.OutdoorLocationControllerTest" time="0.013"/>
+  <testcase name="missingUsableProviderIsUnavailableAndColdAcquisitionTimesOutWithoutFakePoint[34]" classname="com.programmesport.adaptive.OutdoorLocationControllerTest" time="0.014"/>
+  <testcase name="providerChangeRetainsOnlyFreshFixFromStillAvailableProvider[34]" classname="com.programmesport.adaptive.OutdoorLocationControllerTest" time="0.015"/>
+  <testcase name="activationWithoutPermissionIsDeniedAndDoesNotReadProviders[34]" classname="com.programmesport.adaptive.OutdoorLocationControllerTest" time="0.014"/>
+  <testcase name="stalePointClearsAfterMonotonicDeadlineWithoutWallClockDependence[34]" classname="com.programmesport.adaptive.OutdoorLocationControllerTest" time="0.013"/>
+  <testcase name="pauseRevokesAcquisitionAndOldEmptyCurrentCallbackCannotPolluteTheNextObservation[34]" classname="com.programmesport.adaptive.OutdoorLocationControllerTest" time="0.014"/>
+  <testcase name="approximatePermissionAllowsAndroidProvidersAndKeepsReportedUncertainty[34]" classname="com.programmesport.adaptive.OutdoorLocationControllerTest" time="0.014"/>
+  <testcase name="aNewOwnerDoesNotRestoreConsentAndOldCallbacksCannotReachItsNewSession" classname="com.programmesport.adaptive.OutdoorLocationControllerTest" time="0.026"/>
+  <testcase name="permissionRevocationDuringPartialRegistrationRemovesAlreadyRegisteredProvider" classname="com.programmesport.adaptive.OutdoorLocationControllerTest" time="0.018"/>
+  <testcase name="disabledDeviceLocationIsClearAndSettingsBroadcastCanResumeAcquisition" classname="com.programmesport.adaptive.OutdoorLocationControllerTest" time="0.03"/>
+  <testcase name="oemGpsPermissionRejectionKeepsWorkingNetworkFallbackWithoutRepeatedRegistration" classname="com.programmesport.adaptive.OutdoorLocationControllerTest" time="0.021"/>
+  <testcase name="backgroundPauseClearsPointAndLatePreviousSessionCallbacksCannotRestoreIt" classname="com.programmesport.adaptive.OutdoorLocationControllerTest" time="0.021"/>
+  <testcase name="noRegistrationOrPointBeforeExplicitConsentEvenWithPermission" classname="com.programmesport.adaptive.OutdoorLocationControllerTest" time="0.02"/>
+  <testcase name="approximatePermissionCanUseGpsWithoutAnyNetworkProvider" classname="com.programmesport.adaptive.OutdoorLocationControllerTest" time="0.074"/>
+  <testcase name="currentRequestsRaceProvidersAndCancelWithoutAcceptingLateOrStaleResult" classname="com.programmesport.adaptive.OutdoorLocationControllerTest" time="0.024"/>
+  <testcase name="unavailableNetworkDoesNotEraseFreshGpsButCannotKeepAnExpiredPoint" classname="com.programmesport.adaptive.OutdoorLocationControllerTest" time="0.02"/>
+  <testcase name="optOutAndDisposalRemoveCallbacksReceiverAndDoNotRestart" classname="com.programmesport.adaptive.OutdoorLocationControllerTest" time="0.018"/>
+  <testcase name="rejectsInvalidFutureStaleAndOutOfOrderFixesWithoutReplacingFreshPoint" classname="com.programmesport.adaptive.OutdoorLocationControllerTest" time="0.014"/>
+  <testcase name="acquisitionCountsOnlyTheVoluntaryObservationAndSeparatesWaitingFromFixAge" classname="com.programmesport.adaptive.OutdoorLocationControllerTest" time="0.015"/>
+  <testcase name="coldAcquisitionBecomesTemporarilyUnavailableButCanRecoverOnRealFix" classname="com.programmesport.adaptive.OutdoorLocationControllerTest" time="0.016"/>
+  <testcase name="preciseRevocationFallsBackToCoarseWithoutRetainingPrecisePointThenDenialStops" classname="com.programmesport.adaptive.OutdoorLocationControllerTest" time="0.012"/>
+  <testcase name="precisePermissionUsesGpsAndPlatformFallbackThenPublishesActualAccuracy" classname="com.programmesport.adaptive.OutdoorLocationControllerTest" time="0.013"/>
+  <testcase name="noAccuracyIsNotInventedAndLastKnownLocationIsNotReadOnOptIn" classname="com.programmesport.adaptive.OutdoorLocationControllerTest" time="0.012"/>
+  <testcase name="missingUsableProviderIsUnavailableAndColdAcquisitionTimesOutWithoutFakePoint" classname="com.programmesport.adaptive.OutdoorLocationControllerTest" time="0.013"/>
+  <testcase name="providerChangeRetainsOnlyFreshFixFromStillAvailableProvider" classname="com.programmesport.adaptive.OutdoorLocationControllerTest" time="0.015"/>
+  <testcase name="activationWithoutPermissionIsDeniedAndDoesNotReadProviders" classname="com.programmesport.adaptive.OutdoorLocationControllerTest" time="0.012"/>
+  <testcase name="stalePointClearsAfterMonotonicDeadlineWithoutWallClockDependence" classname="com.programmesport.adaptive.OutdoorLocationControllerTest" time="0.013"/>
+  <testcase name="pauseRevokesAcquisitionAndOldEmptyCurrentCallbackCannotPolluteTheNextObservation" classname="com.programmesport.adaptive.OutdoorLocationControllerTest" time="0.013"/>
+  <testcase name="approximatePermissionAllowsAndroidProvidersAndKeepsReportedUncertainty" classname="com.programmesport.adaptive.OutdoorLocationControllerTest" time="0.014"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[Intent = Intent { act=android.location.MODE_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.location.PROVIDERS_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.location.MODE_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.location.PROVIDERS_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.location.MODE_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.location.PROVIDERS_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.location.MODE_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.location.MODE_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.location.PROVIDERS_CHANGED }; Matching wrappers: [Wrapper[receiver=[com.programmesport.adaptive.OutdoorLocationController$providersChanged$1@3a9470ec], context=[android.app.ContextImpl@181c893b], intentFilter=[android.content.IntentFilter@2cf76e8e]]]
+Intent = Intent { act=android.location.MODE_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.location.PROVIDERS_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.location.MODE_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.location.PROVIDERS_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.location.MODE_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.location.PROVIDERS_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.location.MODE_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.location.PROVIDERS_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.location.MODE_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.location.PROVIDERS_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.location.PROVIDERS_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.location.MODE_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.location.PROVIDERS_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.location.MODE_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.location.PROVIDERS_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.location.MODE_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.location.PROVIDERS_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.location.MODE_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.location.PROVIDERS_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.location.MODE_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.location.PROVIDERS_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.location.MODE_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.location.PROVIDERS_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.location.MODE_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.location.PROVIDERS_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.location.MODE_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.location.PROVIDERS_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.location.MODE_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.location.PROVIDERS_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.location.MODE_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.location.PROVIDERS_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.location.PROVIDERS_CHANGED (has extras) }; Matching wrappers: [Wrapper[receiver=[com.programmesport.adaptive.OutdoorLocationController$providersChanged$1@66f66b1c], context=[android.app.ContextImpl@30149f5e], intentFilter=[android.content.IntentFilter@3c1e5570]]]
+Intent = Intent { act=android.location.PROVIDERS_CHANGED (has extras) }; Matching wrappers: [Wrapper[receiver=[com.programmesport.adaptive.OutdoorLocationController$providersChanged$1@66f66b1c], context=[android.app.ContextImpl@30149f5e], intentFilter=[android.content.IntentFilter@3c1e5570]]]
+Intent = Intent { act=android.location.MODE_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.location.PROVIDERS_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.location.MODE_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.location.PROVIDERS_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.location.MODE_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.location.PROVIDERS_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.location.MODE_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.location.PROVIDERS_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.location.MODE_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.location.PROVIDERS_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.location.MODE_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.location.PROVIDERS_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.location.MODE_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.location.PROVIDERS_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.location.MODE_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.location.MODE_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.location.PROVIDERS_CHANGED }; Matching wrappers: [Wrapper[receiver=[com.programmesport.adaptive.OutdoorLocationController$providersChanged$1@fc823f4], context=[android.app.ContextImpl@af17e1f], intentFilter=[android.content.IntentFilter@72053d8d]]]
+Intent = Intent { act=android.location.MODE_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.location.PROVIDERS_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.location.MODE_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.location.PROVIDERS_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.location.MODE_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.location.PROVIDERS_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.location.MODE_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.location.PROVIDERS_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.location.MODE_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.location.PROVIDERS_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.location.PROVIDERS_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.location.MODE_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.location.PROVIDERS_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.location.MODE_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.location.PROVIDERS_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.location.MODE_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.location.PROVIDERS_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.location.MODE_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.location.PROVIDERS_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.location.MODE_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.location.PROVIDERS_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.location.MODE_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.location.PROVIDERS_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.location.MODE_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.location.PROVIDERS_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.location.MODE_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.location.PROVIDERS_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.location.MODE_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.location.PROVIDERS_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.location.MODE_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.location.PROVIDERS_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.location.PROVIDERS_CHANGED (has extras) }; Matching wrappers: [Wrapper[receiver=[com.programmesport.adaptive.OutdoorLocationController$providersChanged$1@530f65b6], context=[android.app.ContextImpl@6794045], intentFilter=[android.content.IntentFilter@63d41d5a]]]
+Intent = Intent { act=android.location.PROVIDERS_CHANGED (has extras) }; Matching wrappers: [Wrapper[receiver=[com.programmesport.adaptive.OutdoorLocationController$providersChanged$1@530f65b6], context=[android.app.ContextImpl@6794045], intentFilter=[android.content.IntentFilter@63d41d5a]]]
+Intent = Intent { act=android.location.MODE_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.location.PROVIDERS_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.location.MODE_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.location.PROVIDERS_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.location.MODE_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.location.PROVIDERS_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.location.MODE_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.location.PROVIDERS_CHANGED (has extras) }; Matching wrappers: []
+]]></system-err>
+</testsuite>

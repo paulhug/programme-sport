@@ -187,7 +187,7 @@ internal fun AssessmentBatteriesHost(
                             vm.repo.sportSnapshot(vm.pack); undo = null; receipt = "Modification annulée"
                             if (token.restore == null) selected = null
                         }
-                    }, Modifier.heightIn(min = 48.dp)) { Text("Annuler", color = MaterialTheme.colorScheme.inversePrimary) } }
+                    }, Modifier.heightIn(min = 48.dp), enabled = !busy) { Text("Annuler", color = MaterialTheme.colorScheme.inversePrimary) } }
                 }
             }
         }

@@ -1,0 +1,17 @@
+{
+  "sourcePin": "3fab2ce0a47ba430865ecb8f184d0f94fcc5a503",
+  "patch": "/tmp/outdoor-load-failure-test.patch",
+  "sha256": "974de167be4fca01d29e1d1c18eb3f8fc9b5cefa55a05a375c77a14015d3b052",
+  "beforeSha256": "e9bd65db72fe6805093340aec330d02c1f16d34323c7f4738f9b771c19f40a42",
+  "afterSha256": "adf4403f5fbc8da6aa654ae3f153badc5e96c90ad4315bf205dd448bbace1f3c",
+  "scope": "Test only; depends on separate production invalidation607bcef2, does not duplicate it.",
+  "determinism": "Genuine PMTiles installedREADY, payload removed on real disk and nonempty child makes deletion fail. File root.listFiles throws IOException only after installation; actual store.delete uses newly constructed childFile so deletion remains real. Counter proves summaries/load attempted injected failure. No returnnull/orEmpty shortcut.",
+  "assertions": [
+    "READY present before operation",
+    "Actual reread failure reached",
+    "Constant public error; no selected/opened/enabled or unverifiedREADY after failure",
+    "Preference selection cleared; obstruction retained; deletedpayload cannot reopen"
+  ],
+  "existingTests": "Default failure lambda false; previous four fixture users delegate File.listFiles unchanged.",
+  "validation": "gitapplycheck PASS only; no Gradle/runtime executed by reviewer. Parent targeted qualification pending."
+}

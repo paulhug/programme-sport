@@ -1,0 +1,62 @@
+{
+  "checkedUtc": "2026-11-05T04:53:31.354521+00:00",
+  "verdict": "FAVORABLE_DISTINCT_RED_ARCHIVES_NO_POSITIVE_QUALIFICATION",
+  "archives": [
+    {
+      "archive": "/workspace/assistant-hc-red-evidence-reception-20261105/assistant-hc-red-originals.tar.gz",
+      "sha256": "dae7aa45afa11ab3eeaf25f162688b38c5a78ee592b98c63b29725b92575e14f",
+      "originalMembersVerified": 26,
+      "actualCounts": {
+        "PASS": 0,
+        "FAIL": 2,
+        "ERROR": 0,
+        "SKIP": 0
+      },
+      "expectedRedPatternConfirmed": false,
+      "gatePassed": false,
+      "cases": [
+        [
+          "com.programmesport.adaptive.AssistantStopActionTest",
+          "pendingReplyHasANamedImmediateStopWithoutConsumingTheNextDraft"
+        ],
+        [
+          "com.programmesport.adaptive.HealthConnectDataImportTest",
+          "changesRespectExclusiveIntervalEdgesButKeepPointAtWindowStart"
+        ]
+      ],
+      "rootCausalReceiptSha256": "f8f66b9df45e98d519ae39217665033cd3c4103cee21ae4a4563fcf1351ba388"
+    },
+    {
+      "archive": "/workspace/assistant-stop-sdk34-red-evidence-20261105/assistant-stop-sdk34-red-originals.tar.gz",
+      "sha256": "8592ceaa55cddc8716ec11952890fc51625c3dc4325477d14bbf8b888074ae9e",
+      "originalMembersVerified": 25,
+      "actualCounts": {
+        "PASS": 0,
+        "FAIL": 1,
+        "ERROR": 0,
+        "SKIP": 0
+      },
+      "expectedRedPatternConfirmed": true,
+      "gatePassed": false,
+      "cases": [
+        [
+          "com.programmesport.adaptive.AssistantStopActionTest",
+          "pendingReplyHasANamedImmediateStopWithoutConsumingTheNextDraft[34]"
+        ]
+      ],
+      "rootCausalReceiptSha256": "301812bc7410e7043eb25026664030833e123bf606626b0467bb8c9988ff3ba8"
+    }
+  ],
+  "limits": [
+    "OriginalplannedRED3 acquiredonly2, remainsincomplete gatefalse expectedfalse",
+    "SDK34onecasecomplement separate, no compositecampaignqualification",
+    "Rootcausesoriginalreceipts included/byteverified;GREEN3stillpending atassignment",
+    "No rerun/Gradle/ADB/root mutation or physicalclaim"
+  ],
+  "packagingReadmeCorrection": {
+    "sdk34FinishedUtc": "2026-11-05T04:47:34.475134+00:00",
+    "readmeSha256": "cf0d05d07c40b0631ae98e4955e24b742adc7d26ae7109caea1918da68711eb7",
+    "onlyPackagingTextCorrected": true,
+    "archiveOriginalsUnchanged": true
+  }
+}

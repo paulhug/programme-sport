@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.HealthDenseContinuityBenchmarkTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:28:20.123Z" hostname="9539f5c5dc39" time="36.453">
+  <properties/>
+  <testcase name="denseFamilyDoorsAndReturnMeasured" classname="com.programmesport.adaptive.HealthDenseContinuityBenchmarkTest" time="36.45"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

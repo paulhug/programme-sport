@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.HealthStreamingStamp2027Test" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:32:10.541Z" hostname="9539f5c5dc39" time="0.252">
+  <properties/>
+  <testcase name="cancellationDuringTheStampPublishesNothing" classname="com.programmesport.adaptive.HealthStreamingStamp2027Test" time="0.038"/>
+  <testcase name="onePastTheCeilingWithholdsTheReceiptAndTheChunkBoundarySeesEveryRow" classname="com.programmesport.adaptive.HealthStreamingStamp2027Test" time="0.185"/>
+  <testcase name="aWriteDuringTheStampRefusesTheHistoryInsteadOfAPartialReady" classname="com.programmesport.adaptive.HealthStreamingStamp2027Test" time="0.026"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

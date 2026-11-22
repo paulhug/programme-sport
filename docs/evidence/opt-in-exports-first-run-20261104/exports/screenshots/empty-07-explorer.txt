@@ -1,0 +1,241 @@
+Printing with useUnmergedTree = 'true'
+Node #1 at (l=0.0, t=0.0, r=411.0, b=891.0)px
+ |-Node #2 at (l=0.0, t=0.0, r=411.0, b=891.0)px
+   IsContainer = 'true'
+   Shape = 'RectangleShape'
+    |-Node #994 at (l=0.0, t=48.0, r=411.0, b=793.0)px, Tag: 'outdoor-map-screen'
+    |  |-Node #1062 at (l=0.0, t=48.0, r=411.0, b=793.0)px
+    |  | CustomActions = '[CustomAccessibilityAction(label=Zoomer, action=com.programmesport.adaptive.OutdoorMap2027Kt$$Lambda/0x00007f6489185108@62ec6882), CustomAccessibilityAction(label=Dézoomer, action=com.programmesport.adaptive.OutdoorMap2027Kt$$Lambda/0x00007f6489185330@4a9399d4)]'
+    |  |  |-Node #1064 at (l=0.0, t=48.0, r=411.0, b=793.0)px, Tag: 'route-map'
+    |  |     |-Node #1065 at (l=0.0, t=48.0, r=411.0, b=793.0)px, Tag: 'map-gestures'
+    |  |     | ContentDescription = '[Carte Outdoor. Choisissez un point de départ. 0 parcours affichés.]'
+    |  |     | CustomActions = '[]'
+    |  |     | Shape = 'RectangleShape'
+    |  |     | StateDescription = 'Zoom 5.00 · Localisation inactive'
+    |  |     |-Node #1066 at (l=56.0, t=128.0, r=355.0, b=200.0)px
+    |  |       IsContainer = 'true'
+    |  |       Shape = 'RoundedCornerShape(topStart = CornerSize(size = 18.0.dp), topEnd = CornerSize(size = 18.0.dp), bottomEnd = CornerSize(size = 18.0.dp), bottomStart = CornerSize(size = 18.0.dp))'
+    |  |        |-Node #1067 at (l=56.0, t=128.0, r=355.0, b=200.0)px, Tag: 'map-background-notice'
+    |  |           |-Node #1068 at (l=68.0, t=140.0, r=343.0, b=188.0)px
+    |  |             Text = '[Pas de réseau : fond de carte indisponible ici]'
+    |  |             Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |-Node #1015 at (l=343.0, t=725.0, r=399.0, b=781.0)px, Tag: 'outdoor-locate'
+    |  | ContentDescription = '[Ma position]'
+    |  | Focused = 'false'
+    |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+    |  | Actions = [OnClick, RequestFocus]
+    |  | MergeDescendants = 'true'
+    |  |-Node #1031 at (l=12.0, t=669.0, r=227.0, b=725.0)px, Tag: 'outdoor-primary'
+    |  | Focused = 'false'
+    |  | Role = 'Button'
+    |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 28.0.dp), topEnd = CornerSize(size = 28.0.dp), bottomEnd = CornerSize(size = 28.0.dp), bottomStart = CornerSize(size = 28.0.dp))'
+    |  | Actions = [OnClick, RequestFocus]
+    |  | MergeDescendants = 'true'
+    |  |  |-Node #1034 at (l=64.0, t=687.0, r=207.0, b=708.0)px
+    |  |    Text = '[Tracer un parcours]'
+    |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |-Node #1035 at (l=12.0, t=733.0, r=202.0, b=781.0)px
+    |  | IsContainer = 'true'
+    |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 24.0.dp), topEnd = CornerSize(size = 24.0.dp), bottomEnd = CornerSize(size = 24.0.dp), bottomStart = CornerSize(size = 24.0.dp))'
+    |  |  |-Node #1036 at (l=12.0, t=733.0, r=202.0, b=781.0)px, Tag: 'outdoor-secondary'
+    |  |    Focused = 'false'
+    |  |    Role = 'Button'
+    |  |    Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+    |  |    Actions = [OnClick, RequestFocus]
+    |  |    MergeDescendants = 'true'
+    |  |     |-Node #1038 at (l=36.0, t=748.0, r=178.0, b=766.0)px
+    |  |       Text = '[Démarrer une sortie]'
+    |  |       Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |-Node #1043 at (l=18.0, t=646.0, r=376.0, b=659.0)px, Tag: 'outdoor-attribution'
+    |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 6.0.dp), topEnd = CornerSize(size = 6.0.dp), bottomEnd = CornerSize(size = 6.0.dp), bottomStart = CornerSize(size = 6.0.dp))'
+    |  | Text = '[OpenFreeMap · © OpenMapTiles · © OpenStreetMap contributors]'
+    |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |-Node #1054 at (l=351.0, t=370.0, r=399.0, b=467.0)px, Tag: 'outdoor-zoom'
+    |  | IsContainer = 'true'
+    |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 24.0.dp), topEnd = CornerSize(size = 24.0.dp), bottomEnd = CornerSize(size = 24.0.dp), bottomStart = CornerSize(size = 24.0.dp))'
+    |  |  |-Node #1056 at (l=351.0, t=370.0, r=399.0, b=418.0)px, Tag: 'outdoor-zoom-in'
+    |  |  | ContentDescription = '[Zoomer]'
+    |  |  | Focused = 'false'
+    |  |  | Actions = [OnClick, RequestFocus]
+    |  |  | MergeDescendants = 'true'
+    |  |  |-Node #1059 at (l=351.0, t=419.0, r=399.0, b=467.0)px, Tag: 'outdoor-zoom-out'
+    |  |    ContentDescription = '[Dézoomer]'
+    |  |    Focused = 'false'
+    |  |    Actions = [OnClick, RequestFocus]
+    |  |    MergeDescendants = 'true'
+    |  |-Node #996 at (l=12.0, t=60.0, r=399.0, b=112.0)px, Tag: 'outdoor-top'
+    |  |  |-Node #997 at (l=12.0, t=62.0, r=60.0, b=110.0)px, Tag: 'outdoor-back'
+    |  |  | ContentDescription = '[Retour vers Retour aux exercices]'
+    |  |  | Focused = 'false'
+    |  |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+    |  |  | Actions = [OnClick, RequestFocus]
+    |  |  | MergeDescendants = 'true'
+    |  |  |-Node #1000 at (l=68.0, t=60.0, r=343.0, b=112.0)px, Tag: 'outdoor-search'
+    |  |  | Focused = 'false'
+    |  |  | Role = 'Button'
+    |  |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 28.0.dp), topEnd = CornerSize(size = 28.0.dp), bottomEnd = CornerSize(size = 28.0.dp), bottomStart = CornerSize(size = 28.0.dp))'
+    |  |  | Actions = [OnClick, RequestFocus]
+    |  |  | MergeDescendants = 'true'
+    |  |  |  |-Node #1008 at (l=116.0, t=77.0, r=248.0, b=96.0)px
+    |  |  |    ContentDescription = '[Rechercher un lieu]'
+    |  |  |    Text = '[Rechercher un lieu]'
+    |  |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |-Node #1004 at (l=351.0, t=62.0, r=399.0, b=110.0)px, Tag: 'outdoor-layers-button'
+    |  |    ContentDescription = '[Couches de la carte : OpenFreeMap · vectoriel]'
+    |  |    Focused = 'false'
+    |  |    Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+    |  |    Actions = [OnClick, RequestFocus]
+    |  |    MergeDescendants = 'true'
+    |  |-Node #1010 at (l=0.0, t=48.0, r=56.0, b=104.0)px
+    |  | ClearAndSetSemantics = 'true'
+    |  |  |-Node #1011 at (l=0.0, t=48.0, r=56.0, b=104.0)px, Tag: 'outdoor-locate'
+    |  |    ContentDescription = '[Ma position]'
+    |  |    Focused = 'false'
+    |  |    Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+    |  |    Actions = [OnClick, RequestFocus]
+    |  |    MergeDescendants = 'true'
+    |  |-Node #1019 at (l=0.0, t=48.0, r=215.0, b=160.0)px
+    |  | ClearAndSetSemantics = 'true'
+    |  |  |-Node #1021 at (l=0.0, t=48.0, r=215.0, b=104.0)px, Tag: 'outdoor-primary'
+    |  |  | Focused = 'false'
+    |  |  | Role = 'Button'
+    |  |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 28.0.dp), topEnd = CornerSize(size = 28.0.dp), bottomEnd = CornerSize(size = 28.0.dp), bottomStart = CornerSize(size = 28.0.dp))'
+    |  |  | Actions = [OnClick, RequestFocus]
+    |  |  | MergeDescendants = 'true'
+    |  |  |  |-Node #1024 at (l=0.0, t=48.0, r=143.0, b=69.0)px
+    |  |  |    Text = '[Tracer un parcours]'
+    |  |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |-Node #1025 at (l=0.0, t=48.0, r=190.0, b=96.0)px
+    |  |    IsContainer = 'true'
+    |  |    Shape = 'RoundedCornerShape(topStart = CornerSize(size = 24.0.dp), topEnd = CornerSize(size = 24.0.dp), bottomEnd = CornerSize(size = 24.0.dp), bottomStart = CornerSize(size = 24.0.dp))'
+    |  |     |-Node #1026 at (l=0.0, t=48.0, r=190.0, b=96.0)px, Tag: 'outdoor-secondary'
+    |  |       Focused = 'false'
+    |  |       Role = 'Button'
+    |  |       Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+    |  |       Actions = [OnClick, RequestFocus]
+    |  |       MergeDescendants = 'true'
+    |  |        |-Node #1028 at (l=0.0, t=48.0, r=142.0, b=66.0)px
+    |  |          Text = '[Démarrer une sortie]'
+    |  |          Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |-Node #1040 at (l=0.0, t=48.0, r=370.0, b=65.0)px
+    |  | ClearAndSetSemantics = 'true'
+    |  |  |-Node #1041 at (l=0.0, t=48.0, r=358.0, b=61.0)px, Tag: 'outdoor-attribution'
+    |  |    Shape = 'RoundedCornerShape(topStart = CornerSize(size = 6.0.dp), topEnd = CornerSize(size = 6.0.dp), bottomEnd = CornerSize(size = 6.0.dp), bottomStart = CornerSize(size = 6.0.dp))'
+    |  |    Text = '[OpenFreeMap · © OpenMapTiles · © OpenStreetMap contributors]'
+    |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |-Node #1045 at (l=0.0, t=48.0, r=48.0, b=145.0)px
+    |    ClearAndSetSemantics = 'true'
+    |     |-Node #1046 at (l=0.0, t=48.0, r=48.0, b=145.0)px, Tag: 'outdoor-zoom'
+    |       IsContainer = 'true'
+    |       Shape = 'RoundedCornerShape(topStart = CornerSize(size = 24.0.dp), topEnd = CornerSize(size = 24.0.dp), bottomEnd = CornerSize(size = 24.0.dp), bottomStart = CornerSize(size = 24.0.dp))'
+    |        |-Node #1048 at (l=0.0, t=48.0, r=48.0, b=96.0)px, Tag: 'outdoor-zoom-in'
+    |        | ContentDescription = '[Zoomer]'
+    |        | Focused = 'false'
+    |        | Actions = [OnClick, RequestFocus]
+    |        | MergeDescendants = 'true'
+    |        |-Node #1051 at (l=0.0, t=48.0, r=48.0, b=96.0)px, Tag: 'outdoor-zoom-out'
+    |          ContentDescription = '[Dézoomer]'
+    |          Focused = 'false'
+    |          Actions = [OnClick, RequestFocus]
+    |          MergeDescendants = 'true'
+    |-Node #8 at (l=16.0, t=4.0, r=134.0, b=44.0)px, Tag: 'nav-assistant'
+    | ContentDescription = '[Assistant]'
+    | Focused = 'false'
+    | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+    | Actions = [OnClick, RequestFocus]
+    | MergeDescendants = 'true'
+    |  |-Node #9 at (l=30.0, t=12.0, r=120.0, b=36.0)px
+    |    Shape = 'RectangleShape'
+    |     |-Node #11 at (l=54.0, t=15.0, r=120.0, b=33.0)px
+    |       Text = '[Assistant]'
+    |       Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |-Node #13 at (l=263.0, t=4.0, r=303.0, b=44.0)px, Tag: 'top-sync'
+    | Focused = 'false'
+    | Role = 'Button'
+    | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+    | Actions = [OnClick, RequestFocus]
+    | MergeDescendants = 'true'
+    |  |-Node #14 at (l=272.0, t=13.0, r=294.0, b=35.0)px
+    |    ContentDescription = '[Synchronisation]'
+    |    Role = 'Image'
+    |-Node #15 at (l=311.0, t=4.0, r=351.0, b=44.0)px, Tag: 'top-settings'
+    | Focused = 'false'
+    | Role = 'Button'
+    | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+    | Actions = [OnClick, RequestFocus]
+    | MergeDescendants = 'true'
+    |  |-Node #16 at (l=320.0, t=13.0, r=342.0, b=35.0)px
+    |    ContentDescription = '[Paramètres]'
+    |    Role = 'Image'
+    |-Node #17 at (l=359.0, t=4.0, r=399.0, b=44.0)px, Tag: 'find-feature'
+    | Focused = 'false'
+    | Role = 'Button'
+    | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+    | Actions = [OnClick, RequestFocus]
+    | MergeDescendants = 'true'
+    |  |-Node #18 at (l=368.0, t=13.0, r=390.0, b=35.0)px
+    |    ContentDescription = '[Rechercher]'
+    |    Role = 'Image'
+    |-Node #26 at (l=0.0, t=793.0, r=411.0, b=793.0)px, Tag: 'global-receipt-dock'
+    |-Node #29 at (l=12.0, t=817.0, r=399.0, b=885.0)px, Tag: 'primary-navigation'
+    | IsContainer = 'true'
+    | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 30.0.dp), topEnd = CornerSize(size = 30.0.dp), bottomEnd = CornerSize(size = 30.0.dp), bottomStart = CornerSize(size = 30.0.dp))'
+    |  |-Node #30 at (l=18.0, t=823.0, r=393.0, b=879.0)px
+    |    [SelectableGroup]
+    |     |-Node #32 at (l=18.0, t=823.0, r=93.0, b=879.0)px, Tag: 'nav-today'
+    |     | ContentDescription = '[Jour]'
+    |     | Focused = 'false'
+    |     | Role = 'Tab'
+    |     | Selected = 'false'
+    |     | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 22.0.dp), topEnd = CornerSize(size = 22.0.dp), bottomEnd = CornerSize(size = 22.0.dp), bottomStart = CornerSize(size = 22.0.dp))'
+    |     | Actions = [OnClick, RequestFocus]
+    |     | MergeDescendants = 'true'
+    |     |  |-Node #33 at (l=44.0, t=832.0, r=68.0, b=856.0)px
+    |     |  |-Node #34 at (l=20.0, t=858.0, r=91.0, b=871.0)px, Tag: 'nav-label-today'
+    |     |    Text = '[Jour]'
+    |     |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |     |-Node #35 at (l=93.0, t=823.0, r=169.0, b=879.0)px, Tag: 'nav-training'
+    |     | ContentDescription = '[Entraîner]'
+    |     | Focused = 'false'
+    |     | Role = 'Tab'
+    |     | Selected = 'false'
+    |     | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 22.0.dp), topEnd = CornerSize(size = 22.0.dp), bottomEnd = CornerSize(size = 22.0.dp), bottomStart = CornerSize(size = 22.0.dp))'
+    |     | Actions = [OnClick, RequestFocus]
+    |     | MergeDescendants = 'true'
+    |     |  |-Node #36 at (l=119.0, t=832.0, r=143.0, b=856.0)px
+    |     |  |-Node #37 at (l=95.0, t=858.0, r=167.0, b=871.0)px, Tag: 'nav-label-training'
+    |     |    Text = '[Entraîner]'
+    |     |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |     |-Node #39 at (l=241.0, t=823.0, r=317.0, b=879.0)px, Tag: 'nav-map'
+    |     | ContentDescription = '[Explorer]'
+    |     | Focused = 'false'
+    |     | Role = 'Tab'
+    |     | Selected = 'true'
+    |     | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 22.0.dp), topEnd = CornerSize(size = 22.0.dp), bottomEnd = CornerSize(size = 22.0.dp), bottomStart = CornerSize(size = 22.0.dp))'
+    |     | Actions = [OnClick, RequestFocus]
+    |     | MergeDescendants = 'true'
+    |     |  |-Node #40 at (l=265.8, t=828.8, r=289.8, b=852.8)px
+    |     |  |-Node #41 at (l=243.0, t=858.0, r=315.0, b=871.0)px, Tag: 'nav-label-map'
+    |     |    Text = '[Explorer]'
+    |     |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |     |-Node #42 at (l=317.0, t=823.0, r=393.0, b=879.0)px, Tag: 'nav-health'
+    |       ContentDescription = '[Corps]'
+    |       Focused = 'false'
+    |       Role = 'Tab'
+    |       Selected = 'false'
+    |       Shape = 'RoundedCornerShape(topStart = CornerSize(size = 22.0.dp), topEnd = CornerSize(size = 22.0.dp), bottomEnd = CornerSize(size = 22.0.dp), bottomStart = CornerSize(size = 22.0.dp))'
+    |       Actions = [OnClick, RequestFocus]
+    |       MergeDescendants = 'true'
+    |        |-Node #43 at (l=343.0, t=832.0, r=367.0, b=856.0)px
+    |        |-Node #44 at (l=319.0, t=858.0, r=391.0, b=871.0)px, Tag: 'nav-label-health'
+    |          Text = '[Corps]'
+    |          Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |-Node #45 at (l=172.0, t=799.0, r=240.0, b=867.0)px, Tag: 'dock-orb'
+      ContentDescription = '[Lancer la séance du jour]'
+      CustomActions = '[CustomAccessibilityAction(label=Séance du jour, action=com.programmesport.adaptive.Shell2027Kt$$Lambda/0x00007f6488cf2468@386d39c7), CustomAccessibilityAction(label=Activité libre, action=com.programmesport.adaptive.Shell2027Kt$$Lambda/0x00007f6488cf2468@3ebfb9c2), CustomAccessibilityAction(label=Douleur, action=com.programmesport.adaptive.Shell2027Kt$$Lambda/0x00007f6488cf2468@59f4b1ec), CustomAccessibilityAction(label=Revue de semaine, action=com.programmesport.adaptive.Shell2027Kt$$Lambda/0x00007f6488cf2468@6056e405), CustomAccessibilityAction(label=Nouvelle ambition, action=com.programmesport.adaptive.Shell2027Kt$$Lambda/0x00007f6488cf2468@31245ac9), CustomAccessibilityAction(label=Assistant, action=com.programmesport.adaptive.Shell2027Kt$$Lambda/0x00007f6488cf2468@72968486)]'
+      Focused = 'false'
+      Role = 'Button'
+      Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+      StateDescription = 'Rien n'attend'
+      Actions = [OnClick, OnLongClick, RequestFocus]
+      MergeDescendants = 'true'

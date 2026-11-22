@@ -202,6 +202,11 @@ data class SessionOnDemandProposal(
 
 object SessionOnDemand {
 
+    /** D35 qualified hip method; keeps its protocol/side bounds separate from generic mobility. */
+    fun hipRomSplit(pack: Pack, journal: SelfJournal, now: Long,
+        request: com.programmesport.chemin.c5.D35HipRom.Request): com.programmesport.chemin.c5.D35HipRom.Report =
+        com.programmesport.chemin.c5.D35HipRom.build(pack, journal, now, request)
+
     private const val DAY = 86_400_000L
     private const val REFERENCE_WINDOW_DAYS = 28
     private const val MIN_MINUTES = 10
@@ -1473,7 +1478,7 @@ object SessionOnDemand {
     }
 
     /** Réduction fine en dépassement : derniers passages d'abord, puis premier passage, puis tronc — jamais un bloc obligatoire. */
-    private fun reduceToFit(plan: Plan, budget: Int): Plan {
+    internal fun reduceToFit(plan: Plan, budget: Int): Plan {
         var steps = plan.steps
         var guard = 0
         while (Coach.estimateMinutes(plan.copy(steps = steps)) > budget && guard < 200) {

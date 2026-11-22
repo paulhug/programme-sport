@@ -1,0 +1,44 @@
+--- a/engine-core/src/main/kotlin/com/programmesport/chemin/c4/D49MarathonAdmission.kt
++++ b/engine-core/src/main/kotlin/com/programmesport/chemin/c4/D49MarathonAdmission.kt
+@@ -24,7 +24,7 @@
+         val dose=seconds(plan) ?: return listOf("Volume de course proposé inconnu : aucune marge hebdomadaire supposée.")
+         if (dose==0L) return emptyList() // Existing support/mobility does not invent running volume.
+         val input=facts.journal.input
+-        val zone=runCatching {ZoneId.of(requireNotNull(input.settings.timeZoneId))}.getOrNull()
++        val zone=runCatching {ZoneId.of(input.settings.timeZoneId ?: "UTC")}.getOrNull()
+             ?: return listOf("Fuseau déclaré invalide : aucun volume hebdomadaire supposé.")
+         val at=CivilInstant.startOfDay(day,zone)
+         val week=UltraRunning.week(at,zone)
+--- /dev/null
++++ b/engine-core/src/test/kotlin/com/programmesport/chemin/c4/D49NullTimezoneTest.kt
+@@ -0,0 +1,30 @@
++package com.programmesport.chemin.c4
++
++import com.programmesport.*
++import com.programmesport.chemin.AmbitionUnderstanding
++import org.junit.Assert.*
++import org.junit.Test
++
++/** Same dated three-run/10km facts as D49; only the optional stored preference changes. */
++class D49NullTimezoneTest {
++    private fun facts():PathFacts {
++        val method=D49MarathonBaseTest::class.java.getDeclaredMethod("facts").apply {isAccessible=true}
++        return method.invoke(D49MarathonBaseTest()) as PathFacts
++    }
++    private fun zone(f:PathFacts,id:String?)=f.copy(journal=f.journal.copy(input=f.journal.input.copy(settings=f.journal.input.settings.copy(timeZoneId=id))))
++    @Test fun absentTimezoneRetainsExactlyTheUtcPlansSourcesAndEnvelopes() {
++        val f=facts()
++        val ambition=AmbitionUnderstanding.understand("Marathon de Paris en 3 h 15 l'an prochain")
++        val explicit=CheminProjector.project(ambition,zone(f,"UTC"))
++        val absent=CheminProjector.project(ambition,zone(f,null))
++        assertTrue(explicit.sessions.any {it.plan.id.startsWith("custom-running-easy-")})
++        assertEquals(explicit.sessions,absent.sessions)
++        assertNull(zone(f,null).journal.input.settings.timeZoneId)
++    }
++    @Test fun invalidExplicitTimezoneStillRefusesAdmission() {
++        val f=facts()
++        val p=CheminProjector.project(AmbitionUnderstanding.understand("Courir un marathon"),f)
++        val candidate=p.sessions.first {it.plan.id.startsWith("custom-running-easy-")}
++        assertTrue(D49MarathonAdmission.blockers(candidate.plan,zone(f,"Not/AZone"),java.time.LocalDate.parse(candidate.envelope!!.civilDay)).isNotEmpty())
++    }
++}

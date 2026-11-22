@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.AppLockJourneyTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:15:13.449Z" hostname="9539f5c5dc39" time="28.796">
+  <properties/>
+  <testcase name="BackgroundHidesAllSessionUiAndUnlockRestoresUnvalidatedDraft[34]" classname="com.programmesport.adaptive.AppLockJourneyTest" time="6.33"/>
+  <testcase name="BackgroundHidesAllSessionUiAndUnlockRestoresUnvalidatedDraft[35]" classname="com.programmesport.adaptive.AppLockJourneyTest" time="11.545"/>
+  <testcase name="BackgroundHidesAllSessionUiAndUnlockRestoresUnvalidatedDraft" classname="com.programmesport.adaptive.AppLockJourneyTest" time="2.892"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call Surface.release. 
+]]></system-err>
+</testsuite>

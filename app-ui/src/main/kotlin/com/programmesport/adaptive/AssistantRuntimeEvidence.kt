@@ -13,18 +13,20 @@ internal data class AssistantRuntimeEvidence(
     val modelLoaded: Boolean = false,
     val inferenceOperational: Boolean = false,
     val failure: AssistantFallbackReason? = null,
+    /** Detachment is proven; physical JNI disposal may still await its active owner. */
+    val releaseRequested:Boolean = false,
 ) {
     fun unloaded(reason: AssistantFallbackReason? = null) = copy(
         installationVerified = installationVerified && reason != AssistantFallbackReason.MODEL_FILE_ALTERED,
         engineAvailable = false, modelLoaded = false,
-        inferenceOperational = false, failure = reason)
-    fun loaded() = copy(engineAvailable = true, modelLoaded = true, failure = null)
+        inferenceOperational = false, failure = reason,releaseRequested=false)
+    fun loaded() = copy(engineAvailable = true, modelLoaded = true, failure = null,releaseRequested=false)
     fun answered() = loaded().copy(inferenceOperational = true)
     fun statusFr() = listOf(
         "Fichier : ${if (filePresent) "présent" else "absent"}",
         "Installation : ${if (installationVerified) "reçu de vérification actuel" else "à vérifier"}",
         "Moteur : ${if (engineAvailable) "ouverture réussie" else "à vérifier"}",
-        "Modèle : ${if (modelLoaded) "chargé" else "non chargé"}",
+        "Modèle : ${if (modelLoaded) "chargé" else if(releaseRequested) "libération demandée ; prochain usage à recharger" else "non chargé"}",
         "Inférence : ${if (inferenceOperational) "réponse réussie dans cette session" else "non éprouvée dans cette session"}",
     ).joinToString("\n") + (failure?.let { "\nDernier échec : ${failureFr()}" } ?: "")
 

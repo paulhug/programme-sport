@@ -68,7 +68,7 @@ internal fun GlobalSearch2027(
         }
         Column(Modifier.padding(horizontal = Spacing.pageMargin), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Box(Modifier.focusRequester(focus)) {
-                Field("Que cherchez-vous ?", query, onQuery, "Exercice, matériel, objectif, parcours, fonction…")
+                Field("Que cherches-tu ?", query, onQuery, "Exercice, matériel, objectif, parcours, fonction…")
             }
             // Texte agrandi : le compte passe sous le filtre au lieu de se couper en syllabes.
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -97,10 +97,10 @@ internal fun GlobalSearch2027(
                     }
                 }
                 scene.didYouMeanFr?.let { guess ->
-                    TextButton({ onQuery(guess) }, Modifier.testTag("global-search-did-you-mean")) { Text("Vouliez-vous dire « $guess » ?") }
+                    TextButton({ onQuery(guess) }, Modifier.testTag("global-search-did-you-mean")) { Text("Cherchais-tu « $guess » ?") }
                 }
                 scene.groups.forEach { group -> ResultGroup(group, openDefinition, { openDefinition = if (openDefinition == it) null else it }, expand, open, thumbnail) }
-                if (scene.groups.isEmpty()) Text("Essayez un autre mot, le nom anglais d'un exercice, ou retirez un mot.",
+                if (scene.groups.isEmpty()) Text("Essaie un autre mot ou le nom anglais d’un exercice.",
                     style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Text(scene.scopeFr, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -126,7 +126,7 @@ private fun ResultGroup(group: SearchGroup, openDefinition: String?, toggleDefin
     open: (SearchHit) -> Unit, thumbnail: (@Composable (SearchHit) -> Unit)?) {
     Column(Modifier.testTag("global-search-group-${group.kind.name.lowercase()}"), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         val count = group.hits.size + group.hidden
-        Text("${group.titleFr.uppercase(java.util.Locale.FRENCH)} · $count", style = SportType.overline, color = MaterialTheme.colorScheme.onSurfaceVariant,
+        Text("${group.titleFr} · $count", style = SportType.overline, color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.semantics { heading() })
         Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = .45f), modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.padding(vertical = 4.dp)) {

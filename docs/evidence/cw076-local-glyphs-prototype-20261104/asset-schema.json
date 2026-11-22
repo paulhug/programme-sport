@@ -1,0 +1,136 @@
+{
+  "version": 1,
+  "prototypeOnly": true,
+  "proposedGlyphsTemplate": "asset://map-glyphs-v1/{fontstack}/{range}.pbf",
+  "sdkAssetRoutingValidated": false,
+  "noFontUploads": true,
+  "newNetworkHost": null,
+  "newProductDependency": null,
+  "faces": [
+    {
+      "slug": "barlow_condensed_600",
+      "weight": 600,
+      "fontstack": "Barlow Condensed SemiBold Regular",
+      "fontSha256": "97de89dcdc022bf366c4117f572256b86afcfdf4ce11039a89226f1da4ceb979",
+      "glyphs": 221,
+      "ranges": [
+        "0-255.pbf",
+        "256-511.pbf",
+        "512-767.pbf",
+        "8192-8447.pbf",
+        "8448-8703.pbf",
+        "8704-8959.pbf"
+      ],
+      "missingSampleCodepoints": [
+        "U+202F"
+      ],
+      "textFont": [
+        "Barlow Condensed SemiBold Regular"
+      ],
+      "assetDirectory": "map-glyphs-v1/Barlow Condensed SemiBold Regular",
+      "exampleGlyphsUrl": "asset://map-glyphs-v1/Barlow%20Condensed%20SemiBold%20Regular/0-255.pbf"
+    },
+    {
+      "slug": "barlow_condensed_700",
+      "weight": 700,
+      "fontstack": "Barlow Condensed Bold",
+      "fontSha256": "be7488a79557cfe9b6ce237352471fd843568f266207ffc1a9d62ad513174f78",
+      "glyphs": 221,
+      "ranges": [
+        "0-255.pbf",
+        "256-511.pbf",
+        "512-767.pbf",
+        "8192-8447.pbf",
+        "8448-8703.pbf",
+        "8704-8959.pbf"
+      ],
+      "missingSampleCodepoints": [
+        "U+202F"
+      ],
+      "textFont": [
+        "Barlow Condensed Bold"
+      ],
+      "assetDirectory": "map-glyphs-v1/Barlow Condensed Bold",
+      "exampleGlyphsUrl": "asset://map-glyphs-v1/Barlow%20Condensed%20Bold/0-255.pbf"
+    },
+    {
+      "slug": "barlow_condensed_800",
+      "weight": 800,
+      "fontstack": "Barlow Condensed ExtraBold Regular",
+      "fontSha256": "46eb6ce964951cea5321f6baa986968afcd0c7c88be9187fd2325869d5848d67",
+      "glyphs": 221,
+      "ranges": [
+        "0-255.pbf",
+        "256-511.pbf",
+        "512-767.pbf",
+        "8192-8447.pbf",
+        "8448-8703.pbf",
+        "8704-8959.pbf"
+      ],
+      "missingSampleCodepoints": [
+        "U+202F"
+      ],
+      "textFont": [
+        "Barlow Condensed ExtraBold Regular"
+      ],
+      "assetDirectory": "map-glyphs-v1/Barlow Condensed ExtraBold Regular",
+      "exampleGlyphsUrl": "asset://map-glyphs-v1/Barlow%20Condensed%20ExtraBold%20Regular/0-255.pbf"
+    },
+    {
+      "slug": "space_grotesk_500",
+      "weight": 500,
+      "fontstack": "Space Grotesk Light Medium",
+      "fontSha256": "aa218c6003d78a3bc2a7f1c0bc281b65995018947dc9e434d9c09dffae0451d3",
+      "glyphs": 231,
+      "ranges": [
+        "0-255.pbf",
+        "256-511.pbf",
+        "512-767.pbf",
+        "768-1023.pbf",
+        "8192-8447.pbf",
+        "8448-8703.pbf",
+        "8704-8959.pbf"
+      ],
+      "missingSampleCodepoints": [
+        "U+202F"
+      ],
+      "textFont": [
+        "Space Grotesk Light Medium"
+      ],
+      "assetDirectory": "map-glyphs-v1/Space Grotesk Light Medium",
+      "exampleGlyphsUrl": "asset://map-glyphs-v1/Space%20Grotesk%20Light%20Medium/0-255.pbf"
+    },
+    {
+      "slug": "space_grotesk_700",
+      "weight": 700,
+      "fontstack": "Space Grotesk Light Bold",
+      "fontSha256": "4f771adfc18aee2d40063c7d3c81dfb9fc8292c3828a93f15bcf705c4ae8280e",
+      "glyphs": 231,
+      "ranges": [
+        "0-255.pbf",
+        "256-511.pbf",
+        "512-767.pbf",
+        "768-1023.pbf",
+        "8192-8447.pbf",
+        "8448-8703.pbf",
+        "8704-8959.pbf"
+      ],
+      "missingSampleCodepoints": [
+        "U+202F"
+      ],
+      "textFont": [
+        "Space Grotesk Light Bold"
+      ],
+      "assetDirectory": "map-glyphs-v1/Space Grotesk Light Bold",
+      "exampleGlyphsUrl": "asset://map-glyphs-v1/Space%20Grotesk%20Light%20Bold/0-255.pbf"
+    }
+  ],
+  "limits": {
+    "fonts": 5,
+    "files": 32,
+    "pbfBytes": 386724,
+    "perRangeMaxBytes": 131072,
+    "noSyntheticMissingGlyphs": true,
+    "assetUnknownRangeHandlingRequiresExplicitDesign": true
+  }
+}

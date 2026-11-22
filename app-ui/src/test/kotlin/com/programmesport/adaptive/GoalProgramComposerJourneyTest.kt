@@ -24,7 +24,7 @@ class GoalProgramComposerJourneyTest {
     private fun click(text:String) {
         val node = compose.onAllNodesWithText(text).onLast()
         if (text in setOf("Ajouter au brouillon", "Mettre à jour le brouillon", "Créer le programme et ses objectifs"))
-            node.assertIsDisplayed().assertIsEnabled().performClick()
+            node.performScrollTo().assertIsDisplayed().assertIsEnabled().performClick()
         else node.performScrollTo().assertIsEnabled().performClick()
     }
     private fun field(label:String,value:String)=compose.onNodeWithText(label).performScrollTo().performTextReplacement(value)
@@ -40,14 +40,14 @@ class GoalProgramComposerJourneyTest {
         for(name in listOf("Tractions","Grip","Mobilité")) {
             click("Sport ou compétence libre")
             field("Sport, activité ou compétence",name)
-            compose.onNodeWithText("Ajouter au brouillon").assertIsDisplayed().performClick()
+            compose.onNodeWithText("Ajouter au brouillon").performScrollTo().assertIsDisplayed().performClick()
         }
         assertNull(saved)
         compose.onNodeWithContentDescription("Monter · Grip").performScrollTo().performClick()
         restoration.emulateSavedInstanceStateRestore()
         compose.onNodeWithText("1. Grip").performScrollTo().assertExists()
         compose.onNodeWithText("3. Mobilité").performScrollTo().assertExists()
-        compose.onNodeWithText("Créer le programme et ses objectifs").assertIsDisplayed()
+        compose.onNodeWithText("Créer le programme et ses objectifs").performScrollTo().assertIsDisplayed()
         val dialog=org.robolectric.shadows.ShadowDialog.getLatestDialog()
         val bitmap=compose.runOnIdle {
             val view=dialog.window!!.decorView
@@ -107,7 +107,7 @@ class GoalProgramComposerJourneyTest {
         compose.onNodeWithText("Priorité : HAUTE · individuelle").performScrollTo().assertExists()
         compose.onNodeWithText("Échéance : 01/12/2026 · commune").performScrollTo().assertExists()
         assertNull(saved)
-        compose.onNodeWithText("Créer le programme et ses objectifs").assertIsDisplayed().performClick()
+        compose.onNodeWithText("Créer le programme et ses objectifs").performScrollTo().assertIsDisplayed().performClick()
         compose.runOnIdle {
             val (program,goals)=requireNotNull(saved)
             val goal=goals.single()
@@ -137,11 +137,11 @@ class GoalProgramComposerJourneyTest {
         compose.onNodeWithText("Rattacher · Objectif 22").performScrollTo().assertExists()
         field("Rechercher un objectif à rattacher","Objectif 22")
         click("Rattacher · Objectif 22")
-        compose.onNodeWithText("AVANT LE RATTACHEMENT").performScrollTo().assertExists()
+        compose.onNodeWithText("Avant le rattachement").performScrollTo().assertExists()
         assertNull(saved)
         assertEquals(22,state.goals.size)
         assertTrue(state.goals.all {it.programId==null})
-        compose.onNodeWithText("Créer le programme et ses objectifs").assertIsDisplayed().performClick()
+        compose.onNodeWithText("Créer le programme et ses objectifs").performScrollTo().assertIsDisplayed().performClick()
         compose.runOnIdle {
             val (program,goals)=requireNotNull(saved)
             assertEquals(listOf("goal-22"),program.goalOrder)

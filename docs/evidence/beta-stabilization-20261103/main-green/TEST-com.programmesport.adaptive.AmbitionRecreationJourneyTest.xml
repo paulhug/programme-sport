@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.AmbitionRecreationJourneyTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-11-03T00:06:16.684Z" hostname="307fb7d058d1" time="8.127">
+  <properties/>
+  <testcase name="explicitReturnAfterRealP4AdoptionSurvivesMainRecreationAndTheAmbitionStillOpensVoluntarily" classname="com.programmesport.adaptive.AmbitionRecreationJourneyTest" time="7.599"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,14 @@
+{
+  "reviewedUtc": "2026-11-05T13:23:28.590584+00:00",
+  "verdict": "FAVORABLE_ARCHIVE",
+  "source": "2ace2d73acddc0973ddf8460dd81377e87ad8b10",
+  "archiveSha256": "842769dad7923500d80c72a0607df215410eb0b94d02e1c191e24f85491cea15",
+  "originalMembersByteExact": 59,
+  "scope": "One actual default-null SDK34 PASS, OS0 13:15:48.685247; native/Lint NOT_SELECTED; main/build parity fe020",
+  "limits": [
+    "C parent PASS not composite two tests at this source",
+    "No actual FRAME observation, focus loss or component removal execution inferred",
+    "No native/physical/final visa",
+    "Three prior red campaigns unchanged"
+  ]
+}

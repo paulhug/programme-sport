@@ -18,6 +18,11 @@ object AssistantOnDemand {
         !ownerConversation.isNullOrBlank() && ownerConversation == currentConversation
 
     fun plan(text: String, world: AssistantWorld, previous: List<AssistantTurn>): AssistantTurnPlan? {
+        val mode=AssistantRequestModes.kind(text)
+        val correction=mode==AssistantRequestModes.Kind.CORRECTION && previous.lastOrNull()?.actions?.any {
+            it.kind==AssistantActions.OPEN_ON_DEMAND && decode(it.target)!=null
+        }==true
+        if (mode != AssistantRequestModes.Kind.INSTRUCTION && !correction) return null
         if (previous.lastOrNull()?.recalibration?.done == false || AssistantHealthRequests.safetyQuestion(text)) return null
         val flat = Normalizer.normalize(text.lowercase(), Normalizer.Form.NFD).replace(Regex("\\p{M}+"), "")
         if (Regex("\\b(comprendre|explique|expliquer|pourquoi|comment)\\b").containsMatchIn(flat)) return null
@@ -29,7 +34,9 @@ object AssistantOnDemand {
         val positiveRequest = requests.any { !negatedRequest(it) }
         if (requests.any(::negatedRequest) && !positiveRequest) return null
         val explicit = Regex("\\b(seance|marche|randonnee|velo|natation|nager|hyrox|ruck|escalade|full body|footing|haut du corps|bas du corps|poussee|tirage|renforcement general|musculation|muscu|entrainement|fractionne|tempo|seuil|sortie longue|vma)\\b").containsMatchIn(flat) &&
-            positiveRequest
+            positiveRequest &&
+            // V1.1 : « un programme de musculation » est un programme à préparer, pas une séance isolée.
+            !Regex("\\b(programme|plan)\\b").containsMatchIn(flat)
         // D-24 : « un programme de 90 min », « une séance d'1h30 ce soir », « programme de 90min de renfo » :
         // une durée de séance avec un mot d'entraînement est une demande de séance, pas le plan d'un objectif.
         val sessionMinutes = DurationWords.minutes(flat.replace('’', '\''))
@@ -61,6 +68,6 @@ object AssistantOnDemand {
             }
         }
         return AssistantTurnPlan(AssistantTopic.ADAPT_SESSION, AssistantProposal(text, emptyList(), emptyList()),
-            facts, listOf(action), answer)
+            facts + listOfNotNull(AssistantCalculationPrivacy.fact(world)), listOf(action), answer)
     }
 }

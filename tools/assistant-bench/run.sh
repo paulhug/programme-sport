@@ -51,7 +51,8 @@ DEPS="$(ls "$WORK"/libs/*.jar | tr '\n' ':')$L/kotlin-stdlib-2.4.20.jar:$L/kotli
 CP="$DEPS:$OUT/domain-model:$OUT/content:$OUT/engine-core:$OUT/engine-core-test:$ROOT/content/src/main/resources:$ROOT/engine-core/src/main/resources"
 java -Xmx2g -cp "$COMPILER" org.jetbrains.kotlin.cli.jvm.K2JVMCompiler -no-stdlib -jvm-target 17 -nowarn \
   -cp "$CP" -d "$WORK/classes" -module-name banc-assistant \
-  "$ROOT/app-ui/src/main/kotlin/com/programmesport/adaptive/LiteRtChat.kt" "$ROOT/tools/assistant-bench/BancAssistant.kt" 2>&1 \
+  "$ROOT/app-ui/src/main/kotlin/com/programmesport/adaptive/LiteRtChat.kt" \
+  "$ROOT/app-ui/src/main/kotlin/com/programmesport/adaptive/NativeChatStop.kt" "$ROOT/tools/assistant-bench/BancAssistant.kt" 2>&1 \
   | grep -v JAVA_TOOL_OPTIONS | tee "$WORK/compile.log"
 if grep -q 'error:' "$WORK/compile.log"; then echo "COMPILATION ÉCHOUÉE"; exit 1; fi
 

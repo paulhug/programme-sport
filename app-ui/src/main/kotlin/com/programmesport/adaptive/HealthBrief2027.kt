@@ -36,18 +36,16 @@ internal fun HealthBrief2027(scene: HealthBriefScene, showBoundary: Boolean = tr
         Column(Modifier.fillMaxWidth().padding(start = 17.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             // Texte agrandi : la date passe sous le titre au lieu de se réduire à une colonne de syllabes.
             FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(scene.titleFr, style = MaterialTheme.typography.titleLarge.copy(fontFamily = FontFamily.Serif, fontStyle = FontStyle.Italic),
+                Text(scene.titleFr, style = MaterialTheme.typography.titleLarge,
                     modifier = Modifier.align(androidx.compose.ui.Alignment.Bottom).testTag("health-brief-title"))
                 Text(scene.datedFr, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.align(androidx.compose.ui.Alignment.Bottom).padding(bottom = 3.dp).testTag("health-brief-date"))
             }
-            // IA-6 : une lecture rédigée par l'IA en ligne à partir des lignes, avec le consentement Santé en ligne (vérifié par l'hôte).
+            // IA-6 : une lecture rédigée par l'IA à partir des lignes, avec le consentement Santé en ligne (vérifié par l'hôte).
             val facts = remember(scene) { scene.lines.map { it.textFr } + scene.basisFr }
-            val narrated = rememberNarration(com.programmesport.FactNarrator.Scene.HEALTH, facts, scene.titleFr, enabled = scene.lines.isNotEmpty())
+            val narrated = rememberScopedNarration(com.programmesport.FactNarrator.Scene.HEALTH, facts, scene.titleFr, enabled = scene.lines.isNotEmpty())
             narrated?.let { text ->
                 Text(text, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.testTag("health-brief-narrated"))
-                Text("Lecture rédigée par l'IA en ligne à partir des lignes ci-dessous ; rien n'y est diagnostiqué.", style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             scene.lines.forEachIndexed { i, line ->
                 Text(line.textFr, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("health-brief-line-$i"))
@@ -58,10 +56,11 @@ internal fun HealthBrief2027(scene: HealthBriefScene, showBoundary: Boolean = tr
                     TextButton({ open(s.opening) }, Modifier.offset(x = (-12).dp).testTag("health-brief-open")) { Text(s.actionFr) }
                 }
             }
-            Text(scene.basisFr, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.testTag("health-brief-basis"))
-            // L'hôte qui dit déjà la limite (accueil Santé, en bas de page) ne la fait pas répéter ici.
-            if (showBoundary) Text(scene.boundaryFr, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (showBoundary) Disclosure("Comment c’est calculé", "health-brief-calculation") {
+                Text(scene.basisFr, Modifier.testTag("health-brief-basis"))
+                Text(scene.boundaryFr)
+                if (narrated != null) Text("Cette lecture est rédigée par l’IA à partir des lignes affichées ; elle ne constitue pas un diagnostic.")
+            }
         }
     }
 }

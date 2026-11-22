@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.CapabilityCatalogTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-11-04T01:59:48.151Z" hostname="9539f5c5dc39" time="0.05">
+  <properties/>
+  <testcase name="currentRecommendationContainsOnlyInvocableCapabilities" classname="com.programmesport.CapabilityCatalogTest" time="0.003"/>
+  <testcase name="ambiguousCrossFamilyReferenceDoesNotNavigate" classname="com.programmesport.CapabilityCatalogTest" time="0.001"/>
+  <testcase name="deterministicBatchKeepsExactResultsWithoutInference" classname="com.programmesport.CapabilityCatalogTest" time="0.011"/>
+  <testcase name="historicalMeasuresNeverAverageDifferentUnits" classname="com.programmesport.CapabilityCatalogTest" time="0.0"/>
+  <testcase name="deterministicRequestsUseRunnerAndNeverWaitForGemma" classname="com.programmesport.CapabilityCatalogTest" time="0.006"/>
+  <testcase name="oversizedSelectionContextFailsExplicitlyWithoutCallingModel" classname="com.programmesport.CapabilityCatalogTest" time="0.02"/>
+  <testcase name="noGuessedTargetNoStaleTargetAndNoImplicitApproval" classname="com.programmesport.CapabilityCatalogTest" time="0.001"/>
+  <testcase name="interruptedSelectionDoesNotProduceDestinationOrDraft" classname="com.programmesport.CapabilityCatalogTest" time="0.002"/>
+  <testcase name="undeclaredOperationsAuthorityAndInvalidShapesNeverExecute" classname="com.programmesport.CapabilityCatalogTest" time="0.0"/>
+  <testcase name="realRunnerConsumesOnlyClosedSelectionAndNeverStreamsToolText" classname="com.programmesport.CapabilityCatalogTest" time="0.003"/>
+  <testcase name="sameTypedContractExecutesUiAndClosedModelSelections" classname="com.programmesport.CapabilityCatalogTest" time="0.001"/>
+  <testcase name="consentCannotBeGrantedByModelAndRevocationIsRechecked" classname="com.programmesport.CapabilityCatalogTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

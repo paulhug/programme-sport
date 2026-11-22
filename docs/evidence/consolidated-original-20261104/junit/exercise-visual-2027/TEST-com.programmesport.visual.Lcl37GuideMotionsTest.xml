@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.visual.Lcl37GuideMotionsTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:09:03.726Z" hostname="9539f5c5dc39" time="0.086">
+  <properties/>
+  <testcase name="candidateBonesNeverLengthen" classname="com.programmesport.visual.Lcl37GuideMotionsTest" time="0.006"/>
+  <testcase name="candidateFeetOrHandsStayPlantedWhereRequired" classname="com.programmesport.visual.Lcl37GuideMotionsTest" time="0.004"/>
+  <testcase name="candidateMotion3DFramesKeepBonesAndContacts" classname="com.programmesport.visual.Lcl37GuideMotionsTest" time="0.003"/>
+  <testcase name="candidateThumbnailsAndRendersBothThemes" classname="com.programmesport.visual.Lcl37GuideMotionsTest" time="0.045"/>
+  <testcase name="candidateDeclaredFaultsAreDrawableAndDiffer" classname="com.programmesport.visual.Lcl37GuideMotionsTest" time="0.014"/>
+  <testcase name="equipmentContactsHold" classname="com.programmesport.visual.Lcl37GuideMotionsTest" time="0.002"/>
+  <testcase name="candidateDrawingObeysItsOwnCues" classname="com.programmesport.visual.Lcl37GuideMotionsTest" time="0.006"/>
+  <testcase name="candidatesAreRegisteredAndBlockedAreDocumented" classname="com.programmesport.visual.Lcl37GuideMotionsTest" time="0.001"/>
+  <testcase name="jointsStayAboveFloor" classname="com.programmesport.visual.Lcl37GuideMotionsTest" time="0.005"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

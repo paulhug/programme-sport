@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.TodayResponsiveRecipeTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:44:46.028Z" hostname="9539f5c5dc39" time="1.723">
+  <properties/>
+  <testcase name="whyAndHideReasoningHaveRoomAt320DpAndLargeText" classname="com.programmesport.adaptive.TodayResponsiveRecipeTest" time="1.721"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+]]></system-err>
+</testsuite>

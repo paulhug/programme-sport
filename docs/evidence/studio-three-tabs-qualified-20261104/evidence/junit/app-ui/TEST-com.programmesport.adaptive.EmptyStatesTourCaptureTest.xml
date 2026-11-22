@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.EmptyStatesTourCaptureTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-11-04T04:24:27.584Z" hostname="9539f5c5dc39" time="12.895">
+  <properties/>
+  <testcase name="tourOfTheSessionStudio" classname="com.programmesport.adaptive.EmptyStatesTourCaptureTest" time="12.081"/>
+  <system-out><![CDATA[EMPTY_EXPORT name=20-studio-seance attempts=1 refusals={} collected=true
+EMPTY_EXPORT name=21-studio-ajouter attempts=1 refusals={} collected=true
+EMPTY_EXPORT name=22-studio-modeles attempts=1 refusals={} collected=true
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

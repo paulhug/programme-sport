@@ -1,0 +1,32 @@
+{
+  "sourcePin": "d46cbc3a8ddc998b7038f7ef6d149419cea1830a",
+  "patch": "/tmp/empty-stable-export-fix.patch",
+  "sha256": "c98223e5de2eba737252199ea2e77ea56579b5c2fcb30428a70a51571d725b5a",
+  "beforeSha256": "7a996b686432b9c22db7570ad6f19bb0f086a160097c8421e8193a9e20114096",
+  "afterSha256": "d4e2dc4c85134f8989b083ea85eb7c55eafc65b130800cd348b695bd1ec9ad39",
+  "actualFailure": {
+    "exitCode": 1,
+    "source": "d46cbc3a8ddc998b7038f7ef6d149419cea1830a",
+    "finishedUtc": "2026-11-04T03:58:08.210671+00:00",
+    "capturedBy": "parent subprocess.wait, persisted independently of tool session"
+  },
+  "failureInterpretation": "Strict stability guard refused a changing Progress tree during capture; no wrong window inferred from this failure.",
+  "correction": "Retry complete in-memory multiwindow capture within10s using existing awaitOrDump. Every root id/subtree/bounds, before/after tree, Dialog identity checked. Discard/recycle every rejected attempt; no writes until all windows stable. Real draw/query/IO exceptions still propagate.",
+  "deadlineMs": 10000,
+  "strictChecksRemoved": false,
+  "bitmapOwnership": "Each bitmap registered in local attempt immediately after capture. finally recycles all if not retained. Accepted batch recycled in publication finally. Failed decor draw recycles its own frame before rethrow.",
+  "studioVisualRecheck": {
+    "png": "/workspace/reception-guard/app-ui/build/screenshots/empty-20-studio-seance-r1.png",
+    "tree": "/workspace/reception-guard/app-ui/build/screenshots/empty-20-studio-seance-r1.txt",
+    "widthPx": 411,
+    "heightPx": 891,
+    "pngSha256": "ab8dbf37d8442dc280c5f1cbc88d03ee6783906f3b9b99217973a342f1311b0d",
+    "treeSha256": "32b35412291f0e8c0b2b3925be433c480bfc055cfc1d7e351cacabc21a50f727",
+    "observed": "Direct view_image confirms real Studio header/close/draft/add tabs/search/exercise and disabled confirmation, matching IsDialog and studio subtree. No catalogue background mismatch.",
+    "physicalVisa": false
+  },
+  "preservedReview": "/workspace/grid-replay5-export-review-20261104.json remains unchanged (previous real divergent captures).",
+  "validation": "git apply --check PASS; no Gradle/runtime run on this patch. Parent will rerun only two Empty methods.",
+  "scope": "Single Empty capture helper only. No product, assets, images edited. Grid green untouched.",
+  "diagnostics": "One finally log per capture: attempt count, bounded technical refusal-reason counters, whether a batch was retained. No exception swallowed."
+}

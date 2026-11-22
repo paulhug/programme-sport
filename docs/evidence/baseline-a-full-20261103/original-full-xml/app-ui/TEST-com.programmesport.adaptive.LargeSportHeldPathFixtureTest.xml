@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.LargeSportHeldPathFixtureTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:35:18.828Z" hostname="9539f5c5dc39" time="0.705">
+  <properties/>
+  <testcase name="comparisonRejectsMissingOrChangedHeldContent" classname="com.programmesport.adaptive.LargeSportHeldPathFixtureTest" time="0.228"/>
+  <testcase name="theReal416EventArchivePassesProjectionBeforeExceeding50MiB" classname="com.programmesport.adaptive.LargeSportHeldPathFixtureTest" time="0.23"/>
+  <testcase name="realBackupContainsTheExactPersistentHeldPath" classname="com.programmesport.adaptive.LargeSportHeldPathFixtureTest" time="0.129"/>
+  <testcase name="canonicalReopenKeepsTheBackupAndItsHeldComparison" classname="com.programmesport.adaptive.LargeSportHeldPathFixtureTest" time="0.114"/>
+  <system-out><![CDATA[CW068_PERSISTENT_FIXTURE plainBytes=54112032 events=416 heldPath=true; host generation, no restore or process death
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -26,6 +26,40 @@ internal fun OfflineRouteState.coverage2027(): com.programmesport.experience.out
     else -> com.programmesport.experience.outdoor.OfflineCoverage.NONE
 }
 
+/** Public vocabulary only: no raw filesystem path, URL, server body or credential.
+ * Business messages come from the unchanged service, geometry and store guards. */
+private object OfflineMapPublicFailure {
+    private val business = setOf(
+        "Estimation trop volumineuse ; r\u00e9duisez la marge",
+        "Cette zone contient trop d\u2019extraits ; r\u00e9duisez la marge ou pr\u00e9parez plusieurs parcours",
+        "Cette zone contient trop d\u2019objets pour un paquet ; r\u00e9duisez la marge ou pr\u00e9parez plusieurs sorties",
+        "L\u2019estimation a expir\u00e9 ; v\u00e9rifiez \u00e0 nouveau la zone",
+        "Le transfert d\u00e9passe 256 Mio ; l\u2019ancien paquet reste disponible. R\u00e9duisez la zone.",
+        "La source a chang\u00e9 pendant le t\u00e9l\u00e9chargement ; r\u00e9essayez",
+        "La source a chang\u00e9 depuis l\u2019estimation ; v\u00e9rifiez \u00e0 nouveau la zone",
+        "Extraction interrompue avant la fin ; paquet non publi\u00e9",
+        "Page IGN r\u00e9p\u00e9t\u00e9e ; paquet non publi\u00e9",
+        "Aucune g\u00e9om\u00e9trie dans cette zone ; aucun paquet cartographique d\u00e9clar\u00e9 disponible",
+        "Marge : 250 m \u00e0 5 km",
+        "Zone trop \u00e9tendue pour un paquet ; r\u00e9duisez la marge ou pr\u00e9parez plusieurs sorties",
+        "Section cartographique trop \u00e9tendue",
+        "Parcours trop long : 128 sections maximum ; pr\u00e9parez plusieurs parcours",
+        "Section de parcours trop longue",
+        "Extraction IGN invalide",
+        "G\u00e9om\u00e9trie source trop dense",
+        "Paquet cartographique illisible",
+        "Vingt paquets maximum ; retirez une ancienne zone",
+        "Stockage hors ligne plein (256 Mio) ; retirez une ancienne zone",
+        "Ce paquet n\u2019est plus disponible",
+    )
+    fun message(t: Throwable): String {
+        if (t is java.security.GeneralSecurityException) return "Le paquet local n’a pas pu être déchiffré ou authentifié. Il est conservé ; tu peux le retirer explicitement."
+        val known=t.message?.takeIf {it.length<=220}
+        if ((t is IllegalArgumentException || t is IllegalStateException) && known in business) return requireNotNull(known)
+        return "La carte locale n’a pas pu être préparée. Réessaye ; aucun paquet incomplet n’est déclaré prêt."
+    }
+}
+
 internal class OfflineRouteController(private val scope:CoroutineScope,private val store:OfflineMapStore,
     private val service:OfflineMapService,private val prepareAltitude:(suspend (RunningRoute)->String)?=null,
     private val saveRoute:suspend (RunningRoute)->Unit) {
@@ -33,8 +67,7 @@ internal class OfflineRouteController(private val scope:CoroutineScope,private v
     private val mutable=MutableStateFlow(OfflineRouteState())
     val state=mutable.asStateFlow()
     private var task:Job?=null;private var viewTask:Job?=null;private var generation=0L;private var viewGeneration=0L
-    private fun error(t:Throwable)=if(t is java.security.GeneralSecurityException)"Le paquet local n’a pas pu être déchiffré ou authentifié. Il est conservé ; tu peux le retirer explicitement."
-        else t.message?.take(220) ?: "La carte locale n’a pas pu être préparée. Réessaye ; aucun paquet incomplet n’est déclaré prêt."
+    private fun error(t:Throwable)=OfflineMapPublicFailure.message(t)
     private fun execute(action:suspend (Long)->Unit) {
         task?.cancel();val token=++generation
         mutable.update { it.copy(busy=true,error=null) }

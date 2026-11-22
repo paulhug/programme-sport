@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.HealthSchemaMigrationTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:31:51.292Z" hostname="9539f5c5dc39" time="2.201">
+  <properties/>
+  <testcase name="pendingV1ReviewSurvivesMigrationAndOnlyAppearsAfterConfirmation" classname="com.programmesport.adaptive.HealthSchemaMigrationTest" time="0.022"/>
+  <testcase name="v2ToV3IndexMigrationResumesAfterRollbackAndDoesNotRewriteArchive" classname="com.programmesport.adaptive.HealthSchemaMigrationTest" time="0.538"/>
+  <testcase name="v3ToV4ProducerCacheRollsBackAndRebuildsByWindowWithoutTouchingArchivedBytes" classname="com.programmesport.adaptive.HealthSchemaMigrationTest" time="0.541"/>
+  <testcase name="interruptedSchemaTransactionRollsBackThenRetriesWithoutDeletingRawPages" classname="com.programmesport.adaptive.HealthSchemaMigrationTest" time="0.528"/>
+  <testcase name="corruptV1MetadataBlocksMigrationWithoutSilentReset" classname="com.programmesport.adaptive.HealthSchemaMigrationTest" time="0.521"/>
+  <testcase name="run47SeventeenRecordsSurviveUpgradeReopenAndNewImportWithoutSourceMutation" classname="com.programmesport.adaptive.HealthSchemaMigrationTest" time="0.027"/>
+  <testcase name="emptyV1MigratesAndAcceptsFirstImport" classname="com.programmesport.adaptive.HealthSchemaMigrationTest" time="0.018"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

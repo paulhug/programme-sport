@@ -106,7 +106,7 @@ class AndroidHealthGateway(private val context: Context) : HealthGateway {
                         }
                     records.forEach { raw ->
                         val item = HealthRecordMapping.map(raw, window, context.packageName)
-                        if (item == null) omitted++ else result += item
+                        if (item == null) omitted++ else result += withSourceDistance(raw, item)
                     }
                     require(result.size <= 5000) {
                         "Trop de mesures : choisissez une période plus courte."
@@ -115,45 +115,7 @@ class AndroidHealthGateway(private val context: Context) : HealthGateway {
                 result +=
                     readHealthAggregates(categories, window) { category, start, next ->
                         requirePermissions(setOf(category))
-                        val coverage =
-                            healthPages<Record> { token ->
-                                    requirePermissions(setOf(category))
-                                    val page =
-                                        client.readRecords(
-                                            ReadRecordsRequest(
-                                                recordType = HealthPermissions.record(category),
-                                                timeRangeFilter =
-                                                    // Raw reads filter start times, unlike
-                                                    // aggregates.
-                                                    // Include yesterday's overnight records; the
-                                                    // gap
-                                                    // check below also catches longer/moving
-                                                    // records.
-                                                    TimeRangeFilter.between(
-                                                        start.minusSeconds(86400),
-                                                        next,
-                                                    ),
-                                                dataOriginFilter =
-                                                    setOf(DataOrigin(HealthSourcePriority.SAMSUNG)),
-                                                pageSize = 250,
-                                                pageToken = token,
-                                            )
-                                        )
-                                    page.records to page.pageToken
-                                }
-                                .map { raw ->
-                                    require(
-                                        raw.metadata.dataOrigin.packageName ==
-                                            HealthSourcePriority.SAMSUNG
-                                    )
-                                    when (raw) {
-                                        is StepsRecord -> HealthCoverage(raw.startTime, raw.endTime)
-                                        is SleepSessionRecord ->
-                                            HealthCoverage(raw.startTime, raw.endTime)
-                                        else -> error("Intervalle Health Connect inattendu")
-                                    }
-                                }
-                        preferredHealthAggregate(start, next, coverage) { a, b, samsungOnly ->
+                        preferredWholeDayHealthAggregate { origin ->
                             requirePermissions(setOf(category))
                             // One metric per request keeps its provenance separate from other
                             // categories.
@@ -164,13 +126,11 @@ class AndroidHealthGateway(private val context: Context) : HealthGateway {
                                 client.aggregate(
                                     AggregateRequest(
                                         setOf(metric),
-                                        TimeRangeFilter.between(a, b),
-                                        dataOriginFilter =
-                                            if (samsungOnly)
-                                                setOf(DataOrigin(HealthSourcePriority.SAMSUNG))
-                                            else emptySet(),
+                                        TimeRangeFilter.between(start, next),
+                                        dataOriginFilter = origin?.let { setOf(DataOrigin(it)) } ?: emptySet(),
                                     )
                                 )
+                            requirePermissions(setOf(category))
                             val value =
                                 when (category) {
                                     HealthCategory.STEPS ->
@@ -249,7 +209,7 @@ class AndroidHealthGateway(private val context: Context) : HealthGateway {
                                     null
                                 } else {
                                     require(mapped.category == category)
-                                    HealthChange.Upsert(mapped)
+                                    HealthChange.Upsert(withSourceDistance(r, mapped))
                                 }
                             }
                             is DeletionChange ->
@@ -266,6 +226,26 @@ class AndroidHealthGateway(private val context: Context) : HealthGateway {
                 HealthChangesPage(changes, page.nextChangesToken, page.hasMore, omitted = omitted)
             }
         }
+
+    /**
+     * D-61 : la distance d'une séance est celle que sa source a mesurée (DistanceRecord de la même application pendant la
+     * séance), calculée par HealthExerciseSports.sessionDistance comme pour l'archive. Sans permission Distance ou sans
+     * enregistrement : la séance reste sans distance, rien n'est estimé.
+     */
+    private suspend fun withSourceDistance(raw: Record, item: IncomingHealthRecord): IncomingHealthRecord {
+        if (raw !is ExerciseSessionRecord || item.category != HealthCategory.EXERCISE) return item
+        val client = client()
+        val permission = androidx.health.connect.client.permission.HealthPermission.getReadPermission(
+            androidx.health.connect.client.records.DistanceRecord::class)
+        if (permission !in runCatching { client.permissionController.getGrantedPermissions() }.getOrDefault(emptySet())) return item
+        val origin = raw.metadata.dataOrigin.packageName
+        val parts = runCatching {
+            client.readRecords(ReadRecordsRequest(androidx.health.connect.client.records.DistanceRecord::class,
+                TimeRangeFilter.between(raw.startTime.minusSeconds(60), raw.endTime.plusSeconds(60)), dataOriginFilter = setOf(DataOrigin(origin)), pageSize = 1000))
+                .records.map { HealthExerciseSports.DistancePart(it.startTime, it.endTime, it.metadata.dataOrigin.packageName, it.distance.inMeters) }
+        }.getOrElse { if (it is kotlinx.coroutines.CancellationException) throw it; emptyList() }
+        return HealthExerciseSports.withDistance(item, HealthExerciseSports.sessionDistance(raw.startTime, raw.endTime, origin, parts))
+    }
 
     private suspend fun requirePermissions(categories: Set<HealthCategory>) {
         val current = access()
@@ -361,23 +341,7 @@ object HealthRecordMapping {
                     return null
                 val seconds = Duration.between(record.startTime, record.endTime).seconds
                 if (seconds <= 0) return null
-                val sport =
-                    when (record.exerciseType) {
-                        ExerciseSessionRecord.EXERCISE_TYPE_RUNNING,
-                        ExerciseSessionRecord.EXERCISE_TYPE_RUNNING_TREADMILL -> "run"
-                        ExerciseSessionRecord.EXERCISE_TYPE_BIKING,
-                        ExerciseSessionRecord.EXERCISE_TYPE_BIKING_STATIONARY -> "bike"
-                        ExerciseSessionRecord.EXERCISE_TYPE_WALKING,
-                        ExerciseSessionRecord.EXERCISE_TYPE_HIKING -> "walk"
-                        ExerciseSessionRecord.EXERCISE_TYPE_SWIMMING_POOL,
-                        ExerciseSessionRecord.EXERCISE_TYPE_SWIMMING_OPEN_WATER -> "swim"
-                        ExerciseSessionRecord.EXERCISE_TYPE_STRENGTH_TRAINING,
-                        ExerciseSessionRecord.EXERCISE_TYPE_WEIGHTLIFTING,
-                        ExerciseSessionRecord.EXERCISE_TYPE_CALISTHENICS -> "strength"
-                        ExerciseSessionRecord.EXERCISE_TYPE_ROCK_CLIMBING -> "climb"
-                        ExerciseSessionRecord.EXERCISE_TYPE_STRETCHING -> "mobility"
-                        else -> "other"
-                    }
+                val sport = HealthExerciseSports.of(record.exerciseType)
                 HealthImport.activity(
                     sourceId,
                     sport,
@@ -386,17 +350,7 @@ object HealthRecordMapping {
                     seconds,
                     origin,
                     updated,
-                    listOfNotNull(
-                            record.title?.take(160),
-                            "Durée écoulée entre début et fin, pauses comprises ; effort et distance non fournis.",
-                            if (sport == "other")
-                                "Type Health Connect ${record.exerciseType} : activité conservée sans transfert sportif supposé."
-                            else null,
-                            if (record.startZoneOffset == null)
-                                "Décalage horaire source absent ; affichage dans ${window.zone}."
-                            else null,
-                        )
-                        .joinToString(" "),
+                    HealthExerciseSports.notes(record.title, sport, record.exerciseType, record.startZoneOffset == null, window.zone),
                 )
             }
             else -> null

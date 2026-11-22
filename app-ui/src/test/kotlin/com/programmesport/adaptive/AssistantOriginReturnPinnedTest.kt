@@ -36,7 +36,9 @@ import org.robolectric.annotation.GraphicsMode
 class AssistantOriginReturnPinnedTest {
     @get:Rule val compose = createAndroidComposeRule<MainActivity>()
 
-    private fun vm() = ViewModelProvider(compose.activity)[AppModel::class.java]
+    // Cached after the first read on Main: repository fixtures call vm() off Main, where the Activity is unreachable.
+    private var vmCached: AppModel? = null
+    private fun vm(): AppModel = vmCached ?: ViewModelProvider(compose.activity)[AppModel::class.java].also { vmCached = it }
 
     @Test
     fun inAShortLandscapeAtTwoHundredPercentTheReturnToTheOriginStaysPinned() {
@@ -122,7 +124,7 @@ class AssistantOriginReturnPinnedTest {
         }
         compose.onNodeWithTag("assistant-thread")
             .performScrollToNode(hasText("Pourquoi cet exercice ?", substring = true))
-        compose.onNodeWithText("Pourquoi cet exercice ?").assertIsDisplayed()
+        compose.onNodeWithText("Pourquoi cet exercice ?").performScrollTo().assertIsDisplayed()
         chip.assertIsDisplayed()
         val chipBounds = chip.getUnclippedBoundsInRoot()
         assertTrue("cible de 48 dp", chipBounds.bottom.value - chipBounds.top.value >= 48f)
@@ -136,7 +138,7 @@ class AssistantOriginReturnPinnedTest {
         assertTrue("le fil contient les 15 échanges et l'envoi : $rows", rows > 15)
         list.performScrollToIndex(rows - 1)
         assertTrue("le bout du fil montre l'envoi", compose.onAllNodesWithText("Pourquoi cet exercice ?", substring = true).fetchSemanticsNodes().isNotEmpty())
-        compose.onNodeWithTag("assistant-origin-back").assertIsDisplayed()
+        compose.onNodeWithTag("assistant-origin-back").performScrollTo().assertIsDisplayed()
         compose.onNodeWithTag("assistant-origin-back").performClick()
         compose.runOnIdle { assertEquals(exercise.id, returned) }
     }

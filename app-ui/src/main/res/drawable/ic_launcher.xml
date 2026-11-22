@@ -1,1 +1,16 @@
-<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108"><path android:fillColor="#216554" android:pathData="M0,0h108v108h-108z"/><path android:strokeColor="#FFFFFF" android:strokeWidth="7" android:strokeLineCap="round" android:strokeLineJoin="round" android:fillColor="@android:color/transparent" android:pathData="M22,66L39,66L50,34L62,78L72,51L86,51"/></vector>
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <!-- Health-family gradient; a route whose trace beats like a pulse and climbs to a map pin. -->
+    <path android:pathData="M54,2C92,2 106,16 106,54S92,106 54,106S2,92 2,54S16,2 54,2Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="106" android:startY="2" android:endX="2" android:endY="106">
+                <item android:offset="0" android:color="#FF8EE04E"/>
+                <item android:offset="0.45" android:color="#FF2FB9A0"/>
+                <item android:offset="1" android:color="#FF2A6FE0"/>
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path android:strokeColor="#470B4A52" android:strokeWidth="8" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M18,77H36L43,63L51,87L58,71H66C72,71 74,65 74,59"/>
+    <path android:strokeColor="#FFFFFFFF" android:strokeWidth="8" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M18,74H36L43,60L51,84L58,68H66C72,68 74,62 74,56"/>
+    <path android:fillColor="#FFFFFFFF" android:pathData="M74,52C64,52 60,44 60,38C60,30 66,24 74,24S88,30 88,38C88,44 84,52 74,52ZM74,52L70,46H78Z"/>
+    <path android:fillColor="#FF2FB9A0" android:pathData="M74,38m-5.5,0a5.5,5.5 0,1 1,11 0a5.5,5.5 0,1 1,-11 0"/>
+</vector>

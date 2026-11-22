@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.chemin.c5.D38LoadedIntegrationTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:04:42.197Z" hostname="9539f5c5dc39" time="6.29">
+  <properties/>
+  <testcase name="aKitAdoptionCannotBecomeOrdinaryByRemovingOnlyItsCandidateMass" classname="com.programmesport.chemin.c5.D38LoadedIntegrationTest" time="0.318"/>
+  <testcase name="kitCannotCopyAnAbsentOrDistantDeadlineAndMassTamperingNeverPassesTheCritic" classname="com.programmesport.chemin.c5.D38LoadedIntegrationTest" time="0.537"/>
+  <testcase name="noBagUnknownHeatOrUnavailableWalkReferenceProducesNoLoadedPrescription" classname="com.programmesport.chemin.c5.D38LoadedIntegrationTest" time="0.29"/>
+  <testcase name="actualKitAnnotatesOneExistingUltraWithoutAnotherRunAndRereadsCadenceAtPlacement" classname="com.programmesport.chemin.c5.D38LoadedIntegrationTest" time="0.754"/>
+  <testcase name="futureCanonicalIntentionConstrainsWalkingCadenceAndNeverBecomesItsReference" classname="com.programmesport.chemin.c5.D38LoadedIntegrationTest" time="0.447"/>
+  <testcase name="markerAdoptionCannotEscapeWithAnOrdinaryReviewAndThePlacedMassMustMatch" classname="com.programmesport.chemin.c5.D38LoadedIntegrationTest" time="0.268"/>
+  <testcase name="walkHeldMetadataKeepsItsExactMassAndImmutableWitnessWhileAChangedBagIsRejected" classname="com.programmesport.chemin.c5.D38LoadedIntegrationTest" time="0.506"/>
+  <testcase name="legacyPracticeHashStaysIdenticalWhenMassIsUnknownAndEachKnownMassRequiresItsOwnReview" classname="com.programmesport.chemin.c5.D38LoadedIntegrationTest" time="0.116"/>
+  <testcase name="ultraWithKnownRaceKitCanReceiveNightPracticeOnlyWithTheExactMassBoundChoiceAndHeldWitnesses" classname="com.programmesport.chemin.c5.D38LoadedIntegrationTest" time="2.213"/>
+  <testcase name="explicitWalkUsesTheQualifiedDoseAndOnlyItsDeclaredDayThenReplaysAfterTheClockAdvances" classname="com.programmesport.chemin.c5.D38LoadedIntegrationTest" time="0.841"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

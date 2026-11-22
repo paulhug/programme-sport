@@ -22,6 +22,8 @@ object WorkReference {
         val p = e.target ?: return listOf(issue(WorkReferenceIssueCode.PRESCRIPTION_ABSENT, "Prescription de référence absente ou ambiguë."))
         val t = target ?: return listOf(issue(WorkReferenceIssueCode.PRESCRIPTION_TARGET_ABSENT, "Prescription de référence absente."))
         val issues = mutableListOf<WorkReferenceIssue>()
+        if (!e.completed)
+            issues += issue(WorkReferenceIssueCode.SETS_INCOMPLETE, "Séance partielle : réalisé conservé sans valider une dose de référence complète.")
         if (e.activityContext !in contexts || e.sets.any { it.context !in contexts })
             issues +=
                 issue(WorkReferenceIssueCode.CONTEXT, "Contexte allégé, douleur ou maladie : résultat conservé sans valider ce repère.")

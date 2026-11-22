@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.AuditResetIntegrationTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:17:05.322Z" hostname="9539f5c5dc39" time="8.94">
+  <properties/>
+  <testcase name="resetClearsPreparedBackupAndBothLocationCaches" classname="com.programmesport.adaptive.AuditResetIntegrationTest" time="6.839"/>
+  <testcase name="erasingTheJournalAlsoClosesAndDiscardsAnUnvalidatedHealthForm" classname="com.programmesport.adaptive.AuditResetIntegrationTest" time="2.037"/>
+  <system-out><![CDATA[reset_cache_fixture activity=/tmp/robolectric-AuditResetIntegrationTest_resetClearsPreparedBackupAndBothLocationCaches4864120773137081994/com.programmesport.adaptive.debug-dataDir/cache; model=/tmp/robolectric-AuditResetIntegrationTest_resetClearsPreparedBackupAndBothLocationCaches4864120773137081994/com.programmesport.adaptive.debug-dataDir/cache
+]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+]]></system-err>
+</testsuite>

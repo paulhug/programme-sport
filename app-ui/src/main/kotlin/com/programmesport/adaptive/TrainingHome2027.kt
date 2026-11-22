@@ -62,11 +62,39 @@ internal fun TrainingHome2027(
     retry: () -> Unit,
     chooseSession: () -> Unit = {},
     aquatic: (() -> Unit)? = null,
+    /** V1.1 : tes programmes en cours, en clair (nom court et premiers objectifs). */
+    programs: List<Pair<String, List<String>>> = emptyList(),
 ) {
     var why by rememberSaveable { mutableStateOf(false) }
     Page("Entraînement") {
         Text(scene.weekFr, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.testTag("training-home-week"))
+        // One creation route. Manual composition remains an explicit advanced choice below.
+        var createOpen by rememberSaveable { mutableStateOf(false) }
+        Button({ navigate("ambition-new") }, Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("training-home-create")) {
+            Icon(SportIcons.Edit, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text("Créer")
+        }
+        Text("Une ambition, puis ton programme et ta prochaine séance.", style = MaterialTheme.typography.bodyLarge)
+        TextButton({ createOpen = !createOpen }, Modifier.heightIn(min = 48.dp).testTag("training-home-advanced")) {
+            Text(if (createOpen) "Replier les autres possibilités" else "Séance ponctuelle ou composition libre")
+        }
+        if (createOpen) Column(Modifier.fillMaxWidth().testTag("training-home-create-choices"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedButton({ createOpen = false; chooseSession() }, Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+                Column(Modifier.fillMaxWidth()) { Text("Une séance maintenant"); Text("Selon ton temps, ton matériel et ton envie.", style = MaterialTheme.typography.bodySmall) } }
+            OutlinedButton({ createOpen = false; navigate("builder") }, Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+                Column(Modifier.fillMaxWidth()) { Text("Composer une séance à la main"); Text("Exercices, séries et charges au choix.", style = MaterialTheme.typography.bodySmall) } }
+        }
+        programs.forEach { (title, lines) ->
+            Surface(shape = RoundedCornerShape(Spacing.panelCorner), color = MaterialTheme.colorScheme.secondaryContainer,
+                onClick = { navigate("programs") }, modifier = Modifier.fillMaxWidth().testTag("training-home-program")) {
+                Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Overline("Ton programme")
+                    Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, maxLines = 2)
+                    lines.forEach { Text("• $it", style = MaterialTheme.typography.bodyMedium) }
+                    Text("Ouvrir pour voir et placer les séances de la semaine", style = MaterialTheme.typography.labelMedium)
+                }
+            }
+        }
         scene.live?.let { live ->
             Surface(shape = RoundedCornerShape(Spacing.panelCorner), color = MaterialTheme.colorScheme.primaryContainer,
                 onClick = resumeLive, modifier = Modifier.fillMaxWidth().testTag("training-home-live")) {
@@ -141,7 +169,7 @@ internal fun TrainingHome2027(
             Place("Composer une séance", "Exercices, séries, charges, repos", SportIcons.Edit, Modifier.weight(1f), Universe.ASSISTANT) { navigate(TrainingPlaces.BUILDER) }
             Place("Tests physiques", "Course, force et qualités", SportIcons.Tests, Modifier.weight(1f), Universe.HEALTH) { navigate(TrainingPlaces.TESTS) }
             Place("Programme de course adaptatif", "Progression guidée, sans semaine à rattraper", SportIcons.Programs, Modifier.weight(1f), Universe.OUTDOOR) { navigate(TrainingPlaces.RUNNING) }
-            Place("Prendre des repères sur un exercice", "Une séance sous-maximale guidée", SportIcons.Tests, Modifier.weight(1f), Universe.TODAY, calibration)
+            Place("Prendre des repères sur un exercice", "Une séance légère pour noter tes repères", SportIcons.Tests, Modifier.weight(1f), Universe.TODAY, calibration)
             aquatic?.let { Place("Natation", "Préparer avant, bilan après", OutdoorIcons2027.Wave, Modifier.weight(1f), Universe.HEALTH, it) }
             Place("Historique des séances", "Bilans, corrections, reprises", SportIcons.Archive, Modifier.weight(1f), Universe.TODAY, history)
             Place("Activité libre", "Garder aussi les séances partielles", SportIcons.Today, Modifier.weight(1f), Universe.OUTDOOR, activity)
@@ -214,7 +242,7 @@ private fun TrainingNextHero(hero: TrainingHero.Next, why: Boolean, toggleWhy: (
             outlineVariant = u.onHero.copy(alpha = .30f), outline = u.onHero.copy(alpha = .55f))) {
             CompositionLocalProvider(LocalContentColor provides u.onHero) {
                 Column(Modifier.padding(22.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text("PROCHAINE SÉANCE", style = SportType.overline, color = u.onHeroMuted)
+                    Text("Prochaine séance", style = SportType.overline, color = u.onHeroMuted)
                     FitText(hero.nameFr, MaterialTheme.typography.headlineLarge, Modifier.semantics { heading() }, fontWeight = FontWeight.Bold)
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp),
                         modifier = Modifier.semantics(mergeDescendants = true) { contentDescription = hero.metaFr }) {
@@ -330,7 +358,7 @@ private fun TrajectoryDeck(items: List<TrajectoryItem>, preview: (String) -> Uni
                                 Text("${item.rank}", style = SportType.hero.copy(fontSize = if (large) 48.sp else 64.sp, lineHeight = if (large) 48.sp else 60.sp),
                                     color = if (isTop) u.onHero else u.onTint.copy(alpha = .5f))
                                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                                    if (isTop) Text("ENSUITE", style = SportType.overline, color = u.onHeroMuted)
+                                    if (isTop) Text("Ensuite", style = SportType.overline, color = u.onHeroMuted)
                                     Text(item.nameFr, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
                                     Text(item.metaFr, style = MaterialTheme.typography.bodySmall, color = if (isTop) u.onHeroMuted else u.onTint.copy(alpha = .75f))
                                     // Chantier F — la justification du Coach, mot pour mot : on sait ce qui est

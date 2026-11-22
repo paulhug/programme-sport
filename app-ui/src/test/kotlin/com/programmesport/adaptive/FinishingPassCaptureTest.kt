@@ -30,7 +30,9 @@ import org.robolectric.annotation.GraphicsMode
 class FinishingPassCaptureTest {
     @get:Rule val compose = createAndroidComposeRule<MainActivity>()
     private val out = File(System.getProperty("capture.out") ?: "build/screenshots/finition")
-    private fun vm() = ViewModelProvider(compose.activity)[AppModel::class.java]
+    // Cached after the first read on Main: repository fixtures call vm() off Main, where the Activity is unreachable.
+    private var vmCached: AppModel? = null
+    private fun vm(): AppModel = vmCached ?: ViewModelProvider(compose.activity)[AppModel::class.java].also { vmCached = it }
     private fun capture(name: String) {
         compose.waitForIdle(); out.mkdirs()
         File(out, "$name.png").outputStream().use { compose.onAllNodes(isRoot()).onFirst().captureToImage().asAndroidBitmap().compress(Bitmap.CompressFormat.PNG, 100, it) }
@@ -41,6 +43,7 @@ class FinishingPassCaptureTest {
         compose.repositoryFixture { model.repo.reset() }
         compose.awaitOrDump("journal", 20_000) { vm().state.value.loaded }
         compose.openProductDestination("programs")
+        compose.onNodeWithText("Voir les préparations et objectifs existants").performScrollTo().assertIsDisplayed().performClick()
         compose.awaitOrDump("catalogue", 20_000) { compose.onAllNodesWithTag("program-catalog-open-pullup_max").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("program-catalog-open-pullup_max").performScrollTo()
         capture("$prefix-03-programmes-tests")
@@ -50,8 +53,8 @@ class FinishingPassCaptureTest {
         capture("$prefix-04-programmes-fiche")
         // Sous-onglet de l'espace Entraîner : le retour système ferme le hub (plus de bouton « Retour »).
         compose.runOnIdle {compose.activity.onBackPressedDispatcher.onBackPressed()}
-        compose.awaitOrDump("entraînement", 20_000) { compose.onAllNodesWithText("OUTILS").fetchSemanticsNodes().isNotEmpty() }
-        compose.onNodeWithText("OUTILS").performScrollTo()
+        compose.awaitOrDump("entraînement", 20_000) { compose.onAllNodesWithText("Outils").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithText("Outils").performScrollTo()
         capture("$prefix-05-entrainement-acces")
         compose.onNodeWithText("Douleurs et restrictions").performScrollTo()
         capture("$prefix-06-entrainement-familles")

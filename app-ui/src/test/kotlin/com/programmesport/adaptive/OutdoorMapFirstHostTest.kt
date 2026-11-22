@@ -39,12 +39,22 @@ class OutdoorMapFirstHostTest {
             val capture=java.io.File("build/screenshots/convergence-arrival.png")
             capture.parentFile!!.mkdirs()
             capture.outputStream().use {compose.onRoot().captureToImage().asAndroidBitmap().compress(android.graphics.Bitmap.CompressFormat.PNG,100,it)}
-            compose.onNodeWithTag("outdoor-primary").performClick()
+            compose.outdoorPrimary().performClick()
             compose.onNodeWithTag("outdoor-sheet").assertExists()
+            // The simple itinerary shows two fields; the map-placed departure lives in « Circuit ou aller-retour ».
+            if (compose.onAllNodesWithTag("retained-departure").fetchSemanticsNodes().isEmpty()) {
+                compose.onNodeWithContentDescription("Plus d’options d’itinéraire").performClick()
+                compose.onNodeWithText("Circuit ou aller-retour").performClick()
+            }
             compose.onNodeWithTag("retained-departure").performScrollTo().assertTextContains("Aucun départ retenu")
             compose.onNodeWithText("Placer le départ").performScrollTo().performClick()
             compose.onNodeWithTag("outdoor-sheet").assertDoesNotExist()
             compose.onNodeWithTag("map-gestures").performTouchInput {click(center)}
+            compose.onNodeWithText("Choisir ce point ?").assertExists()
+            compose.onNodeWithTag("outdoor-sheet").assertDoesNotExist()
+            assertTrue(controller.state.value.routes.isEmpty())
+            compose.onNodeWithText("Confirmer").performClick()
+            compose.onNodeWithText("Choisir ce point ?").assertDoesNotExist()
             compose.onNodeWithTag("retained-departure").performScrollTo().assertTextContains("Départ retenu",substring=true)
             assertTrue(controller.state.value.routes.isEmpty())
         } finally {controller.cancel();scope.cancel()}

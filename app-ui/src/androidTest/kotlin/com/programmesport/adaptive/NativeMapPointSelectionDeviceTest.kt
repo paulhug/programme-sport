@@ -27,12 +27,15 @@ class NativeMapPointSelectionDeviceTest {
         override fun before() {
             check(InstrumentationRegistry.getArguments().getString("nativePlatformFixture") == "true")
             val app = InstrumentationRegistry.getInstrumentation().targetContext
+            if (app.packageName == D20FixturePolicy.APP) requireNativeD20Fixture()
+            else {
             check(app.packageName == "com.programmesport.adaptive.debug")
             val marker = File(app.noBackupFilesDir, "native-durability-disposable")
             check((marker.isFile && marker.readText() == "fixture-only") || !app.getDatabasePath(EncryptedDatabase.NAME).exists()) {
                 "EXISTING_USER_DATABASE_REFUSED"
             }
             marker.writeText("fixture-only")
+            }
         }
     }
     @get:Rule(order = 1) val compose = createAndroidComposeRule<MainActivity>()

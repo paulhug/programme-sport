@@ -1,0 +1,553 @@
+{
+  "archiveCommit": "52374b0e8e1062ffe9088432d3b5ab98ebf08486",
+  "archiveTree": "259d5de3e8bed37daae6e381e365d4d842e43797",
+  "archiveParent": [
+    "360724beba80846e8218faf033e9fc95668f2eac"
+  ],
+  "capturedDirectory": "docs/evidence/cw076-s21-source360",
+  "capturedDirectoryTree": "f5e4c8924faa34362273630a110e35e81b12d314",
+  "source": "360724beba80846e8218faf033e9fc95668f2eac",
+  "run": "s21-cw076-1793791163",
+  "manifestGitBlob": "1be3f0ccf6cdf6f0f624e01aefd9153037c6170f",
+  "sourceManifestMetadataFetched": true,
+  "imagePayloadsDownloaded": 0,
+  "physicalOriginIndependentlyVerifiedHere": false,
+  "styleVisa": false,
+  "declaredCollectionComplete": true,
+  "declaredImages": 32,
+  "files": [
+    {
+      "path": "calanques-z10-dark-basemap-witness.png",
+      "gitBlobSha1": "1c19e43453f9c3fc4c5f316bd28ab514bf1692b3",
+      "bytes": 74797,
+      "declaredSha256": "b4bf1731a80b696d9e0ebd094b3f54608ca97d56ff0a81f6065421ffc4c0213a",
+      "widthPx": 320,
+      "heightPx": 711
+    },
+    {
+      "path": "calanques-z10-dark.png",
+      "gitBlobSha1": "3962ed65591dee72ef3ea245a20c60bcbb20d07e",
+      "bytes": 384761,
+      "declaredSha256": "549d328aa73b542abd322f6617b3cf3276f1a0df2d21f5c142d95731b56c94cc",
+      "widthPx": 1080,
+      "heightPx": 2400
+    },
+    {
+      "path": "calanques-z10-light-basemap-witness.png",
+      "gitBlobSha1": "53c647936ed6d1cae643ad5af37e61bbca087298",
+      "bytes": 78941,
+      "declaredSha256": "38efb04ed831848e783a8191cd162b18c2e867c7fe5288cad433a5deb4a77963",
+      "widthPx": 320,
+      "heightPx": 711
+    },
+    {
+      "path": "calanques-z10-light.png",
+      "gitBlobSha1": "b6aad4e44f960095e5b57d587f44ec2e827aad2d",
+      "bytes": 415607,
+      "declaredSha256": "19e1ce1b5ce80761536f237942ad0f3a0a9ab77040322cfc526d2799954cd511",
+      "widthPx": 1080,
+      "heightPx": 2400
+    },
+    {
+      "path": "calanques-z13-dark-basemap-witness.png",
+      "gitBlobSha1": "e1c4e77216b6dedcc984bba82de502524afb4d7b",
+      "bytes": 89115,
+      "declaredSha256": "1e2725e727fdfa5733e8066a89dfe69a9a14c89df85f7c2cbaa52deb9c41d7eb",
+      "widthPx": 320,
+      "heightPx": 711
+    },
+    {
+      "path": "calanques-z13-dark.png",
+      "gitBlobSha1": "d02cadcb93ed0d4fe7e95beda5003c7fbe054550",
+      "bytes": 682058,
+      "declaredSha256": "21b9030b22334ec380b3b9b83a409eb8c77ead5b352a680742f0d9d097ed2503",
+      "widthPx": 1080,
+      "heightPx": 2400
+    },
+    {
+      "path": "calanques-z13-light-basemap-witness.png",
+      "gitBlobSha1": "602363553502a25df333275d3fcb11aa4d1b4100",
+      "bytes": 125681,
+      "declaredSha256": "7bab7cc12300396f8d1c8bb8754bed0a1230e49009c89f9a95c4a1e914560235",
+      "widthPx": 320,
+      "heightPx": 711
+    },
+    {
+      "path": "calanques-z13-light.png",
+      "gitBlobSha1": "b5b9e37b344887835d8cdeafb5dcfec463d25c99",
+      "bytes": 746913,
+      "declaredSha256": "c87d1a48f196badac7d2d5d62500c5ef7aea61ff7124f016f8b6ada68208a120",
+      "widthPx": 1080,
+      "heightPx": 2400
+    },
+    {
+      "path": "calanques-z15-dark-basemap-witness.png",
+      "gitBlobSha1": "4043ceb2c594ea50e4b348d12030378d4e14969c",
+      "bytes": 54490,
+      "declaredSha256": "75a054a6a0d3e481b81b88bb87eef02382b8451c99e830a6cdf4768d115b644b",
+      "widthPx": 320,
+      "heightPx": 711
+    },
+    {
+      "path": "calanques-z15-dark.png",
+      "gitBlobSha1": "ef07b4a58ddc15d1077c81923956d90f030ea1e0",
+      "bytes": 341759,
+      "declaredSha256": "eed1f3b1035c939b7b634564cbdc9021308d6e5be9ca81e334947dfa199f2a04",
+      "widthPx": 1080,
+      "heightPx": 2400
+    },
+    {
+      "path": "calanques-z15-light-basemap-witness.png",
+      "gitBlobSha1": "41a22e72a37ac9fdf6cc8f3300ab86e386f8a4fe",
+      "bytes": 57954,
+      "declaredSha256": "aff70e38c0a0c46203cd4a63fb3b1c1b757f60748746b5c591b53b89ea34b5bf",
+      "widthPx": 320,
+      "heightPx": 711
+    },
+    {
+      "path": "calanques-z15-light.png",
+      "gitBlobSha1": "8948f300a4d9f9d3c0568c9674cde67a6c2a812f",
+      "bytes": 354943,
+      "declaredSha256": "d91042a03c44a4089cd4082293797887b2849dc1c815d4af4727a812bb6797df",
+      "widthPx": 1080,
+      "heightPx": 2400
+    },
+    {
+      "path": "calanques-z17-dark-basemap-witness.png",
+      "gitBlobSha1": "2be7150c39229ed01b0c1f2ece653c4e3b97d295",
+      "bytes": 13289,
+      "declaredSha256": "5350ad3b7c22aa8356217314e5bad8121625cc884c5e04349d021e87e1bae28b",
+      "widthPx": 320,
+      "heightPx": 711
+    },
+    {
+      "path": "calanques-z17-dark.png",
+      "gitBlobSha1": "735a6b2b9681c6eace4d4fb49d548097a03b2f76",
+      "bytes": 115431,
+      "declaredSha256": "08504da332b2a1fe9ef92da3dc32b16c9be3f9ae88cad979f95d71a6e323e39c",
+      "widthPx": 1080,
+      "heightPx": 2400
+    },
+    {
+      "path": "calanques-z17-light-basemap-witness.png",
+      "gitBlobSha1": "73a87ba8ba8a36a0ec56bbcde109a7e252608a64",
+      "bytes": 13505,
+      "declaredSha256": "704ae72006760dac0b2848e0de7f252ee5e9312cbdf358278270b7f67f276df1",
+      "widthPx": 320,
+      "heightPx": 711
+    },
+    {
+      "path": "calanques-z17-light.png",
+      "gitBlobSha1": "dd469adefcc2a1a268e271d7c36e9e8fe992944d",
+      "bytes": 119557,
+      "declaredSha256": "6822a25702704988022907922fbabb53c6797becd3d4973a4bbd6849bd8bcba8",
+      "widthPx": 1080,
+      "heightPx": 2400
+    },
+    {
+      "path": "chamonix-z10-dark-basemap-witness.png",
+      "gitBlobSha1": "0615f5edece4386ab8d94437c8eae201f39ebeb3",
+      "bytes": 122489,
+      "declaredSha256": "a8814796249fde37663e98b178f3f36c31a88c597d78da4e44793c180389511e",
+      "widthPx": 320,
+      "heightPx": 711
+    },
+    {
+      "path": "chamonix-z10-dark.png",
+      "gitBlobSha1": "7369e1b5da58d5682d6202e6ed94fb608ae9b0d3",
+      "bytes": 561604,
+      "declaredSha256": "d0296225e216077eecc0a30e1e0b615a8ba502869c9a5cdb5fc8076ced45d228",
+      "widthPx": 1080,
+      "heightPx": 2400
+    },
+    {
+      "path": "chamonix-z10-light-basemap-witness.png",
+      "gitBlobSha1": "1de0bcce868958ae3a0e5722c7cd2e79e23a0463",
+      "bytes": 131190,
+      "declaredSha256": "deacdac7fc4a17497e213be6d67c25127efedf2a794a90f1b177eb052c8f9f13",
+      "widthPx": 320,
+      "heightPx": 711
+    },
+    {
+      "path": "chamonix-z10-light.png",
+      "gitBlobSha1": "5c7e6ac47bbedf8cc97dc353b368b3c4a249c75f",
+      "bytes": 623178,
+      "declaredSha256": "0e330effc858c8e7c6265d9c36bbb64f2956150b9a2c3affab97ede668a95790",
+      "widthPx": 1080,
+      "heightPx": 2400
+    },
+    {
+      "path": "chamonix-z13-dark-basemap-witness.png",
+      "gitBlobSha1": "9cdcb3ab3cd00ab6521d6718034542996f3ec34b",
+      "bytes": 155019,
+      "declaredSha256": "4a73042815579ed702e336bc3f0c03a26c1835de2455c40ee6d7c8ec6ffa4b4d",
+      "widthPx": 320,
+      "heightPx": 711
+    },
+    {
+      "path": "chamonix-z13-dark.png",
+      "gitBlobSha1": "33d0de3fe27c53ec40ee02a49a0a56d6e56c99f7",
+      "bytes": 848844,
+      "declaredSha256": "3cdba6056c2813e48d7c589d3df20852619b1eb585daf912bba7b7b8cb3ed548",
+      "widthPx": 1080,
+      "heightPx": 2400
+    },
+    {
+      "path": "chamonix-z13-light-basemap-witness.png",
+      "gitBlobSha1": "e8a7449a4c4f2a58ab82ccb5af479de2469094e0",
+      "bytes": 193829,
+      "declaredSha256": "d431233aa6a8f0e9edf5e373a8fdb294dbc1a26e3a70156bc4bb7b4f70c30c85",
+      "widthPx": 320,
+      "heightPx": 711
+    },
+    {
+      "path": "chamonix-z13-light.png",
+      "gitBlobSha1": "ef767a3b50f4e22e18add57f58c17b7bf80c4d5f",
+      "bytes": 1064939,
+      "declaredSha256": "354b65b9be65b46c1279c78ab59bd02ae0091ea17171889817321ea3dfc39054",
+      "widthPx": 1080,
+      "heightPx": 2400
+    },
+    {
+      "path": "chamonix-z15-dark-basemap-witness.png",
+      "gitBlobSha1": "0bb9981ec4430010943f8f5f71b5001b1ce3b5a8",
+      "bytes": 194439,
+      "declaredSha256": "3cf8f3995c2caf46706802a9b15984e57c303c663c9b119b74b017c762623f90",
+      "widthPx": 320,
+      "heightPx": 711
+    },
+    {
+      "path": "chamonix-z15-dark.png",
+      "gitBlobSha1": "8846955b1b30a4f5046863168bd50da788071acd",
+      "bytes": 1091595,
+      "declaredSha256": "7d206afed08b73f5334e4932c5e4095bf423f76e4967247372948736e73f1177",
+      "widthPx": 1080,
+      "heightPx": 2400
+    },
+    {
+      "path": "chamonix-z15-light-basemap-witness.png",
+      "gitBlobSha1": "ac88f2ed6730eb38af9d94f2739617b03335d4c3",
+      "bytes": 236762,
+      "declaredSha256": "2364935a098a969871e094cc214844d59c74922658eb8cedeac6652441313aac",
+      "widthPx": 320,
+      "heightPx": 711
+    },
+    {
+      "path": "chamonix-z15-light.png",
+      "gitBlobSha1": "224250be7146b7d4981e20661bc7895e8868a853",
+      "bytes": 1303500,
+      "declaredSha256": "02e7465def899621d8461e017aac83dbf9834907676c208c6340952efdc3759b",
+      "widthPx": 1080,
+      "heightPx": 2400
+    },
+    {
+      "path": "chamonix-z17-dark-basemap-witness.png",
+      "gitBlobSha1": "de0689835fc9af0b3467ce3a719610e90913f069",
+      "bytes": 95893,
+      "declaredSha256": "8ce9376c6c9dfb5ee673b89668c5b1a66809585cbc509093b26079777764d88c",
+      "widthPx": 320,
+      "heightPx": 711
+    },
+    {
+      "path": "chamonix-z17-dark.png",
+      "gitBlobSha1": "adba9da6b5fec9eb4ae138d64f1daa218dc7918a",
+      "bytes": 552857,
+      "declaredSha256": "7f43dbc2a7d30efe45c57e8f6690b77b3f8d250d12d12c99e54e1883acd57b3c",
+      "widthPx": 1080,
+      "heightPx": 2400
+    },
+    {
+      "path": "chamonix-z17-light-basemap-witness.png",
+      "gitBlobSha1": "6cadf389e0d57407501ee6a1b4493e69a1277e02",
+      "bytes": 107148,
+      "declaredSha256": "d24b2b24984ec3da45cf2f2408f0a78fbdbb7a48783a3e85064d7271e319ad7f",
+      "widthPx": 320,
+      "heightPx": 711
+    },
+    {
+      "path": "chamonix-z17-light.png",
+      "gitBlobSha1": "edbbccfc8110f24ff859aa64121cc3432cca227b",
+      "bytes": 597491,
+      "declaredSha256": "931fb534f02b5cfea2e44d20183514c3a65283a26bebe9e9b7ae96a00cd8a1b7",
+      "widthPx": 1080,
+      "heightPx": 2400
+    },
+    {
+      "path": "fontainebleau-z10-dark-basemap-witness.png",
+      "gitBlobSha1": "5192de177cea137aef8bd9de6493762ce57b07e7",
+      "bytes": 136320,
+      "declaredSha256": "3e0faa74b285fde8f0e6047a84bfcd3887eda2684a4f11a4be0af1a6bf5a3b18",
+      "widthPx": 320,
+      "heightPx": 711
+    },
+    {
+      "path": "fontainebleau-z10-dark.png",
+      "gitBlobSha1": "024ed18675d191cb04fda9c18054c52e4b1dca9b",
+      "bytes": 724727,
+      "declaredSha256": "da39a6dca70ad72f382e8c550f226158192d4b1cfabd32bc97408d612037046f",
+      "widthPx": 1080,
+      "heightPx": 2400
+    },
+    {
+      "path": "fontainebleau-z10-light-basemap-witness.png",
+      "gitBlobSha1": "9ecf50a268124789b94786ac9c1b3cfbefdcf8c9",
+      "bytes": 140272,
+      "declaredSha256": "12318ec59986f2df4fa8cd12ed7910606c67b3de7acff21aa345abd41179af93",
+      "widthPx": 320,
+      "heightPx": 711
+    },
+    {
+      "path": "fontainebleau-z10-light.png",
+      "gitBlobSha1": "31c2c043dbd519780f5af011d96cb9aca84b23f7",
+      "bytes": 746156,
+      "declaredSha256": "1ff6e8924815c13545968c13421696a43445cbbe75dd804a0a7a7c821e75279c",
+      "widthPx": 1080,
+      "heightPx": 2400
+    },
+    {
+      "path": "fontainebleau-z13-dark-basemap-witness.png",
+      "gitBlobSha1": "91b4050168944f06eee8bbeabda7b861e506a1f9",
+      "bytes": 144987,
+      "declaredSha256": "d42e7713af5759573c5941bea80a91510861519d2f7aaa37f3618dfd50e69e84",
+      "widthPx": 320,
+      "heightPx": 711
+    },
+    {
+      "path": "fontainebleau-z13-dark.png",
+      "gitBlobSha1": "db8aa661970822812fe5b2b33f67d4c54a6b1e63",
+      "bytes": 869955,
+      "declaredSha256": "6743be288eec4cb07d8091baf2631b6b05bba37fcda36fadd34ea443b165b4a2",
+      "widthPx": 1080,
+      "heightPx": 2400
+    },
+    {
+      "path": "fontainebleau-z13-light-basemap-witness.png",
+      "gitBlobSha1": "edc9ec677fa897c76e07aa3e8cc02abb02eae169",
+      "bytes": 188553,
+      "declaredSha256": "054db5e6e66f05322a4e222f09dce669ead45b48885e0f51c180c7d7094c7074",
+      "widthPx": 320,
+      "heightPx": 711
+    },
+    {
+      "path": "fontainebleau-z13-light.png",
+      "gitBlobSha1": "dd158f48a8d7b554067f4a515fc24cd42153995f",
+      "bytes": 1099104,
+      "declaredSha256": "239257a4a7892d0d6f05126c05939868a2c75e2105ce6133df2a937f0f9996da",
+      "widthPx": 1080,
+      "heightPx": 2400
+    },
+    {
+      "path": "fontainebleau-z15-dark-basemap-witness.png",
+      "gitBlobSha1": "f3d10c23ec3a147d4c63b05be31e27ac94bff814",
+      "bytes": 171462,
+      "declaredSha256": "406214bc431d48e87fc7e05f0387883943e6f6acdef4290c205a27a287eda91a",
+      "widthPx": 320,
+      "heightPx": 711
+    },
+    {
+      "path": "fontainebleau-z15-dark.png",
+      "gitBlobSha1": "c3dc013af02f2cc43444221ad640e7abe880fd1a",
+      "bytes": 953068,
+      "declaredSha256": "13292f7ab1bdd87fb74ea42139fa52d721e3f3d04cd444b28c3a051fe80bde22",
+      "widthPx": 1080,
+      "heightPx": 2400
+    },
+    {
+      "path": "fontainebleau-z15-light-basemap-witness.png",
+      "gitBlobSha1": "f234706cda1eec5f4cbfb37b80d8cd47f5e48b8f",
+      "bytes": 215888,
+      "declaredSha256": "0d8553c59aafd85274d69e6ace9345e2e580956e6bbd0af7a522bc4f25baf9ba",
+      "widthPx": 320,
+      "heightPx": 711
+    },
+    {
+      "path": "fontainebleau-z15-light.png",
+      "gitBlobSha1": "df1112eae4c8fb40a83828a85a1fa2f4a440ff04",
+      "bytes": 1228631,
+      "declaredSha256": "c3c473fbae599b7863fee449e3fd714b49c29badaa141ab571c6232a14d3a4e0",
+      "widthPx": 1080,
+      "heightPx": 2400
+    },
+    {
+      "path": "fontainebleau-z17-dark-basemap-witness.png",
+      "gitBlobSha1": "849d7e66900777a7f80d614c299cc1d70cd7ed8c",
+      "bytes": 84127,
+      "declaredSha256": "34e517cc63f332e2f6ae554c65c847b502c2dc83c5fef9126ad60bec43cf86e7",
+      "widthPx": 320,
+      "heightPx": 711
+    },
+    {
+      "path": "fontainebleau-z17-dark.png",
+      "gitBlobSha1": "f493d21c2a5ac4d3126eb27b56d07684b1c9128e",
+      "bytes": 474227,
+      "declaredSha256": "038d8e338b9532bced6e3c5ebfff7ba27bfcd3bcd0eff0fd42b498a766bd86ce",
+      "widthPx": 1080,
+      "heightPx": 2400
+    },
+    {
+      "path": "fontainebleau-z17-light-basemap-witness.png",
+      "gitBlobSha1": "5a40ae417dc2c87a863776ab280398167bc247f5",
+      "bytes": 105705,
+      "declaredSha256": "f3cd3a90622220c6273128fbe34c82f65a001d9af6f200b8e9cc92ac3de2038c",
+      "widthPx": 320,
+      "heightPx": 711
+    },
+    {
+      "path": "fontainebleau-z17-light.png",
+      "gitBlobSha1": "f4ae2cca1959877b372781862822f2455bb32008",
+      "bytes": 584965,
+      "declaredSha256": "220a21756b15531ef9be9b4a56d322739628dcf34aa7f0578d6a6ec6d25c4f7b",
+      "widthPx": 1080,
+      "heightPx": 2400
+    },
+    {
+      "path": "lyon-z10-dark-basemap-witness.png",
+      "gitBlobSha1": "41b819122cf8d213c94d9d0fdc73180186d0b1a4",
+      "bytes": 216362,
+      "declaredSha256": "cbaf22a5f996cbb093a0c3575ed0dc82814dbf9bf11207f7744a32b8df3090a9",
+      "widthPx": 320,
+      "heightPx": 711
+    },
+    {
+      "path": "lyon-z10-dark.png",
+      "gitBlobSha1": "625ac688761edef51bfe2bbe274c9fd57ba677ab",
+      "bytes": 1061384,
+      "declaredSha256": "97e88bd82057ad8b7e1cdbc2ba1b34ef1b223b3cb9a4c82320586823caf2c542",
+      "widthPx": 1080,
+      "heightPx": 2400
+    },
+    {
+      "path": "lyon-z10-light-basemap-witness.png",
+      "gitBlobSha1": "fae4109572a2a4099c7afd1134a4d14e228fc4f1",
+      "bytes": 225899,
+      "declaredSha256": "312a7ed0dbaeb9459877fbfc20bfb0b6833c123149dd11721ffa20ecd40aa5a5",
+      "widthPx": 320,
+      "heightPx": 711
+    },
+    {
+      "path": "lyon-z10-light.png",
+      "gitBlobSha1": "3eeae29613d61cff492dd37506030c748fd14fd5",
+      "bytes": 1116775,
+      "declaredSha256": "bedcbcf114b5e165b932cbc1e8bf5c4e0cb3274c16606b61a83351db5aa1027a",
+      "widthPx": 1080,
+      "heightPx": 2400
+    },
+    {
+      "path": "lyon-z13-dark-basemap-witness.png",
+      "gitBlobSha1": "6981419fadd0614520bca3066276c75899da2115",
+      "bytes": 236678,
+      "declaredSha256": "28ee56e8bfaa84195d9ed3fe3fb4dc531a826e069c56dee60a02a38f854771d9",
+      "widthPx": 320,
+      "heightPx": 711
+    },
+    {
+      "path": "lyon-z13-dark.png",
+      "gitBlobSha1": "3d0e930a8b67080813231a47ee96a302c2949d4d",
+      "bytes": 1231155,
+      "declaredSha256": "99980a77c514dc06ae5a841ea455ee95e60abf91a8ab88d69c68b3eb321f7ed1",
+      "widthPx": 1080,
+      "heightPx": 2400
+    },
+    {
+      "path": "lyon-z13-light-basemap-witness.png",
+      "gitBlobSha1": "388734dd2f430c242415669e0ed3711616ba9da3",
+      "bytes": 328602,
+      "declaredSha256": "89b1fd079cf39ed8a2c1dfc08180654a3f1229580d8eb75d80ca0797d691a65c",
+      "widthPx": 320,
+      "heightPx": 711
+    },
+    {
+      "path": "lyon-z13-light.png",
+      "gitBlobSha1": "32bab4f9835611cde2a739d5e84c4b068bdf7a1f",
+      "bytes": 1774733,
+      "declaredSha256": "1d037d34b82be12b198ca1148ea0a66e28800f82ff62324f206107207089fa18",
+      "widthPx": 1080,
+      "heightPx": 2400
+    },
+    {
+      "path": "lyon-z15-dark-basemap-witness.png",
+      "gitBlobSha1": "19c2cee015ed0a920f1851966c81bb976177f2ff",
+      "bytes": 246056,
+      "declaredSha256": "e560b630bde7d416c08dad3c05d6ce27c9ed6c7109706046982aabfa957186af",
+      "widthPx": 320,
+      "heightPx": 711
+    },
+    {
+      "path": "lyon-z15-dark.png",
+      "gitBlobSha1": "d26c0b0cb2ccdbc7db87b0c86c70656b6cb53305",
+      "bytes": 1341782,
+      "declaredSha256": "239d4509b2159602179cfb6d9aa4be53ef66c131a7bc9bbdc183a993da86683a",
+      "widthPx": 1080,
+      "heightPx": 2400
+    },
+    {
+      "path": "lyon-z15-light-basemap-witness.png",
+      "gitBlobSha1": "4e98b4c600279a987e5c8f92d3cd9f738339f5d2",
+      "bytes": 264673,
+      "declaredSha256": "022a32cdeb14d9463b98f95509c3ca9eeb895cf80e9468a96cca3cd783d4db24",
+      "widthPx": 320,
+      "heightPx": 711
+    },
+    {
+      "path": "lyon-z15-light.png",
+      "gitBlobSha1": "1f6689ab91670b91dd281210c3f368c80056b20d",
+      "bytes": 1413636,
+      "declaredSha256": "d3323fb29bc9055f9780084e0a788d18c62cdd984b6558c8b8b267136a65d7af",
+      "widthPx": 1080,
+      "heightPx": 2400
+    },
+    {
+      "path": "lyon-z17-dark-basemap-witness.png",
+      "gitBlobSha1": "45f932edc74b91036137bddc754119b5df43d2df",
+      "bytes": 95470,
+      "declaredSha256": "f557fdd75505dbb63414d4c8f39ec3af923cd4d85f93a6043ee1bddeaa265838",
+      "widthPx": 320,
+      "heightPx": 711
+    },
+    {
+      "path": "lyon-z17-dark.png",
+      "gitBlobSha1": "5a2960a428dce7d7c6ade2e8bece8dc55d480aab",
+      "bytes": 510595,
+      "declaredSha256": "9de41d45f786f3c040aff9ddd02837cc810437c748acdb7c75738066a3207880",
+      "widthPx": 1080,
+      "heightPx": 2400
+    },
+    {
+      "path": "lyon-z17-light-basemap-witness.png",
+      "gitBlobSha1": "b067f2018e80d54b9f02f1cfaa5710b8680bddbf",
+      "bytes": 102892,
+      "declaredSha256": "42b4d4ac5fbc2e0afe0ccc593b53e912e65263c4a605b6d14319096b45a1dfa6",
+      "widthPx": 320,
+      "heightPx": 711
+    },
+    {
+      "path": "lyon-z17-light.png",
+      "gitBlobSha1": "c91ec3a3c1d9cefd3bf569254a32889a94cb11cb",
+      "bytes": 534143,
+      "declaredSha256": "8ee6db027b9498de3e217430b54b74a3e2dec042b8295b66301573f41122e572",
+      "widthPx": 1080,
+      "heightPx": 2400
+    },
+    {
+      "path": "manifest.json",
+      "gitBlobSha1": "1be3f0ccf6cdf6f0f624e01aefd9153037c6170f",
+      "bytes": 236038
+    },
+    {
+      "path": "source360-baseline-zoom14-9831ms.png",
+      "gitBlobSha1": "0f797a3f27b0ed02cd76cb51b95a409b71538b87",
+      "bytes": 16761
+    },
+    {
+      "path": "source7a-opening-1087ms.png",
+      "gitBlobSha1": "37e3bbe01a7d7be5634daf1dfc481ab64cf81f62",
+      "bytes": 4045
+    },
+    {
+      "path": "source7a-opening-1315ms.png",
+      "gitBlobSha1": "1f42dac46442f799969c6f5539e9c43f5e62742f",
+      "bytes": 10106
+    }
+  ],
+  "requestedArchiveDocumentaryOnly": true
+}

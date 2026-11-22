@@ -1,0 +1,7 @@
+[
+  "bash",
+  "/workspace/qualification-d47-792-runtime2/qualify-d47-regional-targets.sh",
+  "/workspace/qualification-d47-792-runtime2/source-before.json",
+  "/workspace/d47-overlay-792-runtime2",
+  "/workspace/qualification-d47-792-runtime2/received-manifest.json"
+]

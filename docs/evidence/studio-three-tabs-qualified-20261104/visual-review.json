@@ -1,0 +1,97 @@
+{
+  "source": "83008ef4ea53ebf9e4ef4701b22b47ca0d2d25ae",
+  "qualification": {
+    "exitCode": 0,
+    "source": "83008ef4ea53ebf9e4ef4701b22b47ca0d2d25ae",
+    "finishedUtc": "2026-11-04T04:24:41.353103+00:00",
+    "capturedBy": "parent subprocess.wait, persisted independently of tool session"
+  },
+  "junit": {
+    "path": "/workspace/qualification-studio-session-network/evidence/junit/app-ui/TEST-com.programmesport.adaptive.EmptyStatesTourCaptureTest.xml",
+    "sha256": "be31522f4bed2914b575e44992d1ac5d2923e7865a9f88c5ba4fa32f5676b57f",
+    "tests": "1",
+    "failures": "0",
+    "errors": "0"
+  },
+  "method": "Direct view_image of only3 fresh PNGs-r1; read paired TXT selected states and window flags. Base-window hashes/semantics read for provenance only, not visually inspected again. No older895image used as current proof.",
+  "files": [
+    {
+      "name": "empty-20-studio-seance",
+      "dialogEvidence": "TXT IsDialog and studio subtree, plus actual visible Studio content; suffixalone is not the evidence.",
+      "png": "/workspace/qualification-studio-session-network/evidence/exports/screenshots/empty-20-studio-seance-r1.png",
+      "tree": "/workspace/qualification-studio-session-network/evidence/exports/screenshots/empty-20-studio-seance-r1.txt",
+      "widthPx": 411,
+      "heightPx": 891,
+      "pngSha256": "2c5c30a2c125770bf13bb55d70180bfb3181d8124966e18376bca50824bb3499",
+      "treeSha256": "5730dca0f8b5dd211d2a9888cd1afd12322eab8cad994bff617d46ee6609c2c0",
+      "selectedTab": "SESSION",
+      "observedPixels": "Séance selected; Ta séance prend forme ici; Ajouter un premier élément",
+      "baseWindowHashOnly": {
+        "png": "/workspace/qualification-studio-session-network/evidence/exports/screenshots/empty-20-studio-seance.png",
+        "tree": "/workspace/qualification-studio-session-network/evidence/exports/screenshots/empty-20-studio-seance.txt",
+        "pngSha256": "678f67f077039e678343908ed2a375c7d4e182d3e8759635886031116f64af4d",
+        "treeSha256": "43d7be31244306e91dfd1926814955d472e19e3b90198726a6ff0f1c4a969f9c",
+        "isDialog": false,
+        "studioTag": false,
+        "dialogPngDiffers": true,
+        "visualInspectionThisReview": false
+      }
+    },
+    {
+      "name": "empty-21-studio-ajouter",
+      "dialogEvidence": "TXT IsDialog and studio subtree, plus actual visible Studio content; suffixalone is not the evidence.",
+      "png": "/workspace/qualification-studio-session-network/evidence/exports/screenshots/empty-21-studio-ajouter-r1.png",
+      "tree": "/workspace/qualification-studio-session-network/evidence/exports/screenshots/empty-21-studio-ajouter-r1.txt",
+      "widthPx": 411,
+      "heightPx": 891,
+      "pngSha256": "ab8dbf37d8442dc280c5f1cbc88d03ee6783906f3b9b99217973a342f1311b0d",
+      "treeSha256": "d3daa0cd133d26a02871222ea31ee283da022481b65dc0a42715d5892b0d448f",
+      "selectedTab": "COMPOSE",
+      "observedPixels": "Ajouter selected; movement/guided choices and Chercher un exercice",
+      "baseWindowHashOnly": {
+        "png": "/workspace/qualification-studio-session-network/evidence/exports/screenshots/empty-21-studio-ajouter.png",
+        "tree": "/workspace/qualification-studio-session-network/evidence/exports/screenshots/empty-21-studio-ajouter.txt",
+        "pngSha256": "678f67f077039e678343908ed2a375c7d4e182d3e8759635886031116f64af4d",
+        "treeSha256": "43d7be31244306e91dfd1926814955d472e19e3b90198726a6ff0f1c4a969f9c",
+        "isDialog": false,
+        "studioTag": false,
+        "dialogPngDiffers": true,
+        "visualInspectionThisReview": false
+      }
+    },
+    {
+      "name": "empty-22-studio-modeles",
+      "dialogEvidence": "TXT IsDialog and studio subtree, plus actual visible Studio content; suffixalone is not the evidence.",
+      "png": "/workspace/qualification-studio-session-network/evidence/exports/screenshots/empty-22-studio-modeles-r1.png",
+      "tree": "/workspace/qualification-studio-session-network/evidence/exports/screenshots/empty-22-studio-modeles-r1.txt",
+      "widthPx": 411,
+      "heightPx": 891,
+      "pngSha256": "5e63823a6a2a76d99f139d2609f08282883124fcdcf9fad48782f63ced8c5d0b",
+      "treeSha256": "d781a1bacfc6e29389abe58f2a2bae2fcc09f3eb495df7afd5cdd17f15c076d5",
+      "selectedTab": "MODELS",
+      "observedPixels": "Modèles·0 selected; Mes modèles; Nouveau modèle",
+      "baseWindowHashOnly": {
+        "png": "/workspace/qualification-studio-session-network/evidence/exports/screenshots/empty-22-studio-modeles.png",
+        "tree": "/workspace/qualification-studio-session-network/evidence/exports/screenshots/empty-22-studio-modeles.txt",
+        "pngSha256": "678f67f077039e678343908ed2a375c7d4e182d3e8759635886031116f64af4d",
+        "treeSha256": "43d7be31244306e91dfd1926814955d472e19e3b90198726a6ff0f1c4a969f9c",
+        "isDialog": false,
+        "studioTag": false,
+        "dialogPngDiffers": true,
+        "visualInspectionThisReview": false
+      }
+    }
+  ],
+  "exportDiagnostics": [
+    "EMPTY_EXPORT name=21-studio-ajouter attempts=1 refusals={} collected=true",
+    "EMPTY_EXPORT name=22-studio-modeles attempts=1 refusals={} collected=true"
+  ],
+  "threeDistinctDialogPngs": true,
+  "conclusion": "SESSION/COMPOSE/MODELS are now actually selected in20/21/22 respectively and visibly consistent with their trees. No catalogue/dialog divergence or duplicate-tab capture observed in these3pairs.",
+  "limits": [
+    "Host decor drawing/capture integrity only, no S21 physical, TalkBack, performance or aesthetic visa.",
+    "All3exports accepted first attempt; no runtime retry observed.",
+    "14universe/scenes not rerun or reviewed again; retained previous proof remains separate."
+  ],
+  "modifiedByReviewer": "This receipt only; no source/image edits or Gradle/ADB."
+}

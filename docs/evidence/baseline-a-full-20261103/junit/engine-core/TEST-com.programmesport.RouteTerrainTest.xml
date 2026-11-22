@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.RouteTerrainTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:03:27.826Z" hostname="9539f5c5dc39" time="0.008">
+  <properties/>
+  <testcase name="explicitNodeProhibitionCannotBeOverriddenByAllowedWayGeometry" classname="com.programmesport.RouteTerrainTest" time="0.003"/>
+  <testcase name="publicBrouterPreservesSurfaceAndNodePassagesWithDistances" classname="com.programmesport.RouteTerrainTest" time="0.003"/>
+  <testcase name="gradeUsesHorizontalDistancesAndNeverBridgesMissingElevations" classname="com.programmesport.RouteTerrainTest" time="0.0"/>
+  <testcase name="missingIgnAttributesKeepLengthWithoutShiftingFollowingTerrain" classname="com.programmesport.RouteTerrainTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

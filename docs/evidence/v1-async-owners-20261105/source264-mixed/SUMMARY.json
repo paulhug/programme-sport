@@ -1,0 +1,97 @@
+{
+  "source": "264f973d5f543f9a30e1dfe6ec0cc5cf4f0bfa51",
+  "actualExit": 1,
+  "counts": {
+    "PASS": 15,
+    "FAIL": 1
+  },
+  "cases": [
+    {
+      "class": "com.programmesport.adaptive.OutdoorRecordingWithoutNativeMapJourneyTest",
+      "name": "realGpsRecordingClockAndJournalContinueWhenNativeMapCannotInitializeOnTheHost",
+      "status": "PASS"
+    },
+    {
+      "class": "com.programmesport.adaptive.OutdoorJournalReviewOwnershipJourneyTest",
+      "name": "aReviewReturningAfterHistoryNavigationCannotOpenThePreviousTracesConfirmation",
+      "status": "PASS"
+    },
+    {
+      "class": "com.programmesport.adaptive.OutdoorJournalReviewOwnershipJourneyTest",
+      "name": "returningToTheSameTraceDoesNotReviveItsEarlierPendingReview",
+      "status": "PASS"
+    },
+    {
+      "class": "com.programmesport.adaptive.AssistantSendAdmissionJourneyTest",
+      "name": "anAlreadyQueuedSendCannotConsumeTheNextDraftOrContextWhileAnOldReplyIsRetried",
+      "status": "PASS"
+    },
+    {
+      "class": "com.programmesport.adaptive.AssistantSendAdmissionJourneyTest",
+      "name": "anOldThreadsQueuedSendCannotEraseTheNewThreadsDraft",
+      "status": "FAIL"
+    },
+    {
+      "class": "com.programmesport.adaptive.AssistantContextV2JourneyTest",
+      "name": "incomingMetricIsPrivateRemovableAndConsumedOnceAcrossSavedScreenAndNewRequests",
+      "status": "PASS"
+    },
+    {
+      "class": "com.programmesport.HealthImporterTest",
+      "name": "revocationDuringReadAndOutOfScopeResponsesNeverProduceAPreview",
+      "status": "PASS"
+    },
+    {
+      "class": "com.programmesport.HealthImporterTest",
+      "name": "noReadOccursOnRefreshAndDeniedPermissionBlocksRead",
+      "status": "PASS"
+    },
+    {
+      "class": "com.programmesport.HealthImporterTest",
+      "name": "successfulConfirmationConsumesPreviewAndDisconnectKeepsTheJournal",
+      "status": "PASS"
+    },
+    {
+      "class": "com.programmesport.HealthImporterTest",
+      "name": "paginationAcceptsEmptyTerminatorAndRejectsCyclesAndOversizedReads",
+      "status": "PASS"
+    },
+    {
+      "class": "com.programmesport.HealthImporterTest",
+      "name": "absentRecordsDoNotCreateZeroAndProviderErrorsAreSanitized",
+      "status": "PASS"
+    },
+    {
+      "class": "com.programmesport.HealthImporterTest",
+      "name": "previewNeverWritesAndRevocationBeforeCommitPreventsAllWrites",
+      "status": "PASS"
+    },
+    {
+      "class": "com.programmesport.HealthImporterTest",
+      "name": "concurrentReadsAreIgnoredAndCancellationReleasesTheGate",
+      "status": "PASS"
+    },
+    {
+      "class": "com.programmesport.HealthImporterPublicationRevocationTest",
+      "name": "revocationDuringFinalJournalSnapshotCannotPublishTheCollectedPreview",
+      "status": "PASS"
+    },
+    {
+      "class": "com.programmesport.HealthImporterPublicationRevocationTest",
+      "name": "revocationWhileRebuildingPendingPreviewPurgesItBeforePublication",
+      "status": "PASS"
+    },
+    {
+      "class": "com.programmesport.HealthImporterPublicationRevocationTest",
+      "name": "unchangedAccessStillPublishesTheReadAndResumablePreviewsWithoutCommitting",
+      "status": "PASS"
+    }
+  ],
+  "lint": {
+    "Warning": 98,
+    "Hint": 8
+  },
+  "headAfter": "264f973d5f543f9a30e1dfe6ec0cc5cf4f0bfa51",
+  "cleanAfter": true,
+  "gatePassed": false
+}

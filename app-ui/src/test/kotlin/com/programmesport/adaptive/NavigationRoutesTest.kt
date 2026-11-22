@@ -1,6 +1,8 @@
 package com.programmesport.adaptive
 
 import androidx.compose.ui.test.*
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.state.ToggleableState
 import androidx.lifecycle.ViewModelProvider
 import androidx.sqlite.db.*
 import androidx.sqlite.db.framework.FrameworkSQLiteOpenHelperFactory
@@ -102,12 +104,14 @@ class NavigationRoutesTest {
     @Test fun `the product hub opens the exercise library`() =
         assertDestinationOpens("exercises", "fiches consultables sans connexion")
 
-    /** Le sous-titre, pas le titre : « Programmes » ouvre un écran du même nom, donc vérifier
-     *  le titre passerait même si l'entrée n'ouvrait rien. */
-    @Test fun `the product hub opens the programmes hub`() =
-        assertDestinationOpens("programs", "Ce que tu suis, ce que tu peux commencer.")
+    /** The historical programs route opens Ambitions; existing preparations remain reachable. */
+    @Test fun `the product hub opens the programmes hub`() {
+        assertDestinationOpens("programs", "Tes ambitions")
+        compose.onNodeWithText("Voir les préparations et objectifs existants").performClick()
+        awaitText("Ce que tu suis, ce que tu peux commencer.")
+    }
 
-    @Test fun `the product hub opens guided tests`() = assertDestinationOpens("tests", "Protocoles internes · repères datés, sans échéance obligatoire")
+    @Test fun `the product hub opens guided tests`() = assertDestinationOpens("tests", "Tes résultats dans le temps")
 
     @Test fun `the product hub opens routes`() {
         ready()
@@ -116,7 +120,7 @@ class NavigationRoutesTest {
             compose.onAllNodesWithTag("outdoor-map-screen").fetchSemanticsNodes().isNotEmpty()
         }
         compose.onNodeWithTag("outdoor-map-screen").assertExists()
-        compose.onNodeWithText("Tracer un parcours").assertExists()
+        compose.outdoorPrimary().assertTextContains("Tracer un parcours")
     }
 
     @Test fun `the product hub opens the local health destination and keeps imports in the source hub`() {
@@ -131,7 +135,7 @@ class NavigationRoutesTest {
         val previous = cache.get(HealthDataFiles)
         try {
             cache.set(HealthDataFiles, HealthDataStore(helper.writableDatabase))
-            assertDestinationOpens("health", "Santé montre ce que tes sources ont mesuré et transmis.")
+            assertDestinationOpens("health", "Sources et imports")
             compose.onAllNodesWithText("Lire toute la période").assertCountEquals(0)
             compose.onNodeWithText("Sources et imports").performScrollTo().performClick()
             awaitText("Ton historique, relié à ses origines.")
@@ -165,9 +169,9 @@ class NavigationRoutesTest {
         ready()
         compose.onNodeWithTag("find-feature").performClick()
         compose.waitUntil(15000) {
-            compose.onAllNodesWithText("Que cherchez-vous ?").fetchSemanticsNodes().isNotEmpty()
+            compose.onAllNodesWithText("Que cherches-tu ?").fetchSemanticsNodes().isNotEmpty()
         }
-        compose.onNodeWithText("Que cherchez-vous ?").performTextReplacement("corps")
+        compose.onNodeWithText("Que cherches-tu ?").performTextReplacement("corps")
         compose.waitUntil(15000) {
             compose.onAllNodesWithText("Carte corporelle").fetchSemanticsNodes().isNotEmpty()
         }
@@ -183,7 +187,7 @@ class NavigationRoutesTest {
     @Test fun `the quick access shortcut for tests opens the tests screen`() {
         ready()
         compose.openProductDestination("tests")
-        awaitText("Protocoles internes · repères datés, sans échéance obligatoire")
+        awaitText("Tes résultats dans le temps")
     }
 
     /**
@@ -203,14 +207,17 @@ class NavigationRoutesTest {
 
     @Test fun `the sync hub actually opens Health Connect`() {
         openSyncHub()
-        compose.onNodeWithText("Sources et diagnostic").performScrollTo().performClick()
+        compose.openSyncDiagnostics()
         compose.onNodeWithText("Ouvrir Health Connect").performScrollTo().performClick()
-        awaitText("Import manuel facultatif")
+        awaitText("Retrouve tes activités, tes nuits et tes mesures")
     }
 
     @Test fun `the sync hub actually opens Samsung Health`() {
         openSyncHub()
-        compose.onNodeWithText("Samsung Health direct").performScrollTo().performClick()
+        val advanced = compose.onNodeWithTag("health-sync-advanced").performScrollTo()
+        if (advanced.fetchSemanticsNode().config[SemanticsProperties.ToggleableState] == ToggleableState.Off) advanced.performClick()
+        advanced.assertIsOn()
+        compose.onNodeWithText("Samsung Health").performScrollTo().performClick()
         if (BuildConfig.SAMSUNG_HEALTH_SDK) {
             // The normal entry now owns the import settings. In the JVM the native
             // SQLCipher boundary is unavailable: the proven reader must remain reachable.
@@ -220,14 +227,18 @@ class NavigationRoutesTest {
             compose.onNodeWithText("Importer / choisir la période").performScrollTo().performClick()
             awaitText("Autoriser cette famille")
             compose.onNodeWithText("Lire une page").performScrollTo().assertIsEnabled()
-        } else awaitText("Cette version ne contient pas le SDK Samsung.")
+        } else awaitText("Health Connect reste disponible.")
         compose.todaySurfaceNodes().assertCountEquals(0)
     }
 
     @Test fun `the sync hub actually opens the file import`() {
         openSyncHub()
+        // File imports sit in the « Fichiers » source card, under « Réglages avancés », folded until opened.
+        compose.openSyncAdvanced()
+        if (compose.onAllNodesWithText("Importer une activité").fetchSemanticsNodes().isEmpty())
+            compose.onNodeWithTag("source-files").performScrollTo().performClick()
         compose.onNodeWithText("Importer une activité").performScrollTo().performClick()
-        awaitText("Fichiers TCX, dont les exports Strava")
+        awaitText("Retrouve tes activités dans ton journal")
         compose.todaySurfaceNodes().assertCountEquals(0)
     }
 
@@ -238,7 +249,7 @@ class NavigationRoutesTest {
      */
     @Test fun `the sync hub does not claim a synchronisation that never happened`() {
         openSyncHub()
-        compose.onNodeWithText("Sources et diagnostic").performScrollTo().performClick()
-        compose.onNodeWithTag("sync-last-run").assertTextContains("Jamais synchronisé depuis cet appareil.")
+        compose.openSyncDiagnostics()
+        compose.assertTagShowsText("sync-last-run", "Jamais synchronisé depuis cet appareil.")
     }
 }

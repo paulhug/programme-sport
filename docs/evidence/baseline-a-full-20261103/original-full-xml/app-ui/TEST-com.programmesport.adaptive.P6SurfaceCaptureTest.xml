@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.P6SurfaceCaptureTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:39:50.541Z" hostname="9539f5c5dc39" time="3.241">
+  <properties/>
+  <testcase name="text200" classname="com.programmesport.adaptive.P6SurfaceCaptureTest" time="1.483"/>
+  <testcase name="dark" classname="com.programmesport.adaptive.P6SurfaceCaptureTest" time="0.84"/>
+  <testcase name="light" classname="com.programmesport.adaptive.P6SurfaceCaptureTest" time="0.913"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

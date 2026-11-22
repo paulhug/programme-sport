@@ -1,0 +1,22 @@
+{
+  "OMT": {
+    "commit": "6c11838d38030148832c039c2ea367274db86a87",
+    "schema": "https://github.com/openmaptiles/openmaptiles/blob/6c11838d38030148832c039c2ea367274db86a87/layers/transportation/transportation.yaml",
+    "sql": "https://github.com/openmaptiles/openmaptiles/blob/6c11838d38030148832c039c2ea367274db86a87/layers/transportation/transportation.sql",
+    "finding": "class=path,subclass=highway value footway; actual foot access field is not footway=sidewalk/crossing; no export of that distinguishing tag"
+  },
+  "Planetiler": {
+    "commit": "5a837b1614c16cf8a2d5e801b5924ab2de9bad92",
+    "source": "https://github.com/openmaptiles/planetiler-openmaptiles/blob/5a837b1614c16cf8a2d5e801b5924ab2de9bad92/src/main/java/org/openmaptiles/layers/Transportation.java",
+    "lines": "517,525",
+    "finding": "SUBCLASS highwaySubclass, FOOT access exported; no sidewalk/crossing export"
+  },
+  "SDK": {
+    "version": "13.6.1",
+    "commit": "c7506d6aff3800e946f89e1a51432fc22d1a6534",
+    "placement": "https://github.com/maplibre/maplibre-native/blob/c7506d6aff3800e946f89e1a51432fc22d1a6534/src/mln/text/placement.cpp",
+    "renderer": "https://github.com/maplibre/maplibre-native/blob/c7506d6aff3800e946f89e1a51432fc22d1a6534/src/mln/renderer/layers/render_symbol_layer.cpp",
+    "evidence": "Reverse symbol order201–207; IconIgnorePlacement collision insertion588–607; renderer164–179 consults IconOpacity for render-pass eligibility, so reservation uses transparent pixels with ordinary opacity. SDK classes.javap crossSourceCollisions constructor=true; bitmap pixelRatio=density/160."
+  },
+  "live_tile": "Direct OFM public tile read failed proxy connection (curl7), no live PBF fields falsely claimed; official schema/profile inspected at pinned commits and exact contents compared."
+}

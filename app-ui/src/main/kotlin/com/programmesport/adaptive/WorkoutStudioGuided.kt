@@ -16,7 +16,7 @@ internal fun WorkoutStudioGuided(draft: WorkoutDraft, busy: Boolean, change: (Wo
     LaunchedEffect(draft.guidedEditing) { if (draft.guidedEditing != null) target.bringIntoView() }
     Box(Modifier.bringIntoViewRequester(target)) {
         StudioSection(if (draft.guidedEditing == null) "Ajouter une phase guidée" else "Modifier la phase guidée",
-            "Le modèle garde votre demande. Les doses, allures, restrictions et matériels sont revérifiés à chaque utilisation. Le budget comprend la préparation et le retour au calme ; l’aperçu montre la durée réellement proposée.") {}
+            "Le modèle garde ta demande. Les doses, allures, restrictions et matériels sont revérifiés à chaque utilisation. Le budget comprend la préparation et le retour au calme ; l’aperçu montre la durée réellement proposée.") {}
     }
     Text("Discipline guidée", style = MaterialTheme.typography.labelLarge)
     ChoiceTiles(WorkoutGuidedSport.entries, draft.guidedSport, { it.label }, { "studio-guided-${it.name}" }, { when (it) {
@@ -46,14 +46,14 @@ internal fun WorkoutStudioGuided(draft: WorkoutDraft, busy: Boolean, change: (Wo
     error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
     WideButton(if (draft.guidedEditing == null) "Ajouter cette phase guidée" else "Enregistrer cette phase guidée", !busy) {
         try {
-            val minutes = requireNotNull(draft.guidedMinutes.toIntOrNull()) { "Saisissez une durée entière." }
+            val minutes = requireNotNull(draft.guidedMinutes.toIntOrNull()) { "Saisis une durée entière." }
             require(minutes in 10..180) { "Budget de phase : 10 à 180 minutes." }
             val id = draft.guidedEditing ?: java.util.UUID.randomUUID().toString()
             val part = WorkoutGuidedPart(id, draft.guidedSport, minutes,
                 if (draft.guidedSport == WorkoutGuidedSport.RUN) draft.guidedRunKind else "EASY",
                 swimFocus = if (draft.guidedSport == WorkoutGuidedSport.SWIM) draft.swimFocus else "ENDURANCE",
                 poolLengthM = if (draft.guidedSport == WorkoutGuidedSport.SWIM && draft.swimFocus != "ENDURANCE")
-                    requireNotNull(draft.poolLength.replace(',', '.').toDoubleOrNull()) { "Renseignez la longueur réelle du bassin." } else null)
+                    requireNotNull(draft.poolLength.replace(',', '.').toDoubleOrNull()) { "Indique la longueur réelle du bassin." } else null)
             val next = draft.copy(
                 steps = if (draft.guidedEditing == null) draft.steps + WorkoutStudio.anchor(part)
                     else draft.steps.map { if (it.id == id) WorkoutStudio.anchor(part) else it },
@@ -61,7 +61,7 @@ internal fun WorkoutStudioGuided(draft: WorkoutDraft, busy: Boolean, change: (Wo
             )
             require(WorkoutStudio.valid(next)) { "Maximum 12 phases, 180 minutes demandées au total et 100 entrées dans le modèle." }
             change(next); error = null
-        } catch (e: Exception) { error = e.message ?: "Vérifiez la phase." }
+        } catch (e: Exception) { error = e.message ?: "Vérifie la phase." }
     }
     if (draft.guidedEditing != null) Secondary("Annuler la modification de phase") { change(draft.copy(guidedEditing = null)); error = null }
 }

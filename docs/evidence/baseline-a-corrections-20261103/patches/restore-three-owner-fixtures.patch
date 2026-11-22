@@ -1,0 +1,86 @@
+diff --git a/app-ui/src/test/kotlin/com/programmesport/adaptive/DetailedBodyJourneyTest.kt b/app-ui/src/test/kotlin/com/programmesport/adaptive/DetailedBodyJourneyTest.kt
+index fff3977..fa08930 100644
+--- a/app-ui/src/test/kotlin/com/programmesport/adaptive/DetailedBodyJourneyTest.kt
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/DetailedBodyJourneyTest.kt
+@@ -18,7 +18,8 @@ import org.robolectric.annotation.GraphicsMode
+ @Config(sdk=[34,36],qualifiers="fr-rFR-w411dp-h891dp",application=TestSportApplication::class)
+ @GraphicsMode(GraphicsMode.Mode.NATIVE)
+ class DetailedBodyJourneyTest {
+-    @get:Rule val compose=createAndroidComposeRule<MainActivity>()
++    @get:Rule(order=0) val restoreOwner=RestoreBackupOwnerRule()
++    @get:Rule(order=1) val compose=createAndroidComposeRule<MainActivity>()
+     private fun click(text:String)=compose.onAllNodesWithText(text).onLast().performScrollTo().performClick()
+     private fun field(label:String,value:String)=compose.onNodeWithText(label).performScrollTo().performTextReplacement(value)
+     private fun capture(name:String) {
+@@ -59,7 +60,12 @@ class DetailedBodyJourneyTest {
+         compose.repositoryFixture {
+             val backup=vm.repo.backup()
+             vm.repo.reset()
+-            vm.repo.restore(Journal.inspect(Codec.json.encodeToString(Backup.serializer(),backup)))
++            val database=(compose.activity.application as TestSportApplication).fixtureJournalDatabase
++            restoreOwner.attach(database)
++            val receipt=vm.repo.restore(Journal.inspect(Codec.json.encodeToString(Backup.serializer(),backup)))
++            assertEquals(0,receipt.automaticBackup.entryCount)
++            restoreOwner.assertPrivateArchive(database,receipt.automaticBackup)
++            assertEquals(listOf(receipt.automaticBackup),vm.repo.automaticJournalBackups())
+         }
+         compose.waitUntil(15000) { compose.onAllNodes(isRoot()).fetchSemanticsNodes();vm.state.value.pain.singleOrNull()==p }
+         compose.mainClock.advanceTimeBy(5000)
+diff --git a/app-ui/src/test/kotlin/com/programmesport/adaptive/EditorialPersistenceTest.kt b/app-ui/src/test/kotlin/com/programmesport/adaptive/EditorialPersistenceTest.kt
+index fd7f62b..ab8c012 100644
+--- a/app-ui/src/test/kotlin/com/programmesport/adaptive/EditorialPersistenceTest.kt
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/EditorialPersistenceTest.kt
+@@ -24,6 +24,7 @@ import org.robolectric.annotation.SQLiteMode
+ @Config(sdk=[34],application=TestSportApplication::class)
+ @SQLiteMode(SQLiteMode.Mode.NATIVE)
+ class EditorialPersistenceTest {
++    @get:org.junit.Rule val restoreOwner=RestoreBackupOwnerRule()
+     private val context get()=ApplicationProvider.getApplicationContext<Context>()
+     private val clock=Clock.fixed(Instant.parse("2026-10-08T20:00:00Z"),ZoneOffset.UTC)
+     private fun open(name:String)=Room.databaseBuilder(context,LocalDatabase::class.java,name).build()
+@@ -55,7 +56,11 @@ class EditorialPersistenceTest {
+             val portable=Journal.inspect(decoded.toString(Charsets.UTF_8));assertEquals(backup,portable)
+             db.close();db=open(name);repo=Repository(db,clock)
+             assertEquals(expected,repo.editorialState());assertEquals(first,repo.recordEditorialShown(shown("synthetic-new-cold")))
+-            repo.restore(portable);repo.restore(portable)
++            restoreOwner.attach(db)
++            val receipt=repo.restore(portable);repo.restore(portable)
++            assertEquals(backup.entries.size,receipt.automaticBackup.entryCount)
++            restoreOwner.assertPrivateArchive(db,receipt.automaticBackup)
++            assertEquals(2,repo.automaticJournalBackups().size)
+             assertEquals(expected,repo.editorialState());assertEquals(backup.entries,repo.backup().entries)
+             assertTrue(repo.editorialHistory().any {it.entryId==first.entryId})
+             assertFalse(repo.editorialFavorites().any {it.entryId=="synthetic-removed"})
+@@ -69,6 +74,7 @@ class EditorialPersistenceTest {
+     @Test fun concurrentSelectionsHaveOneWinnerAndInvalidFuturePayloadCannotEraseAnyData()=runBlocking {
+         val db=Room.inMemoryDatabaseBuilder(context,LocalDatabase::class.java).build()
+         try {
++            restoreOwner.attach(db)
+             val a=Repository(db,clock);val b=Repository(db,clock)
+             val winners=awaitAll(async(Dispatchers.Default) {a.recordEditorialShown(shown("synthetic-a"))},async(Dispatchers.Default) {b.recordEditorialShown(shown("synthetic-b"))})
+             assertEquals(1,winners.distinct().size);assertEquals(1,a.editorialHistory().size)
+diff --git a/app-ui/src/test/kotlin/com/programmesport/adaptive/EquipmentRangeIntegrationTest.kt b/app-ui/src/test/kotlin/com/programmesport/adaptive/EquipmentRangeIntegrationTest.kt
+index 2c67b24..a0673da 100644
+--- a/app-ui/src/test/kotlin/com/programmesport/adaptive/EquipmentRangeIntegrationTest.kt
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/EquipmentRangeIntegrationTest.kt
+@@ -15,6 +15,7 @@ import org.robolectric.annotation.Config
+ @RunWith(RobolectricTestRunner::class)
+ @Config(sdk = [34, 35, 36], application = TestSportApplication::class)
+ class EquipmentRangeIntegrationTest {
++    @get:org.junit.Rule val restoreOwner=RestoreBackupOwnerRule()
+     @Test
+     fun RangeRoundTripAndFutureInventoryChangeNeverRewritePerformedLoads() = runBlocking {
+         val db =
+@@ -74,7 +75,11 @@ class EquipmentRangeIntegrationTest {
+             }
+             assertEquals(backup.entries, repo.backup().entries)
+             repo.reset()
+-            repo.restore(Journal.inspect(Codec.json.encodeToString(backup)))
++            restoreOwner.attach(db)
++            val receipt = repo.restore(Journal.inspect(Codec.json.encodeToString(backup)))
++            assertEquals(0, receipt.automaticBackup.entryCount)
++            restoreOwner.assertPrivateArchive(db, receipt.automaticBackup)
++            assertEquals(listOf(receipt.automaticBackup), repo.automaticJournalBackups())
+             assertEquals(session, Snapshot(repo.current(), true).live)
+             assertEquals(50.0, Snapshot(repo.current(), true).equipment.single().maxKg!!, 0.0)
+         } finally {

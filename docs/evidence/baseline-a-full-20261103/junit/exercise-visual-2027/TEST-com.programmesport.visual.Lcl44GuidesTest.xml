@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.visual.Lcl44GuidesTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:02:07.391Z" hostname="9539f5c5dc39" time="0.01">
+  <properties/>
+  <testcase name="declaredFaultsAreDrawableAndDiffer" classname="com.programmesport.visual.Lcl44GuidesTest" time="0.001"/>
+  <testcase name="fourGuidesAreCandidatesNotOfficial" classname="com.programmesport.visual.Lcl44GuidesTest" time="0.001"/>
+  <testcase name="guidesMentionBodyweightNotInventedLoad" classname="com.programmesport.visual.Lcl44GuidesTest" time="0.001"/>
+  <testcase name="boxJumpHasFlightWithoutInventedContactsAndLandsOnBox" classname="com.programmesport.visual.Lcl44GuidesTest" time="0.001"/>
+  <testcase name="burpeeNamesPushUpAndJumpVariantAndHasFloorAndAirPhases" classname="com.programmesport.visual.Lcl44GuidesTest" time="0.0"/>
+  <testcase name="bearCrawlAlternatesAndProgresses" classname="com.programmesport.visual.Lcl44GuidesTest" time="0.002"/>
+  <testcase name="drawingObeysItsOwnCues" classname="com.programmesport.visual.Lcl44GuidesTest" time="0.001"/>
+  <testcase name="hangingKneeStaysHungRaisesKneesNotAPullUp" classname="com.programmesport.visual.Lcl44GuidesTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,73 @@
+{
+  "source": "516ea150cf2699c5851338db460e3b54bd6b17ea",
+  "phase": "harness",
+  "selectionFromActualCommand": {
+    "app-ui": [
+      "com.programmesport.adaptive.RestoreFixtureDirectorySyncTest"
+    ]
+  },
+  "exitCode": 1,
+  "exitProvenance": "persistent-runner-record",
+  "terminalOutcome": "FAILED",
+  "gatePassed": false,
+  "checks": {
+    "actualExitZero": false,
+    "terminalSuccess": false,
+    "sourceUnchanged": true,
+    "allExpectedClassesPassing": false,
+    "extraTasksComplete": true,
+    "lintZeroErrors": true
+  },
+  "uniqueHostCases": {
+    "tests": 10,
+    "failures": 2,
+    "errors": 0,
+    "skipped": 0
+  },
+  "modules": [
+    {
+      "module": "app-ui",
+      "task": ":app-ui:testDebugUnitTest",
+      "taskOutcome": "FAILED",
+      "expectedClasses": [
+        "com.programmesport.adaptive.RestoreFixtureDirectorySyncTest"
+      ],
+      "observed": [
+        {
+          "class": "com.programmesport.adaptive.RestoreFixtureDirectorySyncTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.RestoreFixtureDirectorySyncTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 10,
+          "failures": 2,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "missingClasses": [],
+      "staleExcluded": [],
+      "unexpectedFreshClasses": [],
+      "passing": false
+    }
+  ],
+  "failures": [
+    {
+      "class": "com.programmesport.adaptive.RestoreFixtureDirectorySyncTest",
+      "case": "unregisteredDirectoriesStillUseTheOriginalFailingRobolectricLinux[34]",
+      "type": "java.lang.AssertionError",
+      "message": "java.lang.AssertionError: unexpected exception type thrown; expected:<android.system.ErrnoException> but was:<java.lang.RuntimeException>"
+    },
+    {
+      "class": "com.programmesport.adaptive.RestoreFixtureDirectorySyncTest",
+      "case": "unregisteredDirectoriesStillUseTheOriginalFailingRobolectricLinux",
+      "type": "java.lang.AssertionError",
+      "message": "java.lang.AssertionError: unexpected exception type thrown; expected:<android.system.ErrnoException> but was:<java.lang.RuntimeException>"
+    }
+  ],
+  "skips": [],
+  "extraTasks": {},
+  "lint": {},
+  "deviceTestsExecuted": 0,
+  "sourceInputCount": 3131,
+  "collectedAtUtc": "2026-11-03T22:43:26.828843+00:00"
+}

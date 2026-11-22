@@ -1,0 +1,15 @@
+// Targeted26 freshness/reporting only. No assertion, method selection or production change.
+gradle.projectsEvaluated {
+    def destination = System.getenv('CW082_FIXES_RECEIPT')
+    if (!destination) throw new GradleException('CW082_FIXES_RECEIPT is required')
+    def selected = [':app-ui:testDebugUnitTest']
+    gradle.rootProject.allprojects { tasks.withType(org.gradle.api.tasks.testing.Test).configureEach { t ->
+        if (selected.contains(t.path)) {
+            outputs.upToDateWhen { false }
+            reports.junitXml.outputLocation.set(new File(destination, "junit/${project.name}"))
+            reports.html.outputLocation.set(new File(destination, "html/${project.name}"))
+            binaryResultsDirectory.set(new File(destination, "binary/${project.name}"))
+            systemProperty 'java.io.tmpdir', '/tmp/qualification-cw082-final-fixes-temp'
+        }
+    } }
+}

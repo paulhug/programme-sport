@@ -64,7 +64,12 @@ class LiveSessionNavigationStateTest {
         val secondClock=vm.activeSession.runtime.clock.now()
         val second=SessionReducer.start("SYNTHETIC_SECOND",plan,secondClock.wall,secondClock).copy(current=step.id,stage=Stage.WORK)
         compose.repositoryFixture {vm.repo.start(second,Decision("SYNTHETIC_SECOND_DECISION",secondClock.wall,plan.id,emptyList()))}
-        compose.awaitOrDump("nouvelle identité active") {vm.state.value.live?.id==second.id && compose.onAllNodesWithTag("training-live").fetchSemanticsNodes().isNotEmpty()}
+        // The recap of the finished session stays on screen; the new live session is offered by its bar.
+        compose.awaitOrDump("nouvelle identité active") {vm.state.value.live?.id==second.id &&
+            (compose.onAllNodesWithTag("training-live").fetchSemanticsNodes().isNotEmpty() || compose.onAllNodesWithTag("live-session-bar").fetchSemanticsNodes().isNotEmpty())}
+        if (compose.onAllNodesWithTag("training-live").fetchSemanticsNodes().isEmpty()) {
+            compose.onNodeWithTag("live-session-bar").performClick();waitTag("training-live")
+        }
         compose.onNodeWithTag("training-minimize").performClick();waitTag("live-session-bar")
         compose.onNodeWithText("À ciel ouvert · préparez votre prochaine sortie").assertDoesNotExist()
         compose.onNodeWithTag("live-session-bar").performClick();waitTag("training-live")

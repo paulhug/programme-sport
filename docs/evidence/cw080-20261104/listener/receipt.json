@@ -1,0 +1,17 @@
+{
+  "source": "2a12625c38ee47d4a8b5d99f898229cbd49ad4a5",
+  "file": "app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeChaptersPerformanceDeviceTest.kt",
+  "before_sha256": "72d7ab1e7ddbdd67528b0680cfad69f24a0f44daa8df8523dd08e9908adbe62b",
+  "after_sha256": "e7be278896195d27fe91a335ecaeb061fb044ed9d651eacc05031d583e0647cb",
+  "patch_sha256": "cacdd706f7126a47a9e543ac4b3850183fb8372085e8d5a429e751936d949bdd",
+  "physical_failure": "Source360 NativeChaptersPerformanceDeviceTest:294 second removal after successful line274; remove OnFrameMetricsAvailableListener never added",
+  "contract": "Exact Window stored only after successful registration; all state/read/remove Main only; clear after successful removal; ON_DESTROY releases before native destruction; finally does not retire twice or require a live ActivityScenario",
+  "unchanged": [
+    "samples/dropped count, gesture count, capture window, drain latch, HandlerThread quit/join, frame assertions, no FPS admission"
+  ],
+  "not_executed": [
+    "Gradle",
+    "ADB",
+    "physical collection"
+  ]
+}

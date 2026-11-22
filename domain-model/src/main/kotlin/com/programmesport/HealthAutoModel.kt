@@ -10,7 +10,7 @@ import kotlinx.serialization.Serializable
 data class HealthAutoConfig(
     val enabled: Boolean = false,
     val background: Boolean = false,
-    val categories: Set<HealthCategory> = emptySet(),
+    val categories: Set<HealthCategory> = HealthCategory.entries.toSet(),
     val days: Int = 7,
     val windows: List<String> = listOf("15:00", "23:00"),
 ) {

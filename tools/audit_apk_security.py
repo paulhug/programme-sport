@@ -99,6 +99,8 @@ def manifest_checks(manifest):
     allowed_permissions = {'android.permission.INTERNET', 'android.permission.USE_BIOMETRIC', own_permission,
         # Outdoor haptics: normal permission already present in the reviewed manifest.
         'android.permission.VIBRATE',
+        # Existing Gemini Nano client: genai-prompt:1.0.0-beta5 binds the on-device AICore service.
+        'com.google.android.apps.aicore.service.BIND_SERVICE',
         'android.permission.WAKE_LOCK', 'android.permission.ACCESS_NETWORK_STATE',
         'android.permission.RECEIVE_BOOT_COMPLETED',
         'android.permission.FOREGROUND_SERVICE', 'android.permission.FOREGROUND_SERVICE_SPECIAL_USE',
@@ -108,15 +110,13 @@ def manifest_checks(manifest):
         'android.permission.health.READ_HEALTH_DATA_IN_BACKGROUND'} | {
         'android.permission.health.READ_' + name for name in [
             'EXERCISE', 'WEIGHT', 'STEPS', 'SLEEP',
-            'RESTING_HEART_RATE', 'HEART_RATE_VARIABILITY', 'ACTIVE_CALORIES_BURNED', 'BASAL_BODY_TEMPERATURE',
-            'BASAL_METABOLIC_RATE', 'BLOOD_GLUCOSE', 'BLOOD_PRESSURE', 'BODY_FAT',
-            'BODY_TEMPERATURE', 'BODY_WATER_MASS', 'BONE_MASS', 'CERVICAL_MUCUS',
+            'RESTING_HEART_RATE', 'HEART_RATE_VARIABILITY', 'ACTIVE_CALORIES_BURNED',
+            'BASAL_METABOLIC_RATE', 'BLOOD_PRESSURE', 'BODY_FAT',
+            'BODY_TEMPERATURE', 'BODY_WATER_MASS', 'BONE_MASS',
             'DISTANCE', 'ELEVATION_GAINED', 'FLOORS_CLIMBED', 'HEART_RATE',
-            'HEIGHT', 'HYDRATION', 'INTERMENSTRUAL_BLEEDING', 'LEAN_BODY_MASS',
-            'MENSTRUATION', 'MINDFULNESS', 'NUTRITION', 'OVULATION_TEST',
-            'OXYGEN_SATURATION', 'POWER', 'RESPIRATORY_RATE', 'SEXUAL_ACTIVITY',
-            'SKIN_TEMPERATURE', 'SPEED', 'TOTAL_CALORIES_BURNED', 'VO2_MAX',
-            'WHEELCHAIR_PUSHES', 'HEALTH_DATA_HISTORY']}
+            'HEIGHT', 'HYDRATION', 'LEAN_BODY_MASS', 'MINDFULNESS', 'NUTRITION',
+            'OXYGEN_SATURATION', 'POWER', 'RESPIRATORY_RATE',
+            'SKIN_TEMPERATURE', 'SPEED', 'TOTAL_CALORIES_BURNED', 'VO2_MAX', 'HEALTH_DATA_HISTORY']}
     permissions = [n['attrs'].get('name') for n in manifest['children'] if n['tag'].startswith('uses-permission')]
     check('permissions_allowlist', set(permissions) == allowed_permissions, permissions)
     check('outdoor_no_background_permission_or_wifi', not set(permissions) & {
@@ -129,6 +129,9 @@ def manifest_checks(manifest):
         'com.programmesport.adaptive.ViewHealthPermissionsActivity': ('activity-alias', 'android.permission.START_VIEW_PERMISSION_USAGE'),
         'androidx.profileinstaller.ProfileInstallReceiver': ('receiver', 'android.permission.DUMP'),
         'androidx.work.impl.background.systemjob.SystemJobService': ('service', 'android.permission.BIND_JOB_SERVICE'),
+        # C-15, received in 60955d21: these two launcher widgets only.
+        'com.programmesport.adaptive.GlanceSmallWidget': ('receiver', None),
+        'com.programmesport.adaptive.GlanceWideWidget': ('receiver', None),
     }
     components = [n for n in application['children'] if n['tag'] in {'activity', 'activity-alias', 'service', 'receiver', 'provider'}]
     exported, ambiguous = {}, []
@@ -140,6 +143,18 @@ def manifest_checks(manifest):
         elif a.get('exported') != 'false':
             ambiguous.append(name)
     check('reviewed_exported_components_only', exported == expected and not ambiguous, {'exported': exported, 'implicit_export': ambiguous})
+    # Do not turn the reviewed widget names into admission for other entry points.
+    widget_names = {'com.programmesport.adaptive.GlanceSmallWidget',
+                    'com.programmesport.adaptive.GlanceWideWidget'}
+    widgets = [n for n in components if n['attrs'].get('name') in widget_names]
+    widget_filter = {'tag': 'intent-filter', 'attrs': {}, 'children': [
+        {'tag': 'action', 'attrs': {'name': 'android.appwidget.action.APPWIDGET_UPDATE'}, 'children': []}]}
+    check('glance_widgets_exact_update_intent_only', len(widgets) == 2 and
+          {n['attrs'].get('name') for n in widgets} == widget_names and all(
+              n['tag'] == 'receiver' and n['attrs'].get('exported') == 'true' and
+              n['attrs'].get('permission') is None and
+              [f for f in n['children'] if f['tag'] == 'intent-filter'] == [widget_filter]
+              for n in widgets), widgets)
     # This is a single reviewed timer/controller, never a blanket FGS exemption.
     active = [n for n in components if n['attrs'].get('name') == 'com.programmesport.adaptive.ActiveSessionService']
     check('active_session_service_private_special_use_only', len(active) == 1 and
@@ -153,7 +168,14 @@ def manifest_checks(manifest):
         'value': 'User-started active training session timer with immediate pause/resume controls; no sensor collection, location or automatic result recording.'}], subtype)
     foreground = [n['attrs'].get('name') for n in components if n['attrs'].get('foregroundServiceType')]
     check('no_unreviewed_foreground_service_type', sorted(foreground) == sorted([
-        'com.programmesport.adaptive.ActiveSessionService', 'com.programmesport.adaptive.OutdoorRecordingService']), foreground)
+        'com.programmesport.adaptive.ActiveSessionService', 'com.programmesport.adaptive.OutdoorRecordingService',
+        'com.programmesport.adaptive.AssistantTurnService']), foreground)
+    # Validé par le propriétaire le 19/11 : un tour de l'Assistant en cours finit en arrière-plan, au plus le délai d'un shortService.
+    turn = [n for n in components if n['attrs'].get('name') == 'com.programmesport.adaptive.AssistantTurnService']
+    check('assistant_turn_private_short_service_only', len(turn) == 1 and turn[0]['tag'] == 'service' and
+          turn[0]['attrs'].get('exported') == 'false' and turn[0]['attrs'].get('stopWithTask') is None and
+          turn[0]['attrs'].get('foregroundServiceType') in {'shortService', '0x800', '0x00000800'} and not turn[0]['children'],
+          [n['attrs'] for n in turn])
     recording = [n for n in components if n['attrs'].get('name') == 'com.programmesport.adaptive.OutdoorRecordingService']
     check('outdoor_recording_private_location_only', len(recording) == 1 and recording[0]['tag'] == 'service' and
           recording[0]['attrs'].get('exported') == 'false' and recording[0]['attrs'].get('stopWithTask') == 'false' and
@@ -170,9 +192,26 @@ def manifest_checks(manifest):
     privacy = [n['attrs'] for n in components if n['attrs'].get('name') == 'com.programmesport.adaptive.HealthPrivacyActivity']
     alias = [n['attrs'] for n in components if n['attrs'].get('name') == 'com.programmesport.adaptive.ViewHealthPermissionsActivity']
     check('privacy_only_via_protected_alias', len(privacy) == 1 and privacy[0].get('exported') == 'false' and len(alias) == 1 and alias[0].get('targetActivity') == privacy[0].get('name'), {'target': privacy, 'alias': alias})
-    intents = [child['attrs'] for node in components for f in node['children'] if f['tag'] == 'intent-filter' for child in f['children'] if child['tag'] == 'data']
+    # Owner decision 20/11/2026: GPX import through Android "Share" only. One exact filter on MainActivity is
+    # admitted: action SEND, category DEFAULT, data restricted to GPX/XML mime types. No VIEW, scheme, host or path.
+    def gpx_share(node, f):
+        if node['attrs'].get('name') != 'com.programmesport.adaptive.MainActivity': return False
+        kids = f['children']
+        actions = [k['attrs'] for k in kids if k['tag'] == 'action']
+        cats = [k['attrs'] for k in kids if k['tag'] == 'category']
+        data = [k['attrs'] for k in kids if k['tag'] == 'data']
+        return (actions == [{'name': 'android.intent.action.SEND'}] and cats == [{'name': 'android.intent.category.DEFAULT'}] and
+                data and all(set(d) == {'mimeType'} and d['mimeType'] in GPX_SHARE_MIME_TYPES for d in data) and
+                len(kids) == len(actions) + len(cats) + len(data))
+    shares = [(node, f) for node in components for f in node['children'] if f['tag'] == 'intent-filter' and gpx_share(node, f)]
+    check('gpx_share_filter_exact', len(shares) <= 1, [n['attrs'].get('name') for n, _ in shares])
+    intents = [child['attrs'] for node in components for f in node['children'] if f['tag'] == 'intent-filter' and not gpx_share(node, f)
+               for child in f['children'] if child['tag'] == 'data']
     check('no_deep_link_or_file_intent_entry', not intents, intents)
     return checks
+
+
+GPX_SHARE_MIME_TYPES = {'application/gpx+xml', 'application/gpx', 'application/xml', 'text/xml', 'application/octet-stream'}
 
 
 def audit(apk, aapt):

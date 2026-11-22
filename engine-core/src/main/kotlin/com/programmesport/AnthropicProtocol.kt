@@ -16,7 +16,8 @@ object AnthropicProtocol {
     val PRICES = mapOf(SONNET to Price(2.00, 10.00), HAIKU to Price(0.10, 0.50))
     const val REASONING_HEADROOM_TOKENS = 1000
     const val WEB_SEARCH_TOOL = "web_search_20250305"
-    const val MAX_SEARCHES = 3
+    const val MAX_SEARCHES = 2
+    const val WEB_INPUT_TOKENS_PER_SEARCH = 40_000
     /** 10 $ les 1 000 recherches (tarif publié), soit 10 000 micro-euros par recherche à parité prudente. */
     const val SEARCH_MICROS = 10_000L
 
@@ -43,7 +44,7 @@ object AnthropicProtocol {
             // Claude 5.5 refuse `temperature` ; raisonnement adaptatif bas, comme au banc du 01/11.
             put("thinking", buildJsonObject { put("type", "adaptive") })
             put("output_config", buildJsonObject { put("effort", "low") })
-            // D-25 (IA-3) : information actuelle (météo, actualité, horaires) → recherche web côté Anthropic, 3 au plus.
+            // D-25 (IA-3) : information actuelle (météo, actualité, horaires) → recherche web côté Anthropic, 2 au plus.
             if (conversation.webSearch || tools.isNotEmpty()) put("tools", buildJsonArray {
                 tools.forEach { t -> add(buildJsonObject { put("name", t.name); put("description", t.description); put("input_schema", t.parameters) }) }
                 if (conversation.webSearch) add(buildJsonObject { put("type", WEB_SEARCH_TOOL); put("name", "web_search"); put("max_uses", MAX_SEARCHES) })
@@ -67,7 +68,10 @@ object AnthropicProtocol {
             "content_block_delta" -> o["delta"]?.jsonObject?.let { d ->
                 if (d["type"]?.jsonPrimitive?.contentOrNull == "text_delta") Event(text = d["text"]?.jsonPrimitive?.contentOrNull ?: "") else Event()
             } ?: Event()
-            "message_delta" -> Event(outputTokens = o["usage"]?.jsonObject?.int("output_tokens"),
+            "message_delta" -> Event(inputTokens = o["usage"]?.jsonObject?.int("input_tokens"),
+                cacheRead = o["usage"]?.jsonObject?.int("cache_read_input_tokens"),
+                cacheWrite = o["usage"]?.jsonObject?.int("cache_creation_input_tokens"),
+                outputTokens = o["usage"]?.jsonObject?.int("output_tokens"),
                 searches = o["usage"]?.jsonObject?.get("server_tool_use")?.takeIf { it !is JsonNull }?.jsonObject?.int("web_search_requests"),
                 stopReason = o["delta"]?.jsonObject?.get("stop_reason")?.takeIf { it !is JsonNull }?.jsonPrimitive?.contentOrNull)
             "message_stop" -> Event(done = true)
@@ -87,15 +91,18 @@ object AnthropicProtocol {
         val text = StringBuilder()
         var inputTokens = 0; var cacheRead = 0; var cacheWrite = 0; var outputTokens: Int? = null; var searches = 0
         var stopReason: String? = null; var error: String? = null; var done = false
+        var inputUsageReported = false; private set
+        var finalOutputUsageReported = false; private set
 
         fun feed(line: String): String {
             val t = line.trim()
             if (!t.startsWith("data:")) return ""
             val o = runCatching { Json.parseToJsonElement(t.removePrefix("data:").trim()).jsonObject }.getOrNull() ?: return ""
             val e = parseLine(line) ?: return ""
-            e.inputTokens?.let { inputTokens = it }; e.cacheRead?.let { cacheRead = it }; e.cacheWrite?.let { cacheWrite = it }
+            e.inputTokens?.let { inputTokens = it; inputUsageReported = true }; e.cacheRead?.let { cacheRead = it }; e.cacheWrite?.let { cacheWrite = it }
             e.outputTokens?.let { outputTokens = it }; e.stopReason?.let { stopReason = it }; e.searches?.let { searches = it }
             e.error?.let { error = it }; if (e.done) done = true
+            if (o["type"]?.jsonPrimitive?.contentOrNull == "message_delta" && e.outputTokens != null) finalOutputUsageReported = true
             val index = o["index"]?.jsonPrimitive?.intOrNull
             when (o["type"]?.jsonPrimitive?.contentOrNull) {
                 "content_block_start" -> if (index != null) blocks[index] = o["content_block"]!!.jsonObject.toMutableMap<String, Any?>().also { b ->
@@ -119,6 +126,14 @@ object AnthropicProtocol {
         }
 
         private fun Any?.str() = (this as? JsonPrimitive)?.contentOrNull
+
+        /** Les pages réellement renvoyées par la recherche web d'Anthropic : titre et lien (https seulement). */
+        val webSources: List<Pair<String, String>> get() = blocks.values.filter { it["type"].str() == "web_search_tool_result" }
+            .flatMap { b -> (b["content"] as? JsonArray).orEmpty().mapNotNull { r ->
+                val o = r as? JsonObject ?: return@mapNotNull null
+                val url = o["url"]?.jsonPrimitive?.contentOrNull?.takeIf { it.startsWith("https://") && it.length <= 500 } ?: return@mapNotNull null
+                (o["title"]?.jsonPrimitive?.contentOrNull?.take(160) ?: url) to url
+            } }.distinctBy { it.second }
 
         /** Les appels aux outils de l'application (pas la recherche web, exécutée par Anthropic). */
         val toolUses: List<Triple<String, String, String>> get() = blocks.values.filter { it["type"].str() == "tool_use" }
@@ -154,10 +169,18 @@ object AnthropicProtocol {
         return kotlin.math.ceil(input * p.inputPerMillion + cacheRead * p.inputPerMillion * 0.1 + cacheWrite * p.inputPerMillion * 1.25 + output * p.outputPerMillion).toLong()
     }
 
-    fun maximumCostMicros(model: String, requestChars: Int, maxOutputTokens: Int, webSearch: Boolean = false): Long =
-        // Avec la recherche, les pages lues entrent dans le contexte : marge large (20 000 jetons) et trois recherches.
-        costMicros(model, if (webSearch) 20_000 else 0, maxOutputTokens + REASONING_HEADROOM_TOKENS, cacheWrite = requestChars / 3 + 1) +
-            if (webSearch) MAX_SEARCHES * SEARCH_MICROS else 0
+    /** D-45: count the final UTF-8 request at cache-write price and the actual output cap. */
+    fun maximumCostMicros(model: String, requestBody: String): Long {
+        val bound = CloudRequestBounds.of(requestBody)
+        val dialogue = costMicros(model, 0, bound.outputTokens, cacheWrite = bound.inputTokens)
+        val webSearch = (bound.body["tools"] as? JsonArray)?.any {
+            (it as? JsonObject)?.get("type")?.jsonPrimitive?.contentOrNull == WEB_SEARCH_TOOL
+        } == true
+        // The approved web allowance is not a provider-enforced page-size bound.
+        val web = if (webSearch) Math.addExact(costMicros(model, MAX_SEARCHES * WEB_INPUT_TOKENS_PER_SEARCH, 0),
+            MAX_SEARCHES * SEARCH_MICROS) else 0L
+        return Math.addExact(dialogue, web)
+    }
 }
 
 /**
@@ -175,7 +198,9 @@ object CloudRouting {
         val haiku = Choice(Provider.CLAUDE, AnthropicProtocol.HAIKU)
         val large = Choice(Provider.MISTRAL, MistralProtocol.DEFAULT_MODEL)
         val claudeBest = if (claude.usedFraction < 0.8) sonnet else haiku
-        val wanted = if (demanding) listOf(claudeBest, large, haiku) else listOf(large, haiku, claudeBest)
+        // Décision du propriétaire (19/11) : Mistral d'abord, toujours (crédit mensuel inclus dans son abonnement) ;
+        // Claude prend le relais si Mistral est indisponible — Sonnet pour une demande exigeante, sinon Haiku.
+        val wanted = if (demanding) listOf(large, claudeBest, haiku) else listOf(large, haiku, claudeBest)
         return wanted.distinct().filter { (if (it.provider == Provider.MISTRAL) mistral else claude).available }
     }
 }

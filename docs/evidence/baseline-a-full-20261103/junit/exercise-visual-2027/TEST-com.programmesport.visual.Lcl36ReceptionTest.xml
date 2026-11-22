@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.visual.Lcl36ReceptionTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:01:55.922Z" hostname="9539f5c5dc39" time="5.137">
+  <properties/>
+  <testcase name="frontalAnglesAndSideBendingAreRecognizedWithoutInventingElbowMotion" classname="com.programmesport.visual.Lcl36ReceptionTest" time="0.0"/>
+  <testcase name="nineAdmissionsLoadFromTheCatalogueAndKeepTheirOwnSequenceAndLimits" classname="com.programmesport.visual.Lcl36ReceptionTest" time="0.008"/>
+  <testcase name="everyStepAndThumbnailMatchesTheDeliveredLightAndDarkRender" classname="com.programmesport.visual.Lcl36ReceptionTest" time="5.129"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

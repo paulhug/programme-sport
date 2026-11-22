@@ -1,0 +1,37 @@
+--- a/engine-core/src/test/kotlin/com/programmesport/chemin/c4/CheminProjectorJourneyTest.kt
++++ b/engine-core/src/test/kotlin/com/programmesport/chemin/c4/CheminProjectorJourneyTest.kt
+@@ -68,7 +68,14 @@
+         val spec = AmbitionUnderstanding.understand("Je veux préparer un marathon en moins de 3 h 30 et réussir 15 tractions strictes.")
+         val project = CheminProjector.project(spec, facts())
+         record("marathon-tractions", project)
+-        assertTrue(project.sessions.isEmpty())
++        // D49 opens only the existing marathon base, never pullups or specific marathon work.
++        assertTrue(project.sessions.any { it.plan.id.startsWith("custom-running-easy-") })
++        assertTrue(project.sessions.all { it.methodId == "running-flat" &&
++            (it.plan.id.startsWith("custom-running-easy-") || it.plan.id.startsWith("custom-running-support-")) })
++        assertTrue(project.sessions.none { it.plan.id.startsWith("custom-running-specific-") })
++        val marathonState = project.capacities.states.single { it.selection.capacityId == "energy.aerobic_base" }
++        assertEquals(CapacityNature.UNKNOWN, marathonState.nature)
++        assertNull(marathonState.value)
+         assertEquals(PathSeal.OUT_OF_SCOPE, project.seal)
+         assertTrue(project.requirements.any { it.target?.kind == Magnitude.Kind.REPS && it.target?.value == "15" })
+         assertTrue(project.limitsFr.any { it.contains("42 000") })
+--- a/engine-core/src/test/kotlin/com/programmesport/chemin/c4/D42OfficialRoadEvidenceTest.kt
++++ b/engine-core/src/test/kotlin/com/programmesport/chemin/c4/D42OfficialRoadEvidenceTest.kt
+@@ -42,7 +42,15 @@
+             val p = project(phrase, reference(id))
+             assertEquals(CapacityNature.UNKNOWN, state(p).nature)
+             assertNull(state(p).value)
+-            assertTrue(p.sessions.isEmpty())
++            if (id == "run_10k") {
++                // D49 permits base/sustainment only; the 10km source is never an official-event measure.
++                assertTrue(p.sessions.any { it.plan.id.startsWith("custom-running-easy-") })
++                assertTrue(p.sessions.all { it.plan.id.startsWith("custom-running-easy-") ||
++                    it.plan.id.startsWith("custom-running-support-") })
++                assertTrue(p.sessions.none { it.plan.id.startsWith("custom-running-specific-") })
++                val ref = reference(id)
++                assertTrue(p.sessions.all { SourceRef("test", ref.id, "revision-${ref.id}", ref.at) in it.sources })
++            } else assertTrue(p.sessions.isEmpty())
+         }
+     }
+ 

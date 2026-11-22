@@ -159,7 +159,7 @@ internal fun AquaticLearningScreen(vm: AppModel, state: Snapshot, dismiss: () ->
             } else {
                 Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surfaceContainer) {
                     Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text("PRÉPARATION DU ${date(lesson.preparedAt).uppercase()}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.secondary)
+                        Text("Préparation du ${date(lesson.preparedAt)}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.secondary)
                         Text(guide.title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
                         Text("Objectif conservé : ${lesson.goal}", style = MaterialTheme.typography.bodyMedium)
                         if (lesson.teacherPlanned) Text("Préparée avec un enseignant.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

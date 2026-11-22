@@ -1,0 +1,9 @@
+# CI native375a — arrêt d’infrastructure, aucune mesure native
+
+[Run41933605268](https://github.com/paulhug/programme-sport/actions/runs/41933605268), workflow/source `375a95d15c64011f841c3238eb7edc015dc0517f`, artefact13374761253. L’archive originale reçue est identique au digest SHA256 retourné par GitHub : `0cfc9826d669b485c28f6931b04549b568d9fd07220a3b1a1415736175c51ced`,54771octets ; elle est conservée hors Git. Le scanner canonique refuse les noms de membres contenant un répertoire build. L’archive jointe normalise donc seulement ce préfixe de noms ; chaque contenu de membre reste byte-exact, avec correspondance et empreintes dans entry-path-map.json. Son SHA propre est indiqué dans receipt.json. Aucun contrôle n’est contourné ni lien de téléchargement temporaire conservé.
+
+Contrôles source/historique, SDK Samsung officiel et préparation API37/KVM PASS. La vraie source02a avec overlay du seul smoke SDKde88 compile et assemble : BUILD SUCCESSFUL17m1,134tâches exécutées, SDK strict et vérification stricte des dépendances. Les deux empreintes APK figurent dans le résumé ; les APK n’étaient pas des artefacts du job et ne sont pas joints ici.
+
+Le premier AVD est refusé avant le guest : **4122,03MiB disponibles pour7372,80MiB requis pour userdata**. SummaryINFRASTRUCTURE_STOP, un seul row02a/repeat0INFRA. Aucun APK installé, instrumentation ou callback ; f220 et les répétitions suivantes ne sont pas exécutés. Aucun baseline rouge produit, bisection, résultat cache ni mesure physique ne peut être déduit.
+
+La réparation vise seulement le stockage du runner éphémère et la réutilisation d’un build par source pour deux AVD neufs. Elle conserve les seuils et le premier reçu, sans effacer SDK/JDK, checkout ou résultat utilisateur. Le complément Compose reste fermé faute du vrai préalable SDK quatre PASS ; aucun reçu synthétique ne le remplace.

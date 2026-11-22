@@ -2,6 +2,7 @@ package com.programmesport
 
 import java.security.MessageDigest
 import java.nio.charset.StandardCharsets
+import kotlinx.serialization.json.*
 
 /**
  * Contrat lu par une future carte d'action (P4). Ce module ne écrit rien :
@@ -13,6 +14,7 @@ object TrajectoryAdoption {
 
     fun sources(facts: UserTrajectoryFacts, now: Long, horizonDays: Int): List<SourceDependency> {
         val settings = facts.input.settings
+        val planned = facts.plannedActivities.filter { it.state==ActivityState.PLANNED }.distinct()
         return listOf(
             source(FactSource.INSTANT, true, now.toString()),
             source(FactSource.HORIZON, true, horizonDays.toString()),
@@ -34,12 +36,16 @@ object TrajectoryAdoption {
             source(FactSource.ENGAGEMENTS, true, facts.engagements.sortedBy { it.id }.joinToString("\n") { engagement ->
                 "e|${engagement.id}|${engagement.label}|${engagement.sport}|${engagement.recurrence}|${engagement.dayIso}|${engagement.dayAt}|${engagement.startMinute}|${engagement.minutes}|${engagement.zoneId}|${engagement.status}|${engagement.fromAt}|${engagement.untilAt}|${engagement.exceptions.sortedBy { it.id }.joinToString(",") { "${it.id}:${it.kind}:${it.day}:${it.movedDay}:${it.movedStartMinute}" }}"
             }),
-            source(FactSource.ACTIVITIES, true, facts.input.activities.sortedWith(compareBy({ it.id }, { it.at })).joinToString("\n") { activity ->
-                "a|${activity.id}|${activity.sport}|${activity.at}|${activity.zone}|${activity.state}|${activity.duration}|${activity.activeDuration}|${activity.distanceM}|${activity.sources.joinToString(",") { "${it.origin}:${it.name}" }}"
-            }),
-            source(FactSource.ACTIVITY_NOTES, false, facts.input.activities.sortedBy { it.id }.joinToString("\n") { "n|${it.id}|${it.notes}" }),
+            source(FactSource.ACTIVITIES, true, (facts.input.activities.sortedWith(compareBy({ it.id }, { it.at })).map { activity ->
+                "a|${activity.id}|${activity.sport}|${activity.at}|${activity.zone}|${activity.state}|${activity.duration}|${activity.activeDuration}|${activity.distanceM}|${activity.sources.joinToString(",") { "${it.origin}:${it.name}" }}|dose=${activityDose(activity)}"
+            } + planned.map { "planned|"+Codec.json.encodeToString(Activity.serializer(),it.copy(notes=null)) }.sorted()).joinToString("\n")),
+            source(FactSource.ACTIVITY_NOTES, false, (facts.input.activities.sortedBy { it.id }.map { "n|${it.id}|${it.notes}" }+
+                planned.map { "planned-note|${it.id}|${it.notes}" }.sorted()).joinToString("\n")),
             source(FactSource.TESTS, true, facts.tests.sortedBy { it.id }.joinToString("\n") { "t|${it.id}|${it.protocol}|${it.at}|${it.value}" }),
-            source(FactSource.EQUIPMENT, true, facts.input.equipment.sortedBy { it.id }.joinToString("\n") { "q|${it.id}|${it.confirmed}" }),
+            source(FactSource.EQUIPMENT, true, facts.input.equipment.sortedBy { it.id }.joinToString("\n") {
+                dose(it.id, it.confirmed, it.kind.name, it.tare, it.minKg, it.maxKg, it.valid(),
+                    JsonArray(it.values.map(::JsonPrimitive)), JsonArray(it.bands.map(::JsonPrimitive))).toString()
+            }),
             source(FactSource.DECISIONS, true, facts.input.decisions.sortedBy { it.id }.joinToString("\n") { "d|${it.id}|${it.at}|${it.applied}|${it.deferredPlan}" }),
             source(FactSource.DECLARED_RIDES, true, facts.declaredRides.sortedBy { it.at }.joinToString("\n") { "r|${it.at}|${it.seconds}|${it.distanceM}|${it.averageWatts}" }),
             source(FactSource.WITHOUT_EQUIPMENT, true, facts.withoutEquipment.toString()),
@@ -136,6 +142,50 @@ object TrajectoryAdoption {
         is DeclareZoneHypothesis -> listOf("fuseau déclaré ${hypothesis.timeZoneId}")
         is BundleHypothesis -> hypothesis.parts.flatMap { parameters(it) }
     }
+
+    // Explicit engine-dose projection: never broaden this to the Activity payload.
+    // Notes retain their separate source; clinical conflicts, transport/GPS IDs,
+    // free instructions, presentation and sensor metadata are not dose evidence.
+    private fun activityDose(a: Activity): JsonArray {
+        val observedExercises = a.sets.map { it.exercise }.toSet()
+        val planned = a.planned.filterKeys { it in observedExercises }.toSortedMap()
+        return dose(a.rpe, a.carriedKg, a.effortContinuity.name, contextTag(a.context),
+            a.reviewState.name, a.conflicts.isNotEmpty(), ActivityFacts.isTrainingInput(a),
+            ActivityCivilTime.historicalOutdoor(a), a.planned.isNotEmpty(),
+            JsonArray(planned.map { (exercise, sets) -> dose(exercise, sets) }),
+            JsonArray(a.sets.map { row -> dose(row.id, row.step, row.exercise, row.block.name,
+                row.ordinal, row.at, loadDose(row.load), row.reps, row.seconds, row.distanceM,
+                row.rir, row.rpe, row.realRest, row.techniqueOk, contextTag(row.context), row.perSide) }),
+            JsonArray(a.targets.map(::targetDose)),
+            a.course?.let { dose(it.engagementId, it.occurrenceDay) })
+    }
+
+    private fun targetDose(s: Step): JsonArray = dose(s.id, s.exercise, s.block.name,
+        s.sets, s.reps, s.seconds, s.distanceM, loadDose(s.load), s.rest, s.tempo, s.rir,
+        s.perSide, s.paceLow, s.paceHigh, s.hard,
+        JsonArray(s.dependsOn.sorted().map(::JsonPrimitive)), s.prepares,
+        s.adjustment?.let { a -> dose(a.kind.takeIf { it in setOf("increase", "decrease", "return", "restore") } ?: "other",
+            a.episode, a.phase, a.gapDays, a.percent,
+            dose(a.baseline.sets, a.baseline.reps, a.baseline.seconds, a.baseline.distanceM,
+                loadDose(a.baseline.load), a.baseline.rest, a.baseline.tempo, a.baseline.rir)) })
+
+    private fun loadDose(load: Load): JsonArray = dose(load.kind.name, load.kg, load.equipment, load.tare, load.band)
+
+    private fun contextTag(context: String): String = context.takeIf {
+        it in setOf("normal", "pain", "light", "illness", "calibration", "return")
+    } ?: "other"
+
+    /** Structured fields prevent ambiguous delimiters without serializing an unrestricted object. */
+    private fun dose(vararg fields: Any?): JsonArray = JsonArray(fields.map { field ->
+        when(field) {
+            null -> JsonNull
+            is JsonElement -> field
+            is String -> JsonPrimitive(field)
+            is Number -> JsonPrimitive(field)
+            is Boolean -> JsonPrimitive(field)
+            else -> error("Unsupported dose fingerprint field")
+        }
+    })
 
     private fun source(kind: FactSource, read: Boolean, text: String) = SourceDependency(kind, sha(text), read)
 

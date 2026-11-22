@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.ModelFileIntegrityTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:36:52.964Z" hostname="9539f5c5dc39" time="0.06">
+  <properties/>
+  <testcase name="native loading refuses same length corruption truncation and wrong catalogue digest" classname="com.programmesport.adaptive.ModelFileIntegrityTest" time="0.021"/>
+  <testcase name="publication hashes reused bytes and preserves the old file on a refused replacement" classname="com.programmesport.adaptive.ModelFileIntegrityTest" time="0.039"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

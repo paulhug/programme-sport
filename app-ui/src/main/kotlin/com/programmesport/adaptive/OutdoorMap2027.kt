@@ -11,6 +11,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -25,11 +26,13 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.SubcomposeLayout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.font.FontWeight
@@ -124,9 +127,16 @@ internal fun OutdoorMap2027(
     panel: OutdoorPanel2027? = null,
     secondaryFr: String? = null,
     onSecondary: (() -> Unit)? = null,
+    /** Les deux actions restent repliées derrière un bouton rond (côté droit) tant que [actionsCollapsed]. */
+    actionsCollapsed: Boolean = false,
+    /** Vue 3D : null quand elle n'est pas proposée ; sinon un bouton « 3D » au-dessus de « Ma position ». */
+    threeD: Boolean? = null,
+    onToggle3D: () -> Unit = {},
     /** Pour les tests et la caméra de l'hôte : appelé à chaque mesure ; n'y écrire aucun état Compose. */
     onLayout: (OutdoorChromeLayout2027) -> Unit = {},
+    bottomNotice: (@Composable () -> Unit)? = null,
 ) {
+    var more by rememberSaveable { mutableStateOf(false) }
     val density = LocalDensity.current
     val direction = LocalLayoutDirection.current
     val insets = WindowInsets.safeDrawing
@@ -186,24 +196,101 @@ internal fun OutdoorMap2027(
                 val r = rectOf(probe(id, c, content))
                 return if (fits(r)) { placed[id] = one(id, c, content)!! to r; r } else { hidden += id; null }
             }
-            val locateRect = place("locate", loose, { p -> IntRect(IntOffset(freeRight - p.width, baseline - p.height), androidx.compose.ui.unit.IntSize(p.width, p.height)) }) {
-                OutdoorLocateFab2027(gps, tracking, onLocate) }
-            // 4. En bas à gauche : l'action principale (carte seule), les crédits au-dessus — ou à côté de « Ma position ».
-            var leftBase = baseline
+            val locateContent: @Composable () -> Unit = {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    threeD?.let { OutdoorThreeDFab2027(it, onToggle3D) }
+                    OutdoorLocateFab2027(gps, tracking, onLocate)
+                }
+            }
+            // When a place is selected, defer mounting optional location chrome until
+            // the notice has its space. An unplaced real button must not leave semantics.
+            var locateRect = if (bottomNotice == null) place("locate", loose, { p ->
+                IntRect(IntOffset(freeRight - p.width, baseline - p.height), androidx.compose.ui.unit.IntSize(p.width, p.height))
+            }, locateContent) else {
+                val p = probe("locate", loose, locateContent)
+                IntRect(IntOffset(freeRight - p.width, baseline - p.height), androidx.compose.ui.unit.IntSize(p.width, p.height))
+                    .takeIf { fits(it) }.also { if (it == null) hidden += "locate" }
+            }
+            val bottomNoticeC = Constraints(maxWidth = (freeRight - freeLeft).coerceAtLeast(0), maxHeight = h)
+            val bottomNoticeSize = bottomNotice?.let { probe("bottom-notice", bottomNoticeC, it) }
+            fun noticeAbove(edge: Int) = bottomNoticeSize?.let { p ->
+                IntRect(IntOffset(freeLeft, edge - gap - p.height), androidx.compose.ui.unit.IntSize(p.width, p.height))
+            }
+            // Credits stay on the actual visible map edge; controls reserve their space above.
+            val creditLeft=if(landscape && panelRect!=null) panelRect.right else left
+            val creditBottom=if(!landscape && panelRect!=null) panelRect.top else h-bottom
+            val creditC=Constraints(maxWidth=((locateRect?.left ?: freeRight)-gap-creditLeft).coerceAtLeast(0),
+                maxHeight=(creditBottom-topBlock).coerceAtLeast(0))
+            val credit=probe("attribution",creditC) {OutdoorAttribution2027(attributionFr)}
+            val creditRect=IntRect(IntOffset(creditLeft,creditBottom-credit.height),androidx.compose.ui.unit.IntSize(credit.width,credit.height))
+            placed["attribution"]=one("attribution",creditC) {OutdoorAttribution2027(attributionFr)}!! to creditRect
+            val primaryBase=minOf(baseline,creditRect.top-gap)
+            // 4. The primary action sits above the credits, never the other way around.
             if (panel == null && onPrimary != null && primaryFr != null) {
-                val avail = (locateRect?.left ?: freeRight) - gap - freeLeft
-                place("primary", Constraints(maxWidth = avail.coerceAtLeast(0)), { p ->
-                    IntRect(IntOffset(freeLeft, baseline - p.height), androidx.compose.ui.unit.IntSize(p.width, p.height)) }) {
+                val collapsedColumn = actionsCollapsed && secondaryFr != null && onSecondary != null && locateRect != null
+                val avail = (if (collapsedColumn) freeRight else (locateRect?.left ?: freeRight) - gap) - freeLeft
+                val primaryC = Constraints(maxWidth = avail.coerceAtLeast(0))
+                val primaryContent: @Composable () -> Unit = if (actionsCollapsed && secondaryFr != null && onSecondary != null) { {
+                    // Carte d'abord : un seul bouton rond sur le côté ; il déploie les deux départs, compacts, au-dessus de lui.
+                    Column(verticalArrangement=Arrangement.spacedBy(8.dp), horizontalAlignment=Alignment.End) {
+                        if (more) {
+                            OutdoorPrimary2027(primaryFr, onPrimary)
+                            Surface(onClick=onSecondary, shape=RoundedCornerShape(24.dp), color=MaterialTheme.colorScheme.surface, shadowElevation=4.dp,
+                                modifier=Modifier.heightIn(min=48.dp).semantics { role = Role.Button }.testTag("outdoor-secondary")) {
+                                Row(Modifier.padding(horizontal=16.dp, vertical=10.dp), verticalAlignment=Alignment.CenterVertically,
+                                    horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                                    Icon(SportIcons.Locate, null, Modifier.size(20.dp))
+                                    Text(secondaryFr, style=MaterialTheme.typography.labelLarge, fontWeight=FontWeight.SemiBold)
+                                }
+                            }
+                        }
+                        // Recette 19/11 : même teinte que « Ma position », plus petit, dans sa colonne.
+                        Surface(onClick={ more = !more }, shape=CircleShape, color=MaterialTheme.colorScheme.surface,
+                            contentColor=MaterialTheme.colorScheme.onSurface, shadowElevation=6.dp,
+                            modifier=Modifier.padding(end=4.dp).size(48.dp).semantics { contentDescription = if (more) "Masquer les départs" else "Partir : $primaryFr ou $secondaryFr"; role = Role.Button }.testTag("outdoor-more")) {
+                            Box(contentAlignment=Alignment.Center) { Icon(if (more) SportIcons.Close else SportIcons.Add, null, Modifier.size(24.dp)) }
+                        }
+                    }
+                } } else { {
+                    // Carte d'abord : une pastille compacte ; la seconde action attend d'être déployée.
                     Column(verticalArrangement=Arrangement.spacedBy(8.dp)) {
-                        OutdoorPrimary2027(primaryFr,onPrimary)
-                        if(secondaryFr!=null && onSecondary!=null) Surface(
+                        Row(horizontalArrangement=Arrangement.spacedBy(8.dp), verticalAlignment=Alignment.CenterVertically) {
+                            OutdoorPrimary2027(primaryFr,onPrimary)
+                            if(secondaryFr!=null && onSecondary!=null) Surface(onClick={ more = !more }, shape=CircleShape,
+                                color=MaterialTheme.colorScheme.surface, shadowElevation=4.dp,
+                                modifier=Modifier.size(48.dp).semantics { contentDescription = if (more) "Masquer : $secondaryFr" else "Plus : $secondaryFr"; role = Role.Button }.testTag("outdoor-more")) {
+                                Box(contentAlignment=Alignment.Center) { Icon(if (more) OutdoorIcons2027.Minus else SportIcons.Add, null, Modifier.size(22.dp)) }
+                            }
+                        }
+                        if(more && secondaryFr!=null && onSecondary!=null) Surface(
                             shape=RoundedCornerShape(24.dp),color=MaterialTheme.colorScheme.surface,shadowElevation=4.dp) {
                             OutlinedButton(onSecondary,Modifier.heightIn(min=48.dp).testTag("outdoor-secondary"),
                                 colors=ButtonDefaults.outlinedButtonColors(containerColor=MaterialTheme.colorScheme.surface,
                                     contentColor=MaterialTheme.colorScheme.onSurface)) {Text(secondaryFr)}
                         }
                     }
-                }?.let { leftBase = it.top - gap }
+                } }
+                val p = probe("primary", primaryC, primaryContent)
+                // Replié : le bouton rond se range contre le bord droit de la zone libre (sous le pouce), pas au milieu de la carte.
+                val px = if (actionsCollapsed && secondaryFr != null && onSecondary != null) freeLeft + avail.coerceAtLeast(p.width) - p.width else freeLeft
+                val pyBottom = if (collapsedColumn) locateRect!!.top - gap else primaryBase
+                val r = IntRect(IntOffset(if (collapsedColumn) freeRight - p.width else px, pyBottom - p.height), androidx.compose.ui.unit.IntSize(p.width, p.height))
+                val selectedPlaceFits = noticeAbove(minOf(r.top, locateRect?.top ?: baseline))?.let { fits(it) } ?: true
+                if (fits(r) && selectedPlaceFits) placed["primary"] = one("primary", primaryC, primaryContent)!! to r
+                else hidden += "primary"
+            }
+            // The selected place belongs just above the bottom action block.
+            // Reserve its measured rectangle before optional GPS/zoom controls.
+            bottomNotice?.let { content ->
+                var r = noticeAbove(minOf(placed["primary"]?.second?.top ?: primaryBase, locateRect?.top ?: baseline))!!
+                if (!fits(r) && locateRect != null) {
+                    locateRect = null
+                    hidden += "locate"
+                    r = noticeAbove(placed["primary"]?.second?.top ?: primaryBase)!!
+                }
+                if (fits(r)) placed["bottom-notice"] = one("bottom-notice", bottomNoticeC, content)!! to r
+                else hidden += "bottom-notice"
+                locateRect?.let { r -> placed["locate"] = one("locate", loose, locateContent)!! to r }
             }
             // La précision du GPS au-dessus de « Ma position » ; si l'action principale y passe (texte agrandi), plus haut.
             gps.chipFr?.let { chip ->
@@ -213,21 +300,6 @@ internal fun OutdoorMap2027(
                 placed["primary"]?.second?.let { pr -> if (r.overlaps(pr)) r = r.translate(0, pr.top - gap - r.bottom) }
                 if (fits(r)) placed["gps"] = one("gps", c) { OutdoorGpsChip2027(gps, chip) }!! to r else hidden += "gps"
             }
-            val creditC = Constraints(maxWidth = (freeRight - freeLeft).coerceAtLeast(0))
-            val credit = probe("attribution", creditC) { OutdoorAttribution2027(attributionFr) }
-            var cr = IntRect(IntOffset(freeLeft, leftBase - credit.height), androidx.compose.ui.unit.IntSize(credit.width, credit.height))
-            // Les crédits ne passent jamais sous une commande : s'ils toucheraient la puce GPS, ils montent au-dessus, sans
-            // dépasser le milieu de la bande libre ; sinon ils vont en haut à gauche, sous la rangée (la boussole et le zoom
-            // sont à droite). Dès que la carte est visible, ses crédits le sont.
-            val middle = topBlock + (leftBase - topBlock) / 2
-            while (overlaps(cr) && cr.top > middle) cr = cr.translate(0, -(gap + 2.dp.roundToPx()))
-            if (!fits(cr)) {
-                val narrow = Constraints(maxWidth = (freeRight - 56.dp.roundToPx() - gap - freeLeft).coerceAtLeast(0))
-                val c2 = probe("attribution-top", narrow) { OutdoorAttribution2027(attributionFr) }
-                cr = IntRect(IntOffset(freeLeft, topBlock), androidx.compose.ui.unit.IntSize(c2.width, c2.height))
-                if (fits(cr)) placed["attribution"] = one("attribution", narrow) { OutdoorAttribution2027(attributionFr) }!! to cr else hidden += "attribution"
-            } else placed["attribution"] = one("attribution", creditC) { OutdoorAttribution2027(attributionFr) }!! to cr
-
             // 5. À droite, sous la rangée du haut : la boussole quand la carte tourne.
             var rightTop = topBlock
             if (compassShown) place("compass", loose, { p -> IntRect(IntOffset(freeRight - p.width, rightTop), androidx.compose.ui.unit.IntSize(p.width, p.height)) }) {
@@ -240,7 +312,10 @@ internal fun OutdoorMap2027(
                     else IntRect(IntOffset(freeRight - z.width, rightTop + (band - z.height) / 2), androidx.compose.ui.unit.IntSize(z.width, z.height)) }) {
                     OutdoorZoom2027(onZoomIn, onZoomOut) }
             }
-        } else hidden += listOf("locate", "gps", "primary", "attribution", "compass", "zoom")
+        } else {
+            hidden += listOf("locate", "gps", "primary", "attribution", "compass", "zoom")
+            if (bottomNotice != null) hidden += "bottom-notice"
+        }
 
         // 7. La carte en dernier, avec la marge de caméra : ce que les commandes et le panneau ne couvrent pas.
         val endUsed = placed.filterKeys { it in setOf("locate", "zoom", "compass", "gps") }.values.minOfOrNull { it.second.left }
@@ -248,7 +323,8 @@ internal fun OutdoorMap2027(
             PaddingValues(
                 start = (freeLeft).toDp(), top = topBlock.toDp(),
                 end = (w - (endUsed ?: freeRight) + gap).toDp(),
-                bottom = (h - minOf(baseline, placed.values.minOfOrNull { it.second.top }?.takeIf { panel == null } ?: baseline)).toDp())
+                bottom = (h - minOf(baseline, placed["bottom-notice"]?.second?.top ?: baseline,
+                    placed.values.minOfOrNull { it.second.top }?.takeIf { panel == null } ?: baseline)).toDp())
         }
         val mapP = subcompose("map") {
             Box(Modifier.fillMaxSize().semantics {
@@ -320,6 +396,18 @@ internal fun RoundMapButton(icon: ImageVector, descriptionFr: String, onClick: (
     }
 }
 
+/** La vue 3D en un geste : le relief se lève (caméra inclinée) ou se pose à plat. */
+@Composable
+internal fun OutdoorThreeDFab2027(on: Boolean, toggle: () -> Unit) {
+    val c = MaterialTheme.colorScheme
+    Surface(onClick = toggle, shape = CircleShape, color = if (on) c.primary else c.surface, contentColor = if (on) c.onPrimary else c.onSurface,
+        shadowElevation = 6.dp, modifier = Modifier.size(48.dp).testTag("outdoor-3d").semantics {
+            contentDescription = if (on) "Vue 3D, active : revenir à plat" else "Vue 3D du relief"; role = Role.Button
+        }) {
+        Box(contentAlignment = Alignment.Center) { Text("3D", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold) }
+    }
+}
+
 /** « Ma position » : suit la position quand elle est active (pleine), sinon l'active. */
 @Composable
 internal fun OutdoorLocateFab2027(gps: OutdoorGps2027, tracking: Boolean, onLocate: () -> Unit) {
@@ -384,30 +472,80 @@ internal fun OutdoorZoom2027(onIn: () -> Unit, onOut: () -> Unit) {
 internal fun OutdoorPrimary2027(labelFr: String, onClick: () -> Unit) {
     val c = MaterialTheme.colorScheme
     Surface(onClick = onClick, shape = RoundedCornerShape(28.dp), color = c.primary, contentColor = c.onPrimary, shadowElevation = 6.dp,
-        modifier = Modifier.heightIn(min = 56.dp).semantics { role = Role.Button }.testTag("outdoor-primary")) {
-        Row(Modifier.padding(horizontal = 20.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Icon(SportIcons.Routes, null, Modifier.size(22.dp))
-            Text(labelFr, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+        modifier = Modifier.heightIn(min = 48.dp).semantics { role = Role.Button }.testTag("outdoor-primary")) {
+        Row(Modifier.padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Icon(SportIcons.Routes, null, Modifier.size(20.dp))
+            Text(labelFr, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
         }
     }
 }
 
 /**
  * Les crédits de la carte (IGN, OpenStreetMap…), lisibles sur tout fond et jamais couverts. Mention légale, pas un
- * contenu à lire : leur texte suit l'agrandissement jusqu'à 130 % seulement, comme les crédits des applications de carte.
+ * contenu à lire : leur texte suit l'agrandissement réel, avec repli vertical quand la largeur manque.
  */
 @Composable
 internal fun OutdoorAttribution2027(textFr: String) {
-    val d = LocalDensity.current
-    CompositionLocalProvider(LocalDensity provides androidx.compose.ui.unit.Density(d.density, minOf(d.fontScale, 1.3f))) { AttributionText(textFr) }
+    AttributionText(textFr,LocalDensity.current)
 }
 
 @Composable
-private fun AttributionText(textFr: String) {
-    Text(textFr, Modifier.clip(RoundedCornerShape(6.dp)).background(MaterialTheme.colorScheme.surface.copy(alpha = .82f))
-        .padding(horizontal = 6.dp, vertical = 2.dp).testTag("outdoor-attribution"),
-        style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurface)
+private fun AttributionText(textFr: String, fullDensity: androidx.compose.ui.unit.Density) {
+    val dark = MaterialTheme.colorScheme.background.luminance() < .2f
+    val background = if (dark) Color(0xFF111312).copy(alpha = .85f) else Color(0xFFF4F5F2).copy(alpha = .9f)
+    val foreground = if (dark) Color(0xFFC9CDC9) else Color(0xFF4A4F4B)
+    val compact=when {
+        // Recette S21+ : en fond Routes, le libellé court taisait OpenFreeMap. Avec une surcouche IGN, la ligne unique reste
+        // « © IGN · © OSM » (une ligne même à 300 % de police) et OpenFreeMap figure dans le détail ⓘ.
+        "OpenFreeMap" in textFr && "IGN" !in textFr -> "© OpenFreeMap · © OSM"
+        "IGN" in textFr && "OpenStreetMap" in textFr -> "© IGN · © OSM"
+        "OpenStreetMap" in textFr -> "© OpenStreetMap"
+        "IGN" in textFr -> "© IGN · Géoplateforme"
+        else -> textFr
+    }
+    var creditsOpen by remember {mutableStateOf(false)}
+    val uri=LocalUriHandler.current
+    val style=MaterialTheme.typography.labelSmall
+    val measurer=androidx.compose.ui.text.rememberTextMeasurer()
+    val measured=measurer.measure(compact,style=style,softWrap=false,maxLines=1)
+    val rowWidth=with(LocalDensity.current) {measured.size.width.toDp()}+12.dp+48.dp
+    @Composable fun CreditLabel(modifier:Modifier=Modifier,onLayout:(androidx.compose.ui.text.TextLayoutResult)->Unit={}) {
+        // onTextLayout : la décision et la sémantique portent sur la mise en page réellement rendue
+        // (sans lui, le nœud texte simple reconstruit sa sémantique à la largeur de contrainte).
+        Text(compact,modifier.padding(horizontal=6.dp,vertical=2.dp).testTag("outdoor-attribution-label"),
+            style=style,color=foreground,onTextLayout=onLayout)
+    }
+    @Composable fun Info(modifier:Modifier=Modifier) {
+        TextButton({creditsOpen=true},modifier.sizeIn(minWidth=48.dp,minHeight=48.dp)
+            .semantics {contentDescription="Afficher les crédits de la carte"}.testTag("outdoor-attribution-info"),
+            contentPadding=PaddingValues(0.dp)) {Text("ⓘ",color=foreground)}
+    }
+    BoxWithConstraints(Modifier.clip(RoundedCornerShape(6.dp)).background(background).testTag("outdoor-attribution")) {
+        // La mesure préalable n'est qu'une estimation : si le libellé réellement rendu dans la rangée
+        // déborde ou passe à la ligne, repli vertical (mention légale jamais coupée).
+        val fontScale=LocalDensity.current.fontScale
+        var rowOverflow by remember(compact,maxWidth,fontScale,style) {mutableStateOf(false)}
+        if(rowOverflow || maxWidth<rowWidth) Column {
+            CreditLabel(Modifier.fillMaxWidth())
+            Info(Modifier.align(Alignment.End))
+        } else Row(verticalAlignment=Alignment.CenterVertically) {
+            CreditLabel(Modifier.weight(1f,fill=false)) {layout ->
+                if(layout.hasVisualOverflow || layout.lineCount>1)rowOverflow=true
+            }
+            Info()
+        }
+    }
+    if(creditsOpen) CompositionLocalProvider(LocalDensity provides fullDensity) {
+        AlertDialog(onDismissRequest={creditsOpen=false},title={Text("À propos de la carte")},
+        text={Column(Modifier.verticalScroll(rememberScrollState())) {
+            Text(textFr,Modifier.fillMaxWidth())
+            if("OpenStreetMap" in textFr) TextButton({uri.openUri("https://www.openstreetmap.org/copyright")}) {Text("OpenStreetMap ↗")}
+            if("OpenFreeMap" in textFr) TextButton({uri.openUri("https://openfreemap.org/")}) {Text("OpenFreeMap ↗")}
+            if("OpenMapTiles" in textFr) TextButton({uri.openUri("https://www.openmaptiles.org/")}) {Text("OpenMapTiles ↗")}
+            if("IGN" in textFr) TextButton({uri.openUri("https://cartes.gouv.fr")}) {Text("IGN · Géoplateforme ↗")}
+        }},confirmButton={TextButton({creditsOpen=false}) {Text("Fermer")}})
+    }
 }
 
 /**
@@ -442,7 +580,7 @@ private fun OutdoorPanelSurface2027(p: OutdoorPanel2027, docked: Boolean, fixed:
             stateDescription = when (p.state) { OutdoorSheet.PEEK -> "Panneau réduit"; OutdoorSheet.HALF -> "Panneau à moitié"; OutdoorSheet.FULL -> "Panneau déplié" }
         }) {
         Column(Modifier.fillMaxWidth()) {
-            if (!docked) PanelHandle2027(p.state, p.onState)
+            if (!docked) PanelHandle2027(p.state, p.onState, p.onDismiss)
             Column(Modifier.fillMaxWidth().weight(1f, fill = false).verticalScroll(p.scrollState ?: rememberScrollState())
                 .padding(start = 20.dp, end = 20.dp, top = if (docked) 16.dp else 0.dp, bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 p.header(this)
@@ -458,19 +596,22 @@ private fun OutdoorPanelSurface2027(p: OutdoorPanel2027, docked: Boolean, fixed:
 }
 
 @Composable
-private fun PanelHandle2027(sheet: OutdoorSheet, onSheet: (OutdoorSheet) -> Unit) {
+private fun PanelHandle2027(sheet: OutdoorSheet, onSheet: (OutdoorSheet) -> Unit, onDismiss: (() -> Unit)? = null) {
     var drag by remember { mutableFloatStateOf(0f) }
     val up = when (sheet) { OutdoorSheet.PEEK -> OutdoorSheet.HALF; OutdoorSheet.HALF -> OutdoorSheet.FULL; OutdoorSheet.FULL -> null }
     val down = when (sheet) { OutdoorSheet.FULL -> OutdoorSheet.HALF; OutdoorSheet.HALF -> OutdoorSheet.PEEK; OutdoorSheet.PEEK -> null }
     val threshold = with(LocalDensity.current) { 32.dp.toPx() }
     Box(Modifier.fillMaxWidth().heightIn(min = 32.dp)
         .draggable(rememberDraggableState { drag += it }, Orientation.Vertical, onDragStarted = { drag = 0f },
-            onDragStopped = { v -> if (drag < -threshold || v < -800f) up?.let(onSheet) else if (drag > threshold || v > 800f) down?.let(onSheet) })
+            // Recette du 20/11 : glisser vers le bas un panneau déjà réduit le ferme et rend la carte libre.
+            onDragStopped = { v -> if (drag < -threshold || v < -800f) up?.let(onSheet)
+                else if (drag > threshold || v > 800f) { if (down != null) onSheet(down) else onDismiss?.invoke() } })
         .clickable(onClickLabel = "Agrandir ou réduire") { onSheet(if (sheet == OutdoorSheet.PEEK) OutdoorSheet.HALF else OutdoorSheet.PEEK) }
         .semantics(mergeDescendants = true) {
             contentDescription = "Poignée du panneau"
             customActions = listOfNotNull(up?.let { CustomAccessibilityAction("Agrandir le panneau") { onSheet(it); true } },
-                down?.let { CustomAccessibilityAction("Réduire le panneau") { onSheet(it); true } })
+                down?.let { CustomAccessibilityAction("Réduire le panneau") { onSheet(it); true } },
+                onDismiss?.takeIf { down == null }?.let { CustomAccessibilityAction("Fermer le panneau") { it(); true } })
         }.testTag("outdoor-sheet-handle"), contentAlignment = Alignment.Center) {
         Box(Modifier.padding(vertical = 12.dp).size(width = 40.dp, height = 4.dp).clip(CircleShape)
             .background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = .45f)))
@@ -539,7 +680,7 @@ internal fun OutdoorPlanBody2027(mode: RouteMode2027?, onMode: (RouteMode2027) -
 }
 
 /** Un lieu trouvé par la recherche de l'hôte. */
-data class PlaceResult2027(val id: String, val nameFr: String, val detailFr: String?, val distanceFr: String?)
+data class PlaceResult2027(val id: String, val nameFr: String, val detailFr: String?, val distanceFr: String?, val icon: androidx.compose.ui.graphics.vector.ImageVector? = null)
 
 /**
  * La recherche, au-dessus de la carte (plein écran) : le champ en haut, les résultats de l'hôte dessous. Elle se ferme
@@ -556,14 +697,14 @@ internal fun OutdoorSearchOverlay2027(query: String, onQuery: (String) -> Unit, 
                 RoundMapButton(SportIcons.Back, "Fermer la recherche", onClose, Modifier.testTag("outdoor-search-close"))
                 OutlinedTextField(query, { onQuery(it.take(120)) }, Modifier.weight(1f).focusRequester(focus).testTag("outdoor-search-field"),
                     singleLine = true, placeholder = { Text(hintFr) }, leadingIcon = { Icon(SportIcons.Search, null) },
-                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search), keyboardActions = KeyboardActions(onSearch = { }),
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search), keyboardActions = KeyboardActions(onSearch = { results.firstOrNull()?.let(onPick) }), // V1.1 : « Rechercher » prend le premier lieu proposé.
                     shape = RoundedCornerShape(28.dp))
             }
             statusFr?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = 8.dp).semantics { liveRegion = LiveRegionMode.Polite }) }
             LazyColumn(Modifier.fillMaxWidth().testTag("outdoor-search-results")) {
                 items(results, key = { it.id }) { r ->
-                    ListRow("", r.nameFr, listOfNotNull(r.detailFr, r.distanceFr).joinToString(" · ").ifEmpty { null }, onClick = { onPick(r) })
+                    ListRow("", r.nameFr, listOfNotNull(r.detailFr, r.distanceFr).joinToString(" · ").ifEmpty { null }, icon = r.icon, onClick = { onPick(r) })
                 }
             }
         }

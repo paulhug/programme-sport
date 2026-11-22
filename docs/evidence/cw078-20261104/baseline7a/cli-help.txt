@@ -1,0 +1,20 @@
+usage: d20_upgrade.py [-h] --old-app OLD_APP --old-test OLD_TEST --new-app
+                      NEW_APP --new-test NEW_TEST --source SOURCE --sdk SDK
+                      --java JAVA [--build-tools BUILD_TOOLS]
+
+Read-only, offline APK preflight for the pinned S21+ D20 pair. Never invokes
+ADB or installs anything. The first-install recipe is unchanged. A successful
+report proves local APKs only; the existing local bench must still verify the
+live installed pair/UID/marker and provider owners.
+
+options:
+  -h, --help            show this help message and exit
+  --old-app OLD_APP
+  --old-test OLD_TEST
+  --new-app NEW_APP
+  --new-test NEW_TEST
+  --source SOURCE       Reviewed source; independently checked in both DEX and
+                        the app manifest
+  --sdk SDK
+  --java JAVA
+  --build-tools BUILD_TOOLS

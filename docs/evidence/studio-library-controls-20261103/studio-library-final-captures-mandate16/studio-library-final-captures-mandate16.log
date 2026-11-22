@@ -1,0 +1,17 @@
+QUALIFICATION_TEST_STARTED darkLarge(com.programmesport.adaptive.WorkoutStudioLibraryCaptureTest)
+STUDIO_LIBRARY_CAPTURE C:\Users\emman\OneDrive\Documents\ChatGPT\programme sport 4\mandate-source14\app-ui\build\screenshots\studio-library-controls\dark-360-200-commands.png
+STUDIO_LIBRARY_CAPTURE C:\Users\emman\OneDrive\Documents\ChatGPT\programme sport 4\mandate-source14\app-ui\build\screenshots\studio-library-controls\dark-360-200-confirmation.png
+QUALIFICATION_TEST_FINISHED darkLarge(com.programmesport.adaptive.WorkoutStudioLibraryCaptureTest)
+QUALIFICATION_TEST_STARTED lightLarge(com.programmesport.adaptive.WorkoutStudioLibraryCaptureTest)
+STUDIO_LIBRARY_CAPTURE C:\Users\emman\OneDrive\Documents\ChatGPT\programme sport 4\mandate-source14\app-ui\build\screenshots\studio-library-controls\light-360-200-commands.png
+STUDIO_LIBRARY_CAPTURE C:\Users\emman\OneDrive\Documents\ChatGPT\programme sport 4\mandate-source14\app-ui\build\screenshots\studio-library-controls\light-360-200-confirmation.png
+QUALIFICATION_TEST_FINISHED lightLarge(com.programmesport.adaptive.WorkoutStudioLibraryCaptureTest)
+QUALIFICATION_TEST_STARTED dark(com.programmesport.adaptive.WorkoutStudioLibraryCaptureTest)
+STUDIO_LIBRARY_CAPTURE C:\Users\emman\OneDrive\Documents\ChatGPT\programme sport 4\mandate-source14\app-ui\build\screenshots\studio-library-controls\dark-360-100-commands.png
+STUDIO_LIBRARY_CAPTURE C:\Users\emman\OneDrive\Documents\ChatGPT\programme sport 4\mandate-source14\app-ui\build\screenshots\studio-library-controls\dark-360-100-confirmation.png
+QUALIFICATION_TEST_FINISHED dark(com.programmesport.adaptive.WorkoutStudioLibraryCaptureTest)
+QUALIFICATION_TEST_STARTED light(com.programmesport.adaptive.WorkoutStudioLibraryCaptureTest)
+STUDIO_LIBRARY_CAPTURE C:\Users\emman\OneDrive\Documents\ChatGPT\programme sport 4\mandate-source14\app-ui\build\screenshots\studio-library-controls\light-360-100-commands.png
+STUDIO_LIBRARY_CAPTURE C:\Users\emman\OneDrive\Documents\ChatGPT\programme sport 4\mandate-source14\app-ui\build\screenshots\studio-library-controls\light-360-100-confirmation.png
+QUALIFICATION_TEST_FINISHED light(com.programmesport.adaptive.WorkoutStudioLibraryCaptureTest)
+QUALIFICATION_RESULT com.programmesport.adaptive.WorkoutStudioLibraryCaptureTest tests=4 failures=0 ignored=0 milliseconds=17906

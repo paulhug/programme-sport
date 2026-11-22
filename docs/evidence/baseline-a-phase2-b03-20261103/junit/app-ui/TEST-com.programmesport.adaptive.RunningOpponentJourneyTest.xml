@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.RunningOpponentJourneyTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-03T23:17:48.225Z" hostname="9539f5c5dc39" time="5.375">
+  <properties/>
+  <testcase name="prepareAPreviousTraceBeforeStartingAndKeepItBoundToTheNewRecording" classname="com.programmesport.adaptive.RunningOpponentJourneyTest" time="1.092"/>
+  <testcase name="prepareATargetCancelThenStartTheExistingRecorderWithNoPreparationTimeCounted" classname="com.programmesport.adaptive.RunningOpponentJourneyTest" time="0.639"/>
+  <testcase name="chooseCorrectRestoreAndRemoveATargetWithoutCreatingAPerformance" classname="com.programmesport.adaptive.RunningOpponentJourneyTest" time="3.637"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[Intent = Intent { act=android.location.MODE_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.location.MODE_CHANGED (has extras) }; Matching wrappers: []
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

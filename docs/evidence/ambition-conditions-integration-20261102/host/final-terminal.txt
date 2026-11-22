@@ -1,0 +1,9 @@
+> Task :app-ui:testDebugUnitTest
+
+AmbitionProtocolApplicationJourneyTest > declaredConditionsReachCanonicalGoalReopenAndReviewedUpdateWithoutInventingOrCorrectingAMeasurement STARTED
+
+[Incubating] Problems report is available at: file:///workspace/ambition-conditions-integration/build/reports/problems/problems-report.html
+
+BUILD SUCCESSFUL in 59s
+93 actionable tasks: 2 executed, 91 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.6.0/userguide/configuration_cache_enabling.html

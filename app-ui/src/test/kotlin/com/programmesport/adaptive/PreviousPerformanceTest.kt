@@ -20,7 +20,7 @@ class PreviousPerformanceTest {
         val older = session("a", 5, set("a1", "squat", 1, 5, 40.0, 8), set("a2", "squat", 2, 5, 40.0, 8), set("a3", "squat", 3, 5, 40.0, 8))
         val newer = session("b", 12, set("b1", "squat", 1, 12, 42.5, 8), set("b2", "squat", 2, 12, 42.5, 6), set("b3", "pushup", 1, 12, null, 12))
         val current = session("c", 20, set("c1", "squat", 1, 20, 45.0, 5))
-        val prev = previousPerformances(listOf(older, current, newer), "c", zone)
+        val prev = previousPerformances(listOf(older, current, newer), "c", zone, at(20))
         val squat = requireNotNull(prev["squat"])
         assertEquals("12 octobre", squat.dateFr)
         assertEquals(2, squat.setsDone)
@@ -32,7 +32,7 @@ class PreviousPerformanceTest {
     @Test fun nothingIsShownForAnExerciseNeverDoneBeforeOrOnlyInTheCurrentSession() {
         val current = session("c", 20, set("c1", "deadlift", 1, 20, 60.0, 5))
         val empty = session("e", 10)
-        val prev = previousPerformances(listOf(current, empty), "c", zone)
+        val prev = previousPerformances(listOf(current, empty), "c", zone, at(20))
         assertNull(prev["deadlift"])
         assertTrue(prev.isEmpty())
     }

@@ -40,6 +40,7 @@ object OutdoorUse {
         private val marks = ArrayList<OutingMark>()
         val phase: RecorderPhase get() = recorder.phase
         fun summary(): RecordingSummary = recorder.summary()
+        fun metrics(): RecordingMetrics = recorder.metrics()
         companion object {
             fun restore(saved: RecordingSummary, marks: List<OutingMark>, plannedM: Double?, journal: OutingStore): Session =
                 Session(saved.id, saved.kind, plannedM, journal).also {
@@ -54,13 +55,25 @@ object OutdoorUse {
         }
 
         fun pause(at: Instant) {
-            recorder.pause(at)
+            check(recorder.phase == RecorderPhase.RECORDING)
+            // A refused canonical PAUSE must leave the live recorder able to accept
+            // positions or retry. After persistence, this checked transition cannot fail.
             mark(OutingMarkKind.PAUSE, at)
+            recorder.pause(at)
         }
 
         fun resume(at: Instant) {
-            recorder.resume(at)
+            check(recorder.phase == RecorderPhase.PAUSED)
             mark(OutingMarkKind.RESUME, at)
+            recorder.resume(at)
+        }
+
+        /** Existing journal mark, same recording identity and phase; no time/distance is invented across a lost source. */
+        fun interruptAcquisition(at:Instant):OutingMark {
+            check(recorder.phase==RecorderPhase.RECORDING)
+            mark(OutingMarkKind.INTERRUPT,at)
+            recorder.breakContinuity()
+            return marks.last()
         }
 
         fun accept(lat: Double, lon: Double, time: Instant, accuracyM: Double?, elevationM: Double?): GpsSample {
@@ -71,16 +84,17 @@ object OutdoorUse {
 
         /** Si l'arrêt arrive pendant une pause, le recorder ferme l'horloge sans marque RESUME inventée. */
         fun stop(at: Instant): Activity {
-            val saved = recorder.stop(at)
+            check(recorder.phase == RecorderPhase.RECORDING || recorder.phase == RecorderPhase.PAUSED)
             mark(OutingMarkKind.STOP, at)
+            val saved = recorder.stop(at)
             journal?.saveRecording(saved)
             return activity(saved, marks.toList(), plannedM)
         }
 
         private fun mark(kind: OutingMarkKind, at: Instant) {
-            val written = OutingMark(kind, at.toEpochMilli(), recorder.summary().samples.size)
-            marks += written
+            val written = OutingMark(kind, at.toEpochMilli(), recorder.sampleCount)
             journal?.appendMark(id, written)
+            marks += written
         }
     }
 

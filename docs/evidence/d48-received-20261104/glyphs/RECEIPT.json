@@ -1,0 +1,16 @@
+{
+  "capturedAtUtc": "2026-11-04T07:11:31.415889+00:00",
+  "centralReadOnlyHead": "b677db9d8c6e5db99ce1e4395f95fe137326eef5",
+  "sourcePatchSha256": "3709d721a522a9ceccf7feb07b1a9166fcfe745336318c566e34baf10fc71b01",
+  "assetArchiveSha256": "b1f0108c975166152416d5755308fcc2a607fa80c504316bb21b0cf6f1df8640",
+  "assetPayloads": 33,
+  "pbfFiles": 30,
+  "pbfBytes": 1897204,
+  "codepointsPerFont": 1477,
+  "nativeRenderingQualified": false,
+  "gradleExecuted": false,
+  "testsPreparedNotExecuted": [
+    "com.programmesport.adaptive.BundledMapGlyphsTest (5 methods, SDK34+36)"
+  ],
+  "glyphDoesNotCountAsGeographicTileSuccess": true
+}

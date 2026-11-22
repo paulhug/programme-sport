@@ -15,6 +15,7 @@ class FaultStudyTest {
     @Test fun everyDrawableGuideErrorIsAFaultOfTheRigWithTheGuideWords() {
         var count = 0
         val received = mutableMapOf<String, Int>()
+        val claude20261107 = mutableMapOf<String, Int>()
         for (m in Motions3D.ALL) {
             val guide = Guides.of(m.exerciseId)!!
             val drawable = guide.errors.filter { e -> e.fault != null || m.faults.any { it.guideErrorId == e.id } }.map { it.id }
@@ -29,6 +30,8 @@ class FaultStudyTest {
                 if (f.sagittal != null) assertEquals(NamedView.PROFILE, s.view)
                 if (m.exerciseId in setOf("bar_row", "bar_rdl", "leg_press", "lat_pulldown", "farmer", "db_step_up")) {
                     received[m.exerciseId] = received.getOrDefault(m.exerciseId, 0) + 1
+                } else if (m.exerciseId in setOf("burpee", "box_jump", "front_plank", "hip_thrust", "reverse_lunge")) {
+                    claude20261107[m.exerciseId] = claude20261107.getOrDefault(m.exerciseId, 0) + 1
                 } else count++
             }
         }
@@ -36,6 +39,7 @@ class FaultStudyTest {
         assertEquals(20, count)
         // Preserve the historical cohort and require every fault of the two already-admitted guides.
         assertEquals(mapOf("bar_row" to 1, "bar_rdl" to 2, "leg_press" to 1, "lat_pulldown" to 1, "farmer" to 1, "db_step_up" to 1), received)
+        assertEquals(mapOf("burpee" to 2, "box_jump" to 2, "front_plank" to 3, "hip_thrust" to 2, "reverse_lunge" to 1), claude20261107)
     }
 
     @Test fun whatChangesIsMeasuredWhereTheGuidePointsAndBoundsCrossedAreSaid() {

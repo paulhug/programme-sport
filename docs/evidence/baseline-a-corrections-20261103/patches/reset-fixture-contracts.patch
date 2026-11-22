@@ -1,0 +1,69 @@
+diff --git a/app-ui/src/test/kotlin/com/programmesport/adaptive/AuditResetIntegrationTest.kt b/app-ui/src/test/kotlin/com/programmesport/adaptive/AuditResetIntegrationTest.kt
+index 9b0b657..272678b 100644
+--- a/app-ui/src/test/kotlin/com/programmesport/adaptive/AuditResetIntegrationTest.kt
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/AuditResetIntegrationTest.kt
+@@ -91,14 +91,23 @@ class AuditResetIntegrationTest {
+             compose.waitUntil(15000) {
+                 pumpDueMainTask()
+                 compose.mainClock.advanceTimeByFrame()
+-                !model.busy.value && compose.onAllNodesWithText("Données locales effacées")
++                !model.busy.value && model.dataEpoch.value == 1L &&
++                    compose.onAllNodesWithText("Données locales effacées", substring = true)
+                     .fetchSemanticsNodes().size == 1
+             }
+             assertEquals(purgeCalls+1,ShadowResetHealthArchivePurge.calls)
+             assertEquals(offlinePurgeCalls+1,ShadowResetOfflineMapPurge.calls)
+             assertEquals("Reset failed: ${model.message.value}", 1L, model.dataEpoch.value)
+             compose.onNodeWithText("Valeur en kg").assertDoesNotExist()
+-            compose.onNodeWithText("Données locales effacées").assertExists()
++            // This journey proves journal/form erasure. SDK cache acknowledgement has
++            // its own result and must remain honestly visible when pending or incomplete.
++            val resetSentence = model.message.value
++            assertTrue("Unexpected reset result: $resetSentence", resetSentence in setOf(
++                "Données locales effacées",
++                "Données locales effacées. Le nettoyage du fond de carte se poursuit.",
++                "Données locales effacées. Le nettoyage du fond de carte reste incomplet ; ferme la carte puis réessaie la réinitialisation.",
++            ))
++            compose.onNodeWithText(requireNotNull(resetSentence)).assertExists()
+         } finally {
+             compose.mainClock.autoAdvance = autoAdvance
+         }
+@@ -106,7 +115,7 @@ class AuditResetIntegrationTest {
+         // 320x470 test display. Let it expire before sending another touch.
+         compose.mainClock.advanceTimeBy(5000)
+         compose.waitUntil(15000) {
+-            compose.onAllNodesWithText("Données locales effacées").fetchSemanticsNodes().isEmpty()
++            compose.onAllNodesWithText("Données locales effacées", substring = true).fetchSemanticsNodes().isEmpty()
+         }
+         compose.openProgressAnalysis("Évolution corporelle")
+         compose.onNodeWithText("Ajouter une mesure").performScrollTo().performClick()
+diff --git a/app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorLocalDataResetTest.kt b/app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorLocalDataResetTest.kt
+index 7d52de9..5177d84 100644
+--- a/app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorLocalDataResetTest.kt
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorLocalDataResetTest.kt
+@@ -112,7 +112,10 @@ class OutdoorLocalDataResetTest {
+         // Reset does not permanently disable a subsequent explicit recording or guidance.
+         r.recording.start(OutdoorKind.WALK,"SYNTHETIC new choice",null,null,true,true)
+         assertEquals(OutdoorRecordingPhase.RECORDING,r.recording.state.value.phase)
++        // A subsequent explicit write recreates even a removed, empty parent directory.
++        assertTrue(r.resume.delete())
+         assertTrue(r.guidance.open(r.route,OutdoorKind.WALK,announce=false))
++        assertTrue(snapshot.isFile)
+         assertFalse(r.guidance.state.value.resumed)
+     }
+ 
+@@ -120,9 +123,13 @@ class OutdoorLocalDataResetTest {
+         for(phase in listOf(OutdoorRecordingPhase.RECORDING,OutdoorRecordingPhase.PAUSED,OutdoorRecordingPhase.INTERRUPTED)) {
+             withRig {r->
+                 r.seedDocuments()
+-                assertTrue(r.guidance.open(r.route,OutdoorKind.WALK,announce=false))
+                 val snapshot=File(r.resume,"resume.json")
++                assertTrue(r.guidance.open(r.route,OutdoorKind.WALK,announce=false))
+                 r.recording.start(OutdoorKind.WALK,"SYNTHETIC active",null,null,true,true)
++                assertFalse("A new recording retires the previous guidance checkpoint",snapshot.exists())
++                // Seed guidance belonging to this recording, not the retired predecessor.
++                assertTrue(r.guidance.open(r.route,OutdoorKind.WALK,announce=false))
++                assertTrue(snapshot.isFile)
+                 when(phase) {
+                     OutdoorRecordingPhase.PAUSED->r.recording.pause()
+                     OutdoorRecordingPhase.INTERRUPTED->r.recording.interrupt("SYNTHETIC interrupted")

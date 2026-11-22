@@ -1,0 +1,53 @@
+{
+  "source": "d5508548576cb00913c93b6919eb8e530cfc8a35",
+  "tree": "528d396eae4c7d10b9ca2f5d53329796833b85d1",
+  "kind": "Integrated source18 host qualification; no product or test overlay; not device",
+  "tests": 4,
+  "failures": 0,
+  "skipped": 0,
+  "processExitCode": 0,
+  "runtimeFile": "C:\\Users\\emman\\AppData\\Local\\Temp\\e27-qualification-20261103\\android-mandate18-recovery-evidence\\gradle-test-runtime.json",
+  "runtimeSha256": "6D507758D3E63AF5A9BA375B67FACE82D885AFEAEA2FFF8FEDFF1258BF65BBC1",
+  "overlays": [],
+  "suites": [
+    {
+      "name": "com.programmesport.adaptive.SportBackupStagingTest",
+      "tests": 2,
+      "failures": 0,
+      "skipped": 0,
+      "seconds": "0.052",
+      "xml": "C:\\Users\\emman\\AppData\\Local\\Temp\\e27-qualification-20261103\\android-mandate18-recovery-evidence\\xml\\studio-staging-mandate18\\TEST-com.programmesport.adaptive.SportBackupStagingTest.xml"
+    },
+    {
+      "name": "com.programmesport.adaptive.WorkoutStudioLibraryControlsJourneyTest",
+      "tests": 2,
+      "failures": 0,
+      "skipped": 0,
+      "seconds": "15.583",
+      "xml": "C:\\Users\\emman\\AppData\\Local\\Temp\\e27-qualification-20261103\\android-mandate18-recovery-evidence\\xml\\studio-staging-mandate18\\TEST-com.programmesport.adaptive.WorkoutStudioLibraryControlsJourneyTest.xml"
+    }
+  ],
+  "artifacts": [
+    {
+      "Path": "C:\\Users\\emman\\AppData\\Local\\Temp\\e27-qualification-20261103\\android-mandate18-recovery-evidence\\xml\\studio-staging-mandate18\\TEST-com.programmesport.adaptive.SportBackupStagingTest.xml",
+      "Hash": "8F28AFDF86DD7773A95BDD31BDA86F0C18652257AB5C87E1EBD413C1C52CE165"
+    },
+    {
+      "Path": "C:\\Users\\emman\\AppData\\Local\\Temp\\e27-qualification-20261103\\android-mandate18-recovery-evidence\\xml\\studio-staging-mandate18\\TEST-com.programmesport.adaptive.WorkoutStudioLibraryControlsJourneyTest.xml",
+      "Hash": "CFD4A7F25415D4688545FC68AC590C4B7328603C863F48335E86E0C570AFFC83"
+    },
+    {
+      "Path": "C:\\Users\\emman\\AppData\\Local\\Temp\\e27-qualification-20261103\\android-mandate18-recovery-evidence\\studio-staging-mandate18.log",
+      "Hash": "EDB4CCA02B463514153DBEFDCFEDA78176F8BC598569051F3335CB5A1D4C38B2"
+    },
+    {
+      "Path": "C:\\Users\\emman\\AppData\\Local\\Temp\\e27-qualification-20261103\\android-mandate18-recovery-evidence\\studio-staging-mandate18-runtime-provenance.json",
+      "Hash": "CCB1322B9DD4F51CCFA27C8138665E6E0570FE8AC63F303442541562786ACBCE"
+    }
+  ],
+  "limits": [
+    "No S21+ run or physical qualification",
+    "No replay of earlier native campaigns",
+    "Source19 KeyInfo cases are not included"
+  ]
+}

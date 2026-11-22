@@ -8,7 +8,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.*
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleRegistry
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -31,6 +31,7 @@ import org.robolectric.annotation.GraphicsMode
 @Config(sdk=[36],qualifiers="fr-rFR-w411dp-h891dp",application=TestSportApplication::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class SamsungEpisodesJourneyTest {
+    // Archive reads resume from IO; v2 applies composition on the Android owner thread.
     @get:Rule val compose=createComposeRule()
     private fun q(v:Number,u:String)=buildJsonObject { put("value",v);put("unit",u) }
     private fun at(second:Long)=EpisodeFixtures.t.plusSeconds(second).toString()
@@ -81,18 +82,18 @@ class SamsungEpisodesJourneyTest {
             } }
             waitFor("Tes données sont organisées")
             compose.onNodeWithTag("health-tab-data").assertIsSelected()
-            compose.onAllNodesWithText("Mode recette / diagnostic").assertCountEquals(0)
+            compose.onAllNodesWithText("Détail des imports").assertCountEquals(0)
             click("Sources et imports")
             click("Importer / choisir la période")
             compose.onNodeWithText("Du (AAAA-MM-JJ)").performScrollTo().performTextReplacement("2026-10-01")
             compose.onNodeWithText("Jusqu’au (exclu, AAAA-MM-JJ)").performScrollTo().performTextReplacement("2026-10-02")
-            click("Consulter depuis cette date (fenêtre de 28 j)");waitFor("2 épisodes")
+            click("Consulter les 28 jours depuis cette date");waitFor("2 épisodes")
             compose.onNodeWithTag("health-search").performTextInput("Course")
             compose.onNodeWithTag("samsung-episode-RUN").assertExists()
             compose.onAllNodesWithTag("samsung-episode-SLEEP").assertCountEquals(0)
             compose.onNodeWithTag("health-search").performTextClearance()
             compose.onNodeWithTag("samsung-episode-SLEEP").performScrollTo().performClick()
-            waitFor("Votre nuit");compose.onNodeWithText("Votre nuit").assertExists()
+            waitFor("Ta nuit");compose.onNodeWithText("Ta nuit").assertExists()
             compose.onNodeWithText("Score Samsung : 81 points Samsung").performScrollTo().assertIsDisplayed()
             compose.onNodeWithTag("samsung-sleep-timeline").performScrollTo().assertIsDisplayed();screenshot("$name-sleep")
             compose.onNodeWithText("Éveil : 30 min · 6,3 % du temps couvert").performScrollTo().assertIsDisplayed()
@@ -103,13 +104,13 @@ class SamsungEpisodesJourneyTest {
                 registry.handleLifecycleEvent(Lifecycle.Event.ON_PAUSE);registry.handleLifecycleEvent(Lifecycle.Event.ON_STOP)
                 registry.handleLifecycleEvent(Lifecycle.Event.ON_START);registry.handleLifecycleEvent(Lifecycle.Event.ON_RESUME)
             }
-            waitFor("Votre nuit");compose.onNodeWithText("Votre nuit").assertExists()
+            waitFor("Ta nuit");compose.onNodeWithText("Ta nuit").assertExists()
             compose.onNodeWithTag("samsung-metric-chart-0").assertIsDisplayed() // same dialog and scroll after app comparison
             compose.onNodeWithText("Fermer").performClick()
             compose.onNodeWithTag("samsung-episode-RUN").performScrollTo().performClick()
             waitFor("Distance : 10 km");compose.onNodeWithText("Distance : 10 km").performScrollTo().assertIsDisplayed()
             compose.onNodeWithTag("samsung-metric-chart-0").performScrollTo().assertIsDisplayed();screenshot("$name-run")
-            click("Sources et audit · 1 records");click("Ouvrir le record source 1")
+            click("Enregistrements sources · 1");click("Ouvrir l’enregistrement 1")
             waitFor("Données techniques brutes");click("Données techniques brutes")
             compose.awaitOrDump("la préparation asynchrone du JSON source") {
                 compose.onAllNodesWithTag("samsung-raw-json").fetchSemanticsNodes().isNotEmpty()
@@ -125,7 +126,7 @@ class SamsungEpisodesJourneyTest {
         org.robolectric.RuntimeEnvironment.setFontScale(1.3f)
         try { journey("360x640-font130") } finally { org.robolectric.RuntimeEnvironment.setFontScale(1f) }
     }
-    @Test fun normalImportConsumesAllPagesThenOffersSingleConfirmation() {
+    @Test fun normalImportCommitsAllPagesWithoutAnyConfirmation() {
         val db=SyntheticHealthDatabase();val d=db.data;val transport=SyntheticSamsungTransport()
         var calls=0
         val factory:(HealthDataStore,SamsungReadTransport)->SamsungDataImport={data,t-> SamsungDataImport(data,t) { task,_ ->
@@ -139,15 +140,50 @@ class SamsungEpisodesJourneyTest {
             } to "test"
         } }
         compose.setContent { MaterialTheme { SamsungHealthEntry(dataOverride=d,transportOverride=transport,importerOverride=factory) {} } }
-        waitFor("Tes données sont organisées");click("Importer / choisir la période");click("Lire toute la période")
-        waitFor("Importer et conserver")
-        // Three selected families × three pages. Zero per-page confirmation.
-        assertEquals(9,calls);assertTrue(d.current(EpisodeFixtures.t,Instant.now().plusSeconds(20)).records.isEmpty())
+        waitFor("Tes données sont organisées");click("Importer / choisir la période")
+        val selected=setOf("RECORD:EXERCISE","RECORD:HEART_RATE","RECORD:SLEEP")
+        val all=SamsungRecordType.entries.map {"RECORD:${it.name}"}+SamsungAggregateKind.entries.map {"TOTAL:${it.name}"}
+        click("Mesures à autoriser · ${all.size} familles")
+        all.filterNot {it in selected}.forEach {id ->
+            compose.onNodeWithTag("samsung-import-family-$id").performScrollTo().assertIsOn().performClick().assertIsOff()
+        }
+        selected.forEach {id->compose.onNodeWithTag("samsung-import-family-$id").performScrollTo().assertIsOn()}
+        click("Mesures à autoriser · 3 familles")
+        click("Lire toute la période")
+        compose.awaitOrDump("the three-family import reaches its visible result",20_000) {
+            calls==9 && (compose.onAllNodesWithText("Importer et conserver").fetchSemanticsNodes().isNotEmpty() ||
+                compose.onAllNodesWithText("À jour",substring=true).fetchSemanticsNodes().isNotEmpty())
+        }
+        // Three selected families × three pages; neither per-page nor final confirmation.
+        assertEquals(9,calls)
         compose.onAllNodesWithText("Confirmer et conserver cette page").assertCountEquals(0)
-        click("Voir le détail de l’import");waitFor("Page technique 1 / 9")
-        compose.onNodeWithTag("samsung-record-0").performScrollTo().assertIsDisplayed();compose.onNodeWithText("Fermer").performClick()
-        click("Importer et conserver");waitFor("Import conservé")
+        compose.onAllNodesWithText("Importer et conserver").assertCountEquals(0)
+        compose.onAllNodesWithText("Conserver cet import partiel").assertCountEquals(0)
+        compose.onAllNodesWithText("Voir le détail de l’import").assertCountEquals(0)
+        waitFor("À jour")
+        assertEquals(9,d.runs().single().pages)
+        assertFalse(SamsungImportChoice.decode(d.runs().single().request).automatic)
+        assertNull(d.setting("auto_choice"));assertNull(d.setting("auto_last"))
         assertEquals(3,d.current(EpisodeFixtures.t,Instant.now().plusSeconds(20)).records.size)
-        assertEquals(HealthImportStatus.CONFIRMED,d.runs().single().status);db.helper.close()
+        assertEquals(HealthImportStatus.CONFIRMED,d.runs().single().status)
+        // Automatic consent is its own existing control, never a side effect of reading.
+        click("Sources et imports");click("Importer / choisir la période")
+        compose.onNodeWithTag("samsung-auto-choice").performScrollTo().assertIsOff().performClick()
+        compose.awaitOrDump("the explicit automatic consent is saved",20_000) {
+            compose.onAllNodes(hasTestTag("samsung-auto-choice") and isEnabled()).fetchSemanticsNodes().isNotEmpty() &&
+                d.setting("auto_choice")!=null
+        }
+        val automatic=SamsungImportChoice.decode(Json.parseToJsonElement(requireNotNull(d.setting("auto_choice"))).jsonObject)
+        assertTrue(automatic.automatic);assertEquals(selected,automatic.families.toSet())
+        assertEquals(9,calls)
+        compose.onNodeWithTag("samsung-auto-choice").performScrollTo().assertIsDisplayed().assertIsOn().performClick()
+        compose.awaitOrDump("the explicit automatic consent can be revoked",20_000) {
+            compose.onAllNodes(hasTestTag("samsung-auto-choice") and isEnabled()).fetchSemanticsNodes().isNotEmpty() &&
+                d.setting("auto_choice")==null
+        }
+        compose.onNodeWithTag("samsung-auto-choice").assertIsOff()
+        assertNull(d.setting("auto_last"));assertEquals(9,calls)
+        assertEquals(3,d.current(EpisodeFixtures.t,Instant.now().plusSeconds(20)).records.size)
+        db.helper.close()
     }
 }

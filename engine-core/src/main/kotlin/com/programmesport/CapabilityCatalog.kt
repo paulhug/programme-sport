@@ -109,7 +109,7 @@ object CapabilityCatalog {
         return when(request) {
             CapabilityRequest.WeekReview -> {
                 val report=WeekActions.review(world)
-                success(CapabilityValue.WeekReview(report),WeekActions.describe(report),
+                success(CapabilityValue.WeekReview(report),listOfNotNull(WeekActions.describe(report),AssistantCalculationPrivacy.fact(world)).joinToString("\n"),
                     world.activities.filter { it.at in report.facts.periodFrom until report.facts.periodUntil }.map { "activity:${it.id}" },
                     actions=listOf(AssistantActions.ask("Préparer la semaine proposée","Prépare ma semaine proposée"),
                         AssistantActions.ask("Comparer deux hypothèses au planning","Ouvre le planning"),
@@ -119,8 +119,9 @@ object CapabilityCatalog {
             CapabilityRequest.AdoptWeek -> {
                 if(context.caller==CapabilityCaller.COPILOT && context.userText !in setOf("Prépare ma semaine proposée","Adopte ma semaine proposée"))
                     return fail(CapabilityError.AMBIGUOUS,"Demande explicitement de préparer la semaine proposée ; rien n'est écrit.")
-                val prepared=try { WeekActions.prepare(world) } catch(e:IllegalArgumentException) { return fail(CapabilityError.UNAVAILABLE,e.message ?: "Proposition indisponible.") }
-                success(CapabilityValue.WeekPlan(prepared),"${prepared.activities.size} séance(s) prévue(s) à vérifier. Rien n’est encore enregistré.",
+                val prepared=try { WeekActions.prepare(world) } catch(e:IllegalArgumentException) { return fail(CapabilityError.UNAVAILABLE,
+                    listOfNotNull(e.message ?: "Proposition indisponible.",AssistantCalculationPrivacy.fact(world)).joinToString("\n")) }
+                success(CapabilityValue.WeekPlan(prepared),listOfNotNull("${prepared.activities.size} séance(s) prévue(s) à vérifier. Rien n’est encore enregistré.",AssistantCalculationPrivacy.fact(world)).joinToString("\n"),
                     prepared.activities.map { "activity:${it.id}" }, prepared.reasons, listOf(AssistantActions.review("Vérifier la semaine")))
             }
             is CapabilityRequest.ReplaceWeeklyBudget -> {
@@ -135,19 +136,20 @@ object CapabilityCatalog {
                     listOf("settings:preferences"),actions=listOf(AssistantActions.review("Vérifier les disponibilités")))
             }
 
-            is CapabilityRequest.CompleteGoal, is CapabilityRequest.ExtendGoalDeadline -> {
-                val target=when(request) { is CapabilityRequest.CompleteGoal -> request.id; is CapabilityRequest.ExtendGoalDeadline -> request.id; else -> error("closed request") }
-                val goal=world.goals.singleOrNull { it.id==target } ?: return fail(CapabilityError.NOT_FOUND,"Objectif introuvable.")
+            is CapabilityRequest.CompleteGoal -> {
+                val goal=world.goals.singleOrNull { it.id==request.id } ?: return fail(CapabilityError.NOT_FOUND,"Objectif introuvable.")
                 if(goal.status !in setOf(GoalStatus.ACTIVE,GoalStatus.MAINTAIN)) return fail(CapabilityError.UNAVAILABLE,"Cet objectif n’est plus actif.")
-                val after=when(request) {
-                    is CapabilityRequest.CompleteGoal -> goal.copy(status=GoalStatus.COMPLETE)
-                    is CapabilityRequest.ExtendGoalDeadline -> {
-                        if(goal.deadline==null || request.deadline<=goal.deadline!! || request.deadline<=world.now)
-                            return fail(CapabilityError.INVALID_ARGUMENTS,"Une prolongation demande une échéance existante et une date future ultérieure.")
-                        goal.copy(deadline=request.deadline)
-                    }
-                    else -> error("closed request")
-                }
+                val after=goal.copy(status=GoalStatus.COMPLETE)
+                if(context.caller==CapabilityCaller.COPILOT && !CapabilitySelection.goalChangeMatches(context.userText,request,world.zone))
+                    return fail(CapabilityError.AMBIGUOUS,"Nomme l'identifiant exact et la modification souhaitée. Rien n'est écrit.")
+                success(CapabilityValue.GoalChange(goal,after,id),"Modification préparée pour ${goal.name}. Rien n’est écrit avant validation.",listOf("goal:${goal.id}"),actions=listOf(AssistantActions.review("Vérifier la modification")))
+            }
+            is CapabilityRequest.ExtendGoalDeadline -> {
+                val goal=world.goals.singleOrNull { it.id==request.id } ?: return fail(CapabilityError.NOT_FOUND,"Objectif introuvable.")
+                if(goal.status !in setOf(GoalStatus.ACTIVE,GoalStatus.MAINTAIN)) return fail(CapabilityError.UNAVAILABLE,"Cet objectif n’est plus actif.")
+                if(goal.deadline==null || request.deadline<=goal.deadline!! || request.deadline<=world.now)
+                    return fail(CapabilityError.INVALID_ARGUMENTS,"Une prolongation demande une échéance existante et une date future ultérieure.")
+                val after=goal.copy(deadline=request.deadline)
                 if(context.caller==CapabilityCaller.COPILOT && !CapabilitySelection.goalChangeMatches(context.userText,request,world.zone))
                     return fail(CapabilityError.AMBIGUOUS,"Nomme l'identifiant exact et la modification souhaitée. Rien n'est écrit.")
                 success(CapabilityValue.GoalChange(goal,after,id),"Modification préparée pour ${goal.name}. Rien n’est écrit avant validation.",listOf("goal:${goal.id}"),actions=listOf(AssistantActions.review("Vérifier la modification")))
@@ -155,7 +157,7 @@ object CapabilityCatalog {
             is CapabilityRequest.ReadObject -> {
                 if (request.selection.kind !in setOf("session","exercise","muscle","set","test","route","period"))
                     return fail(CapabilityError.INVALID_ARGUMENTS,"Objet non déclaré pour cette lecture.")
-                val reading = world.objectReader?.read(request.selection,world)
+                val reading = world.objectReader?.read(request.selection,AssistantModelPrivacy.readerWorld(world))
                     ?: return fail(CapabilityError.NOT_FOUND,"Objet ou calcul indisponible dans l’instantané courant.")
                 success(CapabilityValue.ObjectCalculation(reading),reading.text,reading.entities,reading.sources)
             }
@@ -215,7 +217,9 @@ object CapabilityCatalog {
             is CapabilityRequest.PauseGoal -> {
                 val goal=world.goals.singleOrNull {it.id==request.id} ?: return fail(CapabilityError.NOT_FOUND,"Cet objectif n’existe plus.")
                 if(goal.status !in setOf(GoalStatus.ACTIVE,GoalStatus.MAINTAIN))return fail(CapabilityError.UNAVAILABLE,"Cet objectif n’est pas actif ; aucune pause à préparer.")
-                val bindingContext=if(context.caller==CapabilityCaller.INTERFACE) context.copy(userText="Mets en pause l’objectif ${goal.name}") else context
+                // An interface gesture names the goal by its exact id: a homonym never makes it ambiguous.
+                val bindingContext=if(context.caller==CapabilityCaller.INTERFACE) context.copy(userText="Mets en pause l’objectif ${goal.name}",
+                    world=context.world.copy(goals=context.world.goals.filter { it.id==goal.id || it.name!=goal.name })) else context
                 val bound=bind("pause_goal",buildJsonObject {put("id",request.id)},bindingContext)
                 if(bound.proposal.intents.singleOrNull() !is AssistantIntent.GoalIdUpdate || bound.proposal.issues.isNotEmpty())
                     return fail(CapabilityError.AMBIGUOUS,"Précise l'objectif à mettre en pause. Rien n'est modifié.")

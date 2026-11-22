@@ -1,0 +1,7 @@
+{
+  "app-ui/src/main/kotlin/com/programmesport/adaptive/CoachScreen.kt": "fca4de7affc0b0754e989f422a475a9e0fdf4343fb7a280a20769f802ba58868",
+  "app-ui/src/test/kotlin/com/programmesport/adaptive/CoachRoadmapClockJourneyTest.kt": "7b237bedae8fb6e687304fa9e8f861ea0dd12d83810008e8b8923713a9cbfbb2",
+  "app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeFiveAmbitionsDeviceTest.kt": "567bad223a627fc2231131df0f71bd74b2f675ba0d6181448265d4f0bf0ce300",
+  "app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeMapDynamicEvidence.kt": "52976bd1c32da01d097ae0bc32b3273327888e7198a94e8501e32c6266494ab2",
+  "app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeMapDynamicPerformanceDeviceTest.kt": "d6577530f7a33223b22fa40fd601acdb4e89dba0831197f53fe1d2f41e60a9ab"
+}

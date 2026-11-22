@@ -1,0 +1,14 @@
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/ExerciseDetails.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/ExerciseDetails.kt
+@@ -493,7 +493,10 @@
+     val figure2027 = kind == IllustrationKind.AUTHORED
+     val pictured = figure2027 || kind == IllustrationKind.LEGACY
+     val spec by produceState<com.programmesport.visual.AuthoredSpec?>(null, exerciseId, figure2027) {
+-        value = if (figure2027 && exerciseId != null) withContext(Dispatchers.Default) { IllustrationReview2027.authored(exerciseId)?.spec } else null
++        // Own publication on Android Main even when the composition uses a host test dispatcher.
++        withContext(Dispatchers.Main.immediate) {
++            value = if (figure2027 && exerciseId != null) withContext(Dispatchers.Default) { IllustrationReview2027.authored(exerciseId)?.spec } else null
++        }
+     }
+     // An admitted figure no longer needs an unrelated legacy storyboard to enter the sheet.
+     val count = if (figure2027) spec?.let { it.sequence?.size ?: it.frames.size } else sketch?.sequence?.size

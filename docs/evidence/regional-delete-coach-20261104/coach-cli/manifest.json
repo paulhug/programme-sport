@@ -1,0 +1,30 @@
+{
+  "base_source_sha": "325775ea41c6a64ef94cdbcdc4b0906f6eb6d7cf",
+  "observed_claude": "64fca74c01349f1e51b87e3361a739004bec9c77",
+  "patches_sha256": {
+    "red-tests.patch": "a9d368b95f0a1b95ce48dc79f7f5e9056be3f2087f674d00e502c6d8af62eef8",
+    "fix.patch": "07524b0f7a4b28a33c37e0659d6fff31884845eaa6f2b51f30f1d289b1a4ee08",
+    "combined.patch": "b7b0bfe1269954bb7e2ad918721daf07f29938f6734d203a5148fe18051746b2"
+  },
+  "baseline_app_jar_sha256": "fa871994beb55a0a338a36e1150bd66b42e162e1a8c996538f16c5aabf81c2a3",
+  "red": {
+    "tests": 1,
+    "failures": 1,
+    "assertion": "Alert changes engine acceptance but not previous context fingerprint",
+    "java_child_exit_code_observed_in_tool_output": 1
+  },
+  "green": {
+    "tests": 1,
+    "failures": 0,
+    "compiled_production": "Complete SessionChange.kt, no stubs",
+    "java_child_exit_code_observed_in_tool_output": 0
+  },
+  "compose_case_executed": false,
+  "scanner_findings": [],
+  "gradle_executed": false,
+  "limits": [
+    "CLI proof verifies engine and invalidation identity; actual Compose journey still requires root qualification.",
+    "No journal, goal, engine, persistence schema or quick pause/resume behavior modified."
+  ],
+  "original_child_exit_receipt": "original-child-exit-receipt.json"
+}

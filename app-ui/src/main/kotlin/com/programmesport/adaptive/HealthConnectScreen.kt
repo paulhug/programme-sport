@@ -52,8 +52,12 @@ class HealthPrivacyActivity : ComponentActivity() {
                             Text("L’accès se choisit par catégorie. La lecture, la vérification et l’enregistrement restent des étapes distinctes.")
                         }
                         val titles = listOf("Ce que tu autorises", "Sur cet appareil", "Le réseau", "Tes exports", "Retirer l’accès", "Changements et reprises")
-                        healthPrivacy.forEachIndexed { index, text -> SectionHeader(titles[index]); Text(text) }
+                        SectionHeader(titles.first())
+                        Text(healthPrivacy.first())
                         Button(onClick = { finish() }, modifier = Modifier.fillMaxWidth()) { Text("Fermer") }
+                        Disclosure("Comment c’est calculé", "health-privacy-calculation") {
+                            healthPrivacy.drop(1).forEachIndexed { index, text -> SectionHeader(titles[index+1]); Text(text) }
+                        }
                     }
                 }
             }
@@ -140,14 +144,18 @@ fun HealthConnectScreen(
             }
         },
         confirm = { choices ->
+            val renderedPreview = state.review
             scope.launchGuarded(report, "la confirmation de l'import") {
-                val before = importer.state.value.review
+                val before = renderedPreview
                 val expected = before?.let { it.records.size + it.deletions.size } ?: 0
-                importer.confirm(choices)
+                importer.confirm(choices, renderedPreview)
                 // Consigné seulement si la confirmation a tenu : l'importeur signale une erreur
                 // dans son propre état, et un compte rendu « terminée » posé malgré elle
                 // reproduirait exactement le défaut corrigé au Centre de synchronisation.
                 val after = importer.state.value
+                // Another reader may own the shared gate without this screen being busy.
+                // A skipped confirmation made no attempt and must not create an import receipt.
+                if (after.skipped) return@launchGuarded
                 recordRun(
                     SyncRun(
                         connectorId = "health_connect",
@@ -197,13 +205,10 @@ fun HealthConnectContent(
     resetSync: () -> Unit = {},
     automaticSettings: (() -> Unit)? = null,
 ) {
-    var selected by rememberSaveable { mutableStateOf(listOf<String>()) }
+    var selected by rememberSaveable { mutableStateOf(HealthCategory.entries.map { it.name }) }
     var days by rememberSaveable { mutableStateOf("7") }
-    var privacy by rememberSaveable { mutableStateOf(false) }
+    val privacy = rememberSaveable { mutableStateOf(false) }
     var resetting by remember { mutableStateOf(false) }
-    LaunchedEffect(state.categories) {
-        if (selected.isEmpty()) selected = state.categories.map { it.name }
-    }
     val categories = selected.map { HealthCategory.valueOf(it) }.toSet()
     val granted = state.access?.granted.orEmpty()
     val allowed = categories.intersect(granted)
@@ -214,15 +219,15 @@ fun HealthConnectContent(
     var visibleCount by remember(state.review) { mutableIntStateOf(30) }
     FormDialog("Health Connect", dismiss) {
         SignatureSurface(SignatureTone.CALM) {
-            Overline("IMPORT MANUEL FACULTATIF")
-            Text(if (state.review == null) "Choisir, lire, vérifier" else "Ton aperçu est prêt", style = MaterialTheme.typography.headlineSmall)
-            Text("Import manuel facultatif · aperçu avant enregistrement", style = MaterialTheme.typography.bodyMedium)
+            Overline("Import manuel facultatif")
+            Text(if (state.review == null) "Retrouve tes données Santé" else "Tes données sont prêtes", style = MaterialTheme.typography.headlineSmall)
+            Text("Choisis les données à ajouter à ton journal.", style = MaterialTheme.typography.bodyMedium)
             Text(
                 when (state.access?.availability) {
                     HealthAvailability.AVAILABLE -> "Service disponible · ${granted.size} catégories autorisées"
                     HealthAvailability.UPDATE_REQUIRED -> "Le module Health Connect du système doit être mis à jour. Vérifie les mises à jour Android."
                     HealthAvailability.UNAVAILABLE -> "Health Connect indisponible sur cet appareil. La saisie manuelle reste disponible."
-                    null -> "Vérification du service…"
+                    null -> "Vérification…"
                 }, style = MaterialTheme.typography.labelLarge,
             )
         }
@@ -240,13 +245,9 @@ fun HealthConnectContent(
         extraError?.let { HealthSourceState("Accès à vérifier", it, failure = true, retry = if (!state.busy) refresh else null) }
         state.checkedAt?.let {
             Empty(
-                "Fenêtre Health Connect relue jusqu’au ${healthDate(it, state.window?.zone ?: ZoneId.systemDefault().id)} (fin exclue). Ce n’est pas l’heure de confirmation ni la date des mesures."
+                "Lecture jusqu’au ${healthDate(it, state.window?.zone ?: ZoneId.systemDefault().id)}"
             )
         }
-        TextButton(onClick = { privacy = !privacy }) {
-            Text("Utilisation de mes données et confidentialité")
-        }
-        if (privacy) healthPrivacy.forEach { Text(it, style = MaterialTheme.typography.bodySmall) }
         if (state.access?.availability == HealthAvailability.AVAILABLE && state.review == null) {
             SectionHeader("Choisir les données à lire")
             HealthCategory.entries.forEach { category ->
@@ -261,7 +262,7 @@ fun HealthConnectContent(
                 enabled = categories.isNotEmpty() && !state.busy,
                 modifier = Modifier.fillMaxWidth(),
             ) {
-                Text("Autoriser les catégories choisies")
+                Text(if (categories.size == HealthCategory.entries.size) "Tout autoriser" else "Autoriser les catégories choisies")
             }
             if (!state.busy)
                 Choose(
@@ -272,9 +273,7 @@ fun HealthConnectContent(
                     days = it
                     discard()
                 }
-            Empty(
-                "Période en jours calendaires locaux, aujourd’hui compris. Un total d’aujourd’hui reste partiel. Pas et sommeil : agrégats Health Connect ; une absence de mesure n’est jamais remplacée par zéro."
-            )
+
             if (allowed.size < categories.size && allowed.isNotEmpty())
                 Empty("Seules les ${allowed.size} catégories autorisées seront lues.")
             Button(
@@ -291,12 +290,7 @@ fun HealthConnectContent(
         state.review?.let { review ->
             HorizontalDivider()
             SectionHeader("Aperçu de l’import")
-            Empty(
-                "Samsung Health est proposé en priorité pour les copies reconnues d’une même séance ou mesure cardiaque. Le poids garde ses sources de balance. Les rapprochements incertains et tes corrections restent à vérifier."
-            )
-            Empty(
-                "Pour les pas et le sommeil, Samsung est retenu sur ses plages enregistrées ; les autres sources complètent les plages restantes via Health Connect. Les données ne sont jamais additionnées sur une même plage."
-            )
+
             Empty(state.categories.sortedBy { it.name }.joinToString { it.title })
             state.window?.let {
                 Empty("${healthDate(it.from, it.zone, false)} → ${healthDate(it.until, it.zone)}")
@@ -313,7 +307,7 @@ fun HealthConnectContent(
                     it.status in setOf(HealthImportStatus.UNCHANGED, HealthImportStatus.LINKED)
                 }
             Empty(
-                "${review.items.size} ${if (review.items.size == 1) "élément lu" else "éléments lus"} · $unchanged déjà présents ou associés · ${state.omitted} éléments hors période, en cours ou non exploitables écartés."
+                "${review.items.size} ${if (review.items.size == 1) "élément lu" else "éléments lus"} · $unchanged déjà présents ou associés · ${state.omitted} éléments écartés."
             )
             val conflicts =
                 review.items.count {
@@ -640,16 +634,12 @@ fun HealthConnectContent(
                     else "Confirmer l’import ($count)"
                 )
             }
-            Empty(
-                "Samsung est présélectionné pour les copies reconnues. Les autres doublons possibles restent décochés. Associer une source à une activité conserve son réalisé et évite de compter une seconde séance."
-            )
+
         }
         HorizontalDivider()
         SectionHeader("Accès et outils")
         if (state.resumable) {
-            Empty(
-                "La fermeture conserve les changements en attente. Confirmer termine cet aperçu, y compris les éléments laissés décochés. Les pas et le sommeil absents de la source ne deviennent jamais zéro ; leurs anciennes valeurs restent conservées."
-            )
+
             TextButton(onClick = { resetting = true }, enabled = !state.busy) {
                 Text("Réinitialiser le suivi des imports")
             }
@@ -665,9 +655,17 @@ fun HealthConnectContent(
             TextButton(onClick = disconnect, enabled = !state.busy) {
                 Text("Déconnecter Health Connect")
             }
-        Empty(
-            "La déconnexion conserve les données déjà importées. La saisie manuelle reste accessible depuis le Profil et le journal."
-        )
+
+        Disclosure("Comment c’est calculé", "health-connect-calculation", openState=privacy) {
+            Text("La date de lecture ne date ni ta confirmation ni les mesures. La date de fin demandée est exclue de la période.")
+            healthPrivacy.forEach { Text(it, style=MaterialTheme.typography.bodySmall) }
+            Text("Période en jours calendaires locaux, aujourd’hui compris. Un total d’aujourd’hui reste partiel. Pas et sommeil : agrégats Health Connect ; une absence de mesure n’est jamais remplacée par zéro.")
+            Text("Samsung Health est proposé en priorité pour les copies reconnues d’une même séance ou mesure cardiaque. Le poids garde ses sources de balance. Les rapprochements incertains et tes corrections restent à vérifier.")
+            Text("Pour les pas et le sommeil, Samsung est retenu sur ses plages enregistrées ; les autres sources complètent les plages restantes via Health Connect. Les données ne sont jamais additionnées sur une même plage.")
+            Text("Samsung est présélectionné pour les copies reconnues. Les autres doublons possibles restent décochés. Associer une source à une activité conserve son réalisé et évite de compter une seconde séance.")
+            Text("La fermeture conserve les changements en attente. Confirmer termine cet aperçu, y compris les éléments laissés décochés. Les pas et le sommeil absents de la source ne deviennent jamais zéro ; leurs anciennes valeurs restent conservées.")
+            Text("La déconnexion conserve les données déjà importées. La saisie manuelle reste accessible depuis le Profil et le journal.")
+        }
     }
     if (resetting)
         AlertDialog(

@@ -1,0 +1,28 @@
+{
+  "checkedUtc": "2026-11-05T09:37:45.238909+00:00",
+  "verdict": "FAVORABLE_QUALIFIED_GREEN13_ARCHIVE",
+  "archiveSha256": "c4216570ada9f5de40ea20521ad58db293c0cc315d5f50e046f182bc55bb58fb",
+  "membersVerifiedAgainstOrigins": 28,
+  "source": "d842c7c424648ecd5a27eeb7544ce07910ae1042",
+  "actualCases": {
+    "PASS": 13,
+    "FAIL": 0,
+    "ERROR": 0,
+    "SKIP": 0
+  },
+  "actualOsExit": {
+    "exitCode": 0,
+    "source": "d842c7c424648ecd5a27eeb7544ce07910ae1042",
+    "finishedUtc": "2026-11-05T05:38:19.522036+00:00",
+    "capturedBy": "actual subprocess.wait, persisted before any source/XML parsing"
+  },
+  "gatePassed": true,
+  "coachTestByteExactCausalRED5067": true,
+  "nativeCompileLint": "EXECUTEDfresh0errors98warnings8hints",
+  "limits": [
+    "CompleteGREENCoachjourney post52acquired here, notatREDfailure52",
+    "Training12 andCoach1 actualsame-run results, noAssistant/HCreplay",
+    "No full/globalcomposite/GL/device/finalvisa",
+    "No Gradle/ADB/root/WTedit"
+  ]
+}

@@ -58,4 +58,30 @@ class HealthFactsToolTest {
         assertTrue(denied.text.startsWith("Accès Santé de l'Assistant ou consentement Santé en ligne désactivé"))
         assertFalse("l'archive n'est pas ouverte sans accord", opened)
     }
+
+    @Test fun malformedExplicitEndDatesNeverReadAnUnrequestedPeriod() = runBlocking {
+        for (end in listOf("2026-02-30", "demain", "", "   ", "2026-09-31", "2026-10-01")) {
+            var opened = false
+            val output = HealthFactsTool(open = { opened = true; error("UNEXPECTED_ARCHIVE") },
+                permitted = { true }, zone = zone, today = { LocalDate.of(2026, 9, 30) })
+                .run(kotlinx.serialization.json.buildJsonObject {
+                    put("mesure", kotlinx.serialization.json.JsonPrimitive("poids"))
+                    put("periode", kotlinx.serialization.json.JsonPrimitive("dates"))
+                    put("du", kotlinx.serialization.json.JsonPrimitive("2026-09-24"))
+                    put("au", kotlinx.serialization.json.JsonPrimitive(end))
+                })
+            assertFalse("invalid explicit end '$end' must not open the archive", opened)
+            assertTrue(output.text, output.text.startsWith("Dates attendues"))
+        }
+    }
+
+    @Test fun anOmittedEndDateStillMeansToday() = runBlocking {
+        var opened = false
+        val output = HealthFactsTool(open = { opened = true; error("SYNTHETIC_ARCHIVE_UNAVAILABLE") },
+            permitted = { true }, zone = zone, today = { LocalDate.of(2026, 9, 30) })
+            .run(kotlinx.serialization.json.Json.parseToJsonElement(
+                """{"mesure":"poids","periode":"dates","du":"2026-09-24"}""") as kotlinx.serialization.json.JsonObject)
+        assertTrue(opened)
+        assertTrue(output.text, output.text.startsWith("Archive Santé illisible"))
+    }
 }

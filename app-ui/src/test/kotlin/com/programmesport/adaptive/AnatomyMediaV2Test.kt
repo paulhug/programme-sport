@@ -167,7 +167,7 @@ class AnatomyMediaV2Test {
         compose.onNodeWithTag("sketch-caption").performScrollTo()
         capture("exercise-workshop-large-text")
         compose.onNodeWithText("Agrandir le croquis").performScrollTo().performClick()
-        compose.onNodeWithText("Mouvement en grand").assertIsDisplayed()
+        compose.onNodeWithText("Mouvement en grand").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("Revenir à la fiche").performScrollTo().performClick()
         compose.onNodeWithTag("sketch-phase-1").assertIsSelected()
     }

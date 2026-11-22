@@ -127,14 +127,14 @@ object BackfillLedger {
             else append(" Reste à relire : " + gaps.joinToString(" ; ") { "du ${it.from} au ${it.untilExclusive.minusDays(1)}" } + ".")
             c.failures.lastOrNull { (it.attempts >= 2 || it.code == "PROVIDER_LIMIT") && it.untilExclusive <= today.minusDays(2) }?.let { f ->
                 val cause = when(f.code) { "PERMISSION_REQUIRED", "HISTORY_PERMISSION" -> "autorisation absente"; "PROVIDER_LIMIT" -> "limite du fournisseur"; "LOCAL_STORAGE_ERROR" -> "stockage local indisponible"; else -> "lecture temporairement indisponible" }
-                append(" Rattrapage arrêté pour la période du ${f.from} au ${f.untilExclusive.minusDays(1)} (${f.attempts} essais) : $cause. Vos données récentes continuent d'être lues.")
+                append(" Rattrapage arrêté pour la période du ${f.from} au ${f.untilExclusive.minusDays(1)} (${f.attempts} essais) : $cause. Tes données récentes continuent d’être lues.")
             }
             if (kind == BackfillKind.BLOCKED) append(" Rattrapage en attente : autorisation, limite ou essais à vérifier. Les données récentes restent indépendantes.")
         }
         val refusalFr = when {
             floor != null && horizon < floor -> "Historique ancien non autorisé avant le $floor."
             c.refusal != null -> c.refusal
-            c.failures.any { it.attempts >= 2 } -> "Deux essais en échec sur une période. Réessayez explicitement."
+            c.failures.any { it.attempts >= 2 } -> "Deux essais en échec sur une période. Réessaie explicitement."
             else -> null
         }
         return BackfillPlan(working, request, kind, all.firstOrNull()?.from, all.firstOrNull()?.untilExclusive?.minusDays(1),

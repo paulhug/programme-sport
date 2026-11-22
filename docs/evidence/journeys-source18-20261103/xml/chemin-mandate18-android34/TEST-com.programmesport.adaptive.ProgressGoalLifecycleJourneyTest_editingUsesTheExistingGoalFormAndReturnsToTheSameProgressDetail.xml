@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.ProgressGoalLifecycleJourneyTest#editingUsesTheExistingGoalFormAndReturnsToTheSameProgressDetail" tests="1" failures="0" skipped="0" time="12.708">
+<properties><property name="qualification.source" value="d5508548576cb00913c93b6919eb8e530cfc8a35"/><property name="qualification.tree" value="528d396eae4c7d10b9ca2f5d53329796833b85d1"/><property name="qualification.runtime" value="Gradle-built Android classes; host JUnit/Robolectric; not a device run"/></properties>
+<testcase classname="com.programmesport.adaptive.ProgressGoalLifecycleJourneyTest" name="editingUsesTheExistingGoalFormAndReturnsToTheSameProgressDetail" time="12.352"></testcase>
+</testsuite>

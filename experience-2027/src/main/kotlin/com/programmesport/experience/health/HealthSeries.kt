@@ -115,8 +115,8 @@ class SeriesComposer(private val zone: ZoneId, private val budget: Int = 240) {
         if (all.isEmpty()) {
             return SeriesScene(key, spec, title, sourceFr, window, emptyList(), emptyList(), false, emptyList(), emptyList(), xTicks,
                 BigDecimal.ZERO, BigDecimal.ONE, nowX, null, null, null,
-                "$title : aucune mesure reçue de cette source entre ${HealthAxes.day(window.from, zone)} et ${HealthAxes.day(window.until.minusMillis(1), zone)}.",
-                "Aucune mesure reçue dans cette période.", 0)
+                "$title : aucune mesure enregistrée de cette source entre ${HealthAxes.day(window.from, zone)} et ${HealthAxes.day(window.until.minusMillis(1), zone)}.",
+                "Aucune mesure enregistrée dans cette période.", 0)
         }
         fun view(v: HealthDashboardValue) = ObservationView(v.id, v.revision, v.at, v.value,
             HealthCatalog.format(v.value, v.unit, spec), HealthAxes.instant(v.at, zone), v.source, v.revisionInfo?.providerRevised)
@@ -160,7 +160,7 @@ class SeriesComposer(private val zone: ZoneId, private val budget: Int = 240) {
 
         val usual = usualValues?.let { (q1, q3) ->
             UsualRange(q1, q3, y(q3), y(q1), prior.size,
-                "Plage habituelle : ${HealthCatalog.format(q1, key.unit, spec)} à ${HealthCatalog.format(q3, key.unit, spec)} — les 50 % centraux de vos ${prior.size} mesures précédentes. Une référence personnelle, pas une norme médicale.")
+                "Plage habituelle : ${HealthCatalog.format(q1, key.unit, spec)} à ${HealthCatalog.format(q3, key.unit, spec)} — les 50 % centraux de tes ${prior.size} mesures précédentes. Une référence personnelle, pas une norme médicale.")
         }
         val interior = gaps.filter { !it.open }
         val gapSummary = TimeGaps.summaryFr(TimeGaps.of(times))

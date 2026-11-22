@@ -1,0 +1,51 @@
+{
+  "workflowSource": "375a95d15c64011f841c3238eb7edc015dc0517f",
+  "runId": 41933605268,
+  "jobId": 126936392123,
+  "artifactId": 13374761253,
+  "artifactZipSha256": "0cfc9826d669b485c28f6931b04549b568d9fd07220a3b1a1415736175c51ced",
+  "artifactBytes": 54771,
+  "digestMatchesGitHubMetadata": true,
+  "classification": "INFRASTRUCTURE_STOP_BEFORE_GUEST_BOOT",
+  "firstBaselineBuild": "SUCCESSFUL17m1, strictSamsungSDK and dependency verification",
+  "freeMiB": 4122.03,
+  "emulatorRequiredMiB": 7372.8,
+  "rows": [
+    {
+      "source": "02a9f791cd0153d42258afa4032842a6c8d0e43a",
+      "repeat": 0,
+      "verdict": "INFRA",
+      "exceptionClass": "RuntimeError",
+      "api": 34,
+      "abi": "x86_64",
+      "gpu": "swiftshader_indirect",
+      "freshAvd": true,
+      "smokePatchSha256": "11d2a035781226e44aa168fa29ed76114a12f85764f45625668004cdf5ee7881",
+      "sourceTree": "1f96a0b01fc83f35e417c9cc97ca8d3d5a11d8ec",
+      "apks": [
+        {
+          "name": "app-ui-debug.apk",
+          "sha256": "5698f39b7cf2714d62246b62609b2ccbb326c6044613d004e1f8ad4d87e2060a",
+          "bytes": 197335722
+        },
+        {
+          "name": "app-ui-debug-androidTest.apk",
+          "sha256": "def5041a80ef81d0a818bc09eb5323b604931e7fc6ff763cec233f5a1b12e42b",
+          "bytes": 4584801
+        }
+      ]
+    }
+  ],
+  "instrumentationExecuted": false,
+  "nativeCallbackMeasured": false,
+  "f220Attempted": false,
+  "recovery": "Dedicated fresh CI branch in preparation; unused preinstalled tooling only, postbuild disk gate and APK reuse; no callback threshold change",
+  "originalRetainedOutsideGit": true,
+  "originalPublished": false,
+  "publishedArchive": {
+    "name": "normalized-entry-paths.zip",
+    "bytes": 56553,
+    "sha256": "5b826c5c1784e3a97b746c52026bfecb901843f96e26b59b45a583d075b69b26",
+    "change": "Only ZIP member names normalize build/reports prefix; every member payload identical, mapping attached"
+  }
+}

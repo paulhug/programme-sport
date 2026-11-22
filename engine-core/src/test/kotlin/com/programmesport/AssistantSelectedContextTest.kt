@@ -4,6 +4,28 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class AssistantSelectedContextTest {
+    @Test fun healthMetricUsesDeviceCivilDayWhileSportKeepsConfiguredZoneAndSelectedInstantsStayExact() {
+        val previous=java.util.TimeZone.getDefault()
+        try {
+            java.util.TimeZone.setDefault(java.util.TimeZone.getTimeZone("America/New_York"))
+            val start=java.time.Instant.parse("2026-03-08T05:00:00Z").toEpochMilli()
+            val end=java.time.Instant.parse("2026-03-09T04:00:00Z").toEpochMilli()
+            val metric=AssistantHealthMetricContext("weight","[\"health_connect\",\"synthetic\",null,null,null]","kg",start,end)
+            val original=AssistantTestProfile.world()
+            val settings=original.settings.copy(timeZoneId="Europe/Paris")
+            val activity=original.activities.first().copy(at=java.time.Instant.parse("2026-03-08T01:30:00Z").toEpochMilli())
+            val world=original.copy(zone=java.time.ZoneId.of("Europe/Paris"),settings=settings,
+                input=original.input.copy(settings=settings),activities=listOf(activity))
+            val selection=AssistantContextSelection("health_metric",healthMetric=metric)
+            val health=AssistantSelectedContext.resolve(selection,world)
+            assertEquals("Poids · 2026-03-08 → 2026-03-08",health.label)
+            assertTrue(health.facts.any {"2026-03-08T05:00:00Z → 2026-03-09T04:00:00Z" in it})
+            assertEquals(start,selection.healthMetric!!.from);assertEquals(end,selection.healthMetric!!.until)
+            val sport=AssistantSelectedContext.resolve(AssistantContextSelection("activity",activity.id),world)
+            assertTrue(sport.label,sport.label.contains("2026-03-08"))
+            assertFalse(sport.label.contains("2026-03-07"))
+        } finally {java.util.TimeZone.setDefault(previous)}
+    }
     @Test fun noSelectionLeavesGeneralConversationUntouched() {
         val world=AssistantTestProfile.world()
         val plan=AssistantTurnPlanner.plan("Pourquoi le ciel est-il bleu ?",world)

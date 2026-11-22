@@ -1,0 +1,131 @@
+--- a/app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeMapDynamicPerformanceDeviceTest.kt
++++ b/app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeMapDynamicPerformanceDeviceTest.kt
+@@ -2,6 +2,7 @@
+ 
+ import android.net.ConnectivityManager
+ import android.net.NetworkCapabilities
++import android.os.Bundle
+ import android.os.SystemClock
+ import android.os.Looper
+ import android.view.View
+@@ -30,6 +31,7 @@
+ import java.io.File
+ import java.security.KeyStore
+ import javax.crypto.SecretKey
++import java.util.concurrent.atomic.AtomicLong
+ import java.util.concurrent.atomic.AtomicReference
+ import kotlin.math.cos
+ import kotlin.math.abs
+@@ -126,7 +128,7 @@
+         }
+     }
+ 
+-    private inner class DynamicScene(scenario: String) : AutoCloseable {
++    private inner class DynamicScene(private val scenario: String) : AutoCloseable {
+         private val reopenMode=scenario=="reopen-baseline" || scenario=="reopen-after-process-death"
+         private val afterProcessDeath=scenario=="reopen-after-process-death"
+         private val viewsBeforeHost=NativeMapDiagnostics.created.get()
+@@ -138,6 +140,14 @@
+         private var openingCamera:NativeMapOpeningCamera?=null
+         private var previousProcessBaseline:JSONObject?=null
+         private var cameraReadMs=0L
++        // Bounded monotonic setup witnesses only; JSON is built after the timed window.
++        private var setContentDispatchAt=0L
++        private var setContentMainAt=0L
++        private var setContentReturnAt=0L
++        private val firstMapViewFoundAt=AtomicLong(0)
++        private val mapAsyncReadyAt=AtomicLong(0)
++        private var evidenceReadyAt=0L
++        private var firstPulseAt=0L
+         // D46: the product opens online immediately. The rule still requires the
+         // independent real-network bench opt-in before creating this scene.
+         private val online = mutableStateOf(true)
+@@ -195,7 +205,9 @@
+                     }
+                     cameraReadMs=SystemClock.elapsedRealtime()-began
+                 }
++                setContentDispatchAt=SystemClock.elapsedRealtime()
+                 InstrumentationRegistry.getInstrumentation().runOnMainSync {
++                    setContentMainAt=SystemClock.elapsedRealtime()
+                     val activity = requireNotNull(host.get())
+                     check(!activity.isDestroyed && !activity.isFinishing) { "CW080_OPENING_HOST_RETIRED_BEFORE_COMPOSITION" }
+                     if(!reopenMode)exposure.set(NativeMapDynamicEvidence.beforeFirstView())
+@@ -218,24 +230,59 @@
+                         }
+                     }
+                 } } }
++                setContentReturnAt=SystemClock.elapsedRealtime()
+                 waitFor("native map creation") {
+                     InstrumentationRegistry.getInstrumentation().runOnMainSync {
+                         val activity = requireNotNull(host.get())
+                         check(!activity.isDestroyed && !activity.isFinishing) { "CW080_OPENING_HOST_RETIRED_DURING_DISCOVERY" }
+                         findMap(activity.window.decorView)?.let { view ->
+-                        nativeWindow.set(activity.window); nativeView.set(view); view.getMapAsync { nativeMap.set(it) }
++                        firstMapViewFoundAt.compareAndSet(0,SystemClock.elapsedRealtime())
++                        nativeWindow.set(activity.window); nativeView.set(view); view.getMapAsync {
++                            mapAsyncReadyAt.compareAndSet(0,SystemClock.elapsedRealtime())
++                            nativeMap.set(it)
++                        }
+                     } }
+                     nativeMap.get() != null && nativeView.get()?.isShown == true
+                 }
+                 evidence = NativeMapDynamicEvidence(compose, nativeView.get(), nativeMap.get(), nativeWindow.get(), scenario, exposure.get(),openingCamera) { controls.layer }
++                evidenceReadyAt=SystemClock.elapsedRealtime()
+                 waitFor("OSM preselected without an IGN request or a second view") { controls.layer == MapLayer.OSM.title }
+-            } catch (failure: Throwable) { exposure.get()?.load?.close(); scene.close(); throw failure }
++            } catch (failure: Throwable) {
++                publishOpeningSetupFailure("init",failure)
++                exposure.get()?.load?.close(); scene.close(); throw failure
++            }
++        }
++
++        private fun openingSetupTiming():JSONObject=JSONObject()
++            .put("request_origin",exposure.get()?.elapsedMs ?: JSONObject.NULL)
++            .put("set_content_dispatch",setContentDispatchAt)
++            .put("set_content_main_entered",setContentMainAt)
++            .put("set_content_return",setContentReturnAt)
++            .put("first_map_view_found",firstMapViewFoundAt.get())
++            .put("map_async_ready",mapAsyncReadyAt.get())
++            .put("evidence_and_listeners_ready",evidenceReadyAt)
++            .put("first_pulse_entered",firstPulseAt)
++
++        private fun publishOpeningSetupFailure(stage:String,failure:Throwable) {
++            // Terminal diagnostics only; preserve the original failure if reporting fails.
++            runCatching {
++                val terminal=JSONObject().put("kind","cw080_opening_setup_terminal")
++                    .put("terminal_setup_diagnostics_only",true).put("setup_stage",stage)
++                    .put("failure_class",failure.javaClass.name)
++                    .put("terminal_diagnostics_complete",false).put("opening_targets_admitted",false)
++                    .put("source_sha",args.getString("nativeSourceSha"))
++                    .put("run",args.getString("nativeMapDynamicRun")).put("scenario",scenario)
++                    .put("opening_setup_elapsed_realtime_ms",openingSetupTiming())
++                InstrumentationRegistry.getInstrumentation().sendStatus(0,Bundle().apply {putString("cw065",terminal.toString())})
++            }
+         }
+ 
+         fun open(extra: JSONObject = JSONObject(), alreadySeenZone: Boolean = false): JSONObject {
++            try {
+             evidence.begin("opening", existingStyle = false)
+             // Observe the actual default-on opening, including an already available cache.
+             // The clock started before the first MapView, with no warmup or late consent click.
++            firstPulseAt=SystemClock.elapsedRealtime()
+             evidence.pulse()
+             // Observe all ten real seconds, including after a complete SDK callback or a
+             // missed deadline. The evidence is flushed before any assertion can terminate it.
+@@ -244,10 +291,15 @@
+             }
+             val observation = evidence.report(extra.put("following", false)
+                 .put("network", "production_guarded_osm").put("already_seen_zone", alreadySeenZone)
+-                .put("camera_restore_read_in_opening_clock",reopenMode).put("camera_restore_read_ms",cameraReadMs))
++                .put("camera_restore_read_in_opening_clock",reopenMode).put("camera_restore_read_ms",cameraReadMs)
++                .put("opening_setup_elapsed_realtime_ms",openingSetupTiming()))
+             assertTrue("CW068: the real ten-second pixel window was not completed", observation.getBoolean("pixel_observation_window_complete"))
+             assertEquals("Native loading failed during opening", 0L, evidence.snapshot().failures)
+             return observation
++            } catch(failure:Throwable) {
++                publishOpeningSetupFailure("opening",failure)
++                throw failure
++            }
+         }
+ 
+         fun baselineObservation():JSONObject=requireNotNull(previousProcessBaseline) {"CW080_PREVIOUS_PROCESS_BASELINE_REQUIRED"}

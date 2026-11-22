@@ -1,0 +1,5 @@
+{
+  "tools/native-durability/d20_upgrade.py": "06b5e081073db12a91698a6518f14856d1e142c22c131f0f931dedb2b7b4abd4",
+  "tools/native-durability/test_d20_upgrade.py": "e05aae06db1a9250bb08c2160b0b4017eb75aa6265efbce5d3ea36e4c3328897",
+  "docs/operations/D20-CONTROLLED-UPGRADE.md": "eb490a0e099bc342850ae8be085a529b5c31194cb7f76b4a7d1f988f58e56a8c"
+}

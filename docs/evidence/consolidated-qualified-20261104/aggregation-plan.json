@@ -1,0 +1,77 @@
+{
+  "status": "prepared only; no counts inferred before consolidated completion",
+  "originalFull": {
+    "path": "/workspace/qualification-consolidated-final",
+    "source": "8f6d13628da50a0b129f45f19571873b9b79cd1a",
+    "mustPreserveActualExitAndRedXml": true
+  },
+  "classReplacements": [
+    {
+      "module": "engine-core",
+      "class": "com.programmesport.regional.RegionalMapTest",
+      "evidence": "/workspace/regional-map-overview-evidence",
+      "kind": "CLI all-class identities and JAR hash pins"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.CloudReceptionContractTest",
+      "evidence": "/workspace/cloud-paid-continuation-evidence",
+      "kind": "CLI all-class identities and JAR hash pins"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.GuideThumbnailAndroidTest",
+      "evidence": "phase1-evidence",
+      "kind": "cold-worker Robolectric complete class"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.AmbitionC6ApplicationJourneyTest",
+      "evidence": "phase2-evidence",
+      "kind": "Robolectric complete class"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.DataSourcesJourney20261031Test",
+      "evidence": "phase2-evidence",
+      "kind": "Robolectric complete class"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.WorkoutStudioAdvancedJourneyTest",
+      "evidence": "phase2-evidence",
+      "kind": "Robolectric complete class"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.GoalProgramComposerJourneyTest",
+      "evidence": "phase2-evidence",
+      "kind": "Robolectric complete class"
+    }
+  ],
+  "identityKey": [
+    "module",
+    "fullyQualifiedClass",
+    "JUnit display method including SDK suffix"
+  ],
+  "rules": [
+    "Parse every original full XML testcase; distinguish passed, failed and skipped without changing statuses.",
+    "Remove the entire original result class before inserting each replay, including originally passing methods.",
+    "Require exact equality of original and replay identity sets for every replacement class; fail closed on missing or extra identities.",
+    "CLI replay identity sets come from JUnit discovery and actual completed run count; verify exit0, test log, patched test source, production JAR hashes and evidence manifest.",
+    "Robolectric results require persistent actual exit0, expected suites, exact source hashes and SDK identity.",
+    "Reject duplicated identity keys after all replacements.",
+    "Do not add the earlier39cloud tests or311targeted aggregation; their identities already occur in the full run.",
+    "Six exact historical opt-in capture skips remain skipped and excluded from passed count; any unexpected skip is explicit failure."
+  ],
+  "retentionProductionPolicy": {
+    "status": "pending exact received visual patch manifests",
+    "previousGuideOnlyPolicySuperseded": true,
+    "permittedChangedProductionInputs": "Must be explicitly enumerated and hash-pinned after all defensive visual patches are received; no wildcard exemption.",
+    "allOtherProductionAndBuildInputs": "Must match original full input hashes.",
+    "consumerRequalification": "Guide cold worker plus original UI consumer classes and exact additional body/chapters/today/sketch classes chosen from actual deltas.",
+    "noUniversalProductionIdentityClaim": true
+  },
+  "nativeTypecheckPolicy": "Phase2 explicitly recompiles AndroidTest Kotlin on corrected final source together with Lint; require actual persisted successful completion, with zero device execution.",
+  "finalAttestation": "Original full remains actual red; provide a separate corrected composite result with all source, class and case provenance."
+}

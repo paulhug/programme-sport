@@ -2,6 +2,7 @@ package com.programmesport.adaptive
 
 import android.Manifest
 import android.app.Notification
+import android.app.Service
 import android.app.NotificationManager
 import android.content.Intent
 import android.location.Location
@@ -22,6 +23,10 @@ import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Implementation
+import org.robolectric.annotation.Implements
+import org.robolectric.shadows.ShadowService
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.LooperMode
 
@@ -62,7 +67,7 @@ class OutdoorNotificationServiceTest {
         assertFalse("Tâche de destruction Outdoor non terminée", pending())
     }
 
-    private fun startIntent() = Intent(app, OutdoorRecordingService::class.java).setAction(OutdoorRecordingService.START)
+    private fun startIntent() = Intent(app, OutdoorRecordingService::class.java).setAction(OutdoorRecordingService.START).putExtra(OutdoorRecordingService.COMMAND_TICKET,app.outdoorRecording.commandTicket())
         .putExtra("consent", true).putExtra("kind", "WALK").putExtra("title", "Col de Guillestre")
         .putExtra("plannedM", 15_000.0)
 
@@ -130,7 +135,7 @@ class OutdoorNotificationServiceTest {
             assertEquals(app.outdoorRecording.state.value.metadata!!.id, shadowOf(live.contentIntent).savedIntent.getStringExtra(OutingNotification.EXTRA_ID))
             assertEquals(live.extras.getCharSequence(Notification.EXTRA_TITLE), live.publicVersion.extras.getCharSequence(Notification.EXTRA_TITLE))
             assertFalse(live.publicVersion.extras.getCharSequence(Notification.EXTRA_TEXT)?.toString().orEmpty().contains("Guillestre"))
-            service.onStartCommand(Intent(app, OutdoorRecordingService::class.java).setAction(OutdoorRecordingService.PAUSE), 0, 2)
+            service.onStartCommand(Intent(app, OutdoorRecordingService::class.java).setAction(OutdoorRecordingService.PAUSE).putExtra(OutdoorRecordingService.COMMAND_TICKET,app.outdoorRecording.commandTicket()).putExtra(OutdoorRecordingService.COMMAND_RECORDING_ID,app.outdoorRecording.state.value.metadata?.id), 0, 2)
             pump { app.outdoorRecording.state.value.phase == OutdoorRecordingPhase.PAUSED }
             val paused = notice()
             assertEquals(OutingNotification.TITLE_PAUSED, paused.extras.getCharSequence(Notification.EXTRA_TITLE).toString())
@@ -211,7 +216,9 @@ class OutdoorNotificationServiceTest {
         assertEquals(OutingNotification.Kind.PERMISSION_REVOKED, app.outdoorRecording.notice.value!!.kind)
     }
 
-    @Test fun androidStoppingTheServiceKeepsOneOutingAndDoesNotResumeGps() {
+    @Test
+    @Config(shadows = [CompletedStopBeforeFrameworkDestroy::class])
+    fun androidStoppingTheServiceKeepsOneOutingAndDoesNotResumeGps() {
         enableGps()
         val ctrl = Robolectric.buildService(OutdoorRecordingService::class.java).create()
         ctrl.get().onStartCommand(startIntent(), 0, 1)
@@ -242,6 +249,21 @@ class OutdoorNotificationServiceTest {
             assertFalse(shadowOf(app.getSystemService(LocationManager::class.java)).getLocationUpdateListeners(LocationManager.GPS_PROVIDER).isEmpty())
         } finally { destroyService(ctrl) }
     }
+    @Test fun aColdConsentRefusalCannotPublishThroughAnObsoleteCommandTicket() {
+        enableGps()
+        val expected=app.outdoorRecording.state.value
+        val ctrl=Robolectric.buildService(OutdoorRecordingService::class.java).create()
+        try {
+            ctrl.get().onStartCommand(startIntent().putExtra("consent",false)
+                .putExtra(OutdoorRecordingService.COMMAND_TICKET,"synthetic-obsolete-ticket"),0,1)
+            shadowOf(Looper.getMainLooper()).idle()
+            assertSame(expected,app.outdoorRecording.state.value)
+            assertTrue(app.outdoorRecording.store.ids().isEmpty())
+            assertFalse(app.outdoorRecording.serviceAttached)
+            assertTrue(shadowOf(app.getSystemService(LocationManager::class.java))
+                .getLocationUpdateListeners(LocationManager.GPS_PROVIDER).isEmpty())
+        } finally {destroyService(ctrl)}
+    }
     @Test fun missingConsentDoesNotBecomeARevokedPermissionOrCreateAnOuting() {
         enableGps()
         val ctrl = Robolectric.buildService(OutdoorRecordingService::class.java).create()
@@ -253,5 +275,23 @@ class OutdoorNotificationServiceTest {
             assertTrue(app.outdoorRecording.store.ids().isEmpty())
             assertTrue(shadowOf(app.getSystemService(LocationManager::class.java)).getLocationUpdateListeners(LocationManager.GPS_PROVIDER).isEmpty())
         } finally { destroyService(ctrl) }
+    }
+}
+
+/** Force the legitimate fast-IO ordering: stopped publication finishes before
+ * Android's foreground cleanup. All persistence, notifications and cleanup are real. */
+@Implements(Service::class)
+class CompletedStopBeforeFrameworkDestroy : ShadowService() {
+    @Implementation
+    public override fun onDestroy() {
+        val app=RuntimeEnvironment.getApplication() as RecordingTestApplication
+        val deadline=System.nanoTime()+10_000_000_000L
+        fun pending()=app.outdoorRecordingScope.coroutineContext[Job]?.children?.any {!it.isCompleted}==true
+        while(pending() && System.nanoTime()<deadline) Thread.yield()
+        check(!pending()) {"Outdoor stop IO did not complete before framework destruction"}
+        check(app.outdoorRecording.notice.value?.kind==OutingNotification.Kind.SERVICE_INTERRUPTED)
+        check(app.getSystemService(NotificationManager::class.java).activeNotifications
+            .count {it.id==OutdoorRecordingService.NOTICE}==1) {"Real stopped card was not published"}
+        super.onDestroy()
     }
 }

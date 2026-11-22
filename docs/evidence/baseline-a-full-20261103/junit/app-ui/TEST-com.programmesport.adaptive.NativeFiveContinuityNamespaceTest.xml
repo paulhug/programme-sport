@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.NativeFiveContinuityNamespaceTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:37:15.105Z" hostname="9539f5c5dc39" time="0.011">
+  <properties/>
+  <testcase name="expectedCheckpointFilesCanNeverBeLinksEvenToAnotherExpectedSibling" classname="com.programmesport.adaptive.NativeFiveContinuityNamespaceTest" time="0.004"/>
+  <testcase name="existingRunDirectoryIsOnlyObservedAndNeverChanged" classname="com.programmesport.adaptive.NativeFiveContinuityNamespaceTest" time="0.001"/>
+  <testcase name="traversalSeparatorsAndUnboundedRunIdsAreRefused" classname="com.programmesport.adaptive.NativeFiveContinuityNamespaceTest" time="0.001"/>
+  <testcase name="unavailableParentAndNonDirectoryRunRefuseWithoutDeletingAnything" classname="com.programmesport.adaptive.NativeFiveContinuityNamespaceTest" time="0.002"/>
+  <testcase name="danglingAndOutsideRootLinksAreRefusedWithoutRepair" classname="com.programmesport.adaptive.NativeFiveContinuityNamespaceTest" time="0.001"/>
+  <testcase name="unknownFilesAndDirectoriesRefuseWithoutRemovingTheUnexpectedEntry" classname="com.programmesport.adaptive.NativeFiveContinuityNamespaceTest" time="0.0"/>
+  <testcase name="canonicalParentIsAcquiredBeforeComparingTheSyntheticChild" classname="com.programmesport.adaptive.NativeFiveContinuityNamespaceTest" time="0.001"/>
+  <testcase name="metadataLinksOutsideTheRunRefuseBeforeAnyContentRead" classname="com.programmesport.adaptive.NativeFiveContinuityNamespaceTest" time="0.0"/>
+  <testcase name="rootLinksToSiblingsAreRefusedEvenWhenTheirTargetStaysInThePrivateParent" classname="com.programmesport.adaptive.NativeFiveContinuityNamespaceTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

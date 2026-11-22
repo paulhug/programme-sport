@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.HealthSync2027JourneyTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:31:53.818Z" hostname="9539f5c5dc39" time="0.497">
+  <properties/>
+  <testcase name="aReadWithoutARecordedConfirmationIsNotAnnouncedAsDone" classname="com.programmesport.adaptive.HealthSync2027JourneyTest" time="0.136"/>
+  <testcase name="aRecordedConfirmationIsAnnouncedAsDoneWithoutClaimingTheReadImportedIt" classname="com.programmesport.adaptive.HealthSync2027JourneyTest" time="0.078"/>
+  <testcase name="theBriefIsDatedAndItsOpeningIsPassedOn" classname="com.programmesport.adaptive.HealthSync2027JourneyTest" time="0.054"/>
+  <testcase name="nothingToPauseWhenAlreadyPaused" classname="com.programmesport.adaptive.HealthSync2027JourneyTest" time="0.098"/>
+  <testcase name="waitingItemsLeadToTheirPreviewAndTheThreeStopsAreDistinct" classname="com.programmesport.adaptive.HealthSync2027JourneyTest" time="0.124"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

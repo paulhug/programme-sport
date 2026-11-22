@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.SessionChangeGuardSheetTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-11-04T07:17:48.474Z" hostname="9539f5c5dc39" time="13.986">
+  <properties/>
+  <testcase name="changingDurationDropsThePendingResultAndALateAnswerCannotReplaceIt" classname="com.programmesport.adaptive.SessionChangeGuardSheetTest" time="10.788"/>
+  <testcase name="aRunSheetShowsThePaceBand" classname="com.programmesport.adaptive.SessionChangeGuardSheetTest" time="0.484"/>
+  <testcase name="keepingThePlannedSessionStillWritesNothing" classname="com.programmesport.adaptive.SessionChangeGuardSheetTest" time="0.355"/>
+  <testcase name="aCalculationErrorLeavesTheSheetUsableAndARetryCanSucceed" classname="com.programmesport.adaptive.SessionChangeGuardSheetTest" time="0.59"/>
+  <testcase name="closingTheSheetCancelsTheConsultationAndWritesNothing" classname="com.programmesport.adaptive.SessionChangeGuardSheetTest" time="0.309"/>
+  <testcase name="aSecondTapDoesNotStartTwiceAndAContextChangeClearsTheProposal" classname="com.programmesport.adaptive.SessionChangeGuardSheetTest" time="0.442"/>
+  <testcase name="theSheetShowsTheBodyweightSessionBeforeStart" classname="com.programmesport.adaptive.SessionChangeGuardSheetTest" time="0.402"/>
+  <testcase name="anExistingPainBecomingAnAlertRemovesTheDisplayedSessionBeforeAnotherGesture" classname="com.programmesport.adaptive.SessionChangeGuardSheetTest" time="0.401"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

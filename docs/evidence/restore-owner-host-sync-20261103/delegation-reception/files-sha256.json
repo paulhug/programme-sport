@@ -1,0 +1,9 @@
+{
+  "exit.json": "1917b43e5d068b4c543daa7f322a29ba349dfe2c29facd04bc4755af83639965",
+  "source-after.json": "3906546505fb318d883d68491225f4ab67cd650f02cb9464e51e35291805610e",
+  "source-before.json": "fad6cf51729fa026f713ad3bc0b80191438547ef6b0aa1a1f9d05bd1bac8bdc8",
+  "command.json": "9b89f087a487c88978eac2a413287741d0581afda0fd6b92c4cae2c4c563369d",
+  "harness.log": "45556d2d4376871a8b9933920c07cfb1cae2ac02ebcd2b43d9ddea6a9706469b",
+  "SUMMARY.json": "df629705efbd20e69bdc71f77904d4dc15971d4b097097793989370a6a7bb7fb",
+  "junit/app-ui/TEST-com.programmesport.adaptive.RestoreFixtureDirectorySyncTest.xml": "045a843f152d514b483b325e0e67fa49ec004796442f969b655071723ae7dff2"
+}

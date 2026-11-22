@@ -46,7 +46,9 @@ class SportLoopFileTestApplication : TestSportApplication() {
 class SportLoopJourneyTest {
     @get:Rule val compose = createAndroidComposeRule<MainActivity>()
 
-    private fun vm() = ViewModelProvider(compose.activity)[AppModel::class.java]
+    // Cached after the first read on Main: repository fixtures call vm() off Main, where the Activity is unreachable.
+    private var vmCached: AppModel? = null
+    private fun vm(): AppModel = vmCached ?: ViewModelProvider(compose.activity)[AppModel::class.java].also { vmCached = it }
     private fun has(tag: String) = compose.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty()
     private fun await(tag: String, ms: Long = 30_000) = compose.awaitOrDump(tag, ms) { has(tag) }
     private fun tap(tag: String) {
@@ -106,7 +108,10 @@ class SportLoopJourneyTest {
 
         // 1 — L'orbe propose la séance du jour.
         await("today-hero")
-        compose.onNodeWithTag("today-hero").assertContentDescriptionContains("Prochaine séance", substring = true)
+        // The day's proposal is computed off Main: wait for it rather than reading « Calcul des propositions… ».
+        compose.awaitOrDump("proposition du jour calculée", 30_000) {
+            runCatching { compose.onNodeWithTag("today-hero").assertContentDescriptionContains("Prochaine séance", substring = true) }.isSuccess
+        }
 
         // 2 — Un toucher ouvre l'aperçu, qui dit tout : la provenance et le « Pourquoi ».
         // Le doigt part du titre de l'orbe — l'objet du jour — et remonte jusqu'à l'orbe lui-même.

@@ -349,6 +349,41 @@ object MultisportOnDemand {
         return explained(plan, emptyList(), notices.distinct(), intents)
     }
 
+    /** D38-only frame: reuse the existing walking preparation/return, without its 30min/x1.25 dose policy.
+     * The policy owner must supply an already-demonstrated total bound and the explicitly chosen bag.
+     * No existing WALK/RUCK entry point changes behaviour.
+     */
+    internal fun d38LoadedWalkFrame(pack: Pack, input: Input, now: Long, totalBoundSeconds: Long,
+        carriedKg: Double, terrain: LoadedTerrain): Report {
+        val budget = (totalBoundSeconds / 60).coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
+        if (budget <= 0) return Report(null, listOf("Je ne peux pas préparer cette sortie avec sac pour l'instant."), emptyList())
+        val original = build(pack, input, now, SessionKind.WALK, budget,
+            sessionType = if (terrain == LoadedTerrain.HILLY) MultisportSessionKind.HILLY_WALK else MultisportSessionKind.ENDURANCE)
+        // Detailed recovery/validation explanations remain in the existing motor's Explained API.
+        val plan = original.plan ?: return Report(null, listOf("Je ne peux pas préparer cette sortie avec sac pour l'instant."), emptyList())
+        val main = plan.steps.singleOrNull { it.block == Block.MAIN && it.exercise == "walk" }
+            ?: return Report(null, listOf("Je ne peux pas préparer cette sortie avec sac pour l'instant."), emptyList())
+        val fixed = plan.copy(steps = plan.steps.filter { it != main })
+        val mainSeconds = budget * 60L - Coach.estimateMinutes(fixed) * 60L
+        // 300s is the existing walking MAIN minimum above, not a new D38 starting dose.
+        if (mainSeconds < 300 || mainSeconds > Int.MAX_VALUE)
+            return Report(null, listOf("Je ne peux pas préparer cette sortie avec sac pour l'instant."), emptyList())
+        val location = if (terrain == LoadedTerrain.FLAT) "plat" else "vallonné"
+        val notes = listOf("2 h au plus, préparation comprise.",
+            "Sac de ${LoadedCarryFacts.amount(carriedKg)} kg, terrain $location.")
+        val proposed = plan.copy(id = "d38-loaded-walk-$now", name = "Marche avec sac · $location", sport = "ruck",
+            steps = plan.steps.map { if (it != main) it else main.copy(seconds = mainSeconds.toInt(),
+                instruction = "Marche à un rythme permettant la conversation, sur le terrain $location. Sac de ${LoadedCarryFacts.amount(carriedKg)} kg. Garde le dos droit et les épaules relâchées ; arrête en cas de douleur.",
+                purpose = "Marcher avec ton sac à un rythme confortable.") },
+            reasons = notes, pack = pack.version)
+        if (Coach.estimateMinutes(proposed) * 60L > totalBoundSeconds)
+            return Report(null, listOf("Je ne peux pas préparer cette sortie avec sac pour l'instant."), notes)
+        val engine = Engine(pack, java.time.Clock.fixed(java.time.Instant.ofEpochMilli(now), java.time.ZoneOffset.UTC))
+        val errors = Validator(pack).errors(proposed, input.equipment) + proposed.steps.flatMap { engine.stepSafetyErrors(it, input, false) }
+        return if (errors.isEmpty()) Report(proposed, emptyList(), notes)
+            else Report(null, listOf("Cette sortie ne convient pas à tes restrictions ou à ton matériel."), notes)
+    }
+
     // — vélo —
 
     private fun bike(input: Input, now: Long, budget: Int, activePain: List<Pain>, notices: SportReasons.Trace, effectiveEquipmentIds: Set<String>, type: MultisportSessionKind): Explained {

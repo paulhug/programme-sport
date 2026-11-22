@@ -1,0 +1,85 @@
+{
+  "base": "ffb9302c714ae5708345c86f8cfc417c72671416",
+  "specificationCommit": "64fca74c01349f1e51b87e3361a739004bec9c77",
+  "worktree": "/workspace/cw076-core-style",
+  "patch": "/workspace/cw076-core-evidence/cw076-core-style.patch",
+  "patchSha256": "1688c8f9ac85c00c755d9a15a023f5419b6d3fa36984e659b9799e342517f5b3",
+  "files": [
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/map/VectorBasemapSource.kt",
+      "kind": "production",
+      "sha256": "7292a60957340d04aeef2359e76aede347b49abc540176575a7591124ae8e497"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/map/VectorBasemapStyle.kt",
+      "kind": "production",
+      "sha256": "7df996b236920a5f044769a3a14090e2d4a72862d5c8888ec44709a4cca72480"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/regional/RegionalLabels.kt",
+      "kind": "production",
+      "sha256": "138c0bf39e5915d51a16a9e1df174cd9e868e754adf4db9f08a136c71b3d0ab3"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/regional/RegionalMapStyle.kt",
+      "kind": "production",
+      "sha256": "7fd094a97da66471a9755904f64fdeed24bdb94e42dfb5ee645ad79f24d9949a"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/regional/VectorTile.kt",
+      "kind": "production",
+      "sha256": "d42cd5a215b6274ea533385e384d9ee8cb316f9949c6f0b604c3c7a76a37642f"
+    },
+    {
+      "path": "engine-core/src/test/kotlin/com/programmesport/map/Cw076VectorStyleTest.kt",
+      "kind": "test",
+      "sha256": "b0ff85413f155748977103f73c9c3b2631a289c1ec23d6a67773d5d4f9736b6a"
+    },
+    {
+      "path": "engine-core/src/test/kotlin/com/programmesport/map/VectorBasemapTest.kt",
+      "kind": "test",
+      "sha256": "ff8e87b12e22fc2621880bc343bf66e8a4efaeb97e388f8e06466f9cfdad48ab"
+    },
+    {
+      "path": "engine-core/src/test/kotlin/com/programmesport/regional/Cw076RegionalLabelsTest.kt",
+      "kind": "test",
+      "sha256": "bf9779cf5d4a5cf5861877be0faba20b96b2a71bbf23e44e6d4ecf501a781bc6"
+    },
+    {
+      "path": "engine-core/src/test/kotlin/com/programmesport/regional/OpenMapTilesMvtFixture.kt",
+      "kind": "test",
+      "sha256": "03baca6f6287c9a8e400c3e7e7f4d52e49a463dd29c1deb5d83a0ad0e6f96989"
+    },
+    {
+      "path": "engine-core/src/test/kotlin/com/programmesport/regional/RegionalOfflineStyleTest.kt",
+      "kind": "test",
+      "sha256": "4eb86cc0a6373ce724c957537953502524d7a42eda9145754dac4b5fca8329f0"
+    },
+    {
+      "path": "engine-core/src/test/kotlin/com/programmesport/regional/RegionalOpenMapTilesTest.kt",
+      "kind": "test",
+      "sha256": "9658368b3f626fe7340d47a4ca0ea3bc031f67387f7ae78b172e6839705def1f"
+    }
+  ],
+  "qualification": {
+    "gradleRun": false,
+    "cliCompilerExit": 0,
+    "junitClasses": [
+      "com.programmesport.map.VectorBasemapTest",
+      "com.programmesport.map.Cw076VectorStyleTest",
+      "com.programmesport.regional.RegionalOfflineStyleTest",
+      "com.programmesport.regional.RegionalOpenMapTilesTest",
+      "com.programmesport.regional.Cw076RegionalLabelsTest"
+    ],
+    "junitTests": 15,
+    "junitFailures": 0,
+    "maplibreSchemaDocuments": 4,
+    "maplibreSchemaErrors": 0,
+    "expressionChecksBothThemes": true,
+    "deviceTests": 0,
+    "finalTestsLogSha256": "91070026b98a247396bb7723f9ea72aa5426d6002a7133f82dee03bde9b9dc9e",
+    "finalStyleSchemaSha256": "6830c5df2cb592b6c74a0ce32a2e58686ceab1d8321ec631f4ce53d16aa82c27",
+    "finalExpressionChecksSha256": "7f01fdfc1c856420556dc6d0e8146944c322bce5c7aaf7b31e81b4a93c940095"
+  },
+  "sourceHashTiming": "Source SHA256 recorded at final freeze after successful CLI checks; these checks are not the whole Gradle module."
+}

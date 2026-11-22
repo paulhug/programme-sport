@@ -50,7 +50,7 @@ class CoachNavigationSyncTest {
                 Box(Modifier.fillMaxSize().clickable { covered++ })
             }
         }
-        compose.onNodeWithText("Objectifs et trajectoire").assertIsDisplayed()
+        compose.onNodeWithText("Objectifs et trajectoire").performScrollTo().assertIsDisplayed()
         val coordinate = runCatching { compose.onNodeWithText("Objectifs et trajectoire").performClick() }
         compose.waitForIdle()
         assertTrue(

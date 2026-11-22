@@ -1,0 +1,19 @@
+{
+  "/workspace/sport-build/gradle-home/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-stdlib/2.4.20/94c1451890d164aed65d43b3db0b7ecef7c183e7/kotlin-stdlib-2.4.20.jar": "2226de463d309d4a5500a481320b3dea515a6981dcae1def531fbc158884e25f",
+  "/workspace/sport-build/gradle-home/caches/modules-2/files-2.1/org.jetbrains.kotlinx/kotlinx-serialization-core-jvm/1.9.0/91448df39c558f7c6147b8bd8db01debe16e0cc1/kotlinx-serialization-core-jvm-1.9.0.jar": "1f0afa172110e45a7231ef1b44ae8fd84c1ebaff96f3fc3ad68ef8c48120b59c",
+  "/workspace/sport-build/gradle-home/caches/modules-2/files-2.1/org.jetbrains.kotlinx/kotlinx-serialization-json-jvm/1.9.0/aea6f7d49fe5c458f8963ee6d4bdaf4a459ab3e7/kotlinx-serialization-json-jvm-1.9.0.jar": "d94cc34cae39246a1af74fda63f9c4812ce12216ef641d5fa3bbbb539a6922d8",
+  "/workspace/sport-build/gradle-home/caches/modules-2/files-2.1/junit/junit/4.13.2/8ac9e16d933b6fb43bc7f576336b8f4d7eb5ba12/junit-4.13.2.jar": "8e495b634469d64fb8acfa3495a065cbacc8a0fff55ce1e31007be4c16dc57d3",
+  "/workspace/sport-build/gradle-home/caches/modules-2/files-2.1/org.hamcrest/hamcrest-core/1.3/42a25dc3219429f0e5d060061f71acb49bf010a0/hamcrest-core-1.3.jar": "66fdef91e9739348df7a096aa384a5685f4e875584cce89386a7a47251c4d8e9",
+  "/workspace/reception-guard/engine-core/build/libs/engine-core.jar": "08f13d5e455df341ba8ae16a349388945134711e49a58ced9698535f5729ab8a",
+  "/workspace/reception-guard/domain-model/build/libs/domain-model.jar": "57d33b61be94006f250c8da35021a262273670027920a8b6b5ab86002f2ca35b",
+  "/workspace/reception-guard/content/build/libs/content.jar": "81bebab3503613099e308a5d0555fec0be0777b5d5c5cd277dda6734e7367c55",
+  "/workspace/sport-build/gradle-home/caches/modules-2/files-2.1/org.jetbrains.kotlinx/kotlinx-coroutines-core-jvm/1.11.0/3d57dc678bd8d72a60e7adf0eca5c54e3f4f4b79/kotlinx-coroutines-core-jvm-1.11.0.jar": "d1d75aa01dffbb4d1c520e67e4c4e7f5f6174718e7cb4632412503f2f0e604fa",
+  "/workspace/reception-guard/experience-2027/build/libs/experience-2027.jar": "b0af647c46cae70537c52e894794827dc60da9dd6016005002be96f3bb9248f6",
+  "/workspace/reception-guard/anatomy-v2/build/libs/anatomy-v2.jar": "0e2507446cd536aee0fecca1805b39ce28f1ad9dd56522121514d53bb9d9277b",
+  "/tmp/cw078-c18/after/app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeChaptersPerformanceDeviceTest.kt": "72d7ab1e7ddbdd67528b0680cfad69f24a0f44daa8df8523dd08e9908adbe62b",
+  "/tmp/cw078-c18/after/app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt": "8f5f48903ea10b82673979377baad7a4d5c97231938fee3122075c5d9fcc4e07",
+  "/tmp/cw078-c18/after/app-ui/src/main/kotlin/com/programmesport/adaptive/Chapters2027.kt": "6484d8224a11133fa2fdfad75085184c9c8680b3df24e34e05bbe884235b25fc",
+  "/tmp/cw078-c18/after/app-ui/src/main/kotlin/com/programmesport/adaptive/SelfHost2027.kt": "de25fe32a176ec21a47b9d40fd6c2c81dab65dede1688e5dad20fcc8c8d68218",
+  "/tmp/cw078-c18/after/experience-2027/src/main/kotlin/com/programmesport/experience/chapters/Chapters.kt": "7af1ae4458340d33bc26d336eabf76e1e94e9652b33e65097ff3d20c76b8f3a5",
+  "/tmp/cw078-c18/ChaptersProjectionTest.kt": "9edaa23ca7d1ba82d568f15493309c7faebe3df6bdbd8ce891c82c00c57a3031"
+}

@@ -1,0 +1,10 @@
+{
+  "app-ui/src/main/kotlin/com/programmesport/adaptive/MapBackgroundNotice.kt": "87fdf7a95b4d1d0c60d1275eba65042eca0b4de4ffe8d32c655c6ecdafe74578",
+  "app-ui/src/main/kotlin/com/programmesport/adaptive/MapBackgroundPreference.kt": "bd5dd1b30c31e52445c1165e4b5d734929710b38beadc56dfe89be273b896032",
+  "app-ui/src/main/kotlin/com/programmesport/adaptive/NativeMap.kt": "31981e83f34759a9d4be81d02937c62475cfee3b5f939fa2bf5a2b33ccf603bc",
+  "app-ui/src/main/kotlin/com/programmesport/adaptive/RegionalMapDownloads.kt": "098d53a994f2576642fa2138b168b83cf841600024e62d3dbbcfae805ce9b779",
+  "app-ui/src/main/kotlin/com/programmesport/adaptive/RoutePlanner.kt": "6162fef311ef199d4ffe17a9f68eba56ab1719f1b5409772d45c5f284da6d24a",
+  "app-ui/src/test/kotlin/com/programmesport/adaptive/MapBackgroundPolicyTest.kt": "79f4106e768f3fc2f99d537ba19df5cb6d1bc45f1ae76e60157dd2ddd9b14747",
+  "app-ui/src/test/kotlin/com/programmesport/adaptive/MapLayersTest.kt": "0f787afc64ed88faadb798254443bd98bcccee974a59f8e579f44798acbc99b6",
+  "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorMapLocationTest.kt": "cc71284b76abb3f1b3003363f66d3d6008bb632a617ce7a21dfa157b5fab0074"
+}

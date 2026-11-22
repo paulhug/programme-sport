@@ -1,0 +1,9 @@
+# D37 — effort du jour inconnu, répétition de nuit refusée
+
+Sur `d4a2d3f1e`, le cas réel `D37NightUnknownEffortTest.anImportedActivityTodayWithoutClassifiedTargetsCannotBecomeAnImplicitEasyDay` était rouge : une activité importée observée dans la journée, sans cibles classifiées, laissait appliquer la répétition de nuit (RPE absent). Rouge : 1 cas, 35 s.
+
+La correction ajoute uniquement un refus dans `NightRehearsal` : une activité canonique pertinente de la nuit choisie avec `targets` vides laisse son effort inconnu. Aucun seuil RPE, lecture Santé, inférence de fournisseur, déclaration, protocole ou volume ajouté. Le garde des cibles déjà difficiles reste prioritaire. L'original reste intact, aucune écriture n'est produite.
+
+Qualification : `:engine-core:test --tests com.programmesport.D37NightUnknownEffortTest --tests com.programmesport.RunSessionsOnDemandD37Test`, vérification stricte et un worker. **12/12 verts distincts** (4 nouveaux + 8 existants), zéro échec/ignoré ; BUILD SUCCESSFUL en 1 min. Les contrôles couvrent RPE absent/1/9 sans conversion, intention planifiée présente seulement dans les têtes canoniques, départ après minuit rattaché à la nuit explicitement choisie, jour sans activité, cibles faciles déjà admises, cibles difficiles, autre journée et tombstone.
+
+Ceci ferme uniquement le cas « activité pertinente sans targets ». La classification générale d'effort et le relais Claude285/6584895249 ne sont pas redéfinis. Les six preuves Room et les cinq preuves C7 inchangées sont conservées sans rejeu. Le lot D37 reste préparatoire : Main, confirmation transactionnelle/protections vivantes et parcours complet demeurent chez leur propriétaire. Aucun test Android natif ni APK produit. Source Claude revérifiée `e9038a721` (D42), sans modification de ce périmètre ni import documentaire dans ce lot.

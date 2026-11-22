@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.SessionFocusTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:01:10.427Z" hostname="9539f5c5dc39" time="0.079">
+  <properties/>
+  <testcase name="each focus produces a genuinely different composition not a renamed full body" classname="com.programmesport.SessionFocusTest" time="0.008"/>
+  <testcase name="unavailable machine yields honest refusal or compatible alternative never a silent substitute" classname="com.programmesport.SessionFocusTest" time="0.007"/>
+  <testcase name="session equipment with no intersection falls back honestly to bodyweight" classname="com.programmesport.SessionFocusTest" time="0.004"/>
+  <testcase name="focus session respects active pain on the worked zones" classname="com.programmesport.SessionFocusTest" time="0.005"/>
+  <testcase name="no focus and no session equipment keeps the exact cp46 behaviour" classname="com.programmesport.SessionFocusTest" time="0.005"/>
+  <testcase name="loaded exercises carry their load convention and bodyweight stays explicit" classname="com.programmesport.SessionFocusTest" time="0.005"/>
+  <testcase name="session equipment restricts the selection without touching the permanent inventory" classname="com.programmesport.SessionFocusTest" time="0.01"/>
+  <testcase name="focus compositions aim requested durations honestly across the range" classname="com.programmesport.SessionFocusTest" time="0.009"/>
+  <testcase name="lower body session really works the lower body" classname="com.programmesport.SessionFocusTest" time="0.005"/>
+  <testcase name="rich history lifts demonstrated series caps while unknowns stay unknown" classname="com.programmesport.SessionFocusTest" time="0.011"/>
+  <testcase name="push focus contains pushing only and pull focus pulling only" classname="com.programmesport.SessionFocusTest" time="0.005"/>
+  <testcase name="upper body session really works the upper body" classname="com.programmesport.SessionFocusTest" time="0.005"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

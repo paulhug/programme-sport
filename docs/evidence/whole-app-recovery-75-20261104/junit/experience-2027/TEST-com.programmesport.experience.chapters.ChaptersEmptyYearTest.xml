@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.experience.chapters.ChaptersEmptyYearTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-04T18:43:09.386Z" hostname="9539f5c5dc39" time="0.105">
+  <properties/>
+  <testcase name="crossingNewYearAndReturningRefreshesOnlyTheClockDependentReading" classname="com.programmesport.experience.chapters.ChaptersEmptyYearTest" time="0.098"/>
+  <testcase name="openingTheEmptyCurrentYearNamesTheYearRatherThanItsCurrentMonth" classname="com.programmesport.experience.chapters.ChaptersEmptyYearTest" time="0.003"/>
+  <testcase name="historicalEmptyYearsKeepTheirCompletedPeriodWording" classname="com.programmesport.experience.chapters.ChaptersEmptyYearTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

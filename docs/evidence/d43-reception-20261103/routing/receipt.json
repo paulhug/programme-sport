@@ -1,0 +1,16 @@
+{
+  "Mode": "Real production routers, synthetic backends, host JVM",
+  "CompileExit": 0,
+  "TestExit": 0,
+  "Seconds": 11.0946683,
+  "Sources": [
+    {
+      "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\experience2027-work-20261103\\app-ui\\src\\main\\kotlin\\com\\programmesport\\adaptive\\CloudAssistantRouting.kt",
+      "Sha256": "fb51a165df590fb4731eef0738d3d9d12ee4f5ecfc1d1addfca8b58e71ed3b3f"
+    },
+    {
+      "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\experience2027-work-20261103\\app-ui\\src\\test\\kotlin\\com\\programmesport\\adaptive\\CloudFallbackMessageTest.kt",
+      "Sha256": "96f57a7b9611c8afb6200ba64f316e1c1d4e70572acd50b12326030477411b6c"
+    }
+  ]
+}

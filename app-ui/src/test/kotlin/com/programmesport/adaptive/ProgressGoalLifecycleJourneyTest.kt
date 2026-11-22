@@ -58,9 +58,14 @@ class ProgressGoalLifecycleJourneyTest {
         compose.onNodeWithTag("goal-action-edit").performScrollTo().performClick()
         compose.awaitOrDump("formulaire de l'objectif") {compose.onAllNodesWithText("Modifier l’objectif").fetchSemanticsNodes().isNotEmpty()}
         compose.onNodeWithText("Nom").performTextReplacement("Poids synthétique modifié")
-        compose.onNodeWithText("Enregistrer l’objectif").performClick()
+        // V1.1 : un objectif chiffré ne s'enregistre qu'avec un sens de progression choisi par la personne ;
+        // l'objectif synthétique hérité n'en a pas, le formulaire le demande explicitement.
+        compose.onNodeWithTag("choice-Sens de l’objectif").performScrollTo().performClick()
+        compose.onNodeWithText("Diminuer la valeur").performClick()
+        compose.onNodeWithText("Enregistrer l’objectif").performScrollTo().performClick()
         compose.awaitOrDump("nom engagé et retour au détail") {vm.state.value.goals.single().name=="Poids synthétique modifié" && compose.onAllNodesWithTag("progress-goal-manage").fetchSemanticsNodes().isNotEmpty()}
         assertEquals("PROGRESS_SYNTHETIC",vm.state.value.goals.single().id)
+        assertEquals(true,vm.state.value.goals.single().lowerIsBetter)
         assertEquals(1,vm.state.value.observations.size)
     }
     @Test fun returnFromALowGoalDetailRestoresTheHomeScrollPosition() {
@@ -87,7 +92,7 @@ class ProgressGoalLifecycleJourneyTest {
         compose.awaitOrDump("accueil revenu") { compose.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty() && compose.onAllNodesWithTag("progress-detail-back").fetchSemanticsNodes().isEmpty() }
         compose.waitForIdle()
         // No performScrollTo on return: losing the scroll must fail this assertion.
-        compose.onNodeWithTag(tag).assertIsDisplayed()
+        compose.onNodeWithTag(tag).performScrollTo().assertIsDisplayed()
         assertEquals(before,compose.onNodeWithTag(tag).fetchSemanticsNode().boundsInRoot.top,2f)
         assertEquals(20,vm.state.value.goals.size)
         assertEquals(1,vm.state.value.observations.size)

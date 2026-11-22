@@ -1,0 +1,50 @@
+{
+  "Harness": {
+    "Overlays": [
+      "OutdoorGuidanceRuntime.kt",
+      "OutdoorRecordingRuntime.kt",
+      "OutdoorRecordingService.kt",
+      "OutdoorRecordingAcquisitionEpochTest.kt"
+    ],
+    "RuntimeSource": "9df4092461a2496aa23cfeb12f6dea148ebe00b6",
+    "RuntimeTree": "ab084ef53d1b3b9557dc4472f3f158fe0e1dd096",
+    "Sdk": 34,
+    "Delivery": "Actual registered provider listeners invoked synchronously before FIFO PAUSE barrier",
+    "Persistence": "Synthetic in-memory OutingPersistence"
+  },
+  "Limit": "Host Robolectric service/provider boundary on ABI16 with explicit current product overlays; not complete source19 or physical GPS qualification",
+  "Fix": "Capture subscription elapsedRealtimeNanos and refuse earlier observations before acceptedFix or runtime admission",
+  "Problem": "New service subscription accepts a cached location measured during pause when it is less than30s old",
+  "Green": {
+    "Label": "outdoor-acquisition-epoch-green19",
+    "ExitCode": 0,
+    "Milliseconds": 4331,
+    "Failures": 0,
+    "Tests": 1
+  },
+  "Parent": "cab93d503cbdb9eb9c80f9064ea9988be5f70b15",
+  "Preserved": [
+    "30s freshness threshold",
+    "generation and precision permission guards",
+    "map camera and pixel oracles",
+    "recording calculations",
+    "no device operation"
+  ],
+  "Commit": "b1e1b5d7a4b1e2fb170c634ff670f54f1a393c66",
+  "Files": [
+    "OutdoorRecordingService.kt",
+    "OutdoorRecordingAcquisitionEpochTest.kt"
+  ],
+  "Red": {
+    "Label": "outdoor-acquisition-epoch-red19c",
+    "Milliseconds": 4312,
+    "Failures": 1,
+    "Tests": 1,
+    "Assertion": "Expected2 samples after delivering paused fix to resumed subscription, actual3"
+  },
+  "Reviewer": "physical_intake: favorable, no blocking reserve",
+  "PriorFixtureAttempts": [
+    "red19 passed because simulateLocation delivery was queued after PAUSE; not evidence of product correctness",
+    "red19b failed because single() assumed one listener while currentLocation adds one; fixture failure only"
+  ]
+}

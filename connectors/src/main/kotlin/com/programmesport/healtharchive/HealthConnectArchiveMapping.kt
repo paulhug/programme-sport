@@ -52,7 +52,19 @@ object HealthConnectArchiveMapping {
         WheelchairPushesRecord::class,
     )
 
-    fun map(r: Record, importedAt: Instant, includeRoute: Boolean = false): RawHealthRecord {
+    /**
+     * V1.1 lot 8 (décision du propriétaire, 12/11/2026) : seules les familles utiles au sport et au suivi de santé
+     * sportif sont demandées. Les familles du cycle féminin, l'activité sexuelle, la glycémie et les fauteuils
+     * roulants ne sont plus lues. Une archive ancienne qui en contient reste décodable ; rien n'est effacé.
+     */
+    val notRequested: Set<KClass<out Record>> = setOf(BasalBodyTemperatureRecord::class, CervicalMucusRecord::class,
+        IntermenstrualBleedingRecord::class, MenstruationFlowRecord::class, MenstruationPeriodRecord::class,
+        OvulationTestRecord::class, SexualActivityRecord::class, BloodGlucoseRecord::class, WheelchairPushesRecord::class)
+    val requested: List<KClass<out Record>> get() = supported.filter { it !in notRequested }
+
+    fun map(r: Record, importedAt: Instant, includeRoute: Boolean = false,checkActive:()->Unit={}): RawHealthRecord {
+        checkActive()
+        HealthConnectPageBudget.requireRecord(r)
         require(r::class in supported) { "UNSUPPORTED_HEALTH_RECORD" }
         require(r.metadata.id.isNotBlank()) { "HEALTH_RECORD_WITHOUT_PROVIDER_ID" }
         val time = when (r) {
@@ -140,7 +152,7 @@ object HealthConnectArchiveMapping {
                     put("sensation", r.sensation)
                 }
                 is CyclingPedalingCadenceRecord -> {
-                    putJsonArray("samples") { r.samples.forEach { s -> add(buildJsonObject {
+                    putJsonArray("samples") { r.samples.forEach { s -> checkActive();add(buildJsonObject {
                         put("time", s.time.toString()); quantity("revolutionsPerMinute", s.revolutionsPerMinute, "rev/min")
                     }) } }
                 }
@@ -154,11 +166,11 @@ object HealthConnectArchiveMapping {
                     put("exerciseType", r.exerciseType)
                     put("title", r.title)
                     put("notes", r.notes)
-                    putJsonArray("segments") { r.segments.forEach { s -> add(buildJsonObject {
+                    putJsonArray("segments") { r.segments.forEach { s -> checkActive();add(buildJsonObject {
                         put("startTime", s.startTime.toString()); put("endTime", s.endTime.toString())
                         put("segmentType", s.segmentType); put("repetitions", s.repetitions)
                     }) } }
-                    putJsonArray("laps") { r.laps.forEach { s -> add(buildJsonObject {
+                    putJsonArray("laps") { r.laps.forEach { s -> checkActive();add(buildJsonObject {
                         put("startTime", s.startTime.toString()); put("endTime", s.endTime.toString()); quantity("length", s.length?.inMeters, "m")
                     }) } }
                     put("route", route(r.exerciseRouteResult, includeRoute))
@@ -168,7 +180,7 @@ object HealthConnectArchiveMapping {
                     quantity("floors", r.floors, "floor")
                 }
                 is HeartRateRecord -> {
-                    putJsonArray("samples") { r.samples.forEach { s -> add(buildJsonObject {
+                    putJsonArray("samples") { r.samples.forEach { s -> checkActive();add(buildJsonObject {
                         put("time", s.time.toString()); quantity("beatsPerMinute", s.beatsPerMinute, "bpm")
                     }) } }
                 }
@@ -249,7 +261,7 @@ object HealthConnectArchiveMapping {
                     quantity("percentage", r.percentage.value, "%")
                 }
                 is PowerRecord -> {
-                    putJsonArray("samples") { r.samples.forEach { s -> add(buildJsonObject {
+                    putJsonArray("samples") { r.samples.forEach { s -> checkActive();add(buildJsonObject {
                         put("time", s.time.toString()); quantity("power", s.power.inWatts, "W")
                     }) } }
                 }
@@ -263,7 +275,7 @@ object HealthConnectArchiveMapping {
                     put("protectionUsed", r.protectionUsed)
                 }
                 is SkinTemperatureRecord -> {
-                    putJsonArray("deltas") { r.deltas.forEach { s -> add(buildJsonObject {
+                    putJsonArray("deltas") { r.deltas.forEach { s -> checkActive();add(buildJsonObject {
                         put("time", s.time.toString()); quantity("delta", s.delta.inCelsius, "degC_delta")
                     }) } }
                     quantity("baseline", r.baseline?.inCelsius, "degC")
@@ -272,17 +284,17 @@ object HealthConnectArchiveMapping {
                 is SleepSessionRecord -> {
                     put("title", r.title)
                     put("notes", r.notes)
-                    putJsonArray("stages") { r.stages.forEach { s -> add(buildJsonObject {
+                    putJsonArray("stages") { r.stages.forEach { s -> checkActive();add(buildJsonObject {
                         put("startTime", s.startTime.toString()); put("endTime", s.endTime.toString()); put("stage", s.stage)
                     }) } }
                 }
                 is SpeedRecord -> {
-                    putJsonArray("samples") { r.samples.forEach { s -> add(buildJsonObject {
+                    putJsonArray("samples") { r.samples.forEach { s -> checkActive();add(buildJsonObject {
                         put("time", s.time.toString()); quantity("speed", s.speed.inMetersPerSecond, "m/s")
                     }) } }
                 }
                 is StepsCadenceRecord -> {
-                    putJsonArray("samples") { r.samples.forEach { s -> add(buildJsonObject {
+                    putJsonArray("samples") { r.samples.forEach { s -> checkActive();add(buildJsonObject {
                         put("time", s.time.toString()); quantity("rate", s.rate, "steps/min")
                     }) } }
                 }

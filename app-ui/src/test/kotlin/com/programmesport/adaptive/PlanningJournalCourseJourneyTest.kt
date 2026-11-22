@@ -51,6 +51,17 @@ class PlanningJournalCourseJourneyTest {
         compose.onNodeWithTag("planning-form-submit").performScrollTo().performClick(); settled(vm)
     }
     private fun planned(id: String, day: Long) = compose.onNodeWithTag("planning-row-course-$id-$day")
+    /** « Ma semaine » shows one ISO week; the following week is reached with its real « Semaine suivante » button. */
+    private fun showWeek(tag: String, monday: LocalDate) {
+        compose.onNodeWithTag(tag).performScrollTo().assertIsDisplayed().performClick()
+        val label = java.time.format.DateTimeFormatter.ofPattern("d MMM", java.util.Locale.FRENCH)
+        val range = "Du ${monday.format(label)} au ${monday.plusDays(6).format(label)} · $zone"
+        compose.awaitOrDump("semaine affichée : $range", 10_000) {
+            compose.onAllNodes(hasTestTag("planning-week-range") and hasText(range)).fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.waitForIdle()
+    }
+    private fun monday(day: LocalDate) = day.with(java.time.temporal.TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
 
     @Test fun explicitCourseChoicePersistsThenCorrectionAndDeletionRestoreBothCourses() {
         var vm = model()
@@ -85,7 +96,9 @@ class PlanningJournalCourseJourneyTest {
         assertEquals(Origin.MANUAL, saved.fieldSources["course"]?.origin)
         planned(a, day).assertExists()
         compose.onAllNodesWithTag("planning-row-course-$b-$day").assertCountEquals(0)
+        showWeek("planning-next-week", monday(today).plusWeeks(1))
         planned(a, next).assertExists(); planned(b, next).assertExists()
+        showWeek("planning-current-week", monday(today))
         compose.onNodeWithTag("planning-title-done-${saved.id}", useUnmergedTree = true).assertTextContains("CLUB B", substring = true)
 
         compose.activityRule.scenario.recreate(); vm = model(); openPlanning(); settled(vm)
@@ -100,13 +113,18 @@ class PlanningJournalCourseJourneyTest {
         assertEquals(saved.id, activities(vm).single().id)
         planned(a, day).assertExists(); planned(b, day).assertExists()
 
+        // « Yesterday » is in the previous ISO week on a Monday: open the week that really contains the corrected activity.
+        val movedToPreviousWeek = monday(today.minusDays(1)) != monday(today)
+        if (movedToPreviousWeek) showWeek("planning-previous-week", monday(today.minusDays(1)))
         compose.onNodeWithTag("planning-row-done-${saved.id}").performScrollTo().performClick()
         compose.onNodeWithTag("activity-remove").performScrollTo().performClick()
         compose.onAllNodesWithText("Retirer").onLast().performClick(); settled(vm)
         assertTrue(activities(vm).isEmpty())
         compose.activityRule.scenario.recreate(); vm = model(); openPlanning(); settled(vm)
         assertTrue(activities(vm).isEmpty())
+        if (movedToPreviousWeek) showWeek("planning-current-week", monday(today))
         planned(a, day).assertExists(); planned(b, day).assertExists()
+        showWeek("planning-next-week", monday(today).plusWeeks(1))
         planned(a, next).assertExists(); planned(b, next).assertExists()
         val revisions = compose.repositoryFixture { vm.repo.backup().entries.filter { it.kind == "activity" && it.entity == saved.id } }
         assertEquals("un enregistrement, une correction, une suppression", 3, revisions.size)

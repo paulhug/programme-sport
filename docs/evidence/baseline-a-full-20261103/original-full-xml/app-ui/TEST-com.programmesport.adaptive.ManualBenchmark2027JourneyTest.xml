@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.ManualBenchmark2027JourneyTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:36:22.215Z" hostname="9539f5c5dc39" time="1.811">
+  <properties/>
+  <testcase name="displayedMeasurementZoneOffersBothRealOffsetsWithoutChangingTheRepeatedTime" classname="com.programmesport.adaptive.ManualBenchmark2027JourneyTest" time="0.674"/>
+  <testcase name="hubOpensEachExactManualProtocolWithoutAGuidedAttemptOrWriteAndRejectsAnUnknownId" classname="com.programmesport.adaptive.ManualBenchmark2027JourneyTest" time="0.874"/>
+  <testcase name="manualInputRemainsVolatileUntilTheExactMeasurementIsReviewedAndConfirmed" classname="com.programmesport.adaptive.ManualBenchmark2027JourneyTest" time="0.26"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+]]></system-err>
+</testsuite>

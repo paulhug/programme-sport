@@ -1,0 +1,118 @@
+--- a/app-ui/src/test/kotlin/com/programmesport/adaptive/EmptyStatesTourCaptureTest.kt
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/EmptyStatesTourCaptureTest.kt
+@@ -34,50 +34,76 @@
+             compose.onAllNodes(studioMatcher, useUnmergedTree = true).fetchSemanticsNodes().size == 1 &&
+                 decor != null && decor.isAttachedToWindow && decor.isLaidOut && decor.width > 0 && decor.height > 0
+         }
+-        // Use the same unmerged root ordering for PNG and TXT, retaining Activity and Dialog.
+-        val roots = compose.onAllNodes(isRoot(), useUnmergedTree = true)
+-        fun identities() = roots.fetchSemanticsNodes().map { Triple(it.id, studioMatcher.matches(it), it.boundsInRoot) }
+-        val expectedRoots = identities()
+-        check(expectedRoots.isNotEmpty())
+-        if (expectsStudio) check(expectedRoots.size >= 2 && expectedRoots.count { it.second } == 1)
+-        val dir = File("build/screenshots").apply { check(isDirectory || mkdirs()) }
+-        for (i in expectedRoots.indices) {
+-            check(identities() == expectedRoots) { "Export window ordering changed before capture" }
+-            val studio = expectedRoots[i].second
+-            // A Dialog is identified by its subtree, not an id potentially shared by window owners.
+-            val root = if (studio) compose.onNode(studioMatcher, useUnmergedTree = true) else roots[i]
+-            val node = root.fetchSemanticsNode()
+-            check(Triple(node.id, studioMatcher.matches(node), node.boundsInRoot) == expectedRoots[i])
+-            val before = root.printToString(maxDepth = 40)
+-            val bounds = node.boundsInRoot
+-            val dialog = if (studio) requireNotNull(ShadowDialog.getLatestDialog()).also { check(it.isShowing) } else null
+-            val bitmap = if (studio) {
+-                lateinit var drawn: Bitmap
+-                compose.runOnIdle {
+-                    val window = requireNotNull(dialog)
+-                    check(ShadowDialog.getLatestDialog() === window && window.isShowing)
+-                    val decor = requireNotNull(window.window).decorView
+-                    check(decor.isAttachedToWindow && decor.isLaidOut && decor.width > 0 && decor.height > 0)
+-                    check(kotlin.math.abs(bounds.width - decor.width) <= 1 && kotlin.math.abs(bounds.height - decor.height) <= 1) {
+-                        "Studio semantic root does not match the actual Dialog window bounds"
++        // Treat all windows as one snapshot. An asynchronous reading may finish during
++        // capture; discard that entire attempt rather than publish a mismatched PNG/tree.
++        var accepted: List<Triple<SemanticsNodeInteraction, Bitmap, String>>? = null
++        var attempts = 0
++        val refusals = linkedMapOf<String, Int>()
++        fun reject(reason: String): Boolean { refusals[reason] = (refusals[reason] ?: 0) + 1; return false }
++        try {
++            compose.awaitOrDump("stable PNG/tree export for $name", 10_000) {
++                attempts++
++                val roots = compose.onAllNodes(isRoot(), useUnmergedTree = true)
++                fun identities() = roots.fetchSemanticsNodes().map { Triple(it.id, studioMatcher.matches(it), it.boundsInRoot) }
++                val expectedRoots = identities()
++                if (expectedRoots.isEmpty() || expectsStudio && (expectedRoots.size < 2 || expectedRoots.count { it.second } != 1))
++                    return@awaitOrDump reject("window-set-not-ready")
++                val frames = mutableListOf<Triple<SemanticsNodeInteraction, Bitmap, String>>()
++                var retained = false
++                try {
++                    for (i in expectedRoots.indices) {
++                        if (identities() != expectedRoots) return@awaitOrDump reject("window-set-changed")
++                        val studio = expectedRoots[i].second
++                        val root = if (studio) compose.onNode(studioMatcher, useUnmergedTree = true) else roots[i]
++                        val node = root.fetchSemanticsNode()
++                        if (Triple(node.id, studioMatcher.matches(node), node.boundsInRoot) != expectedRoots[i]) return@awaitOrDump reject("root-identity-changed")
++                        val before = root.printToString(maxDepth = 40)
++                        val bounds = node.boundsInRoot
++                        val dialog = if (studio) ShadowDialog.getLatestDialog()?.takeIf { it.isShowing } else null
++                        if (studio && dialog == null) return@awaitOrDump reject("dialog-not-ready")
++                        val bitmap = if (studio) {
++                            var drawn: Bitmap? = null
++                            compose.runOnIdle {
++                                val window = requireNotNull(dialog)
++                                val decor = window.window?.decorView
++                                if (ShadowDialog.getLatestDialog() === window && window.isShowing && decor != null &&
++                                    decor.isAttachedToWindow && decor.isLaidOut && decor.width > 0 && decor.height > 0 &&
++                                    kotlin.math.abs(bounds.width - decor.width) <= 1 && kotlin.math.abs(bounds.height - decor.height) <= 1) {
++                                    val frame = Bitmap.createBitmap(decor.width, decor.height, Bitmap.Config.ARGB_8888)
++                                    try { decor.draw(android.graphics.Canvas(frame)); drawn = frame }
++                                    catch (failure: Throwable) { frame.recycle(); throw failure }
++                                }
++                            }
++                            drawn ?: return@awaitOrDump reject("dialog-window-changed")
++                        } else root.captureToImage().asAndroidBitmap()
++                        frames += Triple(root, bitmap, before) // Own the bitmap before any further fallible query.
++                        if (identities() != expectedRoots || root.printToString(maxDepth = 40) != before) return@awaitOrDump reject("tree-changed-during-draw")
++                        if (studio && (ShadowDialog.getLatestDialog() !== dialog || dialog?.isShowing != true)) return@awaitOrDump reject("dialog-retired")
+                     }
+-                    val frame = Bitmap.createBitmap(decor.width, decor.height, Bitmap.Config.ARGB_8888)
+-                    try { decor.draw(android.graphics.Canvas(frame)); drawn = frame }
+-                    catch (failure: Throwable) { frame.recycle(); throw failure }
++                    // An earlier window may have changed while another window was drawn.
++                    if (identities() != expectedRoots || frames.any { it.first.printToString(maxDepth = 40) != it.third })
++                        return@awaitOrDump reject("batch-changed")
++                    accepted = frames
++                    retained = true
++                    true
++                } finally {
++                    if (!retained) frames.forEach { it.second.recycle() }
+                 }
+-                drawn
+-            } else root.captureToImage().asAndroidBitmap()
+-            try {
+-                val after = root.printToString(maxDepth = 40)
+-                check(identities() == expectedRoots && before == after) { "Refusing a mismatched PNG/tree export" }
+-                if (studio) check(ShadowDialog.getLatestDialog() === dialog && dialog?.isShowing == true)
++            }
++        } finally {
++            println("EMPTY_EXPORT name=$name attempts=$attempts refusals=$refusals collected=${accepted != null}")
++        }
++        val frames = requireNotNull(accepted)
++        try {
++            val dir = File("build/screenshots").apply { check(isDirectory || mkdirs()) }
++            frames.forEachIndexed { i, frame ->
+                 val suffix = if (i == 0) "" else "-r$i"
+                 File(dir, "empty-$name$suffix.png").outputStream().use { output ->
+-                    check(bitmap.compress(Bitmap.CompressFormat.PNG, 100, output))
++                    check(frame.second.compress(Bitmap.CompressFormat.PNG, 100, output))
+                 }
+-                File(dir, "empty-$name$suffix.txt").writeText(after)
+-            } finally { bitmap.recycle() }
+-        }
++                File(dir, "empty-$name$suffix.txt").writeText(frame.third)
++            }
++        } finally { frames.forEach { it.second.recycle() } }
+     }
+ 
+     private fun tab(tag: String) {

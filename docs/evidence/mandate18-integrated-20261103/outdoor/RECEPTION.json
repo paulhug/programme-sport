@@ -1,0 +1,25 @@
+{
+  "ExitCode": 0,
+  "Tests": [
+    {
+      "Failed": 0,
+      "Passed": 4,
+      "Milliseconds": 409,
+      "Class": "OutdoorGuidanceReopenTest"
+    },
+    {
+      "Failed": 0,
+      "Passed": 2,
+      "Milliseconds": 662,
+      "Class": "OutdoorGuidanceRecoveredFinishTest"
+    }
+  ],
+  "Limit": "Host JVM tests from complete source18 compile; no source19 cleanup cases or physical qualification",
+  "OverlayCount": 0,
+  "DeviceOperations": 0,
+  "RunLabel": "outdoor-integrated-source18",
+  "Snapshot": "mandate18-recovery-source-snapshot.json",
+  "EvidenceDir": "C:\\Users\\emman\\AppData\\Local\\Temp\\e27-qualification-20261103\\android-mandate18-recovery-evidence",
+  "Tree": "528d396eae4c7d10b9ca2f5d53329796833b85d1",
+  "Source": "d5508548576cb00913c93b6919eb8e530cfc8a35"
+}

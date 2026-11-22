@@ -1,0 +1,44 @@
+{
+  "source": "c26f31c908c8a7436012c88b78a544ddae0d7d37",
+  "tree": "6deea1c165cc0cbd8baeb839a4c2358298c6e4b8",
+  "counts": {
+    "PASS": 14,
+    "FAIL": 0,
+    "ERROR": 0,
+    "SKIP": 0
+  },
+  "checks": {
+    "actualExitPersistedBeforeParsing": true,
+    "preparedHelpersUnchanged": true,
+    "exact4Classes": true,
+    "closedFreshObserver": true,
+    "exitZero": true,
+    "sourceUnchanged": true,
+    "cleanSource": true,
+    "sameHead": true,
+    "sdkUnchanged": true,
+    "nonemptyTests": true,
+    "zeroFailureErrorSkip": true,
+    "uniqueCases": true,
+    "allExpectedClassesPresent": true,
+    "freshXml": true,
+    "observedExactlyOnce": true,
+    "unitTaskExecuted": true,
+    "nativeCompilationExecuted": true,
+    "lintExecuted": true,
+    "lintReportFresh": true,
+    "lintZeroError": true
+  },
+  "gatePassed": true,
+  "lint": {
+    "Warning": 98,
+    "Hint": 8
+  },
+  "observerModeIsNotSuiteScope": "full watcher mode with targeted1module selection; not nine-module qualification",
+  "expectedClassCount": 4,
+  "actualClassCount": 4,
+  "limits": [
+    "Targeted fresh Chemin/controller/application and form-announcement qualification; earlier full6692 belongs to E07 parent.",
+    "AndroidTest compilation does not execute native MapLibre GL or physical tests."
+  ]
+}

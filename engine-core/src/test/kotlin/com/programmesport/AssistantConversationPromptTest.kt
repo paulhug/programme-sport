@@ -98,15 +98,38 @@ class AssistantConversationPromptTest {
     }
 
     @Test
+    fun `l'IA en ligne garde bien plus du fil que le modele local`() {
+        val turns = (1..30).map { i -> profile.turn("message $i", answer = "réponse $i " + "x".repeat(1500)) }
+        val local = AssistantConversationPrompt.replay(turns)
+        val online = AssistantConversationPrompt.replay(turns, online = true)
+        assertTrue(local.size <= AssistantConversationPrompt.REPLAYED_TURNS)
+        assertTrue(online.size in (local.size + 1)..AssistantConversationPrompt.ONLINE_REPLAYED_TURNS)
+        assertTrue(online.sumOf { it.first.length + it.second.length } <= AssistantConversationPrompt.ONLINE_REPLAY_CHARACTERS + 4000)
+        assertEquals("message 30", online.last().first.substringBefore("\n"))
+        // Une réponse longue n'est plus réduite à 900 caractères pour l'IA en ligne.
+        assertTrue(online.last().second.length > 900)
+    }
+
+    @Test
     fun `la reprise rejoue les derniers echanges avec leurs calculs`() {
         val turns = (1..6).map { i ->
             profile.turn("message $i", answer = "réponse $i").copy(engineFacts = if (i == 6) listOf("Calcul exact du moteur : x") else emptyList())
         }
         val replay = AssistantConversationPrompt.replay(turns)
         assertEquals(AssistantConversationPrompt.REPLAYED_TURNS, replay.size)
-        assertTrue(replay.first().first.startsWith("message 3\n"))
-        assertTrue(replay.first().first.contains("Échange du"))
+        // V1.1 lot 3 : six échanges, et les notes du moteur seulement sous le dernier.
+        assertEquals("message 1", replay.first().first)
+        assertTrue(replay.last().first.startsWith("message 6\n"))
+        assertTrue(replay.last().first.contains("Échange du"))
         assertTrue(replay.last().first.contains("NOTES DU COACH"))
+    }
+
+    @Test
+    fun `detaille sert ce que la reponse courte a retire`() {
+        val full = "Un. Deux. Trois. Quatre. Cinq."
+        assertEquals("Un. Deux. Trois. " + AssistantBrevity.MORE_HINT, AssistantBrevity.limit(full, false))
+        assertEquals("Quatre. Cinq.", AssistantBrevity.rest(full))
+        assertEquals(null, AssistantBrevity.rest("Un. Deux."))
     }
 
     @Test
@@ -125,5 +148,17 @@ class AssistantConversationPromptTest {
         val b = AssistantConversationPrompt.key("conv", preface() + " ")
         assertNotEquals(a, b)
         assertEquals(a, AssistantConversationPrompt.key("conv", preface()))
+    }
+
+    @Test
+    fun `ou j en suis voit aussi les objectifs simples actifs`() {
+        val base = profile.world()
+        val g = Goal("g-cooper", "Cooper 12 minutes", null, "distance", 2800.0, "m", 1.0, null, GoalStatus.ACTIVE, base.now, base.now)
+        val done = g.copy(id = "g-old", name = "Ancien objectif clos", status = GoalStatus.values().first { !Coach.active(g.copy(status = it)) })
+        val world = base.copy(goals = base.goals + g + done, input = base.input.copy(goals = base.input.goals + g + done))
+        val q = "Où j'en suis de mes objectifs ?"
+        val facts = AssistantConversationPrompt.contextualize(q, AssistantTurnPlanner.plan(q, world), world).facts.joinToString("\n")
+        assertTrue(facts, facts.contains("Cooper 12 minutes · cible 2800 m"))
+        assertFalse(facts, facts.contains("Ancien objectif clos"))
     }
 }

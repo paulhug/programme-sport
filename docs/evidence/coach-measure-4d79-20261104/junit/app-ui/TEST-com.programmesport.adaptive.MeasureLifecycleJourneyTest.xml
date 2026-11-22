@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.MeasureLifecycleJourneyTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-11-04T19:24:26.572Z" hostname="9539f5c5dc39" time="15.953">
+  <properties/>
+  <testcase name="the form says what it is about to change" classname="com.programmesport.adaptive.MeasureLifecycleJourneyTest" time="9.441"/>
+  <testcase name="a corrected imported measure stops claiming it was imported" classname="com.programmesport.adaptive.MeasureLifecycleJourneyTest" time="0.691"/>
+  <testcase name="changing only context preserves the exact measured value and instant" classname="com.programmesport.adaptive.MeasureLifecycleJourneyTest" time="0.496"/>
+  <testcase name="correcting keeps the identifier, so it is a revision and not a duplicate" classname="com.programmesport.adaptive.MeasureLifecycleJourneyTest" time="0.334"/>
+  <testcase name="a measure opens its actions instead of being read-only" classname="com.programmesport.adaptive.MeasureLifecycleJourneyTest" time="1.321"/>
+  <testcase name="editing opens the form on the measure that was chosen" classname="com.programmesport.adaptive.MeasureLifecycleJourneyTest" time="0.656"/>
+  <testcase name="a new measure is still a new measure" classname="com.programmesport.adaptive.MeasureLifecycleJourneyTest" time="0.315"/>
+  <testcase name="deleting asks first, and says what disappears" classname="com.programmesport.adaptive.MeasureLifecycleJourneyTest" time="0.795"/>
+  <testcase name="a measure offers no pause and no archive, because it is a dated fact" classname="com.programmesport.adaptive.MeasureLifecycleJourneyTest" time="0.879"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

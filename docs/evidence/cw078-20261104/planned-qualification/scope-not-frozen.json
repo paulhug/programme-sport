@@ -1,0 +1,48 @@
+{
+  "frozen": false,
+  "source": null,
+  "phase2": {
+    "engine-core": [
+      "com.programmesport.chemin.c4.D49MarathonBaseTest",
+      "com.programmesport.chemin.c4.D42CoverageRoutingTest",
+      "com.programmesport.chemin.c4.PathMethodsTest"
+    ],
+    "experience-2027": [
+      "com.programmesport.experience.chapters.ChaptersProjectionTest",
+      "com.programmesport.experience.chapters.ChaptersEquivalenceTest",
+      "com.programmesport.experience.chapters.ChaptersIntegrationEquivalenceTest",
+      "com.programmesport.experience.chapters.ChaptersBenchmarkTest",
+      "com.programmesport.experience.chapters.ChaptersLongJournalTest"
+    ],
+    "app-ui": [
+      "com.programmesport.adaptive.ChaptersJourneyTest"
+    ]
+  },
+  "extraTasks": [
+    ":app-ui:compileDebugAndroidTestKotlin",
+    ":app-ui:lintDebug"
+  ],
+  "expectedCountsInformational": {
+    "C18Experience": 23,
+    "C18Ui": 10,
+    "C18SeparateTotal": 33,
+    "D49Core": null
+  },
+  "reason": "Root delayed freeze: D49 legacy D43 weekly+10% and long40% guard corrections/tests pending; retain separate C18 grouping.",
+  "limits": [
+    "CW078 and D49 host tests plus native collector compilation only; no physical P4 test or APK admission granted.",
+    "D49 design patch is received pending independent root review; old statement that design arbitration is unresolved is superseded.",
+    "C18 native direct Story measurement does not prove Main prewarming; functional MainActivity navigation is covered by ChaptersJourneyTest."
+  ],
+  "sourceFiles": {
+    "com.programmesport.chemin.c4.D49MarathonBaseTest": "engine-core/src/test/kotlin/com/programmesport/chemin/c4/D49MarathonBaseTest.kt",
+    "com.programmesport.chemin.c4.D42CoverageRoutingTest": "engine-core/src/test/kotlin/com/programmesport/chemin/c4/D42CoverageRoutingTest.kt",
+    "com.programmesport.chemin.c4.PathMethodsTest": "engine-core/src/test/kotlin/com/programmesport/chemin/c4/methods/PathMethodsTest.kt",
+    "com.programmesport.experience.chapters.ChaptersProjectionTest": "experience-2027/src/test/kotlin/com/programmesport/experience/chapters/ChaptersProjectionTest.kt",
+    "com.programmesport.experience.chapters.ChaptersEquivalenceTest": "experience-2027/src/test/kotlin/com/programmesport/experience/chapters/ChaptersEquivalenceTest.kt",
+    "com.programmesport.experience.chapters.ChaptersIntegrationEquivalenceTest": "experience-2027/src/test/kotlin/com/programmesport/experience/chapters/ChaptersIntegrationEquivalenceTest.kt",
+    "com.programmesport.experience.chapters.ChaptersBenchmarkTest": "experience-2027/src/test/kotlin/com/programmesport/experience/chapters/ChaptersBenchmarkTest.kt",
+    "com.programmesport.experience.chapters.ChaptersLongJournalTest": "experience-2027/src/test/kotlin/com/programmesport/experience/chapters/ChaptersLongJournalTest.kt",
+    "com.programmesport.adaptive.ChaptersJourneyTest": "app-ui/src/test/kotlin/com/programmesport/adaptive/ChaptersJourneyTest.kt"
+  }
+}

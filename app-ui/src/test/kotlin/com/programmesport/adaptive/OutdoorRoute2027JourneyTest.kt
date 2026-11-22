@@ -192,7 +192,7 @@ class OutdoorRoute2027JourneyTest {
                 }
             }
         }
-        compose.onNodeWithTag("outing-headline").assertIsDisplayed()
+        compose.onNodeWithTag("outing-headline").performScrollTo().assertIsDisplayed()
         compose.onAllNodesWithTag("outing-progress").assertCountEquals(0)
         listOf("outing-stop", "outing-route").forEach { tag ->
             val node=compose.onNodeWithTag(tag).performScrollTo().assertIsDisplayed()

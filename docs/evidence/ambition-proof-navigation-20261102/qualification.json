@@ -1,0 +1,113 @@
+{
+  "version": 1,
+  "base": "3e01648928f9ad910d70c6116f99834eb0805a74",
+  "componentCommit": "a2fb1140811fcd6778edb29b4c99a16e064014c1",
+  "ownerHunks": [
+    {
+      "original": "85daf4316a11bb23a57fae255ab1ee4c6d7a0afd",
+      "received": "bb14f2876f076de828fc8be283c690d56047961b"
+    },
+    {
+      "original": "99c5fb6998c0d92f7c0ac982a2779cd1b6dd26e7",
+      "received": "247f507ea3e4b94665c8782de1448c4783116511"
+    },
+    {
+      "original": "066c93c8516ae685adaa8bdee840558e15acd343",
+      "received": "7d45bdcf321daab501fa0735d30ef2e349078f8d"
+    },
+    {
+      "original": "47fdf8cee63f72543cd735871e6895b32c317582",
+      "received": "198a09953044b514a907ae562c70dac065de2824"
+    }
+  ],
+  "qualifiedDistinctTests": 12,
+  "tests": [
+    {
+      "class": "com.programmesport.adaptive.ProofSource2027JourneyTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xml": "green/TEST-com.programmesport.adaptive.ProofSource2027JourneyTest.xml",
+      "sha256": "c033669d01e9ce05049f2643fa8d6e0acfa97913021cf396cb8417ff1f87f9ea"
+    },
+    {
+      "class": "com.programmesport.adaptive.ProofSourceApplicationJourneyTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xml": "green/TEST-com.programmesport.adaptive.ProofSourceApplicationJourneyTest.xml",
+      "sha256": "f8b9b5df96af9882e3e22a24a36028d6607b3e875d9d50c33557ca3d9ffa1de1"
+    },
+    {
+      "class": "com.programmesport.adaptive.ProofSourceControllerTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xml": "green/TEST-com.programmesport.adaptive.ProofSourceControllerTest.xml",
+      "sha256": "a4de0d067387ec6aa97f925e50744719a27c53ddfce406d0f3e4d9b8e1108023"
+    },
+    {
+      "class": "com.programmesport.experience.ambition.ProofInspectionSceneTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xml": "green/TEST-com.programmesport.experience.ambition.ProofInspectionSceneTest.xml",
+      "sha256": "9bdf888b09e1b3f0018730d1cb305c76aebe2faf9caba3a6279414f055058026"
+    }
+  ],
+  "recipe": {
+    "strictDependencyVerification": true,
+    "officialSamsungAarRequired": true,
+    "gradleWorkers": 1,
+    "lock": "/tmp/experience2027-gradle.lock",
+    "appSourceTests": "Robolectric, native SQLite",
+    "dialog": "360 dp; actual Android fontScale 2f asserted in TextLayoutResult; light/dark",
+    "realApplication": "MainActivity SDK36, 360dp; canonical Room facts and real source/return clicks"
+  },
+  "greenRuns": [
+    {
+      "log": "/tmp/ambition-proof-navigation-11-run2.log",
+      "family": "ProofInspectionSceneTest",
+      "passed": 2,
+      "note": "The later app task failed in this run; only the completed pure family is reused."
+    },
+    {
+      "log": "/tmp/ambition-proof-navigation-9-run3.log",
+      "family": "ProofSourceControllerTest",
+      "passed": 6,
+      "note": "The later UI family still failed in this run; only the completed Room family is reused."
+    },
+    {
+      "log": "/tmp/ambition-proof-navigation-ui-3-run4.log",
+      "family": "ProofSource2027JourneyTest",
+      "passed": 3
+    },
+    {
+      "log": "/tmp/ambition-proof-navigation-host-1-run2.log",
+      "family": "ProofSourceApplicationJourneyTest",
+      "passed": 1
+    }
+  ],
+  "redEvidence": {
+    "fixture-confirmation.xml": "Initial pure fixture omitted understanding confirmation; the product guard was preserved.",
+    "second-amendment.xml": "An explicit current consultation followed another amendment automatically. Corrected to pin the revision chosen by the gesture.",
+    "dialog-width.xml": "Initial TextLayoutResult overflow assertions failed. Text occupies the available width and the final test asserts actual Android dialog fontScale=2f.",
+    "host-return-tab.xml": "Canonical reload temporarily removed Detail and lost the proof tab. The existing saveable-state holder now preserves UI state by Goal ID; facts are still freshly read."
+  },
+  "behavior": [
+    "Exact kind/entity/revision/date matching; no fallback from a protocol version to an event.",
+    "Amended sources open the cited immutable version; tombstones mask historical values.",
+    "A separate explicit gesture can inspect a distinct current version; subsequent amendments do not replace it silently.",
+    "Inspection changes no canonical fact or conversation and uses the existing single application database."
+  ],
+  "limits": [
+    "Supported canonical families: test, local accessible observation, activity, set with a known parent revision.",
+    "Health-backed or unknown-domain sources remain unavailable here; no new Health reader, cloud request or consent.",
+    "No general suite, APK, main merge, device/process-death or hardware-encryption qualification.",
+    "The end-to-end draft store is a test-only memory fixture; the journal and source lookup use real Room/native SQLite."
+  ]
+}

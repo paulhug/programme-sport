@@ -1,0 +1,93 @@
+{
+  "distinctPassed": 17,
+  "skipped": 0,
+  "methods": [
+    {
+      "classname": "com.programmesport.PersonalHyroxChainTest",
+      "name": "chaine personnelle burpee garde ordre doses allure et transitions",
+      "artifact": "run01/TEST-com.programmesport.PersonalHyroxChainTest.xml"
+    },
+    {
+      "classname": "com.programmesport.PersonalHyroxChainTest",
+      "name": "chaine personnelle farmer garde ordre et convention kg par main",
+      "artifact": "run01/TEST-com.programmesport.PersonalHyroxChainTest.xml"
+    },
+    {
+      "classname": "com.programmesport.PersonalHyroxChainTest",
+      "name": "douleur et allure inconnue restent des refus",
+      "artifact": "run01/TEST-com.programmesport.PersonalHyroxChainTest.xml"
+    },
+    {
+      "classname": "com.programmesport.PersonalHyroxChainTest",
+      "name": "chaine personnelle wall ball exige charge exacte et conserve son exercice",
+      "artifact": "run01/TEST-com.programmesport.PersonalHyroxChainTest.xml"
+    },
+    {
+      "classname": "com.programmesport.PersonalHyroxChainTest",
+      "name": "station demandee sans materiel confirme ou charge exacte est refusee sans substitution",
+      "artifact": "run01/TEST-com.programmesport.PersonalHyroxChainTest.xml"
+    },
+    {
+      "classname": "com.programmesport.PersonalHyroxChainTest",
+      "name": "station chargee reste refusee sans exposition hyrox pertinente",
+      "artifact": "run01/TEST-com.programmesport.PersonalHyroxChainTest.xml"
+    },
+    {
+      "classname": "com.programmesport.PersonalHyroxChainTest",
+      "name": "api optionnelle conserve le parcours par defaut et autorise une sequence differente",
+      "artifact": "run01/TEST-com.programmesport.PersonalHyroxChainTest.xml"
+    },
+    {
+      "classname": "com.programmesport.BrickProgramsBudgetTest",
+      "name": "bike run and run bike preserve their declared phases inside 30 45 and 60 minute budgets",
+      "artifact": "run01/TEST-com.programmesport.BrickProgramsBudgetTest.xml"
+    },
+    {
+      "classname": "com.programmesport.BrickProgramsBudgetTest",
+      "name": "swim bike preserves both phases and refuses unconfirmed discipline equipment",
+      "artifact": "run01/TEST-com.programmesport.BrickProgramsBudgetTest.xml"
+    },
+    {
+      "classname": "com.programmesport.BrickProgramsBudgetTest",
+      "name": "phase volume uses only its own admissible history and prudent defaults otherwise",
+      "artifact": "run01/TEST-com.programmesport.BrickProgramsBudgetTest.xml"
+    },
+    {
+      "classname": "com.programmesport.BrickProgramsBudgetTest",
+      "name": "pain and pause refuse the whole chain without dropping a phase",
+      "artifact": "run01/TEST-com.programmesport.BrickProgramsBudgetTest.xml"
+    },
+    {
+      "classname": "com.programmesport.BrickProgramsBudgetTest",
+      "name": "return after interruption scales only running volume and creates no catch up debt",
+      "artifact": "run01/TEST-com.programmesport.BrickProgramsBudgetTest.xml"
+    },
+    {
+      "classname": "com.programmesport.BrickProgramsBudgetTest",
+      "name": "run phase refuses when its authorized pace reference is absent",
+      "artifact": "run01/TEST-com.programmesport.BrickProgramsBudgetTest.xml"
+    },
+    {
+      "classname": "com.programmesport.BrickProgramsBudgetTest",
+      "name": "unequal bike history and short budget refuse when allocation would undercut a phase",
+      "artifact": "run01/TEST-com.programmesport.BrickProgramsBudgetTest.xml"
+    },
+    {
+      "classname": "com.programmesport.BrickProgramsBudgetTest",
+      "name": "too small budget refuses instead of removing a declared phase",
+      "artifact": "run01/TEST-com.programmesport.BrickProgramsBudgetTest.xml"
+    },
+    {
+      "classname": "com.programmesport.BrickUnequalBudgetReceptionTest",
+      "name": "unequalReferencesAndShortBudgetMustKeepEveryDeclaredPhaseAboveTheSolverMinimum",
+      "artifact": "run01/TEST-com.programmesport.BrickUnequalBudgetReceptionTest.xml"
+    },
+    {
+      "classname": "com.programmesport.PersonalHyroxPrescriptionReceptionTest",
+      "name": "exactStationDosesAndEveryPlanStepSurvivePrescriptionAndChainProjection",
+      "artifact": "transport/TEST-com.programmesport.PersonalHyroxPrescriptionReceptionTest.xml"
+    }
+  ],
+  "runs": "16 original methods in one run; one additional exact transport method, without replaying the first sixteen.",
+  "transportSource": "82960914eb72ad4c9503d5ac21c2b986eaa907bf"
+}

@@ -36,7 +36,7 @@ class HealthHistoryReadingScopeTest {
         val scene=HealthHistory.scene(inputs("watch-A",emptyList(),listOf(
             UnreadSpan(channel,first,last,UnreadKind.PENDING,"watch-B"))))
         assertNull(scene.catchUp);assertTrue(scene.unreadFr.isEmpty())
-        assertTrue(scene.statusFr!!.contains("rien n'a été reçu"))
+        assertTrue(scene.statusFr!!.contains("Aucune mesure sur cette période"))
     }
     @Test fun permissionAndPendingRangesNeverCoverAnAlreadyConfirmedIsland() {
         val floor=LocalDate.parse("2026-09-18")

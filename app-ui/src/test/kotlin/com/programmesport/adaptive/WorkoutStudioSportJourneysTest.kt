@@ -17,7 +17,8 @@ import org.robolectric.annotation.GraphicsMode
 @Config(sdk=[34],qualifiers="fr-rFR-w411dp-h891dp",fontScale=2f,application=TestSportApplication::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class WorkoutStudioSportJourneysTest {
-    @get:Rule val compose=createAndroidComposeRule<MainActivity>()
+    @get:org.junit.Rule(order=0) val restoreOwner=RestoreBackupOwnerRule()
+    @get:Rule(order=1) val compose=createAndroidComposeRule<MainActivity>()
     private fun vm()=ViewModelProvider(compose.activity)[AppModel::class.java]
     private fun waitFor(label:String, p:()->Boolean)=compose.awaitOrDump(label,20_000,p)
     private fun tap(tag:String) {
@@ -43,7 +44,7 @@ class WorkoutStudioSportJourneysTest {
         }
         waitFor("modèle durable"){vm().state.value.loaded && vm().state.value.values<WorkoutTemplate>(WorkoutStudio.TEMPLATE).size==1}
         tap("find-feature")
-        compose.onNodeWithText("Que cherchez-vous ?").performTextInput("composer")
+        compose.onNodeWithText("Que cherches-tu ?").performTextInput("composer")
         tap("global-search-hit-feature-builder")
         confirmations.forEach(::click)
         click("Vérifier la séance complète")
@@ -98,9 +99,18 @@ class WorkoutStudioSportJourneysTest {
         }
         assertEquals(1,vm().state.value.activities.size)
         val before=activity
+        val database=(compose.activity.application as TestSportApplication).fixtureJournalDatabase
         compose.repositoryFixture {
             val backup=Journal.inspect(Codec.json.encodeToString(model.repo.backup()))
-            model.repo.reset();model.repo.restore(backup);model.repo.restore(backup)
+            model.repo.reset()
+            restoreOwner.attach(database)
+            val first=model.repo.restore(backup);val second=model.repo.restore(backup)
+            assertEquals(0,first.automaticBackup.entryCount)
+            assertEquals(backup.entries.size,second.automaticBackup.entryCount)
+            restoreOwner.assertPrivateArchive(database,first.automaticBackup)
+            restoreOwner.assertPrivateArchive(database,second.automaticBackup)
+            assertEquals(setOf(first.automaticBackup,second.automaticBackup),model.repo.automaticJournalBackups().toSet())
+            assertEquals(backup.entries,model.repo.backup().entries)
         }
         waitFor("bilan restauré"){vm().state.value.activities.singleOrNull()?.id==session.id}
         assertEquals(before,vm().state.value.activities.single())
@@ -125,7 +135,7 @@ class WorkoutStudioSportJourneysTest {
             model.repo.saveWorkoutTemplate(WorkoutDraft(name="Piscine personnelle",steps=listOf(WorkoutStudio.anchor(part)),guided=listOf(part)))
         }
         waitFor("brouillon chargé"){vm().state.value.loaded && vm().state.value.values<WorkoutTemplate>(WorkoutStudio.TEMPLATE).size==1}
-        tap("find-feature");compose.onNodeWithText("Que cherchez-vous ?").performTextInput("composer")
+        tap("find-feature");compose.onNodeWithText("Que cherches-tu ?").performTextInput("composer")
         tap("global-search-hit-feature-builder");click("Prévoir un créneau dans mon planning")
         waitFor("formulaire du planning"){compose.onAllNodesWithTag("planning-form-name").fetchSemanticsNodes().isNotEmpty()}
         compose.onNodeWithTag("planning-form-name").assertTextContains("Piscine personnelle",substring=true)

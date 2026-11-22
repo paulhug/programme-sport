@@ -23,6 +23,7 @@ import org.robolectric.annotation.GraphicsMode
 )
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class EquipmentRangeJourneyTest {
+    @get:org.junit.Rule(order = -10) val firstVisitWelcome = FirstVisitWelcomeRule()
     @get:Rule val compose = createAndroidComposeRule<MainActivity>()
 
     // Record the real target and every window without changing the gesture or its budget.
@@ -69,7 +70,7 @@ class EquipmentRangeJourneyTest {
 
     private fun click(text: String) {
         val node = compose.onNodeWithText(text)
-        if (text in setOf("Enregistrer", "Commencer cette séance")) node.assertIsDisplayed().performClick()
+        if (text in setOf("Enregistrer", "Commencer cette séance")) { runCatching { node.performScrollTo() }; node.performScrollTo().assertIsDisplayed().performClick() }  // form actions share the form scroll (Forms.kt)
         else if (text == "Prendre des repères sur un exercice") {
             node.performScrollTo().assertIsDisplayed().assertIsEnabled()
             calibrationDiagnostics("after-scroll-before-tap")
@@ -94,8 +95,17 @@ class EquipmentRangeJourneyTest {
     fun EditMachineBoundsThenChooseExactWorkAndWarmupLoads() {
         val vm = ViewModelProvider(compose.activity)[AppModel::class.java]
         compose.repositoryFixture { vm.repo.reset() }
-        compose.waitUntil(15000) {
-            compose.onAllNodesWithTag("today-2027").fetchSemanticsNodes().isNotEmpty() && vm.state.value.loaded
+        compose.awaitTodayAfterOptionalWelcome() // the optional first-visit welcome precedes Today on an empty journal
+        compose.awaitOrDump("le journal vide chargé et son accueil", 15000) {
+            vm.state.value.loaded && (compose.onAllNodesWithTag("creation-welcome").fetchSemanticsNodes().isNotEmpty() ||
+                compose.onAllNodesWithTag("today-2027").fetchSemanticsNodes().isNotEmpty())
+        }
+        if (compose.onAllNodesWithTag("creation-welcome").fetchSemanticsNodes().isNotEmpty()) {
+            compose.onNodeWithTag("creation-welcome-later").performScrollTo().performClick()
+        }
+        compose.awaitTodayAfterOptionalWelcome() // the optional first-visit welcome precedes Today on an empty journal
+        compose.awaitOrDump("Jour après le choix de découvrir plus tard", 15000) {
+            compose.onAllNodesWithTag("today-2027").fetchSemanticsNodes().isNotEmpty()
         }
         val exercise = vm.pack.exercises.first { it.id == "lat_pulldown" }
         val machine =
@@ -111,7 +121,8 @@ class EquipmentRangeJourneyTest {
         compose.openProductDestination("exercises")
         compose.waitUntil(15000) { compose.onAllNodesWithTag("open-equipment").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("open-equipment").performClick()
-        click(machine.name + " · confirmé")
+        click("Tirage vertical · machine")
+        choose("Saisie des charges", "Minimum et maximum")
         compose.onNodeWithText("Charge minimale affichée (kg)").assertTextContains("10")
         field("Charge minimale affichée (kg)", "10")
         field("Charge maximale affichée (kg)", "70")
@@ -125,6 +136,7 @@ class EquipmentRangeJourneyTest {
             }
         }
         picture.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        compose.onNodeWithTag("equipment-verify").performScrollTo().assertIsOff().performClick()
         click("Enregistrer")
         compose.awaitOrDump("les bornes enregistrées et le formulaire matériel fermé", 15000) {
             !vm.busy.value &&

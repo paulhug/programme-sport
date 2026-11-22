@@ -39,11 +39,12 @@ fun ComposeTestRule.awaitOrDump(
 ) {
     try {
         waitUntil(timeoutMillis) {
-            onAllNodes(isRoot()).fetchSemanticsNodes()
+            // Before any setContent there is no hierarchy yet: the repository condition still decides.
+            runCatching { onAllNodes(isRoot()).fetchSemanticsNodes() }
             condition()
         }
     } catch (timeout: ComposeTimeoutException) {
-        throw AssertionError("$what : toujours faux après $timeoutMillis ms.\n${screen()}", timeout)
+        throw AssertionError("$what : toujours faux après $timeoutMillis ms.\n${runCatching { screen() }.getOrDefault("(aucun écran composé)")}", timeout)
     }
 }
 
@@ -182,5 +183,35 @@ fun releaseDeviceLock() {
  */
 fun resetFileProviderRoots() {
     val cache = androidx.core.content.FileProvider::class.java.getDeclaredField("sCache").apply { isAccessible = true }
-    synchronized(cache.get(null)!!) { (cache.get(null) as MutableMap<*, *>).clear() }
+    @Suppress("UNCHECKED_CAST")
+    val map = cache.get(null) as MutableMap<String, Any>
+    synchronized(map) {
+        map.clear()
+        if (java.io.File.separatorChar == '\\') {
+            val app = ApplicationProvider.getApplicationContext<android.app.Application>()
+            val authority = "${app.packageName}.partage"
+            val iface = Class.forName("androidx.core.content.FileProvider\$PathStrategy")
+            val proxy = java.lang.reflect.Proxy.newProxyInstance(iface.classLoader, arrayOf(iface)) { _, method, args ->
+                val dir = java.io.File(app.cacheDir, ChapterShareImage.DIR).canonicalFile
+                when (method.name) {
+                    "getUriForFile" -> {
+                        val file = (args[0] as java.io.File).canonicalFile
+                        require(file.parentFile == dir) { "Failed to find configured root that contains $file" }
+                        android.net.Uri.Builder().scheme("content").authority(authority)
+                            .encodedPath("chapitres/${android.net.Uri.encode(file.name)}").build()
+                    }
+                    "getFileForUri" -> {
+                        val uri = args[0] as android.net.Uri
+                        val segs = uri.pathSegments
+                        require(segs.size == 2 && segs[0] == "chapitres") { "Unable to find configured root for $uri" }
+                        val file = java.io.File(dir, segs[1]).canonicalFile
+                        require(file.parentFile == dir) { "Resolved path jumped beyond configured root" }
+                        file
+                    }
+                    else -> null
+                }
+            }
+            map[authority] = proxy
+        }
+    }
 }

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.map.Cw076VectorStyleTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:01:48.935Z" hostname="9539f5c5dc39" time="0.017">
+  <properties/>
+  <testcase name="trailsAndCyclingStayAboveRoadsWithExactWidthsAndNoEarlyStreetNames" classname="com.programmesport.map.Cw076VectorStyleTest" time="0.011"/>
+  <testcase name="bothThemesUseEveryAdoptedSurfaceAndTypographyColourWithoutInventingTerrain" classname="com.programmesport.map.Cw076VectorStyleTest" time="0.005"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

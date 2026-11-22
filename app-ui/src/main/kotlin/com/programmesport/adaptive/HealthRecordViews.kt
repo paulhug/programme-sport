@@ -70,10 +70,10 @@ internal fun SamsungRecordDetail(record: RawHealthRecord, position: String? = nu
             next?.let { TextButton(onClick = it) { Text("Donnée suivante") } }
         }
         if (technical) {
-            TextButton(onClick = { technical = false }) { Text("Retour à la fiche lisible") }
+            TextButton(onClick = { technical = false }) { Text("Revenir à la fiche lisible") }
             val json=raw
-            if(!rawLoaded) {LinearProgressIndicator(Modifier.fillMaxWidth());Text("Préparation de la vue technique…")}
-            else if(json==null)Text("Record trop volumineux pour la vue JSON complète. Revenez à la fiche lisible : ses champs et tableaux sont consultables par pages, sans modifier ni supprimer la source.",Modifier.testTag("health-technical-limit"))
+            if(!rawLoaded) {LinearProgressIndicator(Modifier.fillMaxWidth());Text("Ouverture…")}
+            else if(json==null)Text("Donnée trop volumineuse pour cette vue. Reviens à la fiche lisible : ses champs et tableaux sont consultables par pages, sans modifier ni supprimer la source.",Modifier.testTag("health-technical-limit"))
             else {
                 Text("Projection complète des champs SDK conservés, avec provenance. Aucune valeur n’est remplacée par sa présentation. Les blocs suivants couvrent tout le JSON, sans troncature.", style = MaterialTheme.typography.bodySmall)
                 val size=4000
@@ -84,7 +84,7 @@ internal fun SamsungRecordDetail(record: RawHealthRecord, position: String? = nu
             }
         } else if (audit != null) {
             val e = requireNotNull(audit)
-            TextButton(onClick = { audit = null }) { Text("Retour aux mesures") }
+            TextButton(onClick = { audit = null }) { Text("Revenir aux mesures") }
             Text("Vérification de la conversion", style = MaterialTheme.typography.titleMedium)
             Text("Champ source : ${e.path}")
             Text("Valeur et unité brutes : ${e.raw}")

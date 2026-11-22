@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.MeasurementIntakeTest" tests="20" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:00:01.033Z" hostname="9539f5c5dc39" time="0.004">
+  <properties/>
+  <testcase name="a body composition that does not add up is flagged across the whole reading" classname="com.programmesport.MeasurementIntakeTest" time="0.002"/>
+  <testcase name="nothing is stored without an explicit confirmation" classname="com.programmesport.MeasurementIntakeTest" time="0.0"/>
+  <testcase name="a value that is too large is always a finished value" classname="com.programmesport.MeasurementIntakeTest" time="0.001"/>
+  <testcase name="a future date is flagged" classname="com.programmesport.MeasurementIntakeTest" time="0.0"/>
+  <testcase name="a missing source is refused as a source" classname="com.programmesport.MeasurementIntakeTest" time="0.0"/>
+  <testcase name="a reading without a weight is not judged on coherence it cannot have" classname="com.programmesport.MeasurementIntakeTest" time="0.0"/>
+  <testcase name="a unit that is not the expected one is flagged, not converted" classname="com.programmesport.MeasurementIntakeTest" time="0.0"/>
+  <testcase name="a prefix of a value being typed is not judged" classname="com.programmesport.MeasurementIntakeTest" time="0.0"/>
+  <testcase name="a source that doubts itself says so" classname="com.programmesport.MeasurementIntakeTest" time="0.0"/>
+  <testcase name="a manual entry is not disguised as an automatic reading" classname="com.programmesport.MeasurementIntakeTest" time="0.0"/>
+  <testcase name="the sentence shown before validation names the source and the doubts" classname="com.programmesport.MeasurementIntakeTest" time="0.0"/>
+  <testcase name="a large jump from the last known value is flagged" classname="com.programmesport.MeasurementIntakeTest" time="0.0"/>
+  <testcase name="a doubt survives into the stored context, it is not swallowed on confirmation" classname="com.programmesport.MeasurementIntakeTest" time="0.0"/>
+  <testcase name="a coherent reading passes without invented doubts" classname="com.programmesport.MeasurementIntakeTest" time="0.0"/>
+  <testcase name="an unknown metric is flagged rather than guessed" classname="com.programmesport.MeasurementIntakeTest" time="0.0"/>
+  <testcase name="high confidence never removes the need to confirm" classname="com.programmesport.MeasurementIntakeTest" time="0.001"/>
+  <testcase name="a confirmed automatic reading stays an estimate, never a measurement" classname="com.programmesport.MeasurementIntakeTest" time="0.0"/>
+  <testcase name="a metric without a range is never called incomplete" classname="com.programmesport.MeasurementIntakeTest" time="0.0"/>
+  <testcase name="an implausible value is flagged and never corrected" classname="com.programmesport.MeasurementIntakeTest" time="0.0"/>
+  <testcase name="every metric the entry form offers is known to the intake" classname="com.programmesport.MeasurementIntakeTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

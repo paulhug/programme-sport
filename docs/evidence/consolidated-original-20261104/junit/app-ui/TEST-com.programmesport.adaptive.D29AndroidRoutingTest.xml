@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.D29AndroidRoutingTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:20:03.162Z" hostname="9539f5c5dc39" time="0.604">
+  <properties/>
+  <testcase name="internetWithoutAndroidValidationSelectsThePhoneWithoutACloudAttempt" classname="com.programmesport.adaptive.D29AndroidRoutingTest" time="0.274"/>
+  <testcase name="offSwitchWithNoPhoneChoosesOnlyTheEngine" classname="com.programmesport.adaptive.D29AndroidRoutingTest" time="0.108"/>
+  <testcase name="aProviderPausePreservesItsKeyAndDoesNotPauseTheOtherProvider" classname="com.programmesport.adaptive.D29AndroidRoutingTest" time="0.044"/>
+  <testcase name="anActiveTurnBlocksLatePrewarmEvenIfItsNetworkHasChanged" classname="com.programmesport.adaptive.D29AndroidRoutingTest" time="0.037"/>
+  <testcase name="configuredKeyValidatedAndroidNetworkAndOpenLedgerSelectOnlyCloud" classname="com.programmesport.adaptive.D29AndroidRoutingTest" time="0.034"/>
+  <testcase name="aForcedProviderHonoursAndroidValidationAndNeverUsesTheOtherStoredKey" classname="com.programmesport.adaptive.D29AndroidRoutingTest" time="0.032"/>
+  <testcase name="pendingReservationsCloseTheCeilingAndNeverCreateHeadroom" classname="com.programmesport.adaptive.D29AndroidRoutingTest" time="0.036"/>
+  <testcase name="phoneChoiceUsesActualAvailabilityFactAndNeverACloudKeyOrInstalledFileAssumption" classname="com.programmesport.adaptive.D29AndroidRoutingTest" time="0.031"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

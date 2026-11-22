@@ -19,7 +19,7 @@ import java.time.ZoneId
  * Work) restent seuls juges : ils composent la séance ou la refusent. Ici, l'Experience nomme la séance et ses étapes,
  * écrit « À savoir » à partir de faits, et associe à un refus connu sa phrase et son action, sans plus. Les phrases des
  * moteurs servent au diagnostic ; une phrase non reconnue s'affiche une seule fois, en petit, comme leurs mots :
- * « Le moteur indique : « … » » (ENGINES §2.5 ; c'est le seul « moteur » admis à l'écran, CV-COMMUN-3).
+ * « Le Coach précise : « … » » (ENGINES §2.5 ; c'est le seul « moteur » admis à l'écran, CV-COMMUN-3).
  *
  * Tant que les moteurs n'exposent pas de causes typées (CV-MOTEURS-1 §1, CW-ENGINES-002), [OnDemandPhrases] reconnaît
  * leurs phrases, comme `CoachDecisions` : chaque reconnaissance est couverte par un test, toute autre phrase reste ses mots.
@@ -100,7 +100,7 @@ data class OnDemandReport2027(
     /** `budget` du moteur : la durée choisie, sinon celle des réglages, sinon 45 min (20 min en mobilité). */
     val budgetMinutes: Int? = null,
     val volume: VolumeBasis2027? = null,
-    /** `VmaReference.at` du test Luc Léger dont viennent les allures (`RunTrainingZones.applicable`, `estimated == false`). */
+    /** Date du test réellement retenu pour les allures ; [paceTestEstimated] distingue le Cooper du Léger. */
     val paceTestAt: Long? = null,
     /** Marche chargée seulement. */
     val carried: CarriedLoad2027? = null,
@@ -112,6 +112,11 @@ data class OnDemandReport2027(
     /** `notices`, puis `plan.adjustments` : les mots du moteur. */
     val notices: List<String> = emptyList(),
     val blockers: List<String> = emptyList(),
+    /** D-44 : un Cooper donne une approximation, jamais une mesure de palier. */
+    val paceTestEstimated: Boolean = false,
+    /** Estimation d'affichage du même plan (préparation et repos prescrits compris), jamais un temps mesuré.
+     * RAM seulement. Null pour les rapports historiques sans plan ; [estimatedMinutes] garde le calcul de composition. */
+    val displayMinutes: Int? = null,
 )
 
 /** Le bloc « À savoir » : trois lignes au plus, puis, en petit, les phrases non reconnues. */
@@ -119,7 +124,7 @@ data class OnDemandLines2027(
     val titleFr: String,
     /** Vide : le bloc ne s'affiche pas. */
     val linesFr: List<String>,
-    /** « Le moteur indique : « … » », une fois par phrase non reconnue, en petit. */
+    /** « Le Coach précise : « … » », une fois par phrase non reconnue, en petit. */
     val engineFr: List<String>,
     /** Les phrases du moteur telles quelles, seulement si `developerDiagnosticsEnabled` est actif. */
     val diagnosticFr: List<String>,
@@ -161,6 +166,8 @@ data class RefusalContext2027(
      * `RunSessionsOnDemand.longRunMain`, mais le maximum sur la fenêtre) ; null : aucune, la phrase n'en parle pas.
      */
     val longestConfirmedRunMinutes: Int? = null,
+    /** D-44 : la référence de 10 km retenue empêche de convertir un ancien Cooper. */
+    val preferredTenKm: Boolean = false,
 )
 
 /** Ce que l'hôte ouvre sous un refus ; l'Experience ne navigue pas. */
@@ -185,7 +192,7 @@ data class RefusalScene2027(
     val titleFr: String,
     val linesFr: List<String>,
     val actions: List<RefusalAction2027>,
-    /** « Le moteur indique : « … » », en petit. */
+    /** « Le Coach précise : « … » », en petit. */
     val engineFr: List<String>,
     /** Les phrases du moteur telles quelles, seulement avec les diagnostics développeur. */
     val diagnosticFr: List<String>,
@@ -429,6 +436,14 @@ object OnDemandWords {
         }
     }
 
+    /** Même référence que l'en-tête de l'aperçu ; l'écart ne prouve aucune cause sportive. */
+    fun displayGapFr(requestedMinutes: Int?, displayMinutes: Int?): String? {
+        val asked = requestedMinutes ?: return null
+        val estimated = displayMinutes ?: return null
+        if (asked == estimated) return null
+        return "Tu avais ${minutesFr(asked)} : contenu estimé à environ ${minutesFr(estimated)}, préparation et repos prescrits compris. Les pauses volontaires peuvent prolonger le temps total."
+    }
+
     /** Ligne 3 : la portée d'une confirmation, qui ne vaut que pour cette séance. */
     fun scopeFr(confirmations: Set<OnDemandConfirmation2027>, equipmentFr: List<String>): String? {
         val keep = "ton matériel enregistré ne change pas."
@@ -456,7 +471,13 @@ object OnDemandWords {
     fun paceTestFr(at: Long, zone: ZoneId, now: Long): String =
         dayFr(at, zone, now).removePrefix("le ").let { "Allures tirées de ton test Luc Léger du $it" + if (it.endsWith(".")) "" else "." }
 
-    fun engineSaysFr(text: String): String = "Le moteur indique : « ${text.trim()} »"
+    fun cooperPaceTestFr(at: Long, zone: ZoneId): String {
+        val date = java.time.format.DateTimeFormatter.ofPattern("dd/MM", java.util.Locale.FRANCE)
+            .withZone(zone).format(Instant.ofEpochMilli(at))
+        return "Allures estimées depuis ton test de Cooper du $date (approximation). Un 10 km chronométré les rendra plus justes."
+    }
+
+    fun engineSaysFr(text: String): String = "Le Coach précise : « ${text.trim()} »"
 
     /**
      * « À savoir » : trois lignes au plus, dans l'ordre base, écart, portée ou sac, séance prévue. Au-delà de trois, la base
@@ -466,8 +487,10 @@ object OnDemandWords {
     fun lines(report: OnDemandReport2027, zone: ZoneId, now: Long, diagnostics: Boolean = false): OnDemandLines2027 {
         val candidates = listOfNotNull(
             report.volume?.let { KnowLine(volumeFr(it, report.budgetMinutes, zone, now), 0, 0, setOf(OnDemandNotice2027.VOLUME_PRUDENT, OnDemandNotice2027.VOLUME_FROM_LAST)) }
-                ?: report.paceTestAt?.let { KnowLine(paceTestFr(it, zone, now), 0, 0, setOf(OnDemandNotice2027.PACE_ZONES)) },
-            gapFr(report.request.minutes, report.estimatedMinutes)?.let { KnowLine(it, 1, 2, setOf(OnDemandNotice2027.DURATION_SHORTER)) },
+                ?: report.paceTestAt?.let { KnowLine(if (report.paceTestEstimated) cooperPaceTestFr(it, zone) else paceTestFr(it, zone, now), 0, 0, setOf(OnDemandNotice2027.PACE_ZONES)) },
+            (if (report.displayMinutes != null) displayGapFr(report.request.minutes, report.displayMinutes)
+                else gapFr(report.request.minutes, report.estimatedMinutes))
+                ?.let { KnowLine(it, 1, 2, setOf(OnDemandNotice2027.DURATION_SHORTER)) },
             scopeFr(report.confirmations, report.sessionEquipmentFr)?.let {
                 KnowLine(it, 2, 1, setOf(OnDemandNotice2027.SESSION_EQUIPMENT) + if (OnDemandConfirmation2027.SUPERVISED_POOL in report.confirmations) setOf(OnDemandNotice2027.POOL_RULE) else emptySet<OnDemandNotice2027>())
             },
@@ -511,8 +534,10 @@ object OnDemandWords {
         OnDemandRefusal2027.HYROX_NO_GOAL -> "Les séances HYROX suivent ton objectif HYROX." to listOf(action(OnDemandAction2027.CREATE_HYROX_GOAL))
         OnDemandRefusal2027.HYROX_NO_EASY_PACE -> "Il manque ton allure facile actuelle." to listOf(action(OnDemandAction2027.SET_EASY_PACE))
         OnDemandRefusal2027.RUN_TEST_MISSING ->
-            ("Ces séances se calculent avec un test Luc Léger de moins de 28 jours." +
-                if (c.cooperInHistory) " Ton test Cooper reste dans ton historique, mais il ne sert pas encore à calculer des allures." else "") to
+            if (c.preferredTenKm)
+                "Ton test de 10 km est prioritaire ; aucune allure n'est déduite de ton test de Cooper." to emptyList()
+            else ("Ces séances demandent un test Luc Léger valide de moins de 28 jours ou un test de Cooper valide de moins de 8 semaines." +
+                if (c.cooperInHistory) " Ton test Cooper reste dans ton historique ; ses conditions ne permettent pas cette conversion." else "") to
                 listOf(action(OnDemandAction2027.TAKE_LUC_LEGER), action(OnDemandAction2027.SEE_EASY_RUN))
         OnDemandRefusal2027.LONG_RUN_BASE_MISSING ->
             ("La sortie longue s'ouvre après une course d'au moins 40 minutes sans arrêt, confirmée, dans les 28 derniers jours." +

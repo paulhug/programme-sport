@@ -57,7 +57,7 @@ private val statisticLabels =
     )
 private val originLabels =
     linkedMapOf(
-        "" to "Toutes les provenances",
+        "" to "Tous les types de mesure",
         "MEASURED" to "Mesures d’appareil",
         "MANUAL" to "Saisies manuelles",
         "ASSISTANT" to "Déclaré via l’Assistant",
@@ -170,10 +170,10 @@ fun ObservationProgressPanel(
             period = it
         }
         TextButton({ options = !options }, Modifier.testTag("measure-options")) {
-            Text(if (options) "Masquer les filtres" else "Sources et calculs du graphique")
+            Text(if (options) "Masquer les filtres" else "Personnaliser le graphique")
         }
         if (options) {
-            Choose("Provenance", origin, originLabels) { origin = it }
+            Choose("Type de mesure", origin, originLabels) { origin = it }
             val sources =
                 observations
                     .filter { it.metric == metric && it.unit == unit }
@@ -190,13 +190,10 @@ fun ObservationProgressPanel(
             Choose("Regroupement", grouping, groupingLabels) { grouping = it }
             if (grouping != MeasureGrouping.RAW.name)
                 Choose("Valeur représentée", statistic, statisticLabels) { statistic = it }
-            Empty(
-                "Les jours sans mesure restent vides. La moyenne globale porte sur toutes les mesures retenues, pas sur les seules moyennes des groupes."
-            )
         }
         if (series.raw.isEmpty()) {
             EmptyState(SportIcons.Progress, "Aucune mesure dans cette vue",
-                "Aucune mesure sur cette période avec ces filtres. Une absence de donnée ne vaut pas zéro.",
+                "Essaie une autre période ou change les filtres.",
                 "Élargir la période", { period="all"; source=""; origin="" })
         } else {
             val last = series.raw.last()
@@ -206,7 +203,7 @@ fun ObservationProgressPanel(
                     style = MaterialTheme.typography.headlineLarge,
                     modifier = Modifier.testTag("measure-last"))
                 Text(measureDate(last.at, zone, true), style = MaterialTheme.typography.bodyLarge)
-                Text("${last.source.name} · ${originLabels.getValue(last.source.origin.name)}",
+                Text("${last.source.name}",
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -238,20 +235,6 @@ fun ObservationProgressPanel(
             Empty(
                 "${series.raw.size} mesures · ${source.ifBlank { "toutes les sources" }} · ${originLabels.getValue(origin).lowercase()} · $zone"
             )
-            if (style == "line")
-                Empty(
-                    "Les lignes relient les points disponibles ; elles n’ajoutent pas de mesure entre deux dates."
-                )
-            if (style == "bars")
-                Empty("Les barres partent de zéro. Leur hauteur ne représente pas un cumul.")
-            if (style == "range")
-                Empty(
-                    "Chaque trait va du minimum au maximum ; le point indique la moyenne du groupe."
-                )
-            if (style == "distribution")
-                Empty(
-                    "Chaque barre compte les mesures dans un intervalle de valeurs. Le dernier intervalle inclut sa borne supérieure."
-                )
             val s = requireNotNull(series.summary)
             Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.surfaceContainerLow) {
                 Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
@@ -277,18 +260,19 @@ fun ObservationProgressPanel(
                             ?: "non calculable depuis une valeur initiale nulle"),
                     Modifier.testTag("measure-relative"),
                 )
-                Empty(
-                    "Variation entre la première et la dernière mesure retenues ; ce n’est pas une vitesse de progression."
-                )
             }
             if (series.raw.size == 1) Empty("Une seule mesure : évolution non calculable.")
-            if (metric in biaMetrics)
-                Empty(
-                    "Estimation de composition corporelle par appareil. Masse en kg et taux en % sont enregistrés séparément, sans conversion automatique."
-                )
             Secondary("Consulter les valeurs brutes (${series.raw.size})") { rawOpen = true }
         }
         MeasurePeriodContext(periodComparison, unit, zone) {period="28"}
+        Disclosure("Comment c’est calculé", "observation-progress-calculation") {
+            Text("Les jours sans mesure restent vides. La moyenne porte sur toutes les mesures retenues, pas sur les moyennes des groupes. Les statistiques et les valeurs brutes couvrent toute la période filtrée.")
+            Text("Les lignes relient seulement les points disponibles. Les barres partent de zéro et ne représentent pas un cumul. Pour les plages, le trait va du minimum au maximum ; le point indique la moyenne.")
+            Text("La répartition compte les mesures par intervalle de valeurs ; le dernier inclut sa borne supérieure. Les parts représentent 100 % des mesures, pas la composition du corps. Les pourcentages sont arrondis.")
+            Text("La variation compare la première et la dernière mesure ; elle ne mesure pas une vitesse de progression.")
+            Text("La comparaison garde la même mesure, unité, source et type de mesure. La plage habituelle contient la moitié centrale des valeurs de la période précédente, entre les quartiles 25 % et 75 %. Ces repères ne constituent ni une norme clinique ni une conclusion automatique de progrès.")
+            if (metric in biaMetrics) Text("La composition corporelle est estimée par l’appareil. Masse en kg et taux en % sont enregistrés séparément, sans conversion automatique.")
+        }
     }
     if (rawOpen)
         FormDialog("Valeurs brutes", { rawOpen = false }) {
@@ -297,7 +281,7 @@ fun ObservationProgressPanel(
                 "${metricOptions[metric]} · $unit · $zone · ${series.raw.size} mesures. Les exports complets restent accessibles dans le Profil."
             )
             val editable = onEdit != null && onDelete != null
-            if (editable) Empty("Touchez une mesure pour la corriger ou la supprimer.")
+            if (editable) Empty("Touche une mesure pour la corriger ou la supprimer.")
             series.raw.asReversed().take(visible).forEach { o ->
                 val detail = measureDate(o.at, zone, true) +
                     " · ${o.source.name} · ${originLabels.getValue(o.source.origin.name)}" +
@@ -338,18 +322,18 @@ fun ObservationProgressPanel(
 @Composable
 private fun MeasurePeriodContext(comparison: ObservationPeriodComparison, unit: String, zone: String, choosePeriod: () -> Unit) {
     var visible by rememberSaveable(comparison.previousFrom, comparison.previousUntil, unit) {mutableIntStateOf(10)}
-    SectionHeader("Votre évolution par source")
+    SectionHeader("Ton évolution par source")
     val previousFrom=comparison.previousFrom
     val previousUntil=comparison.previousUntil
     if(previousFrom==null || previousUntil==null) {
-        Empty("Tout l’historique n’a pas de période précédente comparable. Choisissez une fenêtre datée pour comparer les moyennes et établir une plage habituelle personnelle.")
+        Empty("Choisis une période pour comparer tes mesures.")
         Secondary("Comparer les 28 derniers jours",choosePeriod)
         return
     }
-    Text("Fenêtre précédente de même durée : ${measureDate(previousFrom,zone,true)} → ${measureDate(previousUntil,zone,true)}",
+    Text("Période précédente : ${measureDate(previousFrom,zone,true)} → ${measureDate(previousUntil,zone,true)}",
         style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant,modifier=Modifier.testTag("measure-previous-period"))
     if(comparison.sources.isEmpty()) {
-        Empty("Aucune mesure dans ces deux périodes avec les filtres choisis. Comparaison et plage habituelle restent inconnues.")
+        Empty("Aucune mesure sur ces deux périodes.")
         return
     }
     comparison.sources.take(visible).forEachIndexed { index, row ->
@@ -367,25 +351,24 @@ private fun MeasurePeriodContext(comparison: ObservationPeriodComparison, unit: 
                     Text("Écart des moyennes : ${if(delta>0) "+" else ""}${measureNumber(delta)} ${if(unit=="%") "points de pourcentage" else unit}",
                         style=MaterialTheme.typography.titleMedium,modifier=Modifier.testTag("measure-period-delta-$index"))
                     Text("Écart relatif : ${row.relativeMeanDeltaPercent?.let {"${if(it>0) "+" else ""}${measureNumber(it)} %"} ?: if(row.previousMean==0.0) "non calculable depuis une moyenne précédente nulle" else "non calculable pour ces valeurs"}",style=MaterialTheme.typography.bodySmall)
-                } else Empty("Comparaison de moyennes indisponible : une des périodes n’a pas de mesure.")
+                } else Empty("Pas assez de mesures pour comparer ces périodes.")
                 HorizontalDivider()
                 val range=row.habitualRange
                 if(range!=null) {
                     Text("Plage habituelle observée",style=MaterialTheme.typography.labelLarge)
                     Text("${measureNumber(range.lowerQuartile)} à ${measureNumber(range.upperQuartile)} $unit",
                         style=MaterialTheme.typography.titleLarge,modifier=Modifier.testTag("measure-habitual-range-$index"))
-                    Empty("La moitié centrale des ${range.count} valeurs de cette source dans la période précédente : quartiles 25 % à 75 %.")
+                    Empty("${range.count} mesures de la période précédente.")
                 } else {
                     Text("Plage habituelle non établie",style=MaterialTheme.typography.labelLarge,modifier=Modifier.testTag("measure-habitual-unavailable-$index"))
                     Empty(if(row.origin in setOf(Origin.ESTIMATED,Origin.CALCULATED))
-                        "Une source estimée ou calculée ne suffit pas à établir une plage de mesures observées."
-                    else "Il faut au moins ${ObservationComparison.MIN_BASELINE_OBSERVATIONS} observations de cette source dans la période précédente ; ${row.previousCount} sont disponibles.")
+                        "Pas de plage habituelle pour ces valeurs estimées ou calculées."
+                    else "${row.previousCount} mesures disponibles sur les ${ObservationComparison.MIN_BASELINE_OBSERVATIONS} nécessaires.")
                 }
             }
         }
     }
     if(visible<comparison.sources.size) Secondary("Afficher 10 sources de plus") {visible+=10}
-    Empty("Même mesure, même unité, même source et même provenance. Ces repères décrivent les valeurs enregistrées, sans norme clinique ni conclusion automatique de progrès. Les jours absents restent absents.")
 }
 
 @Composable
@@ -411,9 +394,6 @@ private fun MeasurePieChart(series: MeasureSeries, unit: String) {
         val percent = bin.count * 100.0 / total
         return "$interval · ${bin.count} mesure(s) · ${measureNumber(percent)} %"
     }
-    Empty(
-        "Chaque part représente la proportion des mesures dans un intervalle de valeurs, sur la période et les sources choisies. Les parts totalisent 100 % des mesures ; elles ne représentent pas la composition du corps. Les pourcentages affichés sont arrondis."
-    )
     Canvas(
         Modifier.fillMaxWidth()
             .height(230.dp)
@@ -542,7 +522,7 @@ private fun MeasureChart(
         }
     if (!histogram && series.buckets.size > buckets.size)
         Empty(
-            "Graphique limité aux 180 derniers points. Les statistiques et valeurs brutes couvrent toute la période filtrée."
+            "Les 180 derniers points sont affichés."
         )
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
         Text(

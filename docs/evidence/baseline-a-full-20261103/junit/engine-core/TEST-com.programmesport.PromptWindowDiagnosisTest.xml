@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.PromptWindowDiagnosisTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:03:22.186Z" hostname="9539f5c5dc39" time="0.001">
+  <properties/>
+  <testcase name="the report states the missing tokens rather than only a timeout" classname="com.programmesport.PromptWindowDiagnosisTest" time="0.0"/>
+  <testcase name="the three kinds of send are distinguishable in the report" classname="com.programmesport.PromptWindowDiagnosisTest" time="0.0"/>
+  <testcase name="a bare prompt fits the same window, which is why the smoke test passed" classname="com.programmesport.PromptWindowDiagnosisTest" time="0.0"/>
+  <testcase name="the profiles shipped this cycle hold the real extraction instructions" classname="com.programmesport.PromptWindowDiagnosisTest" time="0.0"/>
+  <testcase name="the configuration that shipped in 0_37 is named for what it was" classname="com.programmesport.PromptWindowDiagnosisTest" time="0.0"/>
+  <testcase name="without the window declared the verdict falls back to the other rules" classname="com.programmesport.PromptWindowDiagnosisTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

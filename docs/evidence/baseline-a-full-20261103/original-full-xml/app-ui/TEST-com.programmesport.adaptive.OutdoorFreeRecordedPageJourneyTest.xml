@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.OutdoorFreeRecordedPageJourneyTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:38:24.561Z" hostname="9539f5c5dc39" time="1.292">
+  <properties/>
+  <testcase name="theMapEntryOpensTheSameConsentAndCancellationNeverStartsGps" classname="com.programmesport.adaptive.OutdoorFreeRecordedPageJourneyTest" time="0.639"/>
+  <testcase name="aFreeDepartureOpensThePageAndKeepsFixedControlsAndTheTerminalJournalAction" classname="com.programmesport.adaptive.OutdoorFreeRecordedPageJourneyTest" time="0.65"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[Intent = Intent { act=android.location.MODE_CHANGED (has extras) }; Matching wrappers: []
+]]></system-err>
+</testsuite>

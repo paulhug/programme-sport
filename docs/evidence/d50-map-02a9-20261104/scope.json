@@ -1,0 +1,37 @@
+{
+  "classes": {
+    "connectors": [
+      "com.programmesport.HealthAutoReaderTest"
+    ],
+    "engine-core": [
+      "com.programmesport.chemin.c4.D49InvalidTimezoneEntryTest",
+      "com.programmesport.chemin.c4.D49MarathonAdmissionTest",
+      "com.programmesport.chemin.c4.D49MarathonBaseTest",
+      "com.programmesport.chemin.c4.D49NullTimezoneTest",
+      "com.programmesport.chemin.c4.composition.PathComposerTest"
+    ],
+    "app-ui": [
+      "com.programmesport.adaptive.MapLibreAuthorizedCacheTest",
+      "com.programmesport.adaptive.MapLibreCacheFileKeyTest",
+      "com.programmesport.adaptive.MapLibreCacheProtocolTest",
+      "com.programmesport.adaptive.MapLibreOfflineConditionalCacheTest",
+      "com.programmesport.adaptive.MapLibreRasterContentCacheTest",
+      "com.programmesport.adaptive.MapLibreVectorContentCacheTest",
+      "com.programmesport.adaptive.MapLibreDiskAdmissionTest",
+      "com.programmesport.adaptive.MapLibreSdkTransportTest",
+      "com.programmesport.adaptive.MapLibreTransportTest",
+      "com.programmesport.adaptive.NativeMapOpeningPreflightTest",
+      "com.programmesport.adaptive.NativeMapD50OpeningTargetTest",
+      "com.programmesport.adaptive.NativeMapNetworkRequestsTest",
+      "com.programmesport.adaptive.PlanningConcurrentEditJourneyTest",
+      "com.programmesport.adaptive.StudioTemplateRereadJourneyTest"
+    ]
+  },
+  "limits": "Coach start admission supplement excluded. Source owns D50/cache, Studio, Planning, health timeout, D49 timezone only; parent75 remains separate.",
+  "source": "02a9f791cd0153d42258afa4032842a6c8d0e43a",
+  "frozen": true,
+  "extraTasks": [
+    ":app-ui:compileDebugAndroidTestKotlin",
+    ":app-ui:lintDebug"
+  ]
+}

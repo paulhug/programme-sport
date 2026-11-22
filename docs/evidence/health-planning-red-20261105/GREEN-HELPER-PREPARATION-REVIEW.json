@@ -1,0 +1,36 @@
+{
+  "verdict": "favorable-borne-GREEN24-helpers-only",
+  "pins": {
+    "expected-selection.json": "c1ecd6891d3691db4f0b8c68f55539de8dc95eeb4038a5fb0772d4368e560b51",
+    "run.py": "5d272581d7c070e99a5289eeacea7d97ae0f5b3f8ab4f0802ff5a3229022a74a",
+    "README.md": "b189d57f68d0f50b1c7b9e761efc71fe0ec1fdbaf9e4ce6201204d8223fed518",
+    "disk-policy.json": "2c10e76efc888e0869fd831dcee799e9b23db5e3404d4043ea5d1b437d2cd3ab",
+    "collect.py": "d8e335067338b161ecf60241109ab31102962b7e81e5f9a125e06084941be6af",
+    "prepare-source.py": "ef9c4d1738c7a2e270aea3915a106dfce5fe9f07626a440087bb7dfe9c579a0c",
+    "fresh.init.gradle": "29b66087a29c339b8d0c9027d4f2287a7b35eb525337a8af74432eb32fe989cb"
+  },
+  "selection": {
+    "HealthStamp": 11,
+    "HealthOriginalLongHistory": 1,
+    "Raster": 8,
+    "PlanningNew": 1,
+    "PlanningExisting": 3,
+    "classes": 5,
+    "module": "app-ui",
+    "sdk": 34
+  },
+  "checked": [
+    "pendingContractsfalse, exactclass/method/rawJUnitidentities andcounts; Planningexisting3 @ConfigSDK34 source checked",
+    "Full21eaexit/SUMMARY.actualExitconcordance beforefreeze, failedFullclosedallowed",
+    "Requires actualREDprocessExit+SUMMARY+expectedRedPatternConfirmedtrue beforepreparation; no prematureGREEN",
+    "Freshreports/tmp+forcedunit/native/Linttasks, observedstartendXMLexactonce, source/head/SDK/helperspins unchanged required",
+    "No staleREDLintinherited; GREENrequiresselectedLinttaskandfreshreportzeroError/Fatal",
+    "Nativecompile/Lint are compilation/staticvalidation, noGL/deviceexecution"
+  ],
+  "executedByController": "AST/selection/pin/source checks only; nofreeze/prepare/run/Gradle",
+  "limits": [
+    "ActualREDcausalpattern andcandidateGREENresults not acquired by thisreview",
+    "Rootmustreceivecandidatechanges afterREDproof, freezeexactcleansource andexplicitGO",
+    "Originalfull6793/4 preserved, no nine-module qualification inherited fromtargeted24"
+  ]
+}

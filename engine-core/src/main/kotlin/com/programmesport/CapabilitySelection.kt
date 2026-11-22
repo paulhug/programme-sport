@@ -20,6 +20,7 @@ object CapabilitySelection {
             (flat=="annule l activite prevue" && activities.filter {it.state==ActivityState.PLANNED}.singleOrNull()?.id==id)
     }
     fun deterministic(text:String,world:AssistantWorld,previous:List<AssistantTurn>):CapabilityResult? {
+        if (AssistantRequestModes.kind(text) != AssistantRequestModes.Kind.INSTRUCTION) return null
         val weekly = when {
             text in setOf("Fais la revue de ma semaine", "Revue de semaine") -> CapabilityRequest.WeekReview
             text in setOf("Prépare ma semaine proposée", "Adopte ma semaine proposée") -> CapabilityRequest.AdoptWeek
@@ -37,6 +38,18 @@ object CapabilitySelection {
             CapabilityRequest.Navigate(it.value,text.removePrefix("Ouvre ${it.key} "))
         } ?: when(text) { "Ouvre le planning" -> CapabilityRequest.Navigate("planning"); "Ouvre les réglages Assistant" -> CapabilityRequest.Navigate("assistant-settings"); else -> null }
         if(openingRequest != null) return CapabilityCatalog.execute(openingRequest,CapabilityContext(world,CapabilityCaller.COPILOT,text,previous))
+        val cancelling = Regex("\\b(?:annule|annuler)\\b").containsMatchIn(AssistantSignals.flatten(text)) &&
+            Regex("\\b(?:seance|activite|cours|entrainement)\\b").containsMatchIn(AssistantSignals.flatten(text))
+        if (cancelling) {
+            val source=AssistantPlannedActivities.select(text,world)
+                ?: return CapabilityResult("cancel_planned_activity",error=CapabilityError.AMBIGUOUS,
+                    message="Choisis une seule activité prévue, son jour et son contexte exacts. Rien n’est annulé.")
+            if (source.course != null && Regex("\\bcours\\b").containsMatchIn(AssistantSignals.flatten(text)))
+                return CapabilityResult("cancel_planned_activity",error=CapabilityError.UNAVAILABLE,
+                    message="Le cours doit être modifié dans son engagement du planning ; aucune activité associée n’est annulée.")
+            return CapabilityCatalog.execute(CapabilityRequest.CancelPlannedActivity(source.id),
+                CapabilityContext(world,CapabilityCaller.COPILOT,"Annule l’activité ${source.id}",previous))
+        }
         val cancellations=world.activities.filter {cancellationMatches(text,it.id,world.activities)}
         if(cancellations.size==1)return CapabilityCatalog.execute(CapabilityRequest.CancelPlannedActivity(cancellations.single().id),CapabilityContext(world,CapabilityCaller.COPILOT,text,previous))
         val flat=AssistantSignals.flatten(text)

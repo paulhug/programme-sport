@@ -1,0 +1,16 @@
+{
+  "confirmSource": "ed8ffaed7fa9bcd163950c39217cbcf16e4ce82c",
+  "confirmTests": 5,
+  "confirmGate": true,
+  "displaySource": "ea871246115174229b292e7d2d20b708a9c17e62",
+  "displayTestsExecuted": 0,
+  "displayGateOriginal": false,
+  "displayGateClassificationSupplement": true,
+  "archive": {
+    "name": "scoped-qualification-originals.tar.gz",
+    "bytes": 543556,
+    "sha256": "23ff09c802b63f34f7375377f970ca466f3e7de2d2f7ff96fc99e8f804dd2bd6"
+  },
+  "allOriginalReceiptsPreserved": true,
+  "nativeExecutedByTheseHostRuns": false
+}

@@ -1,0 +1,113 @@
+{
+  "status": "INFRASTRUCTURE_STOP",
+  "source": "ea871246115174229b292e7d2d20b708a9c17e62",
+  "smokePatchSha256": "11d2a035781226e44aa168fa29ed76114a12f85764f45625668004cdf5ee7881",
+  "rows": [
+    {
+      "source": "02a9f791cd0153d42258afa4032842a6c8d0e43a",
+      "repeat": 0,
+      "verdict": "PASS",
+      "exceptionClass": null,
+      "api": 34,
+      "abi": "x86_64",
+      "gpu": "swiftshader_indirect",
+      "freshAvd": true,
+      "smokePatchSha256": "11d2a035781226e44aa168fa29ed76114a12f85764f45625668004cdf5ee7881",
+      "oracle": "SDK",
+      "overlays": [
+        [
+          "tools/native-durability/fixtures/native-ready-smoke-de88.patch",
+          "11d2a035781226e44aa168fa29ed76114a12f85764f45625668004cdf5ee7881"
+        ]
+      ],
+      "buildReused": false,
+      "sourceTree": "1f96a0b01fc83f35e417c9cc97ca8d3d5a11d8ec",
+      "buildReceiptDirectory": "00-02a9f791-0",
+      "apks": [
+        {
+          "name": "app-ui-debug.apk",
+          "sha256": "cf13d707905830a7ad6e6fad4572d577c252cf017be9098d9ddc47f8ad77e010",
+          "bytes": 197335722
+        },
+        {
+          "name": "app-ui-debug-androidTest.apk",
+          "sha256": "386dbad487a9ccdcaf0c9eb7bacfc00f369128cfa42fd166d2a8c6e29730da4e",
+          "bytes": 4584801
+        }
+      ],
+      "postBuildFreeSpaceReady": true,
+      "instrumentationExit": 0,
+      "receipt": {
+        "completedWithinWait": true,
+        "stageAtDeadline": "CALLBACK",
+        "stageAtDiagnostic": "CALLBACK",
+        "callbackElapsedNs": 874053550,
+        "stages": [
+          "INITIALIZATION_POSTED:2865:Instr: androidx.test.runner.AndroidJUnitRunner",
+          "SDK_SCOPE_INITIALIZATION:14726160:main",
+          "SDK_SCOPE_INITIALIZED:759273247:main",
+          "OPEN_VIEW:759319594:main",
+          "OPEN_VIEW_RETURNED:760334595:main",
+          "MAP_VIEW_CONSTRUCTION:760357598:main",
+          "MAP_VIEW_CONSTRUCTED:773712483:main",
+          "ON_CREATE:773740785:main",
+          "ON_CREATE_RETURNED:773781071:main",
+          "GET_MAP_ASYNC:779625005:main",
+          "GET_MAP_ASYNC_REGISTERED:779678564:main",
+          "CALLBACK:874057948:main"
+        ],
+        "testPid": 3650,
+        "mainPid": 3650,
+        "targetHostPackageMatches": true,
+        "diagnosticThread": "Instr: androidx.test.runner.AndroidJUnitRunner",
+        "created": 1,
+        "destroyed": 0,
+        "lifecycle": "RESUMED",
+        "javaTerminal": "{\"attached\":true,\"shown\":true,\"width\":320,\"height\":616,\"hardware\":true,\"texturePresent\":true,\"textureAvailable\":true,\"surfaceTexturePresent\":true,\"lifetimeAlive\":true}"
+      }
+    },
+    {
+      "source": "02a9f791cd0153d42258afa4032842a6c8d0e43a",
+      "repeat": 1,
+      "verdict": "INFRA",
+      "exceptionClass": "RuntimeError",
+      "api": 34,
+      "abi": "x86_64",
+      "gpu": "swiftshader_indirect",
+      "freshAvd": true,
+      "smokePatchSha256": "11d2a035781226e44aa168fa29ed76114a12f85764f45625668004cdf5ee7881",
+      "oracle": "SDK",
+      "overlays": [
+        [
+          "tools/native-durability/fixtures/native-ready-smoke-de88.patch",
+          "11d2a035781226e44aa168fa29ed76114a12f85764f45625668004cdf5ee7881"
+        ]
+      ],
+      "buildReused": true,
+      "sourceTree": "1f96a0b01fc83f35e417c9cc97ca8d3d5a11d8ec",
+      "buildReceiptDirectory": "00-02a9f791-0",
+      "apks": [
+        {
+          "name": "app-ui-debug.apk",
+          "sha256": "cf13d707905830a7ad6e6fad4572d577c252cf017be9098d9ddc47f8ad77e010",
+          "bytes": 197335722
+        },
+        {
+          "name": "app-ui-debug-androidTest.apk",
+          "sha256": "386dbad487a9ccdcaf0c9eb7bacfc00f369128cfa42fd166d2a8c6e29730da4e",
+          "bytes": 4584801
+        }
+      ],
+      "postBuildFreeSpaceReady": true
+    }
+  ],
+  "physicalDeviceClaim": false,
+  "oracle": "SDK",
+  "overlays": [
+    [
+      "tools/native-durability/fixtures/native-ready-smoke-de88.patch",
+      "11d2a035781226e44aa168fa29ed76114a12f85764f45625668004cdf5ee7881"
+    ]
+  ],
+  "prerequisite": null
+}

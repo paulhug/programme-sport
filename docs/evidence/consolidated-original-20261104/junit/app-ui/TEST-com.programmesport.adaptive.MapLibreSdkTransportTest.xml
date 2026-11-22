@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.MapLibreSdkTransportTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:36:05.537Z" hostname="9539f5c5dc39" time="0.194">
+  <properties/>
+  <testcase name="sdkClientRetainsHttp2IdentificationAndServerAgeWithoutFollowingRedirects" classname="com.programmesport.adaptive.MapLibreSdkTransportTest" time="0.121"/>
+  <testcase name="admissionRejectsUnknownResourcesBeforeCreatingNativeCallsAndErrorsStayPrivate" classname="com.programmesport.adaptive.MapLibreSdkTransportTest" time="0.044"/>
+  <testcase name="cancellationReachesNativeCallAndLateCompletionCannotReviveIt" classname="com.programmesport.adaptive.MapLibreSdkTransportTest" time="0.007"/>
+  <testcase name="nativeRequestReceivesCanonicalUrlAndValidatorsAndCompletesOnlyOnce" classname="com.programmesport.adaptive.MapLibreSdkTransportTest" time="0.001"/>
+  <testcase name="oversizedDeclaredAndStreamingBodiesAreRefusedBeforeSdkBuffering" classname="com.programmesport.adaptive.MapLibreSdkTransportTest" time="0.015"/>
+  <testcase name="interceptorAdmissionRejectsRangeAndForeignHostsBeforeItsTerminalTransport" classname="com.programmesport.adaptive.MapLibreSdkTransportTest" time="0.006"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

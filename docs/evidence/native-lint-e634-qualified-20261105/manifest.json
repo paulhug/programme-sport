@@ -1,0 +1,203 @@
+{
+  "source": "e6343a768fe5929f7a01b36ebab5352fb3c80241",
+  "tree": "9b67d6f2950d9b821ec6db8c957f99658b1238e7",
+  "attempts": [
+    {
+      "scope": "INFRA_NO_TASK",
+      "actualExit": {
+        "exitCode": 1,
+        "source": "e6343a768fe5929f7a01b36ebab5352fb3c80241",
+        "finishedUtc": "2026-11-05T11:16:42.332908+00:00",
+        "capturedBy": "actual subprocess.wait before parsing"
+      },
+      "gatePassed": false
+    },
+    {
+      "scope": "HOST_ANDROIDTEST_COMPILE_AND_LINT_ONLY",
+      "actualExit": {
+        "exitCode": 0,
+        "source": "e6343a768fe5929f7a01b36ebab5352fb3c80241",
+        "finishedUtc": "2026-11-05T11:25:49.615441+00:00",
+        "capturedBy": "actual subprocess.wait before parsing"
+      },
+      "gatePassed": true
+    }
+  ],
+  "unitTests": "NOT_SELECTED",
+  "sameHelpersByteExact": true,
+  "archive": {
+    "path": "native-lint-e634-originals.tar.gz",
+    "bytes": 826713,
+    "sha256": "884c3a3d80eabef011cb974033afbe42e02d360813eacebb7deec7ffe634ed88"
+  },
+  "members": [
+    {
+      "member": "attempt-1-infra/SUMMARY.json",
+      "origin": "/workspace/qualification-reception-native-lint-e634-20261105/SUMMARY.json",
+      "bytes": 678,
+      "sha256": "b6a65b54a077b0d64cbd171c1ebdaaeddfd40540bd5b177b3568a4140a2524d9"
+    },
+    {
+      "member": "attempt-1-infra/fresh.init.gradle",
+      "origin": "/workspace/qualification-reception-native-lint-e634-20261105/fresh.init.gradle",
+      "bytes": 228,
+      "sha256": "cdf5826cbe8ae592082a3bc1acd2d57d17f2a998a254e4c190dd53fe7aa2783e"
+    },
+    {
+      "member": "attempt-1-infra/gradle.log",
+      "origin": "/workspace/qualification-reception-native-lint-e634-20261105/gradle.log",
+      "bytes": 614,
+      "sha256": "3234b1cca800bc8c7a5fb871749d564e4de1cb411112b9a52ff69619e2d73938"
+    },
+    {
+      "member": "attempt-1-infra/invocation.json",
+      "origin": "/workspace/qualification-reception-native-lint-e634-20261105/invocation.json",
+      "bytes": 771,
+      "sha256": "c79ae6a296830e59e63667e250d0620f17f2bf8a602bd4c7b1afb61bb2fe0167"
+    },
+    {
+      "member": "attempt-1-infra/observer/events.jsonl",
+      "origin": "/workspace/qualification-reception-native-lint-e634-20261105/observer/events.jsonl",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "member": "attempt-1-infra/observer/gradle.log",
+      "origin": "/workspace/qualification-reception-native-lint-e634-20261105/observer/gradle.log",
+      "bytes": 537,
+      "sha256": "227ae24043ca27c9dada9dd80c2d60d994f620b1923105d43d05158073c18e29"
+    },
+    {
+      "member": "attempt-1-infra/observer/result.json",
+      "origin": "/workspace/qualification-reception-native-lint-e634-20261105/observer/result.json",
+      "bytes": 376,
+      "sha256": "ee42e71b67bc43e9b55ac7a1d56b9611daa3e686836dfccdcd724eeb17f8d1d4"
+    },
+    {
+      "member": "attempt-1-infra/process-exit.json",
+      "origin": "/workspace/qualification-reception-native-lint-e634-20261105/process-exit.json",
+      "bytes": 186,
+      "sha256": "89d2ea80c98feaab15bc96b1414be14fa456b79033e1cf6c95166909a94663f4"
+    },
+    {
+      "member": "attempt-1-infra/process.json",
+      "origin": "/workspace/qualification-reception-native-lint-e634-20261105/process.json",
+      "bytes": 52,
+      "sha256": "f9bc6fa08e43e797aff5c292cdc2593bd0ed7826e21aedbd5141db287801b6b0"
+    },
+    {
+      "member": "attempt-1-infra/run.py",
+      "origin": "/workspace/qualification-reception-native-lint-e634-20261105/run.py",
+      "bytes": 4423,
+      "sha256": "0f1f8e2abd28312f39694c5d6032cb396214103487912abc94ad72ead48c4b71"
+    },
+    {
+      "member": "attempt-1-infra/source-after.json",
+      "origin": "/workspace/qualification-reception-native-lint-e634-20261105/source-after.json",
+      "bytes": 597596,
+      "sha256": "47d0840d4631dfac307ca04143f6ae35f8104f09f281aa9b2112ed395b0f2f8e"
+    },
+    {
+      "member": "attempt-1-infra/source-before.json",
+      "origin": "/workspace/qualification-reception-native-lint-e634-20261105/source-before.json",
+      "bytes": 597579,
+      "sha256": "9dd1f0845b7db3ee305997ac8a88262e0a54e9ea64314139c77334ca256b425c"
+    },
+    {
+      "member": "attempt-2-network/INFRA-RETRY-REASON.json",
+      "origin": "/workspace/qualification-reception-native-lint-e634-network-20261105/INFRA-RETRY-REASON.json",
+      "bytes": 418,
+      "sha256": "0935a1f085c2f7dd5f11d7c4922a03e31313e88498f8c39a702b6f4069be4e1c"
+    },
+    {
+      "member": "attempt-2-network/SUMMARY.json",
+      "origin": "/workspace/qualification-reception-native-lint-e634-network-20261105/SUMMARY.json",
+      "bytes": 707,
+      "sha256": "86e73a10f998b05e20b88aa1b805b0388ccf86b50b2e99dc6b60873046ae1e08"
+    },
+    {
+      "member": "attempt-2-network/fresh.init.gradle",
+      "origin": "/workspace/qualification-reception-native-lint-e634-network-20261105/fresh.init.gradle",
+      "bytes": 228,
+      "sha256": "cdf5826cbe8ae592082a3bc1acd2d57d17f2a998a254e4c190dd53fe7aa2783e"
+    },
+    {
+      "member": "attempt-2-network/gradle.log",
+      "origin": "/workspace/qualification-reception-native-lint-e634-network-20261105/gradle.log",
+      "bytes": 38157,
+      "sha256": "e543e38212acd2f7d95d9273de36f87315d47c77724eb7cadfa0e423bdcf2604"
+    },
+    {
+      "member": "attempt-2-network/invocation.json",
+      "origin": "/workspace/qualification-reception-native-lint-e634-network-20261105/invocation.json",
+      "bytes": 787,
+      "sha256": "3f929bb6d24f89e13bcda5cd2e9e7c044de43737015acd3b436ecc2124e5def9"
+    },
+    {
+      "member": "attempt-2-network/lint-results-debug.xml",
+      "origin": "/workspace/qualification-reception-native-lint-e634-network-20261105/lint-results-debug.xml",
+      "bytes": 108729,
+      "sha256": "207b68f119419259e64d269170f1afd03b2c6ed26a09c88f52492c1b73167fea"
+    },
+    {
+      "member": "attempt-2-network/observer/events.jsonl",
+      "origin": "/workspace/qualification-reception-native-lint-e634-network-20261105/observer/events.jsonl",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "member": "attempt-2-network/observer/gradle.log",
+      "origin": "/workspace/qualification-reception-native-lint-e634-network-20261105/observer/gradle.log",
+      "bytes": 38083,
+      "sha256": "5b2399b0e4d296fc49683a4cdcdce778ada38d13c97c214ebad7b6979caee74b"
+    },
+    {
+      "member": "attempt-2-network/observer/result.json",
+      "origin": "/workspace/qualification-reception-native-lint-e634-network-20261105/observer/result.json",
+      "bytes": 386,
+      "sha256": "0794b208221d032f2fa0f63d7cb953553c71ca1bf9345dcbe1fb4c9e750b599d"
+    },
+    {
+      "member": "attempt-2-network/process-exit.json",
+      "origin": "/workspace/qualification-reception-native-lint-e634-network-20261105/process-exit.json",
+      "bytes": 186,
+      "sha256": "d7a49ff98e8ad2bf91cef6dae8581a5c7171f1dfddb13e9c9739eaa866da6d6b"
+    },
+    {
+      "member": "attempt-2-network/process.json",
+      "origin": "/workspace/qualification-reception-native-lint-e634-network-20261105/process.json",
+      "bytes": 52,
+      "sha256": "898c794f5366de5ea5214ee7f36289ea5b0d7d506e9141b53caf2884b3dab26a"
+    },
+    {
+      "member": "attempt-2-network/run.py",
+      "origin": "/workspace/qualification-reception-native-lint-e634-network-20261105/run.py",
+      "bytes": 4423,
+      "sha256": "0f1f8e2abd28312f39694c5d6032cb396214103487912abc94ad72ead48c4b71"
+    },
+    {
+      "member": "attempt-2-network/source-after.json",
+      "origin": "/workspace/qualification-reception-native-lint-e634-network-20261105/source-after.json",
+      "bytes": 597612,
+      "sha256": "923662265dc2e314c83ef378cbb6d3478a08dc1d922fbc302760aea567e3f1f2"
+    },
+    {
+      "member": "attempt-2-network/source-before.json",
+      "origin": "/workspace/qualification-reception-native-lint-e634-network-20261105/source-before.json",
+      "bytes": 597595,
+      "sha256": "ca621f87ffcb7aa21b539d369a71c23491717c2c42cbeae2cf96bf8c147f3375"
+    },
+    {
+      "member": "independent-b/INFRA-RETRY-RECEPTION.json",
+      "origin": "/workspace/native-lint-e634-independent-review/INFRA-RETRY-RECEPTION.json",
+      "bytes": 1447,
+      "sha256": "2b482d347f3bf70f15c149aeb92090029ff9c1a1d5cdfc4ae2a6dcc33e9554d0"
+    },
+    {
+      "member": "independent-b/RECEIPT.json",
+      "origin": "/workspace/native-lint-e634-independent-review/RECEIPT.json",
+      "bytes": 2197,
+      "sha256": "3550d65307acbb8e35ec8551ff5c52c8a232804019bbbf196d6acb9c57773db5"
+    }
+  ]
+}

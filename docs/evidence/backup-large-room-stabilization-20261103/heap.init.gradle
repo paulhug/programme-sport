@@ -1,0 +1,8 @@
+gradle.projectsEvaluated {
+    allprojects {
+        tasks.withType(Test).configureEach {
+            maxHeapSize = '1536m'
+            systemProperty 'user.home', '/workspace/sport-test-home'
+        }
+    }
+}

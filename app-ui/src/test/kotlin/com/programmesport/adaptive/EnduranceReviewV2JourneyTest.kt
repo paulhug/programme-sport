@@ -127,7 +127,7 @@ class EnduranceReviewV2JourneyTest {
             .assertTextEquals("1 activité à relire · durées exclues du volume.")
         compose.runOnIdle { distribution.value = true }
         compose.onNodeWithText("Course").performClick()
-        compose.onNodeWithText("3 activités").assertIsDisplayed()
+        compose.onNodeWithText("3 activités").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("30 min renseignées").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("1 activité sans durée").performScrollTo().assertIsDisplayed()
         compose.onNodeWithTag("sport-distribution-review-run", useUnmergedTree = true).performScrollTo()

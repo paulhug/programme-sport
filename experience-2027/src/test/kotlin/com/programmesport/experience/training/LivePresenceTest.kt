@@ -85,6 +85,7 @@ class LivePresenceTest {
 
     @Test fun noTechnicalIdentifierReachesTheScreen() {
         assertEquals("Full body a", Readable.planFr("full_body_a"))
+        assertEquals("Full Body · premiers repères", Readable.planFr("Full Body à la demande · prise de repères"))
         assertEquals("Haut du corps (démonstration)", Readable.planFr("Haut du corps (démonstration)"))
         assertEquals("Bench press", Readable.exerciseFr("bench-press"))
         assertEquals("Développé couché", Readable.exerciseFr("Développé couché"))

@@ -1,0 +1,206 @@
+diff --git a/app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantPurgeRaceTest.kt b/app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantPurgeRaceTest.kt
+index e7247240..0f49c4b8 100644
+--- a/app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantPurgeRaceTest.kt
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantPurgeRaceTest.kt
+@@ -15,6 +15,7 @@ import org.robolectric.annotation.Config
+ @RunWith(RobolectricTestRunner::class)
+ @Config(sdk = [34, 36], application = TestSportApplication::class)
+ class AssistantPurgeRaceTest {
++    @get:org.junit.Rule(order=0) val restoreOwner=RestoreBackupOwnerRule()
+     private fun test(block: suspend (LocalDatabase, Repository) -> Unit) = runBlocking {
+         val db = Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext<Context>(), LocalDatabase::class.java).build()
+         try { block(db, Repository(db)) } finally { db.close() }
+@@ -80,6 +81,7 @@ class AssistantPurgeRaceTest {
+         assertTrue(repo.current().isEmpty())
+     }
+     @Test fun successfulRestoreInvalidatesOldSendsButRejectedRestoreDoesNot() = test { db, repo ->
++        restoreOwner.attach(db)
+         val lease = repo.beginAssistantCommit("synthetic-thread")
+         val backup = repo.backup()
+         Repository(db).restore(backup)
+diff --git a/app-ui/src/test/kotlin/com/programmesport/adaptive/BackupConvergenceSafetyTest.kt b/app-ui/src/test/kotlin/com/programmesport/adaptive/BackupConvergenceSafetyTest.kt
+index b42e346e..af3a4940 100644
+--- a/app-ui/src/test/kotlin/com/programmesport/adaptive/BackupConvergenceSafetyTest.kt
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/BackupConvergenceSafetyTest.kt
+@@ -15,8 +15,9 @@ import org.robolectric.annotation.Config
+ @RunWith(RobolectricTestRunner::class)
+ @Config(sdk=[34], application=TestSportApplication::class)
+ class BackupConvergenceSafetyTest {
++    @get:org.junit.Rule(order=0) val restoreOwner=RestoreBackupOwnerRule()
+     private val app get() = ApplicationProvider.getApplicationContext<Context>()
+-    private fun open() = Room.inMemoryDatabaseBuilder(app, LocalDatabase::class.java).build()
++    private fun open() = Room.inMemoryDatabaseBuilder(app, LocalDatabase::class.java).build().also(restoreOwner::attach)
+     private fun fact(id:String, value:Double) = Observation(id,"weight",value,"kg",1000,"UTC",Source(Origin.MANUAL,"SYNTHETIC backup",at=1000))
+ 
+     @Test fun olderSnapshotCannotDiscardANewerCorrection() = runBlocking {
+diff --git a/app-ui/src/test/kotlin/com/programmesport/adaptive/BatteryCanonicalJourneyTest.kt b/app-ui/src/test/kotlin/com/programmesport/adaptive/BatteryCanonicalJourneyTest.kt
+index 82a37053..04018121 100644
+--- a/app-ui/src/test/kotlin/com/programmesport/adaptive/BatteryCanonicalJourneyTest.kt
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/BatteryCanonicalJourneyTest.kt
+@@ -16,6 +16,7 @@ import org.robolectric.annotation.Config
+ @RunWith(RobolectricTestRunner::class)
+ @Config(sdk = [34], application = TestSportApplication::class)
+ class BatteryCanonicalJourneyTest {
++    @get:org.junit.Rule(order=0) val restoreOwner=RestoreBackupOwnerRule()
+     private val pack = ContentPack.load()
+     private val now = 1_800_000_000_000L
+     private fun clock(ms: Long = 0) = BenchmarkClock(now + ms, 10_000 + ms, "synthetic-boot")
+@@ -41,6 +42,7 @@ class BatteryCanonicalJourneyTest {
+     }
+     private fun withRepo(block: suspend (Repository) -> Unit) = runBlocking {
+         val db = Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext<Context>(), LocalDatabase::class.java).build()
++        restoreOwner.attach(db)
+         try { block(Repository(db)) } finally { db.close() }
+     }
+     @Test fun realResultCorrectionAndRestoreKeepOneCanonicalIdentityAndOneLink() = withRepo { repo ->
+diff --git a/app-ui/src/test/kotlin/com/programmesport/adaptive/BenchmarkIntegrationTest.kt b/app-ui/src/test/kotlin/com/programmesport/adaptive/BenchmarkIntegrationTest.kt
+index f4a34765..63f10ec3 100644
+--- a/app-ui/src/test/kotlin/com/programmesport/adaptive/BenchmarkIntegrationTest.kt
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/BenchmarkIntegrationTest.kt
+@@ -15,6 +15,7 @@ import org.robolectric.annotation.Config
+ @RunWith(RobolectricTestRunner::class)
+ @Config(sdk = [34, 35, 36], application = TestSportApplication::class)
+ class BenchmarkIntegrationTest {
++    @get:org.junit.Rule(order=0) val restoreOwner=RestoreBackupOwnerRule()
+     private val now = 1800000000000L
+ 
+     private fun clock(ms: Long = 0) = BenchmarkClock(now + ms, 10000 + ms, "boot")
+@@ -37,7 +38,7 @@ class BenchmarkIntegrationTest {
+                 ApplicationProvider.getApplicationContext<Context>(),
+                 LocalDatabase::class.java,
+             )
+-            .build()
++            .build().also(restoreOwner::attach)
+ 
+     private suspend fun apply(repo: Repository, action: BenchmarkAction) =
+         repo.actBenchmark(action, repo.current().map { it.id }.toSet())
+diff --git a/app-ui/src/test/kotlin/com/programmesport/adaptive/CalibrationIntegrationTest.kt b/app-ui/src/test/kotlin/com/programmesport/adaptive/CalibrationIntegrationTest.kt
+index 3abd30e4..97918e40 100644
+--- a/app-ui/src/test/kotlin/com/programmesport/adaptive/CalibrationIntegrationTest.kt
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/CalibrationIntegrationTest.kt
+@@ -18,6 +18,7 @@ import org.robolectric.annotation.Config
+ @RunWith(RobolectricTestRunner::class)
+ @Config(sdk = [36], application = TestSportApplication::class)
+ class CalibrationIntegrationTest {
++    @get:org.junit.Rule(order=0) val restoreOwner=RestoreBackupOwnerRule()
+     @Test
+     fun referenceStatusReplaysThroughCorrectionBackupAndRestoreWithoutDuplicatingActivity() =
+         runBlocking {
+@@ -27,6 +28,7 @@ class CalibrationIntegrationTest {
+                         LocalDatabase::class.java,
+                     )
+                     .build()
++            restoreOwner.attach(db)
+             val now = 100 * 86400000L
+             val repo = Repository(db, Clock.fixed(Instant.ofEpochMilli(now), ZoneOffset.UTC))
+             try {
+diff --git a/app-ui/src/test/kotlin/com/programmesport/adaptive/CoachCycleIntegrationTest.kt b/app-ui/src/test/kotlin/com/programmesport/adaptive/CoachCycleIntegrationTest.kt
+index 276ce505..f2b94dfa 100644
+--- a/app-ui/src/test/kotlin/com/programmesport/adaptive/CoachCycleIntegrationTest.kt
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/CoachCycleIntegrationTest.kt
+@@ -16,7 +16,8 @@ import org.robolectric.annotation.Config
+ @RunWith(RobolectricTestRunner::class)
+ @Config(sdk=[36],application=TestSportApplication::class)
+ class CoachCycleIntegrationTest {
+-    private fun database()=Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext<Context>(),LocalDatabase::class.java).build()
++    @get:org.junit.Rule(order=0) val restoreOwner=RestoreBackupOwnerRule()
++    private fun database()=Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext<Context>(),LocalDatabase::class.java).build().also(restoreOwner::attach)
+     @Test fun InvalidOrDuplicateDraftBatchesRollbackAndRevisionsSurviveRestore()=runBlocking {
+         val db=database();val repo=Repository(db)
+         try {
+diff --git a/app-ui/src/test/kotlin/com/programmesport/adaptive/CoachJourneyTest.kt b/app-ui/src/test/kotlin/com/programmesport/adaptive/CoachJourneyTest.kt
+index 8cc12964..736b1c0f 100644
+--- a/app-ui/src/test/kotlin/com/programmesport/adaptive/CoachJourneyTest.kt
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/CoachJourneyTest.kt
+@@ -21,7 +21,8 @@ import org.robolectric.annotation.GraphicsMode
+ @Config(sdk=[34,36],qualifiers="fr-rFR-w411dp-h891dp",application=TestSportApplication::class)
+ @GraphicsMode(GraphicsMode.Mode.NATIVE)
+ class CoachJourneyTest {
+-    @get:Rule val compose=createAndroidComposeRule<MainActivity>()
++    @get:org.junit.Rule(order=0) val restoreOwner=RestoreBackupOwnerRule()
++    @get:Rule(order=1) val compose=createAndroidComposeRule<MainActivity>()
+     private fun vm()=ViewModelProvider(compose.activity)[AppModel::class.java]
+     private fun settled(test:()->Boolean) { compose.waitUntil(15000) { compose.onAllNodes(isRoot()).fetchSemanticsNodes();!vm().busy.value && test() } }
+     private fun click(text:String) {
+@@ -131,6 +132,7 @@ class CoachJourneyTest {
+         compose.onAllNodesWithText("Données insuffisantes pour une projection fiable.").onFirst().performScrollTo().assertExists()
+         capture("analyse-sans-faux-resultat")
+         val before=vm.state.value.goals.sortedBy {it.id}
++        restoreOwner.attach((compose.activity.application as TestSportApplication).fixtureJournalDatabase)
+         compose.repositoryFixture {
+             val backup=vm.repo.backup()
+             vm.repo.reset()
+diff --git a/app-ui/src/test/kotlin/com/programmesport/adaptive/CorrectionIntegrationTest.kt b/app-ui/src/test/kotlin/com/programmesport/adaptive/CorrectionIntegrationTest.kt
+index 019f68b4..fd295953 100644
+--- a/app-ui/src/test/kotlin/com/programmesport/adaptive/CorrectionIntegrationTest.kt
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/CorrectionIntegrationTest.kt
+@@ -15,6 +15,7 @@ import org.robolectric.annotation.Config
+ @RunWith(RobolectricTestRunner::class)
+ @Config(sdk = [36], application = TestSportApplication::class)
+ class CorrectionIntegrationTest {
++    @get:org.junit.Rule(order=0) val restoreOwner=RestoreBackupOwnerRule()
+     @Test
+     fun editingAClosedSessionRevisesItsActivityAndRestoresWithBothRawVersions() = runBlocking {
+         val db =
+@@ -73,6 +74,7 @@ class CorrectionIntegrationTest {
+             assertEquals(listOf(6, 8), versions)
+             assertTrue(Journal.validate(backup.entries).isEmpty())
+             repo.reset()
++            restoreOwner.attach(db)
+             repo.restore(backup)
+             assertEquals(after.entries, repo.visible.first())
+         } finally {
+@@ -112,6 +114,7 @@ class CorrectionIntegrationTest {
+             assertEquals(expectedIds, pages)
+             val backup = repo.backup()
+             repo.reset()
++            restoreOwner.attach(db)
+             repo.restore(backup)
+             assertEquals(before, repo.current())
+             assertEquals(
+@@ -179,6 +182,7 @@ class CorrectionIntegrationTest {
+             assertTrue(once.entries.any { it.kind == "activity" && it.deleted })
+             assertTrue(Journal.validate(once.entries).isEmpty())
+             repo.reset()
++            restoreOwner.attach(db)
+             repo.restore(once)
+             assertEquals(visible.entries, repo.visible.first())
+         } finally {
+diff --git a/app-ui/src/test/kotlin/com/programmesport/adaptive/D37MainPracticeJourneyTest.kt b/app-ui/src/test/kotlin/com/programmesport/adaptive/D37MainPracticeJourneyTest.kt
+index 775a4f03..829fd484 100644
+--- a/app-ui/src/test/kotlin/com/programmesport/adaptive/D37MainPracticeJourneyTest.kt
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/D37MainPracticeJourneyTest.kt
+@@ -29,7 +29,8 @@ import org.robolectric.annotation.SQLiteMode
+ @GraphicsMode(GraphicsMode.Mode.LEGACY)
+ @SQLiteMode(SQLiteMode.Mode.NATIVE)
+ class D37MainPracticeJourneyTest {
+-    @get:Rule val compose = androidx.compose.ui.test.junit4.v2.createAndroidComposeRule<MainActivity>()
++    @get:org.junit.Rule(order=0) val restoreOwner=RestoreBackupOwnerRule()
++    @get:Rule(order=1) val compose = androidx.compose.ui.test.junit4.v2.createAndroidComposeRule<MainActivity>()
+     private val sports = setOf("activity", "raw_activity", "test", "observation", "benchmark", "session", "pain")
+ 
+     private fun has(tag: String) = compose.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty()
+@@ -85,6 +86,7 @@ class D37MainPracticeJourneyTest {
+             } finally { seedDb.close(); app.deleteDatabase(seedName) }
+         }
+         // Main sees only closed benchmark heads, never historical synthetic live-clock transitions.
++        restoreOwner.attach((fixtureApp as AmbitionPlacementJourneyApplication).restoreFixtureDatabase)
+         compose.repositoryFixture { vm.repo.reset(); vm.repo.restore(seeded.second) }
+         val goalId = seeded.first
+         await("Main has the actual adopted ambition") { vm.state.value.loaded && vm.state.value.goals.any { it.id == goalId } && has("nav-today") }
+diff --git a/app-ui/src/test/kotlin/com/programmesport/adaptive/TestSportApplication.kt b/app-ui/src/test/kotlin/com/programmesport/adaptive/TestSportApplication.kt
+index c753897c..ab945513 100644
+--- a/app-ui/src/test/kotlin/com/programmesport/adaptive/TestSportApplication.kt
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/TestSportApplication.kt
+@@ -23,8 +23,10 @@ open class TestSportApplication : SportApplication() {
+         super.onCreate()
+     }
+ 
++    internal lateinit var fixtureJournalDatabase: LocalDatabase
++        private set
+     override fun createDatabase(): LocalDatabase =
+-        Room.inMemoryDatabaseBuilder(this, LocalDatabase::class.java).build()
++        Room.inMemoryDatabaseBuilder(this, LocalDatabase::class.java).build().also { fixtureJournalDatabase=it }
+ 
+     /** Toujours [TestHealthGateway] : un relais unique, dont seule la réponse se change. */
+     override fun createHealthGateway(): HealthGateway = TestHealthGateway

@@ -46,9 +46,9 @@ class ActivityTimestampJourneyTest {
             "UTC", Codec.json.encodeToString(Activity.serializer(), item)) }
         val state = Snapshot(entries, true)
         compose.activity.setContent { MaterialTheme { Surface { HistoryScreen(state, vm, {}, {}, {}) } } }
-        compose.onNodeWithTag("activity-history-time-declared-day").performScrollTo()
+        compose.onNodeWithTag("activity-history-time-declared-day", useUnmergedTree = true).performScrollTo()
             .assertTextEquals("7 oct. 2026 · heure inconnue")
-        compose.onNodeWithTag("activity-history-time-timed-midnight").performScrollTo()
+        compose.onNodeWithTag("activity-history-time-timed-midnight", useUnmergedTree = true).performScrollTo()
             .assertTextEquals("7 oct. 2026 · 00:00")
         assertEquals(entries, state.entries)
         assertEquals(midnight, state.activities.single { it.id == dateOnly.id }.at)
@@ -79,7 +79,7 @@ class ActivityTimestampJourneyTest {
         val state = Snapshot(listOf(entry), true)
         compose.activity.setContent { MaterialTheme { Surface { HistoryScreen(state, vm, {}, {}, {}) } } }
         compose.onNodeWithTag("activity-history-review-${activity.id}").performScrollTo()
-            .assertTextEquals("Valeurs source en conflit · activité à relire")
+            .assertTextEquals("Valeurs en désaccord entre tes sources · à relire")
         compose.onNodeWithTag("activity-history-detail-${activity.id}").performScrollTo().performClick()
         compose.onNodeWithTag("activity-record-time").assertTextEquals("7 oct. 2026 · heure inconnue")
         compose.onNodeWithText("Activité à relire : certaines données demandent une vérification.").performScrollTo().assertExists()

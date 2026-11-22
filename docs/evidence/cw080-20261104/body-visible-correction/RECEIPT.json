@@ -1,0 +1,26 @@
+{
+  "base": "0e5b6ea68474076d40d156518834329dc35525ae",
+  "patchSha256": "31f512319d6ef10ad109c60cbe2c791488c1df1033bf1651cf3fb961386420b6",
+  "redXmlSha256": "4c7e473f52a2ca124881190f443840240fcdfee3141bb2a7b17056b0f6063569",
+  "redResults": {
+    "tests": 2,
+    "failures": 2,
+    "first": "body-empty tag exists but assertIsDisplayed fails0.155s. Exact reading was below fixed290dp figure and controls in unscrollable test host; real C14 host is scrollable but first-scene observation does not scroll to reveal it.",
+    "second": "10000ms timeout at calls==2 && has(region-exposure). XML contains neither actualcalls nor story.error; cache failure not established."
+  },
+  "changes": [
+    "Place the exact canonical summary/empty text once directly below layer title before figure/controls, including the same tags and no fabricated value. Keep first assertIsDisplayed and text assertions.",
+    "Use existing awaitOrDump roots synchronization before unchanged exact calls==2+exposure predicate, timeout remains10000ms. Preserve original failure and add synthetic counter/selection/clock diagnostics if still false."
+  ],
+  "sourceEvidence": [
+    "Original predicate short-circuits before any Compose read when calls!=2; JourneySupport35–44 explicitly synchronizes roots before predicates to avoid starving pending recompositions.",
+    "SelfWorld.copy(now+day) changes structural world key; region cache/compute keys include world and reader. No reason to weaken exact2 or modify production cache without further evidence."
+  ],
+  "testsExecuted": false,
+  "gradleExecuted": false,
+  "limits": [
+    "No green anticipated, parent must rerun2 tests plus relevant real body journeys.",
+    "No physical latency/display/GPU visa; source change improves availability of exact readable content.",
+    "Original XML copied read-only; central source untouched."
+  ]
+}

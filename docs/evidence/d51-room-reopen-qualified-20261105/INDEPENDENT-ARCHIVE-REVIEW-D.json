@@ -1,0 +1,22 @@
+{
+  "checkedUtc": "2026-11-05T11:37:01.540576+00:00",
+  "verdict": "FAVORABLE_ARCHIVED_ACTUAL_ROOM_REOPEN_JOURNEY",
+  "archiveSha256": "e3ffcc7bca8859a65dec2d622a0712abf709f903cd077fcc6855de2bb13c302b",
+  "source": "31d4e0dbdd484707dca0e868577a26883b66077b",
+  "originalMembersByteVerified": 34,
+  "actualCounts": {
+    "PASS": 1,
+    "FAIL": 0,
+    "ERROR": 0,
+    "SKIP": 0
+  },
+  "gatePassed": true,
+  "scope": "ActualForm→AppModelfreshconfirmation/SAVE→Repository/Room3append→VMclear/closeDB/newRoom/historyexact2640.123456 acquired, beyondcallback-only",
+  "actualIndependentReceipt": "/workspace/d51-room-actual-independent-review-20261105.json",
+  "limits": [
+    "Static/helperreviewsincludedasstatic, notadditionalactualtests",
+    "Scriptedprovider/softwarekey/clock, no HCphysical/rotation/processdeath/hardwareKeystore",
+    "NativeLintNOT_SELECTEDseparatee634campaign, no globalcompositequalification",
+    "No Gradle/ADB/rootmutationbyreviewer"
+  ]
+}

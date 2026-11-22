@@ -50,7 +50,7 @@ fun BodyMap(zone: String, side: String, initialView: String?, formFields: Boolea
     val figureHeight = if (detailed) 560.dp else 460.dp
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("Ton corps, précisément", style = MaterialTheme.typography.titleLarge)
-        Text("Localisez une sensation. Retrouvez les mêmes repères à chaque visite.", style = MaterialTheme.typography.bodyMedium,
+        Text("Localise une sensation. Retrouve les mêmes repères à chaque visite.", style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             FilterChip(!detailed, { feedback(); detailed = false }, label = { Text("Zones générales") }, modifier = Modifier.testTag("body-layer-general"))
@@ -62,7 +62,7 @@ fun BodyMap(zone: String, side: String, initialView: String?, formFields: Boolea
             }
         }
         Text(if (formFields) "Touche une zone, puis vérifie ton côté dans les champs. La liste permet de préciser toute autre localisation."
-            else "Touchez une zone pour la sélectionner. Les côtés indiqués sont les vôtres.",
+            else "Touche une zone pour la sélectionner. Les côtés indiqués sont les tiens.",
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         val colors = MaterialTheme.colorScheme
         val dark = colors.surface.luminance() < .2f

@@ -1,0 +1,199 @@
+{
+  "source": "e07da8e4f65636fec6c68123c439e226a371013f",
+  "gatePassed": true,
+  "checks": {
+    "runnerAndHelpersUnchanged": true,
+    "exitZero": true,
+    "sourceUnchanged": true,
+    "sdkUnchanged": true,
+    "allNineFreshExecuted": true,
+    "zeroFailureErrorSkip": true,
+    "uniqueIdentities": true,
+    "noUnmatchedXmlCases": true,
+    "allObservedCasesRepresented": true,
+    "allSixHistoricalOptInsSuccessful": true,
+    "allFiveEnabledExportGroupsPresent": true,
+    "nativeCompilationPassed": true,
+    "lintTaskPassed": true,
+    "freshLintReport": true,
+    "lintZeroErrors": true
+  },
+  "actualExit": {
+    "exitCode": 0,
+    "source": "e07da8e4f65636fec6c68123c439e226a371013f",
+    "finishedUtc": "2026-11-04T20:37:09.721014+00:00",
+    "sdkUnchanged": true,
+    "capturedBy": "parent subprocess.wait, persisted independently of tool session"
+  },
+  "counts": {
+    "tests": 6692
+  },
+  "modules": [
+    {
+      "module": "domain-model",
+      "task": ":domain-model:test",
+      "taskOutcome": "EXECUTED",
+      "isolatedReportRoot": "/tmp/qualification-host-final-e07-20261104-temp/junit/domain-model",
+      "xmlSuites": 15,
+      "counts": {
+        "tests": 121
+      },
+      "excludedXmlCases": 0,
+      "fresh": true
+    },
+    {
+      "module": "engine-core",
+      "task": ":engine-core:test",
+      "taskOutcome": "EXECUTED",
+      "isolatedReportRoot": "/tmp/qualification-host-final-e07-20261104-temp/junit/engine-core",
+      "xmlSuites": 362,
+      "counts": {
+        "tests": 2598
+      },
+      "excludedXmlCases": 0,
+      "fresh": true
+    },
+    {
+      "module": "content",
+      "task": ":content:test",
+      "taskOutcome": "EXECUTED",
+      "isolatedReportRoot": "/tmp/qualification-host-final-e07-20261104-temp/junit/content",
+      "xmlSuites": 4,
+      "counts": {
+        "tests": 6
+      },
+      "excludedXmlCases": 0,
+      "fresh": true
+    },
+    {
+      "module": "experience-2027",
+      "task": ":experience-2027:test",
+      "taskOutcome": "EXECUTED",
+      "isolatedReportRoot": "/tmp/qualification-host-final-e07-20261104-temp/junit/experience-2027",
+      "xmlSuites": 113,
+      "counts": {
+        "tests": 634
+      },
+      "excludedXmlCases": 0,
+      "fresh": true
+    },
+    {
+      "module": "exercise-visual-2027",
+      "task": ":exercise-visual-2027:test",
+      "taskOutcome": "EXECUTED",
+      "isolatedReportRoot": "/tmp/qualification-host-final-e07-20261104-temp/junit/exercise-visual-2027",
+      "xmlSuites": 45,
+      "counts": {
+        "tests": 178
+      },
+      "excludedXmlCases": 0,
+      "fresh": true
+    },
+    {
+      "module": "editorial-2027",
+      "task": ":editorial-2027:test",
+      "taskOutcome": "EXECUTED",
+      "isolatedReportRoot": "/tmp/qualification-host-final-e07-20261104-temp/junit/editorial-2027",
+      "xmlSuites": 3,
+      "counts": {
+        "tests": 40
+      },
+      "excludedXmlCases": 0,
+      "fresh": true
+    },
+    {
+      "module": "connectors",
+      "task": ":connectors:testDebugUnitTest",
+      "taskOutcome": "EXECUTED",
+      "isolatedReportRoot": "/tmp/qualification-host-final-e07-20261104-temp/junit/connectors",
+      "xmlSuites": 30,
+      "counts": {
+        "tests": 209
+      },
+      "excludedXmlCases": 0,
+      "fresh": true
+    },
+    {
+      "module": "data-local",
+      "task": ":data-local:testDebugUnitTest",
+      "taskOutcome": "EXECUTED",
+      "isolatedReportRoot": "/tmp/qualification-host-final-e07-20261104-temp/junit/data-local",
+      "xmlSuites": 5,
+      "counts": {
+        "tests": 46
+      },
+      "excludedXmlCases": 0,
+      "fresh": true
+    },
+    {
+      "module": "app-ui",
+      "task": ":app-ui:testDebugUnitTest",
+      "taskOutcome": "EXECUTED",
+      "isolatedReportRoot": "/tmp/qualification-host-final-e07-20261104-temp/junit/app-ui",
+      "xmlSuites": 656,
+      "counts": {
+        "tests": 2860
+      },
+      "excludedXmlCases": 0,
+      "fresh": true
+    }
+  ],
+  "failures": [],
+  "skips": [],
+  "duplicates": [],
+  "excludedXmlCases": [],
+  "observerCasesMissingXml": [],
+  "excludedDefaultXmlSuites": 111,
+  "sixHistoricalOptIns": [
+    {
+      "class": "com.programmesport.visual.rig3d.Candidate3DPreviewTest",
+      "method": "sheets",
+      "observedCases": 1,
+      "success": true
+    },
+    {
+      "class": "com.programmesport.adaptive.EmptyStatesTourCaptureTest",
+      "method": "tourOfEveryUniverseWithAnEmptyJournal",
+      "observedCases": 1,
+      "success": true
+    },
+    {
+      "class": "com.programmesport.adaptive.EmptyStatesTourCaptureTest",
+      "method": "tourOfTheSessionStudio",
+      "observedCases": 1,
+      "success": true
+    },
+    {
+      "class": "com.programmesport.adaptive.GridFinishTourCaptureTest",
+      "method": "light",
+      "observedCases": 1,
+      "success": true
+    },
+    {
+      "class": "com.programmesport.adaptive.GridFinishTourCaptureTest",
+      "method": "dark",
+      "observedCases": 1,
+      "success": true
+    },
+    {
+      "class": "com.programmesport.adaptive.GridFinishTourCaptureTest",
+      "method": "large",
+      "observedCases": 1,
+      "success": true
+    }
+  ],
+  "JUnitOnly": false,
+  "nativeCompileOutcome": "EXECUTED",
+  "lintOutcome": "EXECUTED",
+  "lintCounts": {
+    "Error": 0,
+    "Fatal": 0,
+    "Warning": 98,
+    "Information": 0
+  },
+  "nativeExecuted": false,
+  "deviceExecuted": false,
+  "apkAssembled": false,
+  "ciPublisherCalled": false,
+  "limits": "One full fresh nine-module host run and same-source Android test compilation/Lint. No physical/art/final private visa; S21 D50 pin02a9 is separate."
+}

@@ -1,0 +1,16 @@
+{
+  "repository": "https://github.com/maplibre/maplibre-native",
+  "tag": "android-v13.6.1",
+  "tagObject": "1e968b9fb460678198ca1df2a248bf9b8430126f",
+  "commit": "c7506d6aff3800e946f89e1a51432fc22d1a6534",
+  "path": "src/mln/text/placement.cpp",
+  "sha256": "3ddb946869c86718c55544a8ddae2d17afb5eb974b3bc45373d22b7f57c0519b",
+  "fadeProof": "symbolFadeChange1282-1289 uses transitionOptions.duration;0or transitionsdisabled givesinstant1. hasTransitions1319-1322 uses same duration. getUpdatePeriod1307-1312 minimum300ms is placement recalculation interval, notfade.",
+  "method": "Official GitHub fetch at peeled exactSDKtag; no device/JNI/frame timing measured.",
+  "excerpt": {
+    "path": "/workspace/cw076-maplibre-13.6.1-placement-excerpt.txt",
+    "firstLine": 1282,
+    "lastLine": 1322,
+    "sha256": "149bb6c0a7cb8ece3045ce56027f78de4d508a4ec62f5579ab300c2abb778010"
+  }
+}

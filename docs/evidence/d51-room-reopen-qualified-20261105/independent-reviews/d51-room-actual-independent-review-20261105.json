@@ -1,0 +1,40 @@
+{
+  "checkedUtc": "2026-11-05T11:32:15.644349+00:00",
+  "verdict": "FAVORABLE_ACTUAL_ONE_REAL_ROOM_PERSISTENCE_JOURNEY",
+  "source": "31d4e0dbdd484707dca0e868577a26883b66077b",
+  "tree": "3ef629622a0e7cd53a7cd89274e2dfb8d7c68d46",
+  "actualExit": {
+    "exitCode": 0,
+    "source": "31d4e0dbdd484707dca0e868577a26883b66077b",
+    "finishedUtc": "2026-11-05T11:31:04.773296+00:00",
+    "capturedBy": "actual subprocess.wait, persisted before any source/XML parsing"
+  },
+  "actualCounts": {
+    "PASS": 1,
+    "FAIL": 0,
+    "ERROR": 0,
+    "SKIP": 0
+  },
+  "gatePassed": true,
+  "allCollectedChecksTrue": 23,
+  "executedTestSourceSha256": "81eaad9e8470ae237783d388cceb83a9fe6a7c5a620588de6cd36fee5001889c",
+  "executedTestFullGitBlob": "e1347bb45af8cf9c3901ec19c47f0bdce47bc290",
+  "xmlSha256": "f27712825ccfcbfb4fa4f90244831c921985a8b2b421c31e4ed48714e3000fe8",
+  "acquired": [
+    "RealFormprefill exact2640.123456 doesnotappendcanonicalhistory",
+    "ScriptedgatewayACCESS_REQUIREDatfreshconfirmation causes0append; nocanonicaltestcreated",
+    "Sameoriginproposal refreshed andexplicitUse/Confirm runsAppModelbenchmarkActionSAVE",
+    "OnecanonicalTestResult/BenchmarkRun.result exactdistance2640.123456+720seconds/sameattempt/activity1/historyexact3append",
+    "VMStorecleared+filebackedRoomclosed; newRoominstance/newRepositoryrereadexacthistory/result/activities",
+    "Cleanupoutertrycoversattach/seed/backup/VMinit, nestedfinallyattemptsdispose/close/delete",
+    "SourceSDKhelpers/prerequisites/freshXML/observeridentityunchanged"
+  ],
+  "nativeCompileLint": "NOT_SELECTED; distincte634campaign notsummed",
+  "limits": [
+    "Scriptedprovideraccessdenial isnotactualOSpermissionrevocation orHC/Samsung/Watchphysicalproof",
+    "Softwarearchivekey/syntheticclock nothardwareKeystore/realboot/latencyproof",
+    "ActualfileRoomclose/newinstance/reopen isnotprocessdeath",
+    "No full/globalcomposite/IME/TalkBack/GL/Claudevisa",
+    "No Gradle/ADB/rerun/rootmutationbyreviewer"
+  ]
+}

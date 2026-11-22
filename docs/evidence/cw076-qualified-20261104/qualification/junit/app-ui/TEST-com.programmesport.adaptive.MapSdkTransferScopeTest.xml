@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.MapSdkTransferScopeTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-11-04T01:08:04.792Z" hostname="9539f5c5dc39" time="0.099">
+  <properties/>
+  <testcase name="cancellationRemovesTheScopeAndCancelsItsNativeCall" classname="com.programmesport.adaptive.MapSdkTransferScopeTest" time="0.024"/>
+  <testcase name="remainingBudgetBoundsEncodedAndDecodedBodiesAndDoesNotRetry" classname="com.programmesport.adaptive.MapSdkTransferScopeTest" time="0.05"/>
+  <testcase name="anUnknownLengthBodyAtTheCapFailsWithoutAnExtraUnbudgetedProbe" classname="com.programmesport.adaptive.MapSdkTransferScopeTest" time="0.011"/>
+  <testcase name="encodedCountIsRealAndInternalScopeNeverReachesTheTerminalUrlOrHeaders" classname="com.programmesport.adaptive.MapSdkTransferScopeTest" time="0.012"/>
+  <testcase name="absentOrExpiredScopeCannotAuthorizeAnInternalQuery" classname="com.programmesport.adaptive.MapSdkTransferScopeTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

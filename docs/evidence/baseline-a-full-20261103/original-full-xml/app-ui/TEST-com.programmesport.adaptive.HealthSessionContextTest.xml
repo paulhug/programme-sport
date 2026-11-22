@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.HealthSessionContextTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:32:01.742Z" hostname="9539f5c5dc39" time="0.238">
+  <properties/>
+  <testcase name="realSessionJournalRetainsAnnotationsActionsAndTemporalContextAfterCompletion" classname="com.programmesport.adaptive.HealthSessionContextTest" time="0.201"/>
+  <testcase name="fortyRealSdkReadPermissionsAreDeclaredAndNoWritePermissionIsRequested" classname="com.programmesport.adaptive.HealthSessionContextTest" time="0.033"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

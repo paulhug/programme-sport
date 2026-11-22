@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.ChaptersJourneyTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:18:24.624Z" hostname="9539f5c5dc39" time="18.36">
+  <properties/>
+  <testcase name="recordsAndVoyageDark" classname="com.programmesport.adaptive.ChaptersJourneyTest" time="1.365"/>
+  <testcase name="reducedMotionKeepsTheBookReadable" classname="com.programmesport.adaptive.ChaptersJourneyTest" time="0.859"/>
+  <testcase name="twoYearsBecomeChaptersAndEveryOpeningReturns" classname="com.programmesport.adaptive.ChaptersJourneyTest" time="4.59"/>
+  <testcase name="anEmptyJournalWritesNothingAndSaysSo" classname="com.programmesport.adaptive.ChaptersJourneyTest" time="0.185"/>
+  <testcase name="selfKnowledgeReadsTheEmptyCurrentJournal" classname="com.programmesport.adaptive.ChaptersJourneyTest" time="0.172"/>
+  <testcase name="dark" classname="com.programmesport.adaptive.ChaptersJourneyTest" time="4.335"/>
+  <testcase name="large" classname="com.programmesport.adaptive.ChaptersJourneyTest" time="4.248"/>
+  <testcase name="chapterObjectsExposeOpenAndAskTalkBackActions" classname="com.programmesport.adaptive.ChaptersJourneyTest" time="0.596"/>
+  <testcase name="recordsWallAndBodyVoyageReadTheSameJournal" classname="com.programmesport.adaptive.ChaptersJourneyTest" time="1.104"/>
+  <testcase name="recordsAndVoyageLarge" classname="com.programmesport.adaptive.ChaptersJourneyTest" time="0.901"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+]]></system-err>
+</testsuite>

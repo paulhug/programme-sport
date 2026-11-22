@@ -1,0 +1,14 @@
+{
+  "reviewedUtc": "2026-11-05T11:31:40.496137+00:00",
+  "verdict": "FAVORABLE_BOUNDED",
+  "archiveSha256": "884c3a3d80eabef011cb974033afbe42e02d360813eacebb7deec7ffe634ed88",
+  "originalFilesVerifiedAgainstArchiveAndOrigins": 28,
+  "twoAttemptsSeparate": true,
+  "limits": [
+    "Initial INFRA OS1 remains false",
+    "Retry compile/Lint only, no JUnit/GL/APP/device",
+    "Not every member separately materialized; archive and original paths verified",
+    "No old evidence rewritten"
+  ],
+  "rootDocumentDelta": "Native closed result exact; Room pending and D52 adopted/developing without premature success; favourable reading only"
+}

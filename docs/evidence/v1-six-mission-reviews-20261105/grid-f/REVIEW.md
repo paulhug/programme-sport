@@ -1,0 +1,9 @@
+# Grid : décision bornée V1
+
+Un essai original.large sans sonde n’est **pas décisif** pour expliquer le rouge FullBE ni exclure une intermittence. Je ne recommande pas de créer une nouvelle porte V1 obligatoire sur cette base. Garder la réserve **cause historique UNKNOWN** ; le vert e3e82 est uniquement un échantillon instrumenté (1 cas, 15 paires, 1 essai06, zéro mutation/rejet, aucun retry exercé).
+
+La sonde ajoute réellement lectures/horloges/allocations et écritures : son effet d’ordonnancement n’est pas quantifié. FullBE a refusé une paire incohérente ; les arbres fautifs historiques manquent. Cela ne démontre ni défaut produit, ni correctif causal. Les 34,65 ms observées ne mesurent pas le surcoût total de sonde.
+
+Si Root souhaite expressément un échantillon selon la recette ordinaire sur sa source finale, sélection unique : `com.programmesport.adaptive.GridFinishTourCaptureTest.large`, `GRID_TOUR=1`, variable `GRID_EXERCISE_DIAGNOSTIC` absente (`env -u GRID_EXERCISE_DIAGNOSTIC ...`). Garder toutes les 15 scènes, limites/assertions/gestes, garde stricte 10 s/3 tentatives et conservation des rejets. Aucun full/45 paires/retry de campagne. Source propre exacte, JVM neuve/rapports frais, observer, sortie OS, empreintes source/SDK et paires réelles archivées restent nécessaires. Cette commande de sélection n’est ni un GO ni un lancement.
+
+Un PASS supplémentaire qualifierait seulement cet échantillon non instrumenté ; il ne solderait pas UNKNOWN. Un FAIL impose de conserver les deux arbres et l’image rejetée, puis un discriminant causal avant toute correction. Critère de clôture historique : échec conservé + producteur/action causalement identifié + contre-épreuve sous garde inchangée. À défaut, réserve UNKNOWN explicite dans la livraison, aucun visa esthétique/physique/final déduit. Les décisions de livraison de Claude/Root restent distinctes.

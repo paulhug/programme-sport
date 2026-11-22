@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.EnduranceProgressTest" tests="15" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:03:08.242Z" hostname="9539f5c5dc39" time="0.003">
+  <properties/>
+  <testcase name="explicitCanonicalArbitrationRestoresBenchmarksWithoutChangingOriginalEvidence" classname="com.programmesport.EnduranceProgressTest" time="0.001"/>
+  <testcase name="unsupportedSportsCannotBePresentedAsRunningOrRuckProgress" classname="com.programmesport.EnduranceProgressTest" time="0.0"/>
+  <testcase name="incompleteLatestRemainsVisibleAndCannotBeSkippedToInventACurrentTrend" classname="com.programmesport.EnduranceProgressTest" time="0.0"/>
+  <testcase name="futureOtherSportsAndDuplicateIdsDoNotChangeTheReview" classname="com.programmesport.EnduranceProgressTest" time="0.0"/>
+  <testcase name="plannedAndCancelledRunsNeverCountAsProgress" classname="com.programmesport.EnduranceProgressTest" time="0.001"/>
+  <testcase name="bothReviewMarkerAndUnresolvedConflictEvidenceBlockAnEnduranceBenchmark" classname="com.programmesport.EnduranceProgressTest" time="0.0"/>
+  <testcase name="runningReviewKeepsRawLatestHistoricalRecentAndComparableFactsSeparate" classname="com.programmesport.EnduranceProgressTest" time="0.0"/>
+  <testcase name="unresolvedOlderActivityCannotWinARecordOrEnterARecentComparison" classname="com.programmesport.EnduranceProgressTest" time="0.0"/>
+  <testcase name="ruckComparisonsRequireTheSameKnownCarriedLoadAndComparableDistance" classname="com.programmesport.EnduranceProgressTest" time="0.0"/>
+  <testcase name="invalidFactsNeverProduceAnAllureOrInventedCarriedLoad" classname="com.programmesport.EnduranceProgressTest" time="0.0"/>
+  <testcase name="knownDistanceRemainsAValidDistanceRecordWhenDurationIsUnknown" classname="com.programmesport.EnduranceProgressTest" time="0.0"/>
+  <testcase name="comparisonIncludesFivePercentBoundariesButNotOtherContexts" classname="com.programmesport.EnduranceProgressTest" time="0.0"/>
+  <testcase name="latestCanonicalConflictRemainsLatestAndCannotBorrowAnOlderTrendOrVolume" classname="com.programmesport.EnduranceProgressTest" time="0.0"/>
+  <testcase name="recentWindowIncludesDayTwentyEightAndRetainsOnlyFiveTrendPoints" classname="com.programmesport.EnduranceProgressTest" time="0.0"/>
+  <testcase name="unknownLatestRuckLoadAndModifiedContextsBlockComparison" classname="com.programmesport.EnduranceProgressTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

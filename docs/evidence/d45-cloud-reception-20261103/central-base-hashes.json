@@ -1,0 +1,15 @@
+{
+  "app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt": "38fd5ed527c976d5ff7fa12a6e616027721de02cbe113fca6bc52a32cbadbe0f",
+  "app-ui/src/main/kotlin/com/programmesport/adaptive/CloudAssistant.kt": "8ca8cb44525d6d40cd0a4f3fc1996451bc81bf11d16191cf70170595b3591ce4",
+  "app-ui/src/test/kotlin/com/programmesport/adaptive/CloudReceptionContractTest.kt": "e0eba002df59a8de3ac845073ac2f01fd7b5e3c480683aaa8f2c3b797ef8cafe",
+  "app-ui/src/test/kotlin/com/programmesport/adaptive/CloudResponseSizeTest.kt": "4bf39e715689ce73ba8215339572c697e2a2f9a9b3cfc2ce43e33d75901703e9",
+  "engine-core/src/main/kotlin/com/programmesport/AnthropicProtocol.kt": "7a1178b41d00615cf7864de2ccda01c264f70d784225a2028918665d37fab108",
+  "engine-core/src/main/kotlin/com/programmesport/CloudBudgetLedger.kt": "3e7a710d79eca61bea12a016eab27c72cf0b17da5b43249bfe7ef3dd267ac37f",
+  "engine-core/src/main/kotlin/com/programmesport/MistralProtocol.kt": "6e49eee8e87c1ff3c80201e15188e4263cfb8595994461ce298878d23e18946e",
+  "engine-core/src/test/kotlin/com/programmesport/MistralProtocolTest.kt": "8e7c80ea83576a3eeb6340f6b1c9ba201706dfb3f4e8ededad254f3a1271f9ad",
+  "app-ui/src/test/kotlin/com/programmesport/adaptive/CloudD45SpendingTest.kt": null,
+  "app-ui/src/test/kotlin/com/programmesport/adaptive/CloudWebRiskPreferencesTest.kt": null,
+  "engine-core/src/main/kotlin/com/programmesport/CloudRequestBounds.kt": null,
+  "engine-core/src/test/kotlin/com/programmesport/CloudD45BoundsTest.kt": null,
+  "app-ui/src/test/kotlin/com/programmesport/adaptive/CloudAccessRevocationTest.kt": "320e0e0029c35adb45e19fc91266ade7a9c2676997a85b77c763e5cf1299e1c6"
+}

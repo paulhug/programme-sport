@@ -1,0 +1,15 @@
+{
+  "parentSource": "0e5b6ea68474076d40d156518834329dc35525ae",
+  "childSource": "83415aad58f67e2031fcca7975827b9fa2c6917f",
+  "changedInputs": [
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/DigitalBody2027.kt",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/DigitalBodyFirstUsefulStateTest.kt"
+  ],
+  "retainedCasesAtParentSource": 31,
+  "retainedGroups": {
+    "engine-core": 9,
+    "experience-2027": 10,
+    "app-camera": 12
+  },
+  "retentionIsNotNewExecution": true
+}

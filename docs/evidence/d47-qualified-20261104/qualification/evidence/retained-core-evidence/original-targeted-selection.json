@@ -1,0 +1,35 @@
+{
+  "engine-core": [
+    "com.programmesport.regional.RegionalOfflineStyleTest",
+    "com.programmesport.regional.RegionalOpenMapTilesTest",
+    "com.programmesport.regional.RegionalVectorDownloadTest",
+    "com.programmesport.regional.RegionalVectorParentZoomPlanTest",
+    "com.programmesport.regional.RegionalVectorPublicationBoundaryTest",
+    "com.programmesport.map.VectorBasemapTest"
+  ],
+  "app-ui": [
+    "com.programmesport.adaptive.MapLibreSdkTransportTest",
+    "com.programmesport.adaptive.MapLibreStyleTest",
+    "com.programmesport.adaptive.MapLibreTransportTest",
+    "com.programmesport.adaptive.MapLibreContentWriterTest",
+    "com.programmesport.adaptive.MapLibreVectorContentCacheTest",
+    "com.programmesport.adaptive.MapLibreVectorRendererTest",
+    "com.programmesport.adaptive.MapNavigationAdmissionTest",
+    "com.programmesport.adaptive.MapNavigationPrefetchTest",
+    "com.programmesport.adaptive.MapSdkTransferScopeTest",
+    "com.programmesport.adaptive.RegionVectorSdkDownloadTransportTest",
+    "com.programmesport.adaptive.RegionalMapDownloadControllerTest",
+    "com.programmesport.adaptive.MapBackgroundPolicyTest",
+    "com.programmesport.adaptive.RegionalDownloadPanelTest",
+    "com.programmesport.adaptive.MapLibreRegionalProductStyleTest",
+    "com.programmesport.adaptive.MapLibreRasterContentCacheTest",
+    "com.programmesport.adaptive.MapLibreAuthorizedCacheTest",
+    "com.programmesport.adaptive.MapLibreCancellationBoundaryTest",
+    "com.programmesport.adaptive.MapLibreDiskAdmissionTest",
+    "com.programmesport.adaptive.MapLibreRasterPurgeTest",
+    "com.programmesport.adaptive.MapLayersTest",
+    "com.programmesport.adaptive.OutdoorMapLocationTest"
+  ],
+  "additionalTask": ":app-ui:compileDebugAndroidTestKotlin",
+  "receiptSha256": "3674143b40717466e6e5eeea8a460297fe1d531c54788b42b2462dd0a1c1d796"
+}

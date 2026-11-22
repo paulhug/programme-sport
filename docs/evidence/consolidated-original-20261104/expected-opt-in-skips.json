@@ -1,0 +1,32 @@
+[
+  {
+    "module": "exercise-visual-2027",
+    "class": "com.programmesport.visual.rig3d.Candidate3DPreviewTest",
+    "case": "sheets"
+  },
+  {
+    "module": "app-ui",
+    "class": "com.programmesport.adaptive.EmptyStatesTourCaptureTest",
+    "case": "tourOfEveryUniverseWithAnEmptyJournal"
+  },
+  {
+    "module": "app-ui",
+    "class": "com.programmesport.adaptive.EmptyStatesTourCaptureTest",
+    "case": "tourOfTheSessionStudio"
+  },
+  {
+    "module": "app-ui",
+    "class": "com.programmesport.adaptive.GridFinishTourCaptureTest",
+    "case": "dark"
+  },
+  {
+    "module": "app-ui",
+    "class": "com.programmesport.adaptive.GridFinishTourCaptureTest",
+    "case": "large"
+  },
+  {
+    "module": "app-ui",
+    "class": "com.programmesport.adaptive.GridFinishTourCaptureTest",
+    "case": "light"
+  }
+]

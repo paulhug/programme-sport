@@ -75,25 +75,32 @@ class Training2027JourneyTest {
     }
 
     private fun show(store: Store, minimize: (() -> Unit)? = null, elapsedFr: String? = null, pain: (() -> Unit)? = null,
-        next: NextAfterSessionScene? = null, openNext: ((String) -> Unit)? = null) = compose.setContent {
+        next: NextAfterSessionScene? = null, openNext: ((String) -> Unit)? = null,
+        liveAdapt: ((LiveAdaptationSignal) -> Unit)? = null, nextUnavailableFr: String? = null,
+        nextLoad: (String) -> NextSetLoadProposal? = { null }) = compose.setContent {
+        CompositionLocalProvider(LocalNextSetLoad provides nextLoad) {
         MaterialTheme(colorScheme = sportColors(false), typography = SportTypography, shapes = SportShapes) {
             val s = store.session
             if (s.finished == null) TrainingLive2027(
                 LiveSessions.scene(LiveInputs(s, exercises, ProbeClock(store.wall, store.mono, BOOT))),
                 store.timers, busy = false, send = store::send, openExercise = {},
-                tools = TrainingTools(pain = pain, timeline = { TrainingReports.timeline(s, exercises, ZoneId.of("Europe/Paris")) }),
-                cue = store.cue, elapsedFr = elapsedFr, newId = { "set-${s.actual.size + 1}" }, now = { store.wall }, minimize = minimize)
+                tools = TrainingTools(pain = pain, timeline = { TrainingReports.timeline(s, exercises, ZoneId.of("Europe/Paris")) }, liveAdapt = liveAdapt),
+                cue = store.cue, elapsedFr = elapsedFr, newId = { "set-${s.actual.size + 1}" }, now = { store.wall }, minimize = minimize,
+                // Load steps are offered only for confirmed equipment (LiveSetLoadSteps): the bench bar is confirmed here.
+                inventory = listOf(Equipment("bar20", "Barre de démonstration", LoadKind.BAR_TOTAL, values = listOf(57.5, 60.0, 62.5), tare = 20.0, confirmed = true)))
             else TrainingRecap2027(TrainingReports.of(s, exercises, DurationView.Elapsed(s.finished!! - s.started), ZoneId.of("Europe/Paris")),
                 onClose = {}, openExercise = {}, send = store::send,
                 correction = { id -> s.actual.find { it.id == id }?.let { r -> SetDraft.correcting(s.plan.steps.first { it.id == r.step }, r) } },
-                next = next, openNext = openNext)
+                next = next, openNext = openNext, nextUnavailableFr = nextUnavailableFr)
+        }
         }
     }
 
     private fun tap(tag: String) = compose.onNodeWithTag(tag).performScrollTo().performClick()
     private fun text(tag: String) = compose.onNodeWithTag(tag, useUnmergedTree = true).fetchSemanticsNode().config
         .getOrNull(androidx.compose.ui.semantics.SemanticsProperties.Text)?.joinToString("") { it.text }.orEmpty()
-    private fun bottom(tag: String) = compose.onNodeWithTag(tag).performClick()
+    // At large text sizes the commands join the scrolling content: reach them as a person would.
+    private fun bottom(tag: String) = compose.onNodeWithTag(tag).also { node -> runCatching { node.performScrollTo() } }.performClick()
     /** Un texte affiché quelque part sous le nœud [tag] (les cartes ne fusionnent pas toutes leurs lignes). */
     private fun assertUnder(tag: String, text: String) = assertTrue("« $text » sous $tag",
         compose.onAllNodes(hasAnyAncestor(hasTestTag(tag)) and hasText(text, substring = true, ignoreCase = true), useUnmergedTree = true)
@@ -123,6 +130,103 @@ class Training2027JourneyTest {
         assertEquals(12, result.reps); assertEquals(55.5, result.load.kg!!, 0.0)
         assertEquals(LoadKind.BAR_TOTAL, result.load.kind); assertEquals(20.0, result.load.tare!!, 0.0)
         assertEquals(before.actual.size + 1, store.session.actual.size)
+    }
+
+    @Test fun strengthEffortCanBeReportedAsRpeWithoutInventingRir() {
+        val store = Store(); show(store); throughWarmup(store)
+        tap("training-rir-2")
+        val before = store.session
+        tap("training-effort-mode-rpe")
+        assertFalse("Changer d’échelle ne convertit pas un ressenti", text("training-validate").contains("RIR"))
+        assertFalse("Le RPE reste inconnu avant un choix", text("training-validate").contains("RPE"))
+        compose.onNodeWithTag("training-rpe-9").performScrollTo().performClick()
+        assertEquals("Le ressenti prépare seulement la saisie", before, store.session)
+        compose.onNodeWithTag("training-validate").assertTextContains("RPE 9", substring = true)
+        bottom("training-validate")
+        val result = store.session.actual.last()
+        assertEquals(9.0, result.rpe!!, 0.0)
+        assertNull("Aucune conversion de RPE en répétitions en réserve", result.rir)
+        tap("training-finish")
+        bottom("training-finish-confirm")
+        tap("training-correct-${result.id}")
+        tap("training-correct-rpe-8")
+        assertEquals("Une correction reste un brouillon jusqu'à Enregistrer", result, store.session.actual.last())
+        tap("training-correct-save")
+        val corrected = store.session.actual.last()
+        assertEquals(result.id, corrected.id)
+        assertEquals(result.at, corrected.at)
+        assertEquals(8.0, corrected.rpe!!, 0.0)
+        assertNull(corrected.rir)
+    }
+
+    @Test
+    @Config(qualifiers = "fr-rFR-w360dp-h800dp")
+    fun setMetricsAndControlsStayUsableAtTwoHundredPercent() {
+        val store = Store()
+        compose.setContent {
+            val baseDensity = androidx.compose.ui.platform.LocalDensity.current
+            CompositionLocalProvider(androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(baseDensity.density, 2f)) {
+                MaterialTheme(colorScheme = sportColors(true), typography = SportTypography, shapes = SportShapes) {
+                    val session = store.session
+                    TrainingLive2027(LiveSessions.scene(LiveInputs(session, exercises, ProbeClock(store.wall, store.mono, BOOT))),
+                        store.timers, false, store::send, openExercise = {}, newId = { "set-${session.actual.size + 1}" }, now = { store.wall },
+                        inventory = listOf(Equipment("bar20", "Barre de démonstration", LoadKind.BAR_TOTAL, values = listOf(57.5, 60.0, 62.5), tare = 20.0, confirmed = true)))
+                }
+            }
+        }
+        throughWarmup(store)
+        val value = compose.onNodeWithTag("training-load-value", useUnmergedTree = true).performScrollTo()
+        val layouts = mutableListOf<androidx.compose.ui.text.TextLayoutResult>()
+        value.performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.GetTextLayoutResult) { it(layouts) }
+        assertTrue("Le chiffre complet est mis en page", layouts.isNotEmpty())
+        assertFalse("La charge ne s'écrase pas entre les commandes à 200 %", layouts.any { it.hasVisualOverflow })
+        val before = store.session
+        tap("training-load-minus")
+        assertEquals(before, store.session)
+        assertEquals("57,5 kg", text("training-load-value"))
+        bottom("training-validate")
+        assertEquals(57.5, store.session.actual.last().load.kg!!, 0.0)
+    }
+
+    @Test fun aLowerAvailableLoadOnlyPreparesTheNextDraftUntilValidation() {
+        val store = Store()
+        val inventory = listOf(Equipment("bar20", "Barre de démonstration", LoadKind.BAR_TOTAL,
+            values = listOf(20.0, 50.0, 60.0), tare = 20.0, confirmed = true))
+        show(store, nextLoad = { id ->
+            val step = plan.steps.firstOrNull { it.id == id }
+            val previous = store.session.actual.lastOrNull { it.step == id }
+            if (step == null || previous == null) null else NextSetLoad.propose(previous, step, inventory)
+        })
+        throughWarmup(store)
+        tap("training-rir-1")
+        bottom("training-validate")
+        val previous = store.session.actual.last()
+        bottom("training-ready")
+        assertEquals("60 kg", text("training-load-value"))
+        val before = store.session
+        tap("training-next-load-prepare")
+        assertEquals("Préparer la charge n'écrit aucun résultat", before, store.session)
+        assertEquals("50 kg", text("training-load-value"))
+        bottom("training-validate")
+        assertEquals(previous, store.session.actual.first { it.id == previous.id })
+        assertEquals(50.0, store.session.actual.last().load.kg!!, 0.0)
+        assertEquals(2, store.session.actual.last().ordinal)
+    }
+
+    @Test fun askingToAdaptDoesNotValidateTheDraftOrAdvanceTheSession() {
+        val offered = mutableListOf<LiveAdaptationSignal>()
+        val store = Store(); show(store, liveAdapt = { offered += it }); throughWarmup(store)
+        tap("training-reps-minus")
+        val before = store.session
+        val sent = store.sent.size
+        tap("training-too-hard")
+        tap("training-fatigue")
+        assertEquals(listOf(LiveAdaptationSignal.TOO_HARD, LiveAdaptationSignal.FATIGUE), offered)
+        assertEquals(before, store.session)
+        assertEquals(sent, store.sent.size)
+        assertEquals("7", text("training-reps-value"))
+        bottom("training-validate")
+        assertEquals(7, store.session.actual.last().reps)
     }
 
     @Test fun aSetIsAdjustedWithTheThumbAndValidatedExactlyAsShown() {
@@ -258,6 +362,18 @@ class Training2027JourneyTest {
     }
 
     /** CV-SEANCE-6 : sans série, l'arrêt ne promet pas « sans enregistrer » ; la séance reste dans l'historique, abandonnée. */
+    @Test fun aFailedNextSessionCalculationStillLeavesTheActualReviewUsable() {
+        val failure = "La suite n’a pas pu être calculée. Tu peux retrouver ton programme depuis Jour."
+        val store = Store(); show(store, nextUnavailableFr = failure)
+        throughWarmup(store)
+        tap("training-finish")
+        bottom("training-finish-confirm")
+        compose.onNodeWithTag("training-recap-reading").performScrollTo().assertExists()
+        compose.onNodeWithTag("training-recap-change").performScrollTo().assertTextEquals(failure)
+        compose.onNodeWithText("Calcul de la suite…").assertDoesNotExist()
+        assertEquals(1, store.session.actual.size)
+    }
+
     @Test fun stoppingWithoutAnySetSaysTheSessionStaysInTheHistory() {
         val store = Store(); show(store)
         compose.onNodeWithTag("training-finish").assertTextEquals("Arrêter la séance")
@@ -290,8 +406,8 @@ class Training2027JourneyTest {
         compose.onNodeWithText("Signaler une douleur").assertDoesNotExist()
         tap("training-tools-entry")
         compose.onNodeWithTag("training-tools-sheet").assertExists()
-        compose.onNodeWithText("SIGNALER ET CONSULTER").assertExists()
-        compose.onNodeWithText("FIN DE SÉANCE").assertExists()
+        compose.onNodeWithText("Signaler et consulter").assertExists()
+        compose.onNodeWithText("Fin de séance").assertExists()
         compose.onNodeWithText("Signaler une douleur").performClick()
         assertEquals(1, pains)
         compose.onNodeWithTag("training-tools-sheet").assertDoesNotExist()

@@ -1,0 +1,13 @@
+JUnit version 4.13.2
+.....CW078 HOST_ONLY facts=10000 initial_projection_ns=156994936 raw_repeat_ns=[61831511, 63962000, 40500577] projection_repeat_ns=[29788689, 28302406, 12551943]; not S21, no250ms acceptance claimed
+..........Chapters C-18 — banc comparatif avant/après (même JVM=21.0.12.1, Linux/amd64) ; oracle = algorithme d'origine 21e629f ; mesures entrelacées, médiane retenue.
+Chapters C-18 — 36 activités / 5 ans : faits=36, séries=24, chapitres=67 ; AVANT (oracle) médiane 2 ms [2/2/2/1/1] ; APRÈS médiane 2 ms [3/2/2/2/1] ; ×1.0
+Chapters C-18 — 2 000 activités / 5 ans (≈400 séances closes) : faits=2000, séries=1206, chapitres=67 ; AVANT (oracle) médiane 32 ms [32/39/30/39/31] ; APRÈS médiane 8 ms [8/8/8/8/9] ; ×4.0
+Chapters C-18 — 10 000 activités / 5 ans (≈2 000 séances closes) : faits=10000, séries=5856, chapitres=67 ; AVANT (oracle) médiane 138 ms [138/166/135] ; APRÈS médiane 35 ms [35/34/38] ; ×3.9
+..Chapters C-18 — benchmark informatif (aucun seuil CI) : activités=1990, séances closes=357, séries=1785, tests=92, objectifs=7 ; JVM=21.0.12.1, Linux/amd64 ; cible documentaire : 250 ms sur S21+, non démontrable ici ; le 60 FPS de la galerie dépend de l'UI.
+Chapters C-18 — lecture froide 9 ms ; lectures répétées 8/8/13/8/8 ms ; weeks sur 56 chapitres mensuels 9 ms ; années=5, moments=193.
+......
+Time: 2.927
+
+OK (23 tests)
+

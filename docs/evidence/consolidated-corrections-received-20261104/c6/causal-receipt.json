@@ -1,0 +1,28 @@
+{
+  "patch": "/tmp/ambition-c6-readiness.patch",
+  "sha256": "4993a0713335e6e02488dfaad206f0f7e9f29f120427a08fa7d531fa56f933b9",
+  "sourceHashes": {
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/AmbitionC6ApplicationJourneyTest.kt": "2c8e9bfc23b80cfb493c14b56a4218d842ea980dcf756d3fc84d847b44d9445f",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/ProductNavigation.kt": "5cd6c7799d8fabae25055f737b5e6cc52773c90e3f1a309c5e9169e1d5de9047",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/JourneySupport.kt": "6b0d73abd64da1c8eb22fdb10fa7c23384345dd7fe86c92073654c3724af30d8",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt": "f13f7823e2dc2240a4834cc7952030f2c106757052b3f7bc5fe50c44f8cac1ba"
+  },
+  "failure": "consolidated runtime timeout20s C6 line30 after repositoryFixture reset",
+  "causalPath": "repositoryFixture returns once IO completes, no fullMain drain; loaded&&semantics skips synchronization while loadedfalse; awaitOrDump unconditionally synchronizes roots before same predicate",
+  "timeoutUnchangedMs": 20000,
+  "productionChanged": false,
+  "testsExecuted": false,
+  "limits": "Runtime qualification pending parent; no Android/device performance claim.",
+  "sourcePin": "8f6d13628da50a0b129f45f19571873b9b79cd1a",
+  "baseline": {
+    "file": "baseline-pass.xml",
+    "timeSeconds": 2.481,
+    "failureCount": 0
+  },
+  "runtimeRed": {
+    "originalLog": "/workspace/qualification-consolidated-final/consolidated.log",
+    "excerpt": "runtime-red-excerpt.txt",
+    "originalLogSha256": "9e4c0b61c14df7da174010eae58e559733548df52d1694124464f138dfc880ef"
+  },
+  "status": "Patch accepted by root; targeted runtime rerun pending after fullsuite. No green result claimed."
+}

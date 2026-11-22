@@ -1,0 +1,13 @@
+{
+  "patch": "/workspace/cw082-camera-read-ahead-evidence/combined.patch",
+  "patchSha256": "13555fd598b8319c166316f453892e09f93a2b087b62df7a9d83e19df8f34f58",
+  "receivedSources": {
+    "experience-2027/src/test/kotlin/com/programmesport/experience/outdoor/OutdoorCameraReadAheadStoreTest.kt": "07aa2bd09b9439e176e106b5f7ac5753cf68a8240fca0ba6659df761018697d1",
+    "experience-2027/src/main/kotlin/com/programmesport/experience/outdoor/OutdoorUniverseStore.kt": "09b8d921b776617b584aba151aefa5982cd0ad94cab01074a4592973462e4d8c",
+    "data-local/src/main/kotlin/com/programmesport/EncryptedOutingPersistence.kt": "c57f9db0ad92c38c7be9a2b1d98c00c44886b3f1637e934c42c9b3ca22e34b72",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorCameraReadAheadOwnerTest.kt": "8c3dfa6152784f7aeec90dfe8275386b3e7f7fc7f1ba8c620aa0e2204bd510b9",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt": "4feebba0076ee6afd7bc4c573ca14d6f6909ef04a6b024872888d3ab4e299e92",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt": "17d6364d34f02a69da5b78fe97e5629e34e2753487060d4cc8bf02b12ddef4f1",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorCameraOwner.kt": "5447593bacebb123f0080bbd4a20a2961a702a8b5cb46ef3ed74fea1a6df729c"
+  }
+}

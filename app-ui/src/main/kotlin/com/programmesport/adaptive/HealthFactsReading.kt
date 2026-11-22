@@ -1,6 +1,7 @@
 package com.programmesport.adaptive
 
 import com.programmesport.healtharchive.*
+import com.programmesport.ScreenFailures
 import java.math.BigDecimal
 import java.time.*
 
@@ -24,6 +25,13 @@ import java.time.*
  *  - une fenêtre refusée (trop longue ou trop dense) produit un refus entier, jamais un extrait.
  */
 internal object HealthFacts {
+    /** Sport scope uses the existing canonical projections and daily-provider aggregates, never a raw sum. */
+    suspend fun sport(data: HealthDataStore, type: String, window: Window, zone: ZoneId,
+        port: HealthSportFacts.Port = HealthSportFacts.archive(data)): Read<HealthSportFacts.Facts> =
+        HealthSportFacts.read(port, type, window, zone)
+    suspend fun sportCatalog(data: HealthDataStore, window: Window, zone: ZoneId,
+        port: HealthSportFacts.Port = HealthSportFacts.archive(data)): Read<List<HealthSportFacts.FamilyState>> =
+        HealthSportFacts.catalog(port, window, zone)
 
     /** Fenêtre bornée d'une question : aujourd'hui, 7, 30, 90 jours ou période datée. */
     data class Window(val from: LocalDate, val through: LocalDate) {
@@ -53,7 +61,10 @@ internal object HealthFacts {
 
     private suspend fun <T> bounded(data: HealthDataStore, window: Window, zone: ZoneId,
         facts: (DashboardRead) -> T): Read<T> {
-        val read = readDashboard(data, window.from, window.through, zone)
+        // A first read may itself prepare the index/projection, which changes the archive stamp it compares at the
+        // end: that read reports "limited" although nothing is dense. Re-read (bounded) before refusing.
+        var read = readDashboard(data, window.from, window.through, zone)
+        repeat(2) { if (read.limited) read = readDashboard(data, window.from, window.through, zone) }
         if (read.limited) return Read(window, zone, null, true, DENSE_REFUSAL_FR, SHORTER_FR, LIMITS_FR)
         return Read(window, zone, facts(read), false, null, null, LIMITS_FR)
     }
@@ -155,7 +166,9 @@ internal object HealthFacts {
         /** Problèmes réels de la série ce jour (OVERLAP, DUPLICATE_INTERVAL…), jamais vides pour un total absent. */
         val issues: List<String>,
         /** La lecture couvre ce jour entier ; sinon le jour reste indicatif, jamais complet. */
-        val covered: Boolean) {
+        val covered: Boolean,
+        /** Provider cache reading time, when supplied; never replaced by this Assistant request time. */
+        val dailyReadAt: Instant? = null) {
         override fun toString() = "HealthFacts.StepsDay(REDACTED)"
     }
 
@@ -166,7 +179,32 @@ internal object HealthFacts {
         override fun toString() = "HealthFacts.StepsSeries(REDACTED)"
     }
 
-    suspend fun steps(data: HealthDataStore, window: Window, zone: ZoneId): Read<List<StepsSeries>> =
+    /** V1.1 lot 5 : les totaux journaliers (Samsung Health d'abord, jamais additionnés) passent avant les pas bruts. */
+    suspend fun steps(data: HealthDataStore, window: Window, zone: ZoneId): Read<List<StepsSeries>> {
+        val revision=data.changes.value
+        val presentation=data.presentationEpoch.value
+        val raw = rawSteps(data, window, zone)
+        val totals = runCatching { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            data.healthConnectDailyTotals(window.from, window.through.plusDays(1), zone) } }.getOrElse {
+                if(it is kotlin.coroutines.cancellation.CancellationException || ScreenFailures.fatal(it))throw it
+                // Daily totals are an addition: when they cannot be read, the raw step series stay the honest answer.
+                emptyList()
+            }
+            .filter { it.type == "StepsRecord" && it.value != null }
+        if(data.changes.value!=revision || data.presentationEpoch.value!=presentation)
+            return Read(window,zone,null,true,"Les sources ou tes corrections ont changé pendant la lecture.","Réessaie pour relire les faits à jour.",LIMITS_FR)
+        if (totals.isEmpty() || raw.data == null) return raw
+        val daily = StepsSeries("Totaux du jour (Samsung Health d'abord, autres sources seulement les jours sans Samsung)", "health_connect_daily_totals",
+            totals.sortedBy { it.day }.map { t ->
+                val day=LocalDate.parse(t.day)
+                StepsDay(day, "count", 1, BigDecimal.valueOf(t.value!!).setScale(0, java.math.RoundingMode.HALF_UP), emptyList(),
+                    !Instant.parse(t.readAt).isBefore(day.plusDays(1).atStartOfDay(zone).toInstant()),
+                    dailyReadAt=Instant.parse(t.readAt)) },
+            "count")
+        return raw.copy(data = listOf(daily) + raw.data)
+    }
+
+    private suspend fun rawSteps(data: HealthDataStore, window: Window, zone: ZoneId): Read<List<StepsSeries>> =
         bounded(data, window, zone) { read ->
             val observations = read.intervalObservations.filter { it.metric == "steps" }
             observations.groupBy { it.sourceKey }.map { (sourceKey, series) ->

@@ -96,4 +96,8 @@ data class PlaceResult(
     val categories: List<String> = emptyList(),
     /** Champ `type` du géocodeur (`housenumber`, `municipality`, `street`, `locality`). */
     val ignType: String? = null,
+    /** Pays ISO 3166-1 alpha-2 tel que le géocodeur le donne (« FR » pour l'IGN) ; null s'il ne le dit pas. */
+    val countryCode: String? = null,
+    /** Importance OpenStreetMap reçue de Photon (rang de lieu), plus grand = plus important ; null sinon. */
+    val importance: Double? = null,
 )

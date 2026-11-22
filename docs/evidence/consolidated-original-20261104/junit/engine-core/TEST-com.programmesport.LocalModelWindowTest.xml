@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.LocalModelWindowTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-11-04T01:59:59.573Z" hostname="9539f5c5dc39" time="0.002">
+  <properties/>
+  <testcase name="ramener un profil ne fait rien quand il tient deja" classname="com.programmesport.LocalModelWindowTest" time="0.0"/>
+  <testcase name="tout modele installable peut contenir une vraie conversation" classname="com.programmesport.LocalModelWindowTest" time="0.0"/>
+  <testcase name="ramener un profil garde une sortie utilisable" classname="com.programmesport.LocalModelWindowTest" time="0.001"/>
+  <testcase name="un modele trop court pour l'extraction l'annonce dans son blocage" classname="com.programmesport.LocalModelWindowTest" time="0.0"/>
+  <testcase name="tout modele installable a une adresse de telechargement" classname="com.programmesport.LocalModelWindowTest" time="0.0"/>
+  <testcase name="le defaut reste le modele a empreinte epinglee" classname="com.programmesport.LocalModelWindowTest" time="0.0"/>
+  <testcase name="les identifiants du catalogue sont uniques" classname="com.programmesport.LocalModelWindowTest" time="0.001"/>
+  <testcase name="un chargement lent n est pas le delai d un tour" classname="com.programmesport.LocalModelWindowTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

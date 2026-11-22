@@ -1,0 +1,90 @@
+{
+  "Source": "d5508548576cb00913c93b6919eb8e530cfc8a35",
+  "Tree": "528d396eae4c7d10b9ca2f5d53329796833b85d1",
+  "RuntimeFile": "C:\\Users\\emman\\AppData\\Local\\Temp\\e27-qualification-20261103\\android-mandate18-recovery-evidence\\gradle-test-runtime.json",
+  "RuntimeSha256": "6D507758D3E63AF5A9BA375B67FACE82D885AFEAEA2FFF8FEDFF1258BF65BBC1",
+  "Profile": "Debug Samsung; D20=false",
+  "RobolectricDependencyDir": "C:\\Users\\emman\\AppData\\Local\\Temp\\e27-regression-sdks",
+  "Selectors": [
+    "com.programmesport.adaptive.DigitalBodyComparisonAccessibilityTest"
+  ],
+  "Overlays": [
+    {
+      "Path": "C:\\Users\\emman\\AppData\\Local\\Temp\\e27-qualification-20261103\\android-mandate18-recovery-evidence\\overlays\\body-comparison-a11y-final18-classes",
+      "Classes": [
+        {
+          "Path": "C:\\Users\\emman\\AppData\\Local\\Temp\\e27-qualification-20261103\\android-mandate18-recovery-evidence\\overlays\\body-comparison-a11y-final18-classes\\com\\programmesport\\adaptive\\BodySceneState.class",
+          "Hash": "5CADAEA7C9E8C556A442A098CAFD044402729451A0543145709C189374D1EB53"
+        },
+        {
+          "Path": "C:\\Users\\emman\\AppData\\Local\\Temp\\e27-qualification-20261103\\android-mandate18-recovery-evidence\\overlays\\body-comparison-a11y-final18-classes\\com\\programmesport\\adaptive\\BodySceneState$Failed.class",
+          "Hash": "245FEDAC56C58ACEF70516FB84CEFA709CFFB852AC56686CA53023F733F0E5A4"
+        },
+        {
+          "Path": "C:\\Users\\emman\\AppData\\Local\\Temp\\e27-qualification-20261103\\android-mandate18-recovery-evidence\\overlays\\body-comparison-a11y-final18-classes\\com\\programmesport\\adaptive\\BodySceneState$Read.class",
+          "Hash": "655C7ECC52A239B70857E1ACCDCB1F2CA18AFEE9C1ED5CC77C7FC9B1A690AB7E"
+        },
+        {
+          "Path": "C:\\Users\\emman\\AppData\\Local\\Temp\\e27-qualification-20261103\\android-mandate18-recovery-evidence\\overlays\\body-comparison-a11y-final18-classes\\com\\programmesport\\adaptive\\BodySceneState$Reading.class",
+          "Hash": "6FA846BE61B67E05759750C2E5B15944643B571381394687C3D1D1315BB388B2"
+        },
+        {
+          "Path": "C:\\Users\\emman\\AppData\\Local\\Temp\\e27-qualification-20261103\\android-mandate18-recovery-evidence\\overlays\\body-comparison-a11y-final18-classes\\com\\programmesport\\adaptive\\ComposableSingletons$DigitalBody2027Kt.class",
+          "Hash": "A8EA7CE2923E6C7C06D45A19A29E6F7ADF416183B40BF46C9770EFF81456BF6C"
+        },
+        {
+          "Path": "C:\\Users\\emman\\AppData\\Local\\Temp\\e27-qualification-20261103\\android-mandate18-recovery-evidence\\overlays\\body-comparison-a11y-final18-classes\\com\\programmesport\\adaptive\\DigitalBody2027Kt.class",
+          "Hash": "B75F7501F1172F2ECBB6C0ED335684485A505906738F2551B3E335E667955FF9"
+        },
+        {
+          "Path": "C:\\Users\\emman\\AppData\\Local\\Temp\\e27-qualification-20261103\\android-mandate18-recovery-evidence\\overlays\\body-comparison-a11y-final18-classes\\com\\programmesport\\adaptive\\DigitalBody2027Kt$BodyShareSheet$1$1$4$1$1.class",
+          "Hash": "BB51A057D53B225EC54ECE0B59391BCB25194AA6365443DB65D001E81A6D8E80"
+        },
+        {
+          "Path": "C:\\Users\\emman\\AppData\\Local\\Temp\\e27-qualification-20261103\\android-mandate18-recovery-evidence\\overlays\\body-comparison-a11y-final18-classes\\com\\programmesport\\adaptive\\DigitalBody2027Kt$BodyShareSheet$1$1$4$1$1$name$1.class",
+          "Hash": "9F9263E958EA955C4FA983B23D8FB65BD0E036FCC8F4BCEB86C54C6402789C09"
+        },
+        {
+          "Path": "C:\\Users\\emman\\AppData\\Local\\Temp\\e27-qualification-20261103\\android-mandate18-recovery-evidence\\overlays\\body-comparison-a11y-final18-classes\\com\\programmesport\\adaptive\\DigitalBody2027Kt$BodyShareSheet$image$2$1.class",
+          "Hash": "52DD18FB7545C67EEC2616728A9FAAD237A542EDF48D9269FAB061A7217967B2"
+        },
+        {
+          "Path": "C:\\Users\\emman\\AppData\\Local\\Temp\\e27-qualification-20261103\\android-mandate18-recovery-evidence\\overlays\\body-comparison-a11y-final18-classes\\com\\programmesport\\adaptive\\DigitalBody2027Kt$BodyShareSheet$image$2$1$1.class",
+          "Hash": "7467845FD0313D8CFD9D411CE43F96C4B3F6FDB5534E2534319FB32A6091F44F"
+        },
+        {
+          "Path": "C:\\Users\\emman\\AppData\\Local\\Temp\\e27-qualification-20261103\\android-mandate18-recovery-evidence\\overlays\\body-comparison-a11y-final18-classes\\com\\programmesport\\adaptive\\DigitalBody2027Kt$BodyVoyageControls$1$1.class",
+          "Hash": "5CE7CDCA8E48AEE9DBE5ABBEB5D2F6CC9BBE985660EE2D54D267BD3779E96179"
+        },
+        {
+          "Path": "C:\\Users\\emman\\AppData\\Local\\Temp\\e27-qualification-20261103\\android-mandate18-recovery-evidence\\overlays\\body-comparison-a11y-final18-classes\\com\\programmesport\\adaptive\\DigitalBody2027Kt$BodyVoyageControls$2$1.class",
+          "Hash": "40A7C93F0100A74C74B30E26BB535A3DCF6A3FF73BE3B91428BD7BE4451521A0"
+        },
+        {
+          "Path": "C:\\Users\\emman\\AppData\\Local\\Temp\\e27-qualification-20261103\\android-mandate18-recovery-evidence\\overlays\\body-comparison-a11y-final18-classes\\com\\programmesport\\adaptive\\DigitalBody2027Kt$BodyVoyageControls$3$2$1.class",
+          "Hash": "3A9854863DAC36CA758AD05C8B16B88EA46BA9C701C617908E79A1E523236AC3"
+        },
+        {
+          "Path": "C:\\Users\\emman\\AppData\\Local\\Temp\\e27-qualification-20261103\\android-mandate18-recovery-evidence\\overlays\\body-comparison-a11y-final18-classes\\com\\programmesport\\adaptive\\DigitalBody2027Kt$DigitalBody2027$readingState$2$1.class",
+          "Hash": "A097F28D840283F2B96C9B4109D048E177D040C5E4BB4E1B6BF032866EFD0AEA"
+        },
+        {
+          "Path": "C:\\Users\\emman\\AppData\\Local\\Temp\\e27-qualification-20261103\\android-mandate18-recovery-evidence\\overlays\\body-comparison-a11y-final18-classes\\com\\programmesport\\adaptive\\DigitalBody2027Kt$DigitalBody2027$readingState$2$1$1.class",
+          "Hash": "71B3A05F9EDE9DC363A8BD41EF1AEE303CA1E771725355CBCF284D8C772AA253"
+        },
+        {
+          "Path": "C:\\Users\\emman\\AppData\\Local\\Temp\\e27-qualification-20261103\\android-mandate18-recovery-evidence\\overlays\\body-comparison-a11y-final18-classes\\com\\programmesport\\adaptive\\DigitalBody2027Kt$DigitalBody2027$readingState$2$1$1$WhenMappings.class",
+          "Hash": "0564B5EA5529598BE4F5C485A9A39307BDE409C5B3751C1DD3B76762D69CF3B4"
+        },
+        {
+          "Path": "C:\\Users\\emman\\AppData\\Local\\Temp\\e27-qualification-20261103\\android-mandate18-recovery-evidence\\overlays\\body-comparison-a11y-final18-classes\\com\\programmesport\\adaptive\\DigitalBody2027Kt$WhenMappings.class",
+          "Hash": "AD011D6A5B0933DA8A9BFCD0EBCF50656AC034868DB6A35492CBD012E1E6D3AC"
+        },
+        {
+          "Path": "C:\\Users\\emman\\AppData\\Local\\Temp\\e27-qualification-20261103\\android-mandate18-recovery-evidence\\overlays\\body-comparison-a11y-final18-classes\\com\\programmesport\\adaptive\\DigitalBodyComparisonAccessibilityTest.class",
+          "Hash": "7CB762011C48C5E8438C7D827CFE41396B95DC7321C05E6395AA44572AFF584A"
+        }
+      ]
+    }
+  ]
+}

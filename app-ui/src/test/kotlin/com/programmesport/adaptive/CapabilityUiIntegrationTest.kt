@@ -49,19 +49,21 @@ class CapabilityUiIntegrationTest {
         val missing=CapabilityUi.open("goal","missing",state,pack,opened::add)
         assertEquals(CapabilityError.NOT_FOUND,missing.error);assertEquals(1,opened.size)
         val ai=interpretAssistant(repo,state,pack,null,"Ouvre l’objectif Montagne","navigation")
-        assertEquals(opened.single(),ai.plan.navigation)
-        assertEquals(result.value,ai.plan.capability!!.value)
+        // V1.1 : the turn offers a review action bound to the verified intent; executing it opens the same destination.
+        val reviewed=reviewedCapability(repo,pack,ai.turn)
+        assertEquals(opened.single(),(reviewed.value as CapabilityValue.Destination).navigation)
+        assertEquals(result.value,reviewed.value)
     }
     @Test fun draftSurvivesReviewReconstructionAndOnlyExplicitConfirmationWrites()=test {repo->
         val state=Snapshot(repo.current(),true)
         val ui=CapabilityUi.invoke(CapabilityRequest.PauseGoal("mountain"),state,pack)
         assertTrue(ui.succeeded)
         val ai=interpretAssistant(repo,state,pack,null,"Mets en pause l’objectif Montagne","pause")
-        assertEquals((ui.value as CapabilityValue.Draft).proposal.intents,ai.proposal.intents)
+        // V1.1 : the turn offers a review action; its reviewed draft is exactly the interface draft.
+        val reviewed=(reviewedCapability(repo,pack,ai.turn).value as CapabilityValue.Draft).proposal
+        assertEquals((ui.value as CapabilityValue.Draft).proposal.intents,reviewed.intents)
         assertEquals(GoalStatus.ACTIVE,Snapshot(repo.current(),true).goals.single().status)
-        val rebuilt=assistantProposalFor(repo,Snapshot(repo.current(),true),pack,ai.turn)
-        assertEquals(ai.proposal.intents,rebuilt.intents)
-        repo.confirmAssistant(rebuilt,pack,turnId=ai.turn.id)
+        repo.confirmAssistant(reviewed,pack,turnId=ai.turn.id)
         assertEquals(GoalStatus.PAUSED,Snapshot(repo.current(),true).goals.single().status)
         assertTrue(repo.conversation("pause").single().confirmed)
         val denied=CapabilityUi.invoke(CapabilityRequest.PauseGoal("mountain"),Snapshot(repo.current(),true),pack)

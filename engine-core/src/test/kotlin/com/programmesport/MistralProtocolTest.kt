@@ -33,7 +33,7 @@ class MistralProtocolTest {
     @Test fun costIsCountedFromThePublishedPriceAndTheReservationCoversIt() {
         // 480 jetons lus à 0,70 $/M + 510 écrits à 2,10 $/M ≈ 1 407 micro-euros (0,0014 €).
         assertEquals(1407L, MistralProtocol.costMicros("mistral-large-4", 480, 510))
-        val reserved = MistralProtocol.maximumCostMicros("mistral-large-4", 3000, 600)
+        val reserved = MistralProtocol.maximumCostMicros("mistral-large-4", MistralProtocol.requestBody("mistral-large-4", conversation, "x".repeat(3000), 600))
         assertTrue(reserved >= MistralProtocol.costMicros("mistral-large-4", 1000, 1600))
         // Trente échanges par jour pendant un mois restent très loin d'un plafond de 10 €.
         assertTrue(900 * MistralProtocol.costMicros("mistral-large-4", 3000, 900) < 10_000_000)
@@ -60,12 +60,16 @@ class AnthropicAndRoutingTest {
         assertTrue(AnthropicProtocol.costMicros(AnthropicProtocol.SONNET, 0, 0, cacheRead = 2000) * 9 < AnthropicProtocol.costMicros(AnthropicProtocol.SONNET, 2000, 0))
     }
 
-    @Test fun mistralTakesTheEverydayTurnsAndClaudeTheDemandingOnes() {
+    @Test fun mistralComesFirstAndClaudeTakesOverWhenMistralIsUnavailable() {
         val ok = CloudRouting.Budget(true, 0.1)
+        val noMistral = CloudRouting.Budget(false, 1.0)
+        // Décision du propriétaire (19/11) : Mistral d'abord, même pour une demande exigeante.
         assertEquals(MistralProtocol.DEFAULT_MODEL, CloudRouting.order(false, ok, ok).first().model)
-        assertEquals(AnthropicProtocol.SONNET, CloudRouting.order(true, ok, ok).first().model)
-        // Près du plafond Claude, Haiku remplace Sonnet ; sans Mistral, la conversation courante passe par Claude.
-        assertEquals(AnthropicProtocol.HAIKU, CloudRouting.order(true, ok, CloudRouting.Budget(true, 0.85)).first().model)
+        assertEquals(MistralProtocol.DEFAULT_MODEL, CloudRouting.order(true, ok, ok).first().model)
+        // Relais Claude : Sonnet pour une demande exigeante, Haiku près du plafond Claude.
+        assertEquals(AnthropicProtocol.SONNET, CloudRouting.order(true, ok, ok)[1].model)
+        assertEquals(AnthropicProtocol.SONNET, CloudRouting.order(true, noMistral, ok).first().model)
+        assertEquals(AnthropicProtocol.HAIKU, CloudRouting.order(true, noMistral, CloudRouting.Budget(true, 0.85)).first().model)
         assertEquals(AnthropicProtocol.HAIKU, CloudRouting.order(false, CloudRouting.Budget(false, 1.0), ok).first().model)
         assertTrue(CloudRouting.order(true, CloudRouting.Budget(false, 1.0), CloudRouting.Budget(false, 1.0)).isEmpty())
     }

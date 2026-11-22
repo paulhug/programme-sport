@@ -26,36 +26,28 @@
  <uses-permission android:name="android.permission.health.READ_HEART_RATE_VARIABILITY"/>
  <!-- Detailed health archive: declared READ capabilities; requested only for selected families. -->
  <uses-permission android:name="android.permission.health.READ_ACTIVE_CALORIES_BURNED"/>
- <uses-permission android:name="android.permission.health.READ_BASAL_BODY_TEMPERATURE"/>
  <uses-permission android:name="android.permission.health.READ_BASAL_METABOLIC_RATE"/>
- <uses-permission android:name="android.permission.health.READ_BLOOD_GLUCOSE"/>
  <uses-permission android:name="android.permission.health.READ_BLOOD_PRESSURE"/>
  <uses-permission android:name="android.permission.health.READ_BODY_FAT"/>
  <uses-permission android:name="android.permission.health.READ_BODY_TEMPERATURE"/>
  <uses-permission android:name="android.permission.health.READ_BODY_WATER_MASS"/>
  <uses-permission android:name="android.permission.health.READ_BONE_MASS"/>
- <uses-permission android:name="android.permission.health.READ_CERVICAL_MUCUS"/>
  <uses-permission android:name="android.permission.health.READ_DISTANCE"/>
  <uses-permission android:name="android.permission.health.READ_ELEVATION_GAINED"/>
  <uses-permission android:name="android.permission.health.READ_FLOORS_CLIMBED"/>
  <uses-permission android:name="android.permission.health.READ_HEART_RATE"/>
  <uses-permission android:name="android.permission.health.READ_HEIGHT"/>
  <uses-permission android:name="android.permission.health.READ_HYDRATION"/>
- <uses-permission android:name="android.permission.health.READ_INTERMENSTRUAL_BLEEDING"/>
  <uses-permission android:name="android.permission.health.READ_LEAN_BODY_MASS"/>
- <uses-permission android:name="android.permission.health.READ_MENSTRUATION"/>
  <uses-permission android:name="android.permission.health.READ_MINDFULNESS"/>
  <uses-permission android:name="android.permission.health.READ_NUTRITION"/>
- <uses-permission android:name="android.permission.health.READ_OVULATION_TEST"/>
  <uses-permission android:name="android.permission.health.READ_OXYGEN_SATURATION"/>
  <uses-permission android:name="android.permission.health.READ_POWER"/>
  <uses-permission android:name="android.permission.health.READ_RESPIRATORY_RATE"/>
- <uses-permission android:name="android.permission.health.READ_SEXUAL_ACTIVITY"/>
  <uses-permission android:name="android.permission.health.READ_SKIN_TEMPERATURE"/>
  <uses-permission android:name="android.permission.health.READ_SPEED"/>
  <uses-permission android:name="android.permission.health.READ_TOTAL_CALORIES_BURNED"/>
  <uses-permission android:name="android.permission.health.READ_VO2_MAX"/>
- <uses-permission android:name="android.permission.health.READ_WHEELCHAIR_PUSHES"/>
  <uses-permission android:name="android.permission.health.READ_HEALTH_DATA_HISTORY"/>
  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION"/>
  <!-- Guidage Outdoor : vibrations écran éteint pendant un guidage actif seulement, réglage haptique respecté.
@@ -72,6 +64,7 @@
   <!-- Isolated process for the local LLM native engine: a native crash or OS low-memory
        kill here never takes down the main application process (see InferenceService). -->
   <service android:name=".InferenceService" android:process=":inference" android:exported="false"/>
+  <service android:name=".AssistantTurnService" android:exported="false" android:foregroundServiceType="shortService"/>
   <service android:name=".OutdoorRecordingService" android:exported="false" android:stopWithTask="false" android:foregroundServiceType="location"/>
   <service android:name=".ActiveSessionService" android:exported="false" android:stopWithTask="false" android:foregroundServiceType="specialUse">
    <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="User-started active training session timer with immediate pause/resume controls; no sensor collection, location or automatic result recording."/>
@@ -93,6 +86,17 @@
   </provider>
   <activity android:name=".MainActivity" android:exported="true" android:windowSoftInputMode="adjustResize">
    <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+   <!-- Décision du propriétaire (20/11/2026) : importer un tracé GPX par « Partager » (Strava, AllTrails, fichiers).
+        Seule entrée fichier admise, vérifiée exactement par tools/audit_apk_security.py ; le fichier est lu borné puis analysé. -->
+   <intent-filter>
+    <action android:name="android.intent.action.SEND"/>
+    <category android:name="android.intent.category.DEFAULT"/>
+    <data android:mimeType="application/gpx+xml"/>
+    <data android:mimeType="application/gpx"/>
+    <data android:mimeType="application/xml"/>
+    <data android:mimeType="text/xml"/>
+    <data android:mimeType="application/octet-stream"/>
+   </intent-filter>
   </activity>
   <activity android:name=".HealthPrivacyActivity" android:exported="false"/>
   <activity-alias android:name=".ViewHealthPermissionsActivity" android:targetActivity=".HealthPrivacyActivity" android:exported="true" android:permission="android.permission.START_VIEW_PERMISSION_USAGE">

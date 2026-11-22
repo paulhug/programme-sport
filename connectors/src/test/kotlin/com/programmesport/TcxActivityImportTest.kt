@@ -54,4 +54,10 @@ class TcxActivityImportTest {
         assertThrows(IllegalArgumentException::class.java) {TcxActivityImport.parse("<!DOCTYPE x SYSTEM 'file:///etc/passwd'><x/>".toByteArray(),now)}
         assertThrows(IllegalArgumentException::class.java) {TcxActivityImport.parse(xml("<Lap/>").decodeToString().replace("2026-09-18","2027-09-18").toByteArray(),now)}
     }
+
+    @Test fun aRunIsAttachedToItsCivilDayInTheImportZoneNotUtc() {
+        val bytes=xml("<Lap><TotalTimeSeconds>600</TotalTimeSeconds><DistanceMeters>2000</DistanceMeters></Lap>")
+        assertEquals("Europe/Paris",TcxActivityImport.parse(bytes,now,"Europe/Paris") {}.single().activity.zone)
+        assertEquals("America/New_York",TcxActivityImport.parse(bytes,now,"America/New_York") {}.single().activity.zone)
+    }
 }

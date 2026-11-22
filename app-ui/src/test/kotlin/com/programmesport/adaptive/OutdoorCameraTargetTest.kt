@@ -30,4 +30,37 @@ class OutdoorCameraTargetTest {
         target.rendererIdle(explored,13.0,false) {zoom=it}
         assertEquals(explored.lat,target.latitude,0.0);assertEquals(13.0,zoom,0.0)
     }
+    @Test fun aLateInitialIdleAtTheSameCentreCannotReplaceTheRequestedFitZoom() {
+        val point=GeoPoint(45.0,6.0)
+        val target=OutdoorCameraTarget(point)
+        var zoom=15.0
+        target.expectViewport(zoom)
+        assertFalse(target.rendererIdle(point,14.0,false) {zoom=it})
+        assertEquals(15.0,zoom,0.0)
+        assertTrue(target.rendererIdle(point,15.0,false) {zoom=it})
+        assertEquals(15.0,zoom,0.0)
+    }
+
+    @Test fun thePersonCanStillFreeTheCameraAndChooseTheOldZoomDeliberately() {
+        val point=GeoPoint(45.0,6.0)
+        val target=OutdoorCameraTarget(point)
+        var zoom=15.0
+        target.expectViewport(zoom)
+        assertFalse(target.rendererIdle(point,14.0,false) {zoom=it})
+        target.freeCamera()
+        assertTrue(target.rendererIdle(point,14.0,false) {zoom=it})
+        assertEquals(14.0,zoom,0.0)
+    }
+
+    @Test fun recenterAcknowledgementOwnsBothTheRequestedCentreAndZoom() {
+        val point=GeoPoint(45.0007,6.0014)
+        val target=OutdoorCameraTarget(GeoPoint(45.0,6.0))
+        var zoom=14.0
+        target.recenter(point,15.0)
+        assertFalse(target.rendererIdle(point,14.0,false) {zoom=it})
+        assertFalse(target.rendererIdle(GeoPoint(45.0,6.0),15.0,false) {zoom=it})
+        assertTrue(target.rendererIdle(point,15.0,false) {zoom=it})
+        assertEquals(15.0,zoom,0.0)
+    }
+
 }

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.CloudReceptionContractTest" tests="12" failures="0" skipped="0" time="0.279">
+<properties><property name="qualification.source" value="unknown"/><property name="qualification.tree" value="unknown"/><property name="qualification.runtime" value="Gradle-built Android classes; host JUnit/Robolectric; not a device run"/></properties>
+<testcase classname="com.programmesport.adaptive.CloudReceptionContractTest" name="arbiterCancellationIsPropagated" time="0.026"></testcase>
+<testcase classname="com.programmesport.adaptive.CloudReceptionContractTest" name="stoppingBetweenToolRoundsCannotStartAnotherBillableRequest" time="0.061"></testcase>
+<testcase classname="com.programmesport.adaptive.CloudReceptionContractTest" name="eofWithoutACompletedStreamIsUncertainEvenWithoutVisibleText" time="0.017"></testcase>
+<testcase classname="com.programmesport.adaptive.CloudReceptionContractTest" name="everyToolRoundIsSettledExactlyOnceAtItsOwnConfirmedCost" time="0.055"></testcase>
+<testcase classname="com.programmesport.adaptive.CloudReceptionContractTest" name="arbiterUnknownBillingDoesNotSilentlyTryItsOtherProvider" time="0.008"></testcase>
+<testcase classname="com.programmesport.adaptive.CloudReceptionContractTest" name="partialUploadIsUncertainAndNeverReplayed" time="0.006"></testcase>
+<testcase classname="com.programmesport.adaptive.CloudReceptionContractTest" name="anExplicit401IsFreeAndAllowsThePlannedFallback" time="0.005"></testcase>
+<testcase classname="com.programmesport.adaptive.CloudReceptionContractTest" name="aLostToolContinuationNeverReplaysTheAlreadyProcessedTurn" time="0.043"></testcase>
+<testcase classname="com.programmesport.adaptive.CloudReceptionContractTest" name="lostResponseAfterTransmissionKeepsAnUncertainReservationAndNeverReplays" time="0.006"></testcase>
+<testcase classname="com.programmesport.adaptive.CloudReceptionContractTest" name="anUnusableButProcessedArbiterReplyNeverSilentlyBillsAnotherProvider" time="0.004"></testcase>
+<testcase classname="com.programmesport.adaptive.CloudReceptionContractTest" name="cancellationAfterUploadEscapesWithoutAnotherRequest" time="0.040"></testcase>
+<testcase classname="com.programmesport.adaptive.CloudReceptionContractTest" name="anthropicUsageThenSseErrorDoesNotBecomeAFreeRetry" time="0.004"></testcase>
+</testsuite>

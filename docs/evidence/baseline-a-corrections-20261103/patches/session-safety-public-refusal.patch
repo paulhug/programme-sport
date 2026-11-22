@@ -1,0 +1,105 @@
+--- a/engine-core/src/main/kotlin/com/programmesport/SessionActionSafety.kt
++++ b/engine-core/src/main/kotlin/com/programmesport/SessionActionSafety.kt
+@@ -2,19 +2,27 @@
+ 
+ /** Existing application restrictions, shared by screen and notification at commit time. */
+ object SessionActionSafety {
++    enum class Reason(val publicSentence: String) {
++        ACTIVE_ALERT("Effort interrompu : signal d’alerte actif. En urgence : 15 ou 112."),
++        ACTIVE_RESTRICTION("Restriction active : passer cette étape ou terminer la séance."),
++    }
++
++    /** Only these fixed safety sentences are suitable for presentation to the person. */
++    class Refusal(val reason: Reason) : IllegalArgumentException(reason.publicSentence)
++
+     fun check(s: Session, a: Action, pains: List<Pain>, pack: Pack) {
+         val pain = pains.filter { it.status != "resolved" && (it.until == null || it.until!! > a.at) }
+         if (a.kind in setOf(ActionKind.RESUME, ActionKind.READY, ActionKind.VALIDATE))
+-            require(pain.none { it.redFlag }) { "Effort interrompu : signal d’alerte actif. En urgence : 15 ou 112." }
++            if (pain.any { it.redFlag }) throw Refusal(Reason.ACTIVE_ALERT)
+         if (a.kind == ActionKind.VALIDATE) {
+             val step = s.plan.steps.first { it.id == s.current }
+             val e = pack.exercises.first { it.id == step.exercise }
+-            require(pain.none { p ->
++            if (pain.any { p ->
+                 ("zone" in p.rules && BodyLocation.affects(p.zone, e.zones)) ||
+                 ("no_run" in p.rules && e.type == "run") || ("no_impact" in p.rules && e.impact) ||
+                 ("no_heavy" in p.rules && step.hard) || ("no_overhead" in p.rules && e.overhead) ||
+                 ("no_deep_squat" in p.rules && RestrictionGate.isDeepSquat(e.id))
+-            }) { "Restriction active : passer cette étape ou terminer la séance." }
++            }) throw Refusal(Reason.ACTIVE_RESTRICTION)
+         }
+     }
+ }
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt
+@@ -935,8 +935,11 @@
+                 task()
+             } catch (e: Exception) {
+                 if (e is CancellationException) throw e
+-                message.value = if (e is PublicOperationRefusal) e.publicSentence
+-                    else "L'opération n'a pas pu être terminée. Relis l'état actuel avant de réessayer."
++                message.value = when (e) {
++                    is PublicOperationRefusal -> e.publicSentence
++                    is SessionActionSafety.Refusal -> e.reason.publicSentence
++                    else -> "L'opération n'a pas pu être terminée. Relis l'état actuel avant de réessayer."
++                }
+                 onError?.invoke(message.value!!)
+             } finally {
+                 busy.value = false
+--- a/app-ui/src/test/kotlin/com/programmesport/adaptive/AmbitionPlannedSessionSafetyTest.kt
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/AmbitionPlannedSessionSafetyTest.kt
+@@ -74,4 +74,21 @@
+         assertEquals(persistedPlanned, compose.repositoryFixture { vm.repo.activity(planned.id) })
+         assertTrue(compose.repositoryFixture { vm.repo.currentKinds(setOf("session", "decision")).isEmpty() })
+     }
++    @Test fun onlyTypedSafetyRefusalsExposeTheirFixedPublicSentence() {
++        val vm = AppModel(ApplicationProvider.getApplicationContext())
++        models.put("SYNTHETIC-public-safety", vm)
++        compose.setContent { MaterialTheme { Text("SYNTHETIC · refus public sportif") } }
++        val generic = "L'opération n'a pas pu être terminée. Relis l'état actuel avant de réessayer."
++        val failures = SessionActionSafety.Reason.entries.map { SessionActionSafety.Refusal(it) to it.publicSentence } +
++            listOf(IllegalArgumentException("SYNTHETIC-private-detail") to generic)
++        failures.forEach { (failure, expected) ->
++            var refused: String? = null
++            compose.awaitOrDump("operation available") { !vm.busy.value }
++            compose.runOnIdle { vm.run(onError = { refused = it }) { throw failure } }
++            compose.awaitOrDump("public refusal received") { refused != null && !vm.busy.value }
++            assertEquals(expected, refused)
++            assertEquals(expected, vm.message.value)
++        }
++    }
++
+ }
+--- /dev/null
++++ b/engine-core/src/test/kotlin/com/programmesport/SessionActionSafetyRefusalTest.kt
+@@ -0,0 +1,29 @@
++package com.programmesport
++
++import org.junit.Assert.*
++import org.junit.Test
++
++class SessionActionSafetyRefusalTest {
++    @Test fun currentRestrictionsAndAlertsHaveOnlyTypedFixedPublicReasons() {
++        val pack = ContentPack.load()
++        val exercise = pack.exercises.first { it.type == "run" }
++        val step = Step("SYNTHETIC-step", exercise.id, Block.MAIN, 1, seconds = 300,
++            rest = 0, instruction = "", purpose = "fixture")
++        val session = Session("SYNTHETIC-session", Plan("SYNTHETIC-plan", "SYNTHETIC", "run", listOf(step)), 1000L, step.id)
++        val action = Action("SYNTHETIC-action", session.id, ActionKind.VALIDATE, 1000L, 0, "SYNTHETIC")
++        val pain = Pain("SYNTHETIC-pain", exercise.zones.first(), "gauche", 3, 1L, "SYNTHETIC", setOf("no_run"))
++        val restriction = assertThrows(SessionActionSafety.Refusal::class.java) {
++            SessionActionSafety.check(session, action, listOf(pain), pack)
++        }
++        assertEquals(SessionActionSafety.Reason.ACTIVE_RESTRICTION, restriction.reason)
++        assertEquals("Restriction active : passer cette étape ou terminer la séance.", restriction.message)
++        val alert = assertThrows(SessionActionSafety.Refusal::class.java) {
++            SessionActionSafety.check(session, action.copy(kind = ActionKind.RESUME), listOf(pain.copy(redFlag = true)), pack)
++        }
++        assertEquals(SessionActionSafety.Reason.ACTIVE_ALERT, alert.reason)
++        assertEquals("Effort interrompu : signal d’alerte actif. En urgence : 15 ou 112.", alert.message)
++        SessionActionSafety.check(session, action, listOf(pain.copy(status = "resolved")), pack)
++        assertEquals(setOf("no_run"), pain.rules)
++        assertTrue(session.actual.isEmpty())
++    }
++}
