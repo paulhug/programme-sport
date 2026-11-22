@@ -319,8 +319,12 @@ internal fun healthSyncResultFacts(data: HealthDataStore, snapshot: Snapshot, fa
     }
     // Passe 9 du S21+ : le pont D-61 ne tournait qu'à l'ouverture de l'écran. Dès qu'un import manuel se termine (ou que
     // l'archive change), les séances de l'archive rejoignent l'aperçu à confirmer, sans attendre une réouverture.
-    val finished=opened?.let {store -> remember(store,storeRevision) {HealthConnectDurableImport.latestManual(store)?.takeIf {
-        it.phase==HealthManualImportPhase.SUCCEEDED || it.phase==HealthManualImportPhase.FAILED }?.finishedAt}}
+    // ANR du S21+ : cette lecture prenait le verrou Santé sur le fil principal, pendant la composition. Elle passe sur IO.
+    val finished by produceState<String?>(null,opened,storeRevision) {
+        val store=opened ?: return@produceState
+        value=withContext(Dispatchers.IO) {HealthConnectDurableImport.latestManual(store)?.takeIf {
+            it.phase==HealthManualImportPhase.SUCCEEDED || it.phase==HealthManualImportPhase.FAILED }?.finishedAt}
+    }
     LaunchedEffect(finished) {
         if(finished!=null && dataOverride==null) runCatching {vm.refreshHealthPreview()}
             .onFailure {if(it is CancellationException)throw it}
