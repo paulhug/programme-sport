@@ -148,7 +148,18 @@ import kotlinx.coroutines.*
                             if(handoff.state.value?.operation!=permitted.operation)permitted.prepared?.close()
                         }
                     }
-                } else if(!selected.authAttempted)activity?.requestUnifiedBackupAuthentication()
+                } else if(!selected.authAttempted) {
+                    // Vérification finale du S21+ : la demande d'authentification échouait en silence et laissait un fichier de
+                    // 0 octet. Tout refus supprime le document créé et dit pourquoi.
+                    val asked=activity?.requestUnifiedBackupAuthentication()==true
+                    if(BuildConfig.DEBUG)android.util.Log.i("Backup","authentication requested=$asked")
+                    if(!asked) {
+                        selected.uri?.let {uri -> runCatching {android.provider.DocumentsContract.deleteDocument(context.contentResolver,uri)}}
+                        handoff.clearIf(selected.operation)
+                        failed=true
+                        status="La confirmation du téléphone n’a pas pu être demandée : aucun fichier n’a été gardé. Déverrouille l’application si besoin, puis recommence la sauvegarde."
+                    }
+                }
             }
             else -> Unit
         }
