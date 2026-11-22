@@ -121,11 +121,27 @@ import kotlinx.coroutines.*
                 }
             }
             UnifiedBackupHandoff.Step.EXPORT_TARGET -> {
+                if(BuildConfig.DEBUG)android.util.Log.i("Backup","target proof=${selected.proof!=null} authAttempted=${selected.authAttempted} authenticating=${selected.authenticating}")
                 if(selected.proof!=null) {
                     val permitted=handoff.consumeProof(activity?.backupAuthorizationGeneration() ?: -1)
                     if(permitted!=null)runOperation(permitted.operation) {
+                        val target=requireNotNull(permitted.uri)
                         try {
-                            service.exportPrepared(requireNotNull(permitted.prepared),requireNotNull(permitted.uri))
+                            if(BuildConfig.DEBUG)android.util.Log.i("Backup","writing")
+                            try {service.exportPrepared(requireNotNull(permitted.prepared),target)} catch(t:Throwable) {
+                                // Passe avant APK du S21+ : un fichier vide qu'on prendrait pour une sauvegarde est dangereux.
+                                if(t !is CancellationException) {
+                                    if(BuildConfig.DEBUG)android.util.Log.w("Backup","write failed: ${t::class.java.simpleName}",t)
+                                    runCatching {android.provider.DocumentsContract.deleteDocument(context.contentResolver,target)}
+                                }
+                                throw t
+                            }
+                            val written=runCatching {context.contentResolver.openFileDescriptor(target,"r")?.use {it.statSize}}.getOrNull()
+                            if(BuildConfig.DEBUG)android.util.Log.i("Backup","written bytes=$written")
+                            if(written!=null && written<=0L) {
+                                runCatching {android.provider.DocumentsContract.deleteDocument(context.contentResolver,target)}
+                                error("UNIFIED_BACKUP_EMPTY_FILE")
+                            }
                             handoff.completed(permitted.operation)
                             context.getSharedPreferences("export-reminder",0).edit().putLong("last-export",System.currentTimeMillis()).apply();status="Sauvegarde créée et vérifiée."
                         } finally {

@@ -123,6 +123,8 @@ class MainActivity : ComponentActivity() {
     private fun registerBackupExportPicker(operation:String):androidx.activity.result.ActivityResultLauncher<String> {
         backupExportPickers[operation]?.let {return it}
         val launcher=activityResultRegistry.register("unified-backup-export-$operation",ActivityResultContracts.CreateDocument("application/octet-stream")) {uri ->
+            if(BuildConfig.DEBUG)android.util.Log.i("Backup","picker returned uri=${uri!=null} step=${cameraModel.unifiedBackupHandoff.state.value?.step} " +
+                "sameOperation=${cameraModel.unifiedBackupHandoff.state.value?.operation==operation}")
             if(uri==null)cameraModel.unifiedBackupHandoff.clearIf(operation)
             else cameraModel.unifiedBackupHandoff.exportDestination(operation,uri)
             backupExportPickers.remove(operation)?.unregister()
@@ -2499,9 +2501,17 @@ fun SportApp(
                             coachReturnTab = null
                             liveOpen = true
                         }
+                        // Passe avant APK du S21+ : un aperçu périmé après une sortie restait affiché avec ce seul refus, sans issue.
+                        // Ce refus précis ferme l'aperçu ; la séance du jour, recalculée, se rouvre en un toucher et démarre.
+                        val refused: (String) -> Unit = { reason ->
+                            if (reason.startsWith("L’aperçu, le budget, le matériel ou le programme a changé")) {
+                                chosenPlanId = null; navigationMemory.previewPlan.value = null; navigationMemory.previewReview.value = null
+                                vm.message.value = "La séance a été mise à jour après ta dernière activité : rouvre-la pour la vérifier, puis commence."
+                            } else startError = reason
+                        }
                         val plannedId=p.id.takeIf {id -> id.startsWith("week-") || state.activities.any {it.id==id && it.state==ActivityState.PLANNED && it.targets==p.steps}}
-                        if(plannedId!=null) vm.startAdoptedActivity(plannedId,p,onError={startError=it},onSaved=saved,expectedPreview=reviewed)
-                        else vm.start(p,onError={startError=it},onSaved=saved,expectedPreview=reviewed)
+                        if(plannedId!=null) vm.startAdoptedActivity(plannedId,p,onError=refused,onSaved=saved,expectedPreview=reviewed)
+                        else vm.start(p,onError=refused,onSaved=saved,expectedPreview=reviewed)
                     },
                     exercise = showExercise,
                     route = { showRoutes(p) },

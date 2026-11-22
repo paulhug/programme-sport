@@ -144,16 +144,22 @@ class HealthArchiveExerciseBridge(
             it.source in setOf(HealthImport.SOURCE, HealthSourcePriority.SEPARATE) }.filter { head ->
             runCatching { Codec.json.decodeFromString(Activity.serializer(), head.payload).distanceM == null }.getOrDefault(false)
         }.mapNotNull { it.sourceId }.toSet()
+        var unmapped = 0; var invalid = 0; var waiting = 0
         val candidates = raw.filter { it.key.type == "ExerciseSessionRecord" }.mapNotNull { session ->
             val start = runCatching { Instant.parse(session.time.start) }.getOrNull()
             val end = session.time.end?.let { runCatching { Instant.parse(it) }.getOrNull() }
             val metres = if (start != null && end != null && end > start) distanceM(session, distances(start, end)) else null
-            record(session, zone, metres)
-        }.filter { it.at < now && HealthImport.validate(it) && it.sourceId !in pending }.distinctBy { it.sourceId }
+            record(session, zone, metres).also { if (it == null) unmapped++ }
+        }.filter {
+            val ok = it.at < now && HealthImport.validate(it)
+            if (!ok) invalid++ else if (it.sourceId in pending) waiting++
+            ok && it.sourceId !in pending
+        }.distinctBy { it.sourceId }
         val additions = candidates.filter { it.sourceId !in known && it.sourceId !in already }
         trace?.invoke("archive sessions=${raw.count { it.key.type == "ExerciseSessionRecord" }} candidates=${candidates.size} " +
             "known=${candidates.count { it.sourceId in known }} alreadyOffered=${candidates.count { it.sourceId in already }} " +
-            "withoutDistance=${withoutDistance.size} additions=${additions.size}")
+            "withoutDistance=${withoutDistance.size} additions=${additions.size} unmapped=$unmapped invalid=$invalid waitingInPreview=$waiting " +
+            "pendingRecords=${checkpoint.state.records.size} selected=${checkpoint.state.selected.size}")
         val updates = candidates.filter { it.sourceId in withoutDistance && "${it.sourceId}#distance" !in already &&
             runCatching { Codec.json.decodeFromString(Activity.serializer(), it.payload).distanceM != null }.getOrDefault(false) }
         val fresh = additions + updates
