@@ -1241,3 +1241,583 @@ Lecture : `waitingInPreview=15 pendingRecords=37 selected=6`. 15 séances et 37 
 - 2 fichiers de sauvegarde vides dans Téléchargements.
 - Sortie de test d'1 min (01:33) au journal.
 - Marche du 21/11 au journal.
+
+---
+
+# Clôture : 22/11/2026, 11 h
+
+Build `cb038d50c`. Aucun code modifié. Mot de passe de test : `Recette-S21-test`. Journal : [`logcat-cloture-finale.txt`](logcat-cloture-finale.txt).
+
+## Synthèse
+
+| # | Test | Résultat |
+|---|---|---|
+| 0 | Suppression des deux `.psbackup` de 0 octet | **Fait** (`Programme-Sport-2026-11-22.psbackup` et `… (1).psbackup`) |
+| 1 | Sauvegarde | **PROBLÈME (BLOQUANT)** : sélecteur ouvert après 5 min 54 s ; le journal indique `authentication requested=true`, mais **aucune confirmation du téléphone (empreinte ou code) n'apparaît**. Aucune fenêtre biométrique n'est présente dans le système (`dumpsys window` ou `biometric` : rien d'actif) ; l'écran revient à « Sauvegarde et restauration ». **Taille finale : 0 octet** (`Programme-Sport-2026-11-22.psbackup`, 11:04). |
+| 2 | Séance du jour, « Commencer cette séance » | **OK** : « Séance en cours » affiché, aucun refus au journal. Séance arrêtée aussitôt avec « Arrêter sans rien compter ». |
+| 3a | Santé, « 37 à valider » | **OK** : l'écran de revue s'ouvre (« Tes données sont prêtes · Aperçu de l'import · 37 éléments lus · 22 déjà présents ou associés · 0 écartés ») avec chaque élément et « Importer cet élément ». Il n'y a pas de bouton « Valider » distinct : on y accède en touchant la carte d'en-tête. |
+| 3b | Confirmation | **OK** : « Confirmer la vérification (15 changements choisis) », puis « Import confirmé : 15 éléments enregistrés ou associés ». |
+| 3c | Le Fil, distances | **OK** : « Depuis le 19 septembre 2026 · 20 activités · 4 familles » ; semaine en cours **15,9 km**. Course 52 min · **10 km** ; Course 27 min · **5,5 km** ; Marche 50 min · **4,2 km** ; Marche 45 min · 5,1 km ; Vélo 30 min · 6 km et 4 km. Les courses du 2 et du 14 octobre apparaissent dans l'aperçu (sans distance : « Distance et effort inconnus »). Une marche de 45 min affiche 0,1 km, ce qui est douteux. |
+| 3d | Fiche de la course du 18 nov. | **OK sur le contenu** : Durée 52 min · 3120 s ; **Distance 10 km · 10000 m** ; **Allure moyenne 5'12" /km** (identique à Samsung Health) ; provenance Health Connect · Samsung Health. Présentation en deux colonnes avec libellés, **pas de grille de cartes colorées**. Écran protégé à la capture. |
+| 3e | Assistant « À quelle allure je cours un 10 km ? » | **Partiel** : la réponse affichée commence par « C'était ta seule sortie de 10 km récente, donc c'est le meilleur repère actuel. Si tu veux viser un 10 km plus rapide, dis-moi ton objectif de temps… ». **La phrase qui donne l'allure manque** (début de réponse absent de l'écran et de l'arbre d'accessibilité). Il prend toutefois en compte la sortie de 10 km. |
+
+## Toutes les lignes Backup
+```
+11-22 10:59:00.558 I/Backup  (18472): prepare export scope=BOTH activity=true
+11-22 10:59:00.561 I/Backup  (18472): prepare: journal
+11-22 10:59:03.386 I/Backup  (18472): prepare: health archive
+11-22 11:01:14.662 I/Backup  (18472): prepare: bundle written, fingerprint
+11-22 11:01:14.788 I/Backup  (18472): prepare: verification
+11-22 11:04:46.771 I/Backup  (18472): prepare: ready
+11-22 11:04:46.793 I/Backup  (18472): prepared step=EXPORT_READY
+11-22 11:04:46.793 I/Backup  (18472): export picker requested step=EXPORT_READY sameOperation=true
+11-22 11:04:46.812 I/Backup  (18472): picker launched
+11-22 11:04:56.959 I/Backup  (18472): picker returned uri=true step=EXPORT_CHOOSING sameOperation=true
+11-22 11:04:57.027 I/Backup  (18472): target proof=false authAttempted=false authenticating=false
+11-22 11:04:57.031 I/Backup  (18472): authentication requested=true
+```
+Lecture : après `authentication requested=true`, plus rien. L'invite d'authentification n'est pas affichée (ou est refusée silencieusement) et le fichier choisi reste vide. L'écriture n'a jamais lieu.
+
+## SessionStart et AndroidRuntime
+```
+11-22 10:58:24.743 D/AndroidRuntime(18453): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-22 10:58:24.756 I/AndroidRuntime(18453): Using default boot image
+11-22 10:58:24.756 I/AndroidRuntime(18453): Leaving lock profiling enabled
+11-22 10:58:24.757 D/AndroidRuntime(18453): addProductProperty not brand or 7
+11-22 10:58:24.951 D/AndroidRuntime(18453): Calling main entry com.android.commands.monkey.Monkey
+11-22 10:58:25.022 I/AndroidRuntime(18453): VM exiting with result code 0.
+11-22 10:58:34.613 D/AndroidRuntime(18608): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-22 10:58:34.618 I/AndroidRuntime(18608): Using default boot image
+11-22 10:58:34.618 I/AndroidRuntime(18608): Leaving lock profiling enabled
+11-22 10:58:34.621 D/AndroidRuntime(18608): addProductProperty not brand or 7
+11-22 10:58:34.725 D/AndroidRuntime(18608): Calling main entry com.android.commands.uiautomator.Launcher
+11-22 10:58:35.914 D/AndroidRuntime(18608): Shutting down VM
+11-22 10:58:40.246 D/AndroidRuntime(18657): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-22 10:58:40.251 I/AndroidRuntime(18657): Using default boot image
+11-22 10:58:40.251 I/AndroidRuntime(18657): Leaving lock profiling enabled
+11-22 10:58:40.251 D/AndroidRuntime(18657): addProductProperty not brand or 7
+11-22 10:58:40.359 D/AndroidRuntime(18657): Calling main entry com.android.commands.uiautomator.Launcher
+11-22 10:58:41.512 D/AndroidRuntime(18657): Shutting down VM
+11-22 10:58:45.811 D/AndroidRuntime(18699): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-22 10:58:45.816 I/AndroidRuntime(18699): Using default boot image
+11-22 10:58:45.816 I/AndroidRuntime(18699): Leaving lock profiling enabled
+11-22 10:58:45.817 D/AndroidRuntime(18699): addProductProperty not brand or 7
+11-22 10:58:45.929 D/AndroidRuntime(18699): Calling main entry com.android.commands.uiautomator.Launcher
+11-22 10:58:46.998 D/AndroidRuntime(18699): Shutting down VM
+11-22 10:58:50.959 D/AndroidRuntime(18864): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-22 10:58:50.963 I/AndroidRuntime(18864): Using default boot image
+11-22 10:58:50.963 I/AndroidRuntime(18864): Leaving lock profiling enabled
+11-22 10:58:50.963 D/AndroidRuntime(18864): addProductProperty not brand or 7
+11-22 10:58:51.076 D/AndroidRuntime(18864): Calling main entry com.android.commands.uiautomator.Launcher
+11-22 10:58:52.142 D/AndroidRuntime(18864): Shutting down VM
+11-22 10:58:55.983 D/AndroidRuntime(18931): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-22 10:58:55.987 I/AndroidRuntime(18931): Using default boot image
+11-22 10:58:55.987 I/AndroidRuntime(18931): Leaving lock profiling enabled
+11-22 10:58:55.987 D/AndroidRuntime(18931): addProductProperty not brand or 7
+11-22 10:58:56.104 D/AndroidRuntime(18931): Calling main entry com.android.commands.uiautomator.Launcher
+11-22 10:58:57.174 D/AndroidRuntime(18931): Shutting down VM
+11-22 10:58:58.308 D/AndroidRuntime(18953): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-22 10:58:58.313 I/AndroidRuntime(18953): Using default boot image
+11-22 10:58:58.313 I/AndroidRuntime(18953): Leaving lock profiling enabled
+11-22 10:58:58.314 D/AndroidRuntime(18953): addProductProperty not brand or 7
+11-22 10:58:58.436 D/AndroidRuntime(18953): Calling main entry com.android.commands.uiautomator.Launcher
+11-22 10:58:59.489 D/AndroidRuntime(18953): Shutting down VM
+11-22 11:04:54.520 D/AndroidRuntime(19350): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-22 11:04:54.525 I/AndroidRuntime(19350): Using default boot image
+11-22 11:04:54.525 I/AndroidRuntime(19350): Leaving lock profiling enabled
+11-22 11:04:54.525 D/AndroidRuntime(19350): addProductProperty not brand or 7
+11-22 11:04:54.639 D/AndroidRuntime(19350): Calling main entry com.android.commands.uiautomator.Launcher
+11-22 11:04:55.734 D/AndroidRuntime(19350): Shutting down VM
+11-22 11:05:02.076 D/AndroidRuntime(19440): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-22 11:05:02.081 I/AndroidRuntime(19440): Using default boot image
+11-22 11:05:02.081 I/AndroidRuntime(19440): Leaving lock profiling enabled
+11-22 11:05:02.081 D/AndroidRuntime(19440): addProductProperty not brand or 7
+11-22 11:05:02.194 D/AndroidRuntime(19440): Calling main entry com.android.commands.uiautomator.Launcher
+11-22 11:05:03.298 D/AndroidRuntime(19440): Shutting down VM
+11-22 11:06:07.070 D/AndroidRuntime(19774): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-22 11:06:07.073 I/AndroidRuntime(19774): Using default boot image
+11-22 11:06:07.074 I/AndroidRuntime(19774): Leaving lock profiling enabled
+11-22 11:06:07.074 D/AndroidRuntime(19774): addProductProperty not brand or 7
+11-22 11:06:07.181 D/AndroidRuntime(19774): Calling main entry com.android.commands.uiautomator.Launcher
+11-22 11:06:08.308 D/AndroidRuntime(19774): Shutting down VM
+11-22 11:06:10.947 D/AndroidRuntime(19839): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-22 11:06:10.951 I/AndroidRuntime(19839): Using default boot image
+11-22 11:06:10.951 I/AndroidRuntime(19839): Leaving lock profiling enabled
+11-22 11:06:10.952 D/AndroidRuntime(19839): addProductProperty not brand or 7
+11-22 11:06:11.055 D/AndroidRuntime(19839): Calling main entry com.android.commands.uiautomator.Launcher
+11-22 11:06:12.183 D/AndroidRuntime(19839): Shutting down VM
+11-22 11:06:14.873 D/AndroidRuntime(19888): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-22 11:06:14.877 I/AndroidRuntime(19888): Using default boot image
+11-22 11:06:14.877 I/AndroidRuntime(19888): Leaving lock profiling enabled
+11-22 11:06:14.878 D/AndroidRuntime(19888): addProductProperty not brand or 7
+11-22 11:06:14.996 D/AndroidRuntime(19888): Calling main entry com.android.commands.uiautomator.Launcher
+11-22 11:06:16.118 D/AndroidRuntime(19888): Shutting down VM
+11-22 11:06:22.108 D/AndroidRuntime(19998): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-22 11:06:22.113 I/AndroidRuntime(19998): Using default boot image
+11-22 11:06:22.113 I/AndroidRuntime(19998): Leaving lock profiling enabled
+11-22 11:06:22.113 D/AndroidRuntime(19998): addProductProperty not brand or 7
+11-22 11:06:22.221 D/AndroidRuntime(19998): Calling main entry com.android.commands.uiautomator.Launcher
+11-22 11:06:23.316 D/AndroidRuntime(19998): Shutting down VM
+11-22 11:06:28.997 D/AndroidRuntime(20055): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-22 11:06:29.002 I/AndroidRuntime(20055): Using default boot image
+11-22 11:06:29.002 I/AndroidRuntime(20055): Leaving lock profiling enabled
+11-22 11:06:29.002 D/AndroidRuntime(20055): addProductProperty not brand or 7
+11-22 11:06:29.125 D/AndroidRuntime(20055): Calling main entry com.android.commands.uiautomator.Launcher
+11-22 11:06:30.214 D/AndroidRuntime(20055): Shutting down VM
+11-22 11:06:42.122 D/AndroidRuntime(20081): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-22 11:06:42.126 I/AndroidRuntime(20081): Using default boot image
+11-22 11:06:42.126 I/AndroidRuntime(20081): Leaving lock profiling enabled
+11-22 11:06:42.127 D/AndroidRuntime(20081): addProductProperty not brand or 7
+11-22 11:06:42.250 D/AndroidRuntime(20081): Calling main entry com.android.commands.uiautomator.Launcher
+11-22 11:06:43.312 D/AndroidRuntime(20081): Shutting down VM
+11-22 11:06:48.080 D/AndroidRuntime(20112): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-22 11:06:48.084 I/AndroidRuntime(20112): Using default boot image
+11-22 11:06:48.084 I/AndroidRuntime(20112): Leaving lock profiling enabled
+11-22 11:06:48.084 D/AndroidRuntime(20112): addProductProperty not brand or 7
+11-22 11:06:48.190 D/AndroidRuntime(20112): Calling main entry com.android.commands.uiautomator.Launcher
+11-22 11:06:49.276 D/AndroidRuntime(20112): Shutting down VM
+11-22 11:06:57.848 D/AndroidRuntime(20206): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-22 11:06:57.852 I/AndroidRuntime(20206): Using default boot image
+11-22 11:06:57.852 I/AndroidRuntime(20206): Leaving lock profiling enabled
+11-22 11:06:57.853 D/AndroidRuntime(20206): addProductProperty not brand or 7
+11-22 11:06:57.965 D/AndroidRuntime(20206): Calling main entry com.android.commands.uiautomator.Launcher
+11-22 11:06:59.057 D/AndroidRuntime(20206): Shutting down VM
+11-22 11:07:05.959 D/AndroidRuntime(20258): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-22 11:07:05.964 I/AndroidRuntime(20258): Using default boot image
+11-22 11:07:05.964 I/AndroidRuntime(20258): Leaving lock profiling enabled
+11-22 11:07:05.965 D/AndroidRuntime(20258): addProductProperty not brand or 7
+11-22 11:07:06.078 D/AndroidRuntime(20258): Calling main entry com.android.commands.uiautomator.Launcher
+11-22 11:07:07.162 D/AndroidRuntime(20258): Shutting down VM
+11-22 11:07:16.472 D/AndroidRuntime(20307): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-22 11:07:16.476 I/AndroidRuntime(20307): Using default boot image
+11-22 11:07:16.476 I/AndroidRuntime(20307): Leaving lock profiling enabled
+11-22 11:07:16.477 D/AndroidRuntime(20307): addProductProperty not brand or 7
+11-22 11:07:16.594 D/AndroidRuntime(20307): Calling main entry com.android.commands.uiautomator.Launcher
+11-22 11:07:17.699 D/AndroidRuntime(20307): Shutting down VM
+11-22 11:08:04.271 D/AndroidRuntime(20402): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-22 11:08:04.276 I/AndroidRuntime(20402): Using default boot image
+11-22 11:08:04.276 I/AndroidRuntime(20402): Leaving lock profiling enabled
+11-22 11:08:04.277 D/AndroidRuntime(20402): addProductProperty not brand or 7
+11-22 11:08:04.398 D/AndroidRuntime(20402): Calling main entry com.android.commands.uiautomator.Launcher
+11-22 11:08:05.511 D/AndroidRuntime(20402): Shutting down VM
+11-22 11:08:14.149 D/AndroidRuntime(20420): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-22 11:08:14.153 I/AndroidRuntime(20420): Using default boot image
+11-22 11:08:14.153 I/AndroidRuntime(20420): Leaving lock profiling enabled
+11-22 11:08:14.154 D/AndroidRuntime(20420): addProductProperty not brand or 7
+11-22 11:08:14.274 D/AndroidRuntime(20420): Calling main entry com.android.commands.uiautomator.Launcher
+11-22 11:08:15.361 D/AndroidRuntime(20420): Shutting down VM
+11-22 11:08:18.074 D/AndroidRuntime(20456): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-22 11:08:18.087 I/AndroidRuntime(20456): Using default boot image
+11-22 11:08:18.087 I/AndroidRuntime(20456): Leaving lock profiling enabled
+11-22 11:08:18.088 D/AndroidRuntime(20456): addProductProperty not brand or 7
+11-22 11:08:18.214 D/AndroidRuntime(20456): Calling main entry com.android.commands.uiautomator.Launcher
+11-22 11:08:19.300 D/AndroidRuntime(20456): Shutting down VM
+11-22 11:08:22.045 D/AndroidRuntime(20505): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-22 11:08:22.050 I/AndroidRuntime(20505): Using default boot image
+11-22 11:08:22.050 I/AndroidRuntime(20505): Leaving lock profiling enabled
+11-22 11:08:22.051 D/AndroidRuntime(20505): addProductProperty not brand or 7
+11-22 11:08:22.172 D/AndroidRuntime(20505): Calling main entry com.android.commands.uiautomator.Launcher
+11-22 11:08:23.262 D/AndroidRuntime(20505): Shutting down VM
+11-22 11:08:25.926 D/AndroidRuntime(20553): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-22 11:08:25.937 I/AndroidRuntime(20553): Using default boot image
+11-22 11:08:25.937 I/AndroidRuntime(20553): Leaving lock profiling enabled
+11-22 11:08:25.938 D/AndroidRuntime(20553): addProductProperty not brand or 7
+11-22 11:08:26.058 D/AndroidRuntime(20553): Calling main entry com.android.commands.uiautomator.Launcher
+11-22 11:08:27.132 D/AndroidRuntime(20553): Shutting down VM
+11-22 11:08:38.175 D/AndroidRuntime(20645): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-22 11:08:38.179 I/AndroidRuntime(20645): Using default boot image
+11-22 11:08:38.179 I/AndroidRuntime(20645): Leaving lock profiling enabled
+11-22 11:08:38.179 D/AndroidRuntime(20645): addProductProperty not brand or 7
+11-22 11:08:38.283 D/AndroidRuntime(20645): Calling main entry com.android.commands.uiautomator.Launcher
+11-22 11:08:39.364 D/AndroidRuntime(20645): Shutting down VM
+11-22 11:08:45.049 D/AndroidRuntime(20705): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-22 11:08:45.055 I/AndroidRuntime(20705): Using default boot image
+11-22 11:08:45.055 I/AndroidRuntime(20705): Leaving lock profiling enabled
+11-22 11:08:45.055 D/AndroidRuntime(20705): addProductProperty not brand or 7
+11-22 11:08:45.177 D/AndroidRuntime(20705): Calling main entry com.android.commands.uiautomator.Launcher
+11-22 11:08:46.221 D/AndroidRuntime(20705): Shutting down VM
+11-22 11:08:48.844 D/AndroidRuntime(20748): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-22 11:08:48.848 I/AndroidRuntime(20748): Using default boot image
+11-22 11:08:48.848 I/AndroidRuntime(20748): Leaving lock profiling enabled
+11-22 11:08:48.849 D/AndroidRuntime(20748): addProductProperty not brand or 7
+11-22 11:08:48.957 D/AndroidRuntime(20748): Calling main entry com.android.commands.uiautomator.Launcher
+11-22 11:08:50.006 D/AndroidRuntime(20748): Shutting down VM
+11-22 11:08:52.662 D/AndroidRuntime(20800): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-22 11:08:52.666 I/AndroidRuntime(20800): Using default boot image
+11-22 11:08:52.666 I/AndroidRuntime(20800): Leaving lock profiling enabled
+11-22 11:08:52.667 D/AndroidRuntime(20800): addProductProperty not brand or 7
+11-22 11:08:52.773 D/AndroidRuntime(20800): Calling main entry com.android.commands.uiautomator.Launcher
+11-22 11:08:53.827 D/AndroidRuntime(20800): Shutting down VM
+11-22 11:08:56.476 D/AndroidRuntime(20848): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-22 11:08:56.484 I/AndroidRuntime(20848): Using default boot image
+11-22 11:08:56.484 I/AndroidRuntime(20848): Leaving lock profiling enabled
+11-22 11:08:56.485 D/AndroidRuntime(20848): addProductProperty not brand or 7
+11-22 11:08:56.603 D/AndroidRuntime(20848): Calling main entry com.android.commands.uiautomator.Launcher
+11-22 11:08:57.650 D/AndroidRuntime(20848): Shutting down VM
+11-22 11:09:09.426 D/AndroidRuntime(20895): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-22 11:09:09.431 I/AndroidRuntime(20895): Using default boot image
+11-22 11:09:09.431 I/AndroidRuntime(20895): Leaving lock profiling enabled
+11-22 11:09:09.432 D/AndroidRuntime(20895): addProductProperty not brand or 7
+11-22 11:09:09.550 D/AndroidRuntime(20895): Calling main entry com.android.commands.uiautomator.Launcher
+11-22 11:09:10.595 D/AndroidRuntime(20895): Shutting down VM
+11-22 11:09:13.204 D/AndroidRuntime(20934): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-22 11:09:13.209 I/AndroidRuntime(20934): Using default boot image
+11-22 11:09:13.209 I/AndroidRuntime(20934): Leaving lock profiling enabled
+11-22 11:09:13.209 D/AndroidRuntime(20934): addProductProperty not brand or 7
+11-22 11:09:13.335 D/AndroidRuntime(20934): Calling main entry com.android.commands.uiautomator.Launcher
+11-22 11:09:14.425 D/AndroidRuntime(20934): Shutting down VM
+11-22 11:09:17.141 D/AndroidRuntime(20974): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-22 11:09:17.146 I/AndroidRuntime(20974): Using default boot image
+11-22 11:09:17.146 I/AndroidRuntime(20974): Leaving lock profiling enabled
+11-22 11:09:17.147 D/AndroidRuntime(20974): addProductProperty not brand or 7
+11-22 11:09:17.267 D/AndroidRuntime(20974): Calling main entry com.android.commands.uiautomator.Launcher
+11-22 11:09:18.336 D/AndroidRuntime(20974): Shutting down VM
+11-22 11:09:21.044 D/AndroidRuntime(21026): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-22 11:09:21.049 I/AndroidRuntime(21026): Using default boot image
+11-22 11:09:21.049 I/AndroidRuntime(21026): Leaving lock profiling enabled
+11-22 11:09:21.049 D/AndroidRuntime(21026): addProductProperty not brand or 7
+11-22 11:09:21.165 D/AndroidRuntime(21026): Calling main entry com.android.commands.uiautomator.Launcher
+11-22 11:09:22.226 D/AndroidRuntime(21026): Shutting down VM
+11-22 11:09:24.883 D/AndroidRuntime(21074): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-22 11:09:24.889 I/AndroidRuntime(21074): Using default boot image
+11-22 11:09:24.889 I/AndroidRuntime(21074): Leaving lock profiling enabled
+11-22 11:09:24.889 D/AndroidRuntime(21074): addProductProperty not brand or 7
+11-22 11:09:25.006 D/AndroidRuntime(21074): Calling main entry com.android.commands.uiautomator.Launcher
+11-22 11:09:26.091 D/AndroidRuntime(21074): Shutting down VM
+11-22 11:09:28.796 D/AndroidRuntime(21121): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-22 11:09:28.801 I/AndroidRuntime(21121): Using default boot image
+11-22 11:09:28.801 I/AndroidRuntime(21121): Leaving lock profiling enabled
+11-22 11:09:28.801 D/AndroidRuntime(21121): addProductProperty not brand or 7
+11-22 11:09:28.918 D/AndroidRuntime(21121): Calling main entry com.android.commands.uiautomator.Launcher
+11-22 11:09:29.986 D/AndroidRuntime(21121): Shutting down VM
+11-22 11:09:32.664 D/AndroidRuntime(21167): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-22 11:09:32.669 I/AndroidRuntime(21167): Using default boot image
+11-22 11:09:32.669 I/AndroidRuntime(21167): Leaving lock profiling enabled
+11-22 11:09:32.669 D/AndroidRuntime(21167): addProductProperty not brand or 7
+11-22 11:09:32.790 D/AndroidRuntime(21167): Calling main entry com.android.commands.uiautomator.Launcher
+11-22 11:09:33.837 D/AndroidRuntime(21167): Shutting down VM
+11-22 11:09:36.546 D/AndroidRuntime(21214): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-22 11:09:36.551 I/AndroidRuntime(21214): Using default boot image
+11-22 11:09:36.551 I/AndroidRuntime(21214): Leaving lock profiling enabled
+11-22 11:09:36.551 D/AndroidRuntime(21214): addProductProperty not brand or 7
+11-22 11:09:36.669 D/AndroidRuntime(21214): Calling main entry com.android.commands.uiautomator.Launcher
+11-22 11:09:37.745 D/AndroidRuntime(21214): Shutting down VM
+11-22 11:09:40.398 D/AndroidRuntime(21260): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-22 11:09:40.403 I/AndroidRuntime(21260): Using default boot image
+11-22 11:09:40.403 I/AndroidRuntime(21260): Leaving lock profiling enabled
+11-22 11:09:40.403 D/AndroidRuntime(21260): addProductProperty not brand or 7
+11-22 11:09:40.520 D/AndroidRuntime(21260): Calling main entry com.android.commands.uiautomator.Launcher
+11-22 11:09:41.587 D/AndroidRuntime(21260): Shutting down VM
+11-22 11:09:44.332 D/AndroidRuntime(21308): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-22 11:09:44.338 I/AndroidRuntime(21308): Using default boot image
+11-22 11:09:44.338 I/AndroidRuntime(21308): Leaving lock profiling enabled
+11-22 11:09:44.338 D/AndroidRuntime(21308): addProductProperty not brand or 7
+11-22 11:09:44.458 D/AndroidRuntime(21308): Calling main entry com.android.commands.uiautomator.Launcher
+11-22 11:09:45.510 D/AndroidRuntime(21308): Shutting down VM
+11-22 11:09:48.185 D/AndroidRuntime(21357): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-22 11:09:48.190 I/AndroidRuntime(21357): Using default boot image
+11-22 11:09:48.190 I/AndroidRuntime(21357): Leaving lock profiling enabled
+11-22 11:09:48.190 D/AndroidRuntime(21357): addProductProperty not brand or 7
+11-22 11:09:48.310 D/AndroidRuntime(21357): Calling main entry com.android.commands.uiautomator.Launcher
+11-22 11:09:49.380 D/AndroidRuntime(21357): Shutting down VM
+11-22 11:09:52.068 D/AndroidRuntime(21403): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-22 11:09:52.073 I/AndroidRuntime(21403): Using default boot image
+11-22 11:09:52.073 I/AndroidRuntime(21403): Leaving lock profiling enabled
+11-22 11:09:52.073 D/AndroidRuntime(21403): addProductProperty not brand or 7
+11-22 11:09:52.190 D/AndroidRuntime(21403): Calling main entry com.android.commands.uiautomator.Launcher
+11-22 11:09:53.283 D/AndroidRuntime(21403): Shutting down VM
+11-22 11:09:56.018 D/AndroidRuntime(21449): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-22 11:09:56.024 I/AndroidRuntime(21449): Using default boot image
+11-22 11:09:56.024 I/AndroidRuntime(21449): Leaving lock profiling enabled
+11-22 11:09:56.024 D/AndroidRuntime(21449): addProductProperty not brand or 7
+11-22 11:09:56.148 D/AndroidRuntime(21449): Calling main entry com.android.commands.uiautomator.Launcher
+11-22 11:09:57.209 D/AndroidRuntime(21449): Shutting down VM
+11-22 11:09:59.853 D/AndroidRuntime(21497): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-22 11:09:59.857 I/AndroidRuntime(21497): Using default boot image
+11-22 11:09:59.858 I/AndroidRuntime(21497): Leaving lock profiling enabled
+11-22 11:09:59.858 D/AndroidRuntime(21497): addProductProperty not brand or 7
+11-22 11:09:59.976 D/AndroidRuntime(21497): Calling main entry com.android.commands.uiautomator.Launcher
+11-22 11:10:01.034 D/AndroidRuntime(21497): Shutting down VM
+11-22 11:10:03.680 D/AndroidRuntime(21543): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-22 11:10:03.685 I/AndroidRuntime(21543): Using default boot image
+11-22 11:10:03.685 I/AndroidRuntime(21543): Leaving lock profiling enabled
+11-22 11:10:03.685 D/AndroidRuntime(21543): addProductProperty not brand or 7
+11-22 11:10:03.811 D/AndroidRuntime(21543): Calling main entry com.android.commands.uiautomator.Launcher
+11-22 11:10:04.872 D/AndroidRuntime(21543): Shutting down VM
+11-22 11:10:07.570 D/AndroidRuntime(21593): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-22 11:10:07.575 I/AndroidRuntime(21593): Using default boot image
+11-22 11:10:07.575 I/AndroidRuntime(21593): Leaving lock profiling enabled
+11-22 11:10:07.576 D/AndroidRuntime(21593): addProductProperty not brand or 7
+11-22 11:10:07.696 D/AndroidRuntime(21593): Calling main entry com.android.commands.uiautomator.Launcher
+11-22 11:10:08.772 D/AndroidRuntime(21593): Shutting down VM
+11-22 11:10:11.532 D/AndroidRuntime(21639): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-22 11:10:11.537 I/AndroidRuntime(21639): Using default boot image
+11-22 11:10:11.537 I/AndroidRuntime(21639): Leaving lock profiling enabled
+11-22 11:10:11.537 D/AndroidRuntime(21639): addProductProperty not brand or 7
+11-22 11:10:11.664 D/AndroidRuntime(21639): Calling main entry com.android.commands.uiautomator.Launcher
+11-22 11:10:12.733 D/AndroidRuntime(21639): Shutting down VM
+11-22 11:10:15.419 D/AndroidRuntime(21685): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-22 11:10:15.424 I/AndroidRuntime(21685): Using default boot image
+11-22 11:10:15.424 I/AndroidRuntime(21685): Leaving lock profiling enabled
+11-22 11:10:15.424 D/AndroidRuntime(21685): addProductProperty not brand or 7
+11-22 11:10:15.544 D/AndroidRuntime(21685): Calling main entry com.android.commands.uiautomator.Launcher
+11-22 11:10:16.610 D/AndroidRuntime(21685): Shutting down VM
+11-22 11:10:19.288 D/AndroidRuntime(21731): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-22 11:10:19.293 I/AndroidRuntime(21731): Using default boot image
+11-22 11:10:19.293 I/AndroidRuntime(21731): Leaving lock profiling enabled
+11-22 11:10:19.294 D/AndroidRuntime(21731): addProductProperty not brand or 7
+11-22 11:10:19.411 D/AndroidRuntime(21731): Calling main entry com.android.commands.uiautomator.Launcher
+11-22 11:10:20.494 D/AndroidRuntime(21731): Shutting down VM
+11-22 11:10:23.265 D/AndroidRuntime(21778): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-22 11:10:23.270 I/AndroidRuntime(21778): Using default boot image
+11-22 11:10:23.270 I/AndroidRuntime(21778): Leaving lock profiling enabled
+11-22 11:10:23.271 D/AndroidRuntime(21778): addProductProperty not brand or 7
+11-22 11:10:23.391 D/AndroidRuntime(21778): Calling main entry com.android.commands.uiautomator.Launcher
+11-22 11:10:24.434 D/AndroidRuntime(21778): Shutting down VM
+11-22 11:10:27.115 D/AndroidRuntime(21828): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-22 11:10:27.120 I/AndroidRuntime(21828): Using default boot image
+11-22 11:10:27.120 I/AndroidRuntime(21828): Leaving lock profiling enabled
+11-22 11:10:27.121 D/AndroidRuntime(21828): addProductProperty not brand or 7
+11-22 11:10:27.246 D/AndroidRuntime(21828): Calling main entry com.android.commands.uiautomator.Launcher
+11-22 11:10:28.309 D/AndroidRuntime(21828): Shutting down VM
+11-22 11:10:31.025 D/AndroidRuntime(21868): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-22 11:10:31.047 I/AndroidRuntime(21868): Using default boot image
+11-22 11:10:31.047 I/AndroidRuntime(21868): Leaving lock profiling enabled
+11-22 11:10:31.048 D/AndroidRuntime(21868): addProductProperty not brand or 7
+11-22 11:10:31.167 D/AndroidRuntime(21868): Calling main entry com.android.commands.uiautomator.Launcher
+11-22 11:10:32.238 D/AndroidRuntime(21868): Shutting down VM
+11-22 11:10:34.872 D/AndroidRuntime(21915): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-22 11:10:34.876 I/AndroidRuntime(21915): Using default boot image
+11-22 11:10:34.876 I/AndroidRuntime(21915): Leaving lock profiling enabled
+11-22 11:10:34.877 D/AndroidRuntime(21915): addProductProperty not brand or 7
+11-22 11:10:34.996 D/AndroidRuntime(21915): Calling main entry com.android.commands.uiautomator.Launcher
+11-22 11:10:36.081 D/AndroidRuntime(21915): Shutting down VM
+11-22 11:10:38.752 D/AndroidRuntime(21961): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-22 11:10:38.758 I/AndroidRuntime(21961): Using default boot image
+11-22 11:10:38.758 I/AndroidRuntime(21961): Leaving lock profiling enabled
+11-22 11:10:38.758 D/AndroidRuntime(21961): addProductProperty not brand or 7
+11-22 11:10:38.873 D/AndroidRuntime(21961): Calling main entry com.android.commands.uiautomator.Launcher
+11-22 11:10:39.937 D/AndroidRuntime(21961): Shutting down VM
+11-22 11:10:42.759 D/AndroidRuntime(22011): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-22 11:10:42.765 I/AndroidRuntime(22011): Using default boot image
+11-22 11:10:42.765 I/AndroidRuntime(22011): Leaving lock profiling enabled
+11-22 11:10:42.766 D/AndroidRuntime(22011): addProductProperty not brand or 7
+11-22 11:10:42.888 D/AndroidRuntime(22011): Calling main entry com.android.commands.uiautomator.Launcher
+11-22 11:10:43.960 D/AndroidRuntime(22011): Shutting down VM
+11-22 11:10:55.151 D/AndroidRuntime(22059): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-22 11:10:55.156 I/AndroidRuntime(22059): Using default boot image
+11-22 11:10:55.156 I/AndroidRuntime(22059): Leaving lock profiling enabled
+11-22 11:10:55.157 D/AndroidRuntime(22059): addProductProperty not brand or 7
+11-22 11:10:55.277 D/AndroidRuntime(22059): Calling main entry com.android.commands.uiautomator.Launcher
+11-22 11:10:56.363 D/AndroidRuntime(22059): Shutting down VM
+11-22 11:11:01.688 D/AndroidRuntime(22112): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-22 11:11:01.692 I/AndroidRuntime(22112): Using default boot image
+11-22 11:11:01.692 I/AndroidRuntime(22112): Leaving lock profiling enabled
+11-22 11:11:01.693 D/AndroidRuntime(22112): addProductProperty not brand or 7
+11-22 11:11:01.809 D/AndroidRuntime(22112): Calling main entry com.android.commands.uiautomator.Launcher
+11-22 11:11:02.858 D/AndroidRuntime(22112): Shutting down VM
+11-22 11:11:18.710 D/AndroidRuntime(22296): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-22 11:11:18.714 I/AndroidRuntime(22296): Using default boot image
+11-22 11:11:18.714 I/AndroidRuntime(22296): Leaving lock profiling enabled
+11-22 11:11:18.714 D/AndroidRuntime(22296): addProductProperty not brand or 7
+11-22 11:11:18.818 D/AndroidRuntime(22296): Calling main entry com.android.commands.uiautomator.Launcher
+11-22 11:11:19.872 D/AndroidRuntime(22296): Shutting down VM
+11-22 11:11:22.496 D/AndroidRuntime(22345): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-22 11:11:22.500 I/AndroidRuntime(22345): Using default boot image
+11-22 11:11:22.500 I/AndroidRuntime(22345): Leaving lock profiling enabled
+11-22 11:11:22.501 D/AndroidRuntime(22345): addProductProperty not brand or 7
+11-22 11:11:22.620 D/AndroidRuntime(22345): Calling main entry com.android.commands.uiautomator.Launcher
+11-22 11:11:23.671 D/AndroidRuntime(22345): Shutting down VM
+11-22 11:11:26.332 D/AndroidRuntime(22406): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-22 11:11:26.345 I/AndroidRuntime(22406): Using default boot image
+11-22 11:11:26.345 I/AndroidRuntime(22406): Leaving lock profiling enabled
+11-22 11:11:26.347 D/AndroidRuntime(22406): addProductProperty not brand or 7
+11-22 11:11:26.480 D/AndroidRuntime(22406): Calling main entry com.android.commands.uiautomator.Launcher
+11-22 11:11:27.530 D/AndroidRuntime(22406): Shutting down VM
+11-22 11:11:30.183 D/AndroidRuntime(22464): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-22 11:11:30.189 I/AndroidRuntime(22464): Using default boot image
+11-22 11:11:30.189 I/AndroidRuntime(22464): Leaving lock profiling enabled
+11-22 11:11:30.189 D/AndroidRuntime(22464): addProductProperty not brand or 7
+11-22 11:11:30.311 D/AndroidRuntime(22464): Calling main entry com.android.commands.uiautomator.Launcher
+11-22 11:11:31.358 D/AndroidRuntime(22464): Shutting down VM
+11-22 11:11:42.403 D/AndroidRuntime(22522): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-22 11:11:42.409 I/AndroidRuntime(22522): Using default boot image
+11-22 11:11:42.409 I/AndroidRuntime(22522): Leaving lock profiling enabled
+11-22 11:11:42.410 D/AndroidRuntime(22522): addProductProperty not brand or 7
+11-22 11:11:42.529 D/AndroidRuntime(22522): Calling main entry com.android.commands.uiautomator.Launcher
+11-22 11:11:43.574 D/AndroidRuntime(22522): Shutting down VM
+11-22 11:11:49.067 D/AndroidRuntime(22601): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-22 11:11:49.072 I/AndroidRuntime(22601): Using default boot image
+11-22 11:11:49.072 I/AndroidRuntime(22601): Leaving lock profiling enabled
+11-22 11:11:49.072 D/AndroidRuntime(22601): addProductProperty not brand or 7
+11-22 11:11:49.194 D/AndroidRuntime(22601): Calling main entry com.android.commands.uiautomator.Launcher
+11-22 11:11:50.292 D/AndroidRuntime(22601): Shutting down VM
+11-22 11:11:54.531 D/AndroidRuntime(22649): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-22 11:11:54.537 I/AndroidRuntime(22649): Using default boot image
+11-22 11:11:54.537 I/AndroidRuntime(22649): Leaving lock profiling enabled
+11-22 11:11:54.537 D/AndroidRuntime(22649): addProductProperty not brand or 7
+11-22 11:11:54.655 D/AndroidRuntime(22649): Calling main entry com.android.commands.uiautomator.Launcher
+11-22 11:11:55.754 D/AndroidRuntime(22649): Shutting down VM
+11-22 11:11:56.921 D/AndroidRuntime(22666): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-22 11:11:56.926 I/AndroidRuntime(22666): Using default boot image
+11-22 11:11:56.926 I/AndroidRuntime(22666): Leaving lock profiling enabled
+11-22 11:11:56.926 D/AndroidRuntime(22666): addProductProperty not brand or 7
+11-22 11:11:57.044 D/AndroidRuntime(22666): Calling main entry com.android.commands.uiautomator.Launcher
+11-22 11:11:58.141 D/AndroidRuntime(22666): Shutting down VM
+11-22 11:12:02.353 D/AndroidRuntime(22699): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-22 11:12:02.358 I/AndroidRuntime(22699): Using default boot image
+11-22 11:12:02.358 I/AndroidRuntime(22699): Leaving lock profiling enabled
+11-22 11:12:02.358 D/AndroidRuntime(22699): addProductProperty not brand or 7
+11-22 11:12:02.477 D/AndroidRuntime(22699): Calling main entry com.android.commands.uiautomator.Launcher
+11-22 11:12:03.561 D/AndroidRuntime(22699): Shutting down VM
+11-22 11:12:06.368 D/AndroidRuntime(22736): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-22 11:12:06.373 I/AndroidRuntime(22736): Using default boot image
+11-22 11:12:06.373 I/AndroidRuntime(22736): Leaving lock profiling enabled
+11-22 11:12:06.373 D/AndroidRuntime(22736): addProductProperty not brand or 7
+11-22 11:12:06.500 D/AndroidRuntime(22736): Calling main entry com.android.commands.uiautomator.Launcher
+11-22 11:12:07.584 D/AndroidRuntime(22736): Shutting down VM
+11-22 11:12:10.449 D/AndroidRuntime(22787): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-22 11:12:10.453 I/AndroidRuntime(22787): Using default boot image
+11-22 11:12:10.453 I/AndroidRuntime(22787): Leaving lock profiling enabled
+11-22 11:12:10.454 D/AndroidRuntime(22787): addProductProperty not brand or 7
+11-22 11:12:10.570 D/AndroidRuntime(22787): Calling main entry com.android.commands.uiautomator.Launcher
+11-22 11:12:11.708 D/AndroidRuntime(22787): Shutting down VM
+11-22 11:12:14.543 D/AndroidRuntime(22835): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-22 11:12:14.548 I/AndroidRuntime(22835): Using default boot image
+11-22 11:12:14.548 I/AndroidRuntime(22835): Leaving lock profiling enabled
+11-22 11:12:14.549 D/AndroidRuntime(22835): addProductProperty not brand or 7
+11-22 11:12:14.665 D/AndroidRuntime(22835): Calling main entry com.android.commands.uiautomator.Launcher
+11-22 11:12:15.762 D/AndroidRuntime(22835): Shutting down VM
+11-22 11:12:18.580 D/AndroidRuntime(22879): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-22 11:12:18.585 I/AndroidRuntime(22879): Using default boot image
+11-22 11:12:18.585 I/AndroidRuntime(22879): Leaving lock profiling enabled
+11-22 11:12:18.586 D/AndroidRuntime(22879): addProductProperty not brand or 7
+11-22 11:12:18.715 D/AndroidRuntime(22879): Calling main entry com.android.commands.uiautomator.Launcher
+11-22 11:12:19.839 D/AndroidRuntime(22879): Shutting down VM
+11-22 11:12:22.655 D/AndroidRuntime(22935): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-22 11:12:22.660 I/AndroidRuntime(22935): Using default boot image
+11-22 11:12:22.660 I/AndroidRuntime(22935): Leaving lock profiling enabled
+11-22 11:12:22.661 D/AndroidRuntime(22935): addProductProperty not brand or 7
+11-22 11:12:22.781 D/AndroidRuntime(22935): Calling main entry com.android.commands.uiautomator.Launcher
+11-22 11:12:23.849 D/AndroidRuntime(22935): Shutting down VM
+11-22 11:12:26.667 D/AndroidRuntime(22982): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-22 11:12:26.672 I/AndroidRuntime(22982): Using default boot image
+11-22 11:12:26.672 I/AndroidRuntime(22982): Leaving lock profiling enabled
+11-22 11:12:26.673 D/AndroidRuntime(22982): addProductProperty not brand or 7
+11-22 11:12:26.798 D/AndroidRuntime(22982): Calling main entry com.android.commands.uiautomator.Launcher
+11-22 11:12:27.897 D/AndroidRuntime(22982): Shutting down VM
+11-22 11:12:30.734 D/AndroidRuntime(23041): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-22 11:12:30.739 I/AndroidRuntime(23041): Using default boot image
+11-22 11:12:30.739 I/AndroidRuntime(23041): Leaving lock profiling enabled
+11-22 11:12:30.740 D/AndroidRuntime(23041): addProductProperty not brand or 7
+11-22 11:12:30.862 D/AndroidRuntime(23041): Calling main entry com.android.commands.uiautomator.Launcher
+11-22 11:12:31.945 D/AndroidRuntime(23041): Shutting down VM
+11-22 11:12:46.680 D/AndroidRuntime(23177): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-22 11:12:46.684 I/AndroidRuntime(23177): Using default boot image
+11-22 11:12:46.685 I/AndroidRuntime(23177): Leaving lock profiling enabled
+11-22 11:12:46.685 D/AndroidRuntime(23177): addProductProperty not brand or 7
+11-22 11:12:46.785 D/AndroidRuntime(23177): Calling main entry com.android.commands.uiautomator.Launcher
+11-22 11:12:47.902 D/AndroidRuntime(23177): Shutting down VM
+11-22 11:12:50.725 D/AndroidRuntime(23241): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-22 11:12:50.730 I/AndroidRuntime(23241): Using default boot image
+11-22 11:12:50.730 I/AndroidRuntime(23241): Leaving lock profiling enabled
+11-22 11:12:50.731 D/AndroidRuntime(23241): addProductProperty not brand or 7
+11-22 11:12:50.850 D/AndroidRuntime(23241): Calling main entry com.android.commands.uiautomator.Launcher
+11-22 11:12:51.969 D/AndroidRuntime(23241): Shutting down VM
+11-22 11:12:54.760 D/AndroidRuntime(23302): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-22 11:12:54.765 I/AndroidRuntime(23302): Using default boot image
+11-22 11:12:54.765 I/AndroidRuntime(23302): Leaving lock profiling enabled
+11-22 11:12:54.765 D/AndroidRuntime(23302): addProductProperty not brand or 7
+11-22 11:12:54.887 D/AndroidRuntime(23302): Calling main entry com.android.commands.uiautomator.Launcher
+11-22 11:12:56.012 D/AndroidRuntime(23302): Shutting down VM
+11-22 11:12:58.871 D/AndroidRuntime(23349): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-22 11:12:58.876 I/AndroidRuntime(23349): Using default boot image
+11-22 11:12:58.876 I/AndroidRuntime(23349): Leaving lock profiling enabled
+11-22 11:12:58.876 D/AndroidRuntime(23349): addProductProperty not brand or 7
+11-22 11:12:59.000 D/AndroidRuntime(23349): Calling main entry com.android.commands.uiautomator.Launcher
+11-22 11:13:00.135 D/AndroidRuntime(23349): Shutting down VM
+11-22 11:13:02.909 D/AndroidRuntime(23409): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-22 11:13:02.914 I/AndroidRuntime(23409): Using default boot image
+11-22 11:13:02.914 I/AndroidRuntime(23409): Leaving lock profiling enabled
+11-22 11:13:02.915 D/AndroidRuntime(23409): addProductProperty not brand or 7
+11-22 11:13:03.034 D/AndroidRuntime(23409): Calling main entry com.android.commands.uiautomator.Launcher
+11-22 11:13:04.161 D/AndroidRuntime(23409): Shutting down VM
+11-22 11:13:08.898 D/AndroidRuntime(23461): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-22 11:13:08.903 I/AndroidRuntime(23461): Using default boot image
+11-22 11:13:08.904 I/AndroidRuntime(23461): Leaving lock profiling enabled
+11-22 11:13:08.904 D/AndroidRuntime(23461): addProductProperty not brand or 7
+11-22 11:13:09.030 D/AndroidRuntime(23461): Calling main entry com.android.commands.uiautomator.Launcher
+11-22 11:13:10.123 D/AndroidRuntime(23461): Shutting down VM
+11-22 11:13:12.796 D/AndroidRuntime(23511): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-22 11:13:12.801 I/AndroidRuntime(23511): Using default boot image
+11-22 11:13:12.801 I/AndroidRuntime(23511): Leaving lock profiling enabled
+11-22 11:13:12.801 D/AndroidRuntime(23511): addProductProperty not brand or 7
+11-22 11:13:12.919 D/AndroidRuntime(23511): Calling main entry com.android.commands.uiautomator.Launcher
+11-22 11:13:13.993 D/AndroidRuntime(23511): Shutting down VM
+11-22 11:13:16.701 D/AndroidRuntime(23559): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-22 11:13:16.707 I/AndroidRuntime(23559): Using default boot image
+11-22 11:13:16.707 I/AndroidRuntime(23559): Leaving lock profiling enabled
+11-22 11:13:16.707 D/AndroidRuntime(23559): addProductProperty not brand or 7
+11-22 11:13:16.825 D/AndroidRuntime(23559): Calling main entry com.android.commands.uiautomator.Launcher
+11-22 11:13:17.901 D/AndroidRuntime(23559): Shutting down VM
+11-22 11:13:36.619 D/AndroidRuntime(23624): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-22 11:13:36.624 I/AndroidRuntime(23624): Using default boot image
+11-22 11:13:36.624 I/AndroidRuntime(23624): Leaving lock profiling enabled
+11-22 11:13:36.625 D/AndroidRuntime(23624): addProductProperty not brand or 7
+11-22 11:13:36.744 D/AndroidRuntime(23624): Calling main entry com.android.commands.uiautomator.Launcher
+11-22 11:13:37.816 D/AndroidRuntime(23624): Shutting down VM
+11-22 11:13:43.320 D/AndroidRuntime(23674): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-22 11:13:43.324 I/AndroidRuntime(23674): Using default boot image
+11-22 11:13:43.324 I/AndroidRuntime(23674): Leaving lock profiling enabled
+11-22 11:13:43.325 D/AndroidRuntime(23674): addProductProperty not brand or 7
+11-22 11:13:43.441 D/AndroidRuntime(23674): Calling main entry com.android.commands.uiautomator.Launcher
+11-22 11:13:44.544 D/AndroidRuntime(23674): Shutting down VM
+11-22 11:13:47.824 D/AndroidRuntime(23710): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-22 11:13:47.829 I/AndroidRuntime(23710): Using default boot image
+11-22 11:13:47.829 I/AndroidRuntime(23710): Leaving lock profiling enabled
+11-22 11:13:47.830 D/AndroidRuntime(23710): addProductProperty not brand or 7
+11-22 11:13:47.943 D/AndroidRuntime(23710): Calling main entry com.android.commands.uiautomator.Launcher
+11-22 11:13:49.048 D/AndroidRuntime(23710): Shutting down VM
+11-22 11:13:52.164 D/AndroidRuntime(23762): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-22 11:13:52.170 I/AndroidRuntime(23762): Using default boot image
+11-22 11:13:52.170 I/AndroidRuntime(23762): Leaving lock profiling enabled
+11-22 11:13:52.170 D/AndroidRuntime(23762): addProductProperty not brand or 7
+11-22 11:13:52.287 D/AndroidRuntime(23762): Calling main entry com.android.commands.uiautomator.Launcher
+11-22 11:13:53.335 D/AndroidRuntime(23762): Shutting down VM
+11-22 11:13:57.696 D/AndroidRuntime(23809): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-22 11:13:57.700 I/AndroidRuntime(23809): Using default boot image
+11-22 11:13:57.700 I/AndroidRuntime(23809): Leaving lock profiling enabled
+11-22 11:13:57.701 D/AndroidRuntime(23809): addProductProperty not brand or 7
+11-22 11:13:57.824 D/AndroidRuntime(23809): Calling main entry com.android.commands.uiautomator.Launcher
+11-22 11:13:58.915 D/AndroidRuntime(23809): Shutting down VM
+11-22 11:14:03.021 D/AndroidRuntime(23831): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-22 11:14:03.027 I/AndroidRuntime(23831): Using default boot image
+11-22 11:14:03.027 I/AndroidRuntime(23831): Leaving lock profiling enabled
+11-22 11:14:03.027 D/AndroidRuntime(23831): addProductProperty not brand or 7
+11-22 11:14:03.141 D/AndroidRuntime(23831): Calling main entry com.android.commands.uiautomator.Launcher
+11-22 11:14:04.261 D/AndroidRuntime(23831): Shutting down VM
+11-22 11:14:06.542 D/AndroidRuntime(23855): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-22 11:14:06.547 I/AndroidRuntime(23855): Using default boot image
+11-22 11:14:06.547 I/AndroidRuntime(23855): Leaving lock profiling enabled
+11-22 11:14:06.548 D/AndroidRuntime(23855): addProductProperty not brand or 7
+11-22 11:14:06.668 D/AndroidRuntime(23855): Calling main entry com.android.commands.uiautomator.Launcher
+11-22 11:14:07.799 D/AndroidRuntime(23855): Shutting down VM
+11-22 11:14:15.392 D/AndroidRuntime(23871): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-22 11:14:15.397 I/AndroidRuntime(23871): Using default boot image
+11-22 11:14:15.397 I/AndroidRuntime(23871): Leaving lock profiling enabled
+11-22 11:14:15.397 D/AndroidRuntime(23871): addProductProperty not brand or 7
+11-22 11:14:15.514 D/AndroidRuntime(23871): Calling main entry com.android.commands.uiautomator.Launcher
+11-22 11:14:16.615 D/AndroidRuntime(23871): Shutting down VM
+11-22 11:14:28.018 D/AndroidRuntime(23921): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-22 11:14:28.022 I/AndroidRuntime(23921): Using default boot image
+11-22 11:14:28.023 I/AndroidRuntime(23921): Leaving lock profiling enabled
+11-22 11:14:28.023 D/AndroidRuntime(23921): addProductProperty not brand or 7
+11-22 11:14:28.127 D/AndroidRuntime(23921): Calling main entry com.android.commands.uiautomator.Launcher
+11-22 11:14:29.248 D/AndroidRuntime(23921): Shutting down VM
+```
+
+## État laissé
+- Build `cb038d50c`.
+- 15 éléments Health Connect confirmés au journal (20 activités).
+- Une sauvegarde vide de 0 octet (11:04) dans Téléchargements.
+- Une séance du jour démarrée puis arrêtée sans série.
