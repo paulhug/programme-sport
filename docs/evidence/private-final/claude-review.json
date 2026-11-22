@@ -188,6 +188,7 @@
     "20/11 : relance après échec CI 44641274430 (test planificateur aligné sur le retrait voulu du bouton « Enregistrer » grisé).",
     "20/11 : relance après CI 44650254339 (faux réseau de RoutePlaceChainJourneyTest adapté à la recherche mondiale parallèle).",
     "22/11/2026 : APK finale après recette S21+ (feu vert du propriétaire via le Fil 2). Suite app-ui complète : 4364 tests, 8 échecs, tous connus ou sensibles à la charge (verts seuls). Limite connue : la sauvegarde ne produit pas de fichier utilisable (voir HANDOFF).",
-    "22/11/2026 : recette sur Galaxy S21+ validée (séance du jour, revue et import Santé avec distances, carte, GPX partagé, cartes téléchargées, sorties GPS). Limite connue : la sauvegarde ne produit pas de fichier utilisable."
+    "22/11/2026 : recette sur Galaxy S21+ validée (séance du jour, revue et import Santé avec distances, carte, GPX partagé, cartes téléchargées, sorties GPS). Limite connue : la sauvegarde ne produit pas de fichier utilisable.",
+    "22/11/2026 : recette sur Galaxy S21+ validée (séance du jour, revue et import Santé avec distances, carte, GPX partagé, cartes téléchargées, sorties GPS). Limite connue : la sauvegarde ne produit pas de fichier utilisable. Relance après CI 45042368828 : correctif d'outillage CI inclus (sélection V1.1 découpée sous la limite Groovy de 65535)."
   ]
 }
