@@ -186,6 +186,7 @@
     "19/11 : livraison unique après signal final de l'Assembleur (tête ba74c21cc) : refonte calme, carte niveau AllTrails, Assistant planificateur (trouver_lieux, preparer_trek transfrontalier, routes structurées, vigilance).",
     "19/11 soir : APK après l'audit IA (banc réel avant/après, relais Gemma → en ligne, recherche web Mistral et Claude, trek parallélisé, parcs de sport, champ « à propos de moi », comparatif des modèles locaux).",
     "20/11 : relance après échec CI 44641274430 (test planificateur aligné sur le retrait voulu du bouton « Enregistrer » grisé).",
-    "20/11 : relance après CI 44650254339 (faux réseau de RoutePlaceChainJourneyTest adapté à la recherche mondiale parallèle)."
+    "20/11 : relance après CI 44650254339 (faux réseau de RoutePlaceChainJourneyTest adapté à la recherche mondiale parallèle).",
+    "22/11/2026 : APK finale après recette S21+ (feu vert du propriétaire via le Fil 2). Suite app-ui complète : 4364 tests, 8 échecs, tous connus ou sensibles à la charge (verts seuls). Limite connue : la sauvegarde ne produit pas de fichier utilisable (voir HANDOFF)."
   ]
 }
