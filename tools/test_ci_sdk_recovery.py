@@ -9,7 +9,7 @@ import unittest
 from unittest.mock import patch
 
 from ci_sdk_recovery import CLASSES, TASK, run
-from ci_v11_regressions import result_dir
+from ci_v11_regressions import decode_selection, result_dir
 
 
 class SdkRecoveryTests(unittest.TestCase):
@@ -30,7 +30,7 @@ class SdkRecoveryTests(unittest.TestCase):
                 self.assertNotIn('--continue', command)
                 script = (output / 'selection.gradle').read_text()
                 self.assertIn('failFast = true', script)
-                payload = json.loads(base64.b64decode(re.search(r"decode\('([^']+)'\)", script)[1]))
+                payload = decode_selection(script)
                 self.assertEqual({TASK}, set(payload))
                 self.assertEqual(list(CLASSES), payload[TASK]['classes'])
                 self.assertEqual(str(result_dir(output, TASK)), payload[TASK]['xml'])

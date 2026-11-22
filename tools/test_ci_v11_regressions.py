@@ -1,4 +1,5 @@
 import json
+import re
 import os
 from pathlib import Path
 import tempfile
@@ -102,6 +103,25 @@ abstract class Base { @Test fun inherited() {} }
         self.assertIn('outputs.upToDateWhen { false }', text)
         self.assertNotIn("/tmp/a'''b", text)
         self.assertNotIn('ignoreFailures', text)
+
+    def test_a_selection_beyond_the_groovy_literal_limit_is_split_and_decodes_identically(self):
+        # CI 45042368828 : 69072 code units in one literal, refused by Gradle (limit 65535).
+        tasks = {':app-ui:testDebugUnitTest': ['synthetic.pkg.Regression%04dTest' % i for i in range(1800)],
+                 ':engine-core:test': ['synthetic.core.Core%04dTest' % i for i in range(300)]}
+        output = Path('/tmp/v11-selection')
+        text = ci.init_script(tasks, output)
+        literals = re.findall(r"'([^']*)'", text)
+        self.assertGreater(sum(map(len, literals)), 65535)
+        self.assertGreater(len([part for part in literals if len(part) > 1000]), 1)
+        self.assertTrue(all(len(part) < 65535 for part in literals))
+        decoded = ci.decode_selection(text)
+        self.assertEqual(set(tasks), set(decoded))
+        for task, names in tasks.items():
+            self.assertEqual(names, decoded[task]['classes'])
+            self.assertEqual(str(ci.result_dir(output, task).resolve()), decoded[task]['xml'])
+        self.assertIn('filter.failOnNoMatchingTests = true', text)
+        self.assertNotIn('forkEvery', text)
+        self.assertIn('forkEvery = 1L', ci.init_script(tasks, output, isolated=True))
 
 
 class ProofTests(unittest.TestCase):

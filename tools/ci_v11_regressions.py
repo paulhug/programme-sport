@@ -163,13 +163,30 @@ def result_dir(output, task):
     return Path(output) / 'junit' / task.strip(':').replace(':', '/')
 
 
+GROOVY_LITERAL_CHUNK = 60000  # A Groovy/JVM string constant stops at 65535 code units: split, join at run time.
+
+
+def selection_chunks(encoded):
+    """Base64 selection split into literals that each stay below the JVM constant limit."""
+    return [encoded[i:i + GROOVY_LITERAL_CHUNK] for i in range(0, len(encoded), GROOVY_LITERAL_CHUNK)] or ['']
+
+
+def decode_selection(script):
+    """Reassembles the exact selection embedded by init_script (readers and tests)."""
+    import re
+    listed = re.search(r"decode\(\[((?:'[A-Za-z0-9+/=]*'(?:, )?)+)\]\.join\(''\)\)", script)
+    if not listed:
+        raise ValueError('Missing Gradle selection')
+    return json.loads(base64.b64decode(''.join(re.findall(r"'([A-Za-z0-9+/=]*)'", listed[1]))))
+
+
 def init_script(tasks, output, isolated=False):
     # Exact Gradle filter per task; no global --tests leakage between modules.
     spec = {task: {'classes': names, 'xml': str(result_dir(output, task).resolve())}
             for task, names in tasks.items() if names}
     return '''import groovy.json.JsonSlurper
 import org.gradle.api.tasks.testing.Test
-def selection = new JsonSlurper().parseText(new String(Base64.decoder.decode('%s'), 'UTF-8'))
+def selection = new JsonSlurper().parseText(new String(Base64.decoder.decode([%s].join('')), 'UTF-8'))
 gradle.projectsEvaluated {
   gradle.rootProject.allprojects { project ->
     project.tasks.withType(Test).configureEach { task ->
@@ -186,7 +203,7 @@ gradle.projectsEvaluated {
     }
   }
 }
-''' % (base64.b64encode(json.dumps(spec).encode()).decode(),
+''' % (', '.join("'" + part + "'" for part in selection_chunks(base64.b64encode(json.dumps(spec).encode()).decode())),
        # Isolated replay: one JVM per class, so a suite left blocked by another cannot starve it.
        '        forkEvery = 1L\n' if isolated else '')
 
