@@ -88,10 +88,10 @@ class HealthConnectFailedUpgradeResumeJourneyTest {
             db.reopen();val restored=db.data;fail=false
             compose.setContent {MaterialTheme {HealthConnectDataEntry(dataOverride=restored,transportOverride=transport) {}}}
             compose.awaitOrDump("The actual failed import offers an explicit resume action",20_000) {
-                compose.onAllNodes(hasText("Reprendre la synchronisation") and isEnabled()).fetchSemanticsNodes().isNotEmpty()
+                compose.onAllNodes(hasText("Reprendre la synchronisation",substring=true) and isEnabled()).fetchSemanticsNodes().isNotEmpty()
             }
             assertEquals(rawBefore,counts.raw.toMap());assertEquals(dailyBefore,counts.daily.toMap())
-            compose.onNodeWithText("Reprendre la synchronisation").performScrollTo().performClick()
+            compose.onNodeWithText("Reprendre la synchronisation",substring=true).performScrollTo().performClick()
             compose.awaitOrDump("The explicit retry finishes the three failed families",30_000) {
                 HealthConnectDurableImport.latestManual(restored)?.phase==HealthManualImportPhase.SUCCEEDED
             }

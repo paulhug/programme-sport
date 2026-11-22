@@ -627,7 +627,7 @@ class Health2027JourneyTest {
             show(data)
             waitHome()
             val headline=textOf("health-home-headline")
-            assertTrue(headline,headline.startsWith("Pas de donnée Santé enregistrée depuis le "))
+            assertTrue(headline,headline.startsWith("Aucune donnée Santé reçue sur cette période, depuis le "))
             compose.onNodeWithText("Connecte Samsung Health ou Health Connect", substring = true).assertExists()
             compose.onAllNodesWithText("Tout voir").assertCountEquals(0)
             compose.onAllNodesWithText("Explorer").assertCountEquals(0)

@@ -105,12 +105,12 @@ class HealthYearToQuarterRecoveryJourneyTest {
         }
     }
     private fun await(why:String,ready:()->Boolean)=compose.awaitOrDump(why,90_000,ready)
-    private fun click(text:String) {
-        await("Enabled action: $text") {compose.onAllNodes(hasText(text) and isEnabled()).fetchSemanticsNodes().isNotEmpty()}
+    private fun click(text:String,substring:Boolean=false) {
+        await("Enabled action: $text") {compose.onAllNodes(hasText(text,substring=substring) and isEnabled()).fetchSemanticsNodes().isNotEmpty()}
         // Period chips are inside a horizontal row: scroll that row into the vertical
         // viewport first; scrolling only its child cannot reveal a row below diagnostics.
         if (text in setOf("1 an", "3 mois")) compose.onNodeWithText(text).onParent().performScrollTo()
-        compose.onNodeWithText(text).performScrollTo().assertIsDisplayed().performClick()
+        compose.onNodeWithText(text,substring=substring).performScrollTo().assertIsDisplayed().performClick()
     }
     private fun diagnostics() {
         await("Canonical technical diagnostics visible") {compose.onAllNodesWithTag("hc-closed-technical-diagnostics").fetchSemanticsNodes().isNotEmpty()}
@@ -147,7 +147,7 @@ class HealthYearToQuarterRecoveryJourneyTest {
             compose.onNodeWithText("Importer mes données Santé").assertIsNotEnabled()
 
             f.fails.set(false);f.holdDistance.set(true)
-            click("Reprendre la synchronisation")
+            click("Reprendre la synchronisation",substring=true)
             await("Resumed year read reached controlled raw response") {f.entered.isCompleted}
             val totalsBeforeCancel=f.values();val dailyBeforeCancel=f.daily.toMap()
             assertEquals(ChronoUnit.DAYS.between(LocalDate.parse(year.from),LocalDate.parse(year.until)).toInt()*4,totalsBeforeCancel.size)
@@ -155,10 +155,10 @@ class HealthYearToQuarterRecoveryJourneyTest {
             await("Cancellation retires the durable owner before the SDK returns") {f.state().phase==HealthManualImportPhase.CANCELLED}
             f.release.complete(Unit)
             await("Current resume is offered after old worker cleanup") {
-                compose.onAllNodes(hasText("Reprendre la synchronisation") and isEnabled()).fetchSemanticsNodes().isNotEmpty()
+                compose.onAllNodes(hasText("Reprendre la synchronisation",substring=true) and isEnabled()).fetchSemanticsNodes().isNotEmpty()
             }
             assertEquals(totalsBeforeCancel,f.values())
-            click("Reprendre la synchronisation")
+            click("Reprendre la synchronisation",substring=true)
             await("Same year run confirms its remaining families once") {f.state().phase==HealthManualImportPhase.SUCCEEDED}
             assertEquals(id,f.state().runId);assertEquals(1,f.data.runs().size)
             assertEquals(HealthImportStatus.CONFIRMED,f.data.run(id)!!.status)

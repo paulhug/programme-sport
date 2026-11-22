@@ -114,10 +114,10 @@ class HealthMultiSourceJourneyTest {
             compose.setContent { MaterialTheme { HealthConnectDataEntry(db.data, transport) {} } }
             waitFor("Samsung et Health Connect partagent")
             compose.awaitOrDump("partial import ready to resume",20000) {
-                compose.onAllNodes(hasText("Reprendre la synchronisation") and isEnabled()).fetchSemanticsNodes().isNotEmpty()
+                compose.onAllNodes(hasText("Reprendre la synchronisation",substring=true) and isEnabled()).fetchSemanticsNodes().isNotEmpty()
             }
             assertTrue(db.data.current(t,t.plusSeconds(1801)).records.isEmpty())
-            click("Reprendre la synchronisation")
+            compose.onNodeWithText("Reprendre la synchronisation",substring=true).performScrollTo().performClick()
             compose.awaitOrDump("complete family committed while the other remains failed",20000) {
                 compose.onAllNodesWithTag("hc-data-status").fetchSemanticsNodes()
                 db.data.current(t,t.plusSeconds(1801)).records.map {it.raw.key}==listOf(distance.key) &&
