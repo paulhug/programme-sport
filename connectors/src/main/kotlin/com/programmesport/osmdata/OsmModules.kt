@@ -67,8 +67,8 @@ object OsmRegionCatalog {
     private fun fr(slug: String, name: String, mb: Int) = OsmRegion("europe/france/$slug", name, "France", mb * 1_000_000L)
     private fun eu(slug: String, name: String, mb: Int) = OsmRegion("europe/$slug", name, "Europe", mb * 1_000_000L)
     private fun z(id: String, name: String, zone: String, mb: Int) = OsmRegion(id, name, zone, mb * 1_000_000L)
-    private fun us(slug: String, name: String, mb: Int) = z("north-america/us/$slug", "$name (États-Unis)", "Amérique du Nord", mb)
-    private fun ca(slug: String, name: String, mb: Int) = z("north-america/canada/$slug", "$name (Canada)", "Amérique du Nord", mb)
+    private fun us(slug: String, name: String, mb: Int) = z("north-america/us/$slug", name, "États-Unis", mb)
+    private fun ca(slug: String, name: String, mb: Int) = z("north-america/canada/$slug", name, "Canada", mb)
 
     val ALL: List<OsmRegion> = listOf(
         fr("alsace", "Alsace", 120), fr("aquitaine", "Aquitaine", 330), fr("auvergne", "Auvergne", 170), fr("basse-normandie", "Basse-Normandie", 150),
