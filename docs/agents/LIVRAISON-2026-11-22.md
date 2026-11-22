@@ -40,7 +40,10 @@ Trois commits du 21/11 sont en cause :
   - `UnifiedBackupServiceTest` : délai dépassé sous charge, 7/7 verts seul.
 
 ## 6. Journal de livraison
-- (mis à jour au fil des étapes)
+- `origin/claude/sharp-knuth-ox64hf` et `codex/convergence-experience-20261102` sont restées à `e8a99356e` : aucune fusion n'a été nécessaire.
+- S = `e6ea901a1` (correctifs + cette note). `tools/claude_repin_d58.py . S` a ajouté cette note à l'épinglage.
+- Note ajoutée dans `claude-review.json`. Commit H = `4e51ccc7cad68f6c37341cc3279b48fa1f1fa488` « [d56-preview-acceptance] Livraison finale du 22/11/2026 ». gate --strict = 0. verify = « admitted ».
+- Poussé sur codex/convergence-experience-20261102 le 22/11 à 17 h 10 (heure de Paris). Run CI : [45042368828](https://github.com/paulhug/programme-sport/actions/runs/45042368828).
 
 ## 7. À revoir par Claude
 - Le critère `X:java.lang.IllegalStateException` est étroit. Un `IllegalStateException` jeté par le fournisseur serait aussi abandonné. Les codes `/HEALTH_…` (ajoutés le 21/11) permettraient un critère plus fin.
