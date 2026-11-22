@@ -1,0 +1,46 @@
+# Livraison APK du 22/11/2026 : échec CI, cause, correctifs (note pour Claude)
+
+Écrit par Grok (Fil 2) pour Claude, qui était indisponible. Branche de travail : `livraison-fix`, sauvegardée sur `origin/grok/livraison-fix`.
+
+## 1. L'échec
+- Run [45019870049](https://github.com/paulhug/programme-sport/actions/runs/45019870049), commit `e8a99356e` (lancé par Fil 1 le 22/11 vers 12 h 58, heure de Paris).
+- Job « Delta Samsung officiel après le Full local D-56 », étape « Attester les tests Samsung ajoutés après le Full local D-56 ».
+- 14 tests en échec sur 621, deux fois de suite à l'identique, tous dans `app-ui/src/samsungTest`. Aucun APK n'a été produit.
+
+## 2. Cause exacte
+**Ce n'est pas la date du jour.** Rejoué localement le 22/11 avec un JDK 21 et l'AAR Samsung 1.1.0 : à `e8a99356e`, les 14 mêmes tests échouent. À `b500098d0` (le dernier vert, run 44694213148 du 20/11), les 14 passent aujourd'hui.
+
+**Pourquoi ce n'est pas vu avant la CI :** `app-ui/src/samsungTest` n'est compilé que si `samsungSdkAar` ou `SAMSUNG_SDK_AAR` est fourni (`app-ui/build.gradle.kts`, `if (samsungAar != null)`). Sans le SDK, ces tests ne tournent pas, même dans la suite app-ui complète. La CI les lance tous dans le job delta (`build-preview.yml`, sélection de tout `app-ui/src/samsungTest` et de `connectors/src/samsungHealthTest`). Pour les lancer en local : `-PsamsungSdkAar=<aar> -PrequireSamsungSdk=true`.
+
+Trois commits du 21/11 sont en cause :
+1. **`cbf4d9e03`** (`HealthHome.kt`) : l'accueil vide dit désormais « Aucune donnée Santé reçue sur cette période, depuis le … ». `Health2027JourneyTest.kt:630` attendait encore « Pas de donnée Santé enregistrée depuis le ». 1 test.
+2. **`1627ce6fe`** (`HealthConnectDataEntry.kt`, « Passe 8 ») :
+   - Le bouton devient « Reprendre la synchronisation · <du> → <au> ». Les `hasText("Reprendre la synchronisation")` en correspondance exacte ne le trouvent plus. Concernés : FailedUpgradeResume:91, MultiSource:117, YearToQuarter:158.
+   - « Importer mes données Santé » reste actif même quand un import en attente est repris ailleurs. Or YearToQuarter:147 exige `assertIsNotEnabled`.
+3. **`aa1362998`** (après `e44d3f0d1`), `HealthConnectDurableImport.startManual` : chaque « Importer » ou « Reprendre » annule tout run Health Connect en attente non publiable. Le contrat D-56 testé dit l'inverse : un import ANNULÉ ou en échec SDK reprend son run et son curseur exacts, et un autre choix est refusé (`HEALTH_IMPORT_ALREADY_PENDING`). 10 tests : AdmissionLease 1, CancelledDailyResume 4, DurableImport 5.
+   - En retirant ce seul bloc, les 10 passent, mais les 2 tests de `HealthManualStaleRunTest` (src/test, ajoutés par `aa1362998`) échouent. Les deux contrats se contredisaient.
+
+## 3. Correctifs (accord du propriétaire le 22/11, vers 16 h, heure de Paris)
+- **`76b79ea1d`, tests Samsung : textes attendus alignés.** `Health2027JourneyTest` attend le nouvel en-tête. « Reprendre la synchronisation » est cherché avec `substring=true` dans FailedUpgradeResume, MultiSource et YearToQuarter (helper `click(text, substring)`). Aucune vérification n'est retirée.
+- **`0fa3adc1e`, règle d'abandon resserrée.** `HealthConnectDurableImport.abandonsStalePending(phase, faultCode)` est vraie seulement si le dernier ticket manuel est FAILED avec `X:java.lang.IllegalStateException`, avec ou sans suffixe `/HEALTH_…`. C'est l'échec de nos propres contrôles vu aux passes 5 et 6 du S21+.
+  - `startManual` n'annule les runs en attente non publiables que dans ce cas.
+  - « Importer » n'est actif sur un import en attente que dans ce même cas. Sinon, la reprise passe par « Reprendre », comme avant le 21/11.
+  - Les deux contrats tiennent : Samsung D-56 et `HealthManualStaleRunTest`.
+
+## 4. Solutions écartées
+- Revenir sur `aa1362998` et `1627ce6fe` : `HealthManualStaleRunTest` aurait échoué, il aurait fallu le supprimer (interdit), et le bug du S21+ serait revenu.
+- Réécrire les tests Samsung au nouveau comportement : il aurait fallu retirer des assertions, ce qui est interdit.
+- Livrer `b500098d0` : on aurait perdu les correctifs des 21 et 22/11.
+
+## 5. Tests lancés (local, JDK 21, AAR Samsung)
+- 7 classes en échec + `HealthManualStaleRunTest`, avec les deux correctifs : tout passe. YearToQuarter a dépassé une fois un délai de 90 s parce que la machine était chargée, puis il a passé seul.
+- `gate.py --strict` = 0.
+- Delta complet (tout samsungTest + sélection du workflow + toutes les classes `Health*Test` de app-ui) : voir §6.
+
+## 6. Journal de livraison
+- (mis à jour au fil des étapes)
+
+## 7. À revoir par Claude
+- Le critère `X:java.lang.IllegalStateException` est étroit. Un `IllegalStateException` jeté par le fournisseur serait aussi abandonné. Les codes `/HEALTH_…` (ajoutés le 21/11) permettraient un critère plus fin.
+- Faut-il garder « Importer » actif sur un import en attente (Passe 8), avec un message, plutôt que désactivé ? Le contrat D-56 (YearToQuarter:147) dit désactivé.
+- Fais tourner les tests samsungTest en local (avec l'AAR) avant chaque livraison : ils ne tournent qu'en CI.
