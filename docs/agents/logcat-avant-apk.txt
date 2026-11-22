@@ -1,0 +1,51 @@
+﻿--------- beginning of main
+11-22 01:17:49.260 W/SessionStart(16969): preview stale: plan=true heads={outdoor_activity_link=1, raw_activity=1} day=2026-11-22/2026-11-22 zone=Europe/Paris/Europe/Paris catalogue=true epoch=0/0
+11-22 01:18:44.818 W/SessionStart(16969): preview stale: plan=true heads={outdoor_activity_link=1, raw_activity=1} day=2026-11-22/2026-11-22 zone=Europe/Paris/Europe/Paris catalogue=true epoch=0/0
+11-22 01:19:32.947 I/Backup  (16969): prepare export scope=BOTH activity=true
+11-22 01:19:32.953 I/Backup  (16969): prepare: journal
+11-22 01:19:35.741 I/Backup  (16969): prepare: health archive
+11-22 01:21:47.729 I/Backup  (16969): prepare: bundle written, fingerprint
+11-22 01:21:47.856 I/Backup  (16969): prepare: verification
+11-22 01:25:25.721 I/Backup  (16969): prepare: ready
+11-22 01:25:25.740 I/Backup  (16969): prepared step=EXPORT_READY
+11-22 01:25:25.740 I/Backup  (16969): export picker requested step=EXPORT_READY sameOperation=true
+11-22 01:25:25.774 I/Backup  (16969): picker launched
+11-22 01:25:27.315 I/Backup  (17097): [GmsBackupAccountManager] Backup account not found in gmscore.
+11-22 01:32:29.693 I/HealthBridge(16969): distance parts=8 kept=1 rejected={autre application=7}
+11-22 01:32:29.779 I/HealthBridge(16969): distance parts=8 kept=1 rejected={autre application=7}
+11-22 01:32:29.906 I/HealthBridge(16969): distance parts=8 kept=1 rejected={autre application=7}
+11-22 01:32:29.958 I/HealthBridge(16969): distance parts=15 kept=1 rejected={autre application=14}
+11-22 01:32:30.023 I/HealthBridge(16969): distance parts=23 kept=1 rejected={autre application=22}
+11-22 01:32:35.490 I/HealthBridge(16969): distance parts=7 kept=0 rejected={autre application=7}
+11-22 01:32:35.551 I/HealthBridge(16969): distance parts=10 kept=1 rejected={autre application=9}
+11-22 01:32:35.595 I/HealthBridge(16969): distance parts=7 kept=0 rejected={autre application=7}
+11-22 01:32:35.680 I/HealthBridge(16969): distance parts=11 kept=1 rejected={autre application=10}
+11-22 01:32:35.733 I/HealthBridge(16969): distance parts=8 kept=1 rejected={autre application=7}
+11-22 01:32:35.781 I/HealthBridge(16969): distance parts=8 kept=1 rejected={autre application=7}
+11-22 01:32:35.829 I/HealthBridge(16969): distance parts=8 kept=1 rejected={autre application=7}
+11-22 01:32:35.873 I/HealthBridge(16969): distance parts=7 kept=0 rejected={autre application=7}
+11-22 01:32:35.926 I/HealthBridge(16969): distance parts=11 kept=1 rejected={autre application=10}
+11-22 01:32:35.974 I/HealthBridge(16969): distance parts=7 kept=1 rejected={autre application=6}
+11-22 01:32:35.981 I/HealthBridge(16969): distance parts=1 kept=1 rejected={}
+11-22 01:32:35.985 I/HealthBridge(16969): distance parts=1 kept=1 rejected={}
+11-22 01:32:35.998 I/HealthBridge(16969): archive sessions=17 candidates=2 known=2 alreadyOffered=0 withoutDistance=11 additions=0
+11-22 01:32:35.999 I/HealthBridge(16969): offered=0
+11-22 01:32:36.112 I/HealthBridge(16969): distance parts=8 kept=1 rejected={autre application=7}
+11-22 01:32:36.157 I/HealthBridge(16969): distance parts=8 kept=1 rejected={autre application=7}
+11-22 01:32:36.201 I/HealthBridge(16969): distance parts=8 kept=1 rejected={autre application=7}
+11-22 01:32:36.254 I/HealthBridge(16969): distance parts=15 kept=1 rejected={autre application=14}
+11-22 01:32:36.301 I/HealthBridge(16969): distance parts=23 kept=1 rejected={autre application=22}
+11-22 01:32:36.343 I/HealthBridge(16969): distance parts=7 kept=0 rejected={autre application=7}
+11-22 01:32:36.388 I/HealthBridge(16969): distance parts=10 kept=1 rejected={autre application=9}
+11-22 01:32:36.433 I/HealthBridge(16969): distance parts=7 kept=0 rejected={autre application=7}
+11-22 01:32:36.513 I/HealthBridge(16969): distance parts=11 kept=1 rejected={autre application=10}
+11-22 01:32:36.561 I/HealthBridge(16969): distance parts=8 kept=1 rejected={autre application=7}
+11-22 01:32:36.608 I/HealthBridge(16969): distance parts=8 kept=1 rejected={autre application=7}
+11-22 01:32:36.656 I/HealthBridge(16969): distance parts=8 kept=1 rejected={autre application=7}
+11-22 01:32:36.707 I/HealthBridge(16969): distance parts=7 kept=0 rejected={autre application=7}
+11-22 01:32:36.756 I/HealthBridge(16969): distance parts=11 kept=1 rejected={autre application=10}
+11-22 01:32:36.799 I/HealthBridge(16969): distance parts=7 kept=1 rejected={autre application=6}
+11-22 01:32:36.806 I/HealthBridge(16969): distance parts=1 kept=1 rejected={}
+11-22 01:32:36.811 I/HealthBridge(16969): distance parts=1 kept=1 rejected={}
+11-22 01:32:36.822 I/HealthBridge(16969): archive sessions=17 candidates=2 known=2 alreadyOffered=0 withoutDistance=11 additions=0
+11-22 01:32:36.822 I/HealthBridge(16969): offered=0

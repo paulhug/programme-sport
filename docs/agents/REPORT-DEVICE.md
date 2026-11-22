@@ -839,3 +839,88 @@ Aucune ligne `HealthImport` : aucun import manuel n'a été relancé.
 - Sortie de test de 1 min supprimée.
 - Aucune sauvegarde créée.
 - Ambition « Faire 50 pompes d'affilée en mars » (créée pendant l'audit) toujours présente.
+
+---
+
+# Vérification avant APK : 22/11/2026, nuit
+
+Build `a9c18b1cb` (sortie gardée qui ne masque plus « Démarrer une sortie », 243 zones de cartes pliables). Aucun code modifié. Mot de passe de test de la sauvegarde : `Recette-S21-test`. Journal : [`logcat-avant-apk.txt`](logcat-avant-apk.txt).
+
+## Synthèse
+
+| # | Test | Résultat |
+|---|---|---|
+| 1 | Séance du jour | **PROBLÈME** : toujours « L'aperçu, le budget, le matériel ou le programme a changé… » ; **aucun bouton « Revoir la séance à jour »** à l'écran (seul « Commencer cette séance » reste). Fermer et rouvrir l'aperçu ne change rien. 2 refus `preview stale` (`heads={outdoor_activity_link=1, raw_activity=1}`). |
+| 2 | Sauvegarde | **Sélecteur : OK après 5 min 55 s** (préparation). **Fichier : PROBLÈME** : `Programme-Sport-2026-11-22.psbackup` créé dans Téléchargements mais de **0 octet**, toujours vide 1 min après ; aucune ligne `Backup` après le lancement du sélecteur. Pendant les 6 min d'attente, l'écran revient à « Sauvegarde et restauration » sans indicateur de progression. |
+| 3 | Santé, synchroniser | Pas d'aperçu « activités sportives » (`offered=0`). En-tête : « Lecture à vérifier… » à l'ouverture, puis « 37 à valider · Synchronisé · 21 nov. 17 h 05 » après synchronisation. **Distances : rejetées comme « autre application »** (voir journal). |
+| 4 | Sortie de 1 min, « Garder », menu « Partir » | **OK** : « Démarrer une sortie » est de nouveau proposé sans arrêt forcé. Pour une sortie trop courte, « Garder quand même » ouvre une feuille « Ajouter au journal » à confirmer, soit 2 gestes de plus. |
+| 5 | Cartes téléchargées | **OK** : zones pliables (▲ / ▼) : France 27, Europe 46, Afrique 31, Amérique centrale 11, Amérique du Nord 66… **Les 50 États américains et le district de Columbia** (51 lignes) et **les 13 provinces et territoires du Canada** sont tous présents, plus le Groenland et le Mexique ([05](device-captures/avant-apk/05-cartes.jpg)). |
+
+## Lignes SessionStart
+```
+11-22 01:17:49.260 W/SessionStart(16969): preview stale: plan=true heads={outdoor_activity_link=1, raw_activity=1} day=2026-11-22/2026-11-22 zone=Europe/Paris/Europe/Paris catalogue=true epoch=0/0
+11-22 01:18:44.818 W/SessionStart(16969): preview stale: plan=true heads={outdoor_activity_link=1, raw_activity=1} day=2026-11-22/2026-11-22 zone=Europe/Paris/Europe/Paris catalogue=true epoch=0/0
+```
+
+## Lignes Backup
+```
+11-22 01:19:32.947 I/Backup  (16969): prepare export scope=BOTH activity=true
+11-22 01:19:32.953 I/Backup  (16969): prepare: journal
+11-22 01:19:35.741 I/Backup  (16969): prepare: health archive
+11-22 01:21:47.729 I/Backup  (16969): prepare: bundle written, fingerprint
+11-22 01:21:47.856 I/Backup  (16969): prepare: verification
+11-22 01:25:25.721 I/Backup  (16969): prepare: ready
+11-22 01:25:25.740 I/Backup  (16969): prepared step=EXPORT_READY
+11-22 01:25:25.740 I/Backup  (16969): export picker requested step=EXPORT_READY sameOperation=true
+11-22 01:25:25.774 I/Backup  (16969): picker launched
+11-22 01:25:27.315 I/Backup  (17097): [GmsBackupAccountManager] Backup account not found in gmscore.
+```
+Lecture : la préparation dure 5 min 53 s (journal, puis archive Santé en 2 min 12 s, puis vérification en 3 min 38 s). Le sélecteur s'ouvre, le fichier est créé par le sélecteur, mais **son contenu n'est jamais écrit** : aucun journal après `picker launched`. La ligne `GmsBackupAccountManager` vient d'un autre processus (Google), sans rapport.
+
+## Lignes HealthBridge
+```
+11-22 01:32:29.693 I/HealthBridge(16969): distance parts=8 kept=1 rejected={autre application=7}
+11-22 01:32:29.779 I/HealthBridge(16969): distance parts=8 kept=1 rejected={autre application=7}
+11-22 01:32:29.906 I/HealthBridge(16969): distance parts=8 kept=1 rejected={autre application=7}
+11-22 01:32:29.958 I/HealthBridge(16969): distance parts=15 kept=1 rejected={autre application=14}
+11-22 01:32:30.023 I/HealthBridge(16969): distance parts=23 kept=1 rejected={autre application=22}
+11-22 01:32:35.490 I/HealthBridge(16969): distance parts=7 kept=0 rejected={autre application=7}
+11-22 01:32:35.551 I/HealthBridge(16969): distance parts=10 kept=1 rejected={autre application=9}
+11-22 01:32:35.595 I/HealthBridge(16969): distance parts=7 kept=0 rejected={autre application=7}
+11-22 01:32:35.680 I/HealthBridge(16969): distance parts=11 kept=1 rejected={autre application=10}
+11-22 01:32:35.733 I/HealthBridge(16969): distance parts=8 kept=1 rejected={autre application=7}
+11-22 01:32:35.781 I/HealthBridge(16969): distance parts=8 kept=1 rejected={autre application=7}
+11-22 01:32:35.829 I/HealthBridge(16969): distance parts=8 kept=1 rejected={autre application=7}
+11-22 01:32:35.873 I/HealthBridge(16969): distance parts=7 kept=0 rejected={autre application=7}
+11-22 01:32:35.926 I/HealthBridge(16969): distance parts=11 kept=1 rejected={autre application=10}
+11-22 01:32:35.974 I/HealthBridge(16969): distance parts=7 kept=1 rejected={autre application=6}
+11-22 01:32:35.981 I/HealthBridge(16969): distance parts=1 kept=1 rejected={}
+11-22 01:32:35.985 I/HealthBridge(16969): distance parts=1 kept=1 rejected={}
+11-22 01:32:35.998 I/HealthBridge(16969): archive sessions=17 candidates=2 known=2 alreadyOffered=0 withoutDistance=11 additions=0
+11-22 01:32:35.999 I/HealthBridge(16969): offered=0
+11-22 01:32:36.112 I/HealthBridge(16969): distance parts=8 kept=1 rejected={autre application=7}
+11-22 01:32:36.157 I/HealthBridge(16969): distance parts=8 kept=1 rejected={autre application=7}
+11-22 01:32:36.201 I/HealthBridge(16969): distance parts=8 kept=1 rejected={autre application=7}
+11-22 01:32:36.254 I/HealthBridge(16969): distance parts=15 kept=1 rejected={autre application=14}
+11-22 01:32:36.301 I/HealthBridge(16969): distance parts=23 kept=1 rejected={autre application=22}
+11-22 01:32:36.343 I/HealthBridge(16969): distance parts=7 kept=0 rejected={autre application=7}
+11-22 01:32:36.388 I/HealthBridge(16969): distance parts=10 kept=1 rejected={autre application=9}
+11-22 01:32:36.433 I/HealthBridge(16969): distance parts=7 kept=0 rejected={autre application=7}
+11-22 01:32:36.513 I/HealthBridge(16969): distance parts=11 kept=1 rejected={autre application=10}
+11-22 01:32:36.561 I/HealthBridge(16969): distance parts=8 kept=1 rejected={autre application=7}
+11-22 01:32:36.608 I/HealthBridge(16969): distance parts=8 kept=1 rejected={autre application=7}
+11-22 01:32:36.656 I/HealthBridge(16969): distance parts=8 kept=1 rejected={autre application=7}
+11-22 01:32:36.707 I/HealthBridge(16969): distance parts=7 kept=0 rejected={autre application=7}
+11-22 01:32:36.756 I/HealthBridge(16969): distance parts=11 kept=1 rejected={autre application=10}
+11-22 01:32:36.799 I/HealthBridge(16969): distance parts=7 kept=1 rejected={autre application=6}
+11-22 01:32:36.806 I/HealthBridge(16969): distance parts=1 kept=1 rejected={}
+11-22 01:32:36.811 I/HealthBridge(16969): distance parts=1 kept=1 rejected={}
+11-22 01:32:36.822 I/HealthBridge(16969): archive sessions=17 candidates=2 known=2 alreadyOffered=0 withoutDistance=11 additions=0
+11-22 01:32:36.822 I/HealthBridge(16969): offered=0
+```
+Lecture : pour chaque séance, la plupart des morceaux de distance Health Connect sont écartés avec le motif « autre application ». Sur ce téléphone, les distances de Samsung Health semblent attribuées à un autre paquet que la séance elle-même, ce qui laisse 11 séances sans distance et ne produit aucun ajout ni aucune proposition.
+
+## État laissé
+- Build `a9c18b1cb`.
+- Une sortie de test d'environ 1 min (« trop courte ») ajoutée au journal.
+- Un fichier vide `Programme-Sport-2026-11-22.psbackup` dans Téléchargements.
