@@ -45,7 +45,14 @@ Trois commits du 21/11 sont en cause :
 - Note ajoutée dans `claude-review.json`. Commit H = `4e51ccc7cad68f6c37341cc3279b48fa1f1fa488` « [d56-preview-acceptance] Livraison finale du 22/11/2026 ». gate --strict = 0. verify = « admitted ».
 - Poussé sur codex/convergence-experience-20261102 le 22/11 à 17 h 10 (heure de Paris). Run CI : [45042368828](https://github.com/paulhug/programme-sport/actions/runs/45042368828).
 
+### Run 45042368828 (H = 4e51ccc7c) et correctif d'outillage CI
+- Le delta Samsung PASSE (les 14 tests sont réparés). Échec à l'étape suivante, « Régressions V1.1 modifiées depuis la base acquise » : `tools/ci_v11_regressions.py` (`init_script`) mettait toute la sélection en base64 dans un seul littéral Groovy, et Gradle refuse « String too long … 69072 … maximum of 65535 » (`selection.gradle`, ligne 3). La sélection a grossi avec les tests ajoutés depuis la base `3ed8b757`. Aucun test n'échouait.
+- Correctif `225be58ea` : `selection_chunks()` découpe le base64 en littéraux de 60 000 caractères au plus, recollés à l'exécution par `decode([...].join(''))`. Même sélection, même script (forkEvery, failOnNoMatchingTests…). `decode_selection()` relit ce format. `tools/test_ci_sdk_recovery.py` l'utilise à la place de sa regex. Nouveau test dans `tools/test_ci_v11_regressions.py` : une sélection de plus de 65 535 caractères produit des littéraux plus courts et se décode à l'identique.
+- Preuves : 57 tests Python OK, `check_preview_pipeline.py` OK. Avec un vrai Gradle 9.6, l'ancien format échoue (« String too long ») et le nouveau passe. Rejeu réel de l'étape : 6 littéraux, 886 classes filtrées (app-ui 660, engine-core 150, connectors 25, domain-model 2, experience-2027 45, outdoor-follow 4), dry-run Gradle accepté.
+- Livraison relancée : S2 / H2, voir la suite de ce journal et le diag.
+
 ## 7. À revoir par Claude
 - Le critère `X:java.lang.IllegalStateException` est étroit. Un `IllegalStateException` jeté par le fournisseur serait aussi abandonné. Les codes `/HEALTH_…` (ajoutés le 21/11) permettraient un critère plus fin.
 - Faut-il garder « Importer » actif sur un import en attente (Passe 8), avec un message, plutôt que désactivé ? Le contrat D-56 (YearToQuarter:147) dit désactivé.
+- La sélection V1.1 grossit à chaque test ajouté depuis `3ed8b757` : une nouvelle base acquise la réduirait.
 - Fais tourner les tests samsungTest en local (avec l'AAR) avant chaque livraison : ils ne tournent qu'en CI.
