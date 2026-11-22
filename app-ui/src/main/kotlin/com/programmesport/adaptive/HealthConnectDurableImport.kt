@@ -57,6 +57,9 @@ internal class HealthConnectDurableImport(private val data:HealthDataStore,
             HealthManualImportState(it.phase,it.failedTypes,it.finishedAt,it.runId,it.dailyFaults,it.faultCode,it.choice,it.dailyUntil,
                 rawIncomplete=it.phase==HealthManualImportPhase.SUCCEEDED && it.runId?.let(data::run)?.tasks?.any {task->task.failed || task.cursor?.complete!=true}==true)
         }
+        /** Passes 5 et 6 du S21+ : le dernier import manuel a échoué sur un de nos propres contrôles (pas une lecture SDK). */
+        fun abandonsStalePending(phase:HealthManualImportPhase?,faultCode:String?):Boolean=phase==HealthManualImportPhase.FAILED &&
+            faultCode!=null && (faultCode=="X:java.lang.IllegalStateException" || faultCode.startsWith("X:java.lang.IllegalStateException/HEALTH_"))
         fun acceptsWork(data:HealthDataStore,token:String):Boolean=decode(data.setting(SETTING))?.let {it.token==token && it.active}==true
         fun ownsRun(data:HealthDataStore,id:String):Boolean=decode(data.setting(SETTING))?.runId==id
         fun failWork(data:HealthDataStore,token:String,expectedStep:Int?,at:Instant=Instant.now()) {
@@ -127,7 +130,11 @@ internal class HealthConnectDurableImport(private val data:HealthDataStore,
                 // ticket n'est actif ici : rien ne lit ce run. Un appui explicite l'abandonne (s'il n'a rien publié, cancel
                 // le refuse sinon) et repart d'un import neuf. Un run publiable (REVIEW) reste adopté comme avant.
                 trace("ticket=${old?.second?.phase} run=${old?.second?.runId}")
+                // Contrat D-56 (tests Samsung) : un import ANNULÉ, ou en échec de lecture (SDK, fournisseur), garde son run et
+                // son curseur exacts, et un autre choix reste refusé tant qu'il attend. Seul un échec de nos propres contrôles
+                // (X:java.lang.IllegalStateException, le blocage vu aux passes 5 et 6) rend ce run inutilisable : on l'abandonne.
                 data.pendingImports(HealthImportSource.HEALTH_CONNECT).also { trace("pending=${it.map { p -> "${p.id}:${p.run?.status ?: p.storedStatus}" }}") }
+                    .filter { abandonsStalePending(old?.second?.phase,old?.second?.faultCode) }
                     .filter { item -> item.run?.status !in setOf(HealthImportStatus.REVIEW,HealthImportStatus.CONFIRMED) }
                     .forEach { stale -> runCatching {data.cancel(stale.id,true,HealthImportSource.HEALTH_CONNECT)}
                         .onSuccess { trace("cancel ${stale.id}: ok") }

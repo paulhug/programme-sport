@@ -696,7 +696,10 @@ internal fun healthConnectPageProvenance(run: HealthImportRun?, batch: ArchiveBa
             if(historyPermission)Text("Cette période demande l’autorisation distincte d’historique étendu. Un refus restera indiqué ; les autres familles autorisées pourront être enregistrées.",style=MaterialTheme.typography.bodySmall)
             // Passe 8 du S21+ : avec un import en attente (run en pause), le bouton était désactivé et le toucher restait muet.
             // Il reste actif : startManual abandonne ou reprend l'import en attente. Chaque sortie anticipée le dit à l'écran.
-            Button(enabled=!busy && data!=null && types.isNotEmpty(),onClick={action {
+            // Contrat D-56 : un import en attente encore repris (annulé, ou en échec de lecture) se reprend par « Reprendre » ;
+            // « Importer » n'est actif sur lui que s'il est abandonnable (échec de nos contrôles), comme le fait startManual.
+            val pendingBlocks=pendingState?.item!=null && !HealthConnectDurableImport.abandonsStalePending(manualState?.phase,manualState?.faultCode)
+            Button(enabled=!busy && data!=null && !pendingBlocks && types.isNotEmpty(),onClick={action {
                 fun trace(m:String) { if(BuildConfig.DEBUG)android.util.Log.i("HealthImport",m) }
                 trace("click Importer pending=${pendingState?.item?.id} issue=${pendingIssue!=null}")
                 if(pendingState==null) { trace("exit: état local en lecture");permissionMessage("Lecture de l’état local en cours. Réessaie dans un instant.");return@action }
