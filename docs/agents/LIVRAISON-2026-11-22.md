@@ -35,7 +35,9 @@ Trois commits du 21/11 sont en cause :
 ## 5. Tests lancés (local, JDK 21, AAR Samsung)
 - 7 classes en échec + `HealthManualStaleRunTest`, avec les deux correctifs : tout passe. YearToQuarter a dépassé une fois un délai de 90 s parce que la machine était chargée, puis il a passé seul.
 - `gate.py --strict` = 0.
-- Delta complet (tout samsungTest + sélection du workflow + toutes les classes `Health*Test` de app-ui) : voir §6.
+- Delta complet : 174 classes (tout samsungTest + sélection du workflow + toutes les classes `Health*Test` de app-ui). Trois classes sont sorties en échec, toutes expliquées :
+  - `HealthLongHistoryRecipeTest.anOverBudgetScalarWindow…` et `HealthPlatformStoreTest` (6 tests) : « Required value was null ». Ils échouent aussi avec l'app-ui de `e8a99356e` (sans les correctifs) et passent 29/29 avec `TZ=UTC`, le fuseau de la CI. Ils dépendent du fuseau de la machine (la box est en Europe/Paris), ce n'est pas une régression. À revoir : ces tests devraient fixer leur fuseau.
+  - `UnifiedBackupServiceTest` : délai dépassé sous charge, 7/7 verts seul.
 
 ## 6. Journal de livraison
 - (mis à jour au fil des étapes)
