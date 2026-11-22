@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.chemin.c6.AmbitionDeclarationDraftsTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:04:53.438Z" hostname="9539f5c5dc39" time="0.052">
+  <properties/>
+  <testcase name="staleReferenceAndProtocolCannotBecomeSourceDeclarations" classname="com.programmesport.chemin.c6.AmbitionDeclarationDraftsTest" time="0.03"/>
+  <testcase name="declaredFieldsRemainLiteralWithoutGoalTestOrPrescription" classname="com.programmesport.chemin.c6.AmbitionDeclarationDraftsTest" time="0.013"/>
+  <testcase name="closedGrammarRejectsMissingExtraUnknownOrMeasurementFields" classname="com.programmesport.chemin.c6.AmbitionDeclarationDraftsTest" time="0.008"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

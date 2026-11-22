@@ -23,7 +23,7 @@ class PedagogyInventoryPlatformTest {
             ExerciseSketches[it] == null && ExerciseIllustration2027.kind(it) == IllustrationKind.AUTHORED
         }.toSet()
         assertTrue(unillustrated.isEmpty())
-        assertEquals(setOf("swim_freestyle", "combat_shadow"), authoredWithoutLegacySketch)
+        assertEquals(setOf("swim_freestyle", "combat_shadow", "hamstring_stretch", "adductor_straddle_stretch", "couch_stretch", "downhill_walk"), authoredWithoutLegacySketch)
         assertEquals(ids - authoredWithoutLegacySketch, ExerciseSketches.keys)
         val rows = pack.exercises.sortedBy { it.id }.map { e ->
             val sketch = ExerciseSketches[e.id]

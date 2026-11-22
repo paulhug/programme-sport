@@ -268,6 +268,37 @@ class SessionChangeGuardSheetTest {
         assertEquals(1, closed)
     }
 
+    @Test fun anExistingPainBecomingAnAlertRemovesTheDisplayedSessionBeforeAnotherGesture() {
+        val pain = com.programmesport.Pain("SYNTHETIC-alert", "main", "central", 1, now - 60_000,
+            "SYNTHETIC", emptySet(), until = now + 86_400_000)
+        var facts by mutableStateOf(OnDemandLocalFacts(pain = listOf(pain),
+            settings = com.programmesport.Settings(easyPace = 390)))
+        var started = 0
+        compose.setContent { MaterialTheme {
+            SessionChangeSheetContent(pack, facts, false, {}, { _, _, _ -> started++ }, now = { now })
+        } }
+        compose.onNodeWithTag("session-change-sport-run").performClick()
+        compose.onNodeWithTag("session-change-minutes").performTextReplacement("30")
+        compose.onNodeWithTag("session-change-consult").performScrollTo().performClick()
+        compose.awaitOrDump("proposition réelle avant le signe d'alerte", 10_000) {
+            compose.onAllNodes(androidx.compose.ui.test.hasTestTag("session-change-preview")).fetchSemanticsNodes().size == 1 &&
+                compose.onAllNodes(androidx.compose.ui.test.hasTestTag("session-change-start")).fetchSemanticsNodes().size == 1
+        }
+        compose.runOnIdle { facts = facts.copy(pain = listOf(pain.copy(redFlag = true))) }
+        compose.awaitOrDump("la modification du journal retire l'ancien aperçu et son départ", 5_000) {
+            compose.onAllNodes(androidx.compose.ui.test.hasTestTag("session-change-preview")).fetchSemanticsNodes().isEmpty() &&
+                compose.onAllNodes(androidx.compose.ui.test.hasTestTag("session-change-start")).fetchSemanticsNodes().isEmpty()
+        }
+        assertEquals(0, started)
+        compose.onNodeWithTag("session-change-consult").performScrollTo().performClick()
+        compose.awaitOrDump("nouvelle consultation refusée par le vrai moteur", 10_000) {
+            compose.onAllNodes(androidx.compose.ui.test.hasTestTag("session-change-blockers")).fetchSemanticsNodes().size == 1
+        }
+        compose.onNodeWithTag("session-change-blockers").assertTextContains("signe d'alerte", substring = true)
+        assertTrue(compose.onAllNodes(androidx.compose.ui.test.hasTestTag("session-change-start")).fetchSemanticsNodes().isEmpty())
+        assertEquals(0, started)
+    }
+
     private fun chooseStrength(minutes: Int) {
         compose.onNodeWithTag("session-change-sport-strength").performClick()
         compose.onNodeWithTag("session-change-kind-STRENGTH").performClick()

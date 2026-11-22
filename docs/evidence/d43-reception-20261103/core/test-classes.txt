@@ -1,0 +1,16 @@
+com.programmesport.UltraRunningProgramsTest
+com.programmesport.chemin.c5.D41UltraMethodsTest
+com.programmesport.chemin.AmbitionD42UnderstandingTest
+com.programmesport.chemin.c4.D42CoverageRoutingTest
+com.programmesport.chemin.c4.D42OfficialRoadEvidenceTest
+com.programmesport.chemin.c4.D42C2RoutingIntegrationTest
+com.programmesport.chemin.c4.D43RoadAndSupervisionTest
+com.programmesport.chemin.c4.composition.PathComposerTest
+com.programmesport.RunningGoalsTest
+com.programmesport.OfflineCheminTest
+com.programmesport.chemin.c4.CheminVoiceTest
+com.programmesport.chemin.c4.CheminRevisionVoiceTest
+com.programmesport.chemin.c4.CheminVoiceContractTest
+com.programmesport.chemin.c4.AssistantPathFactsTest
+com.programmesport.chemin.CheminC2UnderstandingTest
+com.programmesport.chemin.c6.HeldPathCodecTest

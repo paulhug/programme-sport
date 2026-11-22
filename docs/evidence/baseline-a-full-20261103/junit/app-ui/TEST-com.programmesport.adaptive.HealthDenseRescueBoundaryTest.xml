@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.HealthDenseRescueBoundaryTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:29:34.673Z" hostname="9539f5c5dc39" time="6.958">
+  <properties/>
+  <testcase name="archiveWriteInProgressCallbackDiscardsTheRescueBeforePublication" classname="com.programmesport.adaptive.HealthDenseRescueBoundaryTest" time="4.046"/>
+  <testcase name="emptyIntradayRangeDoesNotInheritDescriptorsFromTheWholeDay" classname="com.programmesport.adaptive.HealthDenseRescueBoundaryTest" time="2.9"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

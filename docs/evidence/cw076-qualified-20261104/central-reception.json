@@ -1,0 +1,21 @@
+{
+  "sourceBase": "8fc99ce0d273174b479ba6c803334828c0cedc62",
+  "qualifiedFingerprint": "031f754b55085f4fa28715717049c4987f6faa31e50056d2af0a25a55d489eaf",
+  "inputsVerified": 3169,
+  "patches": [
+    {
+      "path": "/workspace/cw076-core-evidence/cw076-core-style.patch",
+      "sha256": "1688c8f9ac85c00c755d9a15a023f5419b6d3fa36984e659b9799e342517f5b3"
+    },
+    {
+      "path": "/tmp/cw076-renderer.patch",
+      "sha256": "d78786d774ca3a41238c6711ac40cfb1a6b5dbfd3113f5f72a03eee226fde842"
+    },
+    {
+      "path": "/tmp/cw076-native-captures.patch",
+      "sha256": "e2f125c3e0df1025bb98ecaaa6711b9d60a2d4dbd9c112ae8b9ccecd3ac4af0c"
+    }
+  ],
+  "allCentralInputsByteIdenticalToQualifiedOverlay": true,
+  "physicalOrStyleVisa": false
+}

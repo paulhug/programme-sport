@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.WeeklyBudgetPersistenceContractTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:47:32.415Z" hostname="9539f5c5dc39" time="0.011">
+  <properties/>
+  <testcase name="readFailureAfterCommitIsNotReportedAsConfirmed" classname="com.programmesport.adaptive.WeeklyBudgetPersistenceContractTest" time="0.003"/>
+  <testcase name="cancellationIsPropagated" classname="com.programmesport.adaptive.WeeklyBudgetPersistenceContractTest" time="0.002"/>
+  <testcase name="concurrentRevisionAfterCommitIsNotReportedAsTheConfirmedState" classname="com.programmesport.adaptive.WeeklyBudgetPersistenceContractTest" time="0.001"/>
+  <testcase name="storageFailureNeverBecomesSuccess" classname="com.programmesport.adaptive.WeeklyBudgetPersistenceContractTest" time="0.002"/>
+  <testcase name="successRequiresCommitThenDurableReadInThatOrder" classname="com.programmesport.adaptive.WeeklyBudgetPersistenceContractTest" time="0.001"/>
+  <testcase name="refusalDoesNotReadOrShowSuccess" classname="com.programmesport.adaptive.WeeklyBudgetPersistenceContractTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

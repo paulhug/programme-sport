@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.GoalLifecycleJourneyTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:25:46.021Z" hostname="9539f5c5dc39" time="63.244">
+  <properties/>
+  <testcase name="DirectGoalCreationFrenchDeadlineFreeDistancePauseDeleteAndRestore[34]" classname="com.programmesport.adaptive.GoalLifecycleJourneyTest" time="31.012"/>
+  <testcase name="DirectGoalCreationFrenchDeadlineFreeDistancePauseDeleteAndRestore" classname="com.programmesport.adaptive.GoalLifecycleJourneyTest" time="32.223"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+]]></system-err>
+</testsuite>

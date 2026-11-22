@@ -1,0 +1,19 @@
+{
+  "source": "36df76c26024782a4e6efd649e309dfa9aae99f1",
+  "actualExit": 0,
+  "counts": {
+    "PASS": 1
+  },
+  "cases": [
+    {
+      "class": "com.programmesport.adaptive.AssistantContextRequestOwnershipJourneyTest",
+      "name": "anOldSendCannotPairTheNewPromptWithThePreviousContextInTheSameThread",
+      "status": "PASS"
+    }
+  ],
+  "headAfter": "36df76c26024782a4e6efd649e309dfa9aae99f1",
+  "cleanAfter": true,
+  "nativeLint": "NOT_SELECTED",
+  "mainUnchangedFrom": "81748e34a125504c76096685b508718c1beae796",
+  "gatePassed": true
+}

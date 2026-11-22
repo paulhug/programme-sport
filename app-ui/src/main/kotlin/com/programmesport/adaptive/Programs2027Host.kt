@@ -33,22 +33,48 @@ internal fun ProgramsHost(
         val programsResult=CapabilityUi.invoke(CapabilityRequest.Programs,state,vm.pack,now)
         val goals=(goalsResult.value as? CapabilityValue.Goals)?.rows ?: error(goalsResult.message)
         val programs=(programsResult.value as? CapabilityValue.Programs)?.rows ?: error(programsResult.message)
+        val metadata = GoalListMetadata.read(goals, programs)
+        val effectiveGoals = metadata.filterNot { it.missingParent }.mapNotNull { it.effective }
         val live = goals.filter(Coach::active)
-        val analyses = live.mapNotNull { g ->
+        val analyses = live.mapNotNull { raw ->
+            val g=runCatching {CurrentGoalMetadata.read(raw,input)}.getOrNull() ?: return@mapNotNull null
             GoalProgress.series(vm.pack, g, input, state.tests, state.observations, now).firstOrNull()?.review?.let { g.id to it }
         }.toMap()
         val roadmaps = live.mapNotNull { g ->
             runCatching { AdaptiveRoadmapEngine.buildForGoal(vm.pack, g, input, state.tests, state.observations, null, now) }.getOrNull()?.let { g.id to it }
         }.toMap()
-        ProgramsHub.scene(ProgramsInputs(goals, programs, vm.pack.tests, state.tests, analyses, roadmaps,
-            state.activities, state.activities.size, Instant.ofEpochMilli(now), ZoneId.systemDefault()))
+        val scene = ProgramsHub.scene(ProgramsInputs(effectiveGoals, programs, vm.pack.tests, state.tests, analyses, roadmaps,
+            state.activities, state.activities.size, Instant.ofEpochMilli(now), ZoneId.of(state.settings.timeZoneId ?: ZoneId.systemDefault().id)))
+        val unavailable = GoalListMetadata.unavailableCards(metadata, now)
+        scene.copy(active = scene.active + unavailable.filter { card -> goals.single { it.id == card.id }.let(Coach::active) },
+            resting = scene.resting + unavailable.filter { card -> !goals.single { it.id == card.id }.let(Coach::active) })
     }
     var aiming by rememberSaveable { mutableStateOf<String?>(null) }
+    // The goal editor depends only on the snapshot. Composed after the « Lecture… » early return, saving a goal
+    // (new journal entries, so a fresh calculation) removed the open editor before its receipt could close it:
+    // it came back as a fresh form with `aiming` still set. It is now composed before the calculation.
+    aiming?.let { id ->
+        val protocol = vm.pack.tests.firstOrNull { it.id == id }
+        GoalEditorWithReceipt(null, null, "programs-aim:$id", { aiming = null }, state.goalPrograms,
+            save = { expected, parent, value, failed, accepted ->
+                vm.saveGoal(expected, value, expectedProgram = parent, onError = failed, onSaved = accepted)
+            }) { source, close, submit ->
+            if (protocol?.guided?.mode?.isRun == true) RunningGoalForm(source, protocol, close, submit)
+            else {
+                // Même exercice, même mesure, même fenêtre que le test : ses résultats alimenteront l'objectif (GoalProgress).
+                val seed = protocol?.guided?.let { g ->
+                    ExerciseGoalSpec(g.exercise, if (g.mode == BenchmarkMode.HOLD) GoalMeasure.SECONDS else GoalMeasure.REPS,
+                        windowSeconds = g.capSeconds.takeIf { g.mode == BenchmarkMode.FIXED_REPS })
+                }
+                ExerciseGoalForm(source, seed, vm.pack, state.equipment, close, submit)
+            }
+        }
+    }
     val scene = calculation.value
     if (scene == null) {
         Page("Programmes") {
             if (calculation.error != null) Unavailable2027(UNAVAILABLE_FR, { attempt++ }, tag = "programs-unavailable")
-            else Reading2027("Lecture de vos objectifs et de leurs tests…", tag = "programs-reading")
+            else Reading2027("Lecture de tes objectifs et de leurs tests…", tag = "programs-reading")
         }
         return
     }
@@ -66,19 +92,6 @@ internal fun ProgramsHost(
             batteries.value?.let { inputs -> BatteriesSection2027(com.programmesport.experience.programs.Batteries.section(inputs),
                 { openTests("battery:$it") }, { openTests("compose-battery") }) }
         })
-    aiming?.let { id ->
-        val protocol = vm.pack.tests.firstOrNull { it.id == id }
-        val save: (Goal) -> Unit = { g -> vm.save("goal", g.id, Codec.json.encodeToString(g)) { aiming = null } }
-        if (protocol?.guided?.mode?.isRun == true) RunningGoalForm(null, protocol, { aiming = null }, save)
-        else {
-            // Même exercice, même mesure, même fenêtre que le test : ses résultats alimenteront l'objectif (GoalProgress).
-            val seed = protocol?.guided?.let { g ->
-                ExerciseGoalSpec(g.exercise, if (g.mode == BenchmarkMode.HOLD) GoalMeasure.SECONDS else GoalMeasure.REPS,
-                    windowSeconds = g.capSeconds.takeIf { g.mode == BenchmarkMode.FIXED_REPS })
-            }
-            ExerciseGoalForm(null, seed, vm.pack, state.equipment, { aiming = null }, save)
-        }
-    }
 }
 
 /**
@@ -95,6 +108,7 @@ internal fun Progress2027Host(
     newGoal: () -> Unit,
     tests: () -> Unit,
     manageGoal: ((String) -> Unit)? = null,
+    onOpenProgressSource: ((GoalProgressSourceLease)->Unit)? = null,
     rhythm: @Composable (com.programmesport.experience.progress.ProgressPeriod) -> Unit = {},
 ) {
     var period by rememberSaveable { mutableStateOf(com.programmesport.experience.progress.ProgressPeriod.MONTHS3) }
@@ -103,15 +117,17 @@ internal fun Progress2027Host(
     val holder = androidx.compose.runtime.saveable.rememberSaveableStateHolder()
     androidx.activity.compose.BackHandler(open != null) { open = null }
     // Entrées, accueil et détail : tous calculés hors du fil principal (journal et tests peuvent être longs).
-    val calculation = computed(state.entries, period, attempt) {
+    val clock=rememberCivilClock(state.settings)
+    val calculation = computed(state.entries, period, attempt,clock.day,clock.zone.id,clock.refresh) {
         val input = state.input(pack)
-        val now = System.currentTimeMillis()
+        val now = clock.now
         val readableGoals = state.goals.filter(Coach::active)
-        val analyses = readableGoals.mapNotNull { g ->
+        val analyses = readableGoals.mapNotNull { raw ->
+            val g=runCatching {CurrentGoalMetadata.read(raw,input)}.getOrNull() ?: return@mapNotNull null
             GoalProgress.series(pack, g, input, state.tests, state.observations, now).firstOrNull()?.review?.let { g.id to it }
         }.toMap()
         val inputs = com.programmesport.experience.progress.ProgressInputs(state.activities, state.tests, pack.tests, readableGoals,
-            analyses, pack.exercises.associateBy { it.id }, period, Instant.ofEpochMilli(now), ZoneId.systemDefault())
+            analyses, pack.exercises.associateBy { it.id }, period, Instant.ofEpochMilli(now), clock.zone)
         inputs to com.programmesport.experience.progress.ProgressUniverse.home(inputs.copy(goals = inputs.goals.filter(Coach::active)))
     }
     val ready = calculation.value
@@ -128,7 +144,7 @@ internal fun Progress2027Host(
         transitionSpec = { depthTransition(motion, if (targetState != null) 1 else -1) }) { key ->
         holder.SaveableStateProvider(key ?: "progress-home") {
             if (key == null) Progress2027(scene, { period = it }, { open = it }, history, section, newGoal, tests) { rhythm(period) }
-            else ProgressPlace(key, input, state, pack, period, manageGoal) { open = null }
+            else ProgressPlace(key, input, state, pack, period, manageGoal,onOpenProgressSource) { open = null }
         }
     }
 }
@@ -136,15 +152,17 @@ internal fun Progress2027Host(
 @Composable
 private fun ProgressPlace(key: String, input: com.programmesport.experience.progress.ProgressInputs,
                           state: Snapshot, pack: Pack, period: com.programmesport.experience.progress.ProgressPeriod,
-                          manageGoal: ((String) -> Unit)?, back: () -> Unit) {
+                          manageGoal: ((String) -> Unit)?, onOpenProgressSource: ((GoalProgressSourceLease)->Unit)?, back: () -> Unit) {
     val detail = computed(state.entries, period, key, input) {
         // Work's durable lifecycle contract: a paused/archived goal remains manageable
         // from its open detail, without reintroducing it into the active home scene.
         val goalId = key.takeIf { it.startsWith("goal:") }?.removePrefix("goal:")
         val goal = state.goals.firstOrNull { it.id == goalId }
         val detailInput = if (goal != null && input.goals.none { it.id == goal.id }) {
-            val review = GoalProgress.series(pack, goal, state.input(pack), state.tests, state.observations,
-                input.now.toEpochMilli()).firstOrNull()?.review
+            val currentInput=state.input(pack)
+            val effective=runCatching {CurrentGoalMetadata.read(goal,currentInput)}.getOrNull()
+            val review = effective?.let {GoalProgress.series(pack, it, currentInput, state.tests, state.observations,
+                input.now.toEpochMilli()).firstOrNull()?.review}
             input.copy(goals = input.goals + goal,
                 analyses = input.analyses + listOfNotNull(review?.let { goal.id to it }).toMap())
         } else input
@@ -158,7 +176,8 @@ private fun ProgressPlace(key: String, input: com.programmesport.experience.prog
     val value = detail.value
     when {
         value != null -> ProgressDetail2027(value, manageGoal = if (key.startsWith("goal:") && manageGoal != null)
-            ({ manageGoal(key.removePrefix("goal:")) }) else null, back = back)
+            ({ manageGoal(key.removePrefix("goal:")) }) else null,
+            onOpenSource=onOpenProgressSource?.let {open -> {proof -> open(GoalProgressSourceBinding.lease(proof,state))}},back = back)
         detail.error == null -> Page("") { Reading2027("Calcul du détail…", tag = "progress-reading") }
         else -> LaunchedEffect(key) { back() }
     }

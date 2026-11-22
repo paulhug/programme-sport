@@ -186,11 +186,11 @@ class ObservationProgressJourneyTest {
         compose.onNodeWithTag("measure-style-bars").assertIsSelected()
         compose.onNode(hasText("Samsung Health") and hasClickAction()).assertExists()
         compose.onNode(hasText("Par semaine") and hasClickAction()).assertExists()
-        choose("Toutes les provenances", "Estimations")
+        choose("Tous les types de mesure", "Estimations")
         compose.onNodeWithTag("measure-chart").assertDoesNotExist()
         compose
             .onNodeWithText(
-                "Aucune mesure sur cette période avec ces filtres. Une absence de donnée ne vaut pas zéro."
+                "Essaie une autre période ou change les filtres."
             )
             .assertExists()
     }

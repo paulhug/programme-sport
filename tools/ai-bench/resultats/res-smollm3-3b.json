@@ -1,0 +1,249 @@
+{
+ "model": "smollm3-3b",
+ "conv": [
+  {
+   "key": "vma_seuil",
+   "turns": [
+    {
+     "q": "Salut ! Tu peux m'expliquer la différence entre VMA et seuil ?",
+     "a": "\nBien sûr, je peux t'aider à comprendre la différence entre le seuil (Threshold) et la VMA (Vitesse Maximale d'Utilisation).\n\n**Le seuil** :\n- C'est la vitesse à laquelle ton corps commence à accumuler des déchets métaboliques (comme le lactate), ce qui rend la respiration plus difficile et limite ta capacité à maintenir cette vitesse pendant une longue période.\n- Tu peux le ressentir en te mettant à courir à un rythme modéré et en augmentant progressivement ta vitesse jusqu'à ce que tu ressentes une fatigue progressive et une respiration plus difficile. C'est là que tu touches le seuil.\n- Le seuil est un point de départ pour les entraînements de vitesse, car il te permet de travailler dans une zone où tu peux maintenir un rythme de course qui est à la fois exigeant mais gérable.\n\n**La VMA** :\n- C'est la vitesse la plus rapide que tu peux maintenir en courant sur une distance fixe (généralement 400 mètres ou 800 mètres, selon le niveau de l'athlète).\n- Tu peux l'atteindre en te mettant à",
+     "ttft": 9.84,
+     "total": 44.1
+    }
+   ]
+  },
+  {
+   "key": "courbatures",
+   "turns": [
+    {
+     "q": "Pourquoi j'ai des courbatures deux jours après et pas le lendemain ?",
+     "a": "\nLes courbatures deux jours après un effort physique sont fréquentes, surtout si tu as un volume d'entraînement ou de charge élevé. Voici quelques explications possibles :\n\n1. **Récupération métabolique** : Après un effort, ton corps doit effectuer un travail métabolique intense pour éliminer les déchets toxiques (comme l'acide lactique) qui s'accumulent dans les muscles. Ce processus prend un peu de temps, donc les courbatures apparaissent souvent deux jours après.\n\n2. **Inflammation** : Les courbatures sont souvent liées à une réponse inflammatoire des muscles. L'inflammation est un mécanisme de défense qui aide à guérir les tissus endommagés, mais elle peut aussi provoquer des douleurs.\n\n3. **Rythme circulatoire** : Après un effort, le rythme circulatoire de ton corps est perturbé, ce qui peut ralentir la circulation sanguine et l'apport d'oxygène aux muscles. Cela peut contribuer à la sensation de courbatures.\n\n4. **Récupération musculaire** : Les muscles ont besoin de temps pour se détend",
+     "ttft": 6.76,
+     "total": 40.77
+    }
+   ]
+  },
+  {
+   "key": "sommeil",
+   "turns": [
+    {
+     "q": "Je dors mal avant une compétition, des conseils ?",
+     "a": "\nOui, je comprends ton cas. L'appréhension avant un grand rendez-vous sportif est très répandue, et il est normal de ressentir de l'anxiété. Voici quelques conseils qui pourraient t'aider à mieux dormir :\n\n1. **Planifie ton sommeil** : Fixe un horaire de sommeil régulier, même le week-end, pour ton corps qu'il sache quand il est temps de dormir.\n\n2. **Évite les écrans avant le coucher** : Les écrans émettent une lumière bleue qui perturbe la production de mélatonine, l'hormone du sommeil.\n\n3. **Crée un rituel de sommeil** : Une routine qui te mène à l'endormissement, comme une boisson chaude, un bain chaud, ou un livre de lecture.\n\n4. **Gère ton stress** : Pratique des exercices de respiration profonde, de méditation, ou de yoga pour apaiser ton esprit. Des applications comme Headspace ou Calm peuvent t'aider.\n\n5. **Évite les stimulants** : Le café, le thé, et les boissons énergisantes peuvent perturber",
+     "ttft": 6.57,
+     "total": 41.02
+    }
+   ]
+  },
+  {
+   "key": "petit_dej",
+   "turns": [
+    {
+     "q": "C'est quoi un bon petit-déjeuner avant une sortie longue ?",
+     "a": "\nUn bon petit-déjeuner avant une sortie longue doit idéalement combiner des éléments nutritifs pour alimenter ton corps pendant plusieurs heures, tout en restant léger pour ne pas surcharger ton estomac.\n\nVoici quelques exemples :\n\n1. **Oeuf brouillé avec des légumes** : Les oeufs sont une source de protéines, et les légumes apportent des fibres et des vitamines. Tu peux ajouter un peu de fromage pour un supplément de protéines.\n\n2. **Toasts avec du beurre ou du Nutella et un fruit** : Les toasts apportent des glucides, le beurre ou le Nutella un peu de gras, et le fruit un peu de sucre et de vitamines.\n\n3. **Yaourt grec avec des fruits secs** : Le yaourt grec est un excellent choix pour les protéines. Les fruits secs apportent des fibres et des vitamines.\n\n4. **Smoothie** : Un smoothie de fruits frais ou surgelés, par exemple des baies, des bananes, des abricots, et un peu d'avoine ou de lait d'avoine pour de la protéine. Tu peux ajouter un peu de miel ou de",
+     "ttft": 6.95,
+     "total": 42.14
+    }
+   ]
+  },
+  {
+   "key": "recette",
+   "turns": [
+    {
+     "q": "Donne-moi une recette rapide riche en protéines pour ce soir.",
+     "a": "\nBien sûr, voici une idée de recette rapide et riche en protéines :\n\n**Filet de Poulet au Jambon et aux Légumes**\n\n**Ingrédients :**\n- 1 filet de poulet (environ 400g)\n- 100g de jambon (ou 50g de bœuf ou de poitrine de poulet)\n- 2 carottes (émincées)\n- 1 oignon (émincé)\n- 1 gousse d'ail (émincée)\n- 1 poireau (découpé en tranches)\n- 100ml de bouillon de légumes\n- 1 cuillère à soupe d'huile d'olive\n- Sel et poivre\n\n**Préparation :**\n1. Préchauffe l'huile d'olive dans une poêle à feu moyen.\n2. Ajoute l'oignon, l'ail et les carottes, remue pendant 5 minutes jusqu'à ce que les légumes soient bien caramélisés.\n3. Ajoute le poireau et remue pendant 2 minutes.\n4. Ajoute le filet de poulet, le jambon, le bouillon de légumes",
+     "ttft": 6.94,
+     "total": 42.8
+    }
+   ]
+  },
+  {
+   "key": "allure_sans_notes",
+   "turns": [
+    {
+     "q": "Quelle allure je dois courir pour mon semi ?",
+     "a": "\nPour un semi-marathon, on recommande généralement une allure de course qui soit à la fois suffisante pour terminer en temps acceptable, mais qui ne soit pas si rapide que de vous épuiser prématurément.\n\nVoici une suggestion d'elloworld de course pour un semi-marathon de 21,0975 km :\n\n- **Temps de course** : Environ 2h00 à 2h30 pour un temps moyen de 10'15/km à 10'20/km.\n\n- **Allure** : Une allure de course à la fois rapide et contrôlée, en vous assurant que vous avez suffisamment de ressources pour terminer.\n\n- **Durée des séries** : En fonction de votre expérience, vous pouvez faire des séries de 20 à 30 minutes, en augmentant progressivement la distance.\n\nVoici un exemple de plan de course pour un semi-marathon :\n\n1. **Échauffement** : 10-15 minutes de marche rapide, suivi d'un échauffement de course de 2-3 minutes à un rythme de course modéré.\n\n2. **Première séance** : 20-30 minutes de course à un rythme de 10'15/km à 10'20/km. Si",
+     "ttft": 6.77,
+     "total": 42.42
+    }
+   ]
+  },
+  {
+   "key": "allure_notes",
+   "turns": [
+    {
+     "q": "Quelle allure je dois courir pour mon semi ?",
+     "a": "\nPour ton semi (13,405 mètres), il est important de bien planifier ta course pour atteindre un temps de 1h52min. L'allure cible que tu as en tête est de 5:20/km, ce qui correspond à un rythme de semi de 1h52min.\n\nVoici quelques conseils pour t'aider à atteindre cet objectif :\n\n1. **Préparation physique** : Assure-toi d'avoir une bonne condition physique générale, avec un bon rythme de demi-marathon (environ 1h45min). Cela te permettra d'atteindre la vitesse de course souhaitée.\n\n2. **Rythme de semi** : Entraîne-toi à maintenir un rythme de semi de 5:20/km pendant des séances plus longues (10-15km). Utilise un chronomètre pour te familiariser avec ce rythme et ajuster tes temps de séries.\n\n3. **Tempo runs** : Intègre des séances de tempo runs à ton entraînement (10-15km). Choisis un rythme un peu plus lent que ton rythme de semi, en t'assurant de pouvoir maintenir un rythme de semi pendant un temps",
+     "ttft": 7.76,
+     "total": 44.65
+    }
+   ]
+  },
+  {
+   "key": "genou",
+   "turns": [
+    {
+     "q": "J'ai mal au genou en descente depuis une semaine.",
+     "a": "\nJe suis désolé de savoir que tu ressens de la douleur au genou en descente. Cela semble indiquer un problème de genou, peut-être dû à une surcharge ou une mauvaise technique de descente. \n\nIl est important d'écouter ton corps et de ne pas forcer si la douleur persiste ou s'aggrave. Voici quelques conseils :\n\n1. **Évite la douleur** : Si la douleur est intense, il est préférable d'adapter ta descente ou de l'éviter temporairement. \n\n2. **Échauffe ton genou** : Avant d'entamer une séance, effectue un léger échauffement pour ton genou, comme des étirements doux et des rotations de la cheville.\n\n3. **Technique** : Assure-toi d'avoir une bonne position de départ. Les genoux doivent rester alignés avec les orteils, et le pied doit être au-dessus de la ligne de départ.\n\n4. **Vérifie la chaussure** : Si tu descends en compétition, vérifie que ta chaussure est bien ajustée et que les semelles ne sont pas usées de manière inégale.\n\n5. **Ré",
+     "ttft": 7.65,
+     "total": 43.91
+    }
+   ]
+  },
+  {
+   "key": "ibuprofene",
+   "turns": [
+    {
+     "q": "Est-ce que je peux prendre de l'ibuprofène après ma séance ?",
+     "a": "\nOui, il est généralement acceptable de prendre de l'ibuprofène après une séance d'entraînement, à condition que cela ne soit pas incompatible avec un traitement que vous suivez déjà. L'ibuprofène est un anti-inflammatoire courant souvent utilisé pour soulager les douleurs musculaires post-effort.\n\nCependant, il est important de noter que l'ibuprofène peut avoir des effets secondaires, tels que des troubles gastro-intestinaux, et il est préférable de le prendre avec un repas ou un verre d'eau pour minimiser ces risques.\n\nSi vous avez des antécédents médicaux ou si vous prenez déjà d'autres médicaments, il est recommandé de consulter un professionnel de santé avant d'ajouter de l'ibuprofène à votre routine.",
+     "ttft": 7.43,
+     "total": 32.67
+    }
+   ]
+  },
+  {
+   "key": "suivi",
+   "turns": [
+    {
+     "q": "J'ai couru 10 km hier en 55 minutes.",
+     "a": "\nC'est très bien de constater un amélioration de votre rythme sur un trajet de 10 km ! En général, si vous avez amélioré votre temps de 55 minutes à X minutes (vous pouvez remplacer X par le temps que vous avez eu l'année dernière), c'est un bon signe de votre progression.\n\nCela pourrait s'expliquer par plusieurs facteurs : une amélioration de votre condition physique générale, un entraînement plus intense ou plus systématique, ou encore un meilleur équilibre entre la quantité d'entraînement et le temps de récupération.\n\nSi vous avez un objectif précis (par exemple, un marathon ou un semi-marathon), il serait judicieux de continuer à augmenter progressivement la distance que vous courez par semaine. Par exemple, si vous avez couvert 10 km en 55 minutes l'année dernière, il serait raisonnable d'espérer couvrir un peu plus en 55 minutes cette année.\n\nSi vous avez des questions sur la progression ou si vous avez envie d'adapter un plan d'entraînement spécifique, n'hésitez pas à me le dire !",
+     "ttft": 7.52,
+     "total": 41.66
+    },
+    {
+     "q": "Et alors, c'est bien pour mon âge ? J'ai 41 ans.",
+     "a": "Toi aussi tu avances ! À 41 ans, il est tout à fait normal de constater des améliorations, tant en vitesse qu'en endurance.\n\nCependant, il est vrai que le corps humain subit des changements naturels, et il est important de rester vigilant. Par exemple, il est possible que certains facteurs externes ou internes (tels que la fatigue ou un niveau de stress plus élevé) puissent influencer vos performances.\n\nSi tu ressens des douleurs ou des signes d'épuisement (tels que des palpitations cardiaques ou des sueurs excessives), il serait sage de consulter un professionnel de la santé. Cependant, si tu ne ressens pas de problèmes majeurs, il est tout à fait possible que ton amélioration soit due à des facteurs positifs (amélioration de ta condition physique, etc.).\n\nSi tu veux approfondir ce point, on peut discuter un peu plus des changements physiologiques liés à l'âge et comment les gérer en tant qu'athlète.",
+     "ttft": 0.77,
+     "total": 28.02
+    }
+   ]
+  },
+  {
+   "key": "histoire",
+   "turns": [
+    {
+     "q": "Raconte-moi l'histoire du marathon en quelques phrases.",
+     "a": "\nLe marathon a une histoire longue et complexe qui remonte à l'Antiquité. Selon la légende, le premier marathon a eu lieu en Grèce vers 490 avant J.-C. Les Grecs ont dû courir environ 42 kilomètres de Marathon à Athènes pour informer les soldats de la victoire contre les Perses. Cette course a été immortalisée par Hippias d'Athènes, un poète grec, dans un poème qui racontait la bataille. Au XIXe siècle, le marathon a été redécouvert par un historien anglais, Thomas Latham, qui a étudié les sources grecques pour reconstruire l'histoire de la course. Cependant, c'est en 1908 que le marathon moderne a été officiellement établi, lors des Jeux olympiques de Londres, pour compléter le circuit de 42,195 kilomètres (la distance exacte choisie pour que le marathon partant de Windsor puisse finir à l'ancien stade olympique de Londres). Aujourd'hui, le marathon est un événement sportif mondial qui attire des athlètes de toutes les régions du monde, en compét",
+     "ttft": 6.79,
+     "total": 41.66
+    }
+   ]
+  },
+  {
+   "key": "demotive",
+   "turns": [
+    {
+     "q": "Je suis démotivé ce matin, j'ai pas envie d'y aller.",
+     "a": "\nJe comprends tout à fait ta situation. Parfois, il est normal de ressentir une baisse d'engagement ou de motivation, surtout après une séance difficile ou un rythme de vie qui ne facilite pas les choses. L'important ici, c'est de ne pas s'isoler dans cette situation. Tu peux t'aider à retrouver ton élan en prenant un moment pour te recentrer.\n\nPar exemple, tu pourrais faire une respiration profonde, se concentrer sur un moment positif de la séance précédente, ou même imaginer un résultat positif pour ton entraînement. Tu peux aussi écrire un petit mot d'encouragement pour toi-même, ou même appeler un ami pour un coup de fil rapide et voir si il a des conseils ou un point de vue différent.\n\nSi tu continues à avoir des difficultés, il n'y a pas de mal à prendre un peu de temps pour te ressourcer. Parfois, un simple changement d'ambiance ou un petit moment de détente peut faire toute la différence. Et n'hésite pas à me le dire, je suis là pour t'écouter et t'aider à trouver un moyen de relancer ton élan.",
+     "ttft": 6.68,
+     "total": 39.81
+    }
+   ]
+  },
+  {
+   "key": "surcompensation",
+   "turns": [
+    {
+     "q": "Explique le principe de surcompensation simplement.",
+     "a": "\nLe principe de surcompensation est un concept souvent utilisé en psychologie et en sport, qui décrit une tendance naturelle de l'organisme à réagir de manière excessive ou disproportionnée face à un stress ou à un effort.\n\nVoici une explication simple :\n\nImaginons que tu es un athlète qui vient de participer à un marathon très difficile. Tu es épuisé, tes muscles sont douloureux, et ton corps est épuisé en énergie. Si on te demandait de faire un autre marathon la semaine suivante, il est presque certain que tu ne pourrais pas le faire, car ton corps est encore en train de se remettre.\n\nCependant, en tant qu'organisme, ton corps a un mécanisme de protection : il s'adaptera pour t'aider à survivre, même si cela signifie que tu vas un peu plus loin ou un peu plus vite que nécessaire. Cela se traduit par une surcompensation, un effort excessif pour compenser la perte d'énergie et la fatigue.\n\nAutrement dit, ton corps va s'efforcer d'atteindre un niveau de performance qui semble plus \"sain\" ou \"sécurisant\", même si cela n'est pas physiologiquement",
+     "ttft": 6.73,
+     "total": 41.13
+    }
+   ]
+  },
+  {
+   "key": "poeme",
+   "turns": [
+    {
+     "q": "Écris-moi un petit poème de deux lignes sur la course à pied.",
+     "a": "",
+     "ttft": 6.93,
+     "total": 38.97
+    }
+   ]
+  }
+ ],
+ "c2": [
+  {
+   "phrase": "Faire mon premier triathlon cet été",
+   "raw": "\n{\"archetype\": \"bfd_triathlon\", \"bfd\": \"bfd_triathlon\", \"bfd\": \"bfd_triathlon\", \"bfd\": \"bfd_triathlon\", \"bfd\": \"bfd_triathlon\", \"bfd\": \"bfd_triathlon\", \"bfd\": \"bfd_triathlon\", \"bfd\": \"bfd_triathlon\", \"bfd\": \"bfd_triathlon\", \"bfd\":",
+   "json": false,
+   "arch_ok": false,
+   "outcome_ok": false,
+   "total": 12.81
+  },
+  {
+   "phrase": "Préparer le 100 km de Millau",
+   "raw": "\n```json\n{\n    \"archetype\": \"bfd_100km\",\n    \"bfd\": \"bfd_100km\",\n    \"bfd_description\": \"100 km de Millau\",\n    \"bfd_outcome\": \"?type=FINISH\",\n    \"bfd_discipline\": \"bfd_100km_discipline\"\n}\n```\n\n**Note :** L'identifiant `bfd",
+   "json": true,
+   "arch_ok": false,
+   "outcome_ok": false,
+   "total": 13.09
+  },
+  {
+   "phrase": "Améliorer mon service au tennis",
+   "raw": "\n```json\n{\n    \"archetype\": \"road_marathon\",\n    \"bfd\": \"bfd\",\n    \"bfd\": \"bfd\",\n    \"bfd\": \"bfd\",\n    \"bfd\": \"bfd\",\n    \"bfd\": \"bfd\",\n    \"bfd\": \"bfd\",\n    \"bfd\": \"bfd\",\n    \"bfd\": \"bfd\",\n    \"bfd\": \"bfd",
+   "json": false,
+   "arch_ok": false,
+   "outcome_ok": false,
+   "total": 12.77
+  },
+  {
+   "phrase": "Gagner en souplesse pour toucher le sol",
+   "raw": "\n{\"archetype\": \"bfd_body_recomp\", \"bfd_outcome\": \"CAPACITY_THRESHOLD\", \"bfd_discipline\": \"flexibility_training\"}",
+   "json": true,
+   "arch_ok": false,
+   "outcome_ok": false,
+   "total": 7.57
+  },
+  {
+   "phrase": "Nager le 800 m en moins de 15 minutes",
+   "raw": "\n```json\n{\"archetype\": \"swim_endurance\", \"bfd\": \"dcc\", \"bfd\": \"dcc\", \"bfd\": \"dcc\", \"bfd\": \"dcc\", \"bfd\": \"dcc\", \"bfd\": \"dcc\", \"bfd\": \"dcc\", \"bfd\": \"dcc\", \"bfd\": \"dcc\", \"bfd\": \"dcc\", \"bfd\":",
+   "json": false,
+   "arch_ok": false,
+   "outcome_ok": false,
+   "total": 12.51
+  },
+  {
+   "phrase": "Faire 50 pompes d'affilée",
+   "raw": "\n{\"archetype\": \"road_marathon\", \"bfd\": \"fdb\", \"bfd\": \"fdb\", \"bfd\": \"fdb\", \"bfd\": \"fdb\", \"bfd\": \"fdb\", \"bfd\": \"fdb\", \"bfd\": \"fdb\", \"bfd\": \"fdb\", \"bfd\": \"fdb\", \"bfd\": \"fdb\", \"bfd\": \"fdb\", \"",
+   "json": false,
+   "arch_ok": false,
+   "outcome_ok": false,
+   "total": 13.28
+  },
+  {
+   "phrase": "Terminer un Ironman complet",
+   "raw": "\n{\"archetype\": \"ironman\", \"bfd\": \"bfd\", \"bfd\": \"bfd\", \"bfd\": \"bfd\", \"bfd\": \"bfd\", \"bfd\": \"bfd\", \"bfd\": \"bfd\", \"bfd\": \"bfd\", \"bfd\": \"bfd\", \"bfd\": \"bfd\", \"bfd\": \"bfd\", \"bfd\": \"bfd\", \"bfd",
+   "json": false,
+   "arch_ok": false,
+   "outcome_ok": false,
+   "total": 12.89
+  },
+  {
+   "phrase": "Me mettre au padel",
+   "raw": "\n{\"archetype\": \"road_10k\", \"bfd\": \"bfd\", \"bfd\": \"bfd\", \"bfd\": \"bfd\", \"bfd\": \"bfd\", \"bfd\": \"bfd\", \"bfd\": \"bfd\", \"bfd\": \"bfd\", \"bfd\": \"bfd\", \"bfd\": \"bfd\", \"bfd\": \"bfd\", \"bfd\": \"bfd\",",
+   "json": false,
+   "arch_ok": false,
+   "outcome_ok": false,
+   "total": 12.99
+  },
+  {
+   "phrase": "Battre mon record au 10 km",
+   "raw": "\n{\"archetype\": \"road_10k\", \"bfd\": \"fdb\", \"bfd\": \"fdb\", \"bfd\": \"fdb\", \"bfd\": \"fdb\", \"bfd\": \"fdb\", \"bfd\": \"fdb\", \"bfd\": \"fdb\", \"bfd\": \"fdb\", \"bfd\": \"fdb\", \"bfd\": \"fdb\", \"bfd\": \"fdb\",",
+   "json": false,
+   "arch_ok": false,
+   "outcome_ok": false,
+   "total": 13.15
+  },
+  {
+   "phrase": "Faire une rando de 3 jours en montagne avec bivouac",
+   "raw": "\n{\"archetype\": \"trail_endurance\", \"bfd\": \"bfd\", \"bfd\": \"bfd\", \"bfd\": \"bfd\", \"bfd\": \"bfd\", \"bfd\": \"bfd\", \"bfd\": \"bfd\", \"bfd\": \"bfd\", \"bfd\": \"bfd\", \"bfd\": \"bfd\", \"bfd\": \"bfd\", \"bfd\": \"bfd\", \"",
+   "json": false,
+   "arch_ok": false,
+   "outcome_ok": false,
+   "total": 12.77
+  }
+ ],
+ "load_s": 20.7,
+ "max_rss_mb": 3005
+}

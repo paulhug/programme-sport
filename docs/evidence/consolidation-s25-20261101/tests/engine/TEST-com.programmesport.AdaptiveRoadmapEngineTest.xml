@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.AdaptiveRoadmapEngineTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-11-01T18:26:58.815Z" hostname="307fb7d058d1" time="0.044">
+  <properties/>
+  <testcase name="running goal target always carries a numeric pace, never a bare 'course facile'" classname="com.programmesport.AdaptiveRoadmapEngineTest" time="0.014"/>
+  <testcase name="running goal generates a complete 5-chapter roadmap with adaptive milestones and session families" classname="com.programmesport.AdaptiveRoadmapEngineTest" time="0.004"/>
+  <testcase name="strength goal adapts milestones and session families to resistance training" classname="com.programmesport.AdaptiveRoadmapEngineTest" time="0.005"/>
+  <testcase name="active pain generates clear blocker alerts and impacts associated qualities" classname="com.programmesport.AdaptiveRoadmapEngineTest" time="0.006"/>
+  <testcase name="custom distance goal also carries a numeric pace target" classname="com.programmesport.AdaptiveRoadmapEngineTest" time="0.005"/>
+  <testcase name="achieved or ahead target enables early milestone advancement" classname="com.programmesport.AdaptiveRoadmapEngineTest" time="0.005"/>
+  <testcase name="program roadmap aggregates child goals, risks and synchronizes milestones" classname="com.programmesport.AdaptiveRoadmapEngineTest" time="0.005"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,87 @@
+[
+  {
+    "path": "src/mln/text/placement.cpp",
+    "ref": "c7506d6aff3800e946f89e1a51432fc22d1a6534",
+    "gitBlobSha": "2834336fece95fba1a19597d5721326e2575bd26",
+    "ranges": [
+      [
+        45,
+        64
+      ],
+      [
+        201,
+        207
+      ],
+      [
+        539,
+        607
+      ]
+    ]
+  },
+  {
+    "path": "src/mln/renderer/layers/render_symbol_layer.cpp",
+    "ref": "c7506d6aff3800e946f89e1a51432fc22d1a6534",
+    "gitBlobSha": "cbfea31bedb8e5b8b62100d88513165797fa74f2",
+    "ranges": [
+      [
+        164,
+        179
+      ]
+    ]
+  },
+  {
+    "path": "src/mln/layout/symbol_layout.cpp",
+    "ref": "c7506d6aff3800e946f89e1a51432fc22d1a6534",
+    "gitBlobSha": "a71c27ff9ad9d6cb10577416d9595151fbb9bda6",
+    "ranges": [
+      [
+        726,
+        754
+      ]
+    ]
+  },
+  {
+    "path": "src/mln/text/shaping.cpp",
+    "ref": "c7506d6aff3800e946f89e1a51432fc22d1a6534",
+    "gitBlobSha": "5db03e6d35908ee46e41f8a57669ab1da44db0f9",
+    "ranges": [
+      [
+        71,
+        92
+      ]
+    ]
+  },
+  {
+    "path": "src/mln/style/image_impl.cpp",
+    "ref": "c7506d6aff3800e946f89e1a51432fc22d1a6534",
+    "gitBlobSha": "8becb86e02378e0ecf85fbcd3934286bba2be141",
+    "ranges": [
+      [
+        35,
+        64
+      ]
+    ]
+  },
+  {
+    "path": "src/mln/renderer/image_manager.cpp",
+    "ref": "c7506d6aff3800e946f89e1a51432fc22d1a6534",
+    "gitBlobSha": "f1625f93fe6dba93b0120b73ad8b2da4effaa83b",
+    "ranges": [
+      [
+        46,
+        62
+      ]
+    ]
+  },
+  {
+    "path": "include/mln/util/image.hpp",
+    "ref": "c7506d6aff3800e946f89e1a51432fc22d1a6534",
+    "gitBlobSha": "54735030b64310ab967804d0999a3d76a7f190e4",
+    "ranges": [
+      [
+        54,
+        66
+      ]
+    ]
+  }
+]

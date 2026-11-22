@@ -68,7 +68,12 @@ class HealthMeasuresCaptureTest {
             capture("$prefix-05-annee")
             compose.onNodeWithTag("health-back").performScrollTo().performClick()
             waitTag("retour accueil", "health-object-CARDIO")
-            compose.onNodeWithText("Fréquence cardiaque détaillée").performScrollTo().performClick()
+            // Detailed heart rate is reached through the heart family page (« Voir le cœur »).
+            compose.onNodeWithTag("health-family-CARDIO").performScrollTo().performClick()
+            // L'accueil nomme aussi la fréquence cardiaque : attendre la page de la famille elle-même, puis sa ligne.
+            waitTag("page cœur", "health-family-title")
+            compose.awaitOrDump("page cœur") { compose.onAllNodes(hasText("Fréquence cardiaque", substring = true) and hasClickAction()).fetchSemanticsNodes().isNotEmpty() }
+            compose.onAllNodes(hasText("Fréquence cardiaque", substring = true) and hasClickAction()).onFirst().performScrollTo().performClick()
             waitTag("fréquence cardiaque", "health-metric-title")
             compose.awaitOrDump("lecture FC", 60_000) { compose.onAllNodesWithTag("health-loading").fetchSemanticsNodes().isEmpty() }
             capture("$prefix-06-fc-jour")
@@ -76,8 +81,18 @@ class HealthMeasuresCaptureTest {
             capture("$prefix-07-fc-suite")
             compose.onNodeWithTag("health-line-steps", useUnmergedTree = true).assertDoesNotExist()
             compose.onNodeWithTag("health-back").performScrollTo().performClick()
-            waitTag("pas", "health-line-steps")
-            compose.onNodeWithTag("health-line-steps").performScrollTo().performClick()
+            // The heart-rate page returns to the heart family page it was opened from; its own « Santé » back returns home.
+            waitTag("retour page cœur", "health-family-title")
+            compose.onNodeWithTag("health-family-title").assertTextEquals("Cardio")
+            compose.onNodeWithTag("health-back").performScrollTo().performClick()
+            // Home summarizes steps in its « Mouvement » card; the detailed line lives on that family page.
+            waitTag("carte mouvement", "health-family-ACTIVITY")
+            if (compose.onAllNodesWithTag("health-line-steps").fetchSemanticsNodes().isEmpty()) {
+                compose.onNodeWithTag("health-family-ACTIVITY").performScrollTo().performClick()
+                waitTag("pas", "health-section-steps")
+                compose.onAllNodes(hasClickAction() and hasText("Détail") and hasAnyAncestor(hasTestTag("health-section-steps")))
+                    .onFirst().performScrollTo().performClick()
+            } else compose.onNodeWithTag("health-line-steps").performScrollTo().performClick()
             waitTag("pas par jour", "health-metric-chart")
             compose.awaitOrDump("lecture pas", 60_000) { compose.onAllNodesWithTag("health-loading").fetchSemanticsNodes().isEmpty() }
             // Des jours reçus ne sont jamais dits « sans mesure ».

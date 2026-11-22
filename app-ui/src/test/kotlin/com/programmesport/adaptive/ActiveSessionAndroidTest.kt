@@ -224,6 +224,30 @@ class ActiveSessionAndroidTest {
         assertNull(app.repo.activeSession()!!.finished)
         app.activeSession.runtime.release()
     }
+    @Test fun repeatedStartBeforePausedServiceDestructionRestoresTheResumeNotification() = runBlocking {
+        val s = session().copy(stage = Stage.PAUSED, previous = Stage.WARMUP)
+        app.repo.start(s, Decision("d", s.started, s.plan.id, emptyList()))
+        val controller = Robolectric.buildService(ActiveSessionService::class.java).create()
+        val service = controller.get()
+        val start = Intent(app, ActiveSessionService::class.java)
+            .setAction(ActiveSessionService.START).putExtra("session", s.id)
+        try {
+            service.onStartCommand(start, 0, 1)
+            waitFor { app.activeSession.backgroundState.value == SessionBackgroundState.PAUSED_NOTIFICATION }
+            val updates = app.activeSession.runtime.diagnostics.snapshot()["notification_updated"]!!.toLong()
+            // Android may deliver another start before the previously requested stop reaches onDestroy.
+            service.onStartCommand(start, 0, 2)
+            waitFor { app.activeSession.backgroundState.value == SessionBackgroundState.PAUSED_NOTIFICATION &&
+                app.activeSession.runtime.diagnostics.snapshot()["notification_updated"]!!.toLong() > updates }
+            val notification = app.getSystemService(NotificationManager::class.java).activeNotifications
+                .single { it.id == ActiveSessionNotification.ID }.notification
+            assertTrue(notification.extras.getString(Notification.EXTRA_TEXT)!!.startsWith("Séance en pause"))
+            assertEquals("RESUME", shadowOf(notification.actions.single().actionIntent).savedIntent.getStringExtra("kind"))
+            assertEquals(0, service.resourceCounts()["service_observers"])
+            assertEquals(0, service.resourceCounts()["deadline_jobs"])
+            assertEquals(s, app.repo.activeSession())
+        } finally { controller.destroy(); app.activeSession.runtime.release() }
+    }
     @Test fun malformedNotificationCommandCannotCreateAnAction() = runBlocking {
         val s = session(); app.repo.start(s, Decision("d", s.started, s.plan.id, emptyList()))
         val controller = Robolectric.buildService(ActiveSessionService::class.java).create(); val service = controller.get()

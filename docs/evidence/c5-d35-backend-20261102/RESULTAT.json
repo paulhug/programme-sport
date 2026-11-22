@@ -1,0 +1,51 @@
+{
+  "base": "c6657019cce6f6cf1c438c86dddcffccc14d9f14",
+  "assembled_source": "4f9ac1fe1604082d6bb1db09de35a051be584aca",
+  "original_qualified_commits": [
+    "4ae2a414363a5166f9b237e1fe88f602f2eb4562",
+    "b8192f97774e786d630ec9a6838843cf483b9c1e"
+  ],
+  "received_commits": [
+    "154570279190ca4b8b4cb2fcf686a1e603e416ae",
+    "4f9ac1fe1604082d6bb1db09de35a051be584aca"
+  ],
+  "claude_head_observed": "dcbf8e6a89506f0d358c8cb583f29ba748757727",
+  "pack_version": "1.7.1-d35-c5-v1",
+  "pack_sha256": "11c70cdaa3c973fe708c465783c6a8718552a2d17835693372ab765985a36488",
+  "pack_unchanged": true,
+  "runs": [
+    {
+      "class": "com.programmesport.CandidateCapacityReaderTest",
+      "tests": 45,
+      "failures": 0,
+      "errors": 0
+    },
+    {
+      "class": "com.programmesport.chemin.c5.D35LegacyMethodsTest",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0
+    },
+    {
+      "class": "com.programmesport.chemin.c4.PathMethodsTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0
+    },
+    {
+      "class": "com.programmesport.chemin.c5.D35ManualProtocolsTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0
+    },
+    {
+      "class": "com.programmesport.chemin.c5.D35DownhillTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0
+    }
+  ],
+  "distinct_tests": 71,
+  "command": "flock /tmp/experience2027-gradle.lock bash /tmp/receive-c5-backend-publish-gradle.sh :engine-core:test --tests com.programmesport.CandidateCapacityReaderTest --tests com.programmesport.chemin.c5.D35LegacyMethodsTest --tests com.programmesport.chemin.c4.PathMethodsTest --tests com.programmesport.chemin.c5.D35ManualProtocolsTest --tests com.programmesport.chemin.c5.D35DownhillTest",
+  "history_scope": "Only the six-test Downhill XML remains from the previous isolated source. Earlier 65/23 tool results were observed but their full XML/text logs were not preserved; they are not reconstructed or presented as archived reports."
+}

@@ -1,0 +1,22 @@
+{
+  "status": "FAVORABLE_EXACT_COMPOSE_PIN_DELTA",
+  "patchSha256": "7d5e6bf67ecbb3af3800a9c3929d24f92ffec30e34dcb87e961c6a850a63db95",
+  "base": "d896054ee462abd93edc760822d6a47dab4ef14d",
+  "virtualWrapperPostimageSha256": "84e8424dd5ba45516435fcb5ed88f07c2c6c023182cd2d82f10abed0f574b598",
+  "onlyCodeChanges": [
+    "One explanatory closed-gate comment",
+    "Compose fixture hash",
+    "SDK fixture path",
+    "Compose fixture path"
+  ],
+  "documentationDeltaIncluded": true,
+  "gateSourceRunAndAllValidationFunctionsUnchanged": true,
+  "actual21eaRun419449SummaryStillInfra": true,
+  "gateFixtureAbsentInVersionedBase": true,
+  "sdkFourPassGateClosed": true,
+  "fixturesMatchApprovedAuthor0b592": true,
+  "sdkCoordinatedReview": "COORDINATED-SDK-REVIEW.json",
+  "nonblockingDocumentationNote": "An earlier paragraph still says SDK21ea en cours; later explicit knownINFRA paragraph is correct. Prefer update stale phrase when integrating.",
+  "testsRepeated": false,
+  "gradleAdbPushOrRootEdit": false
+}

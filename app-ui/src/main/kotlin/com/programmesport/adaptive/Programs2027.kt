@@ -49,7 +49,7 @@ internal fun Programs2027(
     var openTest by rememberSaveable { mutableStateOf<String?>(null) }
     Page("Programmes", "Ce que tu suis, ce que tu peux commencer.") {
         Column(verticalArrangement = Arrangement.spacedBy(Spacing.headingGap)) {
-            SectionHeader("En cours", trailing = { TextButton(createGoal, Modifier.testTag("programs-new-goal")) { Text("Nouvel objectif") } })
+            SectionHeader("En cours", trailing = { TextButton(createGoal, Modifier.testTag("programs-new-goal")) { Text("Créer") } })
             scene.active.forEachIndexed { i, card -> PlanCardView(card, open, featured = i == 0) }
         }
         batteries()
@@ -91,7 +91,7 @@ private fun PlanCardView(card: PlanCard, open: (String, String?) -> Unit, featur
         modifier = Modifier.fillMaxWidth().testTag("program-${card.id}")) {
         val body: @Composable () -> Unit = {
             Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(listOfNotNull(card.kind.labelFr, card.statusFr, card.deadlineFr).joinToString(" · ").uppercase(), style = SportType.overline,
+                Text(listOfNotNull(card.kind.labelFr, card.statusFr, card.deadlineFr).joinToString(" · ").replaceFirstChar { it.titlecase(java.util.Locale.FRENCH) }, style = SportType.overline,
                     color = LocalContentColor.current.copy(alpha = .8f))
                 Text(card.titleFr, style = if (featured) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                 Text(card.objectiveFr, style = MaterialTheme.typography.bodyMedium)

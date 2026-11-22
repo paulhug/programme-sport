@@ -58,7 +58,7 @@ class PrescriptionPlanning(private val pack: Pack, private val now: Long) {
                         sameEquipment(it, original) && it.sets.any { r -> r.block == Block.MAIN }
                     }
                 val latest = history.lastOrNull()
-                val previous = latest?.target
+                val previous = latest?.takeIf { it.completed }?.target
                 var step = original.copy(adjustment = null)
                 if (
                     !explicit &&

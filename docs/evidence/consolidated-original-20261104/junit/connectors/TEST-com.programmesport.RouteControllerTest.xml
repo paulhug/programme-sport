@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.RouteControllerTest" tests="16" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:09:38.131Z" hostname="9539f5c5dc39" time="1.347">
+  <properties/>
+  <testcase name="temporaryServiceRefusalKeepsTheFirstMeasuredLoop" classname="com.programmesport.RouteControllerTest" time="0.004"/>
+  <testcase name="aSharedCorridorDoesNotEraseADistinctBranchAndAnIdenticalReversePathIsMerged" classname="com.programmesport.RouteControllerTest" time="0.002"/>
+  <testcase name="anInFlightPublicationCannotRestoreGeometryAfterInvalidation" classname="com.programmesport.RouteControllerTest" time="1.008"/>
+  <testcase name="anElevationOutageKeepsTheMeasuredGeometryAndStopsFurtherCalls" classname="com.programmesport.RouteControllerTest" time="0.004"/>
+  <testcase name="everyOrientationHasAnOutcomeWhenRoutesAreRejectedRepeatedOrInterrupted" classname="com.programmesport.RouteControllerTest" time="0.005"/>
+  <testcase name="aPartialProviderOutageExposesRetryAndKeepsTheMeasuredRoute" classname="com.programmesport.RouteControllerTest" time="0.008"/>
+  <testcase name="onlyTheTwelveNewestAlternativesRemainAcrossFiftyComputationsAndParameterChanges" classname="com.programmesport.RouteControllerTest" time="0.209"/>
+  <testcase name="aRateLimitDuringDistanceRefinementKeepsTheFirstRouteAndStopsFurtherCalls" classname="com.programmesport.RouteControllerTest" time="0.002"/>
+  <testcase name="realLongRouteRemainsReachableAfterRejectedAndInterruptedOrientations" classname="com.programmesport.RouteControllerTest" time="0.07"/>
+  <testcase name="aLateCancelledResponseCannotReplaceASavedRoute" classname="com.programmesport.RouteControllerTest" time="0.007"/>
+  <testcase name="partialResultsStaySelectableWhileTheNextLoopIsPending" classname="com.programmesport.RouteControllerTest" time="0.007"/>
+  <testcase name="aWalkTrailItinerarySendsTheSupportedImportanceConstraint" classname="com.programmesport.RouteControllerTest" time="0.003"/>
+  <testcase name="timeoutHasAnActionableMessageAndNeverInventsARoute" classname="com.programmesport.RouteControllerTest" time="0.002"/>
+  <testcase name="searchingAgainAddsMissingLoopsWithoutLosingTheSelectionOrDuplicatingKnownGeometry" classname="com.programmesport.RouteControllerTest" time="0.009"/>
+  <testcase name="retryUsesTheExactOriginalRequestAfterANetworkError" classname="com.programmesport.RouteControllerTest" time="0.005"/>
+  <testcase name="fiveInterruptedOrientationsFinishWithoutInventingARouteOrRetryingForever" classname="com.programmesport.RouteControllerTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

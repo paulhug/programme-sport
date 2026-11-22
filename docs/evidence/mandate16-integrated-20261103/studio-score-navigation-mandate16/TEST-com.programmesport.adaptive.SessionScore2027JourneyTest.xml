@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.SessionScore2027JourneyTest" tests="3" failures="0" skipped="0" time="1.337">
+<properties><property name="qualification.source" value="9df4092461a2496aa23cfeb12f6dea148ebe00b6"/><property name="qualification.tree" value="ab084ef53d1b3b9557dc4472f3f158fe0e1dd096"/><property name="qualification.runtime" value="Gradle-built Android classes; host JUnit/Robolectric; not a device run"/></properties>
+<testcase classname="com.programmesport.adaptive.SessionScore2027JourneyTest" name="largeTextKeepsBothScoreActionsReadableAndTouchable" time="0.769"></testcase>
+<testcase classname="com.programmesport.adaptive.SessionScore2027JourneyTest" name="aHorizontalDragScrubsAndTalkBackHasTheSameSteps" time="0.316"></testcase>
+<testcase classname="com.programmesport.adaptive.SessionScore2027JourneyTest" name="walkingTheScoreSetBySetSaysWhatYouWouldDo" time="0.226"></testcase>
+</testsuite>

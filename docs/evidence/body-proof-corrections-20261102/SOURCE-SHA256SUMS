@@ -1,0 +1,7 @@
+7274619466ae4c2e119e888d965e7958b9318092169cae84dfc4f50f62c0fb44  app-ui/src/main/kotlin/com/programmesport/adaptive/BodyAmbition2027.kt
+7185428d7a981d1e4ca6f0e94e96c01961971fdb484776d657d56914314151dd  app-ui/src/main/kotlin/com/programmesport/adaptive/BodyAmbitionBinding.kt
+7dcc749fea4f2d3489d386ff11353debfbedbaf201342e26c021309f7bd3d7b0  experience-2027/src/main/kotlin/com/programmesport/experience/body/BodyAmbitionScene.kt
+a4cfad59c42360f9a15a8a68f5e56f6ce548002e91c35138d6ee7712009bc775  app-ui/src/test/kotlin/com/programmesport/adaptive/BodyAmbition2027Test.kt
+ceca84e2608207b5df1fb00ef718f8c3790582d6c7ae2ad9c27183404a48d7d3  app-ui/src/test/kotlin/com/programmesport/adaptive/BodyAmbitionBindingTest.kt
+290d9f07a260b1ba44234d43cb1dc8f94d41ed033632f2ac3e40389430b694a8  app-ui/src/test/kotlin/com/programmesport/adaptive/BodyAmbitionHostRevisionTest.kt
+b483a2a0e4a3c0d14dae74a60bdd0f660eff63fb1f7a038d0e1e5628fb694773  app-ui/src/test/kotlin/com/programmesport/adaptive/BodyAmbitionHostJourneyTest.kt

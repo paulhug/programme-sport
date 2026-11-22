@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.HealthHomeRestorationTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:29:23.614Z" hostname="9539f5c5dc39" time="1.46">
+  <properties/>
+  <testcase name="aConsumedMetricRequestDoesNotReplaceTheHomeAfterRestoration" classname="com.programmesport.adaptive.HealthHomeRestorationTest" time="0.723"/>
+  <testcase name="homeRemainsReachableAfterTabChangeAndStateRestoration" classname="com.programmesport.adaptive.HealthHomeRestorationTest" time="0.734"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

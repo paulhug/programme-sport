@@ -19,7 +19,7 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-/** Same command and Claude comparison in Planning and the Fil. No adoption/writer is connected. */
+/** Same command and Claude comparison in Planning and the Fil. A weekly budget can be proposed for explicit review; comparison never writes. */
 @Composable internal fun TrajectorySimulationPanel(vm:AppModel,snapshot:SportJournalSnapshot,now:Long,arms:List<com.programmesport.experience.timeline.FutureArm>?=null) {
     val controller=vm.trajectoryController
     val state by controller.state.collectAsState()
@@ -49,7 +49,7 @@ import java.util.Locale
             FuturesCompare2027(arms ?: current.arms,chosenId=state.selectedId,onChoose=controller::choose,comparisons=current.comparisons)
             val selected=current.report.arms.firstOrNull {it.hypothesisId==state.selectedId}
             selected?.let {arm->
-                Text("ÉCHÉANCES ET LIMITES",style=SportType.overline)
+                Text("Échéances et limites",style=SportType.overline)
                 arm.horizonReading.deadlines.forEach {d->Text("${d.name} · ${d.day}${if(!d.insideCalculable)" · au-delà de la fenêtre calculable" else ""}. Échéance déclarée, aucune réussite garantie.")}
                 arm.notes.forEach {Text(it,style=MaterialTheme.typography.bodySmall)}
                 current.report.causes.firstOrNull {it.afterId==arm.hypothesisId}?.effects?.forEach {effect->
@@ -58,8 +58,17 @@ import java.util.Locale
                         modifier=Modifier.testTag("simulation-cause-${effect.code}"))
                 }
             }
-            Text("Adoption non disponible depuis cette comparaison. Aucune action P4 n'est préparée ni confirmée ici.",Modifier.testTag("simulation-read-only"),style=MaterialTheme.typography.bodySmall)
-        } else if(!state.loading && state.message==null) Text("Choisissez des hypothèses puis lancez le calcul. Aucun avenir n'est calculé automatiquement.",Modifier.testTag("simulation-idle"))
+            val selectedId=state.selectedId
+            val budgetCandidate=current.request.hypotheses.singleOrNull {it.id==selectedId} is ReplaceWeeklyMinutesHypothesis &&
+                selected?.accepted==true && selected.refusal==null
+            if(budgetCandidate && selectedId!=null) {
+                Text("Seules tes disponibilités hebdomadaires seront proposées au changement. Les séances et les échéances simulées ne seront pas enregistrées.",style=MaterialTheme.typography.bodySmall)
+                OutlinedButton({vm.prepareSimulationWeeklyBudget(current,selectedId)},
+                    Modifier.fillMaxWidth().heightIn(min=48.dp).testTag("simulation-review-budget")) {Text("Relire ces disponibilités")}
+                Text("Tu pourras vérifier le changement avant de le confirmer, puis l’annuler.",style=MaterialTheme.typography.bodySmall)
+            } else Text("Cette comparaison reste sans modification. Seule une hypothèse de disponibilités hebdomadaires peut préparer un changement.",
+                Modifier.testTag("simulation-read-only"),style=MaterialTheme.typography.bodySmall)
+        } else if(!state.loading && state.message==null) Text("Choisis des hypothèses puis lance le calcul. Aucun avenir n'est calculé automatiquement.",Modifier.testTag("simulation-idle"))
         if(state.loading || current!=null || hypotheses.isNotEmpty()) OutlinedButton({controller.clear()},Modifier.fillMaxWidth().heightIn(min=48.dp).testTag("simulation-clear")) {Text("Revenir à ma situation actuelle")}
     }
     if(open) ModalBottomSheet(onDismissRequest={open=false},sheetState=rememberModalBottomSheetState(skipPartiallyExpanded=true)) {
@@ -85,7 +94,7 @@ import java.util.Locale
     val built=simulationHypothesis(choice,snapshot,now,amount,target,date)
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).imePadding().padding(20.dp).testTag("simulation-sheet"),verticalArrangement=Arrangement.spacedBy(12.dp)) {
         Text("Sous hypothèse",style=MaterialTheme.typography.titleLarge,modifier=Modifier.semantics {heading()})
-        Text("Choisissez jusqu'à trois lectures indépendantes. Ce brouillon ne modifie rien.")
+        Text("Choisis jusqu'à trois lectures indépendantes. Ce brouillon ne modifie rien.")
         FlowRow(horizontalArrangement=Arrangement.spacedBy(8.dp),verticalArrangement=Arrangement.spacedBy(4.dp)) {
             SimulationChoice.entries.forEach {c->FilterChip(c==choice,{
                 kind=c.name;target="";amount=when(c){SimulationChoice.SESSION->snapshot.input.settings.coachMaxMinutes?.toString().orEmpty();SimulationChoice.TRAVEL->"7";SimulationChoice.FEWER->"1";else->""}

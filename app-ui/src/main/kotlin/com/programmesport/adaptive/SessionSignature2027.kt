@@ -38,7 +38,7 @@ internal fun SessionSignature2027(report: SessionReport, modifier: Modifier = Mo
     Surface(shape = RoundedCornerShape(32.dp), color = Color(0xFF0C0810), contentColor = Color.White,
         modifier = modifier.fillMaxWidth().semantics { contentDescription = description }.testTag("training-signature")) {
         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text("SIGNATURE DE LA SÉANCE", style = SportType.overline, color = Color.White.copy(alpha = .6f))
+            Text("Signature de la séance", style = SportType.overline, color = Color.White.copy(alpha = .6f))
             SignatureArt(report, Modifier.fillMaxWidth())
             Text("Dessinée par ta séance : un rayon par exercice, une perle par série réalisée, un fil pour ce qui n'a pas été fait.",
                 style = MaterialTheme.typography.bodySmall, color = Color.White.copy(alpha = .62f))

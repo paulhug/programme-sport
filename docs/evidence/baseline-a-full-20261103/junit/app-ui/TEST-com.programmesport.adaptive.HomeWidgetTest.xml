@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.HomeWidgetTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:32:46.932Z" hostname="9539f5c5dc39" time="5.752">
+  <properties/>
+  <testcase name="aDeletedWorkoutLeavesTheWeekAndTogglingTheLockRedrawsAtOnce" classname="com.programmesport.adaptive.HomeWidgetTest" time="2.255"/>
+  <testcase name="largeTextKeepsTheSessionAndWeekAndDropsOnlySecondaryLines" classname="com.programmesport.adaptive.HomeWidgetTest" time="0.099"/>
+  <testcase name="removingTheLastWidgetStopsTheCadence" classname="com.programmesport.adaptive.HomeWidgetTest" time="0.02"/>
+  <testcase name="emptyJournalShowsNothingInventedOpensTodayAndKeepsANonWakingHalfHourCadence" classname="com.programmesport.adaptive.HomeWidgetTest" time="0.111"/>
+  <testcase name="liveSessionProgressFollowsTheJournalNeverShowsPainAndOpensTheSession" classname="com.programmesport.adaptive.HomeWidgetTest" time="3.189"/>
+  <testcase name="appLockShowsOnlyANeutralInvitation" classname="com.programmesport.adaptive.HomeWidgetTest" time="0.072"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

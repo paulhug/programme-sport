@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.OfflineCheminTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-11-02T11:04:34.233Z" hostname="vm" time="0.587">
+  <properties/>
+  <testcase name="theCloudFallbackCarriesItToo" classname="com.programmesport.OfflineCheminTest" time="0.081"/>
+  <testcase name="thePhoneModelGetsTheClosedSummary" classname="com.programmesport.OfflineCheminTest" time="0.099"/>
+  <testcase name="whyChangedUsesTheRevisionTool" classname="com.programmesport.OfflineCheminTest" time="0.085"/>
+  <testcase name="withoutAnyModelTheAppShowsTheFrameItself" classname="com.programmesport.OfflineCheminTest" time="0.103"/>
+  <testcase name="aHikingPathOrAnOrdinaryQuestionDoesNotCallIt" classname="com.programmesport.OfflineCheminTest" time="0.218"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

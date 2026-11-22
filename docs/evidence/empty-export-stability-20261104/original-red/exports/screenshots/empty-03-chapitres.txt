@@ -1,0 +1,218 @@
+Printing with useUnmergedTree = 'true'
+Node #1 at (l=0.0, t=0.0, r=411.0, b=891.0)px
+ |-Node #2 at (l=0.0, t=0.0, r=411.0, b=891.0)px
+   IsContainer = 'true'
+   Shape = 'RectangleShape'
+    |-Node #54 at (l=20.0, t=58.0, r=391.0, b=98.0)px, Tag: 'space-tabs'
+    | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+    | [SelectableGroup]
+    |  |-Node #55 at (l=20.0, t=58.0, r=141.0, b=98.0)px, Tag: 'space-tab-today'
+    |  | Focused = 'false'
+    |  | Role = 'Tab'
+    |  | Selected = 'false'
+    |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+    |  | Actions = [OnClick, RequestFocus]
+    |  | MergeDescendants = 'true'
+    |  |  |-Node #56 at (l=39.0, t=69.0, r=122.0, b=87.0)px
+    |  |    Text = '[Aujourd'hui]'
+    |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |-Node #57 at (l=145.0, t=58.0, r=266.0, b=98.0)px, Tag: 'space-tab-thread'
+    |  | Focused = 'false'
+    |  | Role = 'Tab'
+    |  | Selected = 'false'
+    |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+    |  | Actions = [OnClick, RequestFocus]
+    |  | MergeDescendants = 'true'
+    |  |  |-Node #58 at (l=186.0, t=69.0, r=225.0, b=87.0)px
+    |  |    Text = '[Le Fil]'
+    |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |-Node #59 at (l=270.0, t=58.0, r=391.0, b=98.0)px, Tag: 'space-tab-story'
+    |    Focused = 'false'
+    |    Role = 'Tab'
+    |    Selected = 'true'
+    |    Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+    |    Actions = [OnClick, RequestFocus]
+    |    MergeDescendants = 'true'
+    |     |-Node #60 at (l=296.0, t=69.0, r=365.0, b=87.0)px
+    |       Text = '[Chapitres]'
+    |       Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |-Node #357 at (l=0.0, t=108.0, r=411.0, b=793.0)px, Tag: 'story'
+    |  |-Node #358 at (l=0.0, t=108.0, r=411.0, b=164.0)px
+    |  | HorizontalScrollAxisRange = 'ScrollAxisRange(value=0.0, maxValue=166.0, reverseScrolling=false)'
+    |  | IsTraversalGroup = 'true'
+    |  | Shape = 'androidx.compose.foundation.HorizontalScrollableClipShape@5ab0f1f'
+    |  | Actions = [ScrollBy, ScrollByOffset]
+    |  |  |-Node #359 at (l=16.0, t=120.0, r=117.0, b=152.0)px, Tag: 'story-view-chapters'
+    |  |  | Focused = 'false'
+    |  |  | Role = 'Checkbox'
+    |  |  | Selected = 'true'
+    |  |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 10.0.dp), topEnd = CornerSize(size = 10.0.dp), bottomEnd = CornerSize(size = 10.0.dp), bottomStart = CornerSize(size = 10.0.dp))'
+    |  |  | Actions = [OnClick, RequestFocus]
+    |  |  | MergeDescendants = 'true'
+    |  |  |  |-Node #362 at (l=32.0, t=127.0, r=101.0, b=145.0)px
+    |  |  |    Text = '[Chapitres]'
+    |  |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |-Node #363 at (l=125.0, t=120.0, r=216.0, b=152.0)px, Tag: 'story-view-records'
+    |  |  | Focused = 'false'
+    |  |  | Role = 'Checkbox'
+    |  |  | Selected = 'false'
+    |  |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 10.0.dp), topEnd = CornerSize(size = 10.0.dp), bottomEnd = CornerSize(size = 10.0.dp), bottomStart = CornerSize(size = 10.0.dp))'
+    |  |  | Actions = [OnClick, RequestFocus]
+    |  |  | MergeDescendants = 'true'
+    |  |  |  |-Node #366 at (l=141.0, t=127.0, r=200.0, b=145.0)px
+    |  |  |    Text = '[Records]'
+    |  |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |-Node #367 at (l=224.0, t=120.0, r=306.0, b=152.0)px, Tag: 'story-view-gallery'
+    |  |  | Focused = 'false'
+    |  |  | Role = 'Checkbox'
+    |  |  | Selected = 'false'
+    |  |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 10.0.dp), topEnd = CornerSize(size = 10.0.dp), bottomEnd = CornerSize(size = 10.0.dp), bottomStart = CornerSize(size = 10.0.dp))'
+    |  |  | Actions = [OnClick, RequestFocus]
+    |  |  | MergeDescendants = 'true'
+    |  |  |  |-Node #370 at (l=240.0, t=127.0, r=290.0, b=145.0)px
+    |  |  |    Text = '[Galerie]'
+    |  |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |-Node #371 at (l=314.0, t=120.0, r=424.0, b=152.0)px, Tag: 'story-view-glance'
+    |  |  | Focused = 'false'
+    |  |  | Role = 'Checkbox'
+    |  |  | Selected = 'false'
+    |  |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 10.0.dp), topEnd = CornerSize(size = 10.0.dp), bottomEnd = CornerSize(size = 10.0.dp), bottomStart = CornerSize(size = 10.0.dp))'
+    |  |  | Actions = [OnClick, RequestFocus]
+    |  |  | MergeDescendants = 'true'
+    |  |  |  |-Node #374 at (l=330.0, t=127.0, r=408.0, b=145.0)px
+    |  |  |    Text = '[Coup d'œil]'
+    |  |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |-Node #375 at (l=432.0, t=120.0, r=561.0, b=152.0)px, Tag: 'story-view-self'
+    |  |    Focused = 'false'
+    |  |    Role = 'Checkbox'
+    |  |    Selected = 'false'
+    |  |    Shape = 'RoundedCornerShape(topStart = CornerSize(size = 10.0.dp), topEnd = CornerSize(size = 10.0.dp), bottomEnd = CornerSize(size = 10.0.dp), bottomStart = CornerSize(size = 10.0.dp))'
+    |  |    Actions = [OnClick, RequestFocus]
+    |  |    MergeDescendants = 'true'
+    |  |     |-Node #378 at (l=448.0, t=127.0, r=545.0, b=145.0)px
+    |  |       Text = '[Ce que je sais]'
+    |  |       Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |-Node #382 at (l=0.0, t=164.0, r=411.0, b=793.0)px
+    |     |-Node #383 at (l=0.0, t=164.0, r=411.0, b=793.0)px, Tag: 'story-book'
+    |       CollectionInfo = 'CollectionInfo(rowCount=2, columnCount=1)'
+    |       IsTraversalGroup = 'true'
+    |       Shape = 'androidx.compose.foundation.VerticalScrollableClipShape@7cad2ee4'
+    |       VerticalScrollAxisRange = 'ScrollAxisRange(value=0.0, maxValue=0.0, reverseScrolling=false)'
+    |       Actions = [GetScrollViewportLength, IndexForKey, ScrollBy, ScrollByOffset, ScrollToIndex]
+    |        |-Node #386 at (l=16.0, t=172.0, r=98.0, b=186.0)px
+    |        | Text = '[TON HISTOIRE]'
+    |        | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |        |-Node #387 at (l=16.0, t=190.0, r=337.0, b=221.0)px
+    |        | Text = '[Le premier chapitre t'attend]'
+    |        | [Heading]
+    |        | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |        |-Node #388 at (l=16.0, t=225.0, r=395.0, b=259.0)px
+    |        | Text = '[Composée seulement depuis ton journal : un record est ce qui bat tout ce qui précède, une estimation le dit.]'
+    |        | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |        |-Node #390 at (l=16.0, t=275.0, r=395.0, b=373.0)px, Tag: 'story-empty'
+    |          IsContainer = 'true'
+    |          Shape = 'RoundedCornerShape(topStart = CornerSize(size = 24.0.dp), topEnd = CornerSize(size = 24.0.dp), bottomEnd = CornerSize(size = 24.0.dp), bottomStart = CornerSize(size = 24.0.dp))'
+    |           |-Node #391 at (l=36.0, t=295.0, r=375.0, b=353.0)px
+    |             Text = '[Aucun chapitre encore : ils s'écrivent à partir de ta première activité enregistrée. Rien n'est inventé pour remplir la page.]'
+    |             Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |-Node #8 at (l=16.0, t=4.0, r=134.0, b=44.0)px, Tag: 'nav-assistant'
+    | ContentDescription = '[Assistant]'
+    | Focused = 'false'
+    | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+    | Actions = [OnClick, RequestFocus]
+    | MergeDescendants = 'true'
+    |  |-Node #9 at (l=30.0, t=12.0, r=120.0, b=36.0)px
+    |    Shape = 'RectangleShape'
+    |     |-Node #11 at (l=54.0, t=15.0, r=120.0, b=33.0)px
+    |       Text = '[Assistant]'
+    |       Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |-Node #13 at (l=263.0, t=4.0, r=303.0, b=44.0)px, Tag: 'top-sync'
+    | Focused = 'false'
+    | Role = 'Button'
+    | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+    | Actions = [OnClick, RequestFocus]
+    | MergeDescendants = 'true'
+    |  |-Node #14 at (l=272.0, t=13.0, r=294.0, b=35.0)px
+    |    ContentDescription = '[Synchronisation]'
+    |    Role = 'Image'
+    |-Node #15 at (l=311.0, t=4.0, r=351.0, b=44.0)px, Tag: 'top-settings'
+    | Focused = 'false'
+    | Role = 'Button'
+    | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+    | Actions = [OnClick, RequestFocus]
+    | MergeDescendants = 'true'
+    |  |-Node #16 at (l=320.0, t=13.0, r=342.0, b=35.0)px
+    |    ContentDescription = '[Paramètres]'
+    |    Role = 'Image'
+    |-Node #17 at (l=359.0, t=4.0, r=399.0, b=44.0)px, Tag: 'find-feature'
+    | Focused = 'false'
+    | Role = 'Button'
+    | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+    | Actions = [OnClick, RequestFocus]
+    | MergeDescendants = 'true'
+    |  |-Node #18 at (l=368.0, t=13.0, r=390.0, b=35.0)px
+    |    ContentDescription = '[Rechercher]'
+    |    Role = 'Image'
+    |-Node #26 at (l=0.0, t=793.0, r=411.0, b=793.0)px, Tag: 'global-receipt-dock'
+    |-Node #29 at (l=12.0, t=817.0, r=399.0, b=885.0)px, Tag: 'primary-navigation'
+    | IsContainer = 'true'
+    | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 30.0.dp), topEnd = CornerSize(size = 30.0.dp), bottomEnd = CornerSize(size = 30.0.dp), bottomStart = CornerSize(size = 30.0.dp))'
+    |  |-Node #30 at (l=18.0, t=823.0, r=393.0, b=879.0)px
+    |    [SelectableGroup]
+    |     |-Node #32 at (l=18.0, t=823.0, r=93.0, b=879.0)px, Tag: 'nav-today'
+    |     | ContentDescription = '[Jour]'
+    |     | Focused = 'false'
+    |     | Role = 'Tab'
+    |     | Selected = 'true'
+    |     | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 22.0.dp), topEnd = CornerSize(size = 22.0.dp), bottomEnd = CornerSize(size = 22.0.dp), bottomStart = CornerSize(size = 22.0.dp))'
+    |     | Actions = [OnClick, RequestFocus]
+    |     | MergeDescendants = 'true'
+    |     |  |-Node #33 at (l=42.8, t=828.8, r=66.8, b=852.8)px
+    |     |  |-Node #34 at (l=20.0, t=858.0, r=91.0, b=871.0)px, Tag: 'nav-label-today'
+    |     |    Text = '[Jour]'
+    |     |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |     |-Node #35 at (l=93.0, t=823.0, r=169.0, b=879.0)px, Tag: 'nav-training'
+    |     | ContentDescription = '[Entraîner]'
+    |     | Focused = 'false'
+    |     | Role = 'Tab'
+    |     | Selected = 'false'
+    |     | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 22.0.dp), topEnd = CornerSize(size = 22.0.dp), bottomEnd = CornerSize(size = 22.0.dp), bottomStart = CornerSize(size = 22.0.dp))'
+    |     | Actions = [OnClick, RequestFocus]
+    |     | MergeDescendants = 'true'
+    |     |  |-Node #36 at (l=119.0, t=832.0, r=143.0, b=856.0)px
+    |     |  |-Node #37 at (l=95.0, t=858.0, r=167.0, b=871.0)px, Tag: 'nav-label-training'
+    |     |    Text = '[Entraîner]'
+    |     |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |     |-Node #39 at (l=241.0, t=823.0, r=317.0, b=879.0)px, Tag: 'nav-map'
+    |     | ContentDescription = '[Explorer]'
+    |     | Focused = 'false'
+    |     | Role = 'Tab'
+    |     | Selected = 'false'
+    |     | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 22.0.dp), topEnd = CornerSize(size = 22.0.dp), bottomEnd = CornerSize(size = 22.0.dp), bottomStart = CornerSize(size = 22.0.dp))'
+    |     | Actions = [OnClick, RequestFocus]
+    |     | MergeDescendants = 'true'
+    |     |  |-Node #40 at (l=267.0, t=832.0, r=291.0, b=856.0)px
+    |     |  |-Node #41 at (l=243.0, t=858.0, r=315.0, b=871.0)px, Tag: 'nav-label-map'
+    |     |    Text = '[Explorer]'
+    |     |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |     |-Node #42 at (l=317.0, t=823.0, r=393.0, b=879.0)px, Tag: 'nav-health'
+    |       ContentDescription = '[Corps]'
+    |       Focused = 'false'
+    |       Role = 'Tab'
+    |       Selected = 'false'
+    |       Shape = 'RoundedCornerShape(topStart = CornerSize(size = 22.0.dp), topEnd = CornerSize(size = 22.0.dp), bottomEnd = CornerSize(size = 22.0.dp), bottomStart = CornerSize(size = 22.0.dp))'
+    |       Actions = [OnClick, RequestFocus]
+    |       MergeDescendants = 'true'
+    |        |-Node #43 at (l=343.0, t=832.0, r=367.0, b=856.0)px
+    |        |-Node #44 at (l=319.0, t=858.0, r=391.0, b=871.0)px, Tag: 'nav-label-health'
+    |          Text = '[Corps]'
+    |          Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |-Node #45 at (l=172.0, t=799.0, r=240.0, b=867.0)px, Tag: 'dock-orb'
+      ContentDescription = '[Lancer la séance du jour]'
+      CustomActions = '[CustomAccessibilityAction(label=Séance du jour, action=com.programmesport.adaptive.Shell2027Kt$$Lambda/0x00007fec98cdab70@64215af8), CustomAccessibilityAction(label=Activité libre, action=com.programmesport.adaptive.Shell2027Kt$$Lambda/0x00007fec98cdab70@4c68c9cc), CustomAccessibilityAction(label=Douleur, action=com.programmesport.adaptive.Shell2027Kt$$Lambda/0x00007fec98cdab70@34f88c78), CustomAccessibilityAction(label=Revue de semaine, action=com.programmesport.adaptive.Shell2027Kt$$Lambda/0x00007fec98cdab70@7e318d97), CustomAccessibilityAction(label=Nouvelle ambition, action=com.programmesport.adaptive.Shell2027Kt$$Lambda/0x00007fec98cdab70@1029ee33), CustomAccessibilityAction(label=Assistant, action=com.programmesport.adaptive.Shell2027Kt$$Lambda/0x00007fec98cdab70@1a857353)]'
+      Focused = 'false'
+      Role = 'Button'
+      Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+      StateDescription = 'Rien n'attend'
+      Actions = [OnClick, OnLongClick, RequestFocus]
+      MergeDescendants = 'true'

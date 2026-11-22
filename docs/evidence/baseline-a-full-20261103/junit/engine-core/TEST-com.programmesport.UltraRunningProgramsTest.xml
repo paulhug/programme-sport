@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.UltraRunningProgramsTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:04:37.737Z" hostname="9539f5c5dc39" time="0.064">
+  <properties/>
+  <testcase name="ultraWeeklyVolumeAtMost10PercentOverBestOfLast3" classname="com.programmesport.UltraRunningProgramsTest" time="0.007"/>
+  <testcase name="ultraLongRunGrowsAtMost15MinPerWeek" classname="com.programmesport.UltraRunningProgramsTest" time="0.005"/>
+  <testcase name="missingPrerequisiteUsesExactExistingAerobicBaseAndIntentIsNeverProof" classname="com.programmesport.UltraRunningProgramsTest" time="0.006"/>
+  <testcase name="fourthWeekAndTwoStrongFatigueDeclarationsImposeThirtyPercentDeload" classname="com.programmesport.UltraRunningProgramsTest" time="0.006"/>
+  <testcase name="ultraOver100kmIsAccompanied" classname="com.programmesport.UltraRunningProgramsTest" time="0.005"/>
+  <testcase name="invalidUnreviewedAndConflictingFactsCannotOpenTheNinetyMinuteGate" classname="com.programmesport.UltraRunningProgramsTest" time="0.01"/>
+  <testcase name="missingPhaseOrFatigueStaysUnknownRatherThanFalseAndPainStopsProgression" classname="com.programmesport.UltraRunningProgramsTest" time="0.005"/>
+  <testcase name="ultraBackToBackOnlyAfter3hAndEvery3Weeks" classname="com.programmesport.UltraRunningProgramsTest" time="0.005"/>
+  <testcase name="fourHourCapAndPlannedVolumeAreBothRespected" classname="com.programmesport.UltraRunningProgramsTest" time="0.006"/>
+  <testcase name="ultraLongRunAtMost40PercentOfWeek" classname="com.programmesport.UltraRunningProgramsTest" time="0.008"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

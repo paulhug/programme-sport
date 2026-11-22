@@ -1,0 +1,20 @@
+[
+  "bash",
+  "/workspace/qualification-source19/gradle-source19.sh",
+  "-I",
+  "/workspace/qualification-source19/test-home.init.gradle",
+  "--continue",
+  "--dependency-verification=strict",
+  "--no-build-cache",
+  ":engine-core:test",
+  "--tests",
+  "com.programmesport.CloudBudgetLedgerTest",
+  ":app-ui:testDebugUnitTest",
+  "--tests",
+  "com.programmesport.adaptive.CloudBudgetPreSendBoundaryTest",
+  "--tests",
+  "com.programmesport.adaptive.CloudD45SpendingTest",
+  "--tests",
+  "com.programmesport.adaptive.CloudTransportRevocationBoundaryTest",
+  ":app-ui:lintDebug"
+]

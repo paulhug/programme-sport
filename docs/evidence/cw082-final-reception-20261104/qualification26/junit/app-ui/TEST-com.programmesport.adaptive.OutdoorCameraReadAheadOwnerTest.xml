@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.OutdoorCameraReadAheadOwnerTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-11-04T16:23:41.745Z" hostname="9539f5c5dc39" time="0.034">
+  <properties/>
+  <testcase name="canonicalPurgeInvalidatesAnAlreadyPreparedPrivateSnapshot" classname="com.programmesport.adaptive.OutdoorCameraReadAheadOwnerTest" time="0.011"/>
+  <testcase name="cancellingTheUiWaiterDoesNotDiscardOrRepeatTheOwnerRead" classname="com.programmesport.adaptive.OutdoorCameraReadAheadOwnerTest" time="0.007"/>
+  <testcase name="closingTheOwnerPreventsAnySubsequentRead" classname="com.programmesport.adaptive.OutdoorCameraReadAheadOwnerTest" time="0.001"/>
+  <testcase name="uiOpeningBeforeTheUnlockEffectPreventsADuplicatePreparation" classname="com.programmesport.adaptive.OutdoorCameraReadAheadOwnerTest" time="0.008"/>
+  <testcase name="anotherContextOwnerInvalidatesThePreparedPoseBeforeItCanBeUsed" classname="com.programmesport.adaptive.OutdoorCameraReadAheadOwnerTest" time="0.005"/>
+  <testcase name="hostPreparationIsNonBlockingAndTheUiConsumesOneSharedRead" classname="com.programmesport.adaptive.OutdoorCameraReadAheadOwnerTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

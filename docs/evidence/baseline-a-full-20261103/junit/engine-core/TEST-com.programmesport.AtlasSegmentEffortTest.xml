@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.AtlasSegmentEffortTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:02:58.028Z" hostname="9539f5c5dc39" time="0.001">
+  <properties/>
+  <testcase name="reliefHoleBeatsANumberAlreadyOnThePoint" classname="com.programmesport.AtlasSegmentEffortTest" time="0.0"/>
+  <testcase name="fullClimbIsEstimatedWithProvenanceAndDoesNotPretendToBeMeasured" classname="com.programmesport.AtlasSegmentEffortTest" time="0.0"/>
+  <testcase name="elevationWithoutProvenanceIsIgnored" classname="com.programmesport.AtlasSegmentEffortTest" time="0.0"/>
+  <testcase name="contradictoryReliefIsNotAveraged" classname="com.programmesport.AtlasSegmentEffortTest" time="0.0"/>
+  <testcase name="missingElevationIsNotZeroAndDoesNotCompleteTheEffort" classname="com.programmesport.AtlasSegmentEffortTest" time="0.0"/>
+  <testcase name="absentTraceHasNoInventedGrade" classname="com.programmesport.AtlasSegmentEffortTest" time="0.0"/>
+  <testcase name="longTraceIsCutOnExistingPoints" classname="com.programmesport.AtlasSegmentEffortTest" time="0.001"/>
+  <testcase name="comparisonRanksCompleteEstimatesAndRefusesAPartialOne" classname="com.programmesport.AtlasSegmentEffortTest" time="0.0"/>
+  <testcase name="separatedLegsAreNotBridged" classname="com.programmesport.AtlasSegmentEffortTest" time="0.0"/>
+  <testcase name="denseSamplesStillYieldTheSlope" classname="com.programmesport.AtlasSegmentEffortTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

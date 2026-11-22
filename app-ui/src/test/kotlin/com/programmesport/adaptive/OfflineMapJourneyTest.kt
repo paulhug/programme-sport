@@ -102,7 +102,7 @@ class OfflineMapJourneyTest {
             assertEquals(24,calls);assertEquals(1,saves)
             // La confirmation vise les cartes seulement, jamais une sortie mesurée ou le parcours prévu.
             compose.onNodeWithText("Supprimer la zone SYNTHETIC Ceillac").performScrollTo().performClick()
-            compose.onNodeWithText("Le parcours prévu conservé dans Mes parcours reste disponible. La carte devra être téléchargée à nouveau.").assertIsDisplayed()
+            compose.onNodeWithText("Le parcours prévu conservé dans Mes parcours reste disponible. La carte devra être téléchargée à nouveau.").performScrollTo().assertIsDisplayed()
             compose.onNodeWithText("Conserver").performClick()
             assertEquals(route, controller.state.value.route)
             assertEquals(route, controller.state.value.manifest!!.route)
@@ -124,4 +124,74 @@ class OfflineMapJourneyTest {
             } finally {dir.deleteRecursively()}
         }
     }
+    private fun withErrorPresentation(get:suspend (String)->String, assertions:(OfflineRouteController)->Unit) {
+        val dir=Files.createTempDirectory("SYNTHETIC-map-error-ui").toFile()
+        val key=javax.crypto.spec.SecretKeySpec(ByteArray(32) {it.toByte()},"AES")
+        val scope=CoroutineScope(SupervisorJob()+Dispatchers.Main.immediate)
+        val controller=OfflineRouteController(scope,OfflineMapStore(dir) {key},OfflineMapService(get=get)) {
+            error("No route save is expected during synthetic error presentation")
+        }
+        try {
+            compose.setContent {
+                val state by controller.state.collectAsState()
+                LaunchedEffect(controller) {controller.select(route)}
+                MaterialTheme {Surface {Page("SYNTHETIC Offline","Error presentation") {
+                    OfflineMapPanel(state,controller) {error("No saved package is opened")}
+                }}}
+            }
+            compose.awaitOrDump("Synthetic empty catalogue read",15000) {
+                !controller.state.value.busy && controller.state.value.route==route
+            }
+            assertNull(controller.state.value.error)
+            assertions(controller)
+        } finally {
+            compose.repositoryFixture {
+                withContext(Dispatchers.Main.immediate) {
+                    controller.stopAndJoin();scope.cancel();scope.coroutineContext[Job]!!.join()
+                }
+            }
+            dir.deleteRecursively()
+        }
+    }
+
+    @Test fun aPrivateStorageDiagnosticNeverBecomesThePublicOfflineError() {
+        val privateDiagnostic="C:\\SYNTHETIC-private-map\\hidden.omap?token=SYNTHETIC_DO_NOT_DISPLAY "+"private ".repeat(60)
+        var privateFailures=0
+        withErrorPresentation({privateFailures++;throw java.io.IOException(privateDiagnostic)}) { controller ->
+            compose.onNodeWithTag("offline-estimate").performScrollTo().performClick()
+            compose.awaitOrDump("Synthetic private error becomes public",15000) {controller.state.value.error!=null && !controller.state.value.busy}
+            val expected="La carte locale n\u2019a pas pu \u00eatre pr\u00e9par\u00e9e. R\u00e9essaye ; aucun paquet incomplet n\u2019est d\u00e9clar\u00e9 pr\u00eat."
+            val actual=controller.state.value.error!!
+            assertTrue("The synthetic private diagnostic must actually have been raised",privateFailures>0)
+            assertEquals(expected,actual);assertTrue(actual.length<=220)
+            assertFalse(actual.contains("SYNTHETIC-private-map"));assertFalse(actual.contains("token="))
+            compose.onNodeWithTag("offline-error").performScrollTo().assertTextEquals(expected)
+            assertNull(controller.state.value.manifest);assertFalse(controller.state.value.busy)
+        }
+    }
+
+    @Test fun theCanonicalCapacityRefusalKeepsTheExistingSmallerMarginRetry() {
+        var overCapacity=true
+        withErrorPresentation({ url ->
+            if(overCapacity) """{"type":"FeatureCollection","numberMatched":1000000,"numberReturned":0,"features":[]}"""
+            else response(url)
+        }) { controller ->
+            compose.onNodeWithText("5 km").performScrollTo().performClick()
+            compose.onNodeWithTag("offline-estimate").performScrollTo().performClick()
+            compose.awaitOrDump("Real service capacity guard",15000) {controller.state.value.error!=null && !controller.state.value.busy}
+            assertTrue(controller.state.value.error!!.contains("trop d"))
+            compose.onNodeWithTag("offline-error").performScrollTo().assertTextEquals(controller.state.value.error!!)
+            compose.onNodeWithText("R\u00E9essayer \u00E0 2 km").performScrollTo().assertIsEnabled()
+            compose.onNodeWithText("R\u00E9essayer \u00E0 1 km").performScrollTo().assertIsEnabled()
+            compose.onNodeWithText("R\u00E9essayer \u00E0 500 m").performScrollTo().assertIsEnabled()
+            overCapacity=false
+            compose.onNodeWithText("R\u00E9essayer \u00E0 2 km").performScrollTo().performClick()
+            compose.awaitOrDump("Same retry estimates at two kilometres",15000) {
+                controller.state.value.estimate?.marginM==2000 && !controller.state.value.busy
+            }
+            assertNull(controller.state.value.error);assertEquals(2000,controller.state.value.estimate!!.marginM)
+            assertNull(controller.state.value.manifest)
+        }
+    }
+
 }

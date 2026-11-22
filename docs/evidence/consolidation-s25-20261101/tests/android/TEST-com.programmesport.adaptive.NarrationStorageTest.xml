@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.NarrationStorageTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-01T18:30:42.452Z" hostname="307fb7d058d1" time="0.041">
+  <properties/>
+  <testcase name="theNarratorSourceWritesNoNarrativeText" classname="com.programmesport.adaptive.NarrationStorageTest" time="0.018"/>
+  <testcase name="previousVersionsCleartextNarrativesArePurgedAndCountersKept" classname="com.programmesport.adaptive.NarrationStorageTest" time="0.01"/>
+  <testcase name="theMemoryIsBoundedAndForgetsRevokedHealthNarratives" classname="com.programmesport.adaptive.NarrationStorageTest" time="0.009"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.TrajectorySimulatorTest" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-11-01T18:28:17.328Z" hostname="307fb7d058d1" time="0.303">
+  <properties/>
+  <testcase name="discipline prioritaire et remplacement par la natation restent des lectures du moteur" classname="com.programmesport.TrajectorySimulatorTest" time="0.017"/>
+  <testcase name="aucune mutation des faits ni ecriture de persistance" classname="com.programmesport.TrajectorySimulatorTest" time="0.05"/>
+  <testcase name="blessure de deux semaines bloque la course et dit la reprise sans progression" classname="com.programmesport.TrajectorySimulatorTest" time="0.015"/>
+  <testcase name="semaine de voyage annule les cours et ne place aucune seance complementaire" classname="com.programmesport.TrajectorySimulatorTest" time="0.017"/>
+  <testcase name="trois hypotheses se comparent entre elles et avec la trajectoire actuelle" classname="com.programmesport.TrajectorySimulatorTest" time="0.026"/>
+  <testcase name="cinq heures declarees deviennent trois heures sans changer les cours engages" classname="com.programmesport.TrajectorySimulatorTest" time="0.034"/>
+  <testcase name="determinisme serialisation et horloge injectee" classname="com.programmesport.TrajectorySimulatorTest" time="0.018"/>
+  <testcase name="retrait d une proposition conditionnelle ne date rien et garde les candidats" classname="com.programmesport.TrajectorySimulatorTest" time="0.017"/>
+  <testcase name="course reportee de quatre semaines passe de specifique a developpement" classname="com.programmesport.TrajectorySimulatorTest" time="0.01"/>
+  <testcase name="cas limites donnees absentes hypotheses contradictoires et horizon long" classname="com.programmesport.TrajectorySimulatorTest" time="0.02"/>
+  <testcase name="changement d heure de Paris reste a 18 h et le signal d alerte vide les seances" classname="com.programmesport.TrajectorySimulatorTest" time="0.053"/>
+  <testcase name="hypothese vide identique a Coach build et au planning" classname="com.programmesport.TrajectorySimulatorTest" time="0.01"/>
+  <testcase name="marathon une seance de moins retire l occurrence du dimanche" classname="com.programmesport.TrajectorySimulatorTest" time="0.016"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

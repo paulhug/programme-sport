@@ -1,0 +1,14 @@
+{
+  "id": "couch_stretch",
+  "setting": "wall",
+  "frames": [
+    { "trunk": 12, "near": { "hip": 12, "knee": 142, "ankle": -38, "shoulder": 25, "elbow": 85 }, "far": { "hip": 90, "knee": 90, "ankle": 0, "shoulder": 25, "elbow": 85 }, "contacts": ["near_knee@knee_pad", "far_foot", "near_toes@wall"] },
+    { "trunk": 0, "near": { "hip": 0, "knee": 142, "ankle": -38, "shoulder": 13, "elbow": 85 }, "far": { "hip": 78, "knee": 90, "ankle": 0, "shoulder": 13, "elbow": 85 }, "contacts": ["near_knee@knee_pad", "far_foot", "near_toes@wall"] }
+  ],
+  "props": [ { "id": "knee_pad", "kind": "box", "at": { "point": "near_knee", "floor": true }, "w": 130, "h": 31.9463, "tone": "pad", "labelFr": "support confortable sous le genou" } ],
+  "sequence": [0, 1, 1, 0],
+  "thumb": 1,
+  "ghost": "flat",
+  "ghosts": [0, 1, 1, 0],
+  "noteFr": "CANDIDATE NON ADMISE. Genou arrière près du mur sur un support confortable, pied arrière au mur, pied opposé devant. Redresser doucement le buste sans creuser le bas du dos ni forcer le genou. Le dessin ne prescrit pas une distance au mur. L'autre côté n'est pas illustré séparément. La respiration reste une consigne écrite. Source exclusive : fiche D35 du catalogue."
+}

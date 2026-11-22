@@ -1,0 +1,21 @@
+{
+  "checkedUtc": "2026-11-05T11:08:13.264288+00:00",
+  "verdict": "FAVORABLE_ACTUAL_A11Y_ARCHIVE",
+  "archiveSha256": "43fc00910358c10514fd3c74b93cc0bac07384943b4f97536b31498d808cbb8d",
+  "source": "756308124e8da658c8f954c9f6e4ee395481a5d0",
+  "originalMembersByteVerified": 29,
+  "actualCounts": {
+    "PASS": 1,
+    "FAIL": 0,
+    "ERROR": 0,
+    "SKIP": 0
+  },
+  "gatePassed": true,
+  "actualJourneyScopeReceipt": "/workspace/d51-accessibility-actual-independent-review-20261105.json",
+  "limits": [
+    "Callback/ComposeobservationsnotRoomreopen/IME/TalkBack/physical/Claudevisa",
+    "800heightonlyqualifier;no runtimeheightassertion",
+    "No PNGinvented/archived, NativeLintNOT_SELECTED/no inheritedreport",
+    "No rerun/poll/Gradle/ADB/rootedit"
+  ]
+}

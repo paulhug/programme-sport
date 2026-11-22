@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.IllustrationAudit2027Capture" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:32:52.692Z" hostname="9539f5c5dc39" time="103.616">
+  <properties/>
+  <testcase name="captureAll" classname="com.programmesport.adaptive.IllustrationAudit2027Capture" time="103.611"/>
+  <system-out><![CDATA[AUDIT 201 exercices → /workspace/reception-guard/app-ui/build/reports/illustration-audit
+]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

@@ -1,0 +1,16 @@
+{
+  "README.md": "e853ff4b11c855c17f21a923403aa0168b954010f8c57afaf099ba3a1784c31e",
+  "d46-background-qualification.log": "606cb32723bbb2672980023c34007af163a3289d97d9976f23af43f20bd7c3fd",
+  "d46-final.patch": "fc68efa8e15361c78e1f5de79a9cc9e138060a9d42851069fc56e0c12aa51a42",
+  "d46-notice-final.log": "49579148a2b717981e51a986d3cabf85dd495e584b84a6550d46405345fb44c7",
+  "d46-final-cache-root.log": "f4cb5b8b26a259ccb3d5a84333ca19d7dd79886661c537b63bb02290f5017e8a",
+  "RECEPTION.json": "0d9c76d72f3182b513344b67cb65e87873b3aa8a7ce1973da0e46d63959ef667",
+  "d46-final-frozen-bytecheck.json": "cb4bb53e9e1d6b4180b5080f839ca9030db5871f9f4306d69b38de96a3dcafac",
+  "d46-final-network-method.xml": "c771ef96e4a4081c27752b96fbb88dc9e6d8e3cc382f6e17a3a8de643c10360f",
+  "qualified-source-hashes.json": "4d128dd71144c3d7564725f084b5e7602d2621ddbf1532fc28fc00d4451737fb",
+  "d46-source-before.json": "6fae9641c9fff4009332efa53f3fde9a61449ee0faae4e4a69f2b396e9af41d1",
+  "d46-first-xml/TEST-com.programmesport.adaptive.MapLayersTest.xml": "1a660cf2abaefed45841c92aa5cae8320a9ece8c6529b3da0162dd343a21244b",
+  "d46-first-xml/TEST-com.programmesport.adaptive.OutdoorMapLocationTest.xml": "69247b1002fa81219be5070c6187a828f4d0cbc440967d522fe21465ec0b23af",
+  "d46-first-xml/TEST-com.programmesport.adaptive.MapBackgroundPolicyTest.xml": "be90c7c670453e40399d358002a77a2bf4863ea82fdb128ff42f50e24a037d0d",
+  "d46-notice-green-xml/TEST-com.programmesport.adaptive.MapBackgroundPolicyTest.xml": "24ae8209667c91388ef8d884643b1b8c9b1f96678201bfaa6c876237d22ef04f"
+}

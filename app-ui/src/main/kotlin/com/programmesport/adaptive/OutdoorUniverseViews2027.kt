@@ -34,8 +34,6 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -344,8 +342,7 @@ private fun CameraPad(camera: TerrainCamera, onCamera: (TerrainCamera) -> Unit) 
     val zoomLabel = "Zoom ${(camera.zoom * 100).roundToInt()} pour cent"
     val panLabel = "Déplacement horizontal ${(camera.panX * 100).roundToInt()}"
     @Composable fun Group(title: String, value: String, valueTag: String, buttons: @Composable () -> Unit) {
-        Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surfaceContainerLow,
-            border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) {
+        Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surfaceContainer) {
             Column(Modifier.padding(12.dp).widthIn(min = 128.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(title, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
                 Text(value, modifier = Modifier.testTag(valueTag).semantics { contentDescription = value }, style = MaterialTheme.typography.bodySmall,
@@ -438,7 +435,7 @@ internal fun ColumnScope.JournalPage(scene: TimelineScene, zone: ZoneId, onOpen:
     if (scene.lived.isEmpty()) UniverseCard {
         Icon(OutdoorIcons2027.Book, null, Modifier.size(32.dp), tint = OutdoorTone.lived)
         Text("Aucune sortie vécue dans le journal Outdoor.", modifier = Modifier.testTag("ou-journal-empty"), style = MaterialTheme.typography.titleSmall)
-        QuietNote("Une sortie enregistrée avec l'Outdoor apparaît ici avec sa trace. Vous pourrez y ajouter des notes et des photos privées.")
+        QuietNote("Une sortie enregistrée avec l'Outdoor apparaît ici avec sa trace. Tu pourras y ajouter des notes et des photos privées.")
     }
     OutdoorUniverseScenes2027.months(scene.lived, zone).forEach { month ->
         UniverseSection(month.titleFr, OutdoorUniverseScenes2027.countFr(month.lines.size, "sortie", "sorties", "")) {

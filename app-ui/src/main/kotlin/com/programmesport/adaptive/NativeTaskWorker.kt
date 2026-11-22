@@ -20,6 +20,7 @@ internal class NativeTaskWorker(
     private class Call { var abandoned = false }
     private val gate = Any()
     private var active: Call? = null
+    private var latest: Call? = null
     private var releases = 0
     private var closed = false
 
@@ -35,7 +36,9 @@ internal class NativeTaskWorker(
                 AssistantFallbackReason.TIMEOUT,
                 "Le chargement ou la réponse précédente occupe encore le moteur. Attendez la fin de cet appel, puis réessayez.",
             )
+            val previousLatest=latest
             active = call
+            latest = call
             try {
                 executor.execute {
                     val outcome = runCatching(block)
@@ -61,12 +64,15 @@ internal class NativeTaskWorker(
                 }
             } catch (failure: Throwable) {
                 active = null
+                latest = previousLatest
                 throw failure
             }
         }
         fun abandon() = synchronized(gate) {
             if (active === call) call.abandoned = true
-            else release() // Completion raced cancellation: discard the completed conversation.
+            else if(latest === call) release() // Completion raced cancellation of this owner only.
+            // A later accepted native call owns the conversation now. An old continuation
+            // must not abandon that call or close its engine after its own result completed.
         }
         return try {
             val result = withTimeoutOrNull(budgetMs) { deferred.await() }

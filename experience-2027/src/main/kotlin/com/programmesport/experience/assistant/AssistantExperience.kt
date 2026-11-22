@@ -25,6 +25,14 @@ object AssistantWelcome {
         "Donne-moi une idée de repas simple pour ce soir.",
     )
 
+    /** Ce que l'assistant planificateur sait faire avec la carte (recette 19/11) : à découvrir d'un toucher. */
+    val OUTINGS = listOf(
+        "Propose-moi une boucle de 10 km au départ de ma position.",
+        "Trouve une piste d'athlétisme près de moi pour du fractionné.",
+        "Prépare un trek de 3 jours en montagne, avec refuges et points d'eau.",
+        "Une sortie vélo tranquille de 40 km, par des pistes cyclables.",
+    )
+
     fun scene(hasJournal: Boolean, healthAccess: Boolean): AssistantWelcomeScene {
         val withData = buildList {
             if (hasJournal) add("Fais la revue de ma semaine")

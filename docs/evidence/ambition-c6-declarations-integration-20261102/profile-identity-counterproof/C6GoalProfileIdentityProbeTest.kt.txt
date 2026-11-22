@@ -1,0 +1,53 @@
+package com.programmesport.adaptive
+
+import android.content.Context
+import androidx.room.Room
+import androidx.test.core.app.ApplicationProvider
+import com.programmesport.*
+import com.programmesport.chemin.c5.D35CanonicalDeclarations
+import com.programmesport.chemin.c6.AmbitionAdoption
+import java.time.Clock
+import java.time.Instant
+import java.time.ZoneOffset
+import java.util.UUID
+import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.encodeToString
+import org.junit.Assert.*
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.SQLiteMode
+
+/** Design counterproof only: ordinary active Goal encoding is not yet a qualified profile identity. */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [36], application = TestSportApplication::class)
+@SQLiteMode(SQLiteMode.Mode.NATIVE)
+class C6GoalProfileIdentityProbeTest {
+    @Test fun anIndependentSourceProfileMustNotBecomeAnAdditionalCoachObjective() = runBlocking {
+        val now = 1_800_000_000_000L
+        val pack = ContentPack.load()
+        val db = Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext<Context>(), LocalDatabase::class.java).build()
+        val repo = Repository(db, Clock.fixed(Instant.ofEpochMilli(now), ZoneOffset.UTC))
+        try {
+            repo.put("settings", "preferences", Codec.json.encodeToString(Settings(easyPace = 390, coachMaxMinutes = 180,
+                timeZoneId = "UTC", weeklyMinutes = (1..7).associateWith { 180 })), now)
+            pack.equipment.forEach { repo.put("equipment", it.id, Codec.json.encodeToString(it.copy(confirmed = true)), now) }
+            val before = repo.ambitionFacts(pack)
+            val initialCoach = Coach.build(pack, before.journal.input, before.journal.tests, now, zone = ZoneOffset.UTC)
+            val sporting = repo.currentKinds(setOf("activity", "test", "session", "observation"))
+            val profile = DeclarationReferenceFixtures.goal(pack, UUID.randomUUID().toString(), "SYNTHETIC · profil déclaré vélo-course", "bike→run", now)
+            // Actual canonical writer and real generated event ID, not a fake declaration revision.
+            repo.createGoals(listOf(profile))
+            val after = repo.ambitionFacts(pack)
+            val option = D35CanonicalDeclarations.options(DeclarationReferenceFixtures.requirement(pack), after).single()
+            assertEquals(profile.id, option.source.id)
+            assertNotNull(option.source.revision)
+            assertFalse(AmbitionAdoption.isAmbition(profile)) // Prefix alone prevents a C6 ambition, not all other consumers.
+            assertEquals(sporting, repo.currentKinds(setOf("activity", "test", "session", "observation")))
+            val actualCoach = Coach.build(pack, after.journal.input, after.journal.tests, now, zone = ZoneOffset.UTC)
+            assertEquals("Proposed profile encoding is consumed by Coach as an objective: before=${initialCoach.periodization.map { it.goal.id }}, after=${actualCoach.periodization.map { it.goal.id }}; prescription equality=${initialCoach.candidates == actualCoach.candidates}",
+                initialCoach.periodization.map { it.goal }, actualCoach.periodization.map { it.goal })
+        } finally { db.close() }
+    }
+}

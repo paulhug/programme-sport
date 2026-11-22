@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.StudioCloseDraftOwnershipJourneyTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-11-05T16:42:56.190Z" hostname="9539f5c5dc39" time="8.363">
+  <properties/>
+  <testcase name="typingDuringTheRequestedCloseWriteKeepsTheNewDraftOpenAndDurable" classname="com.programmesport.adaptive.StudioCloseDraftOwnershipJourneyTest" time="7.46"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

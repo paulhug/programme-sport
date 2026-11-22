@@ -18,6 +18,11 @@ object AssistantOnDemand {
         !ownerConversation.isNullOrBlank() && ownerConversation == currentConversation
 
     fun plan(text: String, world: AssistantWorld, previous: List<AssistantTurn>): AssistantTurnPlan? {
+        val mode=AssistantRequestModes.kind(text)
+        val correction=mode==AssistantRequestModes.Kind.CORRECTION && previous.lastOrNull()?.actions?.any {
+            it.kind==AssistantActions.OPEN_ON_DEMAND && decode(it.target)!=null
+        }==true
+        if (mode != AssistantRequestModes.Kind.INSTRUCTION && !correction) return null
         if (previous.lastOrNull()?.recalibration?.done == false || AssistantHealthRequests.safetyQuestion(text)) return null
         val flat = Normalizer.normalize(text.lowercase(), Normalizer.Form.NFD).replace(Regex("\\p{M}+"), "")
         if (Regex("\\b(comprendre|explique|expliquer|pourquoi|comment)\\b").containsMatchIn(flat)) return null
@@ -29,12 +34,24 @@ object AssistantOnDemand {
         val positiveRequest = requests.any { !negatedRequest(it) }
         if (requests.any(::negatedRequest) && !positiveRequest) return null
         val explicit = Regex("\\b(seance|marche|randonnee|velo|natation|nager|hyrox|ruck|escalade|full body|footing|haut du corps|bas du corps|poussee|tirage|renforcement general|musculation|muscu|entrainement|fractionne|tempo|seuil|sortie longue|vma)\\b").containsMatchIn(flat) &&
-            positiveRequest
+            positiveRequest &&
+            // V1.1 : « un programme de musculation » est un programme à préparer, pas une séance isolée.
+            !Regex("\\b(programme|plan)\\b").containsMatchIn(flat)
+        // D-24 : « un programme de 90 min », « une séance d'1h30 ce soir », « programme de 90min de renfo » :
+        // une durée de séance avec un mot d'entraînement est une demande de séance, pas le plan d'un objectif.
+        val sessionMinutes = DurationWords.minutes(flat.replace('’', '\''))
+        val sessionByDuration = sessionMinutes != null && sessionMinutes in 10..300 &&
+            Regex("\\b(programme|seance|entrainement|renfo|renforcement|muscu|musculation|course|footing|running|velo|natation|circuit|cardio)\\b").containsMatchIn(flat) &&
+            // « 23 km en 1 h 45 » : une distance avec une durée est un objectif de course, pas une séance de 1 h 45.
+            !Regex("\\b(semaines?|mois|objectif|marathon|semi|chrono|competition)\\b|\\b\\d+(?:[.,]\\d+)?\\s*(?:km|kilometres?|bornes)\\b").containsMatchIn(flat) &&
+            // « Adapte ma séance, j'ai 30 minutes » : la séance du jour à adapter, pas une séance neuve.
+            !Regex("\\b(adapte|adapter|modifie|modifier|raccourcis|raccourcir|allege|alleger|ma seance|la seance du jour)\\b").containsMatchIn(flat) &&
+            !(requests.any(::negatedRequest) && !positiveRequest)
         val last = previous.lastOrNull()?.actions?.firstOrNull { it.kind == AssistantActions.OPEN_ON_DEMAND }
             ?.let { decode(it.target) }
         val followUp = last != null && Regex("\\b(min|minutes?|heure|heures|marche|randonnee|velo|natation|hyrox|ruck|escalade|fractionne|vallonnee|musculation|muscu|course|mobilite|calisthenics|materiel|machines|halteres|corps|salle|oui|finalement|plutot)\\b")
             .containsMatchIn(flat)
-        if (!explicit && !followUp) return null
+        if (!explicit && !followUp && !sessionByDuration) return null
         val initial = last ?: OnDemandConversationState(startedAt = world.now)
         val (state, turn) = SessionOnDemandConversation.turn(world.pack, world.input, world.now, initial, text, tests = world.tests)
         val carried = state.copy(minutes = state.minutes ?: world.input.settings.coachMaxMinutes)
@@ -51,6 +68,6 @@ object AssistantOnDemand {
             }
         }
         return AssistantTurnPlan(AssistantTopic.ADAPT_SESSION, AssistantProposal(text, emptyList(), emptyList()),
-            facts, listOf(action), answer)
+            facts + listOfNotNull(AssistantCalculationPrivacy.fact(world)), listOf(action), answer)
     }
 }

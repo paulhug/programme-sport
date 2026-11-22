@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.chemin.c6.AmbitionProtocolsTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:04:53.639Z" hostname="9539f5c5dc39" time="0.24">
+  <properties/>
+  <testcase name="catalogueUsesActualQualifiedProtocolAndNeverPreselectsConditions" classname="com.programmesport.chemin.c6.AmbitionProtocolsTest" time="0.006"/>
+  <testcase name="unknownProtocolAndConditionsRoundTripAsUnknownAndCreateNoMeasurementOrDose" classname="com.programmesport.chemin.c6.AmbitionProtocolsTest" time="0.068"/>
+  <testcase name="missingManualConditionsStayUnknownAndManualVersionOrGuidedImitationsAreRejected" classname="com.programmesport.chemin.c6.AmbitionProtocolsTest" time="0.015"/>
+  <testcase name="manualHipChoiceUsesOnlyDeclaredComparabilityFieldsAndNeedsARealMeasurement" classname="com.programmesport.chemin.c6.AmbitionProtocolsTest" time="0.047"/>
+  <testcase name="stalePhrasePackVersionOrSameVersionProtocolContentNeverFallsBackToDefaults" classname="com.programmesport.chemin.c6.AmbitionProtocolsTest" time="0.037"/>
+  <testcase name="aRunningDurationCannotBeTransferredToAnotherProtocolDistance" classname="com.programmesport.chemin.c6.AmbitionProtocolsTest" time="0.013"/>
+  <testcase name="oldGoalWithoutConfigurationStillDecodesAndDoesNotGainANullField" classname="com.programmesport.chemin.c6.AmbitionProtocolsTest" time="0.003"/>
+  <testcase name="declarationOnlyEnablesComparisonAndExistingC4RemainsTheDoseAuthority" classname="com.programmesport.chemin.c6.AmbitionProtocolsTest" time="0.051"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

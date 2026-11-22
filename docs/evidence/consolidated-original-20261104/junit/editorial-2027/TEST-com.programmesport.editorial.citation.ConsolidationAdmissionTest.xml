@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.editorial.citation.ConsolidationAdmissionTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-11-03T20:53:22.342Z" hostname="9539f5c5dc39" time="0.002">
+  <properties/>
+  <testcase name="gradeAReadWithAnAuthorIsPresentedAsVerified" classname="com.programmesport.editorial.citation.ConsolidationAdmissionTest" time="0.001"/>
+  <testcase name="gradeAWithoutAReadFragmentIsNotVerified" classname="com.programmesport.editorial.citation.ConsolidationAdmissionTest" time="0.0"/>
+  <testcase name="gradeBIsUsableAndNotBadgedVerified" classname="com.programmesport.editorial.citation.ConsolidationAdmissionTest" time="0.0"/>
+  <testcase name="exportMapKeepsStatusFields" classname="com.programmesport.editorial.citation.ConsolidationAdmissionTest" time="0.0"/>
+  <testcase name="drawEligibilityStaysStricterThanCatalogueAdmission" classname="com.programmesport.editorial.citation.ConsolidationAdmissionTest" time="0.0"/>
+  <testcase name="blankWitnessIsNotShown" classname="com.programmesport.editorial.citation.ConsolidationAdmissionTest" time="0.0"/>
+  <testcase name="uncertainRightsStayIdentifiable" classname="com.programmesport.editorial.citation.ConsolidationAdmissionTest" time="0.0"/>
+  <testcase name="anOpenContestationIsNeverPresentedAsVerified" classname="com.programmesport.editorial.citation.ConsolidationAdmissionTest" time="0.0"/>
+  <testcase name="blockedCardStaysOutOfThePersonalCatalogue" classname="com.programmesport.editorial.citation.ConsolidationAdmissionTest" time="0.0"/>
+  <testcase name="gradesDAndEStayVisibleButUnauthenticated" classname="com.programmesport.editorial.citation.ConsolidationAdmissionTest" time="0.0"/>
+  <testcase name="qualifiedHooperCardStaysUnauthenticated" classname="com.programmesport.editorial.citation.ConsolidationAdmissionTest" time="0.0"/>
+  <testcase name="qualifiedWireSpeakerIsNotBadgedVerified" classname="com.programmesport.editorial.citation.ConsolidationAdmissionTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

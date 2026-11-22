@@ -1,0 +1,191 @@
+{
+  "source": "29e0e0b8f6a46b4039211c08035188faff510938",
+  "phase": "phase2",
+  "selectionFromActualCommand": {
+    "experience-2027": [
+      "com.programmesport.experience.outdoor.OutdoorCameraReadAheadStoreTest",
+      "com.programmesport.experience.outdoor.OutdoorCameraStoreTest",
+      "com.programmesport.experience.outdoor.AtomicOutdoorRecoveryTest"
+    ],
+    "app-ui": [
+      "com.programmesport.adaptive.OutdoorCameraReadAheadOwnerTest",
+      "com.programmesport.adaptive.OutdoorCameraOwnerTest",
+      "com.programmesport.adaptive.OutdoorCameraEncryptedStoreTest",
+      "com.programmesport.adaptive.OutdoorCameraRestorationJourneyTest",
+      "com.programmesport.adaptive.AppLockJourneyTest",
+      "com.programmesport.adaptive.PhantomSessionJourneyTest"
+    ]
+  },
+  "exitCode": 0,
+  "exitProvenance": "persistent-runner-record",
+  "terminalOutcome": "SUCCESSFUL",
+  "gatePassed": true,
+  "checks": {
+    "actualExitZero": true,
+    "terminalSuccess": true,
+    "sourceUnchanged": true,
+    "allExpectedClassesPassing": true,
+    "extraTasksComplete": true,
+    "lintZeroErrors": true,
+    "sourceMethodContractsMatchActualJUnit": true,
+    "exactly26FreshHostCases": true,
+    "exactModuleCaseTotals": true
+  },
+  "uniqueHostCases": {
+    "tests": 26,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "modules": [
+    {
+      "module": "experience-2027",
+      "task": ":experience-2027:test",
+      "taskOutcome": "EXECUTED",
+      "expectedClasses": [
+        "com.programmesport.experience.outdoor.OutdoorCameraReadAheadStoreTest",
+        "com.programmesport.experience.outdoor.OutdoorCameraStoreTest",
+        "com.programmesport.experience.outdoor.AtomicOutdoorRecoveryTest"
+      ],
+      "observed": [
+        {
+          "class": "com.programmesport.experience.outdoor.AtomicOutdoorRecoveryTest",
+          "xml": "junit/experience-2027/TEST-com.programmesport.experience.outdoor.AtomicOutdoorRecoveryTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.experience.outdoor.OutdoorCameraReadAheadStoreTest",
+          "xml": "junit/experience-2027/TEST-com.programmesport.experience.outdoor.OutdoorCameraReadAheadStoreTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.experience.outdoor.OutdoorCameraStoreTest",
+          "xml": "junit/experience-2027/TEST-com.programmesport.experience.outdoor.OutdoorCameraStoreTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 8,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "missingClasses": [],
+      "staleExcluded": [],
+      "unexpectedFreshClasses": [],
+      "passing": true
+    },
+    {
+      "module": "app-ui",
+      "task": ":app-ui:testDebugUnitTest",
+      "taskOutcome": "EXECUTED",
+      "expectedClasses": [
+        "com.programmesport.adaptive.OutdoorCameraReadAheadOwnerTest",
+        "com.programmesport.adaptive.OutdoorCameraOwnerTest",
+        "com.programmesport.adaptive.OutdoorCameraEncryptedStoreTest",
+        "com.programmesport.adaptive.OutdoorCameraRestorationJourneyTest",
+        "com.programmesport.adaptive.AppLockJourneyTest",
+        "com.programmesport.adaptive.PhantomSessionJourneyTest"
+      ],
+      "observed": [
+        {
+          "class": "com.programmesport.adaptive.AppLockJourneyTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.AppLockJourneyTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.adaptive.OutdoorCameraEncryptedStoreTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.OutdoorCameraEncryptedStoreTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.adaptive.OutdoorCameraOwnerTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.OutdoorCameraOwnerTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.adaptive.OutdoorCameraReadAheadOwnerTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.OutdoorCameraReadAheadOwnerTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 6,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.adaptive.OutdoorCameraRestorationJourneyTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.OutdoorCameraRestorationJourneyTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.adaptive.PhantomSessionJourneyTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.PhantomSessionJourneyTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "missingClasses": [],
+      "staleExcluded": [],
+      "unexpectedFreshClasses": [],
+      "passing": true
+    }
+  ],
+  "failures": [],
+  "skips": [],
+  "extraTasks": {
+    ":app-ui:compileDebugAndroidTestKotlin": "EXECUTED",
+    ":app-ui:lintDebug": "EXECUTED"
+  },
+  "lint": {
+    "levels": {
+      "warning": 106
+    },
+    "retainedReports": false,
+    "taskOutcomes": {
+      ":app-ui:lintDebug": "EXECUTED",
+      ":app-ui:lintReportDebug": "EXECUTED",
+      ":app-ui:lintAnalyzeDebug": "EXECUTED"
+    }
+  },
+  "deviceTestsExecuted": 0,
+  "globalP4AdmissionGranted": false,
+  "caseContractProblems": [],
+  "nativeCollectorExecuted": false,
+  "scope": "CW082 read-ahead26 fresh host cases; native typecheck and Lint actual outcomes only",
+  "sourceInputCount": 3316,
+  "collectedAtUtc": "2026-11-04T16:28:38.250893+00:00"
+}

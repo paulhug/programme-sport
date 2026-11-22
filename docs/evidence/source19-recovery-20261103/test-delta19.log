@@ -1,0 +1,572 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.6.0/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Configure project :app-ui
+Unable to initialize metrics, ensure /home/agent/.android is writable, details: /home/agent/.android/analytics.settings (No such file or directory)
+
+> Task :anatomy-v2:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :domain-model:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :domain-model:compileKotlin UP-TO-DATE
+> Task :domain-model:compileJava NO-SOURCE
+> Task :domain-model:processResources NO-SOURCE
+> Task :domain-model:classes UP-TO-DATE
+> Task :domain-model:jar UP-TO-DATE
+> Task :anatomy-v2:compileKotlin UP-TO-DATE
+> Task :anatomy-v2:compileJava NO-SOURCE
+> Task :anatomy-v2:processResources UP-TO-DATE
+> Task :anatomy-v2:classes UP-TO-DATE
+> Task :anatomy-v2:jar UP-TO-DATE
+> Task :exercise-media-v2:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :exercise-media-v2:compileKotlin UP-TO-DATE
+> Task :exercise-media-v2:compileJava NO-SOURCE
+> Task :exercise-media-v2:processResources UP-TO-DATE
+> Task :exercise-media-v2:classes UP-TO-DATE
+> Task :exercise-media-v2:jar UP-TO-DATE
+> Task :editorial-2027:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :editorial-2027:compileKotlin UP-TO-DATE
+> Task :editorial-2027:compileJava NO-SOURCE
+> Task :editorial-2027:processResources UP-TO-DATE
+> Task :editorial-2027:classes UP-TO-DATE
+> Task :editorial-2027:jar UP-TO-DATE
+> Task :engine-core:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :engine-core:compileKotlin UP-TO-DATE
+> Task :engine-core:compileJava NO-SOURCE
+> Task :engine-core:processResources UP-TO-DATE
+> Task :engine-core:classes UP-TO-DATE
+> Task :engine-core:jar UP-TO-DATE
+> Task :experience-2027:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :map-v2:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :map-v2:compileKotlin UP-TO-DATE
+> Task :map-v2:compileJava NO-SOURCE
+> Task :map-v2:processResources NO-SOURCE
+> Task :map-v2:classes UP-TO-DATE
+> Task :map-v2:jar UP-TO-DATE
+> Task :route-safety-v2:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :route-safety-v2:compileKotlin UP-TO-DATE
+> Task :route-safety-v2:compileJava NO-SOURCE
+> Task :route-safety-v2:processResources NO-SOURCE
+> Task :route-safety-v2:classes UP-TO-DATE
+> Task :route-safety-v2:jar UP-TO-DATE
+> Task :experience-2027:compileKotlin UP-TO-DATE
+> Task :experience-2027:compileJava NO-SOURCE
+> Task :experience-2027:processResources UP-TO-DATE
+> Task :experience-2027:classes UP-TO-DATE
+> Task :experience-2027:jar UP-TO-DATE
+> Task :outdoor-follow:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :outdoor-follow:compileKotlin UP-TO-DATE
+> Task :outdoor-follow:compileJava NO-SOURCE
+> Task :outdoor-follow:processResources NO-SOURCE
+> Task :outdoor-follow:classes UP-TO-DATE
+> Task :outdoor-follow:jar UP-TO-DATE
+> Task :content:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :content:compileKotlin UP-TO-DATE
+> Task :content:compileJava NO-SOURCE
+> Task :content:processResources UP-TO-DATE
+> Task :content:classes UP-TO-DATE
+> Task :content:jar UP-TO-DATE
+> Task :exercise-visual-2027:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :exercise-visual-2027:compileKotlin UP-TO-DATE
+> Task :exercise-visual-2027:compileJava NO-SOURCE
+> Task :exercise-visual-2027:processResources UP-TO-DATE
+> Task :exercise-visual-2027:classes UP-TO-DATE
+> Task :exercise-visual-2027:jar UP-TO-DATE
+> Task :app-ui:preBuild UP-TO-DATE
+> Task :app-ui:preDebugBuild UP-TO-DATE
+> Task :app-ui:generateDebugBuildConfig UP-TO-DATE
+> Task :app-ui:generateDebugResources UP-TO-DATE
+> Task :app-ui:packageDebugResources UP-TO-DATE
+> Task :connectors:preBuild UP-TO-DATE
+> Task :connectors:preDebugBuild UP-TO-DATE
+> Task :connectors:processDebugNavigationResources UP-TO-DATE
+> Task :data-local:preBuild UP-TO-DATE
+> Task :data-local:preDebugBuild UP-TO-DATE
+> Task :data-local:processDebugNavigationResources UP-TO-DATE
+> Task :app-ui:processDebugNavigationResources UP-TO-DATE
+> Task :app-ui:parseDebugLocalResources UP-TO-DATE
+> Task :app-ui:generateDebugRFile UP-TO-DATE
+> Task :connectors:generateDebugResources UP-TO-DATE
+> Task :connectors:packageDebugResources UP-TO-DATE
+> Task :connectors:parseDebugLocalResources UP-TO-DATE
+> Task :connectors:generateDebugRFile UP-TO-DATE
+> Task :connectors:compileDebugKotlin UP-TO-DATE
+> Task :connectors:javaPreCompileDebug UP-TO-DATE
+> Task :connectors:compileDebugJavaWithJavac NO-SOURCE
+> Task :connectors:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :data-local:generateDebugResources UP-TO-DATE
+> Task :data-local:packageDebugResources UP-TO-DATE
+> Task :data-local:parseDebugLocalResources UP-TO-DATE
+> Task :data-local:generateDebugRFile UP-TO-DATE
+> Task :data-local:kspDebugKotlin UP-TO-DATE
+> Task :data-local:compileDebugKotlin UP-TO-DATE
+> Task :data-local:javaPreCompileDebug UP-TO-DATE
+> Task :data-local:compileDebugJavaWithJavac NO-SOURCE
+> Task :data-local:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :app-ui:compileDebugKotlin UP-TO-DATE
+> Task :app-ui:javaPreCompileDebug UP-TO-DATE
+> Task :app-ui:compileDebugJavaWithJavac UP-TO-DATE
+> Task :connectors:writeDebugAarMetadata UP-TO-DATE
+> Task :data-local:writeDebugAarMetadata UP-TO-DATE
+> Task :app-ui:checkDebugAarMetadata UP-TO-DATE
+> Task :app-ui:mapDebugSourceSetPaths UP-TO-DATE
+> Task :app-ui:compileDebugNavigationResources UP-TO-DATE
+> Task :app-ui:mergeDebugResources UP-TO-DATE
+> Task :app-ui:createDebugCompatibleScreenManifests UP-TO-DATE
+> Task :app-ui:extractDeepLinksDebug UP-TO-DATE
+> Task :connectors:extractDeepLinksDebug UP-TO-DATE
+> Task :connectors:processDebugManifest UP-TO-DATE
+> Task :data-local:extractDeepLinksDebug UP-TO-DATE
+> Task :data-local:processDebugManifest UP-TO-DATE
+> Task :app-ui:processDebugMainManifest UP-TO-DATE
+> Task :app-ui:processDebugManifest UP-TO-DATE
+> Task :app-ui:processDebugManifestForPackage UP-TO-DATE
+> Task :connectors:mapDebugSourceSetPaths UP-TO-DATE
+> Task :connectors:compileDebugLibraryResources UP-TO-DATE
+> Task :data-local:mapDebugSourceSetPaths UP-TO-DATE
+> Task :data-local:compileDebugLibraryResources UP-TO-DATE
+> Task :app-ui:processDebugResources UP-TO-DATE
+> Task :app-ui:bundleDebugClassesToCompileJar UP-TO-DATE
+> Task :app-ui:preDebugUnitTestBuild UP-TO-DATE
+> Task :app-ui:bundleDebugClassesToRuntimeJar
+> Task :app-ui:compileDebugUnitTestKotlin UP-TO-DATE
+> Task :app-ui:generateDebugAssets UP-TO-DATE
+> Task :connectors:generateDebugAssets UP-TO-DATE
+> Task :app-ui:javaPreCompileDebugUnitTest
+> Task :connectors:mergeDebugAssets
+> Task :app-ui:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :data-local:generateDebugAssets UP-TO-DATE
+> Task :data-local:mergeDebugAssets
+> Task :app-ui:mergeDebugAssets
+> Task :app-ui:packageDebugUnitTestForUnitTest
+
+> Task :app-ui:mergeDebugUnitTestManifest
+/workspace/experience-source19/app-ui/src/main/AndroidManifest.xml:9:2-101 Warning:
+	uses-permission#android.permission.ACCESS_BACKGROUND_LOCATION was tagged at AndroidManifest.xml:9 to remove other declarations but no other declaration present
+/workspace/experience-source19/app-ui/src/main/AndroidManifest.xml:10:2-92 Warning:
+	uses-permission#android.permission.ACCESS_WIFI_STATE was tagged at AndroidManifest.xml:10 to remove other declarations but no other declaration present
+/workspace/experience-source19/app-ui/src/main/AndroidManifest.xml:70:3-117 Warning:
+	service#androidx.health.platform.client.impl.sdkservice.HealthDataSdkService was tagged at AndroidManifest.xml:70 to remove other declarations but no other declaration present
+/workspace/experience-source19/app-ui/src/main/AndroidManifest.xml:71:3-102 Warning:
+	service#androidx.work.impl.foreground.SystemForegroundService was tagged at AndroidManifest.xml:71 to remove other declarations but no other declaration present
+/workspace/experience-source19/app-ui/src/main/AndroidManifest.xml:79:3-100 Warning:
+	receiver#androidx.work.impl.diagnostics.DiagnosticsReceiver was tagged at AndroidManifest.xml:79 to remove other declarations but no other declaration present
+/workspace/experience-source19/app-ui/build/intermediates/tmp/manifest/test/debug/tempFile2ProcessTestManifest2167902738151142511.xml:16:5-18:31 Warning:
+	uses-permission#android.permission.ACCESS_BACKGROUND_LOCATION was tagged at tempFile2ProcessTestManifest2167902738151142511.xml:16 to remove other declarations but no other declaration present
+
+> Task :app-ui:processDebugUnitTestManifest
+> Task :app-ui:generateDebugUnitTestConfig
+> Task :app-ui:processDebugJavaRes
+> Task :app-ui:processDebugUnitTestJavaRes
+> Task :connectors:processDebugJavaRes
+> Task :connectors:bundleLibRuntimeToJarDebug
+> Task :data-local:bundleLibRuntimeToJarDebug
+> Task :data-local:processDebugJavaRes
+
+> Task :app-ui:testDebugUnitTest
+
+AmbitionProtocolApplicationJourneyTest > classMethod STARTED
+
+AmbitionProtocolApplicationJourneyTest > classMethod FAILED
+    java.lang.IllegalStateException: Couldn't create lock file /home/agent/.robolectric-download-lock
+        at org.robolectric.internal.dependency.MavenDependencyResolver.whileLocked(MavenDependencyResolver.java:111)
+        at org.robolectric.internal.dependency.MavenDependencyResolver.getLocalArtifactUrls(MavenDependencyResolver.java:82)
+        at org.robolectric.internal.dependency.MavenDependencyResolver.getLocalArtifactUrl(MavenDependencyResolver.java:123)
+        at org.robolectric.plugins.LegacyDependencyResolver.getLocalArtifactUrl(LegacyDependencyResolver.java:95)
+        at org.robolectric.plugins.DefaultSdkProvider$DefaultSdk.getJarPath(DefaultSdkProvider.java:145)
+        at org.robolectric.internal.AndroidSandbox$SdkSandboxClassLoader.<init>(AndroidSandbox.java:128)
+        at java.base/jdk.internal.reflect.DirectConstructorHandleAccessor.newInstance(DirectConstructorHandleAccessor.java:62)
+        at java.base/java.lang.reflect.Constructor.newInstanceWithCaller(Constructor.java:502)
+        at java.base/java.lang.reflect.Constructor.newInstance(Constructor.java:486)
+        at org.robolectric.util.inject.Injector.inject(Injector.java:258)
+        at org.robolectric.util.inject.Injector.lambda$memoized$1(Injector.java:239)
+        at org.robolectric.util.inject.Injector$MemoizingProvider.get(Injector.java:506)
+        at org.robolectric.util.inject.Injector.getInstanceInternal(Injector.java:230)
+        at org.robolectric.util.inject.Injector.resolveDependencies(Injector.java:305)
+        at org.robolectric.util.inject.Injector.inject(Injector.java:256)
+        at org.robolectric.util.inject.Injector.lambda$memoized$1(Injector.java:239)
+        at org.robolectric.util.inject.Injector$MemoizingProvider.get(Injector.java:506)
+        at org.robolectric.util.inject.Injector.getInstanceInternal(Injector.java:230)
+        at org.robolectric.util.inject.Injector.getInstance(Injector.java:214)
+        at org.robolectric.util.inject.Injector$ScopeBuilderProvider.create(Injector.java:575)
+        at org.robolectric.util.inject.Injector$ScopeBuilderProvider.lambda$get$0(Injector.java:558)
+        at jdk.proxy3/jdk.proxy3.$Proxy23.build(Unknown Source)
+        at org.robolectric.internal.SandboxManager.getAndroidSandbox(SandboxManager.java:68)
+        at org.robolectric.RobolectricTestRunner.getAndroidSandbox(RobolectricTestRunner.java:283)
+        at org.robolectric.RobolectricTestRunner.getSandbox(RobolectricTestRunner.java:261)
+        at org.robolectric.RobolectricTestRunner.getSandbox(RobolectricTestRunner.java:67)
+        at org.robolectric.internal.SandboxTestRunner.sandboxGroupingClassBlock(SandboxTestRunner.java:206)
+        at org.robolectric.internal.SandboxTestRunner.classBlock(SandboxTestRunner.java:194)
+        at org.junit.runners.ParentRunner.run(ParentRunner.java:412)
+        at org.robolectric.RobolectricTestRunner.run(RobolectricTestRunner.java:149)
+        at org.junit.runner.JUnitCore.run(JUnitCore.java:137)
+        at org.junit.runner.JUnitCore.run(JUnitCore.java:115)
+        at org.gradle.api.internal.tasks.testing.junit.JUnitTestExecutor.runRequest(JUnitTestExecutor.java:175)
+        at org.gradle.api.internal.tasks.testing.junit.JUnitTestExecutor.accept(JUnitTestExecutor.java:84)
+        at org.gradle.api.internal.tasks.testing.junit.JUnitTestExecutor.accept(JUnitTestExecutor.java:47)
+        at org.gradle.api.internal.tasks.testing.junit.AbstractJUnitTestDefinitionProcessor.processTestDefinition(AbstractJUnitTestDefinitionProcessor.java:65)
+        at org.gradle.api.internal.tasks.testing.SuiteTestDefinitionProcessor.processTestDefinition(SuiteTestDefinitionProcessor.java:53)
+        at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+        at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+        at org.gradle.internal.dispatch.MethodInvocation.invokeOn(MethodInvocation.java:77)
+        at org.gradle.internal.dispatch.ReflectionDispatch.dispatch(ReflectionDispatch.java:28)
+        at org.gradle.internal.dispatch.ReflectionDispatch.dispatch(ReflectionDispatch.java:19)
+        at org.gradle.internal.dispatch.ContextClassLoaderDispatch.dispatch(ContextClassLoaderDispatch.java:33)
+        at org.gradle.internal.dispatch.ProxyDispatchAdapter$DispatchingInvocationHandler.invoke(ProxyDispatchAdapter.java:88)
+        at jdk.proxy1/jdk.proxy1.$Proxy4.processTestDefinition(Unknown Source)
+        at org.gradle.api.internal.tasks.testing.worker.TestWorker$2.run(TestWorker.java:178)
+        at org.gradle.api.internal.tasks.testing.worker.TestWorker.executeAndMaintainThreadName(TestWorker.java:126)
+        at org.gradle.api.internal.tasks.testing.worker.TestWorker.execute(TestWorker.java:103)
+        at org.gradle.api.internal.tasks.testing.worker.TestWorker.execute(TestWorker.java:63)
+        at org.gradle.process.internal.worker.child.ActionExecutionWorker.execute(ActionExecutionWorker.java:56)
+        at org.gradle.process.internal.worker.child.SystemApplicationClassLoaderWorker.call(SystemApplicationClassLoaderWorker.java:122)
+        at org.gradle.process.internal.worker.child.SystemApplicationClassLoaderWorker.call(SystemApplicationClassLoaderWorker.java:72)
+        at worker.org.gradle.process.internal.worker.GradleWorkerMain.run(GradleWorkerMain.java:69)
+        at worker.org.gradle.process.internal.worker.GradleWorkerMain.main(GradleWorkerMain.java:74)
+
+        Caused by:
+        java.io.FileNotFoundException: /home/agent/.robolectric-download-lock (Read-only file system)
+            at java.base/java.io.RandomAccessFile.open0(Native Method)
+            at java.base/java.io.RandomAccessFile.open(RandomAccessFile.java:356)
+            at java.base/java.io.RandomAccessFile.<init>(RandomAccessFile.java:273)
+            at java.base/java.io.RandomAccessFile.<init>(RandomAccessFile.java:223)
+            at org.robolectric.internal.dependency.MavenDependencyResolver.whileLocked(MavenDependencyResolver.java:104)
+            ... 53 more
+
+CloudConfirmedCostTest > anthropicStopsCurrentTurnEvenWhenConfirmedCostFitsMonthlyCeiling STARTED
+
+CloudConfirmedCostTest > anthropicRejectsNegativeUsageWithoutReleasingReservation STARTED
+
+CloudConfirmedCostTest > mistralRejectsNegativeUsageWithoutReleasingReservation STARTED
+
+CloudConfirmedCostTest > mistralPreservesCostAboveCeilingAndStops STARTED
+
+CloudConfirmedCostTest > anthropicPreservesCostAboveCeilingAndStops STARTED
+
+CloudConfirmedCostTest > mistralStopsCurrentTurnEvenWhenConfirmedCostFitsMonthlyCeiling STARTED
+
+CloudResponseSizeTest > anthropicBoundsTheWholeSseResponse STARTED
+
+CloudResponseSizeTest > anthropicBoundsOneHugeSseLine STARTED
+
+CloudResponseSizeTest > mistralBoundsTheWholeSseResponse STARTED
+
+CloudResponseSizeTest > anthropicArbiterBoundsJsonBeforeAllocatingIt STARTED
+
+CloudResponseSizeTest > anthropicArbiterAcceptsCompleteResponseExactlyAtLimit STARTED
+
+CloudResponseSizeTest > mistralArbiterBoundsJsonBeforeAllocatingIt STARTED
+
+CloudResponseSizeTest > mistralBoundsOneHugeSseLine STARTED
+
+CloudResponseSizeTest > mistralArbiterAcceptsCompleteResponseExactlyAtLimit STARTED
+
+DigitalBodyComparisonAccessibilityTest > classMethod STARTED
+
+DigitalBodyComparisonAccessibilityTest > classMethod FAILED
+    java.lang.IllegalStateException: Couldn't create lock file /home/agent/.robolectric-download-lock
+        at org.robolectric.internal.dependency.MavenDependencyResolver.whileLocked(MavenDependencyResolver.java:111)
+        at org.robolectric.internal.dependency.MavenDependencyResolver.getLocalArtifactUrls(MavenDependencyResolver.java:82)
+        at org.robolectric.internal.dependency.MavenDependencyResolver.getLocalArtifactUrl(MavenDependencyResolver.java:123)
+        at org.robolectric.plugins.LegacyDependencyResolver.getLocalArtifactUrl(LegacyDependencyResolver.java:95)
+        at org.robolectric.plugins.DefaultSdkProvider$DefaultSdk.getJarPath(DefaultSdkProvider.java:145)
+        at org.robolectric.internal.AndroidSandbox$SdkSandboxClassLoader.<init>(AndroidSandbox.java:128)
+        at java.base/jdk.internal.reflect.DirectConstructorHandleAccessor.newInstance(DirectConstructorHandleAccessor.java:62)
+        at java.base/java.lang.reflect.Constructor.newInstanceWithCaller(Constructor.java:502)
+        at java.base/java.lang.reflect.Constructor.newInstance(Constructor.java:486)
+        at org.robolectric.util.inject.Injector.inject(Injector.java:258)
+        at org.robolectric.util.inject.Injector.lambda$memoized$1(Injector.java:239)
+        at org.robolectric.util.inject.Injector$MemoizingProvider.get(Injector.java:506)
+        at org.robolectric.util.inject.Injector.getInstanceInternal(Injector.java:230)
+        at org.robolectric.util.inject.Injector.resolveDependencies(Injector.java:305)
+        at org.robolectric.util.inject.Injector.inject(Injector.java:256)
+        at org.robolectric.util.inject.Injector.lambda$memoized$1(Injector.java:239)
+        at org.robolectric.util.inject.Injector$MemoizingProvider.get(Injector.java:506)
+        at org.robolectric.util.inject.Injector.getInstanceInternal(Injector.java:230)
+        at org.robolectric.util.inject.Injector.getInstance(Injector.java:214)
+        at org.robolectric.util.inject.Injector$ScopeBuilderProvider.create(Injector.java:575)
+        at org.robolectric.util.inject.Injector$ScopeBuilderProvider.lambda$get$0(Injector.java:558)
+        at jdk.proxy3/jdk.proxy3.$Proxy23.build(Unknown Source)
+        at org.robolectric.internal.SandboxManager.getAndroidSandbox(SandboxManager.java:68)
+        at org.robolectric.RobolectricTestRunner.getAndroidSandbox(RobolectricTestRunner.java:283)
+        at org.robolectric.RobolectricTestRunner.getSandbox(RobolectricTestRunner.java:261)
+        at org.robolectric.RobolectricTestRunner.getSandbox(RobolectricTestRunner.java:67)
+        at org.robolectric.internal.SandboxTestRunner.sandboxGroupingClassBlock(SandboxTestRunner.java:206)
+        at org.robolectric.internal.SandboxTestRunner.classBlock(SandboxTestRunner.java:194)
+        at org.junit.runners.ParentRunner.run(ParentRunner.java:412)
+        at org.robolectric.RobolectricTestRunner.run(RobolectricTestRunner.java:149)
+        at org.junit.runner.JUnitCore.run(JUnitCore.java:137)
+        at org.junit.runner.JUnitCore.run(JUnitCore.java:115)
+        at org.gradle.api.internal.tasks.testing.junit.JUnitTestExecutor.runRequest(JUnitTestExecutor.java:175)
+        at org.gradle.api.internal.tasks.testing.junit.JUnitTestExecutor.accept(JUnitTestExecutor.java:84)
+        at org.gradle.api.internal.tasks.testing.junit.JUnitTestExecutor.accept(JUnitTestExecutor.java:47)
+        at org.gradle.api.internal.tasks.testing.junit.AbstractJUnitTestDefinitionProcessor.processTestDefinition(AbstractJUnitTestDefinitionProcessor.java:65)
+        at org.gradle.api.internal.tasks.testing.SuiteTestDefinitionProcessor.processTestDefinition(SuiteTestDefinitionProcessor.java:53)
+        at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+        at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+        at org.gradle.internal.dispatch.MethodInvocation.invokeOn(MethodInvocation.java:77)
+        at org.gradle.internal.dispatch.ReflectionDispatch.dispatch(ReflectionDispatch.java:28)
+        at org.gradle.internal.dispatch.ReflectionDispatch.dispatch(ReflectionDispatch.java:19)
+        at org.gradle.internal.dispatch.ContextClassLoaderDispatch.dispatch(ContextClassLoaderDispatch.java:33)
+        at org.gradle.internal.dispatch.ProxyDispatchAdapter$DispatchingInvocationHandler.invoke(ProxyDispatchAdapter.java:88)
+        at jdk.proxy1/jdk.proxy1.$Proxy4.processTestDefinition(Unknown Source)
+        at org.gradle.api.internal.tasks.testing.worker.TestWorker$2.run(TestWorker.java:178)
+        at org.gradle.api.internal.tasks.testing.worker.TestWorker.executeAndMaintainThreadName(TestWorker.java:126)
+        at org.gradle.api.internal.tasks.testing.worker.TestWorker.execute(TestWorker.java:103)
+        at org.gradle.api.internal.tasks.testing.worker.TestWorker.execute(TestWorker.java:63)
+        at org.gradle.process.internal.worker.child.ActionExecutionWorker.execute(ActionExecutionWorker.java:56)
+        at org.gradle.process.internal.worker.child.SystemApplicationClassLoaderWorker.call(SystemApplicationClassLoaderWorker.java:122)
+        at org.gradle.process.internal.worker.child.SystemApplicationClassLoaderWorker.call(SystemApplicationClassLoaderWorker.java:72)
+        at worker.org.gradle.process.internal.worker.GradleWorkerMain.run(GradleWorkerMain.java:69)
+        at worker.org.gradle.process.internal.worker.GradleWorkerMain.main(GradleWorkerMain.java:74)
+
+        Caused by:
+        java.io.FileNotFoundException: /home/agent/.robolectric-download-lock (Read-only file system)
+            at java.base/java.io.RandomAccessFile.open0(Native Method)
+            at java.base/java.io.RandomAccessFile.open(RandomAccessFile.java:356)
+            at java.base/java.io.RandomAccessFile.<init>(RandomAccessFile.java:273)
+            at java.base/java.io.RandomAccessFile.<init>(RandomAccessFile.java:223)
+            at org.robolectric.internal.dependency.MavenDependencyResolver.whileLocked(MavenDependencyResolver.java:104)
+            ... 53 more
+
+HealthHistorySelectionRefreshJourneyTest > classMethod STARTED
+
+HealthHistorySelectionRefreshJourneyTest > classMethod FAILED
+    java.lang.IllegalStateException: Couldn't create lock file /home/agent/.robolectric-download-lock
+        at org.robolectric.internal.dependency.MavenDependencyResolver.whileLocked(MavenDependencyResolver.java:111)
+        at org.robolectric.internal.dependency.MavenDependencyResolver.getLocalArtifactUrls(MavenDependencyResolver.java:82)
+        at org.robolectric.internal.dependency.MavenDependencyResolver.getLocalArtifactUrl(MavenDependencyResolver.java:123)
+        at org.robolectric.plugins.LegacyDependencyResolver.getLocalArtifactUrl(LegacyDependencyResolver.java:95)
+        at org.robolectric.plugins.DefaultSdkProvider$DefaultSdk.getJarPath(DefaultSdkProvider.java:145)
+        at org.robolectric.internal.AndroidSandbox$SdkSandboxClassLoader.<init>(AndroidSandbox.java:128)
+        at java.base/jdk.internal.reflect.DirectConstructorHandleAccessor.newInstance(DirectConstructorHandleAccessor.java:62)
+        at java.base/java.lang.reflect.Constructor.newInstanceWithCaller(Constructor.java:502)
+        at java.base/java.lang.reflect.Constructor.newInstance(Constructor.java:486)
+        at org.robolectric.util.inject.Injector.inject(Injector.java:258)
+        at org.robolectric.util.inject.Injector.lambda$memoized$1(Injector.java:239)
+        at org.robolectric.util.inject.Injector$MemoizingProvider.get(Injector.java:506)
+        at org.robolectric.util.inject.Injector.getInstanceInternal(Injector.java:230)
+        at org.robolectric.util.inject.Injector.resolveDependencies(Injector.java:305)
+        at org.robolectric.util.inject.Injector.inject(Injector.java:256)
+        at org.robolectric.util.inject.Injector.lambda$memoized$1(Injector.java:239)
+        at org.robolectric.util.inject.Injector$MemoizingProvider.get(Injector.java:506)
+        at org.robolectric.util.inject.Injector.getInstanceInternal(Injector.java:230)
+        at org.robolectric.util.inject.Injector.getInstance(Injector.java:214)
+        at org.robolectric.util.inject.Injector$ScopeBuilderProvider.create(Injector.java:575)
+        at org.robolectric.util.inject.Injector$ScopeBuilderProvider.lambda$get$0(Injector.java:558)
+        at jdk.proxy3/jdk.proxy3.$Proxy23.build(Unknown Source)
+        at org.robolectric.internal.SandboxManager.getAndroidSandbox(SandboxManager.java:68)
+        at org.robolectric.RobolectricTestRunner.getAndroidSandbox(RobolectricTestRunner.java:283)
+        at org.robolectric.RobolectricTestRunner.getSandbox(RobolectricTestRunner.java:261)
+        at org.robolectric.RobolectricTestRunner.getSandbox(RobolectricTestRunner.java:67)
+        at org.robolectric.internal.SandboxTestRunner.sandboxGroupingClassBlock(SandboxTestRunner.java:206)
+        at org.robolectric.internal.SandboxTestRunner.classBlock(SandboxTestRunner.java:194)
+        at org.junit.runners.ParentRunner.run(ParentRunner.java:412)
+        at org.robolectric.RobolectricTestRunner.run(RobolectricTestRunner.java:149)
+        at org.junit.runner.JUnitCore.run(JUnitCore.java:137)
+        at org.junit.runner.JUnitCore.run(JUnitCore.java:115)
+        at org.gradle.api.internal.tasks.testing.junit.JUnitTestExecutor.runRequest(JUnitTestExecutor.java:175)
+        at org.gradle.api.internal.tasks.testing.junit.JUnitTestExecutor.accept(JUnitTestExecutor.java:84)
+        at org.gradle.api.internal.tasks.testing.junit.JUnitTestExecutor.accept(JUnitTestExecutor.java:47)
+        at org.gradle.api.internal.tasks.testing.junit.AbstractJUnitTestDefinitionProcessor.processTestDefinition(AbstractJUnitTestDefinitionProcessor.java:65)
+        at org.gradle.api.internal.tasks.testing.SuiteTestDefinitionProcessor.processTestDefinition(SuiteTestDefinitionProcessor.java:53)
+        at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+        at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+        at org.gradle.internal.dispatch.MethodInvocation.invokeOn(MethodInvocation.java:77)
+        at org.gradle.internal.dispatch.ReflectionDispatch.dispatch(ReflectionDispatch.java:28)
+        at org.gradle.internal.dispatch.ReflectionDispatch.dispatch(ReflectionDispatch.java:19)
+        at org.gradle.internal.dispatch.ContextClassLoaderDispatch.dispatch(ContextClassLoaderDispatch.java:33)
+        at org.gradle.internal.dispatch.ProxyDispatchAdapter$DispatchingInvocationHandler.invoke(ProxyDispatchAdapter.java:88)
+        at jdk.proxy1/jdk.proxy1.$Proxy4.processTestDefinition(Unknown Source)
+        at org.gradle.api.internal.tasks.testing.worker.TestWorker$2.run(TestWorker.java:178)
+        at org.gradle.api.internal.tasks.testing.worker.TestWorker.executeAndMaintainThreadName(TestWorker.java:126)
+        at org.gradle.api.internal.tasks.testing.worker.TestWorker.execute(TestWorker.java:103)
+        at org.gradle.api.internal.tasks.testing.worker.TestWorker.execute(TestWorker.java:63)
+        at org.gradle.process.internal.worker.child.ActionExecutionWorker.execute(ActionExecutionWorker.java:56)
+        at org.gradle.process.internal.worker.child.SystemApplicationClassLoaderWorker.call(SystemApplicationClassLoaderWorker.java:122)
+        at org.gradle.process.internal.worker.child.SystemApplicationClassLoaderWorker.call(SystemApplicationClassLoaderWorker.java:72)
+        at worker.org.gradle.process.internal.worker.GradleWorkerMain.run(GradleWorkerMain.java:69)
+        at worker.org.gradle.process.internal.worker.GradleWorkerMain.main(GradleWorkerMain.java:74)
+
+        Caused by:
+        java.io.FileNotFoundException: /home/agent/.robolectric-download-lock (Read-only file system)
+            at java.base/java.io.RandomAccessFile.open0(Native Method)
+            at java.base/java.io.RandomAccessFile.open(RandomAccessFile.java:356)
+            at java.base/java.io.RandomAccessFile.<init>(RandomAccessFile.java:273)
+            at java.base/java.io.RandomAccessFile.<init>(RandomAccessFile.java:223)
+            at org.robolectric.internal.dependency.MavenDependencyResolver.whileLocked(MavenDependencyResolver.java:104)
+            ... 53 more
+
+NativeKeystoreSecurityPolicyTest > receiptsMustBelongToAnExactSourceAndCanonicalRun STARTED
+
+NativeKeystoreSecurityPolicyTest > receiptsPreserveSpecificMetadataWithoutInventingBackendOrExceptionText STARTED
+
+NativeKeystoreSecurityPolicyTest > hardwareClassificationDoesNotInventASpecificBackend STARTED
+
+NativeKeystoreSecurityPolicyTest > aGeneralSuiteOrMissingExplicitOptInCannotInspectKeys STARTED
+
+NativeKeystoreSecurityPolicyTest > softwareUnknownAndUnavailableMetadataNeverBecomeHardware STARTED
+
+OutdoorGuidanceRecoveredFinishTest > failureAfterCreatingNewMetadataDoesNotReuseThePreviousFinishedViewAsProof STARTED
+
+OutdoorGuidanceRecoveredFinishTest > refusedCleanupCreatesNoNewOutingAndTheServiceKeepsCanonicalFinishedHistory STARTED
+
+OutdoorGuidanceRecoveredFinishTest > aNewOutingRetiresAValidResidualCheckpointBeforeCreatingAnotherJournal STARTED
+
+OutdoorGuidanceRecoveredFinishTest > anUnconfirmedAudioStopCannotKeepGuidanceActiveOrSkipSnapshotCleanup STARTED
+
+OutdoorGuidanceRecoveredFinishTest > rejectedStopKeepsTheSnapshotAndRecordingRecoverableUntilTheStopCommits STARTED
+
+OutdoorGuidanceRecoveredFinishTest > cleanupFailureStopsGuidanceAndKeepsTheCommittedFinishVisible STARTED
+
+OutdoorGuidanceRecoveredFinishTest > finishingRecoveredOutingWithoutReopeningGuidanceRemovesOnlyItsResumeSnapshot STARTED
+
+OutdoorRecordingAcquisitionEpochTest > classMethod STARTED
+
+OutdoorRecordingAcquisitionEpochTest > classMethod FAILED
+    java.lang.IllegalStateException: Couldn't create lock file /home/agent/.robolectric-download-lock
+        at org.robolectric.internal.dependency.MavenDependencyResolver.whileLocked(MavenDependencyResolver.java:111)
+        at org.robolectric.internal.dependency.MavenDependencyResolver.getLocalArtifactUrls(MavenDependencyResolver.java:82)
+        at org.robolectric.internal.dependency.MavenDependencyResolver.getLocalArtifactUrl(MavenDependencyResolver.java:123)
+        at org.robolectric.plugins.LegacyDependencyResolver.getLocalArtifactUrl(LegacyDependencyResolver.java:95)
+        at org.robolectric.plugins.DefaultSdkProvider$DefaultSdk.getJarPath(DefaultSdkProvider.java:145)
+        at org.robolectric.internal.AndroidSandbox$SdkSandboxClassLoader.<init>(AndroidSandbox.java:128)
+        at java.base/jdk.internal.reflect.DirectConstructorHandleAccessor.newInstance(DirectConstructorHandleAccessor.java:62)
+        at java.base/java.lang.reflect.Constructor.newInstanceWithCaller(Constructor.java:502)
+        at java.base/java.lang.reflect.Constructor.newInstance(Constructor.java:486)
+        at org.robolectric.util.inject.Injector.inject(Injector.java:258)
+        at org.robolectric.util.inject.Injector.lambda$memoized$1(Injector.java:239)
+        at org.robolectric.util.inject.Injector$MemoizingProvider.get(Injector.java:506)
+        at org.robolectric.util.inject.Injector.getInstanceInternal(Injector.java:230)
+        at org.robolectric.util.inject.Injector.resolveDependencies(Injector.java:305)
+        at org.robolectric.util.inject.Injector.inject(Injector.java:256)
+        at org.robolectric.util.inject.Injector.lambda$memoized$1(Injector.java:239)
+        at org.robolectric.util.inject.Injector$MemoizingProvider.get(Injector.java:506)
+        at org.robolectric.util.inject.Injector.getInstanceInternal(Injector.java:230)
+        at org.robolectric.util.inject.Injector.getInstance(Injector.java:214)
+        at org.robolectric.util.inject.Injector$ScopeBuilderProvider.create(Injector.java:575)
+        at org.robolectric.util.inject.Injector$ScopeBuilderProvider.lambda$get$0(Injector.java:558)
+        at jdk.proxy3/jdk.proxy3.$Proxy23.build(Unknown Source)
+        at org.robolectric.internal.SandboxManager.getAndroidSandbox(SandboxManager.java:68)
+        at org.robolectric.RobolectricTestRunner.getAndroidSandbox(RobolectricTestRunner.java:283)
+        at org.robolectric.RobolectricTestRunner.getSandbox(RobolectricTestRunner.java:261)
+        at org.robolectric.RobolectricTestRunner.getSandbox(RobolectricTestRunner.java:67)
+        at org.robolectric.internal.SandboxTestRunner.sandboxGroupingClassBlock(SandboxTestRunner.java:206)
+        at org.robolectric.internal.SandboxTestRunner.classBlock(SandboxTestRunner.java:194)
+        at org.junit.runners.ParentRunner.run(ParentRunner.java:412)
+        at org.robolectric.RobolectricTestRunner.run(RobolectricTestRunner.java:149)
+        at org.junit.runner.JUnitCore.run(JUnitCore.java:137)
+        at org.junit.runner.JUnitCore.run(JUnitCore.java:115)
+        at org.gradle.api.internal.tasks.testing.junit.JUnitTestExecutor.runRequest(JUnitTestExecutor.java:175)
+        at org.gradle.api.internal.tasks.testing.junit.JUnitTestExecutor.accept(JUnitTestExecutor.java:84)
+        at org.gradle.api.internal.tasks.testing.junit.JUnitTestExecutor.accept(JUnitTestExecutor.java:47)
+        at org.gradle.api.internal.tasks.testing.junit.AbstractJUnitTestDefinitionProcessor.processTestDefinition(AbstractJUnitTestDefinitionProcessor.java:65)
+        at org.gradle.api.internal.tasks.testing.SuiteTestDefinitionProcessor.processTestDefinition(SuiteTestDefinitionProcessor.java:53)
+        at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+        at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+        at org.gradle.internal.dispatch.MethodInvocation.invokeOn(MethodInvocation.java:77)
+        at org.gradle.internal.dispatch.ReflectionDispatch.dispatch(ReflectionDispatch.java:28)
+        at org.gradle.internal.dispatch.ReflectionDispatch.dispatch(ReflectionDispatch.java:19)
+        at org.gradle.internal.dispatch.ContextClassLoaderDispatch.dispatch(ContextClassLoaderDispatch.java:33)
+        at org.gradle.internal.dispatch.ProxyDispatchAdapter$DispatchingInvocationHandler.invoke(ProxyDispatchAdapter.java:88)
+        at jdk.proxy1/jdk.proxy1.$Proxy4.processTestDefinition(Unknown Source)
+        at org.gradle.api.internal.tasks.testing.worker.TestWorker$2.run(TestWorker.java:178)
+        at org.gradle.api.internal.tasks.testing.worker.TestWorker.executeAndMaintainThreadName(TestWorker.java:126)
+        at org.gradle.api.internal.tasks.testing.worker.TestWorker.execute(TestWorker.java:103)
+        at org.gradle.api.internal.tasks.testing.worker.TestWorker.execute(TestWorker.java:63)
+        at org.gradle.process.internal.worker.child.ActionExecutionWorker.execute(ActionExecutionWorker.java:56)
+        at org.gradle.process.internal.worker.child.SystemApplicationClassLoaderWorker.call(SystemApplicationClassLoaderWorker.java:122)
+        at org.gradle.process.internal.worker.child.SystemApplicationClassLoaderWorker.call(SystemApplicationClassLoaderWorker.java:72)
+        at worker.org.gradle.process.internal.worker.GradleWorkerMain.run(GradleWorkerMain.java:69)
+        at worker.org.gradle.process.internal.worker.GradleWorkerMain.main(GradleWorkerMain.java:74)
+
+        Caused by:
+        java.io.FileNotFoundException: /home/agent/.robolectric-download-lock (Read-only file system)
+            at java.base/java.io.RandomAccessFile.open0(Native Method)
+            at java.base/java.io.RandomAccessFile.open(RandomAccessFile.java:356)
+            at java.base/java.io.RandomAccessFile.<init>(RandomAccessFile.java:273)
+            at java.base/java.io.RandomAccessFile.<init>(RandomAccessFile.java:223)
+            at org.robolectric.internal.dependency.MavenDependencyResolver.whileLocked(MavenDependencyResolver.java:104)
+            ... 53 more
+
+RemoteBinderSendFailureTest > classMethod STARTED
+
+RemoteBinderSendFailureTest > classMethod FAILED
+    java.lang.IllegalStateException: Couldn't create lock file /home/agent/.robolectric-download-lock
+        at org.robolectric.internal.dependency.MavenDependencyResolver.whileLocked(MavenDependencyResolver.java:111)
+        at org.robolectric.internal.dependency.MavenDependencyResolver.getLocalArtifactUrls(MavenDependencyResolver.java:82)
+        at org.robolectric.internal.dependency.MavenDependencyResolver.getLocalArtifactUrl(MavenDependencyResolver.java:123)
+        at org.robolectric.plugins.LegacyDependencyResolver.getLocalArtifactUrl(LegacyDependencyResolver.java:95)
+        at org.robolectric.plugins.DefaultSdkProvider$DefaultSdk.getJarPath(DefaultSdkProvider.java:145)
+        at org.robolectric.internal.AndroidSandbox$SdkSandboxClassLoader.<init>(AndroidSandbox.java:128)
+        at java.base/jdk.internal.reflect.DirectConstructorHandleAccessor.newInstance(DirectConstructorHandleAccessor.java:62)
+        at java.base/java.lang.reflect.Constructor.newInstanceWithCaller(Constructor.java:502)
+        at java.base/java.lang.reflect.Constructor.newInstance(Constructor.java:486)
+        at org.robolectric.util.inject.Injector.inject(Injector.java:258)
+        at org.robolectric.util.inject.Injector.lambda$memoized$1(Injector.java:239)
+        at org.robolectric.util.inject.Injector$MemoizingProvider.get(Injector.java:506)
+        at org.robolectric.util.inject.Injector.getInstanceInternal(Injector.java:230)
+        at org.robolectric.util.inject.Injector.resolveDependencies(Injector.java:305)
+        at org.robolectric.util.inject.Injector.inject(Injector.java:256)
+        at org.robolectric.util.inject.Injector.lambda$memoized$1(Injector.java:239)
+        at org.robolectric.util.inject.Injector$MemoizingProvider.get(Injector.java:506)
+        at org.robolectric.util.inject.Injector.getInstanceInternal(Injector.java:230)
+        at org.robolectric.util.inject.Injector.getInstance(Injector.java:214)
+        at org.robolectric.util.inject.Injector$ScopeBuilderProvider.create(Injector.java:575)
+        at org.robolectric.util.inject.Injector$ScopeBuilderProvider.lambda$get$0(Injector.java:558)
+        at jdk.proxy3/jdk.proxy3.$Proxy23.build(Unknown Source)
+        at org.robolectric.internal.SandboxManager.getAndroidSandbox(SandboxManager.java:68)
+        at org.robolectric.RobolectricTestRunner.getAndroidSandbox(RobolectricTestRunner.java:283)
+        at org.robolectric.RobolectricTestRunner.getSandbox(RobolectricTestRunner.java:261)
+        at org.robolectric.RobolectricTestRunner.getSandbox(RobolectricTestRunner.java:67)
+        at org.robolectric.internal.SandboxTestRunner.sandboxGroupingClassBlock(SandboxTestRunner.java:206)
+        at org.robolectric.internal.SandboxTestRunner.classBlock(SandboxTestRunner.java:194)
+        at org.junit.runners.ParentRunner.run(ParentRunner.java:412)
+        at org.robolectric.RobolectricTestRunner.run(RobolectricTestRunner.java:149)
+        at org.junit.runner.JUnitCore.run(JUnitCore.java:137)
+        at org.junit.runner.JUnitCore.run(JUnitCore.java:115)
+        at org.gradle.api.internal.tasks.testing.junit.JUnitTestExecutor.runRequest(JUnitTestExecutor.java:175)
+        at org.gradle.api.internal.tasks.testing.junit.JUnitTestExecutor.accept(JUnitTestExecutor.java:84)
+        at org.gradle.api.internal.tasks.testing.junit.JUnitTestExecutor.accept(JUnitTestExecutor.java:47)
+        at org.gradle.api.internal.tasks.testing.junit.AbstractJUnitTestDefinitionProcessor.processTestDefinition(AbstractJUnitTestDefinitionProcessor.java:65)
+        at org.gradle.api.internal.tasks.testing.SuiteTestDefinitionProcessor.processTestDefinition(SuiteTestDefinitionProcessor.java:53)
+        at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+        at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+        at org.gradle.internal.dispatch.MethodInvocation.invokeOn(MethodInvocation.java:77)
+        at org.gradle.internal.dispatch.ReflectionDispatch.dispatch(ReflectionDispatch.java:28)
+        at org.gradle.internal.dispatch.ReflectionDispatch.dispatch(ReflectionDispatch.java:19)
+        at org.gradle.internal.dispatch.ContextClassLoaderDispatch.dispatch(ContextClassLoaderDispatch.java:33)
+        at org.gradle.internal.dispatch.ProxyDispatchAdapter$DispatchingInvocationHandler.invoke(ProxyDispatchAdapter.java:88)
+        at jdk.proxy1/jdk.proxy1.$Proxy4.processTestDefinition(Unknown Source)
+        at org.gradle.api.internal.tasks.testing.worker.TestWorker$2.run(TestWorker.java:178)
+        at org.gradle.api.internal.tasks.testing.worker.TestWorker.executeAndMaintainThreadName(TestWorker.java:126)
+        at org.gradle.api.internal.tasks.testing.worker.TestWorker.execute(TestWorker.java:103)
+        at org.gradle.api.internal.tasks.testing.worker.TestWorker.execute(TestWorker.java:63)
+        at org.gradle.process.internal.worker.child.ActionExecutionWorker.execute(ActionExecutionWorker.java:56)
+        at org.gradle.process.internal.worker.child.SystemApplicationClassLoaderWorker.call(SystemApplicationClassLoaderWorker.java:122)
+        at org.gradle.process.internal.worker.child.SystemApplicationClassLoaderWorker.call(SystemApplicationClassLoaderWorker.java:72)
+        at worker.org.gradle.process.internal.worker.GradleWorkerMain.run(GradleWorkerMain.java:69)
+        at worker.org.gradle.process.internal.worker.GradleWorkerMain.main(GradleWorkerMain.java:74)
+
+        Caused by:
+        java.io.FileNotFoundException: /home/agent/.robolectric-download-lock (Read-only file system)
+            at java.base/java.io.RandomAccessFile.open0(Native Method)
+            at java.base/java.io.RandomAccessFile.open(RandomAccessFile.java:356)
+            at java.base/java.io.RandomAccessFile.<init>(RandomAccessFile.java:273)
+            at java.base/java.io.RandomAccessFile.<init>(RandomAccessFile.java:223)
+            at org.robolectric.internal.dependency.MavenDependencyResolver.whileLocked(MavenDependencyResolver.java:104)
+            ... 53 more
+
+31 tests completed, 5 failed
+
+> Task :app-ui:testDebugUnitTest FAILED
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':app-ui:testDebugUnitTest'.
+> There were failing tests. See the report at: file:///workspace/experience-source19/app-ui/build/reports/tests/testDebugUnitTest/index.html
+
+* Try:
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+
+BUILD FAILED in 27s
+93 actionable tasks: 16 executed, 77 up-to-date

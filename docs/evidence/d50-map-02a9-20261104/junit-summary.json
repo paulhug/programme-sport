@@ -1,0 +1,171 @@
+{
+  "source": "02a9f791cd0153d42258afa4032842a6c8d0e43a",
+  "suites": [
+    {
+      "name": "com.programmesport.adaptive.MapLibreAuthorizedCacheTest",
+      "file": "results/junit/app-ui/TEST-com.programmesport.adaptive.MapLibreAuthorizedCacheTest.xml",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "com.programmesport.adaptive.MapLibreCacheFileKeyTest",
+      "file": "results/junit/app-ui/TEST-com.programmesport.adaptive.MapLibreCacheFileKeyTest.xml",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "com.programmesport.adaptive.MapLibreCacheProtocolTest",
+      "file": "results/junit/app-ui/TEST-com.programmesport.adaptive.MapLibreCacheProtocolTest.xml",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "com.programmesport.adaptive.MapLibreDiskAdmissionTest",
+      "file": "results/junit/app-ui/TEST-com.programmesport.adaptive.MapLibreDiskAdmissionTest.xml",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "com.programmesport.adaptive.MapLibreOfflineConditionalCacheTest",
+      "file": "results/junit/app-ui/TEST-com.programmesport.adaptive.MapLibreOfflineConditionalCacheTest.xml",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "com.programmesport.adaptive.MapLibreRasterContentCacheTest",
+      "file": "results/junit/app-ui/TEST-com.programmesport.adaptive.MapLibreRasterContentCacheTest.xml",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "com.programmesport.adaptive.MapLibreSdkTransportTest",
+      "file": "results/junit/app-ui/TEST-com.programmesport.adaptive.MapLibreSdkTransportTest.xml",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "com.programmesport.adaptive.MapLibreTransportTest",
+      "file": "results/junit/app-ui/TEST-com.programmesport.adaptive.MapLibreTransportTest.xml",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "com.programmesport.adaptive.MapLibreVectorContentCacheTest",
+      "file": "results/junit/app-ui/TEST-com.programmesport.adaptive.MapLibreVectorContentCacheTest.xml",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "com.programmesport.adaptive.NativeMapD50OpeningTargetTest",
+      "file": "results/junit/app-ui/TEST-com.programmesport.adaptive.NativeMapD50OpeningTargetTest.xml",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "com.programmesport.adaptive.NativeMapNetworkRequestsTest",
+      "file": "results/junit/app-ui/TEST-com.programmesport.adaptive.NativeMapNetworkRequestsTest.xml",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "com.programmesport.adaptive.NativeMapOpeningPreflightTest",
+      "file": "results/junit/app-ui/TEST-com.programmesport.adaptive.NativeMapOpeningPreflightTest.xml",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "com.programmesport.adaptive.PlanningConcurrentEditJourneyTest",
+      "file": "results/junit/app-ui/TEST-com.programmesport.adaptive.PlanningConcurrentEditJourneyTest.xml",
+      "tests": 3,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "com.programmesport.adaptive.StudioTemplateRereadJourneyTest",
+      "file": "results/junit/app-ui/TEST-com.programmesport.adaptive.StudioTemplateRereadJourneyTest.xml",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "com.programmesport.HealthAutoReaderTest",
+      "file": "results/junit/connectors/TEST-com.programmesport.HealthAutoReaderTest.xml",
+      "tests": 18,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "com.programmesport.chemin.c4.D49InvalidTimezoneEntryTest",
+      "file": "results/junit/engine-core/TEST-com.programmesport.chemin.c4.D49InvalidTimezoneEntryTest.xml",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "com.programmesport.chemin.c4.D49MarathonAdmissionTest",
+      "file": "results/junit/engine-core/TEST-com.programmesport.chemin.c4.D49MarathonAdmissionTest.xml",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "com.programmesport.chemin.c4.D49MarathonBaseTest",
+      "file": "results/junit/engine-core/TEST-com.programmesport.chemin.c4.D49MarathonBaseTest.xml",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "com.programmesport.chemin.c4.D49NullTimezoneTest",
+      "file": "results/junit/engine-core/TEST-com.programmesport.chemin.c4.D49NullTimezoneTest.xml",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "com.programmesport.chemin.c4.composition.PathComposerTest",
+      "file": "results/junit/engine-core/TEST-com.programmesport.chemin.c4.composition.PathComposerTest.xml",
+      "tests": 15,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "totals": {
+    "tests": 99,
+    "failures": 1,
+    "errors": 0,
+    "skipped": 0
+  }
+}

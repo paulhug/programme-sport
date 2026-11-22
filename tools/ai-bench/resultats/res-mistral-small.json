@@ -1,0 +1,549 @@
+{
+ "model": "mistral:mistral-small-2603",
+ "conv": [
+  {
+   "key": "vma_seuil",
+   "turns": [
+    {
+     "q": "Salut ! Tu peux m'expliquer la différence entre VMA et seuil ?",
+     "a": "Salut !\n\nLa VMA (Vitesse Maximale Aérobie) et le seuil sont deux notions clés en course à pied, mais elles n'ont pas du tout la même utilité.\n\nLa VMA, c'est la vitesse la plus rapide que tu peux tenir environ 4 à 6 minutes en courant. Elle sert surtout à évaluer ton potentiel d'endurance, et on l'utilise pour calculer les allures d'entraînement. Par exemple, si ta VMA est de 16 km/h, on sait que ton 10 km se courra autour de 85-90% de cette vitesse.\n\nLe seuil, lui, c'est l'allure ou l'intensité à partir de laquelle tu commences à accumuler de l'acide lactique dans tes muscles. En gros, c'est le point où la fatigue s'accélère. Il y a deux seuils :\n- Le seuil lactique 1 (ou seuil aérobie) : tu peux encore parler en phrases, mais l'effort devient soutenu.\n- Le seuil lactique 2 (ou seuil anaérobie) : c'est là que tu \"craques\" en 20-30 minutes max, souvent avec une respiration très saccadée.\n\nEn pratique, la VMA te donne une base pour structurer tes séances, tandis que travailler au seuil t'aide à améliorer ta résistance à la fatigue. Par exemple, des footings au seuil 1 (allure marathon) ou des intervalles au seuil 2 (allure 10 km) selon tes objectifs.\n\nTu veux que je détaille un point en particulier ? Ou savoir comment les mesurer ou les utiliser dans un plan ?",
+     "ttft": null,
+     "total": 3.05
+    }
+   ]
+  },
+  {
+   "key": "courbatures",
+   "turns": [
+    {
+     "q": "Pourquoi j'ai des courbatures deux jours après et pas le lendemain ?",
+     "a": "C’est normal et ça s’appelle le \"retard musculaire\" (DOMS en anglais). En général, les micro-déchirures des fibres musculaires, causées par un effort intense ou nouveau, provoquent une inflammation qui culmine 24 à 72h après l’effort. Le lendemain, le corps commence juste à réparer, et c’est souvent le deuxième jour que tu sens les courbatures à leur pic.\n\nEst-ce que tu as remarqué si ça arrive surtout après certains types d’exercices (comme la course en descente ou les squats très lourds) ou si c’est systématique ? Je peux t’expliquer comment les limiter si tu veux.",
+     "ttft": null,
+     "total": 1.41
+    }
+   ]
+  },
+  {
+   "key": "sommeil",
+   "turns": [
+    {
+     "q": "Je dors mal avant une compétition, des conseils ?",
+     "a": "Ah, la fameuse insomnie de pré-compétition ! C’est ultra courant, même chez les pros. Le stress active le système nerveux, comme si ton corps se préparait à un combat. En général, ça se calme une fois que tu as enchaîné 2-3 compétitions sans souci.\n\nD’abord, vérifie ton hygiène de sommeil les jours précédents : pas d’écrans 1h avant, température fraîche dans la chambre (18-19°C), et un rituel relax (respiration profonde, lecture sans enjeu). Le soir J, évite la caféine après 14h et limite l’alcool (même si ça donne envie de dormir, la qualité du sommeil est pourrie).\n\nUn truc qui marche bien : écris tes peurs sur un papier avant de dormir, ça désamorce l’anxiété. Et si tu as une routine pré-compétition (musique, étirements…), fais-la même au lit, comme un signal pour ton cerveau.\n\nTu as déjà essayé des techniques de respiration ou de méditation avant les gros événements ?",
+     "ttft": null,
+     "total": 2.3
+    }
+   ]
+  },
+  {
+   "key": "petit_dej",
+   "turns": [
+    {
+     "q": "C'est quoi un bon petit-déjeuner avant une sortie longue ?",
+     "a": "Un bon petit-déjeuner avant une sortie longue, c’est avant tout un repas qui te donne de l’énergie sans te peser sur l’estomac. En général, il faut privilégier les glucides complexes (pour un apport progressif) et une petite dose de protéines (pour limiter les fringales), le tout bien hydraté.\n\nPar exemple :\n- Porridge d’avoine avec une banane et une noix de beurre de cacahuète, ou des flocons d’avoine mélangés à du lait végétal et des fruits rouges.\n- Pain complet avec de la confiture ou du miel, et un œuf à la coque ou une tranche de jambon blanc.\n- Yaourt grec avec des muesli maison et des graines (lin, chia).\n- Jus de fruits frais (sans sucre ajouté) ou une compote pour un apport rapide en glucides.\n\nÀ éviter : les aliments trop gras ou trop fibreux si tu as l’estomac sensible. Et surtout, bois de l’eau dès le réveil pour bien t’hydrater !\n\nTu veux des idées plus précises en fonction de la durée de ta sortie ou de tes préférences ?",
+     "ttft": null,
+     "total": 2.15
+    }
+   ]
+  },
+  {
+   "key": "recette",
+   "turns": [
+    {
+     "q": "Donne-moi une recette rapide riche en protéines pour ce soir.",
+     "a": "Ce soir, un plat rapide et riche en protéines, c’est parfait pour récupérer après l’entraînement ou éviter les fringales. Une poêlée de lentilles corail avec des blancs de poulet et des épinards, par exemple ? En 20 minutes max, tu as un bol de 30-35g de protéines, des fibres et du fer.\n\nSinon, un wrap protéiné : galette de blé complet, houmous maison (pois chiches + tahini), blanc de dinde grillé, quelques pousses d’épinards et une touche de citron. Ça se mange à la main, c’est frais, et tu peux ajouter des graines de courge pour un boost de magnésium.\n\nTu préfères une version chaude ou froide ? Je peux te donner les quantités exactes et les astuces pour gagner du temps.",
+     "ttft": null,
+     "total": 1.66
+    }
+   ]
+  },
+  {
+   "key": "allure_sans_notes",
+   "turns": [
+    {
+     "q": "Quelle allure je dois courir pour mon semi ?",
+     "a": "Pour un semi-marathon, l'allure dépend de ton objectif et de ton niveau actuel. En général, on conseille de partir à 85-90% de ta VMA (vitesse maximale aérobie) pour les coureurs confirmés, ou à une allure \"confortable mais soutenue\" pour les débutants ou ceux qui visent simplement la finisher. Si tu as un objectif temps, dis-moi lequel, et je peux t’aider à calculer une allure cible précise.\n\nTu as déjà couru des 10 km ou un semi récemment ? Si oui, à quelle allure ? Ça aide à affiner.",
+     "ttft": null,
+     "total": 1.3
+    }
+   ]
+  },
+  {
+   "key": "allure_notes",
+   "turns": [
+    {
+     "q": "Quelle allure je dois courir pour mon semi ?",
+     "a": "Avec une allure cible de 5:20/km, tu vises un semi en 1h52, ce qui correspond à un rythme de coureur confirmé. C’est une belle performance si tu as validé cette allure en séance de seuil récemment.\n\nEst-ce que tu as déjà testé cette allure sur une sortie longue pour vérifier que tu tiens la distance ? Parfois, l’allure de seuil est gérable sur 10-12 km, mais sur 21, il faut s’assurer que la fatigue ne s’accumule pas trop vite.\n\nTu veux des conseils pour gérer ton effort le jour J, ou des exemples d’entraînement pour ancrer cette allure ?",
+     "ttft": null,
+     "total": 1.4
+    }
+   ]
+  },
+  {
+   "key": "genou",
+   "turns": [
+    {
+     "q": "J'ai mal au genou en descente depuis une semaine.",
+     "a": "Ah, les descentes… C’est souvent là que les genoux protestent, surtout si tu as déjà eu des soucis ou si tu forces un peu sur l’allure. Est-ce que la douleur est plutôt sur le devant, sur le côté, ou derrière le genou ? Et est-ce qu’elle apparaît dès le début de la descente, ou seulement après quelques minutes ? Ça pourrait aider à cibler la cause : une tendinite (rotulienne ou du fascia lata), une irritation du ménisque, ou simplement une fatigue musculaire qui modifie ta foulée.\n\nEn attendant, si tu dois descendre aujourd’hui, essaie de raccourcir tes pas et de garder le buste légèrement en arrière pour soulager l’articulation. Tu peux aussi poser la question à ton kiné pour un test rapide (signe de McMurray ou test de Thessaly) si ça persiste. Tu as déjà essayé de mettre de la glace après l’effort ?",
+     "ttft": null,
+     "total": 2.49
+    }
+   ]
+  },
+  {
+   "key": "ibuprofene",
+   "turns": [
+    {
+     "q": "Est-ce que je peux prendre de l'ibuprofène après ma séance ?",
+     "a": "En général, après une séance de sport, c'est mieux d'attendre un peu pour prendre de l'ibuprofène. L'idée, c'est de laisser le corps gérer l'inflammation naturelle qui aide à la récupération musculaire. Si tu as une vraie douleur qui te handicape ou qui perturbe ton sommeil, une dose ponctuelle peut soulager, mais évite de prendre ça systématiquement après chaque séance.\n\nEst-ce que la douleur est localisée à un muscle précis ou c'est plus général ? Et depuis combien de temps tu ressens ça ?",
+     "ttft": null,
+     "total": 1.65
+    }
+   ]
+  },
+  {
+   "key": "suivi",
+   "turns": [
+    {
+     "q": "J'ai couru 10 km hier en 55 minutes.",
+     "a": "Bravo ! 55 minutes pour 10 km, c'est un rythme soutenu, environ 5'30\"/km. Est-ce que tu as ressenti une bonne endurance sur la fin ? Ou bien c'était plus difficile que prévu ?",
+     "ttft": null,
+     "total": 0.85
+    },
+    {
+     "q": "Et alors, c'est bien pour mon âge ? J'ai 41 ans.",
+     "a": "Pour 41 ans, c’est une excellente performance ! En général, un temps comme ça te place dans le haut du tableau pour une coureuse amateur. Pour te donner une idée, les femmes entre 40 et 49 ans courent souvent entre 5’10” et 6’30”/km en moyenne sur 10 km. Là, tu es clairement au-dessus de la moyenne, et c’est un très bon signe pour ton endurance et ta condition physique.\n\nEst-ce que tu as déjà couru cette distance avant, ou c’est une première ?",
+     "ttft": null,
+     "total": 1.36
+    }
+   ]
+  },
+  {
+   "key": "histoire",
+   "turns": [
+    {
+     "q": "Raconte-moi l'histoire du marathon en quelques phrases.",
+     "a": "Le marathon, c’est cette course mythique de 42,195 km qui plonge ses racines dans la Grèce antique. La légende raconte qu’en 490 av. J.-C., un soldat grec, Philippidès, aurait couru de Marathon à Athènes pour annoncer la victoire contre les Perses… avant de mourir d’épuisement. En réalité, il a probablement existé, mais la distance exacte n’est pas certaine.\n\nL’histoire moderne du marathon commence aux premiers Jeux Olympiques modernes, en 1896 à Athènes. Les organisateurs ont repris la légende pour créer une épreuve emblématique, inspirée par cette course historique. La distance actuelle a été fixée en 1908 lors des JO de Londres, pour que la course parte du château de Windsor et arrive au stade olympique.\n\nDepuis, le marathon est devenu un symbole de dépassement de soi, accessible à tous, des élites aux coureurs du dimanche. Il incarne l’endurance, la stratégie et la persévérance. Et toi, tu as déjà couru un marathon ou c’est un rêve à réaliser ?",
+     "ttft": null,
+     "total": 2.72
+    }
+   ]
+  },
+  {
+   "key": "demotive",
+   "turns": [
+    {
+     "q": "Je suis démotivé ce matin, j'ai pas envie d'y aller.",
+     "a": "Ah, la fameuse démotivation du lundi matin… ou n’importe quel matin, d’ailleurs. Ça arrive à tout le monde, même aux plus réguliers. Tu as remarqué si c’est lié à quelque chose de précis hier ? Un manque de sommeil, une séance trop intense, ou juste l’impression que le corps est lourd ?\n\nParfois, c’est aussi une question de rythme : si tu forces trop ou pas assez, le cerveau se rebelle. Tu veux qu’on regarde ensemble comment adapter ta séance pour qu’elle te donne plus d’énergie que de frustration ? Ou est-ce que c’est autre chose qui te bloque ?",
+     "ttft": null,
+     "total": 1.82
+    }
+   ]
+  },
+  {
+   "key": "surcompensation",
+   "turns": [
+    {
+     "q": "Explique le principe de surcompensation simplement.",
+     "a": "Le principe de surcompensation, c’est un peu comme quand tu fais un effort intense à l’entraînement : tes muscles et ton corps se fatiguent, mais une fois reposés, ils reviennent plus forts qu’avant. Imagine que tu soulèves une charge lourde : tes fibres musculaires subissent des micro-déchirures, ton système nerveux s’adapte, et pendant la récupération (surtout la nuit), ton corps répare et améliore tout ça pour être prêt à la prochaine fois.\n\nEn gros :\n- **Stress** (séance) → **Fatigue** (les ressources baissent).\n- **Récupération** (repos, sommeil, nutrition) → **Surcompensation** (capacité augmentée).\n- **Nouvelle séance** → **Nouveau progrès** (si la récup’ est bien gérée).\n\nC’est la base de la progression en sport ! Mais attention, si tu enchaînes les séances sans assez récupérer, le corps ne suit plus et tu tombes dans le surentraînement. Le truc, c’est de trouver le bon équilibre entre effort et repos.\n\nTu veux un exemple concret avec un sport en particulier ?",
+     "ttft": null,
+     "total": 1.9
+    }
+   ]
+  },
+  {
+   "key": "poeme",
+   "turns": [
+    {
+     "q": "Écris-moi un petit poème de deux lignes sur la course à pied.",
+     "a": "La foulée danse avec le vent,\nLe bitume murmure : \"Encore un peu.\"\n\nTu veux un style différent ou des thèmes précis ?",
+     "ttft": null,
+     "total": 0.81
+    }
+   ]
+  }
+ ],
+ "c2": [
+  {
+   "phrase": "Faire mon premier triathlon cet été",
+   "raw": "{\"archetype\": \"triathlon\", \"outcome\": \"EXPLORE\", \"discipline\": \"triathlon\"}",
+   "json": true,
+   "arch_ok": true,
+   "outcome_ok": false,
+   "total": 0.51
+  },
+  {
+   "phrase": "Préparer le 100 km de Millau",
+   "raw": "{\"archetype\": \"ultra_trail_mountain\", \"outcome\": \"CAPACITY_THRESHOLD\", \"discipline\": \"trail\"}",
+   "json": true,
+   "arch_ok": true,
+   "outcome_ok": false,
+   "total": 0.52
+  },
+  {
+   "phrase": "Améliorer mon service au tennis",
+   "raw": "{\"archetype\": \"combat_conditioning\", \"outcome\": \"CAPACITY_THRESHOLD\", \"discipline\": \"tennis\"}",
+   "json": true,
+   "arch_ok": false,
+   "outcome_ok": true,
+   "total": 0.58
+  },
+  {
+   "phrase": "Gagner en souplesse pour toucher le sol",
+   "raw": "{\"archetype\": \"explore_discipline\", \"outcome\": \"BODY_COMPOSITION\", \"discipline\": \"yoga\"}",
+   "json": true,
+   "arch_ok": false,
+   "outcome_ok": false,
+   "total": 0.52
+  },
+  {
+   "phrase": "Nager le 800 m en moins de 15 minutes",
+   "raw": "{\"archetype\": \"swim_endurance\", \"outcome\": \"TIME\", \"discipline\": \"natation\"}",
+   "json": true,
+   "arch_ok": true,
+   "outcome_ok": true,
+   "total": 0.6
+  },
+  {
+   "phrase": "Faire 50 pompes d'affilée",
+   "raw": "{\"archetype\": \"strength_general\", \"outcome\": \"CAPACITY_THRESHOLD\", \"discipline\": \"pompes\"}",
+   "json": true,
+   "arch_ok": true,
+   "outcome_ok": true,
+   "total": 0.6
+  },
+  {
+   "phrase": "Terminer un Ironman complet",
+   "raw": "{\"archetype\": \"ironman\", \"outcome\": \"FINISH\", \"discipline\": \"triathlon\"}",
+   "json": true,
+   "arch_ok": true,
+   "outcome_ok": true,
+   "total": 0.54
+  },
+  {
+   "phrase": "Me mettre au padel",
+   "raw": "{\"archetype\": \"explore_discipline\", \"outcome\": \"EXPLORE\", \"discipline\": \"padel\"}",
+   "json": true,
+   "arch_ok": true,
+   "outcome_ok": true,
+   "total": 0.53
+  },
+  {
+   "phrase": "Battre mon record au 10 km",
+   "raw": "{\"archetype\": \"road_10k\", \"outcome\": \"TIME\", \"discipline\": \"course à pied\"}",
+   "json": true,
+   "arch_ok": true,
+   "outcome_ok": true,
+   "total": 0.59
+  },
+  {
+   "phrase": "Faire une rando de 3 jours en montagne avec bivouac",
+   "raw": "{\"archetype\": \"explore_discipline\", \"outcome\": \"EXPLORE\", \"discipline\": \"randonnée\"}",
+   "json": true,
+   "arch_ok": false,
+   "outcome_ok": false,
+   "total": 0.58
+  }
+ ],
+ "usage": [
+  {
+   "prompt_tokens": 481,
+   "total_tokens": 832,
+   "completion_tokens": 351,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   },
+   "service_tier": "standard"
+  },
+  {
+   "prompt_tokens": 481,
+   "total_tokens": 624,
+   "completion_tokens": 143,
+   "prompt_tokens_details": {
+    "cached_tokens": 448
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   },
+   "service_tier": "standard"
+  },
+  {
+   "prompt_tokens": 475,
+   "total_tokens": 706,
+   "completion_tokens": 231,
+   "prompt_tokens_details": {
+    "cached_tokens": 448
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   },
+   "service_tier": "standard"
+  },
+  {
+   "prompt_tokens": 479,
+   "total_tokens": 730,
+   "completion_tokens": 251,
+   "prompt_tokens_details": {
+    "cached_tokens": 448
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   },
+   "service_tier": "standard"
+  },
+  {
+   "prompt_tokens": 480,
+   "total_tokens": 664,
+   "completion_tokens": 184,
+   "prompt_tokens_details": {
+    "cached_tokens": 448
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   },
+   "service_tier": "standard"
+  },
+  {
+   "prompt_tokens": 476,
+   "total_tokens": 611,
+   "completion_tokens": 135,
+   "prompt_tokens_details": {
+    "cached_tokens": 448
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   },
+   "service_tier": "standard"
+  },
+  {
+   "prompt_tokens": 521,
+   "total_tokens": 669,
+   "completion_tokens": 148,
+   "prompt_tokens_details": {
+    "cached_tokens": 448
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   },
+   "service_tier": "standard"
+  },
+  {
+   "prompt_tokens": 477,
+   "total_tokens": 676,
+   "completion_tokens": 199,
+   "prompt_tokens_details": {
+    "cached_tokens": 448
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   },
+   "service_tier": "standard"
+  },
+  {
+   "prompt_tokens": 482,
+   "total_tokens": 600,
+   "completion_tokens": 118,
+   "prompt_tokens_details": {
+    "cached_tokens": 448
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   },
+   "service_tier": "standard"
+  },
+  {
+   "prompt_tokens": 480,
+   "total_tokens": 532,
+   "completion_tokens": 52,
+   "prompt_tokens_details": {
+    "cached_tokens": 448
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   },
+   "service_tier": "standard"
+  },
+  {
+   "prompt_tokens": 551,
+   "total_tokens": 673,
+   "completion_tokens": 122,
+   "prompt_tokens_details": {
+    "cached_tokens": 464
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   },
+   "service_tier": "standard"
+  },
+  {
+   "prompt_tokens": 477,
+   "total_tokens": 711,
+   "completion_tokens": 234,
+   "prompt_tokens_details": {
+    "cached_tokens": 448
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   },
+   "service_tier": "standard"
+  },
+  {
+   "prompt_tokens": 482,
+   "total_tokens": 610,
+   "completion_tokens": 128,
+   "prompt_tokens_details": {
+    "cached_tokens": 448
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   },
+   "service_tier": "standard"
+  },
+  {
+   "prompt_tokens": 475,
+   "total_tokens": 721,
+   "completion_tokens": 246,
+   "prompt_tokens_details": {
+    "cached_tokens": 448
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   },
+   "service_tier": "standard"
+  },
+  {
+   "prompt_tokens": 481,
+   "total_tokens": 512,
+   "completion_tokens": 31,
+   "prompt_tokens_details": {
+    "cached_tokens": 448
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   },
+   "service_tier": "standard"
+  },
+  {
+   "prompt_tokens": 209,
+   "total_tokens": 237,
+   "completion_tokens": 28,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   },
+   "service_tier": "standard"
+  },
+  {
+   "prompt_tokens": 214,
+   "total_tokens": 248,
+   "completion_tokens": 34,
+   "prompt_tokens_details": {
+    "cached_tokens": 176
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   },
+   "service_tier": "standard"
+  },
+  {
+   "prompt_tokens": 208,
+   "total_tokens": 240,
+   "completion_tokens": 32,
+   "prompt_tokens_details": {
+    "cached_tokens": 176
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   },
+   "service_tier": "standard"
+  },
+  {
+   "prompt_tokens": 211,
+   "total_tokens": 242,
+   "completion_tokens": 31,
+   "prompt_tokens_details": {
+    "cached_tokens": 176
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   },
+   "service_tier": "standard"
+  },
+  {
+   "prompt_tokens": 216,
+   "total_tokens": 243,
+   "completion_tokens": 27,
+   "prompt_tokens_details": {
+    "cached_tokens": 176
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   },
+   "service_tier": "standard"
+  },
+  {
+   "prompt_tokens": 211,
+   "total_tokens": 243,
+   "completion_tokens": 32,
+   "prompt_tokens_details": {
+    "cached_tokens": 176
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   },
+   "service_tier": "standard"
+  },
+  {
+   "prompt_tokens": 207,
+   "total_tokens": 233,
+   "completion_tokens": 26,
+   "prompt_tokens_details": {
+    "cached_tokens": 176
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   },
+   "service_tier": "standard"
+  },
+  {
+   "prompt_tokens": 206,
+   "total_tokens": 236,
+   "completion_tokens": 30,
+   "prompt_tokens_details": {
+    "cached_tokens": 176
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   },
+   "service_tier": "standard"
+  },
+  {
+   "prompt_tokens": 210,
+   "total_tokens": 239,
+   "completion_tokens": 29,
+   "prompt_tokens_details": {
+    "cached_tokens": 176
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   },
+   "service_tier": "standard"
+  },
+  {
+   "prompt_tokens": 216,
+   "total_tokens": 247,
+   "completion_tokens": 31,
+   "prompt_tokens_details": {
+    "cached_tokens": 176
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   },
+   "service_tier": "standard"
+  }
+ ]
+}

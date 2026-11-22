@@ -1,0 +1,22 @@
+{
+  "phase2-exit.json": "3b15f9f44ed32125b7f58f8355c6744c331e0c75877042516a89f9d7e5c45e29",
+  "phase2-command.json": "708ce18559ca5f1de319df75b679b2895446fc47009efc9bdc6204fa289b2202",
+  "sdk-before.json": "52d07ca8e6555e4cd4e078f4f4e6305d7d6dc3f033fc4664ea5b959713d89ea6",
+  "disk-policy.json": "83963ab0baa906be3dbe9f49afa4a43be95a6c84c092111664cc202e2c8515f0",
+  "source-after.json": "67bfa35a328ca91c4f8b5ddd786be31f453b86363cebabd30ec542c870ed7d59",
+  "runner-state.json": "1aa924abdedabdb09ffb68bc5b230c4e620ec4ff516cc564f95491fe873a7a91",
+  "scope.json": "21053b214972d848762a81f62e77d0de9cd5a281ccbb4f4ceddd6234ad000e59",
+  "source-before.json": "8c7019fe7836a9ce56bf3363204193677f8cd21ae678673915fdb9dedada5ada",
+  "phase2.log": "acf07b3b30e84b782913de89860d9ad2c17ec0ebcf961196b4fc14d8010272bf",
+  "SUMMARY.json": "e6f52673870f10bc8830c70541bc9823a753b44201916bcaad9839827a853367",
+  "disk-before.json": "52671c28c5acc84b261de4019c4d7ba0f958b33069c6b3e2ee4a18af5672384a",
+  "lint/lint-results-debug.xml": "2f04955a1e1c524f4687a25db3bb2425b46bc705c476a076fb28d5006d1b7460",
+  "lint/lint-results-debug.html": "b97e92ce800e691a429bfcf2cd61b52f3edd2899293a37e015df5329258bf446",
+  "lint/lint-results-debug.txt": "07e349ed325a2e963796383defb04f4c7e2c6c58322997f529bbf270df590b78",
+  "lint/lint-results-debug.sarif": "2d46cccba846bd67d5f04e4c9f9334e3ac27ff06d5debb82b2f3bb7e7e31c94f",
+  "junit/app-ui/TEST-com.programmesport.adaptive.DigitalBodyComparisonAccessibilityTest.xml": "4bcef42e4bc5341b8068bea95acccf76a1fd9e0afa0e533e3978b9eeb0048d48",
+  "junit/app-ui/TEST-com.programmesport.adaptive.DigitalBodyFirstUsefulStateTest.xml": "e320d98639bf45f65097d4ddd97b27cb77bd8c4ab7eb7739e6ba76e773fd0616",
+  "junit/app-ui/TEST-com.programmesport.adaptive.BodyAmbitionHostJourneyTest.xml": "ca9aa6b3b6081715491b7505838f6890b82c315a1ade583defae6236889d19f4",
+  "junit/app-ui/TEST-com.programmesport.adaptive.BodyAmbitionHostRevisionTest.xml": "60a3fae92cd007f796fb4ede172d55aa92a54725c17c5fe446ff8bfdd6295bc9",
+  "junit/app-ui/TEST-com.programmesport.adaptive.DigitalBodyJourneyTest.xml": "3cf1e5fa6edc0252d88afc36051821a4e105cb0407216cce948cbdba633779d8"
+}

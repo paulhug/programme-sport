@@ -22,11 +22,12 @@ import org.xmlpull.v1.XmlPullParser
 @Config(sdk=[34,36],application=TestSportApplication::class)
 @SQLiteMode(SQLiteMode.Mode.NATIVE)
 class PlatformDurableRecoveryTest {
+    @get:org.junit.Rule val restoreOwner=RestoreBackupOwnerRule()
     private val context get()=ApplicationProvider.getApplicationContext<Context>()
     private fun open(name:String)=Room.databaseBuilder(context,LocalDatabase::class.java,name).build()
     private fun shown(id:String,day:String="2026-10-09")=EditorialShown(id,day,EditorialSlot.DAILY,EditorialUserData.week(java.time.LocalDate.parse(day)))
     @Test fun cancelledTransactionCannotPromoteAssistantOutdoorOrEditorialFactsAfterReopen()=runBlocking {
-        val name="SYNTHETIC-atomic-${UUID.randomUUID()}.db";var db=open(name)
+        val name=ShortFixtureDatabaseNames.next(androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>());var db=open(name)
         try {
             val repo=Repository(db);val original=shown("synthetic-original")
             repo.recordEditorialShown(original);repo.setEditorialFavorite(original.entryId,true,original.day)
@@ -51,7 +52,7 @@ class PlatformDurableRecoveryTest {
     }
 
     @Test fun encryptedJournalRestoresIntoIndependentDatabaseAndEffectiveEraseSurvivesReopen()=runBlocking {
-        val a="SYNTHETIC-export-${UUID.randomUUID()}.db";val b="SYNTHETIC-restore-${UUID.randomUUID()}.db"
+        val a=ShortFixtureDatabaseNames.next(androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>());val b=ShortFixtureDatabaseNames.next(androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>())
         val source=open(a);var target=open(b);val password="SYNTHETIC password for local test only".toCharArray()
         try {
             val repo=Repository(source);val first=shown("synthetic-quote")
@@ -66,7 +67,12 @@ class PlatformDurableRecoveryTest {
             assertEquals(empty.entries,Repository(target).backup().entries)
             val inspected=Journal.inspect(EncryptedBackup.decrypt(encrypted,password).toString(Charsets.UTF_8))
             assertEquals(empty.entries,Repository(target).backup().entries) // preview is not consent
-            Repository(target).restore(inspected);target.close();target=open(b)
+            restoreOwner.attach(target)
+            val receipt=Repository(target).restore(inspected)
+            assertEquals(0,receipt.automaticBackup.entryCount)
+            restoreOwner.assertPrivateArchive(target,receipt.automaticBackup)
+            assertEquals(listOf(receipt.automaticBackup),Repository(target).automaticJournalBackups())
+            target.close();target=open(b)
             val fresh=Repository(target)
             assertEquals(backup.entries,fresh.backup().entries)
             assertEquals(first,fresh.recordEditorialShown(shown("synthetic-different-after-restore")))

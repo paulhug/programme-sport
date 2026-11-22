@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.OutdoorStartHostJourneyTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:39:24.922Z" hostname="9539f5c5dc39" time="0.74">
+  <properties/>
+  <testcase name="freeDepartureRequiresAVisibleKindAndCancellationWritesNothing" classname="com.programmesport.adaptive.OutdoorStartHostJourneyTest" time="0.373"/>
+  <testcase name="followingIsVoluntaryAndNeverStartsARecordingService" classname="com.programmesport.adaptive.OutdoorStartHostJourneyTest" time="0.18"/>
+  <testcase name="declaredKindAndPreparedIdentityAreExactlyThoseSentToTheService" classname="com.programmesport.adaptive.OutdoorStartHostJourneyTest" time="0.185"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

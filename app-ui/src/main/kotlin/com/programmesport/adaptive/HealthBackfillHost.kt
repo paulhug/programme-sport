@@ -26,10 +26,11 @@ private fun HealthDataStore.cursor(channel: BackfillChannel, selection: String):
     return HealthSync.decodeBackfill(stored)
 }
 private fun HealthDataStore.updateCursor(channel: BackfillChannel, selection: String, active: Boolean = false,
-    change: (BackfillCursor) -> BackfillCursor): BackfillCursor {
+    checkActive:()->Unit={},change: (BackfillCursor) -> BackfillCursor): BackfillCursor {
     val key = HealthSync.backfillSetting(channel)
     val scoped = ledgerKey(channel, selection)
     val encoded = updateSetting(scoped) {
+        checkActive()
         // Une première ouverture avec une autre sélection ne doit pas écraser le v1 encore actif.
         val previousSelection = setting("${key}_selection")
         val previousValue = setting(key)
@@ -45,15 +46,16 @@ private fun HealthDataStore.updateCursor(channel: BackfillChannel, selection: St
         if (active || setting("${key}_selection") == selection) {
             setting("${key}_selection", selection); setting(key, value)
         }
+        checkActive()
         value
     }
     return HealthSync.decodeBackfill(encoded)
 }
 internal suspend fun HealthDataStore.prepareBackfill(channel: BackfillChannel, horizon: LocalDate, zone: ZoneId,
     anchor: Instant?, archiveLastDay: LocalDate?, historyAuthorized: Boolean, permissionFloor: LocalDate?, launch: Boolean,
-    selection: String, phase: BackfillPhase = BackfillPhase.RECENT, now: Instant = Instant.now()): HealthBackfillSlice = withContext(Dispatchers.IO) {
+    selection: String, phase: BackfillPhase = BackfillPhase.RECENT, now: Instant = Instant.now(),checkActive:()->Unit={}): HealthBackfillSlice = withContext(Dispatchers.IO) {
     lateinit var plan: BackfillPlan
-    val persisted = updateCursor(channel, selection, active = true) { original ->
+    val persisted = updateCursor(channel, selection, active = true,checkActive=checkActive) { original ->
         if (channel == BackfillChannel.HEALTH_CONNECT) {
             // Reçu daté d'une vérification effective de l'hôte ; pas un consentement, pas un droit supposé actuel.
             val access=buildJsonObject {
@@ -88,7 +90,7 @@ internal suspend fun HealthDataStore.confirmBackfill(channel: BackfillChannel, f
 
 /** Appel APRÈS confirmation du même run dans HealthDataStore. Zéro mesure n'est pas une preuve ; tâches complètes oui. */
 internal suspend fun HealthDataStore.confirmBackfillRead(channel: BackfillChannel, read: HealthImportRun,
-    from: LocalDate, untilExclusive: LocalDate, selection: String, zone: ZoneId, automaticSlice: Boolean): Boolean = withContext(Dispatchers.IO) {
+    from: LocalDate, untilExclusive: LocalDate, selection: String, zone: ZoneId, automaticSlice: Boolean,checkActive:()->Unit={}): Boolean = withContext(Dispatchers.IO) {
     val committed = run(read.id) ?: return@withContext false
     val source = if (channel == BackfillChannel.SAMSUNG_DIRECT) HealthImportSource.SAMSUNG_DIRECT else HealthImportSource.HEALTH_CONNECT
     if (committed.status != HealthImportStatus.CONFIRMED || HealthImportIdentity.source(committed) != source || committed.partial ||
@@ -118,21 +120,21 @@ internal suspend fun HealthDataStore.confirmBackfillRead(channel: BackfillChanne
         if (covered < end) return@withContext false
     }
     var accepted = false
-    updateCursor(channel, selection) {
+    updateCursor(channel, selection,checkActive=checkActive) {
         if (automaticSlice && (it.pendingFrom != from || it.pendingUntilExclusive != untilExclusive)) it
         else { accepted = true; BackfillLedger.confirmRead(it, from, untilExclusive, through, zone, manual = !automaticSlice) }
     }
     accepted
 }
 /** Resume an already-created, identity-checked slice without treating it as a new recent refresh. */
-internal suspend fun HealthDataStore.resumeBackfillRead(channel: BackfillChannel, selection: String, from: LocalDate, until: LocalDate) = withContext(Dispatchers.IO) {
-    updateCursor(channel, selection) { HealthSync.markBackfillPending(it, from, until) }
+internal suspend fun HealthDataStore.resumeBackfillRead(channel: BackfillChannel, selection: String, from: LocalDate, until: LocalDate,checkActive:()->Unit={}) = withContext(Dispatchers.IO) {
+    updateCursor(channel, selection,checkActive=checkActive) { HealthSync.markBackfillPending(it, from, until) }
 }
-internal suspend fun HealthDataStore.failBackfill(channel: BackfillChannel, selection: String, from: LocalDate, until: LocalDate, code: String) = withContext(Dispatchers.IO) {
-    updateCursor(channel, selection) { BackfillLedger.failed(it, from, until, code) }
+internal suspend fun HealthDataStore.failBackfill(channel: BackfillChannel, selection: String, from: LocalDate, until: LocalDate, code: String,checkActive:()->Unit={}) = withContext(Dispatchers.IO) {
+    updateCursor(channel, selection,checkActive=checkActive) { BackfillLedger.failed(it, from, until, code) }
 }
-internal suspend fun HealthDataStore.retryBackfill(channel: BackfillChannel, selection: String, from: LocalDate? = null, until: LocalDate? = null) = withContext(Dispatchers.IO) {
-    updateCursor(channel, selection) { BackfillLedger.retry(it, from, until) }
+internal suspend fun HealthDataStore.retryBackfill(channel: BackfillChannel, selection: String, from: LocalDate? = null, until: LocalDate? = null,checkActive:()->Unit={}) = withContext(Dispatchers.IO) {
+    updateCursor(channel, selection,checkActive=checkActive) { BackfillLedger.retry(it, from, until) }
 }
 
 internal fun backfillFailureCode(run: HealthImportRun): String = when {
@@ -207,22 +209,22 @@ internal suspend fun HealthDataStore.historyBackfillFacts(scopes: Set<HealthImpo
     if (unknownOrigin || scopes.any { it.families.isEmpty() }) return@withContext unavailable(
         "La sélection à l’origine de certaines mesures est inconnue. Le rattrapage de cette série doit être vérifié dans les sources.")
     val key=if(channel==BackfillChannel.HEALTH_CONNECT) "hc_auto_choice" else "auto_choice"
-    val raw=setting(key) ?: return@withContext unavailable("Aucun rattrapage confirmé pour cette source de mesures. Choisissez les familles et la période dans les sources.")
+    val raw=setting(key) ?: return@withContext unavailable("Aucun rattrapage confirmé pour cette source de mesures. Choisis les familles et la période dans les sources.")
     val choice=try { Json.parseToJsonElement(raw) as? JsonObject } catch (_: IllegalArgumentException) { null }
-        ?: return@withContext unavailable("La sélection de rattrapage enregistrée n’est pas lisible. Vérifiez-la dans les sources ; aucune période n’est inventée.")
+        ?: return@withContext unavailable("La sélection de rattrapage enregistrée n’est pas lisible. Vérifie-la dans les sources ; aucune période n’est inventée.")
     fun text(name:String)=(choice[name] as? JsonPrimitive)?.takeIf { it.isString }?.content
     val array=choice[if(channel==BackfillChannel.HEALTH_CONNECT) "types" else "families"] as? JsonArray
         ?: return@withContext unavailable("Les familles de la sélection ne sont pas vérifiables.")
     if(array.any { it !is JsonPrimitive || !it.isString || it.content.isBlank() || it.content.length > 160 })
         return@withContext unavailable("Les familles de la sélection ne sont pas vérifiables.")
     val selected=array.map { (it as JsonPrimitive).content }.toSet()
-    if(selected.size != array.size)return@withContext unavailable("La sélection contient des familles répétées ; vérifiez-la dans les sources.")
+    if(selected.size != array.size)return@withContext unavailable("La sélection contient des familles répétées ; vérifie-la dans les sources.")
     val required=scopes.flatMap { it.families }.toSet()
     if (selected.isEmpty() || !selected.containsAll(required)) return@withContext unavailable(
         "La sélection actuelle ne relit pas toutes les familles de cette série. Les périodes d’une autre sélection ne valent pas couverture.")
     val savedZone=try { text("zone")?.let(ZoneId::of) } catch (_: DateTimeException) { null }
     if (savedZone == null || savedZone != zone) return@withContext unavailable(
-        "Le fuseau de lecture de cette sélection diffère de celui de l’historique. Vérifiez le rattrapage dans les sources.")
+        "Le fuseau de lecture de cette sélection diffère de celui de l’historique. Vérifie le rattrapage dans les sources.")
     val horizon=try { text("from")?.let(LocalDate::parse) } catch (_: DateTimeException) { null }
         ?: return@withContext unavailable("La date de départ du rattrapage n’est pas attestée pour cette sélection.")
     val end=try { text("until")?.let(LocalDate::parse) } catch (_: DateTimeException) { null }
@@ -232,17 +234,17 @@ internal suspend fun HealthDataStore.historyBackfillFacts(scopes: Set<HealthImpo
         if(channel==BackfillChannel.SAMSUNG_DIRECT) "|" + ((choice["route"] as? JsonPrimitive)?.booleanOrNull ?: false) else ""
     val base=HealthSync.backfillSetting(channel);val scoped=ledgerKey(channel,selection)
     val values=settingsSnapshot(setOf(key,base,base+"_selection",scoped,scoped+"_selection",scoped+"_access"))
-    if(values[key]!=raw)return@withContext unavailable("La sélection a changé pendant la lecture. Réessayez ; aucune couverture n’est déduite de l’ancien choix.")
+    if(values[key]!=raw)return@withContext unavailable("La sélection a changé pendant la lecture. Réessaye ; aucune couverture n’est déduite de l’ancien choix.")
     val encoded=values[scoped].takeIf { values[scoped+"_selection"]==selection }
         ?: values[base].takeIf { values[base+"_selection"]==selection }
-    if(encoded == null)return@withContext unavailable("Cette sélection n’a pas encore de période de lecture attestée. Ouvrez les sources pour préparer son rattrapage.")
+    if(encoded == null)return@withContext unavailable("Cette sélection n’a pas encore de période de lecture attestée. Ouvre les sources pour préparer son rattrapage.")
     val cursor=HealthSync.decodeBackfill(encoded)
     val normalized=HealthSync.encodeBackfill(cursor)
     val legacy=listOf("1",cursor.horizon?.toString().orEmpty(),if(cursor.historyAuthorized) "1" else "0",
         cursor.confirmedFrom?.toString().orEmpty(),cursor.confirmedUntilExclusive?.toString().orEmpty(),
         cursor.pendingFrom?.toString().orEmpty(),cursor.pendingUntilExclusive?.toString().orEmpty(),cursor.refusal.orEmpty()).joinToString("|")
     if(encoded != normalized && encoded != normalized.substringBeforeLast('|') && encoded != legacy)
-        return@withContext unavailable("Le reçu de lecture n’est pas vérifiable. Aucune période n’est déclarée couverte ; ouvrez les sources.")
+        return@withContext unavailable("Le reçu de lecture n’est pas vérifiable. Aucune période n’est déclarée couverte ; ouvre les sources.")
     var floor:LocalDate?=null
     var permissionNote:String?=null
     if(channel==BackfillChannel.HEALTH_CONNECT) {
@@ -253,9 +255,9 @@ internal suspend fun HealthDataStore.historyBackfillFacts(scopes: Set<HealthImpo
         val granted=(access?.get("authorized") as? JsonPrimitive)?.booleanOrNull
         val observedSelection=(access?.get("selection") as? JsonPrimitive)?.content
         if(checked == null || checked > now || observedSelection != selection || granted == null)
-            return@withContext unavailable("L’autorisation d’historique n’est pas vérifiable dans cette archive locale. Ouvrez les sources pour la vérifier, sans lecture automatique.")
+            return@withContext unavailable("L’autorisation d’historique n’est pas vérifiable dans cette archive locale. Ouvre les sources pour la vérifier, sans lecture automatique.")
         floor=if(granted) null else day((access?.get("floor") as? JsonPrimitive)?.content)
-        if(granted != cursor.historyAuthorized)return@withContext unavailable("Les preuves de permission et de lecture ne correspondent plus. Vérifiez les sources.")
+        if(granted != cursor.historyAuthorized)return@withContext unavailable("Les preuves de permission et de lecture ne correspondent plus. Vérifie les sources.")
         if(floor?.isAfter(checked.atZone(savedZone).toLocalDate())==true)return@withContext unavailable("La limite de lecture n’est pas cohérente avec sa date de vérification.")
         if(!granted && floor==null)return@withContext unavailable("La limite de lecture n’a pas été conservée. Aucune date de permission n’est devinée.")
         permissionNote="État des autorisations observé le " + checked.atZone(savedZone).toLocalDate() + " à " +

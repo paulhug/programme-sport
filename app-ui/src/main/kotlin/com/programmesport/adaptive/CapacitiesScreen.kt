@@ -107,7 +107,7 @@ private fun capacityOrigin(origin: Origin) = when (origin) {
     }
     Page("Forme et capacités", "Cinq dimensions. Des repères réels, chacun à sa juste place.") {
         SignatureSurface(SignatureTone.AURORA, Modifier.testTag("capacities-summary")) {
-            Overline("Vos repères personnels")
+            Overline("Tes repères personnels")
             Text("Un profil, plusieurs dimensions.", style = MaterialTheme.typography.displaySmall)
             Text("Poids, cardio, résultats musculaires et endurance se lisent séparément. Chaque repère ouvre son historique et ses sources.", style = MaterialTheme.typography.bodyLarge)
             Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surface.copy(alpha = .65f)) {
@@ -123,7 +123,7 @@ private fun capacityOrigin(origin: Origin) = when (origin) {
         CapacityDimension("cardio", "Cardio", "Signaux fournis et mesures déclarées", SportIcons.Progress,
             (cardio.orEmpty() + facts.cardio).sortedByDescending { it.at },
             if (healthFailed) "Lecture des signaux indisponible" else if (cardio == null) "Lecture des signaux récents…" else "Aucun repère cardio récent reçu",
-            "Une fréquence cardiaque est une observation datée ; elle ne mesure pas seule votre capacité cardiovasculaire.", openCardio,
+            "La fréquence cardiaque seule ne mesure pas ta capacité cardiovasculaire.", openCardio,
             onFact = { openCardio() }, extra = {
                 if (healthFailed) TextButton({ retry++ }, Modifier.testTag("capacities-cardio-retry")) { Text("Réessayer les signaux") }
                 else if (cardio == null) LinearProgressIndicator(Modifier.fillMaxWidth())

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.visual.Lcl45GuidesTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:09:08.225Z" hostname="9539f5c5dc39" time="0.012">
+  <properties/>
+  <testcase name="twoGuidesAreCandidatesNotOfficial" classname="com.programmesport.visual.Lcl45GuidesTest" time="0.0"/>
+  <testcase name="declaredFaultsAreDrawableAndDiffer" classname="com.programmesport.visual.Lcl45GuidesTest" time="0.002"/>
+  <testcase name="provenanceIsSynthesisUnreviewed" classname="com.programmesport.visual.Lcl45GuidesTest" time="0.001"/>
+  <testcase name="drawingObeysItsOwnCues" classname="com.programmesport.visual.Lcl45GuidesTest" time="0.001"/>
+  <testcase name="guidesMentionPrescriptionNotInventedKg" classname="com.programmesport.visual.Lcl45GuidesTest" time="0.002"/>
+  <testcase name="sledPushHandsOnHandlesNotOverheadAndSledAdvances" classname="com.programmesport.visual.Lcl45GuidesTest" time="0.003"/>
+  <testcase name="sledPullIsRopeHandOverHandNotVerticalPull" classname="com.programmesport.visual.Lcl45GuidesTest" time="0.003"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

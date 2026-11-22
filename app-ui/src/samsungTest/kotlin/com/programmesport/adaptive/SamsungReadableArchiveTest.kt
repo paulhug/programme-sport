@@ -71,7 +71,7 @@ class SamsungReadableArchiveTest {
             compose.onNodeWithText("Vérifier · Durée").performScrollTo().performClick()
             compose.onNodeWithText("Valeur normalisée : 611.640000000 s").performScrollTo().assertIsDisplayed()
             compose.onNodeWithText("Source : samsung_direct / ExerciseType / TEST-17").performScrollTo().assertIsDisplayed()
-            compose.onNodeWithText("Retour aux mesures").performScrollTo().performClick()
+            compose.onNodeWithText("Revenir aux mesures").performScrollTo().performClick()
             compose.onNodeWithText("Données techniques brutes").performScrollTo().performClick()
             compose.awaitOrDump("la préparation asynchrone du JSON source") {
                 compose.onAllNodesWithTag("samsung-raw-json").fetchSemanticsNodes().isNotEmpty()

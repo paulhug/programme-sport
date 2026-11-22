@@ -1,0 +1,952 @@
+Printing with useUnmergedTree = 'true'
+Node #5889 at (l=0.0, t=0.0, r=360.0, b=800.0)px
+ |-Node #5890 at (l=0.0, t=0.0, r=360.0, b=800.0)px
+   IsContainer = 'true'
+   Shape = 'RectangleShape'
+    |-Node #7379 at (l=16.0, t=56.0, r=344.0, b=114.0)px, Tag: 'space-tabs'
+    | HorizontalScrollAxisRange = 'ScrollAxisRange(value=150.0, maxValue=150.0, reverseScrolling=false)'
+    | IsTraversalGroup = 'true'
+    | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+    | [SelectableGroup]
+    | Actions = [ScrollBy, ScrollByOffset]
+    |  |-Node #7380 at (l=-130.0, t=60.0, r=12.0, b=110.0)px, Tag: 'space-tab-sessions'
+    |  | Focused = 'false'
+    |  | Role = 'Tab'
+    |  | Selected = 'false'
+    |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+    |  | Actions = [OnClick, RequestFocus]
+    |  | MergeDescendants = 'true'
+    |  |  |-Node #7381 at (l=-114.0, t=68.0, r=-4.0, b=102.0)px
+    |  |    Text = '[Séances]'
+    |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |-Node #7382 at (l=16.0, t=60.0, r=180.0, b=110.0)px, Tag: 'space-tab-programs'
+    |  | Focused = 'false'
+    |  | Role = 'Tab'
+    |  | Selected = 'false'
+    |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+    |  | Actions = [OnClick, RequestFocus]
+    |  | MergeDescendants = 'true'
+    |  |  |-Node #7383 at (l=32.0, t=68.0, r=164.0, b=102.0)px
+    |  |    Text = '[Ambitions]'
+    |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |-Node #7384 at (l=184.0, t=60.0, r=340.0, b=110.0)px, Tag: 'space-tab-exercises'
+    |    Focused = 'false'
+    |    Role = 'Tab'
+    |    Selected = 'true'
+    |    Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+    |    Actions = [OnClick, RequestFocus]
+    |    MergeDescendants = 'true'
+    |     |-Node #7385 at (l=200.0, t=68.0, r=324.0, b=102.0)px
+    |       Text = '[Exercices]'
+    |       Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |-Node #7387 at (l=0.0, t=120.0, r=360.0, b=168.0)px
+    | HorizontalScrollAxisRange = 'ScrollAxisRange(value=0.0, maxValue=117.0, reverseScrolling=false)'
+    | IsTraversalGroup = 'true'
+    | Shape = 'androidx.compose.foundation.HorizontalScrollableClipShape@363f0c24'
+    | Actions = [ScrollBy, ScrollByOffset]
+    |  |-Node #7388 at (l=16.0, t=120.0, r=172.0, b=168.0)px
+    |  | Focused = 'false'
+    |  | Role = 'Checkbox'
+    |  | Selected = 'true'
+    |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 10.0.dp), topEnd = CornerSize(size = 10.0.dp), bottomEnd = CornerSize(size = 10.0.dp), bottomStart = CornerSize(size = 10.0.dp))'
+    |  | Actions = [OnClick, RequestFocus]
+    |  | MergeDescendants = 'true'
+    |  |  |-Node #7391 at (l=32.0, t=127.0, r=156.0, b=161.0)px
+    |  |    Text = '[Exercices]'
+    |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |-Node #7392 at (l=180.0, t=120.0, r=319.0, b=168.0)px, Tag: 'open-equipment'
+    |  | Focused = 'false'
+    |  | Role = 'Checkbox'
+    |  | Selected = 'false'
+    |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 10.0.dp), topEnd = CornerSize(size = 10.0.dp), bottomEnd = CornerSize(size = 10.0.dp), bottomStart = CornerSize(size = 10.0.dp))'
+    |  | Actions = [OnClick, RequestFocus]
+    |  | MergeDescendants = 'true'
+    |  |  |-Node #7395 at (l=196.0, t=127.0, r=303.0, b=161.0)px
+    |  |    Text = '[Matériel]'
+    |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |-Node #7396 at (l=327.0, t=120.0, r=461.0, b=168.0)px, Tag: 'open-glossary'
+    |    Focused = 'false'
+    |    Role = 'Checkbox'
+    |    Selected = 'false'
+    |    Shape = 'RoundedCornerShape(topStart = CornerSize(size = 10.0.dp), topEnd = CornerSize(size = 10.0.dp), bottomEnd = CornerSize(size = 10.0.dp), bottomStart = CornerSize(size = 10.0.dp))'
+    |    Actions = [OnClick, RequestFocus]
+    |    MergeDescendants = 'true'
+    |     |-Node #7399 at (l=343.0, t=127.0, r=445.0, b=161.0)px
+    |       Text = '[Lexique]'
+    |       Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |-Node #7400 at (l=0.0, t=168.0, r=360.0, b=252.0)px, Tag: 'library-running-tests'
+    | Focused = 'false'
+    | Role = 'Button'
+    | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+    | Actions = [OnClick, RequestFocus]
+    | MergeDescendants = 'true'
+    |  |-Node #7402 at (l=12.0, t=176.0, r=348.0, b=244.0)px
+    |    Text = '[Course et tests · Luc Léger, Cooper, distances]'
+    |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |-Node #7403 at (l=0.0, t=252.0, r=360.0, b=616.0)px
+    | IsTraversalGroup = 'true'
+    | Shape = 'androidx.compose.foundation.VerticalScrollableClipShape@3c97d9a5'
+    | VerticalScrollAxisRange = 'ScrollAxisRange(value=0.0, maxValue=9853.0, reverseScrolling=false)'
+    | Actions = [ScrollBy, ScrollByOffset]
+    |  |-Node #7764 at (l=16.0, t=266.0, r=178.0, b=312.0)px
+    |  | Text = '[Exercices]'
+    |  | [Heading]
+    |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |-Node #7406 at (l=16.0, t=316.0, r=344.0, b=385.0)px
+    |  | Text = '[207 fiches consultables sans connexion.]'
+    |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |-Node #7407 at (l=16.0, t=409.0, r=344.0, b=541.0)px
+    |  | ContentDataType = 'AndroidContentDataType(androidAutofillType=1)'
+    |  | EditableText = ''
+    |  | FillableData = 'androidx.compose.ui.autofill.AndroidFillableData@3442414a'
+    |  | Focused = 'false'
+    |  | ImeAction = 'Default'
+    |  | InputText = ''
+    |  | IsEditable = 'true'
+    |  | TextSelectionRange = 'TextRange(0, 0)'
+    |  | Actions = [GetTextLayoutResult, InsertTextAtCursor, OnClick, OnFillData, OnLongClick, PasteText, PerformImeAction, RequestFocus, SetSelection, SetText]
+    |  | MergeDescendants = 'true'
+    |  |  |-Node #7411 at (l=16.0, t=425.0, r=344.0, b=541.0)px
+    |  |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 18.0.dp), topEnd = CornerSize(size = 18.0.dp), bottomEnd = CornerSize(size = 18.0.dp), bottomStart = CornerSize(size = 18.0.dp))'
+    |  |  |-Node #7416 at (l=32.0, t=441.0, r=328.0, b=525.0)px
+    |  |  | Text = '[Rechercher en français ou en anglais]'
+    |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |-Node #7413 at (l=32.0, t=467.0, r=328.0, b=509.0)px
+    |  |    Shape = 'RectangleShape'
+    |  |-Node #7417 at (l=16.0, t=565.0, r=344.0, b=613.0)px
+    |  | HorizontalScrollAxisRange = 'ScrollAxisRange(value=0.0, maxValue=2995.0, reverseScrolling=false)'
+    |  | IsTraversalGroup = 'true'
+    |  | Shape = 'androidx.compose.foundation.HorizontalScrollableClipShape@363f0c24'
+    |  | Actions = [ScrollBy, ScrollByOffset]
+    |  |  |-Node #7418 at (l=16.0, t=569.0, r=137.0, b=609.0)px, Tag: 'exercise-family-all'
+    |  |  | Focused = 'false'
+    |  |  | Role = 'Checkbox'
+    |  |  | Selected = 'true'
+    |  |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 10.0.dp), topEnd = CornerSize(size = 10.0.dp), bottomEnd = CornerSize(size = 10.0.dp), bottomStart = CornerSize(size = 10.0.dp))'
+    |  |  | Actions = [OnClick, RequestFocus]
+    |  |  | MergeDescendants = 'true'
+    |  |  |  |-Node #7421 at (l=32.0, t=572.0, r=121.0, b=606.0)px
+    |  |  |    Text = '[Toutes]'
+    |  |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |-Node #7422 at (l=145.0, t=569.0, r=241.0, b=609.0)px, Tag: 'exercise-family-Boxe'
+    |  |  | Focused = 'false'
+    |  |  | Role = 'Checkbox'
+    |  |  | Selected = 'false'
+    |  |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 10.0.dp), topEnd = CornerSize(size = 10.0.dp), bottomEnd = CornerSize(size = 10.0.dp), bottomStart = CornerSize(size = 10.0.dp))'
+    |  |  | Actions = [OnClick, RequestFocus]
+    |  |  | MergeDescendants = 'true'
+    |  |  |  |-Node #7425 at (l=161.0, t=572.0, r=225.0, b=606.0)px
+    |  |  |    Text = '[Boxe]'
+    |  |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |-Node #7426 at (l=249.0, t=569.0, r=366.0, b=609.0)px, Tag: 'exercise-family-Cardio'
+    |  |  | Focused = 'false'
+    |  |  | Role = 'Checkbox'
+    |  |  | Selected = 'false'
+    |  |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 10.0.dp), topEnd = CornerSize(size = 10.0.dp), bottomEnd = CornerSize(size = 10.0.dp), bottomStart = CornerSize(size = 10.0.dp))'
+    |  |  | Actions = [OnClick, RequestFocus]
+    |  |  | MergeDescendants = 'true'
+    |  |  |  |-Node #7429 at (l=265.0, t=572.0, r=350.0, b=606.0)px
+    |  |  |    Text = '[Cardio]'
+    |  |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |-Node #7430 at (l=374.0, t=569.0, r=713.0, b=609.0)px, Tag: 'exercise-family-CrossFit / crosstraining'
+    |  |  | Focused = 'false'
+    |  |  | Role = 'Checkbox'
+    |  |  | Selected = 'false'
+    |  |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 10.0.dp), topEnd = CornerSize(size = 10.0.dp), bottomEnd = CornerSize(size = 10.0.dp), bottomStart = CornerSize(size = 10.0.dp))'
+    |  |  | Actions = [OnClick, RequestFocus]
+    |  |  | MergeDescendants = 'true'
+    |  |  |  |-Node #7433 at (l=390.0, t=572.0, r=697.0, b=606.0)px
+    |  |  |    Text = '[CrossFit / crosstraining]'
+    |  |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |-Node #7434 at (l=721.0, t=569.0, r=892.0, b=609.0)px, Tag: 'exercise-family-Endurance'
+    |  |  | Focused = 'false'
+    |  |  | Role = 'Checkbox'
+    |  |  | Selected = 'false'
+    |  |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 10.0.dp), topEnd = CornerSize(size = 10.0.dp), bottomEnd = CornerSize(size = 10.0.dp), bottomStart = CornerSize(size = 10.0.dp))'
+    |  |  | Actions = [OnClick, RequestFocus]
+    |  |  | MergeDescendants = 'true'
+    |  |  |  |-Node #7437 at (l=737.0, t=572.0, r=876.0, b=606.0)px
+    |  |  |    Text = '[Endurance]'
+    |  |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |-Node #7438 at (l=900.0, t=569.0, r=1038.0, b=609.0)px, Tag: 'exercise-family-Gainage'
+    |  |  | Focused = 'false'
+    |  |  | Role = 'Checkbox'
+    |  |  | Selected = 'false'
+    |  |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 10.0.dp), topEnd = CornerSize(size = 10.0.dp), bottomEnd = CornerSize(size = 10.0.dp), bottomStart = CornerSize(size = 10.0.dp))'
+    |  |  | Actions = [OnClick, RequestFocus]
+    |  |  | MergeDescendants = 'true'
+    |  |  |  |-Node #7441 at (l=916.0, t=572.0, r=1022.0, b=606.0)px
+    |  |  |    Text = '[Gainage]'
+    |  |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |-Node #7442 at (l=1046.0, t=569.0, r=1251.0, b=609.0)px, Tag: 'exercise-family-Gymnastique'
+    |  |  | Focused = 'false'
+    |  |  | Role = 'Checkbox'
+    |  |  | Selected = 'false'
+    |  |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 10.0.dp), topEnd = CornerSize(size = 10.0.dp), bottomEnd = CornerSize(size = 10.0.dp), bottomStart = CornerSize(size = 10.0.dp))'
+    |  |  | Actions = [OnClick, RequestFocus]
+    |  |  | MergeDescendants = 'true'
+    |  |  |  |-Node #7445 at (l=1062.0, t=572.0, r=1235.0, b=606.0)px
+    |  |  |    Text = '[Gymnastique]'
+    |  |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |-Node #7446 at (l=1259.0, t=569.0, r=1458.0, b=609.0)px, Tag: 'exercise-family-Haltérophilie'
+    |  |  | Focused = 'false'
+    |  |  | Role = 'Checkbox'
+    |  |  | Selected = 'false'
+    |  |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 10.0.dp), topEnd = CornerSize(size = 10.0.dp), bottomEnd = CornerSize(size = 10.0.dp), bottomStart = CornerSize(size = 10.0.dp))'
+    |  |  | Actions = [OnClick, RequestFocus]
+    |  |  | MergeDescendants = 'true'
+    |  |  |  |-Node #7449 at (l=1275.0, t=572.0, r=1442.0, b=606.0)px
+    |  |  |    Text = '[Haltérophilie]'
+    |  |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |-Node #7450 at (l=1466.0, t=569.0, r=1623.0, b=609.0)px, Tag: 'exercise-family-Machines'
+    |  |  | Focused = 'false'
+    |  |  | Role = 'Checkbox'
+    |  |  | Selected = 'false'
+    |  |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 10.0.dp), topEnd = CornerSize(size = 10.0.dp), bottomEnd = CornerSize(size = 10.0.dp), bottomStart = CornerSize(size = 10.0.dp))'
+    |  |  | Actions = [OnClick, RequestFocus]
+    |  |  | MergeDescendants = 'true'
+    |  |  |  |-Node #7453 at (l=1482.0, t=572.0, r=1607.0, b=606.0)px
+    |  |  |    Text = '[Machines]'
+    |  |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |-Node #7454 at (l=1631.0, t=569.0, r=1760.0, b=609.0)px, Tag: 'exercise-family-Marche'
+    |  |  | Focused = 'false'
+    |  |  | Role = 'Checkbox'
+    |  |  | Selected = 'false'
+    |  |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 10.0.dp), topEnd = CornerSize(size = 10.0.dp), bottomEnd = CornerSize(size = 10.0.dp), bottomStart = CornerSize(size = 10.0.dp))'
+    |  |  | Actions = [OnClick, RequestFocus]
+    |  |  | MergeDescendants = 'true'
+    |  |  |  |-Node #7457 at (l=1647.0, t=572.0, r=1744.0, b=606.0)px
+    |  |  |    Text = '[Marche]'
+    |  |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |-Node #7458 at (l=1768.0, t=569.0, r=1908.0, b=609.0)px, Tag: 'exercise-family-Mobilité'
+    |  |  | Focused = 'false'
+    |  |  | Role = 'Checkbox'
+    |  |  | Selected = 'false'
+    |  |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 10.0.dp), topEnd = CornerSize(size = 10.0.dp), bottomEnd = CornerSize(size = 10.0.dp), bottomStart = CornerSize(size = 10.0.dp))'
+    |  |  | Actions = [OnClick, RequestFocus]
+    |  |  | MergeDescendants = 'true'
+    |  |  |  |-Node #7461 at (l=1784.0, t=572.0, r=1892.0, b=606.0)px
+    |  |  |    Text = '[Mobilité]'
+    |  |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |-Node #7462 at (l=1916.0, t=569.0, r=2110.0, b=609.0)px, Tag: 'exercise-family-Musculation'
+    |  |  | Focused = 'false'
+    |  |  | Role = 'Checkbox'
+    |  |  | Selected = 'false'
+    |  |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 10.0.dp), topEnd = CornerSize(size = 10.0.dp), bottomEnd = CornerSize(size = 10.0.dp), bottomStart = CornerSize(size = 10.0.dp))'
+    |  |  | Actions = [OnClick, RequestFocus]
+    |  |  | MergeDescendants = 'true'
+    |  |  |  |-Node #7465 at (l=1932.0, t=572.0, r=2094.0, b=606.0)px
+    |  |  |    Text = '[Musculation]'
+    |  |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |-Node #7466 at (l=2118.0, t=569.0, r=2263.0, b=609.0)px, Tag: 'exercise-family-Natation'
+    |  |  | Focused = 'false'
+    |  |  | Role = 'Checkbox'
+    |  |  | Selected = 'false'
+    |  |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 10.0.dp), topEnd = CornerSize(size = 10.0.dp), bottomEnd = CornerSize(size = 10.0.dp), bottomStart = CornerSize(size = 10.0.dp))'
+    |  |  | Actions = [OnClick, RequestFocus]
+    |  |  | MergeDescendants = 'true'
+    |  |  |  |-Node #7469 at (l=2134.0, t=572.0, r=2247.0, b=606.0)px
+    |  |  |    Text = '[Natation]'
+    |  |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |-Node #7470 at (l=2271.0, t=569.0, r=2499.0, b=609.0)px, Tag: 'exercise-family-Poids du corps'
+    |  |  | Focused = 'false'
+    |  |  | Role = 'Checkbox'
+    |  |  | Selected = 'false'
+    |  |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 10.0.dp), topEnd = CornerSize(size = 10.0.dp), bottomEnd = CornerSize(size = 10.0.dp), bottomStart = CornerSize(size = 10.0.dp))'
+    |  |  | Actions = [OnClick, RequestFocus]
+    |  |  | MergeDescendants = 'true'
+    |  |  |  |-Node #7473 at (l=2287.0, t=572.0, r=2483.0, b=606.0)px
+    |  |  |    Text = '[Poids du corps]'
+    |  |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |-Node #7474 at (l=2507.0, t=569.0, r=2634.0, b=609.0)px, Tag: 'exercise-family-Poulies'
+    |  |  | Focused = 'false'
+    |  |  | Role = 'Checkbox'
+    |  |  | Selected = 'false'
+    |  |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 10.0.dp), topEnd = CornerSize(size = 10.0.dp), bottomEnd = CornerSize(size = 10.0.dp), bottomStart = CornerSize(size = 10.0.dp))'
+    |  |  | Actions = [OnClick, RequestFocus]
+    |  |  | MergeDescendants = 'true'
+    |  |  |  |-Node #7477 at (l=2523.0, t=572.0, r=2618.0, b=606.0)px
+    |  |  |    Text = '[Poulies]'
+    |  |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |-Node #7478 at (l=2642.0, t=569.0, r=2987.0, b=609.0)px, Tag: 'exercise-family-Technique sans contact'
+    |  |  | Focused = 'false'
+    |  |  | Role = 'Checkbox'
+    |  |  | Selected = 'false'
+    |  |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 10.0.dp), topEnd = CornerSize(size = 10.0.dp), bottomEnd = CornerSize(size = 10.0.dp), bottomStart = CornerSize(size = 10.0.dp))'
+    |  |  | Actions = [OnClick, RequestFocus]
+    |  |  | MergeDescendants = 'true'
+    |  |  |  |-Node #7481 at (l=2658.0, t=572.0, r=2971.0, b=606.0)px
+    |  |  |    Text = '[Technique sans contact]'
+    |  |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |-Node #7482 at (l=2995.0, t=569.0, r=3339.0, b=609.0)px, Tag: 'exercise-family-Échauffement / mobilité'
+    |  |    Focused = 'false'
+    |  |    Role = 'Checkbox'
+    |  |    Selected = 'false'
+    |  |    Shape = 'RoundedCornerShape(topStart = CornerSize(size = 10.0.dp), topEnd = CornerSize(size = 10.0.dp), bottomEnd = CornerSize(size = 10.0.dp), bottomStart = CornerSize(size = 10.0.dp))'
+    |  |    Actions = [OnClick, RequestFocus]
+    |  |    MergeDescendants = 'true'
+    |  |     |-Node #7485 at (l=3011.0, t=572.0, r=3323.0, b=606.0)px
+    |  |       Text = '[Échauffement / mobilité]'
+    |  |       Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |-Node #7488 at (l=16.0, t=637.0, r=194.0, b=671.0)px
+    |  | Text = '[207 exercices]'
+    |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |-Node #7490 at (l=16.0, t=673.0, r=344.0, b=757.0)px
+    |  | Focused = 'false'
+    |  | Role = 'Button'
+    |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+    |  | Actions = [OnClick, RequestFocus]
+    |  | MergeDescendants = 'true'
+    |  |  |-Node #7494 at (l=64.0, t=681.0, r=320.0, b=749.0)px
+    |  |    Text = '[Composer une séance]'
+    |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |-Node #7496 at (l=16.0, t=781.0, r=344.0, b=1054.0)px, Tag: 'exercise-catalogue-walk'
+    |  | Focused = 'false'
+    |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 26.0.dp), topEnd = CornerSize(size = 26.0.dp), bottomEnd = CornerSize(size = 26.0.dp), bottomStart = CornerSize(size = 26.0.dp))'
+    |  | Actions = [OnClick, RequestFocus]
+    |  | MergeDescendants = 'true'
+    |  |  |-Node #7498 at (l=16.0, t=781.0, r=344.0, b=931.0)px
+    |  |  | Shape = 'RectangleShape'
+    |  |  |  |-Node #7499 at (l=130.0, t=791.0, r=230.0, b=921.0)px
+    |  |  |    ContentDescription = '[Illustration du geste, vue de profil. Muscles principaux : Gastrocnémien, Soléaire, Fessier sur le côté de la hanche. Illustration synthétique rédigée en angles articulaires et relue visuellement ; elle n'est pas validée par un professionnel.]'
+    |  |  |    Shape = 'RoundedCornerShape(topStart = CornerSize(size = 24.0%), topEnd = CornerSize(size = 24.0%), bottomEnd = CornerSize(size = 24.0%), bottomStart = CornerSize(size = 24.0%))'
+    |  |  |-Node #7501 at (l=30.0, t=945.0, r=211.0, b=981.0)px
+    |  |  | Text = '[Marche facile]'
+    |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |-Node #7502 at (l=30.0, t=985.0, r=330.0, b=1040.0)px
+    |  |    Text = '[Progressif · Poids du corps · Cardio]'
+    |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |-Node #7504 at (l=16.0, t=1078.0, r=344.0, b=1351.0)px, Tag: 'exercise-catalogue-run'
+    |  | Focused = 'false'
+    |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 26.0.dp), topEnd = CornerSize(size = 26.0.dp), bottomEnd = CornerSize(size = 26.0.dp), bottomStart = CornerSize(size = 26.0.dp))'
+    |  | Actions = [OnClick, RequestFocus]
+    |  | MergeDescendants = 'true'
+    |  |  |-Node #7506 at (l=16.0, t=1078.0, r=344.0, b=1228.0)px
+    |  |  | Shape = 'RectangleShape'
+    |  |  |  |-Node #7507 at (l=130.0, t=1088.0, r=230.0, b=1218.0)px
+    |  |  |    ContentDescription = '[Illustration du geste, vue de profil. Muscles principaux : Gastrocnémien, Soléaire, Quadriceps, Grand fessier, Ischio-jambiers. Illustration synthétique rédigée en angles articulaires et relue visuellement ; elle n'est pas validée par un professionnel.]'
+    |  |  |    Shape = 'RoundedCornerShape(topStart = CornerSize(size = 24.0%), topEnd = CornerSize(size = 24.0%), bottomEnd = CornerSize(size = 24.0%), bottomStart = CornerSize(size = 24.0%))'
+    |  |  |-Node #7509 at (l=30.0, t=1242.0, r=205.0, b=1278.0)px
+    |  |  | Text = '[Course facile]'
+    |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |-Node #7510 at (l=30.0, t=1282.0, r=330.0, b=1337.0)px
+    |  |    Text = '[Progressif · Poids du corps · Cardio]'
+    |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |-Node #7512 at (l=16.0, t=1375.0, r=344.0, b=1618.0)px, Tag: 'exercise-catalogue-wall_pushup'
+    |  | Focused = 'false'
+    |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 26.0.dp), topEnd = CornerSize(size = 26.0.dp), bottomEnd = CornerSize(size = 26.0.dp), bottomStart = CornerSize(size = 26.0.dp))'
+    |  | Actions = [OnClick, RequestFocus]
+    |  | MergeDescendants = 'true'
+    |  |  |-Node #7514 at (l=16.0, t=1375.0, r=344.0, b=1525.0)px
+    |  |  | Shape = 'RectangleShape'
+    |  |  |  |-Node #7515 at (l=130.0, t=1385.0, r=230.0, b=1515.0)px
+    |  |  |    ContentDescription = '[Illustration du geste, vue de profil. Muscles principaux : Pectoraux, Deltoïde antérieur, Triceps brachial. Illustration synthétique rédigée en angles articulaires et relue visuellement ; elle n'est pas validée par un professionnel.]'
+    |  |  |    Shape = 'RoundedCornerShape(topStart = CornerSize(size = 24.0%), topEnd = CornerSize(size = 24.0%), bottomEnd = CornerSize(size = 24.0%), bottomStart = CornerSize(size = 24.0%))'
+    |  |  |-Node #7517 at (l=30.0, t=1539.0, r=236.0, b=1575.0)px
+    |  |  | Text = '[Pompes au mur]'
+    |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |-Node #7518 at (l=30.0, t=1579.0, r=323.0, b=1604.0)px
+    |  |    Text = '[Progressif · Poids du corps]'
+    |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |-Node #7520 at (l=16.0, t=1642.0, r=344.0, b=1915.0)px, Tag: 'exercise-catalogue-pushup'
+    |  | Focused = 'false'
+    |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 26.0.dp), topEnd = CornerSize(size = 26.0.dp), bottomEnd = CornerSize(size = 26.0.dp), bottomStart = CornerSize(size = 26.0.dp))'
+    |  | Actions = [OnClick, RequestFocus]
+    |  | MergeDescendants = 'true'
+    |  |  |-Node #7522 at (l=16.0, t=1642.0, r=344.0, b=1792.0)px
+    |  |  | Shape = 'RectangleShape'
+    |  |  |  |-Node #7523 at (l=130.0, t=1652.0, r=230.0, b=1782.0)px
+    |  |  |    ContentDescription = '[Pompe, haut]'
+    |  |  |    Shape = 'RoundedCornerShape(topStart = CornerSize(size = 24.0%), topEnd = CornerSize(size = 24.0%), bottomEnd = CornerSize(size = 24.0%), bottomStart = CornerSize(size = 24.0%))'
+    |  |  |-Node #7525 at (l=30.0, t=1806.0, r=223.0, b=1842.0)px
+    |  |  | Text = '[Pompes au sol]'
+    |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |-Node #7526 at (l=30.0, t=1846.0, r=330.0, b=1901.0)px
+    |  |    Text = '[Progressif · Poids du corps · CrossFit / crosstraining]'
+    |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |-Node #7528 at (l=16.0, t=1939.0, r=344.0, b=2251.0)px, Tag: 'exercise-catalogue-squat'
+    |  | Focused = 'false'
+    |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 26.0.dp), topEnd = CornerSize(size = 26.0.dp), bottomEnd = CornerSize(size = 26.0.dp), bottomStart = CornerSize(size = 26.0.dp))'
+    |  | Actions = [OnClick, RequestFocus]
+    |  | MergeDescendants = 'true'
+    |  |  |-Node #7530 at (l=16.0, t=1939.0, r=344.0, b=2089.0)px
+    |  |  | Shape = 'RectangleShape'
+    |  |  |  |-Node #7531 at (l=130.0, t=1949.0, r=230.0, b=2079.0)px
+    |  |  |    ContentDescription = '[Illustration du geste, vue de profil. Muscles principaux : Quadriceps, Grand fessier. Illustration synthétique rédigée en angles articulaires et relue visuellement ; elle n'est pas validée par un professionnel.]'
+    |  |  |    Shape = 'RoundedCornerShape(topStart = CornerSize(size = 24.0%), topEnd = CornerSize(size = 24.0%), bottomEnd = CornerSize(size = 24.0%), bottomStart = CornerSize(size = 24.0%))'
+    |  |  |-Node #7533 at (l=30.0, t=2103.0, r=330.0, b=2178.0)px
+    |  |  | Text = '[Squat au poids du corps]'
+    |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |-Node #7534 at (l=30.0, t=2182.0, r=330.0, b=2237.0)px
+    |  |    Text = '[Progressif · Poids du corps · CrossFit / crosstraining]'
+    |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |-Node #7536 at (l=16.0, t=2275.0, r=344.0, b=2518.0)px, Tag: 'exercise-catalogue-bridge'
+    |  | Focused = 'false'
+    |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 26.0.dp), topEnd = CornerSize(size = 26.0.dp), bottomEnd = CornerSize(size = 26.0.dp), bottomStart = CornerSize(size = 26.0.dp))'
+    |  | Actions = [OnClick, RequestFocus]
+    |  | MergeDescendants = 'true'
+    |  |  |-Node #7538 at (l=16.0, t=2275.0, r=344.0, b=2425.0)px
+    |  |  | Shape = 'RectangleShape'
+    |  |  |  |-Node #7539 at (l=130.0, t=2285.0, r=230.0, b=2415.0)px
+    |  |  |    ContentDescription = '[Illustration du geste, vue de profil. Muscles principaux : Grand fessier, Ischio-jambiers. Illustration synthétique rédigée en angles articulaires et relue visuellement ; elle n'est pas validée par un professionnel.]'
+    |  |  |    Shape = 'RoundedCornerShape(topStart = CornerSize(size = 24.0%), topEnd = CornerSize(size = 24.0%), bottomEnd = CornerSize(size = 24.0%), bottomStart = CornerSize(size = 24.0%))'
+    |  |  |-Node #7541 at (l=30.0, t=2439.0, r=192.0, b=2475.0)px
+    |  |  | Text = '[Pont fessier]'
+    |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |-Node #7542 at (l=30.0, t=2479.0, r=323.0, b=2504.0)px
+    |  |    Text = '[Progressif · Poids du corps]'
+    |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |-Node #7544 at (l=16.0, t=2542.0, r=344.0, b=2815.0)px, Tag: 'exercise-catalogue-dead_bug'
+    |  | Focused = 'false'
+    |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 26.0.dp), topEnd = CornerSize(size = 26.0.dp), bottomEnd = CornerSize(size = 26.0.dp), bottomStart = CornerSize(size = 26.0.dp))'
+    |  | Actions = [OnClick, RequestFocus]
+    |  | MergeDescendants = 'true'
+    |  |  |-Node #7546 at (l=16.0, t=2542.0, r=344.0, b=2692.0)px
+    |  |  | Shape = 'RectangleShape'
+    |  |  |  |-Node #7547 at (l=130.0, t=2552.0, r=230.0, b=2682.0)px
+    |  |  |    ContentDescription = '[Illustration du geste, vue de profil. Muscles principaux : Grand droit de l'abdomen, Transverse de l'abdomen. Illustration synthétique rédigée en angles articulaires et relue visuellement ; elle n'est pas validée par un professionnel.]'
+    |  |  |    Shape = 'RoundedCornerShape(topStart = CornerSize(size = 24.0%), topEnd = CornerSize(size = 24.0%), bottomEnd = CornerSize(size = 24.0%), bottomStart = CornerSize(size = 24.0%))'
+    |  |  |-Node #7549 at (l=30.0, t=2706.0, r=304.0, b=2742.0)px
+    |  |  | Text = '[Insecte mort alterné]'
+    |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |-Node #7550 at (l=30.0, t=2746.0, r=330.0, b=2801.0)px
+    |  |    Text = '[Progressif · Poids du corps · Gainage]'
+    |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |-Node #7552 at (l=16.0, t=2839.0, r=344.0, b=3112.0)px, Tag: 'exercise-catalogue-side_plank'
+    |  | Focused = 'false'
+    |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 26.0.dp), topEnd = CornerSize(size = 26.0.dp), bottomEnd = CornerSize(size = 26.0.dp), bottomStart = CornerSize(size = 26.0.dp))'
+    |  | Actions = [OnClick, RequestFocus]
+    |  | MergeDescendants = 'true'
+    |  |  |-Node #7554 at (l=16.0, t=2839.0, r=344.0, b=2989.0)px
+    |  |  | Shape = 'RectangleShape'
+    |  |  |  |-Node #7555 at (l=130.0, t=2849.0, r=230.0, b=2979.0)px
+    |  |  |    ContentDescription = '[Illustration du geste, vue de face, couché sur le flanc. Muscles principaux : Oblique externe, Oblique interne, Carré des lombes. Illustration synthétique rédigée en angles articulaires et relue visuellement ; elle n'est pas validée par un professionnel.]'
+    |  |  |    Shape = 'RoundedCornerShape(topStart = CornerSize(size = 24.0%), topEnd = CornerSize(size = 24.0%), bottomEnd = CornerSize(size = 24.0%), bottomStart = CornerSize(size = 24.0%))'
+    |  |  |-Node #7557 at (l=30.0, t=3003.0, r=230.0, b=3039.0)px
+    |  |  | Text = '[Gainage latéral]'
+    |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |-Node #7558 at (l=30.0, t=3043.0, r=330.0, b=3098.0)px
+    |  |    Text = '[Progressif · Poids du corps · Gainage]'
+    |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |-Node #7560 at (l=16.0, t=3136.0, r=344.0, b=3409.0)px, Tag: 'exercise-catalogue-ankle'
+    |  | Focused = 'false'
+    |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 26.0.dp), topEnd = CornerSize(size = 26.0.dp), bottomEnd = CornerSize(size = 26.0.dp), bottomStart = CornerSize(size = 26.0.dp))'
+    |  | Actions = [OnClick, RequestFocus]
+    |  | MergeDescendants = 'true'
+    |  |  |-Node #7562 at (l=16.0, t=3136.0, r=344.0, b=3286.0)px
+    |  |  | Shape = 'RectangleShape'
+    |  |  |  |-Node #7563 at (l=130.0, t=3146.0, r=230.0, b=3276.0)px
+    |  |  |    ContentDescription = '[Illustration du geste, vue de profil. Muscles principaux : Soléaire, Gastrocnémien. Illustration synthétique rédigée en angles articulaires et relue visuellement ; elle n'est pas validée par un professionnel.]'
+    |  |  |    Shape = 'RoundedCornerShape(topStart = CornerSize(size = 24.0%), topEnd = CornerSize(size = 24.0%), bottomEnd = CornerSize(size = 24.0%), bottomStart = CornerSize(size = 24.0%))'
+    |  |  |-Node #7565 at (l=30.0, t=3300.0, r=289.0, b=3336.0)px
+    |  |  | Text = '[Mobilité de cheville]'
+    |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |-Node #7566 at (l=30.0, t=3340.0, r=330.0, b=3395.0)px
+    |  |    Text = '[Progressif · Échauffement / mobilité · Poids du corps]'
+    |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |-Node #7568 at (l=16.0, t=3433.0, r=344.0, b=3745.0)px, Tag: 'exercise-catalogue-hip90'
+    |  | Focused = 'false'
+    |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 26.0.dp), topEnd = CornerSize(size = 26.0.dp), bottomEnd = CornerSize(size = 26.0.dp), bottomStart = CornerSize(size = 26.0.dp))'
+    |  | Actions = [OnClick, RequestFocus]
+    |  | MergeDescendants = 'true'
+    |  |  |-Node #7570 at (l=16.0, t=3433.0, r=344.0, b=3583.0)px
+    |  |  | Shape = 'RectangleShape'
+    |  |  |  |-Node #7571 at (l=130.0, t=3443.0, r=230.0, b=3573.0)px
+    |  |  |    IsContainer = 'true'
+    |  |  |    Shape = 'RoundedCornerShape(topStart = CornerSize(size = 26.0.dp), topEnd = CornerSize(size = 26.0.dp), bottomEnd = CornerSize(size = 26.0.dp), bottomStart = CornerSize(size = 26.0.dp))'
+    |  |  |     |-Node #7572 at (l=130.0, t=3443.0, r=230.0, b=3573.0)px, Tag: 'exercise-thumb-neutral'
+    |  |  |       ContentDescription = '[Pas d’illustration validée pour cet exercice]'
+    |  |  |-Node #7575 at (l=30.0, t=3597.0, r=330.0, b=3672.0)px
+    |  |  | Text = '[Rotations de hanche assises]'
+    |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |-Node #7576 at (l=30.0, t=3676.0, r=330.0, b=3731.0)px
+    |  |    Text = '[Progressif · Échauffement / mobilité · Poids du corps]'
+    |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |-Node #7578 at (l=16.0, t=3769.0, r=344.0, b=4081.0)px, Tag: 'exercise-catalogue-thoracic'
+    |  | Focused = 'false'
+    |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 26.0.dp), topEnd = CornerSize(size = 26.0.dp), bottomEnd = CornerSize(size = 26.0.dp), bottomStart = CornerSize(size = 26.0.dp))'
+    |  | Actions = [OnClick, RequestFocus]
+    |  | MergeDescendants = 'true'
+    |  |  |-Node #7580 at (l=16.0, t=3769.0, r=344.0, b=3919.0)px
+    |  |  | Shape = 'RectangleShape'
+    |  |  |  |-Node #7581 at (l=130.0, t=3779.0, r=230.0, b=3909.0)px
+    |  |  |    IsContainer = 'true'
+    |  |  |    Shape = 'RoundedCornerShape(topStart = CornerSize(size = 26.0.dp), topEnd = CornerSize(size = 26.0.dp), bottomEnd = CornerSize(size = 26.0.dp), bottomStart = CornerSize(size = 26.0.dp))'
+    |  |  |     |-Node #7582 at (l=130.0, t=3779.0, r=230.0, b=3909.0)px, Tag: 'exercise-thumb-neutral'
+    |  |  |       ContentDescription = '[Pas d’illustration validée pour cet exercice]'
+    |  |  |-Node #7585 at (l=30.0, t=3933.0, r=330.0, b=4008.0)px
+    |  |  | Text = '[Rotation thoracique couchée]'
+    |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |-Node #7586 at (l=30.0, t=4012.0, r=330.0, b=4067.0)px
+    |  |    Text = '[Progressif · Échauffement / mobilité · Poids du corps]'
+    |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |-Node #7588 at (l=16.0, t=4105.0, r=344.0, b=4417.0)px, Tag: 'exercise-catalogue-wall_slide'
+    |  | Focused = 'false'
+    |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 26.0.dp), topEnd = CornerSize(size = 26.0.dp), bottomEnd = CornerSize(size = 26.0.dp), bottomStart = CornerSize(size = 26.0.dp))'
+    |  | Actions = [OnClick, RequestFocus]
+    |  | MergeDescendants = 'true'
+    |  |  |-Node #7590 at (l=16.0, t=4105.0, r=344.0, b=4255.0)px
+    |  |  | Shape = 'RectangleShape'
+    |  |  |  |-Node #7591 at (l=130.0, t=4115.0, r=230.0, b=4245.0)px
+    |  |  |    ContentDescription = '[Illustration du geste, vue de face. Muscles principaux : Dentelé antérieur, Trapèze inférieur. Illustration synthétique rédigée en angles articulaires et relue visuellement ; elle n'est pas validée par un professionnel.]'
+    |  |  |    Shape = 'RoundedCornerShape(topStart = CornerSize(size = 24.0%), topEnd = CornerSize(size = 24.0%), bottomEnd = CornerSize(size = 24.0%), bottomStart = CornerSize(size = 24.0%))'
+    |  |  |-Node #7593 at (l=30.0, t=4269.0, r=330.0, b=4344.0)px
+    |  |  | Text = '[Glissement des bras au mur]'
+    |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |-Node #7594 at (l=30.0, t=4348.0, r=330.0, b=4403.0)px
+    |  |    Text = '[Progressif · Échauffement / mobilité · Poids du corps]'
+    |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |-Node #7596 at (l=16.0, t=4441.0, r=344.0, b=4792.0)px, Tag: 'exercise-catalogue-hip_stretch'
+    |  | Focused = 'false'
+    |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 26.0.dp), topEnd = CornerSize(size = 26.0.dp), bottomEnd = CornerSize(size = 26.0.dp), bottomStart = CornerSize(size = 26.0.dp))'
+    |  | Actions = [OnClick, RequestFocus]
+    |  | MergeDescendants = 'true'
+    |  |  |-Node #7598 at (l=16.0, t=4441.0, r=344.0, b=4591.0)px
+    |  |  | Shape = 'RectangleShape'
+    |  |  |  |-Node #7599 at (l=130.0, t=4451.0, r=230.0, b=4581.0)px
+    |  |  |    ContentDescription = '[Illustration du geste, vue de profil. Muscles principaux : Fléchisseur de la hanche, Droit fémoral. Illustration synthétique rédigée en angles articulaires et relue visuellement ; elle n'est pas validée par un professionnel.]'
+    |  |  |    Shape = 'RoundedCornerShape(topStart = CornerSize(size = 24.0%), topEnd = CornerSize(size = 24.0%), bottomEnd = CornerSize(size = 24.0%), bottomStart = CornerSize(size = 24.0%))'
+    |  |  |-Node #7601 at (l=30.0, t=4605.0, r=330.0, b=4719.0)px
+    |  |  | Text = '[Étirement doux des fléchisseurs de hanche]'
+    |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |-Node #7602 at (l=30.0, t=4723.0, r=330.0, b=4778.0)px
+    |  |    Text = '[Progressif · Échauffement / mobilité · Poids du corps]'
+    |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |-Node #7604 at (l=16.0, t=4816.0, r=344.0, b=5089.0)px, Tag: 'exercise-catalogue-breathing'
+    |  | Focused = 'false'
+    |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 26.0.dp), topEnd = CornerSize(size = 26.0.dp), bottomEnd = CornerSize(size = 26.0.dp), bottomStart = CornerSize(size = 26.0.dp))'
+    |  | Actions = [OnClick, RequestFocus]
+    |  | MergeDescendants = 'true'
+    |  |  |-Node #7606 at (l=16.0, t=4816.0, r=344.0, b=4966.0)px
+    |  |  | Shape = 'RectangleShape'
+    |  |  |  |-Node #7607 at (l=130.0, t=4826.0, r=230.0, b=4956.0)px
+    |  |  |    ContentDescription = '[Illustration du geste, vue de profil. Muscles principaux : Diaphragme. Illustration synthétique rédigée en angles articulaires et relue visuellement ; elle n'est pas validée par un professionnel.]'
+    |  |  |    Shape = 'RoundedCornerShape(topStart = CornerSize(size = 24.0%), topEnd = CornerSize(size = 24.0%), bottomEnd = CornerSize(size = 24.0%), bottomStart = CornerSize(size = 24.0%))'
+    |  |  |-Node #7609 at (l=30.0, t=4980.0, r=270.0, b=5016.0)px
+    |  |  | Text = '[Respiration calme]'
+    |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |-Node #7610 at (l=30.0, t=5020.0, r=330.0, b=5075.0)px
+    |  |    Text = '[Progressif · Échauffement / mobilité · Poids du corps]'
+    |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |-Node #7612 at (l=16.0, t=5113.0, r=344.0, b=5386.0)px, Tag: 'exercise-catalogue-pullup'
+    |  | Focused = 'false'
+    |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 26.0.dp), topEnd = CornerSize(size = 26.0.dp), bottomEnd = CornerSize(size = 26.0.dp), bottomStart = CornerSize(size = 26.0.dp))'
+    |  | Actions = [OnClick, RequestFocus]
+    |  | MergeDescendants = 'true'
+    |  |  |-Node #7614 at (l=16.0, t=5113.0, r=344.0, b=5263.0)px
+    |  |  | Shape = 'RectangleShape'
+    |  |  |  |-Node #7615 at (l=130.0, t=5123.0, r=230.0, b=5253.0)px
+    |  |  |    ContentDescription = '[Traction, menton au-dessus]'
+    |  |  |    Shape = 'RoundedCornerShape(topStart = CornerSize(size = 24.0%), topEnd = CornerSize(size = 24.0%), bottomEnd = CornerSize(size = 24.0%), bottomStart = CornerSize(size = 24.0%))'
+    |  |  |-Node #7617 at (l=30.0, t=5277.0, r=294.0, b=5313.0)px
+    |  |  | Text = '[Tractions pronation]'
+    |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |-Node #7618 at (l=30.0, t=5317.0, r=330.0, b=5372.0)px
+    |  |    Text = '[Progressif · Musculation · CrossFit / crosstraining]'
+    |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |-Node #7620 at (l=16.0, t=5410.0, r=344.0, b=5653.0)px, Tag: 'exercise-catalogue-scap_pull'
+    |  | Focused = 'false'
+    |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 26.0.dp), topEnd = CornerSize(size = 26.0.dp), bottomEnd = CornerSize(size = 26.0.dp), bottomStart = CornerSize(size = 26.0.dp))'
+    |  | Actions = [OnClick, RequestFocus]
+    |  | MergeDescendants = 'true'
+    |  |  |-Node #7622 at (l=16.0, t=5410.0, r=344.0, b=5560.0)px
+    |  |  | Shape = 'RectangleShape'
+    |  |  |  |-Node #7623 at (l=130.0, t=5420.0, r=230.0, b=5550.0)px
+    |  |  |    ContentDescription = '[Illustration du geste, vue de profil. Matériel : barre fixe. Muscles principaux : Trapèze inférieur, Grand dorsal. Illustration synthétique rédigée en angles articulaires et relue visuellement ; elle n'est pas validée par un professionnel.]'
+    |  |  |    Shape = 'RoundedCornerShape(topStart = CornerSize(size = 24.0%), topEnd = CornerSize(size = 24.0%), bottomEnd = CornerSize(size = 24.0%), bottomStart = CornerSize(size = 24.0%))'
+    |  |  |-Node #7625 at (l=30.0, t=5574.0, r=286.0, b=5610.0)px
+    |  |  | Text = '[Traction scapulaire]'
+    |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |-Node #7626 at (l=30.0, t=5614.0, r=296.0, b=5639.0)px
+    |  |    Text = '[Progressif · Musculation]'
+    |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |-Node #7628 at (l=16.0, t=5677.0, r=344.0, b=5959.0)px, Tag: 'exercise-catalogue-bench'
+    |  | Focused = 'false'
+    |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 26.0.dp), topEnd = CornerSize(size = 26.0.dp), bottomEnd = CornerSize(size = 26.0.dp), bottomStart = CornerSize(size = 26.0.dp))'
+    |  | Actions = [OnClick, RequestFocus]
+    |  | MergeDescendants = 'true'
+    |  |  |-Node #7630 at (l=16.0, t=5677.0, r=344.0, b=5827.0)px
+    |  |  | Shape = 'RectangleShape'
+    |  |  |  |-Node #7631 at (l=130.0, t=5687.0, r=230.0, b=5817.0)px
+    |  |  |    ContentDescription = '[Développé couché, descente]'
+    |  |  |    Shape = 'RoundedCornerShape(topStart = CornerSize(size = 24.0%), topEnd = CornerSize(size = 24.0%), bottomEnd = CornerSize(size = 24.0%), bottomStart = CornerSize(size = 24.0%))'
+    |  |  |-Node #7633 at (l=30.0, t=5841.0, r=330.0, b=5916.0)px
+    |  |  | Text = '[Développé couché à la barre]'
+    |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |-Node #7634 at (l=30.0, t=5920.0, r=296.0, b=5945.0)px
+    |  |    Text = '[Progressif · Musculation]'
+    |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |-Node #7636 at (l=16.0, t=5983.0, r=344.0, b=6265.0)px, Tag: 'exercise-catalogue-low_row'
+    |  | Focused = 'false'
+    |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 26.0.dp), topEnd = CornerSize(size = 26.0.dp), bottomEnd = CornerSize(size = 26.0.dp), bottomStart = CornerSize(size = 26.0.dp))'
+    |  | Actions = [OnClick, RequestFocus]
+    |  | MergeDescendants = 'true'
+    |  |  |-Node #7638 at (l=16.0, t=5983.0, r=344.0, b=6133.0)px
+    |  |  | Shape = 'RectangleShape'
+    |  |  |  |-Node #7639 at (l=130.0, t=5993.0, r=230.0, b=6123.0)px
+    |  |  |    ContentDescription = '[Illustration du geste, vue de profil. Matériel : banc, barre de tirage, poulie. Muscles principaux : Grand dorsal, Rhomboïdes, Trapèze moyen. Illustration synthétique rédigée en angles articulaires et relue visuellement ; elle n'est pas validée par un professionnel.]'
+    |  |  |    Shape = 'RoundedCornerShape(topStart = CornerSize(size = 24.0%), topEnd = CornerSize(size = 24.0%), bottomEnd = CornerSize(size = 24.0%), bottomStart = CornerSize(size = 24.0%))'
+    |  |  |-Node #7641 at (l=30.0, t=6147.0, r=330.0, b=6222.0)px
+    |  |  | Text = '[Tirage horizontal à la poulie]'
+    |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |-Node #7642 at (l=30.0, t=6226.0, r=296.0, b=6251.0)px
+    |  |    Text = '[Progressif · Musculation]'
+    |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |-Node #7644 at (l=16.0, t=6289.0, r=344.0, b=6562.0)px, Tag: 'exercise-catalogue-farmer'
+    |  | Focused = 'false'
+    |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 26.0.dp), topEnd = CornerSize(size = 26.0.dp), bottomEnd = CornerSize(size = 26.0.dp), bottomStart = CornerSize(size = 26.0.dp))'
+    |  | Actions = [OnClick, RequestFocus]
+    |  | MergeDescendants = 'true'
+    |  |  |-Node #7646 at (l=16.0, t=6289.0, r=344.0, b=6439.0)px
+    |  |  | Shape = 'RectangleShape'
+    |  |  |  |-Node #7647 at (l=130.0, t=6299.0, r=230.0, b=6429.0)px
+    |  |  |    ContentDescription = '[Farmer's carry, appui gauche]'
+    |  |  |    Shape = 'RoundedCornerShape(topStart = CornerSize(size = 24.0%), topEnd = CornerSize(size = 24.0%), bottomEnd = CornerSize(size = 24.0%), bottomStart = CornerSize(size = 24.0%))'
+    |  |  |-Node #7649 at (l=30.0, t=6453.0, r=277.0, b=6489.0)px
+    |  |  | Text = '[Marche du fermier]'
+    |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |-Node #7650 at (l=30.0, t=6493.0, r=330.0, b=6548.0)px
+    |  |    Text = '[Progressif · Musculation · CrossFit / crosstraining]'
+    |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |-Node #7652 at (l=16.0, t=6586.0, r=344.0, b=6829.0)px, Tag: 'exercise-catalogue-calf'
+    |  | Focused = 'false'
+    |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 26.0.dp), topEnd = CornerSize(size = 26.0.dp), bottomEnd = CornerSize(size = 26.0.dp), bottomStart = CornerSize(size = 26.0.dp))'
+    |  | Actions = [OnClick, RequestFocus]
+    |  | MergeDescendants = 'true'
+    |  |  |-Node #7654 at (l=16.0, t=6586.0, r=344.0, b=6736.0)px
+    |  |  | Shape = 'RectangleShape'
+    |  |  |  |-Node #7655 at (l=130.0, t=6596.0, r=230.0, b=6726.0)px
+    |  |  |    ContentDescription = '[Illustration du geste, vue de profil. Muscles principaux : Gastrocnémien, Soléaire. Illustration synthétique rédigée en angles articulaires et relue visuellement ; elle n'est pas validée par un professionnel.]'
+    |  |  |    Shape = 'RoundedCornerShape(topStart = CornerSize(size = 24.0%), topEnd = CornerSize(size = 24.0%), bottomEnd = CornerSize(size = 24.0%), bottomStart = CornerSize(size = 24.0%))'
+    |  |  |-Node #7657 at (l=30.0, t=6750.0, r=285.0, b=6786.0)px
+    |  |  | Text = '[Élévation du mollet]'
+    |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |-Node #7658 at (l=30.0, t=6790.0, r=323.0, b=6815.0)px
+    |  |    Text = '[Progressif · Poids du corps]'
+    |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |-Node #7660 at (l=16.0, t=6853.0, r=344.0, b=7126.0)px, Tag: 'exercise-catalogue-pallof'
+    |  | Focused = 'false'
+    |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 26.0.dp), topEnd = CornerSize(size = 26.0.dp), bottomEnd = CornerSize(size = 26.0.dp), bottomStart = CornerSize(size = 26.0.dp))'
+    |  | Actions = [OnClick, RequestFocus]
+    |  | MergeDescendants = 'true'
+    |  |  |-Node #7662 at (l=16.0, t=6853.0, r=344.0, b=7003.0)px
+    |  |  | Shape = 'RectangleShape'
+    |  |  |  |-Node #7663 at (l=130.0, t=6863.0, r=230.0, b=6993.0)px
+    |  |  |    ContentDescription = '[Illustration du geste, vue de face. Matériel : poignée, poulie. Muscles principaux : Oblique externe, Oblique interne. Illustration synthétique rédigée en angles articulaires et relue visuellement ; elle n'est pas validée par un professionnel.]'
+    |  |  |    Shape = 'RoundedCornerShape(topStart = CornerSize(size = 24.0%), topEnd = CornerSize(size = 24.0%), bottomEnd = CornerSize(size = 24.0%), bottomStart = CornerSize(size = 24.0%))'
+    |  |  |-Node #7665 at (l=30.0, t=7017.0, r=312.0, b=7053.0)px
+    |  |  | Text = '[Poussée antirotation]'
+    |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |-Node #7666 at (l=30.0, t=7057.0, r=330.0, b=7112.0)px
+    |  |    Text = '[Progressif · Gainage · Musculation]'
+    |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |-Node #7668 at (l=16.0, t=7150.0, r=344.0, b=7462.0)px, Tag: 'exercise-catalogue-incline_pushup'
+    |  | Focused = 'false'
+    |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 26.0.dp), topEnd = CornerSize(size = 26.0.dp), bottomEnd = CornerSize(size = 26.0.dp), bottomStart = CornerSize(size = 26.0.dp))'
+    |  | Actions = [OnClick, RequestFocus]
+    |  | MergeDescendants = 'true'
+    |  |  |-Node #7670 at (l=16.0, t=7150.0, r=344.0, b=7300.0)px
+    |  |  | Shape = 'RectangleShape'
+    |  |  |  |-Node #7671 at (l=130.0, t=7160.0, r=230.0, b=7290.0)px
+    |  |  |    ContentDescription = '[Illustration du geste, vue de profil. Matériel : banc. Muscles principaux : Pectoraux, Haut des pectoraux, Triceps brachial, Deltoïde antérieur. Illustration synthétique rédigée en angles articulaires et relue visuellement ; elle n'est pas validée par un professionnel.]'
+    |  |  |    Shape = 'RoundedCornerShape(topStart = CornerSize(size = 24.0%), topEnd = CornerSize(size = 24.0%), bottomEnd = CornerSize(size = 24.0%), bottomStart = CornerSize(size = 24.0%))'
+    |  |  |-Node #7673 at (l=30.0, t=7314.0, r=330.0, b=7389.0)px
+    |  |  | Text = '[Pompes inclinées sur banc]'
+    |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |-Node #7674 at (l=30.0, t=7393.0, r=330.0, b=7448.0)px
+    |  |    Text = '[Progressif · Poids du corps · Échauffement / mobilité]'
+    |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |-Node #7676 at (l=16.0, t=7486.0, r=344.0, b=7768.0)px, Tag: 'exercise-catalogue-knee_pushup'
+    |  | Focused = 'false'
+    |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 26.0.dp), topEnd = CornerSize(size = 26.0.dp), bottomEnd = CornerSize(size = 26.0.dp), bottomStart = CornerSize(size = 26.0.dp))'
+    |  | Actions = [OnClick, RequestFocus]
+    |  | MergeDescendants = 'true'
+    |  |  |-Node #7678 at (l=16.0, t=7486.0, r=344.0, b=7636.0)px
+    |  |  | Shape = 'RectangleShape'
+    |  |  |  |-Node #7679 at (l=130.0, t=7496.0, r=230.0, b=7626.0)px
+    |  |  |    ContentDescription = '[Illustration du geste, vue de profil. Muscles principaux : Pectoraux, Haut des pectoraux, Triceps brachial, Deltoïde antérieur. Illustration synthétique rédigée en angles articulaires et relue visuellement ; elle n'est pas validée par un professionnel.]'
+    |  |  |    Shape = 'RoundedCornerShape(topStart = CornerSize(size = 24.0%), topEnd = CornerSize(size = 24.0%), bottomEnd = CornerSize(size = 24.0%), bottomStart = CornerSize(size = 24.0%))'
+    |  |  |-Node #7681 at (l=30.0, t=7650.0, r=330.0, b=7725.0)px
+    |  |  | Text = '[Pompes sur les genoux]'
+    |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |-Node #7682 at (l=30.0, t=7729.0, r=323.0, b=7754.0)px
+    |  |    Text = '[Progressif · Poids du corps]'
+    |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |-Node #7684 at (l=16.0, t=7792.0, r=344.0, b=8065.0)px, Tag: 'exercise-catalogue-scap_pushup'
+    |  | Focused = 'false'
+    |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 26.0.dp), topEnd = CornerSize(size = 26.0.dp), bottomEnd = CornerSize(size = 26.0.dp), bottomStart = CornerSize(size = 26.0.dp))'
+    |  | Actions = [OnClick, RequestFocus]
+    |  | MergeDescendants = 'true'
+    |  |  |-Node #7686 at (l=16.0, t=7792.0, r=344.0, b=7942.0)px
+    |  |  | Shape = 'RectangleShape'
+    |  |  |  |-Node #7687 at (l=130.0, t=7802.0, r=230.0, b=7932.0)px
+    |  |  |    ContentDescription = '[Illustration du geste, vue de profil. Muscles principaux : Dentelé antérieur. Illustration synthétique rédigée en angles articulaires et relue visuellement ; elle n'est pas validée par un professionnel.]'
+    |  |  |    Shape = 'RoundedCornerShape(topStart = CornerSize(size = 24.0%), topEnd = CornerSize(size = 24.0%), bottomEnd = CornerSize(size = 24.0%), bottomStart = CornerSize(size = 24.0%))'
+    |  |  |-Node #7689 at (l=30.0, t=7956.0, r=298.0, b=7992.0)px
+    |  |  | Text = '[Pompes scapulaires]'
+    |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |-Node #7690 at (l=30.0, t=7996.0, r=330.0, b=8051.0)px
+    |  |    Text = '[Progressif · Poids du corps · Échauffement / mobilité]'
+    |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |-Node #7692 at (l=16.0, t=8089.0, r=344.0, b=8401.0)px, Tag: 'exercise-catalogue-sit_stand'
+    |  | Focused = 'false'
+    |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 26.0.dp), topEnd = CornerSize(size = 26.0.dp), bottomEnd = CornerSize(size = 26.0.dp), bottomStart = CornerSize(size = 26.0.dp))'
+    |  | Actions = [OnClick, RequestFocus]
+    |  | MergeDescendants = 'true'
+    |  |  |-Node #7694 at (l=16.0, t=8089.0, r=344.0, b=8239.0)px
+    |  |  | Shape = 'RectangleShape'
+    |  |  |  |-Node #7695 at (l=130.0, t=8099.0, r=230.0, b=8229.0)px
+    |  |  |    ContentDescription = '[Illustration du geste, vue de profil. Matériel : banc. Muscles principaux : Quadriceps, Grand fessier. Illustration synthétique rédigée en angles articulaires et relue visuellement ; elle n'est pas validée par un professionnel.]'
+    |  |  |    Shape = 'RoundedCornerShape(topStart = CornerSize(size = 24.0%), topEnd = CornerSize(size = 24.0%), bottomEnd = CornerSize(size = 24.0%), bottomStart = CornerSize(size = 24.0%))'
+    |  |  |-Node #7697 at (l=30.0, t=8253.0, r=330.0, b=8328.0)px
+    |  |  | Text = '[Assis-debout sur banc]'
+    |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |-Node #7698 at (l=30.0, t=8332.0, r=330.0, b=8387.0)px
+    |  |    Text = '[Progressif · Poids du corps · Échauffement / mobilité]'
+    |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |-Node #7700 at (l=16.0, t=8425.0, r=344.0, b=8698.0)px, Tag: 'exercise-catalogue-reverse_lunge'
+    |  | Focused = 'false'
+    |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 26.0.dp), topEnd = CornerSize(size = 26.0.dp), bottomEnd = CornerSize(size = 26.0.dp), bottomStart = CornerSize(size = 26.0.dp))'
+    |  | Actions = [OnClick, RequestFocus]
+    |  | MergeDescendants = 'true'
+    |  |  |-Node #7702 at (l=16.0, t=8425.0, r=344.0, b=8575.0)px
+    |  |  | Shape = 'RectangleShape'
+    |  |  |  |-Node #7703 at (l=130.0, t=8435.0, r=230.0, b=8565.0)px
+    |  |  |    ContentDescription = '[Illustration du geste, vue de profil. Muscles principaux : Quadriceps, Grand fessier. Illustration synthétique rédigée en angles articulaires et relue visuellement ; elle n'est pas validée par un professionnel.]'
+    |  |  |    Shape = 'RoundedCornerShape(topStart = CornerSize(size = 24.0%), topEnd = CornerSize(size = 24.0%), bottomEnd = CornerSize(size = 24.0%), bottomStart = CornerSize(size = 24.0%))'
+    |  |  |-Node #7705 at (l=30.0, t=8589.0, r=201.0, b=8625.0)px
+    |  |  | Text = '[Fente arrière]'
+    |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |-Node #7706 at (l=30.0, t=8629.0, r=330.0, b=8684.0)px
+    |  |    Text = '[Progressif · Poids du corps · CrossFit / crosstraining]'
+    |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |-Node #7708 at (l=16.0, t=8722.0, r=344.0, b=8995.0)px, Tag: 'exercise-catalogue-split_squat'
+    |  | Focused = 'false'
+    |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 26.0.dp), topEnd = CornerSize(size = 26.0.dp), bottomEnd = CornerSize(size = 26.0.dp), bottomStart = CornerSize(size = 26.0.dp))'
+    |  | Actions = [OnClick, RequestFocus]
+    |  | MergeDescendants = 'true'
+    |  |  |-Node #7710 at (l=16.0, t=8722.0, r=344.0, b=8872.0)px
+    |  |  | Shape = 'RectangleShape'
+    |  |  |  |-Node #7711 at (l=130.0, t=8732.0, r=230.0, b=8862.0)px
+    |  |  |    ContentDescription = '[Illustration du geste, vue de profil. Muscles principaux : Quadriceps, Grand fessier. Illustration synthétique rédigée en angles articulaires et relue visuellement ; elle n'est pas validée par un professionnel.]'
+    |  |  |    Shape = 'RoundedCornerShape(topStart = CornerSize(size = 24.0%), topEnd = CornerSize(size = 24.0%), bottomEnd = CornerSize(size = 24.0%), bottomStart = CornerSize(size = 24.0%))'
+    |  |  |-Node #7713 at (l=30.0, t=8886.0, r=227.0, b=8922.0)px
+    |  |  | Text = '[Fente statique]'
+    |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |-Node #7714 at (l=30.0, t=8926.0, r=330.0, b=8981.0)px
+    |  |    Text = '[Progressif · Poids du corps · Musculation]'
+    |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |-Node #7716 at (l=16.0, t=9019.0, r=344.0, b=9292.0)px, Tag: 'exercise-catalogue-lateral_lunge'
+    |  | Focused = 'false'
+    |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 26.0.dp), topEnd = CornerSize(size = 26.0.dp), bottomEnd = CornerSize(size = 26.0.dp), bottomStart = CornerSize(size = 26.0.dp))'
+    |  | Actions = [OnClick, RequestFocus]
+    |  | MergeDescendants = 'true'
+    |  |  |-Node #7718 at (l=16.0, t=9019.0, r=344.0, b=9169.0)px
+    |  |  | Shape = 'RectangleShape'
+    |  |  |  |-Node #7719 at (l=130.0, t=9029.0, r=230.0, b=9159.0)px
+    |  |  |    ContentDescription = '[Illustration du geste, vue de face. Muscles principaux : Quadriceps, Grand fessier, Adducteurs. Illustration synthétique rédigée en angles articulaires et relue visuellement ; elle n'est pas validée par un professionnel.]'
+    |  |  |    Shape = 'RoundedCornerShape(topStart = CornerSize(size = 24.0%), topEnd = CornerSize(size = 24.0%), bottomEnd = CornerSize(size = 24.0%), bottomStart = CornerSize(size = 24.0%))'
+    |  |  |-Node #7721 at (l=30.0, t=9183.0, r=214.0, b=9219.0)px
+    |  |  | Text = '[Fente latérale]'
+    |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |-Node #7722 at (l=30.0, t=9223.0, r=330.0, b=9278.0)px
+    |  |    Text = '[Progressif · Poids du corps · Échauffement / mobilité]'
+    |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |-Node #7724 at (l=16.0, t=9316.0, r=344.0, b=9628.0)px, Tag: 'exercise-catalogue-step_up'
+    |  | Focused = 'false'
+    |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 26.0.dp), topEnd = CornerSize(size = 26.0.dp), bottomEnd = CornerSize(size = 26.0.dp), bottomStart = CornerSize(size = 26.0.dp))'
+    |  | Actions = [OnClick, RequestFocus]
+    |  | MergeDescendants = 'true'
+    |  |  |-Node #7726 at (l=16.0, t=9316.0, r=344.0, b=9466.0)px
+    |  |  | Shape = 'RectangleShape'
+    |  |  |  |-Node #7727 at (l=130.0, t=9326.0, r=230.0, b=9456.0)px
+    |  |  |    ContentDescription = '[Illustration du geste, vue de profil. Matériel : caisse. Muscles principaux : Quadriceps, Grand fessier. Illustration synthétique rédigée en angles articulaires et relue visuellement ; elle n'est pas validée par un professionnel.]'
+    |  |  |    Shape = 'RoundedCornerShape(topStart = CornerSize(size = 24.0%), topEnd = CornerSize(size = 24.0%), bottomEnd = CornerSize(size = 24.0%), bottomStart = CornerSize(size = 24.0%))'
+    |  |  |-Node #7729 at (l=30.0, t=9480.0, r=330.0, b=9555.0)px
+    |  |  | Text = '[Montée sur marche basse]'
+    |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |-Node #7730 at (l=30.0, t=9559.0, r=330.0, b=9614.0)px
+    |  |    Text = '[Progressif · Poids du corps · CrossFit / crosstraining]'
+    |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |-Node #7732 at (l=16.0, t=9652.0, r=344.0, b=9964.0)px, Tag: 'exercise-catalogue-hip_hinge'
+    |  | Focused = 'false'
+    |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 26.0.dp), topEnd = CornerSize(size = 26.0.dp), bottomEnd = CornerSize(size = 26.0.dp), bottomStart = CornerSize(size = 26.0.dp))'
+    |  | Actions = [OnClick, RequestFocus]
+    |  | MergeDescendants = 'true'
+    |  |  |-Node #7734 at (l=16.0, t=9652.0, r=344.0, b=9802.0)px
+    |  |  | Shape = 'RectangleShape'
+    |  |  |  |-Node #7735 at (l=130.0, t=9662.0, r=230.0, b=9792.0)px
+    |  |  |    ContentDescription = '[Illustration du geste, vue de profil. Muscles principaux : Ischio-jambiers, Grand fessier. Illustration synthétique rédigée en angles articulaires et relue visuellement ; elle n'est pas validée par un professionnel.]'
+    |  |  |    Shape = 'RoundedCornerShape(topStart = CornerSize(size = 24.0%), topEnd = CornerSize(size = 24.0%), bottomEnd = CornerSize(size = 24.0%), bottomStart = CornerSize(size = 24.0%))'
+    |  |  |-Node #7737 at (l=30.0, t=9816.0, r=330.0, b=9891.0)px
+    |  |  | Text = '[Charnière de hanche sans charge]'
+    |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |-Node #7738 at (l=30.0, t=9895.0, r=330.0, b=9950.0)px
+    |  |    Text = '[Progressif · Poids du corps · Échauffement / mobilité]'
+    |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |-Node #7739 at (l=16.0, t=9988.0, r=344.0, b=10072.0)px
+    |  | Focused = 'false'
+    |  | Role = 'Button'
+    |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+    |  | Actions = [OnClick, RequestFocus]
+    |  | MergeDescendants = 'true'
+    |  |  |-Node #7741 at (l=40.0, t=9996.0, r=320.0, b=10064.0)px
+    |  |    Text = '[Afficher 30 exercices de plus]'
+    |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |-Node #7742 at (l=16.0, t=10096.0, r=344.0, b=10132.0)px
+    |  | Text = '[Séances compatibles]'
+    |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |-Node #7743 at (l=16.0, t=10156.0, r=344.0, b=10407.0)px
+    |    HorizontalScrollAxisRange = 'ScrollAxisRange(value=0.0, maxValue=356.0, reverseScrolling=false)'
+    |    IsTraversalGroup = 'true'
+    |    Shape = 'androidx.compose.foundation.HorizontalScrollableClipShape@363f0c24'
+    |    Actions = [ScrollBy, ScrollByOffset]
+    |     |-Node #7744 at (l=16.0, t=10156.0, r=236.0, b=10407.0)px
+    |     | Focused = 'false'
+    |     | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 24.0.dp), topEnd = CornerSize(size = 24.0.dp), bottomEnd = CornerSize(size = 24.0.dp), bottomStart = CornerSize(size = 24.0.dp))'
+    |     | Actions = [OnClick, RequestFocus]
+    |     | MergeDescendants = 'true'
+    |     |  |-Node #7745 at (l=16.0, t=10156.0, r=236.0, b=10407.0)px
+    |     |    Shape = 'RectangleShape'
+    |     |     |-Node #7747 at (l=32.0, t=10172.0, r=125.0, b=10200.0)px
+    |     |     | Text = '[SÉANCE]'
+    |     |     | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |     |     |-Node #7748 at (l=32.0, t=10206.0, r=220.0, b=10282.0)px
+    |     |     | Text = '[Jambes au poids du corps]'
+    |     |     | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |     |     |-Node #7749 at (l=32.0, t=10288.0, r=220.0, b=10391.0)px
+    |     |       Text = '[Échauffement, exercices et retour au calme]'
+    |     |       Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |     |-Node #7750 at (l=248.0, t=10156.0, r=468.0, b=10407.0)px
+    |     | Focused = 'false'
+    |     | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 24.0.dp), topEnd = CornerSize(size = 24.0.dp), bottomEnd = CornerSize(size = 24.0.dp), bottomStart = CornerSize(size = 24.0.dp))'
+    |     | Actions = [OnClick, RequestFocus]
+    |     | MergeDescendants = 'true'
+    |     |  |-Node #7751 at (l=248.0, t=10156.0, r=468.0, b=10407.0)px
+    |     |    Shape = 'RectangleShape'
+    |     |     |-Node #7753 at (l=264.0, t=10172.0, r=357.0, b=10200.0)px
+    |     |     | Text = '[SÉANCE]'
+    |     |     | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |     |     |-Node #7754 at (l=264.0, t=10206.0, r=452.0, b=10282.0)px
+    |     |     | Text = '[Prise de repères · corps entier]'
+    |     |     | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |     |     |-Node #7755 at (l=264.0, t=10288.0, r=452.0, b=10391.0)px
+    |     |       Text = '[Échauffement, exercices et retour au calme]'
+    |     |       Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |     |-Node #7756 at (l=480.0, t=10156.0, r=700.0, b=10406.0)px
+    |       Focused = 'false'
+    |       Shape = 'RoundedCornerShape(topStart = CornerSize(size = 24.0.dp), topEnd = CornerSize(size = 24.0.dp), bottomEnd = CornerSize(size = 24.0.dp), bottomStart = CornerSize(size = 24.0.dp))'
+    |       Actions = [OnClick, RequestFocus]
+    |       MergeDescendants = 'true'
+    |        |-Node #7757 at (l=480.0, t=10156.0, r=700.0, b=10406.0)px
+    |          Shape = 'RectangleShape'
+    |           |-Node #7759 at (l=496.0, t=10172.0, r=589.0, b=10200.0)px
+    |           | Text = '[SÉANCE]'
+    |           | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |           |-Node #7760 at (l=496.0, t=10206.0, r=684.0, b=10281.0)px
+    |           | Text = '[Mobilité et contrôle]'
+    |           | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |           |-Node #7761 at (l=496.0, t=10287.0, r=684.0, b=10390.0)px
+    |             Text = '[Échauffement, exercices et retour au calme]'
+    |             Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |-Node #5896 at (l=16.0, t=0.0, r=192.0, b=50.0)px, Tag: 'nav-assistant'
+    | ContentDescription = '[Assistant]'
+    | Focused = 'false'
+    | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+    | Actions = [OnClick, RequestFocus]
+    | MergeDescendants = 'true'
+    |  |-Node #5897 at (l=30.0, t=8.0, r=178.0, b=42.0)px
+    |    Shape = 'RectangleShape'
+    |     |-Node #5899 at (l=54.0, t=8.0, r=178.0, b=42.0)px
+    |       Text = '[Assistant]'
+    |       Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |-Node #5901 at (l=212.0, t=5.0, r=252.0, b=45.0)px, Tag: 'top-sync'
+    | Focused = 'false'
+    | Role = 'Button'
+    | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+    | Actions = [OnClick, RequestFocus]
+    | MergeDescendants = 'true'
+    |  |-Node #5902 at (l=221.0, t=14.0, r=243.0, b=36.0)px
+    |    ContentDescription = '[Synchronisation]'
+    |    Role = 'Image'
+    |-Node #5903 at (l=260.0, t=5.0, r=300.0, b=45.0)px, Tag: 'top-settings'
+    | Focused = 'false'
+    | Role = 'Button'
+    | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+    | Actions = [OnClick, RequestFocus]
+    | MergeDescendants = 'true'
+    |  |-Node #5904 at (l=269.0, t=14.0, r=291.0, b=36.0)px
+    |    ContentDescription = '[Paramètres]'
+    |    Role = 'Image'
+    |-Node #5905 at (l=308.0, t=5.0, r=348.0, b=45.0)px, Tag: 'find-feature'
+    | Focused = 'false'
+    | Role = 'Button'
+    | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+    | Actions = [OnClick, RequestFocus]
+    | MergeDescendants = 'true'
+    |  |-Node #5906 at (l=317.0, t=14.0, r=339.0, b=36.0)px
+    |    ContentDescription = '[Rechercher]'
+    |    Role = 'Image'
+    |-Node #5914 at (l=0.0, t=616.0, r=360.0, b=616.0)px, Tag: 'global-receipt-dock'
+    |-Node #5917 at (l=12.0, t=640.0, r=348.0, b=794.0)px, Tag: 'primary-navigation'
+    | IsContainer = 'true'
+    | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 30.0.dp), topEnd = CornerSize(size = 30.0.dp), bottomEnd = CornerSize(size = 30.0.dp), bottomStart = CornerSize(size = 30.0.dp))'
+    |  |-Node #5918 at (l=18.0, t=662.0, r=342.0, b=788.0)px
+    |    [SelectableGroup]
+    |     |-Node #5920 at (l=18.0, t=662.0, r=180.0, b=725.0)px, Tag: 'nav-today'
+    |     | ContentDescription = '[Jour]'
+    |     | Focused = 'false'
+    |     | Role = 'Tab'
+    |     | Selected = 'false'
+    |     | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 22.0.dp), topEnd = CornerSize(size = 22.0.dp), bottomEnd = CornerSize(size = 22.0.dp), bottomStart = CornerSize(size = 22.0.dp))'
+    |     | Actions = [OnClick, RequestFocus]
+    |     | MergeDescendants = 'true'
+    |     |  |-Node #5921 at (l=87.0, t=668.0, r=111.0, b=692.0)px
+    |     |  |-Node #5922 at (l=20.0, t=694.0, r=178.0, b=719.0)px, Tag: 'nav-label-today'
+    |     |    Text = '[Jour]'
+    |     |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |     |-Node #5923 at (l=180.0, t=662.0, r=342.0, b=725.0)px, Tag: 'nav-training'
+    |     | ContentDescription = '[Entraîner]'
+    |     | Focused = 'false'
+    |     | Role = 'Tab'
+    |     | Selected = 'true'
+    |     | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 22.0.dp), topEnd = CornerSize(size = 22.0.dp), bottomEnd = CornerSize(size = 22.0.dp), bottomStart = CornerSize(size = 22.0.dp))'
+    |     | Actions = [OnClick, RequestFocus]
+    |     | MergeDescendants = 'true'
+    |     |  |-Node #5924 at (l=247.8, t=664.8, r=271.8, b=688.8)px
+    |     |  |-Node #5925 at (l=182.0, t=694.0, r=340.0, b=719.0)px, Tag: 'nav-label-training'
+    |     |    Text = '[Entraîner]'
+    |     |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |     |-Node #5927 at (l=18.0, t=725.0, r=180.0, b=788.0)px, Tag: 'nav-map'
+    |     | ContentDescription = '[Explorer]'
+    |     | Focused = 'false'
+    |     | Role = 'Tab'
+    |     | Selected = 'false'
+    |     | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 22.0.dp), topEnd = CornerSize(size = 22.0.dp), bottomEnd = CornerSize(size = 22.0.dp), bottomStart = CornerSize(size = 22.0.dp))'
+    |     | Actions = [OnClick, RequestFocus]
+    |     | MergeDescendants = 'true'
+    |     |  |-Node #5928 at (l=87.0, t=731.0, r=111.0, b=755.0)px
+    |     |  |-Node #5929 at (l=20.0, t=757.0, r=178.0, b=782.0)px, Tag: 'nav-label-map'
+    |     |    Text = '[Explorer]'
+    |     |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |     |-Node #5930 at (l=180.0, t=725.0, r=342.0, b=788.0)px, Tag: 'nav-health'
+    |       ContentDescription = '[Corps]'
+    |       Focused = 'false'
+    |       Role = 'Tab'
+    |       Selected = 'false'
+    |       Shape = 'RoundedCornerShape(topStart = CornerSize(size = 22.0.dp), topEnd = CornerSize(size = 22.0.dp), bottomEnd = CornerSize(size = 22.0.dp), bottomStart = CornerSize(size = 22.0.dp))'
+    |       Actions = [OnClick, RequestFocus]
+    |       MergeDescendants = 'true'
+    |        |-Node #5931 at (l=249.0, t=731.0, r=273.0, b=755.0)px
+    |        |-Node #5932 at (l=182.0, t=757.0, r=340.0, b=782.0)px, Tag: 'nav-label-health'
+    |          Text = '[Corps]'
+    |          Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |-Node #5933 at (l=146.0, t=622.0, r=214.0, b=690.0)px, Tag: 'dock-orb'
+      ContentDescription = '[Lancer la séance du jour]'
+      CustomActions = '[CustomAccessibilityAction(label=Séance du jour, action=com.programmesport.adaptive.Shell2027Kt$$Lambda/0x00007f3da0ce2268@2a2a0f2b), CustomAccessibilityAction(label=Activité libre, action=com.programmesport.adaptive.Shell2027Kt$$Lambda/0x00007f3da0ce2268@74ad8b54), CustomAccessibilityAction(label=Douleur, action=com.programmesport.adaptive.Shell2027Kt$$Lambda/0x00007f3da0ce2268@4dc3cb9e), CustomAccessibilityAction(label=Revue de semaine, action=com.programmesport.adaptive.Shell2027Kt$$Lambda/0x00007f3da0ce2268@572831c), CustomAccessibilityAction(label=Nouvelle ambition, action=com.programmesport.adaptive.Shell2027Kt$$Lambda/0x00007f3da0ce2268@7f5b97ce), CustomAccessibilityAction(label=Assistant, action=com.programmesport.adaptive.Shell2027Kt$$Lambda/0x00007f3da0ce2268@6734545a)]'
+      Focused = 'false'
+      Role = 'Button'
+      Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+      StateDescription = 'Rien n'attend'
+      Actions = [OnClick, OnLongClick, RequestFocus]
+      MergeDescendants = 'true'

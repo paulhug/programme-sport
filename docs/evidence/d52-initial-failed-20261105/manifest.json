@@ -1,0 +1,318 @@
+{
+  "source": "70e74b08d8548f823a075572a86e3bced504b5d5",
+  "archiveSha256": "d7373a39b0e80f02b8825b356b05feb4cc9886e69ab75f63199e209c7394aaf2",
+  "originals": [
+    {
+      "origin": "/workspace/qualification-d52-map-opening-20261105/README.md",
+      "member": "run/README.md",
+      "bytes": 1307,
+      "sha256": "8a0caecad6d18eb727eea2dd418b0536eff65c03eac0fb154717995524ff2acf"
+    },
+    {
+      "origin": "/workspace/qualification-d52-map-opening-20261105/SUMMARY.json",
+      "member": "run/SUMMARY.json",
+      "bytes": 1565,
+      "sha256": "bbb8d8e28f1eec491d7f3fe564339d25b8d515f84ce7794a87c887be1ccd6c8e"
+    },
+    {
+      "origin": "/workspace/qualification-d52-map-opening-20261105/cases.json",
+      "member": "run/cases.json",
+      "bytes": 406,
+      "sha256": "75859c87ac84fb59cedd75d18049968f925a70478d45d48bf09370d07f1b658b"
+    },
+    {
+      "origin": "/workspace/qualification-d52-map-opening-20261105/collect.py",
+      "member": "run/collect.py",
+      "bytes": 6172,
+      "sha256": "b3eb4c6300148920d472c54b8dbc68c6328ce9a57f7110070b43e2a6e6e505b1"
+    },
+    {
+      "origin": "/workspace/qualification-d52-map-opening-20261105/disk-policy.json",
+      "member": "run/disk-policy.json",
+      "bytes": 190,
+      "sha256": "6461cb14f7fb1c9db319e2d20d43917a695adb0f76c8ac2db693e3c9e8388fbe"
+    },
+    {
+      "origin": "/workspace/qualification-d52-map-opening-20261105/exit.json",
+      "member": "run/exit.json",
+      "bytes": 1066,
+      "sha256": "7365d0dbc5f99f87c0645a5ee879b6c31cb0dc80f854651b21de64600a50bee2"
+    },
+    {
+      "origin": "/workspace/qualification-d52-map-opening-20261105/expected-selection.json",
+      "member": "run/expected-selection.json",
+      "bytes": 2105,
+      "sha256": "7552e73ca0beafaa5f54f900bc5fe8597048886d7ec2167dcbd8eab82c3736f0"
+    },
+    {
+      "origin": "/workspace/qualification-d52-map-opening-20261105/fresh.init.gradle",
+      "member": "run/fresh.init.gradle",
+      "bytes": 916,
+      "sha256": "4c9c57e76a41b767e5d8ad26e45fabec3553ba8f5fe424ef4d6d125f47f617cc"
+    },
+    {
+      "origin": "/workspace/qualification-d52-map-opening-20261105/gradle.log",
+      "member": "run/gradle.log",
+      "bytes": 383070,
+      "sha256": "54acfdf66ccccf7a53f25f7d8b5f048f7b651e53eb45f245448bd7742a2a4ce2"
+    },
+    {
+      "origin": "/workspace/qualification-d52-map-opening-20261105/helpers-sha256.json",
+      "member": "run/helpers-sha256.json",
+      "bytes": 711,
+      "sha256": "59915090e5894129bc466e8c41e79f1a17ca843a955dc9efa6e3e0b6eb8ea9eb"
+    },
+    {
+      "origin": "/workspace/qualification-d52-map-opening-20261105/invocation.json",
+      "member": "run/invocation.json",
+      "bytes": 1132,
+      "sha256": "b6ec425494ce02ff0f15d3ec473a9e333535ec20bf31da172b6cea02fe645f44"
+    },
+    {
+      "origin": "/workspace/qualification-d52-map-opening-20261105/lint-results-debug.xml",
+      "member": "run/lint-results-debug.xml",
+      "bytes": 108729,
+      "sha256": "1edfb1370884641640c1fea3ce3117485def587b1aec381bbc2155198996cac6"
+    },
+    {
+      "origin": "/workspace/qualification-d52-map-opening-20261105/prepare-source.py",
+      "member": "run/prepare-source.py",
+      "bytes": 5103,
+      "sha256": "fb4c4d9a9e171491a99e636699d685521a741ff00e541e4c6dd469b7fcf8bee1"
+    },
+    {
+      "origin": "/workspace/qualification-d52-map-opening-20261105/prepared-inputs.json",
+      "member": "run/prepared-inputs.json",
+      "bytes": 2337,
+      "sha256": "6114653d7966c1150287796044bd546eadd130e12032c721d56c05c5d5181d26"
+    },
+    {
+      "origin": "/workspace/qualification-d52-map-opening-20261105/process-exit.json",
+      "member": "run/process-exit.json",
+      "bytes": 211,
+      "sha256": "e04f94d55aa0df0aa6edd2fcc5fc26ea7a0966f66cf75e9c93b740bfd4e185b3"
+    },
+    {
+      "origin": "/workspace/qualification-d52-map-opening-20261105/process.json",
+      "member": "run/process.json",
+      "bytes": 51,
+      "sha256": "fd40200e636dbb3d9ae4ee429f606f5eef046c7359d46dfff8b0d4f829cd18d6"
+    },
+    {
+      "origin": "/workspace/qualification-d52-map-opening-20261105/run.py",
+      "member": "run/run.py",
+      "bytes": 5707,
+      "sha256": "f12dbb9fc8081a99272aeb10bf9a4334289bae5fe59be8615669941aa524615a"
+    },
+    {
+      "origin": "/workspace/qualification-d52-map-opening-20261105/runner-pins.json",
+      "member": "run/runner-pins.json",
+      "bytes": 809,
+      "sha256": "b0fb63480f907491ea2111d76bec679f95648080142acadb7b7d944109047d38"
+    },
+    {
+      "origin": "/workspace/qualification-d52-map-opening-20261105/selection.json",
+      "member": "run/selection.json",
+      "bytes": 519,
+      "sha256": "38bfe7dc35abf127f6c1f40032272dd91efeb0bbf4de1ec95035a792bc8d5037"
+    },
+    {
+      "origin": "/workspace/qualification-d52-map-opening-20261105/source-after.json",
+      "member": "run/source-after.json",
+      "bytes": 206,
+      "sha256": "f83c74be86c052df1bdbe5daf9a71f045e3a62933349004a3f301c1954ecb394"
+    },
+    {
+      "origin": "/workspace/qualification-d52-map-opening-20261105/source-before.json",
+      "member": "run/source-before.json",
+      "bytes": 921034,
+      "sha256": "8ca14b695fd53bcb00af58e82357222e3355c0389f29d2070c27f12fc3eff202"
+    },
+    {
+      "origin": "/workspace/qualification-d52-map-opening-20261105/test-contract.json",
+      "member": "run/test-contract.json",
+      "bytes": 1710,
+      "sha256": "544ae03683a773927d61462d98644bc18affd6f7d4dafb1b302529bedc9fd01a"
+    },
+    {
+      "origin": "/tmp/qualification-d52-map-opening-20261105/binary/app-ui/output-events.bin",
+      "member": "reports/binary/app-ui/output-events.bin",
+      "bytes": 109,
+      "sha256": "3dec263b8338c62a12bb75c7002e6963c8d31b63f4b711818fb3d80e3ea3d46d"
+    },
+    {
+      "origin": "/tmp/qualification-d52-map-opening-20261105/binary/app-ui/results-generic.bin",
+      "member": "reports/binary/app-ui/results-generic.bin",
+      "bytes": 22580,
+      "sha256": "4568a7db557007f4d8e804925e18bb94987bac1ae4f5aa012faefac248c6e07b"
+    },
+    {
+      "origin": "/tmp/qualification-d52-map-opening-20261105/html/app-ui/com.programmesport.adaptive.MapOpeningPresentationJourneyTest/index.html",
+      "member": "reports/html/app-ui/com.programmesport.adaptive.MapOpeningPresentationJourneyTest/index.html",
+      "bytes": 3731,
+      "sha256": "1242ae8514900fa7a2ca9fb102cf2d9c3b9e955470a2f2dc74d2fc4eb107ad7f"
+    },
+    {
+      "origin": "/tmp/qualification-d52-map-opening-20261105/html/app-ui/com.programmesport.adaptive.MapOpeningPresentationJourneyTest/onlyVisibleResumedTimeRevealsTheMessageAndTheCurrentLateReadyClearsIt.html",
+      "member": "reports/html/app-ui/com.programmesport.adaptive.MapOpeningPresentationJourneyTest/onlyVisibleResumedTimeRevealsTheMessageAndTheCurrentLateReadyClearsIt.html",
+      "bytes": 8551,
+      "sha256": "35514b4c4ae17a701474eacf9aeb8e9da83d01005e7bdc59b2cb739d1312a189"
+    },
+    {
+      "origin": "/tmp/qualification-d52-map-opening-20261105/html/app-ui/com.programmesport.adaptive.OutdoorRecordingWithoutNativeMapJourneyTest/index.html",
+      "member": "reports/html/app-ui/com.programmesport.adaptive.OutdoorRecordingWithoutNativeMapJourneyTest/index.html",
+      "bytes": 3814,
+      "sha256": "c11cbfe811b9afec4841314b43a04e1b7dfe98fad64ea3886a652ff40c0c1105"
+    },
+    {
+      "origin": "/tmp/qualification-d52-map-opening-20261105/html/app-ui/com.programmesport.adaptive.OutdoorRecordingWithoutNativeMapJourneyTest/realGpsRecordingClockAndJournalContinueWhenNativeMapCannotInitializeOnTheHost.html",
+      "member": "reports/html/app-ui/com.programmesport.adaptive.OutdoorRecordingWithoutNativeMapJourneyTest/realGpsRecordingClockAndJournalContinueWhenNativeMapCannotInitializeOnTheHost.html",
+      "bytes": 17416,
+      "sha256": "8ebc45190dc22db7b398753769d40fca0aeeb19bf7278d1bc630f2b642a7ccfb"
+    },
+    {
+      "origin": "/tmp/qualification-d52-map-opening-20261105/html/app-ui/css/base-style.css",
+      "member": "reports/html/app-ui/css/base-style.css",
+      "bytes": 2819,
+      "sha256": "57e77adec7c2caa9fea27fe15eb69f426edb930cc59ec48158457d7d07dbe4b5"
+    },
+    {
+      "origin": "/tmp/qualification-d52-map-opening-20261105/html/app-ui/css/style.css",
+      "member": "reports/html/app-ui/css/style.css",
+      "bytes": 2166,
+      "sha256": "caee7b8535e0ae835c5fa62c7d97d3d79621792a7e626ecf7cab6077db85f9d7"
+    },
+    {
+      "origin": "/tmp/qualification-d52-map-opening-20261105/html/app-ui/index.html",
+      "member": "reports/html/app-ui/index.html",
+      "bytes": 4180,
+      "sha256": "879e6e11c0bcc0eaa8b2ec15b8ccf347e8bed05b03b0a2586362676068897d66"
+    },
+    {
+      "origin": "/tmp/qualification-d52-map-opening-20261105/html/app-ui/js/report.js",
+      "member": "reports/html/app-ui/js/report.js",
+      "bytes": 9362,
+      "sha256": "1bbaf1762dcdd4f5b1f8f7ad9b398d24e53fdf12f9ddcd4c4c785458ecf4badd"
+    },
+    {
+      "origin": "/tmp/qualification-d52-map-opening-20261105/junit/app-ui/TEST-com.programmesport.adaptive.MapOpeningPresentationJourneyTest.xml",
+      "member": "reports/junit/app-ui/TEST-com.programmesport.adaptive.MapOpeningPresentationJourneyTest.xml",
+      "bytes": 6750,
+      "sha256": "263b85f6bf66a20f9a8fdf066dd876fe09169551b54442732c476fd129b3efed"
+    },
+    {
+      "origin": "/tmp/qualification-d52-map-opening-20261105/junit/app-ui/TEST-com.programmesport.adaptive.OutdoorRecordingWithoutNativeMapJourneyTest.xml",
+      "member": "reports/junit/app-ui/TEST-com.programmesport.adaptive.OutdoorRecordingWithoutNativeMapJourneyTest.xml",
+      "bytes": 9890,
+      "sha256": "9bdfca56badb92936f9c01b5c3c3cd6f46207e2f4989f65bc64a680f816bf5e9"
+    },
+    {
+      "origin": "/tmp/qualification-d52-map-opening-20261105/observer/events.jsonl",
+      "member": "reports/observer/events.jsonl",
+      "bytes": 1129,
+      "sha256": "5e52bb20be3da5dab48f7b0df268df57ec4841af7f40fa9f1a83520cb38db6e9"
+    },
+    {
+      "origin": "/tmp/qualification-d52-map-opening-20261105/observer/gradle.log",
+      "member": "reports/observer/gradle.log",
+      "bytes": 382982,
+      "sha256": "cecf6454d895f813b3e30167126e4cb80be34b2eff27eb5ba3bf565e34b74d9a"
+    },
+    {
+      "origin": "/tmp/qualification-d52-map-opening-20261105/observer/result.json",
+      "member": "reports/observer/result.json",
+      "bytes": 1047,
+      "sha256": "37d273830e6013510d886b22e7a59ebdbea15b404cd07b50e1129d5ee0cb7a44"
+    },
+    {
+      "origin": "/workspace/d52-map-opening-message-evidence/INDEPENDENT-PRODUCTION-REVIEW.json",
+      "member": "a/INDEPENDENT-PRODUCTION-REVIEW.json",
+      "bytes": 3655,
+      "sha256": "82c567a9e1029586e5e1e403cee8eeb45e43770a564e3048501a0c30993d1b8b"
+    },
+    {
+      "origin": "/workspace/d52-map-opening-message-evidence/RECEIPT.md",
+      "member": "a/RECEIPT.md",
+      "bytes": 2763,
+      "sha256": "a656133692de53c8086d0911c798f2d9dcc5c2a048e761bd57725928e05de598"
+    },
+    {
+      "origin": "/workspace/d52-map-opening-message-evidence/manifest.json",
+      "member": "a/manifest.json",
+      "bytes": 1390,
+      "sha256": "9b39003e72205d014015fa4d9d66fb380a321855b515e0d3151c8ad4d39aa48d"
+    },
+    {
+      "origin": "/workspace/d52-map-opening-message-evidence/prod-only.patch",
+      "member": "a/prod-only.patch",
+      "bytes": 12135,
+      "sha256": "61fdfc77f706421416dd2478681b50a407874491d435066add417c1fbb6abbc6"
+    },
+    {
+      "origin": "/workspace/d52-presentation-test-evidence/LAYOUT-SUPPLEMENT-RECEIPT.json",
+      "member": "b/LAYOUT-SUPPLEMENT-RECEIPT.json",
+      "bytes": 1273,
+      "sha256": "293b26935937f5a79d736746004c2b9382bbd737a3e01681a7ecfea137f419b7"
+    },
+    {
+      "origin": "/workspace/d52-presentation-test-evidence/README.md",
+      "member": "b/README.md",
+      "bytes": 941,
+      "sha256": "e92186e60ad70a11d20da75b1ad41de12f186b7c7bc4e946e382b2faa1b954be"
+    },
+    {
+      "origin": "/workspace/d52-presentation-test-evidence/initial-70e-failure.xml",
+      "member": "b/initial-70e-failure.xml",
+      "bytes": 6750,
+      "sha256": "263b85f6bf66a20f9a8fdf066dd876fe09169551b54442732c476fd129b3efed"
+    },
+    {
+      "origin": "/workspace/d52-presentation-test-evidence/layout-idle-diagnostic-supplement.patch",
+      "member": "b/layout-idle-diagnostic-supplement.patch",
+      "bytes": 4191,
+      "sha256": "47de62a800722fb41537e0d53613ab249f18bcd9a577d2d870a1f2cd04d58281"
+    },
+    {
+      "origin": "/workspace/d52-presentation-test-evidence/manifest.json",
+      "member": "b/manifest.json",
+      "bytes": 2148,
+      "sha256": "2e2144b96d417a853821e6e7d9356d64a741f8a24fbb65cba9a2585c7c77425b"
+    },
+    {
+      "origin": "/workspace/d52-presentation-test-evidence/test-only.patch",
+      "member": "b/test-only.patch",
+      "bytes": 5801,
+      "sha256": "88309a0ee0167b17c3c62aad1953927ca411a319460bbdc658b22ed5688c0aa9"
+    },
+    {
+      "origin": "/workspace/d52-recording-without-native-map-evidence/CurrentLocationTransport-4.17.javap.txt",
+      "member": "c/CurrentLocationTransport-4.17.javap.txt",
+      "bytes": 7127,
+      "sha256": "a164cc88d8f4d90fb663af0db4b103b779d8bcad0a0c120db139777110181b8e"
+    },
+    {
+      "origin": "/workspace/d52-recording-without-native-map-evidence/RECEPTION-PREPARED.json",
+      "member": "c/RECEPTION-PREPARED.json",
+      "bytes": 2546,
+      "sha256": "6b670ebac2f4c7e8ad460119098d59852bec870d6d1d10d46138f00bf80f1cff"
+    },
+    {
+      "origin": "/workspace/d52-recording-without-native-map-evidence/ShadowLocationManager-4.17.javap.txt",
+      "member": "c/ShadowLocationManager-4.17.javap.txt",
+      "bytes": 120532,
+      "sha256": "54002a2abd8b286b5032bc1128611b1729719270c9c95c432c888b3f3c3c7dbd"
+    },
+    {
+      "origin": "/workspace/d52-recording-without-native-map-evidence/provider-bootstrap-supplement.patch",
+      "member": "c/provider-bootstrap-supplement.patch",
+      "bytes": 7613,
+      "sha256": "1c2a8aeeffc3921bf3570016eaece79c0591324dd7dd5c8fb050c35e2eb93617"
+    },
+    {
+      "origin": "/workspace/d52-recording-without-native-map-evidence/test-only.patch",
+      "member": "c/test-only.patch",
+      "bytes": 10949,
+      "sha256": "3bb11c166c8eeedd183492c3dc125d245a16ecb062541b71ffff92b354735c21"
+    }
+  ]
+}

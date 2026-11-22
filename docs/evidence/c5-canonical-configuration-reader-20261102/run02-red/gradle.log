@@ -1,0 +1,229 @@
+Preflight workspace free bytes=3573829632; required=1610612736
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.6.0/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :domain-model:checkKotlinGradlePluginConfigurationErrors SKIPPED
+
+> Task :domain-model:compileKotlin
+w: file:///workspace/c5-canonical-configuration-reader/domain-model/src/main/kotlin/com/programmesport/AssistantMemory.kt:57:50 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///workspace/c5-canonical-configuration-reader/domain-model/src/main/kotlin/com/programmesport/AssistantMemory.kt:60:75 Unnecessary non-null assertion (!!) on a non-null receiver of type 'MatchResult'.
+w: file:///workspace/c5-canonical-configuration-reader/domain-model/src/main/kotlin/com/programmesport/healtharchive/HealthBrowseProjection.kt:65:14 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///workspace/c5-canonical-configuration-reader/domain-model/src/main/kotlin/com/programmesport/healtharchive/HealthBrowseProjection.kt:65:21 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///workspace/c5-canonical-configuration-reader/domain-model/src/main/kotlin/com/programmesport/healtharchive/HealthIntervalTotals.kt:71:68 Unnecessary non-null assertion (!!) on a non-null receiver of type 'HealthDashboardValue'.
+w: file:///workspace/c5-canonical-configuration-reader/domain-model/src/main/kotlin/com/programmesport/healtharchive/HealthSleepSummary.kt:43:31 Unnecessary non-null assertion (!!) on a non-null receiver of type 'JsonPrimitive'.
+
+> Task :domain-model:compileJava NO-SOURCE
+> Task :domain-model:processResources NO-SOURCE
+> Task :domain-model:classes UP-TO-DATE
+> Task :domain-model:jar
+> Task :engine-core:checkKotlinGradlePluginConfigurationErrors SKIPPED
+
+> Task :engine-core:compileKotlin
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/main/kotlin/com/programmesport/CandidateCapacityReader.kt:174:25 Condition is always 'true'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/main/kotlin/com/programmesport/CandidateCapacityReader.kt:177:50 Condition is always 'true'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/main/kotlin/com/programmesport/CapabilityCatalog.kt:139:148 'when' is exhaustive so 'else' is redundant here.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/main/kotlin/com/programmesport/CapabilityCatalog.kt:149:21 'when' is exhaustive so 'else' is redundant here.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/main/kotlin/com/programmesport/CoachPeriodization.kt:105:40 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Long'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/main/kotlin/com/programmesport/CoachPeriodization.kt:105:64 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Long'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/main/kotlin/com/programmesport/GoalProgress.kt:110:67 Unnecessary safe call on a non-null receiver of type 'BenchmarkProtocol'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/main/kotlin/com/programmesport/GoalProgress.kt:110:104 Unnecessary safe call on a non-null receiver of type 'BenchmarkProtocol'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/main/kotlin/com/programmesport/GoalProgress.kt:111:69 Unnecessary safe call on a non-null receiver of type 'BenchmarkProtocol'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/main/kotlin/com/programmesport/GoalProgress.kt:112:41 Unnecessary safe call on a non-null receiver of type 'BenchmarkProtocol'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/main/kotlin/com/programmesport/HyroxPrograms.kt:216:48 Unnecessary safe call on a non-null receiver of type 'ExerciseExposure'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/main/kotlin/com/programmesport/HyroxPrograms.kt:217:51 Unnecessary safe call on a non-null receiver of type 'ExerciseExposure'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/main/kotlin/com/programmesport/HyroxPrograms.kt:305:31 Condition is always 'true'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/main/kotlin/com/programmesport/HyroxPrograms.kt:307:41 Condition is always 'true'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/main/kotlin/com/programmesport/LiveSuggestions.kt:252:54 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Load'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/main/kotlin/com/programmesport/PaceQuestions.kt:105:54 Condition is always 'true'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/main/kotlin/com/programmesport/RouteDuration.kt:94:104 Condition is always 'true'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/main/kotlin/com/programmesport/RouteMath.kt:59:64 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Double'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/main/kotlin/com/programmesport/RunningPrograms.kt:128:107 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Activity'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/main/kotlin/com/programmesport/SelfCompute.kt:352:33 Condition is always 'true'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/main/kotlin/com/programmesport/SelfCompute.kt:352:53 Condition is always 'true'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/main/kotlin/com/programmesport/SessionOnDemand.kt:388:99 Unnecessary non-null assertion (!!) on a non-null receiver of type 'RunSessionsOnDemand.Kind'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/main/kotlin/com/programmesport/SessionOnDemand.kt:805:17 Unnecessary safe call on a non-null receiver of type 'Plan'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/main/kotlin/com/programmesport/SessionOnDemandConversation.kt:225:31 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionKind'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/main/kotlin/com/programmesport/SessionReducer.kt:179:41 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Step'.
+
+> Task :engine-core:compileJava NO-SOURCE
+> Task :engine-core:processResources
+> Task :engine-core:classes
+> Task :engine-core:jar
+> Task :content:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :content:compileKotlin
+> Task :content:compileJava NO-SOURCE
+> Task :content:processResources
+> Task :content:classes
+> Task :content:jar
+
+> Task :engine-core:compileTestKotlin
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/AssessmentBatteryTypedCausesTest.kt:172:36 Unnecessary non-null assertion (!!) on a non-null receiver of type 'RemovedTestFact'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/AssessmentBatteryTypedCausesTest.kt:352:42 Unnecessary non-null assertion (!!) on a non-null receiver of type 'RemovedTestFact'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/AssessmentBatteryTypedCausesTest.kt:387:46 Unnecessary non-null assertion (!!) on a non-null receiver of type 'RecordedCoursePace'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/AssessmentBatteryTypedCausesTest.kt:390:49 Unnecessary non-null assertion (!!) on a non-null receiver of type 'TrialPreparation'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/AssessmentBatteryTypedCausesTest.kt:391:49 Unnecessary non-null assertion (!!) on a non-null receiver of type 'TrialPreparation'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/AssessmentBatteryTypedCausesTest.kt:392:49 Unnecessary non-null assertion (!!) on a non-null receiver of type 'TrialPreparation'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/AssessmentBatteryTypedCausesTest.kt:393:42 Unnecessary non-null assertion (!!) on a non-null receiver of type 'TrialPreparation'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/AssessmentBatteryTypedCausesTest.kt:412:29 Unnecessary non-null assertion (!!) on a non-null receiver of type 'TrialLoad'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/AssessmentBatteryTypedCausesTest.kt:413:29 Unnecessary non-null assertion (!!) on a non-null receiver of type 'TrialLoad'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/AssistantIntelligenceTest.kt:189:43 Unnecessary non-null assertion (!!) on a non-null receiver of type 'RecalibrationState'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/AssistantIntelligenceTest.kt:223:35 Unnecessary non-null assertion (!!) on a non-null receiver of type 'RecalibrationState'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/AtlasChoiceTest.kt:95:47 Unnecessary non-null assertion (!!) on a non-null receiver of type 'RouteRequest'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/AtlasChoiceTest.kt:115:47 Unnecessary non-null assertion (!!) on a non-null receiver of type 'RouteNetworkRank.Report'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/CapabilityCatalogTest.kt:83:49 Unnecessary non-null assertion (!!) on a non-null receiver of type 'CapabilityResult'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/CheminC1CorpusReplayTest.kt:264:44 Redundant creation of Json format. Creating instances for each use can be slow.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/CoachCycle029Test.kt:79:63 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Goal'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/CoachPlannerCoherenceTest.kt:373:82 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandPlan'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/CoachPlannerCoherenceTest.kt:406:82 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SportPlanner.Plan'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/CoachPlannerCoherenceTest.kt:452:38 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SportPlanner.Plan'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/CoachPlannerCoherenceTest.kt:452:77 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SportPlanner.Plan'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/CoachPlannerCoherenceTest.kt:453:41 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SportPlanner.Plan'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/CoachPlannerCoherenceTest.kt:455:37 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SportPlanner.Plan'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/CoachPlannerCoherenceTest.kt:473:40 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SportPlanner.Plan'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/CoachPlannerCoherenceTest.kt:474:40 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SportPlanner.Plan'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/CoachPlannerCoherenceTest.kt:481:37 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SportPlanner.Plan'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/CoachPlannerCoherenceTest.kt:507:39 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SportPlanner.Plan'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/CoachPlannerCoherenceTest.kt:520:47 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SportPlanner.Plan'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/CoachPlannerCoherenceTest.kt:550:32 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SportPlanner.Plan'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/CoachPlannerCoherenceTest.kt:573:37 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SportPlanner.Plan'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/CoachPlannerCoherenceTest.kt:624:49 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SportPlanner.Plan'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/CoachPlannerCoherenceTest.kt:666:57 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SportPlanner.Plan'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/CwEngines002ContractsTest.kt:142:125 Unnecessary non-null assertion (!!) on a non-null receiver of type 'StepPrescriptions.Pace'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/CwEngines002ContractsTest.kt:185:86 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Plan'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/CwEngines002TypedTest.kt:92:100 Unnecessary non-null assertion (!!) on a non-null receiver of type 'StepPrescriptions.Pace'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/EnduranceProgressTest.kt:53:37 Unnecessary non-null assertion (!!) on a non-null receiver of type 'EnduranceComparison'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/EnduranceProgressTest.kt:69:33 Unnecessary non-null assertion (!!) on a non-null receiver of type 'EndurancePoint'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/EnduranceProgressTest.kt:151:34 Unnecessary non-null assertion (!!) on a non-null receiver of type 'EndurancePoint'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/EnduranceProgressTest.kt:191:37 Unnecessary non-null assertion (!!) on a non-null receiver of type 'EndurancePoint'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/EnduranceProgressTest.kt:216:33 Unnecessary non-null assertion (!!) on a non-null receiver of type 'EndurancePoint'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/EnduranceProgressTest.kt:217:33 Unnecessary non-null assertion (!!) on a non-null receiver of type 'EndurancePoint'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/EnduranceProgressTest.kt:218:33 Unnecessary non-null assertion (!!) on a non-null receiver of type 'EndurancePoint'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/EnduranceProgressTest.kt:219:33 Unnecessary non-null assertion (!!) on a non-null receiver of type 'EndurancePoint'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/EnduranceProgressTest.kt:220:33 Unnecessary non-null assertion (!!) on a non-null receiver of type 'EndurancePoint'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/EnduranceProgressTest.kt:277:42 Unnecessary non-null assertion (!!) on a non-null receiver of type 'EndurancePoint'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/EnduranceProgressTest.kt:278:42 Unnecessary non-null assertion (!!) on a non-null receiver of type 'EndurancePoint'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/FirstTrainingTest.kt:58:35 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandPlan'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/FirstTrainingTest.kt:98:39 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandPlan'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/FirstTrainingTest.kt:126:36 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandPlan'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/FirstTrainingTest.kt:165:31 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Plan'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/FirstTrainingTest.kt:210:27 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Plan'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/GeoFidelityTest.kt:32:78 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Double'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/GeoFidelityTest.kt:76:64 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Int'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/LocalBrain167ReplayTest.kt:81:43 Redundant creation of Json format. Creating instances for each use can be slow.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/M6ExistingSolversEvidenceTest.kt:41:39 Unnecessary non-null assertion (!!) on a non-null receiver of type 'MultisportContract.MultisportSession'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/MultisportOnDemandTest.kt:203:28 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandPlan'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/OutdoorProgressTest.kt:261:63 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Double'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/OutdoorProgressTest.kt:261:98 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Double'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/OutdoorProgressTest.kt:262:50 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Double'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/PainPhrasesTest.kt:35:15 Name contains character(s) that can cause problems on Windows: "
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/PerformanceReviewTest.kt:73:44 Unnecessary non-null assertion (!!) on a non-null receiver of type 'ComparableReference'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/PerformanceReviewTest.kt:74:62 Unnecessary non-null assertion (!!) on a non-null receiver of type 'ComparableReference'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/PerformanceReviewTest.kt:88:33 Unnecessary non-null assertion (!!) on a non-null receiver of type 'PerformancePoint'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/PerformanceReviewTest.kt:177:46 Unnecessary non-null assertion (!!) on a non-null receiver of type 'HistoricalEstimate'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/PortableHealthBackupTest.kt:27:69 Expression is unused.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/RunSessionsOnDemandTest.kt:71:25 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandPlan'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/RunSessionsOnDemandTest.kt:73:26 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandPlan'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/RunSessionsOnDemandTest.kt:292:61 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandPlan'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/SelfModelETest.kt:141:110 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/SelfModelETest.kt:278:60 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Double'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/SelfModelETest.kt:279:52 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Double'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/SessionFocusTest.kt:78:23 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandPlan'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/SessionFocusTest.kt:203:32 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandPlan'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/SessionFocusTest.kt:250:23 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandPlan'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/SessionOnDemandBridgeTest.kt:102:37 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Session'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/SessionOnDemandBridgeTest.kt:103:37 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Session'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/SessionOnDemandConversationTest.kt:258:88 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandPlan'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/SessionOnDemandDurationTest.kt:127:59 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandPlan'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/SessionOnDemandDurationTest.kt:313:38 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandPlan'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/SessionOnDemandTest.kt:124:33 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandPlan'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/SessionOnDemandTest.kt:224:33 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandPlan'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/SessionOnDemandTest.kt:234:68 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandPlan'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/SessionOnDemandTest.kt:244:59 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandPlan'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/SessionOnDemandTest.kt:247:34 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandPlan'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/SessionOnDemandTest.kt:266:33 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandPlan'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/SessionOnDemandTest.kt:445:33 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandPlan'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/SessionOnDemandTest.kt:475:33 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandPlan'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/SessionOnDemandTest.kt:567:33 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandPlan'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/SessionOnDemandTest.kt:724:33 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandPlan'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/SessionOnDemandTest.kt:735:68 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandPlan'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/SessionOnDemandVolumeTest.kt:122:38 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandPlan'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/SessionOnDemandVolumeTest.kt:178:56 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandPlan'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/SessionOnDemandVolumeTest.kt:178:104 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandPlan'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/SportIntegrationReadinessTest.kt:69:39 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandProposal'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/SportIntegrationReadinessTest.kt:118:40 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Plan'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/SportIntegrationReadinessTest.kt:145:40 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Plan'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/SportLab46IntegrationTest.kt:65:41 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandPlan'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/SportLab46IntegrationTest.kt:72:40 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandPlan'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/SportPlannerGoalAttributionTest.kt:80:178 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandPlan'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/SportPlannerGoalAttributionTest.kt:80:248 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandPlan'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/SportPlannerP5CommitmentsTest.kt:31:54 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SportPlanner.EngagementOccurrence'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/SportPlannerTest.kt:243:54 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandPlan'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/SportReceptionLoopTest.kt:334:26 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandProposal'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/SportReceptionLoopTest.kt:371:30 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandPlan'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/SportReceptionLoopTest.kt:394:37 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Plan'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/SportReceptionLoopTest.kt:399:21 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Plan'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/TrajectorySimulatorTest.kt:248:52 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandPlan'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/chemin/CheminC2BlindReplay.kt:93:51 Redundant creation of Json format. Creating instances for each use can be slow.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/chemin/c4/CheminProjectorJourneyTest.kt:73:98 Unnecessary safe call on a non-null receiver of type 'Magnitude'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/chemin/c4/methods/PathMethodsTest.kt:44:32 Unnecessary non-null assertion (!!) on a non-null receiver of type 'PathMethod'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/chemin/c4/methods/PathMethodsTest.kt:45:45 Unnecessary non-null assertion (!!) on a non-null receiver of type 'PathMethod'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/chemin/c4/methods/PathMethodsTest.kt:56:26 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Goal'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/chemin/c4/methods/PathMethodsTest.kt:57:41 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Goal'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/chemin/c4/methods/PathMethodsTest.kt:156:98 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Goal'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/chemin/c4/methods/PathMethodsTest.kt:157:54 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Goal'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/chemin/c5/D35CanonicalDeclarationsTest.kt:52:67 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Goal'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/chemin/c5/D35CanonicalDeclarationsTest.kt:54:79 Unnecessary non-null assertion (!!) on a non-null receiver of type 'PathMethod'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/chemin/c5/D35CanonicalDeclarationsTest.kt:55:28 Unnecessary non-null assertion (!!) on a non-null receiver of type 'PathMethod'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/chemin/c5/D35CanonicalDeclarationsTest.kt:57:55 Unnecessary non-null assertion (!!) on a non-null receiver of type 'PathMethod'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/chemin/c5/D35CanonicalDeclarationsTest.kt:197:68 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Goal'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/chemin/c5/D35CanonicalDeclarationsTest.kt:198:90 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Goal'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/chemin/c5/D35DownhillTest.kt:55:82 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Plan'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/chemin/c5/D35DownhillTest.kt:57:25 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Plan'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/chemin/c5/D35DownhillTest.kt:58:87 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Plan'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/chemin/c5/D35DownhillTest.kt:73:67 Unnecessary non-null assertion (!!) on a non-null receiver of type 'PathMethod'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/chemin/c5/D35HipRomTest.kt:37:99 Unnecessary non-null assertion (!!) on a non-null receiver of type 'PathMethod'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/chemin/c5/D35HipRomTest.kt:38:63 Unnecessary non-null assertion (!!) on a non-null receiver of type 'PathMethod'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/chemin/c5/D35HipRomTest.kt:40:24 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Plan'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/chemin/c5/D35HipRomTest.kt:103:87 Unnecessary non-null assertion (!!) on a non-null receiver of type 'PathMethod'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/chemin/c5/D35LegacyMethodsTest.kt:103:28 Unnecessary non-null assertion (!!) on a non-null receiver of type 'PathMethod'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/chemin/c5/D35LegacyMethodsTest.kt:132:39 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Magnitude'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/chemin/c5/D35LegacyMethodsTest.kt:133:41 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Magnitude'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/chemin/c7/HeldPathPlacementTest.kt:69:57 Unnecessary non-null assertion (!!) on a non-null receiver of type 'PathTimeEnvelope'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/chemin/c7/HeldPathPlacementTest.kt:70:57 Unnecessary non-null assertion (!!) on a non-null receiver of type 'PathTimeEnvelope'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/chemin/c7/HeldPathPlacementTest.kt:71:57 Unnecessary non-null assertion (!!) on a non-null receiver of type 'PathTimeEnvelope'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/chemin/c7/HeldPathPlacementTest.kt:71:102 Unnecessary non-null assertion (!!) on a non-null receiver of type 'PathTimeEnvelope'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/chemin/c7/HeldPathPlacementTest.kt:72:57 Unnecessary non-null assertion (!!) on a non-null receiver of type 'PathTimeEnvelope'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/chemin/c7/PathRevisionCoreSafetyTest.kt:79:39 Unnecessary non-null assertion (!!) on a non-null receiver of type 'PathProject'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/chemin/c7/PathRevisionPlanningAndContentTest.kt:41:101 Unnecessary non-null assertion (!!) on a non-null receiver of type 'PathRevisionProposal'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/chemin/c7/PathRevisionPlanningAndContentTest.kt:52:60 Unnecessary non-null assertion (!!) on a non-null receiver of type 'PathRevisionProposal'.
+w: file:///workspace/c5-canonical-configuration-reader/engine-core/src/test/kotlin/com/programmesport/chemin/c7/PathRevisionPlanningAndContentTest.kt:53:43 Unnecessary non-null assertion (!!) on a non-null receiver of type 'PathRevisionProposal'.
+
+> Task :engine-core:compileTestJava NO-SOURCE
+> Task :engine-core:processTestResources
+> Task :engine-core:testClasses
+
+> Task :engine-core:test FAILED
+
+D35CanonicalDeclarationsTest > metadataUsesTheSameFourProfileScopesAndNeverCreatesAnAquaticLesson FAILED
+    java.lang.AssertionError at D35CanonicalDeclarationsTest.kt:285
+
+D35CanonicalDeclarationsTest > legacyGoalSourcesRemainAvailableWithoutChoosingAnAmbiguousSourceKind FAILED
+    java.lang.IllegalArgumentException at D35CanonicalDeclarationsTest.kt:258
+
+D35CanonicalDeclarationsTest > metadataConfigurationFeedsActualC4WithoutCreatingAnyCanonicalOrInputGoal FAILED
+    kotlinx.serialization.SerializationException at D35CanonicalDeclarationsTest.kt:448
+
+12 tests completed, 3 failed
+
+[Incubating] Problems report is available at: file:///workspace/c5-canonical-configuration-reader/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':engine-core:test'.
+> There were failing tests. See the report at: file:///workspace/c5-canonical-configuration-reader/engine-core/build/reports/tests/test/index.html
+
+* Try:
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+
+BUILD FAILED in 1m 2s
+11 actionable tasks: 11 executed

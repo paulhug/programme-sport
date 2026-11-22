@@ -1,0 +1,136 @@
+{
+  "frozen": true,
+  "source": "3bce729b08e5572a3e6669b4c175b2aefc514e00",
+  "phase2": {
+    "engine-core": [
+      "com.programmesport.map.RouteOverlayContrastTest"
+    ],
+    "app-ui": [
+      "com.programmesport.adaptive.MapLibreStyleTest",
+      "com.programmesport.adaptive.MapLibreTransportTest",
+      "com.programmesport.adaptive.MapLibreCancellationBoundaryTest",
+      "com.programmesport.adaptive.BundledMapGlyphsTest",
+      "com.programmesport.adaptive.NotoMapTypefacesTest",
+      "com.programmesport.adaptive.MapLabelImagesTest"
+    ]
+  },
+  "extraTasks": [
+    ":app-ui:compileDebugAndroidTestKotlin",
+    ":app-ui:lintDebug"
+  ],
+  "reason": "Exact received D48 sources and SDK annotations inspected; seven test classes predict35 cases, actual XML remains authority.",
+  "expectedCountsInformational": {
+    "core": 3,
+    "app": 32,
+    "total": 35
+  },
+  "contracts": [
+    {
+      "module": "engine-core",
+      "class": "com.programmesport.map.RouteOverlayContrastTest",
+      "declaredTestMethods": [
+        "eightModePairedLineColoursExceedThreeWithoutCountingTheContour",
+        "contourAddsOnePointFivePixelsOnEachSideWithoutChangingLineWidth",
+        "aSingleHexCannotMeetThreeAgainstBothLightAndDarkWater"
+      ],
+      "sourceSha256": "dc218e08f1f4ef28491bb0a6e55fd1d3fd140dcfe6d91c83ec33aa5ed9efc268",
+      "sdkVariants": [],
+      "sdkMultiplicity": 1,
+      "expectedCases": 3
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.MapLibreStyleTest",
+      "declaredTestMethods": [
+        "incomingRasterDetailsUseAShortFadeInsteadOfAbruptReplacement",
+        "corridorStyleDrawsEverySectionRatherThanTheEnvelope",
+        "denseLocalStyleKeepsGeometryCompleteAndLabelsBoundedWithoutRemoteAssets",
+        "disconnectedSourceSegmentsRemainDisconnectedInNativeGeojson",
+        "localStyleHasNoRemoteSourceGlyphSpriteOrRouteUrl",
+        "regionalPmtilesStayOffTheHttpGateAndDoNotJoinARouteGap",
+        "onlyExactPublishedTilesCanCrossTheNativeTransport",
+        "nativePolygonRenderingPreservesHolesAndDisconnectedAreas",
+        "cw076OverlaysKeepTheirPrescribedRolesAndMotionDoesNotTweenThemeColors",
+        "localLabelsRetainCategoryTypefaceAndPrescribedLightAndDarkInkWithoutGlyphs",
+        "stylePaletteInstallsImmediatelyBeforeDetailFadesAndReadiness",
+        "retiredStyleCannotConfigureTransitionsOrAnnounceReadiness"
+      ],
+      "sourceSha256": "e34178aceee54e798dfeb6cb48129e8f770ab7f8966aa6e8622473c326be245d",
+      "sdkVariants": [],
+      "sdkMultiplicity": 1,
+      "expectedCases": 12
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.MapLibreTransportTest",
+      "declaredTestMethods": [
+        "theSdkCanAdmitMoreThanTwoVisibleOsmRequestsWithoutAnApplicationSemaphore",
+        "missingConsentAndBulkOfflineRequestsAreDeniedWithoutExposingUrls",
+        "theInstalledTransportCountsBeforeConsentAndDoesNotKeepTheUrl",
+        "consentDoesNotAllowARemoteStyleOrAnotherHost"
+      ],
+      "sourceSha256": "3f41d6e76145ff6f82e3013365fe4bbb6fdac0790babe42eb3900bcd563afecc",
+      "sdkVariants": [],
+      "sdkMultiplicity": 1,
+      "expectedCases": 4
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.MapLibreCancellationBoundaryTest",
+      "declaredTestMethods": [
+        "productRevocationCompletesTheSdkResourceOnceAndAllowsAReplacementRequest",
+        "sdkCancellationNeverAnswersAResourceBeingDestroyed"
+      ],
+      "sourceSha256": "f69f43ca9e6dbfb5115e0a66b4e1029e464a2acfcead7f3047c1f94424ce1c87",
+      "sdkVariants": [],
+      "sdkMultiplicity": 1,
+      "expectedCases": 2
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.BundledMapGlyphsTest",
+      "declaredTestMethods": [
+        "allThirtyRealBlocksOpenWithExactBytesAndNoTransfer",
+        "foreignHostsTraversalStylesAndUnbundledBlocksNeverOpenAnAsset",
+        "damagedOrOversizedBundledBytesAreRefusedNotServedAsGlyphs",
+        "ownedOfflineRequestReturnsRealGlyphsWithoutInvokingFetch",
+        "closingOwnerDuringLocalReadRetiresResponderAndCannotPublishAStaleBody"
+      ],
+      "sourceSha256": "ec21b63443b8fedde3cb99975d2b8149f8ee6179445303472fed536591da59a9",
+      "sdkVariants": [
+        34,
+        36
+      ],
+      "sdkMultiplicity": 2,
+      "expectedCases": 10
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.NotoMapTypefacesTest",
+      "declaredTestMethods": [
+        "theThreePackagedFacesHaveThePinnedOfficialBytes",
+        "rolesUseRealNotoFacesIncludingItalicWithoutCreatingASyntheticStyle"
+      ],
+      "sourceSha256": "fba7ed5489a96f40f36ed46faebe44be6685c3fbc084be1bc181e9f32bdc71f9",
+      "sdkVariants": [
+        34
+      ],
+      "sdkMultiplicity": 1,
+      "expectedCases": 2
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.MapLabelImagesTest",
+      "declaredTestMethods": [
+        "temporaryImagesAreReleasedAfterCopyOrFailedStyleApplication",
+        "cancellingPreparationAlsoReleasesImagesAllocatedOffMain"
+      ],
+      "sourceSha256": "c7c31102d5d37baa97d65f1c8f3003a9afa58abe98184e5847926ead0aebdee2",
+      "sdkVariants": [
+        34
+      ],
+      "sdkMultiplicity": 1,
+      "expectedCases": 2
+    }
+  ]
+}

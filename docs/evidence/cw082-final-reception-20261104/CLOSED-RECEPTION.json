@@ -1,0 +1,20 @@
+{
+  "closedAtUtc": "2026-11-04T17:39:22.464615+00:00",
+  "codeSource": "7ea36f63436ccc5e84d1dc1f86722dd4f4334ece",
+  "tree": "cf628514737281610da3e7179146369a3b33dd23",
+  "freshFixCases": 8,
+  "failures": 0,
+  "skipped": 0,
+  "nativeCompile": "EXECUTED",
+  "lint": "EXECUTED0errors106warnings",
+  "parent26Source": "29e0e0b8f6a46b4039211c08035188faff510938",
+  "parentFullActualCases": 6633,
+  "parentFullFailures": 2,
+  "noFreshGlobal7eaClaim": true,
+  "negativeActualJUnitFailures": 1,
+  "negativeActualOsExit": 1,
+  "negativeGlobalPass": false,
+  "bankSourceUnchanged": "980fd149f591acd345a5bdc1fe7d1f59c6942fea",
+  "bankNewApksReceived": false,
+  "finalPrivateDelivery": false
+}

@@ -1,0 +1,120 @@
+{
+  "status": "READY_AFTER_ROOT_QUALIFICATION",
+  "newSource": "360724beba80846e8218faf033e9fc95668f2eac",
+  "newTree": "710b8cd994373dd5c3996354c7ce32c16bb13d74",
+  "preparedFromHead": "be4301df4da82c552d9736ac4679451c8a176f18",
+  "runner": "com.programmesport.adaptive.d20.test/androidx.test.runner.AndroidJUnitRunner",
+  "historicalFailureGroups": 5,
+  "targetedInstrumentationInvocations": 7,
+  "doNotRunSelectors": [
+    "com.programmesport.adaptive.NativeKeystoreSecurityDeviceTest#reportsExistingFactoryKeySecurityWithoutCreatingOrExportingKeys"
+  ],
+  "instructions": [
+    {
+      "label": "map-following",
+      "selector": "com.programmesport.adaptive.NativeMapDynamicPerformanceDeviceTest#sixtySecondFollowingThenFiveScreensAndThreeZoomLevelsWithPixels",
+      "arguments": {
+        "nativePlatformFixture": "true",
+        "nativeD20IsolatedFixture": "true",
+        "nativeSourceSha": "360724beba80846e8218faf033e9fc95668f2eac",
+        "nativeMapRealOsmNetwork": "true",
+        "nativeMapDynamicScenario": "cw065-v1",
+        "nativeMapPixelCapture": "true",
+        "nativeMapDynamicRun": "SAME_UNIQUE_MAP_RUN"
+      },
+      "networkCondition": "existing validated bench network with explicit public OFM opt-in; preserve caches",
+      "sourceFile": "app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeMapDynamicPerformanceDeviceTest.kt",
+      "sourceFileSha256AtPreparation": "c8ee234d43055b664acd3877a0b662877b0a6cf6490a55934cc6bb8d8a203881"
+    },
+    {
+      "label": "map-baseline",
+      "selector": "com.programmesport.adaptive.NativeMapDynamicPerformanceDeviceTest#coldProcessReopenBaselineWithPixels",
+      "arguments": {
+        "nativePlatformFixture": "true",
+        "nativeD20IsolatedFixture": "true",
+        "nativeSourceSha": "360724beba80846e8218faf033e9fc95668f2eac",
+        "nativeMapRealOsmNetwork": "true",
+        "nativeMapDynamicScenario": "cw065-v1",
+        "nativeMapPixelCapture": "true",
+        "nativeMapDynamicRun": "SAME_UNIQUE_MAP_RUN"
+      },
+      "networkCondition": "existing validated bench network with explicit public OFM opt-in; preserve caches",
+      "sourceFile": "app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeMapDynamicPerformanceDeviceTest.kt",
+      "sourceFileSha256AtPreparation": "c8ee234d43055b664acd3877a0b662877b0a6cf6490a55934cc6bb8d8a203881"
+    },
+    {
+      "label": "map-reader",
+      "selector": "com.programmesport.adaptive.NativeMapDynamicPerformanceDeviceTest#reopenAfterActualProcessDeathWithPixels",
+      "arguments": {
+        "nativePlatformFixture": "true",
+        "nativeD20IsolatedFixture": "true",
+        "nativeSourceSha": "360724beba80846e8218faf033e9fc95668f2eac",
+        "nativeMapRealOsmNetwork": "true",
+        "nativeMapDynamicScenario": "cw065-v1",
+        "nativeMapPixelCapture": "true",
+        "nativeMapDynamicRun": "SAME_UNIQUE_MAP_RUN"
+      },
+      "networkCondition": "existing validated bench network with explicit public OFM opt-in; preserve caches",
+      "sourceFile": "app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeMapDynamicPerformanceDeviceTest.kt",
+      "sourceFileSha256AtPreparation": "c8ee234d43055b664acd3877a0b662877b0a6cf6490a55934cc6bb8d8a203881"
+    },
+    {
+      "label": "p4-marathon",
+      "selector": "com.programmesport.adaptive.NativeFiveAmbitionsDeviceTest#marathonFreePhraseP4UndoReadoptionAndActualCandidate",
+      "arguments": {
+        "nativePlatformFixture": "true",
+        "nativeD20IsolatedFixture": "true",
+        "nativeSourceSha": "360724beba80846e8218faf033e9fc95668f2eac",
+        "nativeD20FiveAmbitionsFixture": "true",
+        "nativeFiveAmbitionsRun": "UNIQUE_RUN_P4"
+      },
+      "networkCondition": "airplane mode on, wifi off, no Internet network; observed by existing fixture, no automated radio switching",
+      "sourceFile": "app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeFiveAmbitionsDeviceTest.kt",
+      "sourceFileSha256AtPreparation": "c2c57635c0021c4652337ac570e9c652f1d64b5bc8041f4e13938d5bffc4db07"
+    },
+    {
+      "label": "body-c14",
+      "selector": "com.programmesport.adaptive.NativeDigitalBodyC14DeviceTest#syntheticBodySceneLayerAndRegionMonotonicReceipt",
+      "arguments": {
+        "nativePlatformFixture": "true",
+        "nativeD20IsolatedFixture": "true",
+        "nativeSourceSha": "360724beba80846e8218faf033e9fc95668f2eac",
+        "nativeD20BodyC14Fixture": "synthetic-memory-body-c14-v1",
+        "nativeBodyC14RunId": "UNIQUE_RUN_C14"
+      },
+      "networkCondition": "no network opt-in",
+      "sourceFile": "app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeDigitalBodyC14DeviceTest.kt",
+      "sourceFileSha256AtPreparation": "a3786f442d7895d4e5e9c59d3efcf33ca951e7b4d40860bafc57f1d50ea94d30"
+    },
+    {
+      "label": "styles-cw076",
+      "selector": "com.programmesport.adaptive.NativeCw076StyleCaptureDeviceTest#collectThirtyTwoPublicSiteZoomAndThemeFramesForClaudeReview",
+      "arguments": {
+        "nativePlatformFixture": "true",
+        "nativeD20IsolatedFixture": "true",
+        "nativeSourceSha": "360724beba80846e8218faf033e9fc95668f2eac",
+        "nativeMapRealOsmNetwork": "true",
+        "nativeCw076Capture": "cw076-v1",
+        "nativeCw076Run": "UNIQUE_RUN_STYLES"
+      },
+      "networkCondition": "existing validated bench network with explicit public OFM opt-in",
+      "sourceFile": "app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeCw076StyleCaptureDeviceTest.kt",
+      "sourceFileSha256AtPreparation": "4e9c61c9e251197f7e88611ca28f7e0aa734cf81555a0b97d0a731a5e01c2421"
+    },
+    {
+      "label": "chapters-c18",
+      "selector": "com.programmesport.adaptive.NativeChaptersPerformanceDeviceTest#collectFiveYearBookAndThreeHundredSignatureGalleryWithoutClaimingQualification",
+      "arguments": {
+        "nativePlatformFixture": "true",
+        "nativeD20IsolatedFixture": "true",
+        "nativeSourceSha": "360724beba80846e8218faf033e9fc95668f2eac",
+        "nativeChaptersPerformanceFixture": "c18-v1",
+        "nativeChaptersPerformanceRun": "UNIQUE_RUN_C18"
+      },
+      "networkCondition": "no network opt-in",
+      "sourceFile": "app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeChaptersPerformanceDeviceTest.kt",
+      "sourceFileSha256AtPreparation": "72d7ab1e7ddbdd67528b0680cfad69f24a0f44daa8df8523dd08e9908adbe62b"
+    }
+  ],
+  "executionOrder": "map opening/baseline/real-process-reopen -> P4 -> C14 -> 32 styles -> C18"
+}

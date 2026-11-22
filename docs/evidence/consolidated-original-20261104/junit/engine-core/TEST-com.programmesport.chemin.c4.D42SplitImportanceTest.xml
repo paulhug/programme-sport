@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.chemin.c4.D42SplitImportanceTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:01:29.898Z" hostname="9539f5c5dc39" time="0.006">
+  <properties/>
+  <testcase name="splitKeepsHipAxesDeterminingAndOtherRequirementsUseful" classname="com.programmesport.chemin.c4.D42SplitImportanceTest" time="0.006"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

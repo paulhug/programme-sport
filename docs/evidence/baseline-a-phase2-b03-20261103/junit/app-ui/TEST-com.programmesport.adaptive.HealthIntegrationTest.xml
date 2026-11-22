@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.HealthIntegrationTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-11-03T23:15:29.460Z" hostname="9539f5c5dc39" time="7.562">
+  <properties/>
+  <testcase name="repeatImportUpdateAndBackupRestorePreserveOneCurrentValueAndFullAudit" classname="com.programmesport.adaptive.HealthIntegrationTest" time="1.611"/>
+  <testcase name="stalePreviewAndInvalidChoiceCannotPartiallyCommitABatch" classname="com.programmesport.adaptive.HealthIntegrationTest" time="0.164"/>
+  <testcase name="anArchivedAssociationPreventsReimportAfterTheActivityIsRecreated" classname="com.programmesport.adaptive.HealthIntegrationTest" time="0.938"/>
+  <testcase name="samsungWinsInEitherImportOrderWithAnIntactRawAuditAndRepeatRestoreIsIdempotent" classname="com.programmesport.adaptive.HealthIntegrationTest" time="2.572"/>
+  <testcase name="aSourceCorrectionReconcilesWithSamsungButExplicitSeparateAndManualChangesAreProtected" classname="com.programmesport.adaptive.HealthIntegrationTest" time="0.063"/>
+  <testcase name="linkingRetainsActualSetsAndDeletionDoesNotResurrectTheLinkedSource" classname="com.programmesport.adaptive.HealthIntegrationTest" time="0.823"/>
+  <testcase name="samsungUpdateCollisionIsNotAppliedUntilChosenAndRestoresWithoutAnotherCurrentCopy" classname="com.programmesport.adaptive.HealthIntegrationTest" time="0.661"/>
+  <testcase name="localChangeRequiresExplicitReplacementAndDeletionSurvivesImportAndRestore" classname="com.programmesport.adaptive.HealthIntegrationTest" time="0.664"/>
+  <testcase name="contradictoryPreferenceAndForgedTargetsRollbackBeforeAnyFactChanges" classname="com.programmesport.adaptive.HealthIntegrationTest" time="0.037"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+]]></system-err>
+</testsuite>

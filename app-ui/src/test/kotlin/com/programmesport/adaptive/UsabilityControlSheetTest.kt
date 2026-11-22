@@ -59,7 +59,7 @@ class UsabilityControlSheetTest {
         compose.waitUntil { gear.last() }
         compose.onNodeWithTag("session-change-gear-equipped").performClick()
         compose.waitUntil { !gear.last() }
-        compose.onNodeWithTag("session-change-keep").assertTextContains("Fermer sans créer de séance")
+        compose.assertTagShowsText("session-change-keep", "Fermer sans créer de séance")
         compose.onNodeWithTag("session-change-keep").performClick()
         compose.onNodeWithTag("session-change-rest").performClick()
         assertEquals(0, started)
@@ -156,16 +156,18 @@ class UsabilityControlSheetTest {
 
     @Test fun managingAGoalIsReachableFromTheDefaultTrajectory() {
         trajectoryWithBothGoals()
+        compose.onNodeWithTag("coach-details").performScrollTo().performClick()
         compose.onNodeWithTag("coach-goal-manage-pullups").performScrollTo().performClick()
         compose.onNodeWithTag("goal-action-delete").assertExists()
     }
 
     @Test fun theRequestedGoalOpensInsteadOfTheHighestPriority() {
         trajectoryWithBothGoals()
+        compose.onNodeWithTag("coach-details").performScrollTo().performClick()
         compose.onNodeWithTag("coach-roadmap-km21").assertExists()
         compose.onNodeWithTag("coach-roadmap-pullups").performScrollTo().performClick()
         compose.waitUntil(20_000) {
-            compose.onAllNodesWithText("Feuille de Route Adaptative").fetchSemanticsNodes().isNotEmpty() &&
+            compose.onAllNodesWithText("Feuille de route adaptative").fetchSemanticsNodes().isNotEmpty() &&
                 compose.onAllNodesWithText("Mes tractions").fetchSemanticsNodes().isNotEmpty()
         }
         assertEquals(0, compose.onAllNodesWithText("21 km").fetchSemanticsNodes().size)

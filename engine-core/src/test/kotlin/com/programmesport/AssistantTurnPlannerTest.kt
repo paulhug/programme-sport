@@ -19,6 +19,30 @@ class AssistantTurnPlannerTest {
 
     private fun facts(p: AssistantTurnPlan) = p.facts.joinToString("\n")
 
+    @Test fun aNewShortQuestionDoesNotInheritThePreviousSportGlossary() {
+        val previous=listOf(profile.turn("Explique la VMA pour un semi-marathon.", "Une allure adaptée au semi."))
+        assertTrue(plan(previous.single().userText).facts.any {it.startsWith("Référence — VMA")})
+        for(text in listOf("Capitale du Sierra Leone ?", "Gemma ? ou local N", "Les nuages mangent-ils des chaussettes ?")) {
+            val current=plan(text,previous)
+            assertTrue("$text : ${current.facts}",current.facts.none {it.startsWith("Référence —")})
+            assertTrue(text,current.actions.isEmpty())
+            assertTrue(text,current.proposal.intents.isEmpty())
+        }
+    }
+
+    @Test fun aReferentialRunningFollowUpKeepsThePreviousVmaDefinition() {
+        val previous=listOf(profile.turn("Explique la VMA pour un semi-marathon.", "Une allure adaptée au semi."))
+        val current=plan("Et pour un 10 km ?",previous)
+        assertTrue(current.facts.toString(),current.facts.any {it.startsWith("Référence — VMA")})
+        assertTrue(current.proposal.intents.isEmpty())
+    }
+
+    @Test fun anUnavailableModelAnswersAnUnrelatedQuestionHonestly() {
+        val previous=listOf(profile.turn("Explique la VMA pour un semi-marathon.", "Une allure adaptée au semi."))
+        for(text in listOf("Capitale du Sierra Leone ?", "Les nuages mangent-ils des chaussettes ?"))
+            assertEquals(text,"Je ne peux pas répondre à ça sans connexion.",plan(text,previous).fallback)
+    }
+
     @Test
     fun `une salutation ne sollicite aucun calcul`() {
         listOf("Bonjour, comment vas-tu ?", "Salut !", "Coucou, ça va ?").forEach {
@@ -274,6 +298,15 @@ class AssistantTurnPlannerTest {
             world = base.copy(settings = base.settings.copy(assistantHealthAccess = false)),
         )
         assertTrue(disabled.fallback, disabled.fallback.contains("désactivé"))
+    }
+
+    @Test
+    fun `sans IA la VMA recoit sa fiche locale au lieu d un refus`() {
+        for (q in listOf("C'est quoi la VMA ?", "Pourquoi la VMA est-elle utile ?", "Explique-moi le seuil")) {
+            val p = plan(q)
+            assertFalse(q + " → " + p.fallback, p.fallback.contains("il me faut le modèle local"))
+        }
+        assertTrue(plan("C'est quoi la VMA ?").fallback.startsWith("VMA"))
     }
 
     @Test

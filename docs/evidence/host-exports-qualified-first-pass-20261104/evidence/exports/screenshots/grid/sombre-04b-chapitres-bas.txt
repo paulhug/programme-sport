@@ -1,0 +1,683 @@
+Printing with useUnmergedTree = 'true'
+Node #2440 at (l=0.0, t=0.0, r=360.0, b=800.0)px
+ |-Node #2441 at (l=0.0, t=0.0, r=360.0, b=800.0)px
+   IsContainer = 'true'
+   Shape = 'RectangleShape'
+    |-Node #3262 at (l=20.0, t=58.0, r=340.0, b=98.0)px, Tag: 'space-tabs'
+    | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+    | [SelectableGroup]
+    |  |-Node #3263 at (l=20.0, t=58.0, r=124.0, b=98.0)px, Tag: 'space-tab-today'
+    |  | Focused = 'false'
+    |  | Role = 'Tab'
+    |  | Selected = 'false'
+    |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+    |  | Actions = [OnClick, RequestFocus]
+    |  | MergeDescendants = 'true'
+    |  |  |-Node #3264 at (l=31.0, t=69.0, r=114.0, b=87.0)px
+    |  |    Text = '[Aujourd'hui]'
+    |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |-Node #3265 at (l=128.0, t=58.0, r=232.0, b=98.0)px, Tag: 'space-tab-thread'
+    |  | Focused = 'false'
+    |  | Role = 'Tab'
+    |  | Selected = 'false'
+    |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+    |  | Actions = [OnClick, RequestFocus]
+    |  | MergeDescendants = 'true'
+    |  |  |-Node #3266 at (l=161.0, t=69.0, r=200.0, b=87.0)px
+    |  |    Text = '[Le Fil]'
+    |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |-Node #3267 at (l=236.0, t=58.0, r=340.0, b=98.0)px, Tag: 'space-tab-story'
+    |    Focused = 'false'
+    |    Role = 'Tab'
+    |    Selected = 'true'
+    |    Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+    |    Actions = [OnClick, RequestFocus]
+    |    MergeDescendants = 'true'
+    |     |-Node #3268 at (l=254.0, t=69.0, r=323.0, b=87.0)px
+    |       Text = '[Chapitres]'
+    |       Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |-Node #3608 at (l=0.0, t=108.0, r=360.0, b=702.0)px, Tag: 'story'
+    |  |-Node #3609 at (l=0.0, t=108.0, r=360.0, b=164.0)px
+    |  | HorizontalScrollAxisRange = 'ScrollAxisRange(value=0.0, maxValue=217.0, reverseScrolling=false)'
+    |  | IsTraversalGroup = 'true'
+    |  | Shape = 'androidx.compose.foundation.HorizontalScrollableClipShape@363f0c24'
+    |  | Actions = [ScrollBy, ScrollByOffset]
+    |  |  |-Node #3610 at (l=16.0, t=120.0, r=117.0, b=152.0)px, Tag: 'story-view-chapters'
+    |  |  | Focused = 'false'
+    |  |  | Role = 'Checkbox'
+    |  |  | Selected = 'true'
+    |  |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 10.0.dp), topEnd = CornerSize(size = 10.0.dp), bottomEnd = CornerSize(size = 10.0.dp), bottomStart = CornerSize(size = 10.0.dp))'
+    |  |  | Actions = [OnClick, RequestFocus]
+    |  |  | MergeDescendants = 'true'
+    |  |  |  |-Node #3613 at (l=32.0, t=127.0, r=101.0, b=145.0)px
+    |  |  |    Text = '[Chapitres]'
+    |  |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |-Node #3614 at (l=125.0, t=120.0, r=216.0, b=152.0)px, Tag: 'story-view-records'
+    |  |  | Focused = 'false'
+    |  |  | Role = 'Checkbox'
+    |  |  | Selected = 'false'
+    |  |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 10.0.dp), topEnd = CornerSize(size = 10.0.dp), bottomEnd = CornerSize(size = 10.0.dp), bottomStart = CornerSize(size = 10.0.dp))'
+    |  |  | Actions = [OnClick, RequestFocus]
+    |  |  | MergeDescendants = 'true'
+    |  |  |  |-Node #3617 at (l=141.0, t=127.0, r=200.0, b=145.0)px
+    |  |  |    Text = '[Records]'
+    |  |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |-Node #3618 at (l=224.0, t=120.0, r=306.0, b=152.0)px, Tag: 'story-view-gallery'
+    |  |  | Focused = 'false'
+    |  |  | Role = 'Checkbox'
+    |  |  | Selected = 'false'
+    |  |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 10.0.dp), topEnd = CornerSize(size = 10.0.dp), bottomEnd = CornerSize(size = 10.0.dp), bottomStart = CornerSize(size = 10.0.dp))'
+    |  |  | Actions = [OnClick, RequestFocus]
+    |  |  | MergeDescendants = 'true'
+    |  |  |  |-Node #3621 at (l=240.0, t=127.0, r=290.0, b=145.0)px
+    |  |  |    Text = '[Galerie]'
+    |  |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |-Node #3622 at (l=314.0, t=120.0, r=424.0, b=152.0)px, Tag: 'story-view-glance'
+    |  |  | Focused = 'false'
+    |  |  | Role = 'Checkbox'
+    |  |  | Selected = 'false'
+    |  |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 10.0.dp), topEnd = CornerSize(size = 10.0.dp), bottomEnd = CornerSize(size = 10.0.dp), bottomStart = CornerSize(size = 10.0.dp))'
+    |  |  | Actions = [OnClick, RequestFocus]
+    |  |  | MergeDescendants = 'true'
+    |  |  |  |-Node #3625 at (l=330.0, t=127.0, r=408.0, b=145.0)px
+    |  |  |    Text = '[Coup d'œil]'
+    |  |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |-Node #3626 at (l=432.0, t=120.0, r=561.0, b=152.0)px, Tag: 'story-view-self'
+    |  |    Focused = 'false'
+    |  |    Role = 'Checkbox'
+    |  |    Selected = 'false'
+    |  |    Shape = 'RoundedCornerShape(topStart = CornerSize(size = 10.0.dp), topEnd = CornerSize(size = 10.0.dp), bottomEnd = CornerSize(size = 10.0.dp), bottomStart = CornerSize(size = 10.0.dp))'
+    |  |    Actions = [OnClick, RequestFocus]
+    |  |    MergeDescendants = 'true'
+    |  |     |-Node #3629 at (l=448.0, t=127.0, r=545.0, b=145.0)px
+    |  |       Text = '[Ce que je sais]'
+    |  |       Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |-Node #3633 at (l=0.0, t=164.0, r=360.0, b=702.0)px
+    |     |-Node #3634 at (l=0.0, t=164.0, r=360.0, b=702.0)px, Tag: 'story-book'
+    |       CollectionInfo = 'CollectionInfo(rowCount=5, columnCount=1)'
+    |       IsTraversalGroup = 'true'
+    |       Shape = 'androidx.compose.foundation.VerticalScrollableClipShape@3c97d9a5'
+    |       VerticalScrollAxisRange = 'ScrollAxisRange(value=1710.0, maxValue=1810.0, reverseScrolling=false)'
+    |       Actions = [GetScrollViewportLength, IndexForKey, ScrollBy, ScrollByOffset, ScrollToIndex]
+    |        |-Node #3651 at (l=16.0, t=-538.0, r=344.0, b=253.0)px, Tag: 'story-year-2026'
+    |        | IsContainer = 'true'
+    |        | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 32.0.dp), topEnd = CornerSize(size = 32.0.dp), bottomEnd = CornerSize(size = 32.0.dp), bottomStart = CornerSize(size = 32.0.dp))'
+    |        |  |-Node #3654 at (l=36.0, t=-518.0, r=162.0, b=-432.0)px, Tag: 'story-year-open-2026'
+    |        |  | ContentDescription = '[Année 2026, ouvrir son chapitre]'
+    |        |  | Focused = 'false'
+    |        |  | Role = 'Button'
+    |        |  | Text = '[2026]'
+    |        |  | [Heading]
+    |        |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, OnClick, RequestFocus, SetTextSubstitution, ShowTextSubstitution]
+    |        |  | MergeDescendants = 'true'
+    |        |  |-Node #3655 at (l=174.0, t=-476.0, r=324.0, b=-442.0)px
+    |        |  | Text = '[Mois le plus actif : août (8 activités)]'
+    |        |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |        |  |-Node #3656 at (l=36.0, t=-420.0, r=259.0, b=-314.0)px, Tag: 'chapter-figures'
+    |        |  |  |-Node #3659 at (l=36.0, t=-420.0, r=63.0, b=-384.0)px
+    |        |  |  | Text = '[52]'
+    |        |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |        |  |  |-Node #3660 at (l=36.0, t=-384.0, r=85.0, b=-371.0)px
+    |        |  |  | Text = '[activités]'
+    |        |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |        |  |  |-Node #3662 at (l=103.0, t=-420.0, r=131.0, b=-384.0)px
+    |        |  |  | Text = '[50]'
+    |        |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |        |  |  |-Node #3663 at (l=103.0, t=-384.0, r=167.0, b=-371.0)px
+    |        |  |  | Text = '[jours actifs]'
+    |        |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |        |  |  |-Node #3665 at (l=185.0, t=-420.0, r=259.0, b=-384.0)px
+    |        |  |  | Text = '[135 km]'
+    |        |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |        |  |  |-Node #3666 at (l=185.0, t=-384.0, r=241.0, b=-371.0)px
+    |        |  |  | Text = '[parcourus]'
+    |        |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |        |  |  |-Node #3668 at (l=36.0, t=-363.0, r=116.0, b=-327.0)px
+    |        |  |  | Text = '[33 h 40]'
+    |        |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |        |  |  |-Node #3669 at (l=36.0, t=-327.0, r=113.0, b=-314.0)px
+    |        |  |    Text = '[d'effort connu]'
+    |        |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |        |  |-Node #3671 at (l=36.0, t=-302.0, r=58.0, b=-206.0)px, Tag: 'chapter-month-m-2026-01'
+    |        |  | ContentDescription = '[Janvier 2026 : 3 activités]'
+    |        |  | CustomActions = '[CustomAccessibilityAction(label=Ouvrir, action=com.programmesport.adaptive.Ask2027Kt$$Lambda/0x00007f3da11a48a0@d7cb32f), CustomAccessibilityAction(label=Demander, action=com.programmesport.adaptive.Ask2027Kt$$Lambda/0x00007f3da11a4ac8@7a15d0a0)]'
+    |        |  | Focused = 'false'
+    |        |  | Role = 'Button'
+    |        |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 8.0.dp), topEnd = CornerSize(size = 8.0.dp), bottomEnd = CornerSize(size = 8.0.dp), bottomStart = CornerSize(size = 8.0.dp))'
+    |        |  | Actions = [OnClick, RequestFocus]
+    |        |  | MergeDescendants = 'true'
+    |        |  |  |-Node #3673 at (l=37.0, t=-219.0, r=58.0, b=-206.0)px
+    |        |  |    Text = '[Jan]'
+    |        |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |        |  |-Node #3674 at (l=62.0, t=-302.0, r=84.0, b=-206.0)px, Tag: 'chapter-month-m-2026-02'
+    |        |  | ContentDescription = '[Février 2026 : 3 activités]'
+    |        |  | CustomActions = '[CustomAccessibilityAction(label=Ouvrir, action=com.programmesport.adaptive.Ask2027Kt$$Lambda/0x00007f3da11a48a0@1b3d76e8), CustomAccessibilityAction(label=Demander, action=com.programmesport.adaptive.Ask2027Kt$$Lambda/0x00007f3da11a4ac8@5164e87c)]'
+    |        |  | Focused = 'false'
+    |        |  | Role = 'Button'
+    |        |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 8.0.dp), topEnd = CornerSize(size = 8.0.dp), bottomEnd = CornerSize(size = 8.0.dp), bottomStart = CornerSize(size = 8.0.dp))'
+    |        |  | Actions = [OnClick, RequestFocus]
+    |        |  | MergeDescendants = 'true'
+    |        |  |  |-Node #3676 at (l=63.0, t=-219.0, r=83.0, b=-206.0)px
+    |        |  |    Text = '[Fév]'
+    |        |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |        |  |-Node #3677 at (l=88.0, t=-302.0, r=110.0, b=-206.0)px, Tag: 'chapter-month-m-2026-03'
+    |        |  | ContentDescription = '[Mars 2026 : 3 activités]'
+    |        |  | CustomActions = '[CustomAccessibilityAction(label=Ouvrir, action=com.programmesport.adaptive.Ask2027Kt$$Lambda/0x00007f3da11a48a0@39e9ccb4), CustomAccessibilityAction(label=Demander, action=com.programmesport.adaptive.Ask2027Kt$$Lambda/0x00007f3da11a4ac8@6d2d8bf9)]'
+    |        |  | Focused = 'false'
+    |        |  | Role = 'Button'
+    |        |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 8.0.dp), topEnd = CornerSize(size = 8.0.dp), bottomEnd = CornerSize(size = 8.0.dp), bottomStart = CornerSize(size = 8.0.dp))'
+    |        |  | Actions = [OnClick, RequestFocus]
+    |        |  | MergeDescendants = 'true'
+    |        |  |  |-Node #3679 at (l=88.0, t=-219.0, r=110.0, b=-206.0)px
+    |        |  |    Text = '[Mar]'
+    |        |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |        |  |-Node #3680 at (l=114.0, t=-302.0, r=136.0, b=-206.0)px, Tag: 'chapter-month-m-2026-04'
+    |        |  | ContentDescription = '[Avril 2026 : 3 activités]'
+    |        |  | CustomActions = '[CustomAccessibilityAction(label=Ouvrir, action=com.programmesport.adaptive.Ask2027Kt$$Lambda/0x00007f3da11a48a0@1dd73a82), CustomAccessibilityAction(label=Demander, action=com.programmesport.adaptive.Ask2027Kt$$Lambda/0x00007f3da11a4ac8@6b86164c)]'
+    |        |  | Focused = 'false'
+    |        |  | Role = 'Button'
+    |        |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 8.0.dp), topEnd = CornerSize(size = 8.0.dp), bottomEnd = CornerSize(size = 8.0.dp), bottomStart = CornerSize(size = 8.0.dp))'
+    |        |  | Actions = [OnClick, RequestFocus]
+    |        |  | MergeDescendants = 'true'
+    |        |  |  |-Node #3682 at (l=116.0, t=-219.0, r=135.0, b=-206.0)px
+    |        |  |    Text = '[Avr]'
+    |        |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |        |  |-Node #3683 at (l=140.0, t=-302.0, r=162.0, b=-206.0)px, Tag: 'chapter-month-m-2026-05'
+    |        |  | ContentDescription = '[Mai 2026 : 3 activités]'
+    |        |  | CustomActions = '[CustomAccessibilityAction(label=Ouvrir, action=com.programmesport.adaptive.Ask2027Kt$$Lambda/0x00007f3da11a48a0@1c7dfbe4), CustomAccessibilityAction(label=Demander, action=com.programmesport.adaptive.Ask2027Kt$$Lambda/0x00007f3da11a4ac8@1d0ec9d1)]'
+    |        |  | Focused = 'false'
+    |        |  | Role = 'Button'
+    |        |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 8.0.dp), topEnd = CornerSize(size = 8.0.dp), bottomEnd = CornerSize(size = 8.0.dp), bottomStart = CornerSize(size = 8.0.dp))'
+    |        |  | Actions = [OnClick, RequestFocus]
+    |        |  | MergeDescendants = 'true'
+    |        |  |  |-Node #3685 at (l=140.0, t=-219.0, r=162.0, b=-206.0)px
+    |        |  |    Text = '[Mai]'
+    |        |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |        |  |-Node #3686 at (l=166.0, t=-302.0, r=189.0, b=-206.0)px, Tag: 'chapter-month-m-2026-06'
+    |        |  | ContentDescription = '[Juin 2026 : 6 activités]'
+    |        |  | CustomActions = '[CustomAccessibilityAction(label=Ouvrir, action=com.programmesport.adaptive.Ask2027Kt$$Lambda/0x00007f3da11a48a0@39a9e3d8), CustomAccessibilityAction(label=Demander, action=com.programmesport.adaptive.Ask2027Kt$$Lambda/0x00007f3da11a4ac8@62c6b6d7)]'
+    |        |  | Focused = 'false'
+    |        |  | Role = 'Button'
+    |        |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 8.0.dp), topEnd = CornerSize(size = 8.0.dp), bottomEnd = CornerSize(size = 8.0.dp), bottomStart = CornerSize(size = 8.0.dp))'
+    |        |  | Actions = [OnClick, RequestFocus]
+    |        |  | MergeDescendants = 'true'
+    |        |  |  |-Node #3688 at (l=169.0, t=-219.0, r=187.0, b=-206.0)px
+    |        |  |    Text = '[Jui]'
+    |        |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |        |  |-Node #3689 at (l=193.0, t=-302.0, r=216.0, b=-206.0)px, Tag: 'chapter-month-m-2026-07'
+    |        |  | ContentDescription = '[Juillet 2026 : 7 activités]'
+    |        |  | CustomActions = '[CustomAccessibilityAction(label=Ouvrir, action=com.programmesport.adaptive.Ask2027Kt$$Lambda/0x00007f3da11a48a0@1197d3b0), CustomAccessibilityAction(label=Demander, action=com.programmesport.adaptive.Ask2027Kt$$Lambda/0x00007f3da11a4ac8@7abcd012)]'
+    |        |  | Focused = 'false'
+    |        |  | Role = 'Button'
+    |        |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 8.0.dp), topEnd = CornerSize(size = 8.0.dp), bottomEnd = CornerSize(size = 8.0.dp), bottomStart = CornerSize(size = 8.0.dp))'
+    |        |  | Actions = [OnClick, RequestFocus]
+    |        |  | MergeDescendants = 'true'
+    |        |  |  |-Node #3691 at (l=196.0, t=-219.0, r=214.0, b=-206.0)px
+    |        |  |    Text = '[Jui]'
+    |        |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |        |  |-Node #3692 at (l=220.0, t=-302.0, r=243.0, b=-206.0)px, Tag: 'chapter-month-m-2026-08'
+    |        |  | ContentDescription = '[Août 2026 : 8 activités]'
+    |        |  | CustomActions = '[CustomAccessibilityAction(label=Ouvrir, action=com.programmesport.adaptive.Ask2027Kt$$Lambda/0x00007f3da11a48a0@cfd4bbe), CustomAccessibilityAction(label=Demander, action=com.programmesport.adaptive.Ask2027Kt$$Lambda/0x00007f3da11a4ac8@5b5a24f8)]'
+    |        |  | Focused = 'false'
+    |        |  | Role = 'Button'
+    |        |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 8.0.dp), topEnd = CornerSize(size = 8.0.dp), bottomEnd = CornerSize(size = 8.0.dp), bottomStart = CornerSize(size = 8.0.dp))'
+    |        |  | Actions = [OnClick, RequestFocus]
+    |        |  | MergeDescendants = 'true'
+    |        |  |  |-Node #3694 at (l=221.0, t=-219.0, r=243.0, b=-206.0)px
+    |        |  |    Text = '[Aoû]'
+    |        |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |        |  |-Node #3695 at (l=247.0, t=-302.0, r=270.0, b=-206.0)px, Tag: 'chapter-month-m-2026-09'
+    |        |  | ContentDescription = '[Septembre 2026 : 7 activités]'
+    |        |  | CustomActions = '[CustomAccessibilityAction(label=Ouvrir, action=com.programmesport.adaptive.Ask2027Kt$$Lambda/0x00007f3da11a48a0@74ff7670), CustomAccessibilityAction(label=Demander, action=com.programmesport.adaptive.Ask2027Kt$$Lambda/0x00007f3da11a4ac8@685f14bd)]'
+    |        |  | Focused = 'false'
+    |        |  | Role = 'Button'
+    |        |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 8.0.dp), topEnd = CornerSize(size = 8.0.dp), bottomEnd = CornerSize(size = 8.0.dp), bottomStart = CornerSize(size = 8.0.dp))'
+    |        |  | Actions = [OnClick, RequestFocus]
+    |        |  | MergeDescendants = 'true'
+    |        |  |  |-Node #3697 at (l=248.0, t=-219.0, r=270.0, b=-206.0)px
+    |        |  |    Text = '[Sep]'
+    |        |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |        |  |-Node #3698 at (l=274.0, t=-302.0, r=297.0, b=-206.0)px, Tag: 'chapter-month-m-2026-10'
+    |        |  | ContentDescription = '[Octobre 2026 : 7 activités]'
+    |        |  | CustomActions = '[CustomAccessibilityAction(label=Ouvrir, action=com.programmesport.adaptive.Ask2027Kt$$Lambda/0x00007f3da11a48a0@e9902b3), CustomAccessibilityAction(label=Demander, action=com.programmesport.adaptive.Ask2027Kt$$Lambda/0x00007f3da11a4ac8@46e9a7c)]'
+    |        |  | Focused = 'false'
+    |        |  | Role = 'Button'
+    |        |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 8.0.dp), topEnd = CornerSize(size = 8.0.dp), bottomEnd = CornerSize(size = 8.0.dp), bottomStart = CornerSize(size = 8.0.dp))'
+    |        |  | Actions = [OnClick, RequestFocus]
+    |        |  | MergeDescendants = 'true'
+    |        |  |  |-Node #3700 at (l=275.0, t=-219.0, r=296.0, b=-206.0)px
+    |        |  |    Text = '[Oct]'
+    |        |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |        |  |-Node #3701 at (l=301.0, t=-302.0, r=324.0, b=-206.0)px, Tag: 'chapter-month-m-2026-11'
+    |        |  | ContentDescription = '[Novembre 2026 : 2 activités]'
+    |        |  | CustomActions = '[CustomAccessibilityAction(label=Ouvrir, action=com.programmesport.adaptive.Ask2027Kt$$Lambda/0x00007f3da11a48a0@b2d3077), CustomAccessibilityAction(label=Demander, action=com.programmesport.adaptive.Ask2027Kt$$Lambda/0x00007f3da11a4ac8@1b472753)]'
+    |        |  | Focused = 'false'
+    |        |  | Role = 'Button'
+    |        |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 8.0.dp), topEnd = CornerSize(size = 8.0.dp), bottomEnd = CornerSize(size = 8.0.dp), bottomStart = CornerSize(size = 8.0.dp))'
+    |        |  | Actions = [OnClick, RequestFocus]
+    |        |  | MergeDescendants = 'true'
+    |        |  |  |-Node #3703 at (l=302.0, t=-219.0, r=324.0, b=-206.0)px
+    |        |  |    Text = '[Nov]'
+    |        |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |        |  |-Node #3704 at (l=36.0, t=-194.0, r=324.0, b=-136.0)px
+    |        |  | Text = '[52 activités sur 50 jours, surtout force (31), 135 km parcourus, 12 records, jambe en tête de la sollicitation estimée.]'
+    |        |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |        |  |-Node #3705 at (l=36.0, t=-124.0, r=324.0, b=-33.0)px, Tag: 'chapter-moment-dist-r19'
+    |        |  | ContentDescription = '[Plus longue sortie, 21 juin 2026 : Course · 8 km. Plus longue que toutes tes sorties de course précédentes (5 km).. Source : Distance enregistrée.]'
+    |        |  | CustomActions = '[CustomAccessibilityAction(label=Ouvrir, action=com.programmesport.adaptive.Ask2027Kt$$Lambda/0x00007f3da11a48a0@5d0d3212), CustomAccessibilityAction(label=Demander, action=com.programmesport.adaptive.Ask2027Kt$$Lambda/0x00007f3da11a4ac8@2d40eeb5)]'
+    |        |  | Focused = 'false'
+    |        |  | Role = 'Button'
+    |        |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 16.0.dp), topEnd = CornerSize(size = 16.0.dp), bottomEnd = CornerSize(size = 16.0.dp), bottomStart = CornerSize(size = 16.0.dp))'
+    |        |  | Actions = [OnClick, RequestFocus]
+    |        |  | MergeDescendants = 'true'
+    |        |  |  |-Node #3706 at (l=36.0, t=-114.0, r=46.0, b=-104.0)px
+    |        |  |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+    |        |  |  |-Node #3708 at (l=58.0, t=-118.0, r=239.0, b=-104.0)px
+    |        |  |  | Text = '[PLUS LONGUE SORTIE · 21 juin]'
+    |        |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |        |  |  |-Node #3709 at (l=58.0, t=-104.0, r=152.0, b=-86.0)px
+    |        |  |  | Text = '[Course · 8 km]'
+    |        |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |        |  |  |-Node #3710 at (l=58.0, t=-86.0, r=324.0, b=-52.0)px
+    |        |  |  | Text = '[Plus longue que toutes tes sorties de course précédentes (5 km).]'
+    |        |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |        |  |  |-Node #3711 at (l=58.0, t=-52.0, r=173.0, b=-39.0)px
+    |        |  |    Text = '[Distance enregistrée]'
+    |        |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |        |  |-Node #3712 at (l=36.0, t=-21.0, r=324.0, b=70.0)px, Tag: 'chapter-moment-load-walk-s28-1'
+    |        |  | ContentDescription = '[Charge record, 27 janvier 2026 : Marche facile. 62 kg déclarés × 8, au-dessus de 60,5 kg, ton meilleur avant.. Source : Journal de séance · charge déclarée.]'
+    |        |  | CustomActions = '[CustomAccessibilityAction(label=Ouvrir, action=com.programmesport.adaptive.Ask2027Kt$$Lambda/0x00007f3da11a48a0@4f0ccde2), CustomAccessibilityAction(label=Demander, action=com.programmesport.adaptive.Ask2027Kt$$Lambda/0x00007f3da11a4ac8@6d5316ef)]'
+    |        |  | Focused = 'false'
+    |        |  | Role = 'Button'
+    |        |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 16.0.dp), topEnd = CornerSize(size = 16.0.dp), bottomEnd = CornerSize(size = 16.0.dp), bottomStart = CornerSize(size = 16.0.dp))'
+    |        |  | Actions = [OnClick, RequestFocus]
+    |        |  | MergeDescendants = 'true'
+    |        |  |  |-Node #3713 at (l=36.0, t=-11.0, r=46.0, b=-1.0)px
+    |        |  |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+    |        |  |  |-Node #3715 at (l=58.0, t=-15.0, r=217.0, b=-1.0)px
+    |        |  |  | Text = '[CHARGE RECORD · 27 janv.]'
+    |        |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |        |  |  |-Node #3716 at (l=58.0, t=-1.0, r=153.0, b=17.0)px
+    |        |  |  | Text = '[Marche facile]'
+    |        |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |        |  |  |-Node #3717 at (l=58.0, t=17.0, r=324.0, b=51.0)px
+    |        |  |  | Text = '[62 kg déclarés × 8, au-dessus de 60,5 kg, ton meilleur avant.]'
+    |        |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |        |  |  |-Node #3718 at (l=58.0, t=51.0, r=257.0, b=64.0)px
+    |        |  |    Text = '[Journal de séance · charge déclarée]'
+    |        |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |        |  |-Node #3719 at (l=36.0, t=82.0, r=324.0, b=173.0)px, Tag: 'chapter-moment-load-walk-s25-1'
+    |        |  | ContentDescription = '[Charge record, 26 février 2026 : Marche facile. 63,5 kg déclarés × 8, au-dessus de 62 kg, ton meilleur avant.. Source : Journal de séance · charge déclarée.]'
+    |        |  | CustomActions = '[CustomAccessibilityAction(label=Ouvrir, action=com.programmesport.adaptive.Ask2027Kt$$Lambda/0x00007f3da11a48a0@597a34f5), CustomAccessibilityAction(label=Demander, action=com.programmesport.adaptive.Ask2027Kt$$Lambda/0x00007f3da11a4ac8@73654c29)]'
+    |        |  | Focused = 'false'
+    |        |  | Role = 'Button'
+    |        |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 16.0.dp), topEnd = CornerSize(size = 16.0.dp), bottomEnd = CornerSize(size = 16.0.dp), bottomStart = CornerSize(size = 16.0.dp))'
+    |        |  | Actions = [OnClick, RequestFocus]
+    |        |  | MergeDescendants = 'true'
+    |        |  |  |-Node #3720 at (l=36.0, t=92.0, r=46.0, b=102.0)px
+    |        |  |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+    |        |  |  |-Node #3722 at (l=58.0, t=88.0, r=216.0, b=102.0)px
+    |        |  |  | Text = '[CHARGE RECORD · 26 févr.]'
+    |        |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |        |  |  |-Node #3723 at (l=58.0, t=102.0, r=153.0, b=120.0)px
+    |        |  |  | Text = '[Marche facile]'
+    |        |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |        |  |  |-Node #3724 at (l=58.0, t=120.0, r=324.0, b=154.0)px
+    |        |  |  | Text = '[63,5 kg déclarés × 8, au-dessus de 62 kg, ton meilleur avant.]'
+    |        |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |        |  |  |-Node #3725 at (l=58.0, t=154.0, r=257.0, b=167.0)px
+    |        |  |    Text = '[Journal de séance · charge déclarée]'
+    |        |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |        |  |-Node #3726 at (l=36.0, t=189.0, r=143.0, b=229.0)px, Tag: 'story-year-read-2026'
+    |        |    Focused = 'false'
+    |        |    Role = 'Button'
+    |        |    Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+    |        |    Actions = [OnClick, RequestFocus]
+    |        |    MergeDescendants = 'true'
+    |        |     |-Node #3728 at (l=48.0, t=200.0, r=131.0, b=218.0)px
+    |        |       Text = '[Lire l'année]'
+    |        |       Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |        |-Node #3729 at (l=16.0, t=269.0, r=344.0, b=982.0)px, Tag: 'story-year-2025'
+    |          IsContainer = 'true'
+    |          Shape = 'RoundedCornerShape(topStart = CornerSize(size = 32.0.dp), topEnd = CornerSize(size = 32.0.dp), bottomEnd = CornerSize(size = 32.0.dp), bottomStart = CornerSize(size = 32.0.dp))'
+    |           |-Node #3732 at (l=36.0, t=289.0, r=162.0, b=375.0)px, Tag: 'story-year-open-2025'
+    |           | ContentDescription = '[Année 2025, ouvrir son chapitre]'
+    |           | Focused = 'false'
+    |           | Role = 'Button'
+    |           | Text = '[2025]'
+    |           | [Heading]
+    |           | Actions = [ClearTextSubstitution, GetTextLayoutResult, OnClick, RequestFocus, SetTextSubstitution, ShowTextSubstitution]
+    |           | MergeDescendants = 'true'
+    |           |-Node #3733 at (l=174.0, t=331.0, r=324.0, b=365.0)px
+    |           | Text = '[Mois le plus actif : juillet (4 activités)]'
+    |           | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |           |-Node #3734 at (l=36.0, t=387.0, r=267.0, b=436.0)px, Tag: 'chapter-figures'
+    |           |  |-Node #3737 at (l=36.0, t=387.0, r=62.0, b=423.0)px
+    |           |  | Text = '[37]'
+    |           |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |           |  |-Node #3738 at (l=36.0, t=423.0, r=85.0, b=436.0)px
+    |           |  | Text = '[activités]'
+    |           |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |           |  |-Node #3740 at (l=103.0, t=387.0, r=129.0, b=423.0)px
+    |           |  | Text = '[37]'
+    |           |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |           |  |-Node #3741 at (l=103.0, t=423.0, r=167.0, b=436.0)px
+    |           |  | Text = '[jours actifs]'
+    |           |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |           |  |-Node #3743 at (l=185.0, t=387.0, r=267.0, b=423.0)px
+    |           |  | Text = '[24 h 40]'
+    |           |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |           |  |-Node #3744 at (l=185.0, t=423.0, r=262.0, b=436.0)px
+    |           |    Text = '[d'effort connu]'
+    |           |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |           |-Node #3746 at (l=36.0, t=448.0, r=57.0, b=544.0)px, Tag: 'chapter-month-m-2025-01'
+    |           | ContentDescription = '[Janvier 2025 : 3 activités]'
+    |           | CustomActions = '[CustomAccessibilityAction(label=Ouvrir, action=com.programmesport.adaptive.Ask2027Kt$$Lambda/0x00007f3da11a48a0@7f136390), CustomAccessibilityAction(label=Demander, action=com.programmesport.adaptive.Ask2027Kt$$Lambda/0x00007f3da11a4ac8@2829163d)]'
+    |           | Focused = 'false'
+    |           | Role = 'Button'
+    |           | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 8.0.dp), topEnd = CornerSize(size = 8.0.dp), bottomEnd = CornerSize(size = 8.0.dp), bottomStart = CornerSize(size = 8.0.dp))'
+    |           | Actions = [OnClick, RequestFocus]
+    |           | MergeDescendants = 'true'
+    |           |  |-Node #3748 at (l=36.0, t=531.0, r=57.0, b=544.0)px
+    |           |    Text = '[Jan]'
+    |           |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |           |-Node #3749 at (l=61.0, t=448.0, r=82.0, b=544.0)px, Tag: 'chapter-month-m-2025-02'
+    |           | ContentDescription = '[Février 2025 : 3 activités]'
+    |           | CustomActions = '[CustomAccessibilityAction(label=Ouvrir, action=com.programmesport.adaptive.Ask2027Kt$$Lambda/0x00007f3da11a48a0@9e3fa09), CustomAccessibilityAction(label=Demander, action=com.programmesport.adaptive.Ask2027Kt$$Lambda/0x00007f3da11a4ac8@2979d7d4)]'
+    |           | Focused = 'false'
+    |           | Role = 'Button'
+    |           | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 8.0.dp), topEnd = CornerSize(size = 8.0.dp), bottomEnd = CornerSize(size = 8.0.dp), bottomStart = CornerSize(size = 8.0.dp))'
+    |           | Actions = [OnClick, RequestFocus]
+    |           | MergeDescendants = 'true'
+    |           |  |-Node #3751 at (l=62.0, t=531.0, r=82.0, b=544.0)px
+    |           |    Text = '[Fév]'
+    |           |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |           |-Node #3752 at (l=86.0, t=448.0, r=107.0, b=544.0)px, Tag: 'chapter-month-m-2025-03'
+    |           | ContentDescription = '[Mars 2025 : 3 activités]'
+    |           | CustomActions = '[CustomAccessibilityAction(label=Ouvrir, action=com.programmesport.adaptive.Ask2027Kt$$Lambda/0x00007f3da11a48a0@4d123e88), CustomAccessibilityAction(label=Demander, action=com.programmesport.adaptive.Ask2027Kt$$Lambda/0x00007f3da11a4ac8@2d6a51e9)]'
+    |           | Focused = 'false'
+    |           | Role = 'Button'
+    |           | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 8.0.dp), topEnd = CornerSize(size = 8.0.dp), bottomEnd = CornerSize(size = 8.0.dp), bottomStart = CornerSize(size = 8.0.dp))'
+    |           | Actions = [OnClick, RequestFocus]
+    |           | MergeDescendants = 'true'
+    |           |  |-Node #3754 at (l=86.0, t=531.0, r=107.0, b=544.0)px
+    |           |    Text = '[Mar]'
+    |           |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |           |-Node #3755 at (l=111.0, t=448.0, r=132.0, b=544.0)px, Tag: 'chapter-month-m-2025-04'
+    |           | ContentDescription = '[Avril 2025 : 3 activités]'
+    |           | CustomActions = '[CustomAccessibilityAction(label=Ouvrir, action=com.programmesport.adaptive.Ask2027Kt$$Lambda/0x00007f3da11a48a0@3bcfc5ff), CustomAccessibilityAction(label=Demander, action=com.programmesport.adaptive.Ask2027Kt$$Lambda/0x00007f3da11a4ac8@5cef7225)]'
+    |           | Focused = 'false'
+    |           | Role = 'Button'
+    |           | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 8.0.dp), topEnd = CornerSize(size = 8.0.dp), bottomEnd = CornerSize(size = 8.0.dp), bottomStart = CornerSize(size = 8.0.dp))'
+    |           | Actions = [OnClick, RequestFocus]
+    |           | MergeDescendants = 'true'
+    |           |  |-Node #3757 at (l=112.0, t=531.0, r=131.0, b=544.0)px
+    |           |    Text = '[Avr]'
+    |           |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |           |-Node #3758 at (l=136.0, t=448.0, r=156.0, b=544.0)px, Tag: 'chapter-month-m-2025-05'
+    |           | ContentDescription = '[Mai 2025 : 3 activités]'
+    |           | CustomActions = '[CustomAccessibilityAction(label=Ouvrir, action=com.programmesport.adaptive.Ask2027Kt$$Lambda/0x00007f3da11a48a0@d5f14e), CustomAccessibilityAction(label=Demander, action=com.programmesport.adaptive.Ask2027Kt$$Lambda/0x00007f3da11a4ac8@7fcf0da4)]'
+    |           | Focused = 'false'
+    |           | Role = 'Button'
+    |           | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 8.0.dp), topEnd = CornerSize(size = 8.0.dp), bottomEnd = CornerSize(size = 8.0.dp), bottomStart = CornerSize(size = 8.0.dp))'
+    |           | Actions = [OnClick, RequestFocus]
+    |           | MergeDescendants = 'true'
+    |           |  |-Node #3760 at (l=136.0, t=531.0, r=156.0, b=544.0)px
+    |           |    Text = '[Mai]'
+    |           |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |           |-Node #3761 at (l=160.0, t=448.0, r=180.0, b=544.0)px, Tag: 'chapter-month-m-2025-06'
+    |           | ContentDescription = '[Juin 2025 : 3 activités]'
+    |           | CustomActions = '[CustomAccessibilityAction(label=Ouvrir, action=com.programmesport.adaptive.Ask2027Kt$$Lambda/0x00007f3da11a48a0@3a6acf9f), CustomAccessibilityAction(label=Demander, action=com.programmesport.adaptive.Ask2027Kt$$Lambda/0x00007f3da11a4ac8@1db3fcad)]'
+    |           | Focused = 'false'
+    |           | Role = 'Button'
+    |           | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 8.0.dp), topEnd = CornerSize(size = 8.0.dp), bottomEnd = CornerSize(size = 8.0.dp), bottomStart = CornerSize(size = 8.0.dp))'
+    |           | Actions = [OnClick, RequestFocus]
+    |           | MergeDescendants = 'true'
+    |           |  |-Node #3763 at (l=161.0, t=531.0, r=179.0, b=544.0)px
+    |           |    Text = '[Jui]'
+    |           |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |           |-Node #3764 at (l=184.0, t=448.0, r=204.0, b=544.0)px, Tag: 'chapter-month-m-2025-07'
+    |           | ContentDescription = '[Juillet 2025 : 4 activités]'
+    |           | CustomActions = '[CustomAccessibilityAction(label=Ouvrir, action=com.programmesport.adaptive.Ask2027Kt$$Lambda/0x00007f3da11a48a0@324321d4), CustomAccessibilityAction(label=Demander, action=com.programmesport.adaptive.Ask2027Kt$$Lambda/0x00007f3da11a4ac8@3566b815)]'
+    |           | Focused = 'false'
+    |           | Role = 'Button'
+    |           | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 8.0.dp), topEnd = CornerSize(size = 8.0.dp), bottomEnd = CornerSize(size = 8.0.dp), bottomStart = CornerSize(size = 8.0.dp))'
+    |           | Actions = [OnClick, RequestFocus]
+    |           | MergeDescendants = 'true'
+    |           |  |-Node #3766 at (l=185.0, t=531.0, r=203.0, b=544.0)px
+    |           |    Text = '[Jui]'
+    |           |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |           |-Node #3767 at (l=208.0, t=448.0, r=228.0, b=544.0)px, Tag: 'chapter-month-m-2025-08'
+    |           | ContentDescription = '[Août 2025 : 3 activités]'
+    |           | CustomActions = '[CustomAccessibilityAction(label=Ouvrir, action=com.programmesport.adaptive.Ask2027Kt$$Lambda/0x00007f3da11a48a0@599c9f11), CustomAccessibilityAction(label=Demander, action=com.programmesport.adaptive.Ask2027Kt$$Lambda/0x00007f3da11a4ac8@5b48461b)]'
+    |           | Focused = 'false'
+    |           | Role = 'Button'
+    |           | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 8.0.dp), topEnd = CornerSize(size = 8.0.dp), bottomEnd = CornerSize(size = 8.0.dp), bottomStart = CornerSize(size = 8.0.dp))'
+    |           | Actions = [OnClick, RequestFocus]
+    |           | MergeDescendants = 'true'
+    |           |  |-Node #3769 at (l=208.0, t=531.0, r=228.0, b=544.0)px
+    |           |    Text = '[Aoû]'
+    |           |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |           |-Node #3770 at (l=232.0, t=448.0, r=252.0, b=544.0)px, Tag: 'chapter-month-m-2025-09'
+    |           | ContentDescription = '[Septembre 2025 : 3 activités]'
+    |           | CustomActions = '[CustomAccessibilityAction(label=Ouvrir, action=com.programmesport.adaptive.Ask2027Kt$$Lambda/0x00007f3da11a48a0@70ae8127), CustomAccessibilityAction(label=Demander, action=com.programmesport.adaptive.Ask2027Kt$$Lambda/0x00007f3da11a4ac8@70082937)]'
+    |           | Focused = 'false'
+    |           | Role = 'Button'
+    |           | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 8.0.dp), topEnd = CornerSize(size = 8.0.dp), bottomEnd = CornerSize(size = 8.0.dp), bottomStart = CornerSize(size = 8.0.dp))'
+    |           | Actions = [OnClick, RequestFocus]
+    |           | MergeDescendants = 'true'
+    |           |  |-Node #3772 at (l=232.0, t=531.0, r=252.0, b=544.0)px
+    |           |    Text = '[Sep]'
+    |           |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |           |-Node #3773 at (l=256.0, t=448.0, r=276.0, b=544.0)px, Tag: 'chapter-month-m-2025-10'
+    |           | ContentDescription = '[Octobre 2025 : 3 activités]'
+    |           | CustomActions = '[CustomAccessibilityAction(label=Ouvrir, action=com.programmesport.adaptive.Ask2027Kt$$Lambda/0x00007f3da11a48a0@4d514430), CustomAccessibilityAction(label=Demander, action=com.programmesport.adaptive.Ask2027Kt$$Lambda/0x00007f3da11a4ac8@5430bb1f)]'
+    |           | Focused = 'false'
+    |           | Role = 'Button'
+    |           | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 8.0.dp), topEnd = CornerSize(size = 8.0.dp), bottomEnd = CornerSize(size = 8.0.dp), bottomStart = CornerSize(size = 8.0.dp))'
+    |           | Actions = [OnClick, RequestFocus]
+    |           | MergeDescendants = 'true'
+    |           |  |-Node #3775 at (l=256.0, t=531.0, r=276.0, b=544.0)px
+    |           |    Text = '[Oct]'
+    |           |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |           |-Node #3776 at (l=280.0, t=448.0, r=300.0, b=544.0)px, Tag: 'chapter-month-m-2025-11'
+    |           | ContentDescription = '[Novembre 2025 : 3 activités]'
+    |           | CustomActions = '[CustomAccessibilityAction(label=Ouvrir, action=com.programmesport.adaptive.Ask2027Kt$$Lambda/0x00007f3da11a48a0@5013bf07), CustomAccessibilityAction(label=Demander, action=com.programmesport.adaptive.Ask2027Kt$$Lambda/0x00007f3da11a4ac8@61e365a3)]'
+    |           | Focused = 'false'
+    |           | Role = 'Button'
+    |           | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 8.0.dp), topEnd = CornerSize(size = 8.0.dp), bottomEnd = CornerSize(size = 8.0.dp), bottomStart = CornerSize(size = 8.0.dp))'
+    |           | Actions = [OnClick, RequestFocus]
+    |           | MergeDescendants = 'true'
+    |           |  |-Node #3778 at (l=280.0, t=531.0, r=300.0, b=544.0)px
+    |           |    Text = '[Nov]'
+    |           |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |           |-Node #3779 at (l=304.0, t=448.0, r=324.0, b=544.0)px, Tag: 'chapter-month-m-2025-12'
+    |           | ContentDescription = '[Décembre 2025 : 3 activités]'
+    |           | CustomActions = '[CustomAccessibilityAction(label=Ouvrir, action=com.programmesport.adaptive.Ask2027Kt$$Lambda/0x00007f3da11a48a0@26d4cd6b), CustomAccessibilityAction(label=Demander, action=com.programmesport.adaptive.Ask2027Kt$$Lambda/0x00007f3da11a4ac8@776d72ed)]'
+    |           | Focused = 'false'
+    |           | Role = 'Button'
+    |           | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 8.0.dp), topEnd = CornerSize(size = 8.0.dp), bottomEnd = CornerSize(size = 8.0.dp), bottomStart = CornerSize(size = 8.0.dp))'
+    |           | Actions = [OnClick, RequestFocus]
+    |           | MergeDescendants = 'true'
+    |           |  |-Node #3781 at (l=304.0, t=531.0, r=324.0, b=544.0)px
+    |           |    Text = '[Déc]'
+    |           |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |           |-Node #3782 at (l=36.0, t=556.0, r=324.0, b=593.0)px
+    |           | Text = '[37 activités sur 37 jours, 12 records, jambe en tête de la sollicitation estimée.]'
+    |           | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |           |-Node #3783 at (l=36.0, t=605.0, r=324.0, b=696.0)px, Tag: 'chapter-moment-load-walk-s65-1'
+    |           | ContentDescription = '[Charge record, 22 janvier 2025 : Marche facile. 43,5 kg déclarés × 8, au-dessus de 42 kg, ton meilleur avant.. Source : Journal de séance · charge déclarée.]'
+    |           | CustomActions = '[CustomAccessibilityAction(label=Ouvrir, action=com.programmesport.adaptive.Ask2027Kt$$Lambda/0x00007f3da11a48a0@3a4b0080), CustomAccessibilityAction(label=Demander, action=com.programmesport.adaptive.Ask2027Kt$$Lambda/0x00007f3da11a4ac8@407fb417)]'
+    |           | Focused = 'false'
+    |           | Role = 'Button'
+    |           | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 16.0.dp), topEnd = CornerSize(size = 16.0.dp), bottomEnd = CornerSize(size = 16.0.dp), bottomStart = CornerSize(size = 16.0.dp))'
+    |           | Actions = [OnClick, RequestFocus]
+    |           | MergeDescendants = 'true'
+    |           |  |-Node #3784 at (l=36.0, t=615.0, r=46.0, b=625.0)px
+    |           |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+    |           |  |-Node #3786 at (l=58.0, t=611.0, r=218.0, b=625.0)px
+    |           |  | Text = '[CHARGE RECORD · 22 janv.]'
+    |           |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |           |  |-Node #3787 at (l=58.0, t=625.0, r=153.0, b=643.0)px
+    |           |  | Text = '[Marche facile]'
+    |           |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |           |  |-Node #3788 at (l=58.0, t=643.0, r=324.0, b=677.0)px
+    |           |  | Text = '[43,5 kg déclarés × 8, au-dessus de 42 kg, ton meilleur avant.]'
+    |           |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |           |  |-Node #3789 at (l=58.0, t=677.0, r=257.0, b=690.0)px
+    |           |    Text = '[Journal de séance · charge déclarée]'
+    |           |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |           |-Node #3790 at (l=36.0, t=708.0, r=324.0, b=799.0)px, Tag: 'chapter-moment-load-walk-s62-1'
+    |           | ContentDescription = '[Charge record, 21 février 2025 : Marche facile. 45 kg déclarés × 8, au-dessus de 43,5 kg, ton meilleur avant.. Source : Journal de séance · charge déclarée.]'
+    |           | CustomActions = '[CustomAccessibilityAction(label=Ouvrir, action=com.programmesport.adaptive.Ask2027Kt$$Lambda/0x00007f3da11a48a0@40c086e6), CustomAccessibilityAction(label=Demander, action=com.programmesport.adaptive.Ask2027Kt$$Lambda/0x00007f3da11a4ac8@5ca67e09)]'
+    |           | Focused = 'false'
+    |           | Role = 'Button'
+    |           | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 16.0.dp), topEnd = CornerSize(size = 16.0.dp), bottomEnd = CornerSize(size = 16.0.dp), bottomStart = CornerSize(size = 16.0.dp))'
+    |           | Actions = [OnClick, RequestFocus]
+    |           | MergeDescendants = 'true'
+    |           |  |-Node #3791 at (l=36.0, t=718.0, r=46.0, b=728.0)px
+    |           |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+    |           |  |-Node #3793 at (l=58.0, t=714.0, r=214.0, b=728.0)px
+    |           |  | Text = '[CHARGE RECORD · 21 févr.]'
+    |           |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |           |  |-Node #3794 at (l=58.0, t=728.0, r=153.0, b=746.0)px
+    |           |  | Text = '[Marche facile]'
+    |           |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |           |  |-Node #3795 at (l=58.0, t=746.0, r=324.0, b=780.0)px
+    |           |  | Text = '[45 kg déclarés × 8, au-dessus de 43,5 kg, ton meilleur avant.]'
+    |           |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |           |  |-Node #3796 at (l=58.0, t=780.0, r=257.0, b=793.0)px
+    |           |    Text = '[Journal de séance · charge déclarée]'
+    |           |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |           |-Node #3797 at (l=36.0, t=811.0, r=324.0, b=902.0)px, Tag: 'chapter-moment-load-walk-s59-1'
+    |           | ContentDescription = '[Charge record, 23 mars 2025 : Marche facile. 46,5 kg déclarés × 8, au-dessus de 45 kg, ton meilleur avant.. Source : Journal de séance · charge déclarée.]'
+    |           | CustomActions = '[CustomAccessibilityAction(label=Ouvrir, action=com.programmesport.adaptive.Ask2027Kt$$Lambda/0x00007f3da11a48a0@3e8b3a1d), CustomAccessibilityAction(label=Demander, action=com.programmesport.adaptive.Ask2027Kt$$Lambda/0x00007f3da11a4ac8@369eed7)]'
+    |           | Focused = 'false'
+    |           | Role = 'Button'
+    |           | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 16.0.dp), topEnd = CornerSize(size = 16.0.dp), bottomEnd = CornerSize(size = 16.0.dp), bottomStart = CornerSize(size = 16.0.dp))'
+    |           | Actions = [OnClick, RequestFocus]
+    |           | MergeDescendants = 'true'
+    |           |  |-Node #3798 at (l=36.0, t=821.0, r=46.0, b=831.0)px
+    |           |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+    |           |  |-Node #3800 at (l=58.0, t=817.0, r=217.0, b=831.0)px
+    |           |  | Text = '[CHARGE RECORD · 23 mars]'
+    |           |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |           |  |-Node #3801 at (l=58.0, t=831.0, r=153.0, b=849.0)px
+    |           |  | Text = '[Marche facile]'
+    |           |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |           |  |-Node #3802 at (l=58.0, t=849.0, r=324.0, b=883.0)px
+    |           |  | Text = '[46,5 kg déclarés × 8, au-dessus de 45 kg, ton meilleur avant.]'
+    |           |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |           |  |-Node #3803 at (l=58.0, t=883.0, r=257.0, b=896.0)px
+    |           |    Text = '[Journal de séance · charge déclarée]'
+    |           |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |           |-Node #3804 at (l=36.0, t=918.0, r=143.0, b=958.0)px, Tag: 'story-year-read-2025'
+    |             Focused = 'false'
+    |             Role = 'Button'
+    |             Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+    |             Actions = [OnClick, RequestFocus]
+    |             MergeDescendants = 'true'
+    |              |-Node #3806 at (l=48.0, t=929.0, r=131.0, b=947.0)px
+    |                Text = '[Lire l'année]'
+    |                Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |-Node #2447 at (l=16.0, t=4.0, r=134.0, b=44.0)px, Tag: 'nav-assistant'
+    | ContentDescription = '[Assistant]'
+    | Focused = 'false'
+    | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+    | Actions = [OnClick, RequestFocus]
+    | MergeDescendants = 'true'
+    |  |-Node #2448 at (l=30.0, t=12.0, r=120.0, b=36.0)px
+    |    Shape = 'RectangleShape'
+    |     |-Node #2450 at (l=54.0, t=15.0, r=120.0, b=33.0)px
+    |       Text = '[Assistant]'
+    |       Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |-Node #2452 at (l=212.0, t=4.0, r=252.0, b=44.0)px, Tag: 'top-sync'
+    | Focused = 'false'
+    | Role = 'Button'
+    | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+    | Actions = [OnClick, RequestFocus]
+    | MergeDescendants = 'true'
+    |  |-Node #2453 at (l=221.0, t=13.0, r=243.0, b=35.0)px
+    |    ContentDescription = '[Synchronisation]'
+    |    Role = 'Image'
+    |-Node #2454 at (l=260.0, t=4.0, r=300.0, b=44.0)px, Tag: 'top-settings'
+    | Focused = 'false'
+    | Role = 'Button'
+    | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+    | Actions = [OnClick, RequestFocus]
+    | MergeDescendants = 'true'
+    |  |-Node #2455 at (l=269.0, t=13.0, r=291.0, b=35.0)px
+    |    ContentDescription = '[Paramètres]'
+    |    Role = 'Image'
+    |-Node #2456 at (l=308.0, t=4.0, r=348.0, b=44.0)px, Tag: 'find-feature'
+    | Focused = 'false'
+    | Role = 'Button'
+    | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+    | Actions = [OnClick, RequestFocus]
+    | MergeDescendants = 'true'
+    |  |-Node #2457 at (l=317.0, t=13.0, r=339.0, b=35.0)px
+    |    ContentDescription = '[Rechercher]'
+    |    Role = 'Image'
+    |-Node #2465 at (l=0.0, t=702.0, r=360.0, b=702.0)px, Tag: 'global-receipt-dock'
+    |-Node #2468 at (l=12.0, t=726.0, r=348.0, b=794.0)px, Tag: 'primary-navigation'
+    | IsContainer = 'true'
+    | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 30.0.dp), topEnd = CornerSize(size = 30.0.dp), bottomEnd = CornerSize(size = 30.0.dp), bottomStart = CornerSize(size = 30.0.dp))'
+    |  |-Node #2469 at (l=18.0, t=732.0, r=342.0, b=788.0)px
+    |    [SelectableGroup]
+    |     |-Node #2471 at (l=18.0, t=732.0, r=81.0, b=788.0)px, Tag: 'nav-today'
+    |     | ContentDescription = '[Jour]'
+    |     | Focused = 'false'
+    |     | Role = 'Tab'
+    |     | Selected = 'true'
+    |     | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 22.0.dp), topEnd = CornerSize(size = 22.0.dp), bottomEnd = CornerSize(size = 22.0.dp), bottomStart = CornerSize(size = 22.0.dp))'
+    |     | Actions = [OnClick, RequestFocus]
+    |     | MergeDescendants = 'true'
+    |     |  |-Node #2472 at (l=36.8, t=737.8, r=60.8, b=761.8)px
+    |     |  |-Node #2473 at (l=20.0, t=767.0, r=79.0, b=780.0)px, Tag: 'nav-label-today'
+    |     |    Text = '[Jour]'
+    |     |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |     |-Node #2474 at (l=81.0, t=732.0, r=144.0, b=788.0)px, Tag: 'nav-training'
+    |     | ContentDescription = '[Entraîner]'
+    |     | Focused = 'false'
+    |     | Role = 'Tab'
+    |     | Selected = 'false'
+    |     | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 22.0.dp), topEnd = CornerSize(size = 22.0.dp), bottomEnd = CornerSize(size = 22.0.dp), bottomStart = CornerSize(size = 22.0.dp))'
+    |     | Actions = [OnClick, RequestFocus]
+    |     | MergeDescendants = 'true'
+    |     |  |-Node #2475 at (l=101.0, t=741.0, r=125.0, b=765.0)px
+    |     |  |-Node #2476 at (l=83.0, t=767.0, r=142.0, b=780.0)px, Tag: 'nav-label-training'
+    |     |    Text = '[Entraîner]'
+    |     |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |     |-Node #2478 at (l=216.0, t=732.0, r=279.0, b=788.0)px, Tag: 'nav-map'
+    |     | ContentDescription = '[Explorer]'
+    |     | Focused = 'false'
+    |     | Role = 'Tab'
+    |     | Selected = 'false'
+    |     | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 22.0.dp), topEnd = CornerSize(size = 22.0.dp), bottomEnd = CornerSize(size = 22.0.dp), bottomStart = CornerSize(size = 22.0.dp))'
+    |     | Actions = [OnClick, RequestFocus]
+    |     | MergeDescendants = 'true'
+    |     |  |-Node #2479 at (l=236.0, t=741.0, r=260.0, b=765.0)px
+    |     |  |-Node #2480 at (l=218.0, t=767.0, r=277.0, b=780.0)px, Tag: 'nav-label-map'
+    |     |    Text = '[Explorer]'
+    |     |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |     |-Node #2481 at (l=279.0, t=732.0, r=342.0, b=788.0)px, Tag: 'nav-health'
+    |       ContentDescription = '[Corps]'
+    |       Focused = 'false'
+    |       Role = 'Tab'
+    |       Selected = 'false'
+    |       Shape = 'RoundedCornerShape(topStart = CornerSize(size = 22.0.dp), topEnd = CornerSize(size = 22.0.dp), bottomEnd = CornerSize(size = 22.0.dp), bottomStart = CornerSize(size = 22.0.dp))'
+    |       Actions = [OnClick, RequestFocus]
+    |       MergeDescendants = 'true'
+    |        |-Node #2482 at (l=299.0, t=741.0, r=323.0, b=765.0)px
+    |        |-Node #2483 at (l=281.0, t=767.0, r=340.0, b=780.0)px, Tag: 'nav-label-health'
+    |          Text = '[Corps]'
+    |          Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |-Node #2484 at (l=146.0, t=708.0, r=214.0, b=776.0)px, Tag: 'dock-orb'
+      ContentDescription = '[Lancer la séance du jour]'
+      CustomActions = '[CustomAccessibilityAction(label=Séance du jour, action=com.programmesport.adaptive.Shell2027Kt$$Lambda/0x00007f3da0ce2268@27586c8d), CustomAccessibilityAction(label=Activité libre, action=com.programmesport.adaptive.Shell2027Kt$$Lambda/0x00007f3da0ce2268@50f88919), CustomAccessibilityAction(label=Douleur, action=com.programmesport.adaptive.Shell2027Kt$$Lambda/0x00007f3da0ce2268@7c971996), CustomAccessibilityAction(label=Revue de semaine, action=com.programmesport.adaptive.Shell2027Kt$$Lambda/0x00007f3da0ce2268@5f9fcc2f), CustomAccessibilityAction(label=Nouvelle ambition, action=com.programmesport.adaptive.Shell2027Kt$$Lambda/0x00007f3da0ce2268@3b47ff55), CustomAccessibilityAction(label=Assistant, action=com.programmesport.adaptive.Shell2027Kt$$Lambda/0x00007f3da0ce2268@2f631965)]'
+      Focused = 'false'
+      Role = 'Button'
+      Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+      StateDescription = 'Rien n'attend'
+      Actions = [OnClick, OnLongClick, RequestFocus]
+      MergeDescendants = 'true'

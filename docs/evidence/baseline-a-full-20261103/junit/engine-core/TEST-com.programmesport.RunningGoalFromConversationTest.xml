@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.RunningGoalFromConversationTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:03:28.057Z" hostname="9539f5c5dc39" time="0.049">
+  <properties/>
+  <testcase name="a bare distance without running context is not turned into a running goal" classname="com.programmesport.RunningGoalFromConversationTest" time="0.005"/>
+  <testcase name="the exact recette sentence yields distance, target time, pace and a plan request" classname="com.programmesport.RunningGoalFromConversationTest" time="0.004"/>
+  <testcase name="a goal without a target time asks for the chrono instead of inventing one" classname="com.programmesport.RunningGoalFromConversationTest" time="0.004"/>
+  <testcase name="it is no longer read as a planned outing" classname="com.programmesport.RunningGoalFromConversationTest" time="0.008"/>
+  <testcase name="the rule is generic, not keyed on the sentence of the report" classname="com.programmesport.RunningGoalFromConversationTest" time="0.004"/>
+  <testcase name="the materialised goal is resolvable by the roadmap, unlike a custom_progress goal" classname="com.programmesport.RunningGoalFromConversationTest" time="0.004"/>
+  <testcase name="an impossible pace is reported for confirmation, never stored silently" classname="com.programmesport.RunningGoalFromConversationTest" time="0.004"/>
+  <testcase name="a completed run stays a completed activity" classname="com.programmesport.RunningGoalFromConversationTest" time="0.004"/>
+  <testcase name="a named distance resolves to the catalogue protocol rather than a custom one" classname="com.programmesport.RunningGoalFromConversationTest" time="0.004"/>
+  <testcase name="h mm ss is not read as mm ss" classname="com.programmesport.RunningGoalFromConversationTest" time="0.004"/>
+  <testcase name="a future outing is still a planned activity, not a goal" classname="com.programmesport.RunningGoalFromConversationTest" time="0.004"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,115 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.6.0/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Configure project :app-ui
+Unable to initialize metrics, ensure /home/agent/.android is writable, details: /home/agent/.android/analytics.settings (Read-only file system)
+
+> Task :anatomy-v2:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :domain-model:checkKotlinGradlePluginConfigurationErrors SKIPPED
+
+> Task :domain-model:compileKotlin
+w: file:///workspace/progress307-c3-correction/domain-model/src/main/kotlin/com/programmesport/AssistantMemory.kt:57:50 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///workspace/progress307-c3-correction/domain-model/src/main/kotlin/com/programmesport/AssistantMemory.kt:60:75 Unnecessary non-null assertion (!!) on a non-null receiver of type 'MatchResult'.
+w: file:///workspace/progress307-c3-correction/domain-model/src/main/kotlin/com/programmesport/healtharchive/HealthBrowseProjection.kt:65:14 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///workspace/progress307-c3-correction/domain-model/src/main/kotlin/com/programmesport/healtharchive/HealthBrowseProjection.kt:65:21 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///workspace/progress307-c3-correction/domain-model/src/main/kotlin/com/programmesport/healtharchive/HealthIntervalTotals.kt:71:68 Unnecessary non-null assertion (!!) on a non-null receiver of type 'HealthDashboardValue'.
+w: file:///workspace/progress307-c3-correction/domain-model/src/main/kotlin/com/programmesport/healtharchive/HealthSleepSummary.kt:43:31 Unnecessary non-null assertion (!!) on a non-null receiver of type 'JsonPrimitive'.
+
+> Task :domain-model:compileJava NO-SOURCE
+> Task :domain-model:processResources NO-SOURCE
+> Task :domain-model:classes UP-TO-DATE
+> Task :domain-model:jar
+> Task :anatomy-v2:compileKotlin
+> Task :anatomy-v2:compileJava NO-SOURCE
+> Task :anatomy-v2:processResources
+> Task :anatomy-v2:classes
+> Task :anatomy-v2:jar
+> Task :editorial-2027:checkKotlinGradlePluginConfigurationErrors SKIPPED
+
+> Task :editorial-2027:compileKotlin
+w: file:///workspace/progress307-c3-correction/editorial-2027/src/main/kotlin/com/programmesport/editorial/citation/CitationHistory.kt:57:47 This declaration needs opt-in. Its usage should be marked with '@kotlinx.serialization.ExperimentalSerializationApi' or '@OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)'
+
+> Task :editorial-2027:compileJava NO-SOURCE
+> Task :editorial-2027:processResources
+> Task :editorial-2027:classes
+> Task :editorial-2027:jar
+> Task :engine-core:checkKotlinGradlePluginConfigurationErrors SKIPPED
+
+> Task :engine-core:compileKotlin
+w: file:///workspace/progress307-c3-correction/engine-core/src/main/kotlin/com/programmesport/CandidateCapacityReader.kt:174:25 Condition is always 'true'.
+w: file:///workspace/progress307-c3-correction/engine-core/src/main/kotlin/com/programmesport/CandidateCapacityReader.kt:177:50 Condition is always 'true'.
+w: file:///workspace/progress307-c3-correction/engine-core/src/main/kotlin/com/programmesport/CapabilityCatalog.kt:139:148 'when' is exhaustive so 'else' is redundant here.
+w: file:///workspace/progress307-c3-correction/engine-core/src/main/kotlin/com/programmesport/CapabilityCatalog.kt:149:21 'when' is exhaustive so 'else' is redundant here.
+w: file:///workspace/progress307-c3-correction/engine-core/src/main/kotlin/com/programmesport/CoachPeriodization.kt:105:40 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Long'.
+w: file:///workspace/progress307-c3-correction/engine-core/src/main/kotlin/com/programmesport/CoachPeriodization.kt:105:64 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Long'.
+w: file:///workspace/progress307-c3-correction/engine-core/src/main/kotlin/com/programmesport/GoalProgress.kt:110:67 Unnecessary safe call on a non-null receiver of type 'BenchmarkProtocol'.
+w: file:///workspace/progress307-c3-correction/engine-core/src/main/kotlin/com/programmesport/GoalProgress.kt:110:104 Unnecessary safe call on a non-null receiver of type 'BenchmarkProtocol'.
+w: file:///workspace/progress307-c3-correction/engine-core/src/main/kotlin/com/programmesport/GoalProgress.kt:111:69 Unnecessary safe call on a non-null receiver of type 'BenchmarkProtocol'.
+w: file:///workspace/progress307-c3-correction/engine-core/src/main/kotlin/com/programmesport/GoalProgress.kt:112:41 Unnecessary safe call on a non-null receiver of type 'BenchmarkProtocol'.
+w: file:///workspace/progress307-c3-correction/engine-core/src/main/kotlin/com/programmesport/HyroxPrograms.kt:216:48 Unnecessary safe call on a non-null receiver of type 'ExerciseExposure'.
+w: file:///workspace/progress307-c3-correction/engine-core/src/main/kotlin/com/programmesport/HyroxPrograms.kt:217:51 Unnecessary safe call on a non-null receiver of type 'ExerciseExposure'.
+w: file:///workspace/progress307-c3-correction/engine-core/src/main/kotlin/com/programmesport/HyroxPrograms.kt:305:31 Condition is always 'true'.
+w: file:///workspace/progress307-c3-correction/engine-core/src/main/kotlin/com/programmesport/HyroxPrograms.kt:307:41 Condition is always 'true'.
+w: file:///workspace/progress307-c3-correction/engine-core/src/main/kotlin/com/programmesport/LiveSuggestions.kt:252:54 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Load'.
+w: file:///workspace/progress307-c3-correction/engine-core/src/main/kotlin/com/programmesport/PaceQuestions.kt:105:54 Condition is always 'true'.
+w: file:///workspace/progress307-c3-correction/engine-core/src/main/kotlin/com/programmesport/RouteDuration.kt:94:104 Condition is always 'true'.
+w: file:///workspace/progress307-c3-correction/engine-core/src/main/kotlin/com/programmesport/RouteMath.kt:59:64 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Double'.
+w: file:///workspace/progress307-c3-correction/engine-core/src/main/kotlin/com/programmesport/RunningPrograms.kt:128:107 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Activity'.
+w: file:///workspace/progress307-c3-correction/engine-core/src/main/kotlin/com/programmesport/SelfCompute.kt:352:33 Condition is always 'true'.
+w: file:///workspace/progress307-c3-correction/engine-core/src/main/kotlin/com/programmesport/SelfCompute.kt:352:53 Condition is always 'true'.
+w: file:///workspace/progress307-c3-correction/engine-core/src/main/kotlin/com/programmesport/SessionOnDemand.kt:388:99 Unnecessary non-null assertion (!!) on a non-null receiver of type 'RunSessionsOnDemand.Kind'.
+w: file:///workspace/progress307-c3-correction/engine-core/src/main/kotlin/com/programmesport/SessionOnDemand.kt:805:17 Unnecessary safe call on a non-null receiver of type 'Plan'.
+w: file:///workspace/progress307-c3-correction/engine-core/src/main/kotlin/com/programmesport/SessionOnDemandConversation.kt:225:31 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionKind'.
+w: file:///workspace/progress307-c3-correction/engine-core/src/main/kotlin/com/programmesport/SessionReducer.kt:179:41 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Step'.
+
+> Task :engine-core:compileJava NO-SOURCE
+> Task :engine-core:processResources
+> Task :engine-core:classes
+> Task :engine-core:jar
+> Task :experience-2027:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :map-v2:checkKotlinGradlePluginConfigurationErrors SKIPPED
+
+> Task :map-v2:compileKotlin
+w: file:///workspace/progress307-c3-correction/map-v2/src/main/kotlin/com/programmesport/map/RouteIndex.kt:173:45 Unnecessary non-null assertion (!!) on a non-null receiver of type 'RouteIndex.RoutePosition'.
+w: file:///workspace/progress307-c3-correction/map-v2/src/main/kotlin/com/programmesport/map/RouteIndex.kt:177:50 Unnecessary non-null assertion (!!) on a non-null receiver of type 'RouteIndex.RoutePosition'.
+
+> Task :map-v2:compileJava NO-SOURCE
+> Task :map-v2:processResources NO-SOURCE
+> Task :map-v2:classes UP-TO-DATE
+> Task :map-v2:jar
+> Task :route-safety-v2:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :route-safety-v2:compileKotlin
+> Task :route-safety-v2:compileJava NO-SOURCE
+> Task :route-safety-v2:processResources NO-SOURCE
+> Task :route-safety-v2:classes UP-TO-DATE
+> Task :route-safety-v2:jar
+
+> Task :experience-2027:compileKotlin FAILED
+e: file:///workspace/progress307-c3-correction/experience-2027/src/main/kotlin/com/programmesport/experience/progress/AmbitionCapacityFacts.kt:151:20 Unresolved reference 'lowerIsBetter' on receiver of type 'TestProtocol'.
+
+[Incubating] Problems report is available at: file:///workspace/progress307-c3-correction/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':experience-2027:compileKotlin' (registered by plugin 'org.jetbrains.kotlin.jvm').
+> A failure occurred while executing org.jetbrains.kotlin.compilerRunner.btapi.BuildToolsApiCompilationWork
+   > Kotlin compiler: UNRESOLVED_REFERENCE
+       Kotlin compiler error
+         Unresolved reference 'lowerIsBetter' on receiver of type 'TestProtocol'.
+         Location: /workspace/progress307-c3-correction/experience-2027/src/main/kotlin/com/programmesport/experience/progress/AmbitionCapacityFacts.kt line 151
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+> Get more help at https://help.gradle.org.
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.6.0/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD FAILED in 1m
+16 actionable tasks: 16 executed

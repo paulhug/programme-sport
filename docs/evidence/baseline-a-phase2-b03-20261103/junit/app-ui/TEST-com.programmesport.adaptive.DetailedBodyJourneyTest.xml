@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.DetailedBodyJourneyTest" tests="2" skipped="0" failures="2" errors="0" timestamp="2026-11-03T23:13:45.462Z" hostname="9539f5c5dc39" time="4.093">
+  <properties/>
+  <testcase name="AdductorThenThighCanBeSelectedFromTheOverviewAndRestoredWithoutChangingTheSide[34]" classname="com.programmesport.adaptive.DetailedBodyJourneyTest" time="2.787">
+    <failure message="java.lang.IllegalStateException: Main looper can only be controlled from its thread in PAUSED mode" type="java.lang.IllegalStateException">java.lang.IllegalStateException: Main looper can only be controlled from its thread in PAUSED mode
+	at com.google.common.base.Preconditions.checkState(Preconditions.java:535)
+	at org.robolectric.shadows.LooperControlService.executeControlTask(LooperControlService.java:176)
+	at org.robolectric.shadows.LooperControlService.executeControlTask(LooperControlService.java:166)
+	at org.robolectric.shadows.ShadowPausedLooper.idle(ShadowPausedLooper.java:104)
+	at org.robolectric.android.internal.RoboMonitoringInstrumentation.waitForIdleSync(RoboMonitoringInstrumentation.java:90)
+	at androidx.test.core.app.ActivityScenario.onActivity(ActivityScenario.java:806)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule_androidKt.getActivityFromTestRule(AndroidComposeTestRule.android.kt:574)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule_androidKt$createAndroidComposeRule$2.invoke(AndroidComposeTestRule.android.kt:207)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule_androidKt$createAndroidComposeRule$2.invoke(AndroidComposeTestRule.android.kt:207)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule._init_$lambda$0$0(AndroidComposeTestRule.android.kt:406)
+	at androidx.compose.ui.test.ComposeUiTest_androidKt$AndroidComposeUiTestEnvironment$1.getActivity(ComposeUiTest.android.kt:453)
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.getActivity(ComposeUiTest.android.kt:827)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule.getActivity(AndroidComposeTestRule.android.kt:417)
+	at com.programmesport.adaptive.DetailedBodyJourneyTest$AdductorThenThighCanBeSelectedFromTheOverviewAndRestoredWithoutChangingTheSide$5.invokeSuspend(DetailedBodyJourneyTest.kt:63)
+	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)
+	at kotlinx.coroutines.internal.LimitedDispatcher$Worker.run(LimitedDispatcher.kt:124)
+	at kotlinx.coroutines.scheduling.TaskImpl.run(Tasks.kt:89)
+	at kotlinx.coroutines.scheduling.CoroutineScheduler.runSafely(CoroutineScheduler.kt:586)
+	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.executeTask(CoroutineScheduler.kt:798)
+	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:717)
+	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:704)
+</failure>
+  </testcase>
+  <testcase name="AdductorThenThighCanBeSelectedFromTheOverviewAndRestoredWithoutChangingTheSide" classname="com.programmesport.adaptive.DetailedBodyJourneyTest" time="1.291">
+    <failure message="java.lang.IllegalStateException: Main looper can only be controlled from its thread in PAUSED mode" type="java.lang.IllegalStateException">java.lang.IllegalStateException: Main looper can only be controlled from its thread in PAUSED mode
+	at com.google.common.base.Preconditions.checkState(Preconditions.java:535)
+	at org.robolectric.shadows.LooperControlService.executeControlTask(LooperControlService.java:176)
+	at org.robolectric.shadows.LooperControlService.executeControlTask(LooperControlService.java:166)
+	at org.robolectric.shadows.ShadowPausedLooper.idle(ShadowPausedLooper.java:104)
+	at org.robolectric.android.internal.RoboMonitoringInstrumentation.waitForIdleSync(RoboMonitoringInstrumentation.java:90)
+	at androidx.test.core.app.ActivityScenario.onActivity(ActivityScenario.java:806)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule_androidKt.getActivityFromTestRule(AndroidComposeTestRule.android.kt:574)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule_androidKt$createAndroidComposeRule$2.invoke(AndroidComposeTestRule.android.kt:207)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule_androidKt$createAndroidComposeRule$2.invoke(AndroidComposeTestRule.android.kt:207)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule._init_$lambda$0$0(AndroidComposeTestRule.android.kt:406)
+	at androidx.compose.ui.test.ComposeUiTest_androidKt$AndroidComposeUiTestEnvironment$1.getActivity(ComposeUiTest.android.kt:453)
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.getActivity(ComposeUiTest.android.kt:827)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule.getActivity(AndroidComposeTestRule.android.kt:417)
+	at com.programmesport.adaptive.DetailedBodyJourneyTest$AdductorThenThighCanBeSelectedFromTheOverviewAndRestoredWithoutChangingTheSide$5.invokeSuspend(DetailedBodyJourneyTest.kt:63)
+	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)
+	at kotlinx.coroutines.internal.LimitedDispatcher$Worker.run(LimitedDispatcher.kt:124)
+	at kotlinx.coroutines.scheduling.TaskImpl.run(Tasks.kt:89)
+	at kotlinx.coroutines.scheduling.CoroutineScheduler.runSafely(CoroutineScheduler.kt:586)
+	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.executeTask(CoroutineScheduler.kt:798)
+	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:717)
+	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:704)
+</failure>
+  </testcase>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "exerciseId": "hamstring_stretch",
+  "purposeFr": "Explorer une amplitude confortable de hanche avec une jambe tendue.",
+  "setup": [
+    "Assieds-toi au sol, la jambe à étirer allongée devant toi.",
+    "Plie confortablement l’autre jambe et garde le bassin stable."
+  ],
+  "execution": [
+    "Incline doucement le bassin vers la jambe tendue, en gardant le dos allongé.",
+    "Reste dans une tension supportable, sans chercher à toucher les orteils.",
+    "Reviens doucement à la position de départ avant de changer de côté."
+  ],
+  "breathingFr": "Laisse le souffle circuler pendant le maintien ; ne bloque pas la respiration pour descendre plus bas.",
+  "tempoFr": null,
+  "keyPoints": [
+    "Le dos reste allongé.",
+    "L’amplitude reste confortable, sans rebond."
+  ],
+  "errors": [
+    {
+      "errorFr": "Arrondir fortement le dos pour atteindre les orteils.",
+      "fixFr": "Redresse le dos et réduis l’inclinaison du bassin."
+    },
+    {
+      "errorFr": "Tirer sur le pied ou rebondir pour gagner de l’amplitude.",
+      "fixFr": "Relâche la traction et reviens à une position que tu contrôles."
+    }
+  ],
+  "feelFr": "Une tension supportable à l’arrière de la cuisse, jamais une douleur articulaire.",
+  "stopFr": "Arrête en cas de douleur vive ou articulaire, ou si la douleur dépasse 3 sur 10. Ne force jamais l’amplitude.",
+  "easierFr": "Redresse le buste et réduis l’inclinaison ; arrête si la position reste inconfortable.",
+  "harderFr": "Garde une position régulière et contrôlée ; une plus grande amplitude n’est pas à rechercher à tout prix.",
+  "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

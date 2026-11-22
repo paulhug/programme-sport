@@ -1,0 +1,17 @@
+{
+  "checkedUtc": "2026-11-05T05:17:38.953700+00:00",
+  "verdict": "FAVORABLE_STATIC_BOUNDED",
+  "commit": "ee6265fb15d71ebb7087f39152a346fcd17daa62",
+  "patchSha256": "93bb39e59541b1feb76944b68c2e6922ac8d15b817ac84c3c7675240c38fe451",
+  "checks": [
+    "Fourprefillassignments only replace2decimalformatterwithqualifiedObservationFormValues.editableValue",
+    "Presentation/P4/freshproposal/source/score unchanged",
+    "ExistingUIfinalconfirmation nowassertsfractionaldistanceFRfield andexactsave",
+    "DurationkeepsoldMillis/1000conversion, no nanosecondprecisionpromise"
+  ],
+  "limits": [
+    "AuthorreportedCLI2oldFAIL/2newPASS isextractedformattingproof, notAppcompile/UIqualification",
+    "ExistingUIjourneytestmodifiednotexecutedbyreviewer",
+    "No Gradle/ADB/rootedit orprovider/physicallatencyclaim"
+  ]
+}

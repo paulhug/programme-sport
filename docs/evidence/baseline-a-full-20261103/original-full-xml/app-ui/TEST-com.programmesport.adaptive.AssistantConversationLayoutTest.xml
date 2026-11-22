@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.AssistantConversationLayoutTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:16:17.129Z" hostname="9539f5c5dc39" time="1.455">
+  <properties/>
+  <testcase name="largeLandscapeKeyboardAtTwoHundredPercentKeepsTranscriptScrollable" classname="com.programmesport.adaptive.AssistantConversationLayoutTest" time="0.408"/>
+  <testcase name="keyboardLeavesBothControlsVisibleAndFullAnswerReachable" classname="com.programmesport.adaptive.AssistantConversationLayoutTest" time="0.323"/>
+  <testcase name="conversationRestoresTheCallersWindowAdjustmentWhenLeaving" classname="com.programmesport.adaptive.AssistantConversationLayoutTest" time="0.063"/>
+  <testcase name="emptyWelcomeCannotPushComposerOutOfTheKeyboardViewport" classname="com.programmesport.adaptive.AssistantConversationLayoutTest" time="0.203"/>
+  <testcase name="contextHeaderNeverBecomesASavedConversationAnchor" classname="com.programmesport.adaptive.AssistantConversationLayoutTest" time="0.132"/>
+  <testcase name="veryShortKeyboardViewportKeepsWholeDraftAndScrollableReply" classname="com.programmesport.adaptive.AssistantConversationLayoutTest" time="0.126"/>
+  <testcase name="shortLandscapeAtTwoHundredPercentKeepsDraftAndNavigationReachable" classname="com.programmesport.adaptive.AssistantConversationLayoutTest" time="0.195"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+]]></system-err>
+</testsuite>

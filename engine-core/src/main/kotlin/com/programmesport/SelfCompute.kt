@@ -216,7 +216,7 @@ internal object SelfCompute {
         val until = rows.maxOfOrNull { it.at } ?: readingStamp(prepared)
         val gaps = rows.zipWithNext().count { (a, b) -> b.at - a.at >= SelfCriteria.INTERRUPTION_GAP_DAYS * DAY }
         val weeksByFamily = rows.groupBy { it.sport }.mapValues { (_, items) ->
-            items.map { Instant.ofEpochMilli(it.at).atZone(zone).let { date -> date.year to date.get(java.time.temporal.IsoFields.WEEK_OF_WEEK_BASED_YEAR) } }.distinct().size
+            items.map { Instant.ofEpochMilli(it.at).atZone(zone).let { date -> date.get(java.time.temporal.IsoFields.WEEK_BASED_YEAR) to date.get(java.time.temporal.IsoFields.WEEK_OF_WEEK_BASED_YEAR) } }.distinct().size
         }
         val habit = weeksByFamily.any { it.value >= SelfCriteria.HABIT_MIN_WEEKS }
         val repetition = if (habit) RepetitionLevel.HABIT else SelfCriteria.repetition(rows.size)
@@ -338,7 +338,7 @@ internal object SelfCompute {
             val status = SelfCriteria.judge(ordered.size, spanDays(ordered.first().at, ordered.last().at), fresh == FreshnessLevel.FRESH, coherent, ComparabilityLevel.MIXED, series?.summary == null)
             out += paceFinding(prepared, "run:outing:${bucket(ordered.first().distance)}", ordered, series, status, listOf("TERRAIN_UNKNOWN", "SLOPE_UNKNOWN", "RECOVERY_NOT_A_TEST"), ComparabilityLevel.MIXED, coherent, "Sorties de course à distance compatible. La pente, le terrain et les conditions non renseignées limitent la comparaison. Une sortie n'est pas un test.")
         }
-        val tests = prepared.tests.groupBy { it.protocol }
+        val tests = prepared.tests.filterNot { PersonalBenchmarkRecords.excludes(it.protocol) }.groupBy { it.protocol }
         tests.forEach { (protocol, rows) ->
             val known = prepared.pack.tests.find { it.id == protocol }
             val good = mutableListOf<PacePoint>()
@@ -425,7 +425,7 @@ internal object SelfCompute {
         }
     }
 
-    private fun constraints(prepared: Prepared): List<SelfFinding> =
+    internal fun constraints(prepared: Prepared): List<SelfFinding> =
         prepared.journal.input.pain.filter { it.at <= prepared.now }.sortedBy { it.id }.map { pain ->
             val until = pain.until
             val limits = mutableListOf("NOT_A_DIAGNOSIS", "DECLARED_RESTRICTION_ONLY")
@@ -611,6 +611,7 @@ internal object SelfCompute {
             val done = activity.sets.groupingBy { it.exercise }.eachCount()
             val gaps = activity.planned.keys.sorted().filter { (done[it] ?: 0) == 0 }
             if (gaps.isNotEmpty()) {
+                val names=gaps.take(3).map {id->prepared.pack.exercises.find {it.id==id}?.fr ?: "exercice non précisé"}
                 out += finding(
                     "SESSION_PLAN_GAP", "session:${activity.id}:plan", activity.at, activity.at, prepared.zone.id.id,
                     gaps.map { key ->
@@ -618,7 +619,7 @@ internal object SelfCompute {
                     } + gaps.map { key -> UsedValue("done_sets", (done[key] ?: 0).toDouble(), "count", key) },
                     listOf(SourceRef("activity", activity.id, prepared.rev(activity.id), activity.at)),
                     emptySample(), listOf("PLAN_GAP"), EvidenceStatus.CONSTAT,
-                    "Écart entre le prévu et les séries enregistrées pour : ${gaps.joinToString()}.",
+                    "Moins que prévu sur : ${names.joinToString()}${if(gaps.size>3) "…" else "."}",
                     "journal",
                 )
             }

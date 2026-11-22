@@ -96,6 +96,7 @@ object SessionOnDemandConversation {
         "musculation" to SessionKind.STRENGTH,
         "muscu" to SessionKind.STRENGTH,
         "renforcement" to SessionKind.STRENGTH,
+        "renfo" to SessionKind.STRENGTH,
         "calisthenics" to SessionKind.CALISTHENICS,
         "calistenie" to SessionKind.CALISTHENICS,
         "mobilite" to SessionKind.MOBILITY,
@@ -271,14 +272,7 @@ object SessionOnDemandConversation {
         // la proposition est refaite quand un paramètre change.
         var minutes = state.minutes
         run {
-            MINUTES.find(flat)?.let { m -> m.groupValues[1].toIntOrNull()?.let { minutes = it } }
-            if (!MINUTES.containsMatchIn(flat)) {
-                when {
-                    HALF_HOUR.containsMatchIn(flat) -> minutes = 30
-                    ONE_HOUR.containsMatchIn(flat) -> minutes = 60
-                    TWO_HOURS.containsMatchIn(flat) -> minutes = 120
-                }
-            }
+            DurationWords.minutes(flat)?.takeIf { it in 5..480 }?.let { minutes = it }
         }
 
         var fullEquipment = state.fullEquipment

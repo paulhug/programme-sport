@@ -1,0 +1,20 @@
+{
+  "corpus": "chemin-c2-blind",
+  "ambitionCount": 120,
+  "adverseCount": 40,
+  "sealModel": "D-06-calculated-at-replay",
+  "m4Published": false,
+  "corpusForbidsPrecomputedSeal": true,
+  "blindIndependent": true,
+  "authorAgent": "GLM",
+  "baseMain": "69292b2abf855d94b018e322a4419f9a8e41793b",
+  "c1ExamplesRead": false,
+  "c2EngineRead": false,
+  "schemaSource": "../chemin-c1/schema.json (contrat historique, contraintes d'identifiant respectees)",
+  "idNamespace": "c1-* impose par le schema ; identite propre portee par le repertoire chemin-c2-blind",
+  "ambitionsSha256": "a57e1c099d8f01f59662b249198c42759c084146986ec7752b6c1b74ebfae65e",
+  "adversesSha256": "073a004d38c8c766025959f7d7065dc87184df9a009b6f34b4167f0281dcfbbe",
+  "updated": "2026-11-01",
+  "noteFr": "Corpus aveugle redige sans lecture du moteur C2, des exemples C1 ni des tests C2. Ids c1-* contraints par le schema json partagé ; les fichiers vivent dans chemin-c2-blind/ et ne constituent PAS le meme jeu que C1.",
+  "annotationFix": "frontiere declared/arithmetic : 140 kg (022), 3200 m (032), total 3/semaine (059) et frequence deduite des jours nommes (117) deplaces vers inferredFormatMagnitudes"
+}

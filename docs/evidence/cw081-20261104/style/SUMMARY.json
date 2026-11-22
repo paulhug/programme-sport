@@ -1,0 +1,79 @@
+{
+  "base_head_read": "9c5763ce54ec6e685acd90eee2c3631a34116b69",
+  "vision": "c67d0cfe7e395f5c37ac7f37a94179406452ba7d / CW081 accepted subject to3corrections; current work only2+3",
+  "patch_sha256": "f840230c76097142fa9f062360d52a0b2205151034f3dd6a58de0dd5c78b7e0d",
+  "files": [
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/MapLabelImages.kt",
+      "before_sha256": "2264b0e9a4aa744184e88a3dbf5fd54ab9cb4877108c4e5d0055fcf5da9193ea",
+      "after_sha256": "ef27b84ab0d15e9c0818ca121da9e45b94c311d52892323955eaf0dc7a66c815"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/MapLibreRouteRenderer.kt",
+      "before_sha256": "1cd91099381a9661418bcc4a2fde3010fe5ed1d4f84372a452cca56b4c2e79c2",
+      "after_sha256": "07a00e5bf89d19fb5ca3dbec8e627ff1d8da00839ab5b264bfca59e787d9b132"
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/MapLabelImagesTest.kt",
+      "before_sha256": "c7c31102d5d37baa97d65f1c8f3003a9afa58abe98184e5847926ead0aebdee2",
+      "after_sha256": "c02d54e8c69db29224cf76abaf857a9fbfe235c840c1c4006b363c9dc925e588"
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/MapLibreStyleTest.kt",
+      "before_sha256": "e34178aceee54e798dfeb6cb48129e8f770ab7f8966aa6e8622473c326be245d",
+      "after_sha256": "64e784803cda09409b33cf3ea2fe36a2558b0303b49774908969710b7f7e1a7b"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/map/MapLabelClearance.kt",
+      "before_sha256": null,
+      "after_sha256": "c56cb8072b6450c27d0b3216d48b9a9a3d5db80cc5eed4210983dec72653a0cd"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/map/VectorBasemapStyle.kt",
+      "before_sha256": "7df996b236920a5f044769a3a14090e2d4a72862d5c8888ec44709a4cca72480",
+      "after_sha256": "ce7da45086a76bff7f33364a56af7ef8ee366b2ad0222a430f66f39837e333f1"
+    },
+    {
+      "path": "engine-core/src/test/kotlin/com/programmesport/map/Cw081MapStyleTest.kt",
+      "before_sha256": null,
+      "after_sha256": "f6d5624b361b4bbf0c5abc389226b0a5ad2d134aa79ca77deaebc818ea019450"
+    }
+  ],
+  "core_qualification": {
+    "compile_exit": 0,
+    "junit_exit": 0,
+    "tests": 8,
+    "classes": [
+      "Cw081MapStyleTest(3)",
+      "Cw076VectorStyleTest(2)",
+      "VectorBasemapTest(3)"
+    ],
+    "real_production_sources": "VectorBasemapStyle,MapLabelClearance compiled against pinned real engine/runtime jars",
+    "regional": "OMT inherits new geometric split, no remote text; legacy unknown paths unchanged"
+  },
+  "style_spec": {
+    "package": "@maplibre/maplibre-gl-style-spec26.5.1",
+    "documents": 2,
+    "errors": 0,
+    "actual_filter_evaluation": true
+  },
+  "app_tests_added_pending": [
+    "MapLibreStyleTest.labelsYieldToTheActualPositionRouteAndMeasuredSourcesWithoutChangingTheirPaint",
+    "MapLabelImagesTest.collisionReservationImageHasRealExtentButNeverPaintsOverGeography"
+  ],
+  "limits": [
+    "No precise sidewalk/crossing removal claimed: distinguishing tags absent official schema/profile; root relays clarification. Generic footway thin/desaturated; orange path/track unchanged.",
+    "No app/AndroidTest compilation, Gradle, ADB, device pixels, placement timing, camera performance or new style visa claimed.",
+    "Collision reservations only affect SDK symbol labels, not text baked into raster imagery.",
+    "Transparent icon layers have placement-priority backed by SDK source; final effectiveness/line curvature/boundaries remains for8physicalcaptures.",
+    "SDK image registration happens after style ready in independent cancellable effect with Main.immediate/styleidentity/lifetime guards. Camera/renderer readiness callbacks unchanged."
+  ],
+  "unchanged": [
+    "D48 route/measured colours",
+    "position marker paint and source coordinates",
+    "sources/trace gaps and measured values",
+    "CW080 camera callbacks and opening policy",
+    "attribution owned byHealth"
+  ],
+  "next": "Root review then post-CW080 targeted app/native/Lint; Delivery8capturesLyon/Chamonixz15/17"
+}

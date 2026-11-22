@@ -1,0 +1,120 @@
+{
+  "source": "83415aad58f67e2031fcca7975827b9fa2c6917f",
+  "phase": "phase2",
+  "selectionFromActualCommand": {
+    "app-ui": [
+      "com.programmesport.adaptive.DigitalBodyFirstUsefulStateTest",
+      "com.programmesport.adaptive.DigitalBodyJourneyTest",
+      "com.programmesport.adaptive.DigitalBodyComparisonAccessibilityTest",
+      "com.programmesport.adaptive.BodyAmbitionHostJourneyTest",
+      "com.programmesport.adaptive.BodyAmbitionHostRevisionTest"
+    ]
+  },
+  "exitCode": 0,
+  "exitProvenance": "persistent-runner-record",
+  "terminalOutcome": "SUCCESSFUL",
+  "gatePassed": true,
+  "checks": {
+    "actualExitZero": true,
+    "terminalSuccess": true,
+    "sourceUnchanged": true,
+    "allExpectedClassesPassing": true,
+    "extraTasksComplete": true,
+    "lintZeroErrors": true,
+    "sourceMethodContractsMatchActualJUnit": true
+  },
+  "uniqueHostCases": {
+    "tests": 12,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "modules": [
+    {
+      "module": "app-ui",
+      "task": ":app-ui:testDebugUnitTest",
+      "taskOutcome": "EXECUTED",
+      "expectedClasses": [
+        "com.programmesport.adaptive.DigitalBodyFirstUsefulStateTest",
+        "com.programmesport.adaptive.DigitalBodyJourneyTest",
+        "com.programmesport.adaptive.DigitalBodyComparisonAccessibilityTest",
+        "com.programmesport.adaptive.BodyAmbitionHostJourneyTest",
+        "com.programmesport.adaptive.BodyAmbitionHostRevisionTest"
+      ],
+      "observed": [
+        {
+          "class": "com.programmesport.adaptive.BodyAmbitionHostJourneyTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.BodyAmbitionHostJourneyTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.adaptive.BodyAmbitionHostRevisionTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.BodyAmbitionHostRevisionTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.adaptive.DigitalBodyComparisonAccessibilityTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.DigitalBodyComparisonAccessibilityTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.adaptive.DigitalBodyFirstUsefulStateTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.DigitalBodyFirstUsefulStateTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.adaptive.DigitalBodyJourneyTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.DigitalBodyJourneyTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 6,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "missingClasses": [],
+      "staleExcluded": [],
+      "unexpectedFreshClasses": [],
+      "passing": true
+    }
+  ],
+  "failures": [],
+  "skips": [],
+  "extraTasks": {
+    ":app-ui:compileDebugAndroidTestKotlin": "EXECUTED",
+    ":app-ui:lintDebug": "EXECUTED"
+  },
+  "lint": {
+    "levels": {
+      "warning": 105
+    }
+  },
+  "deviceTestsExecuted": 0,
+  "globalP4AdmissionGranted": false,
+  "caseContractProblems": [],
+  "nativeCollectorExecuted": false,
+  "scope": "CW080 child body-only host cases and native typecheck only",
+  "sourceInputCount": 3307,
+  "collectedAtUtc": "2026-11-04T13:17:30.237305+00:00"
+}

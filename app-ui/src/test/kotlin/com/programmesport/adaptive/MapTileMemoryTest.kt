@@ -46,4 +46,22 @@ class MapTileMemoryTest {
         now=1_000_000_000L
         assertNull(memory.read("synthetic"))
     }
+    @Test fun queuedAdmissionConsumesResidenceInsideTheMemoryMonitor() {
+        val clock=java.util.concurrent.atomic.AtomicLong(0L)
+        val memory=MapTileMemory(clock::get)
+        val failure=java.util.concurrent.atomic.AtomicReference<Throwable?>()
+        val writer=Thread {try {memory.keep("SYNTHETIC-monitor-queue",MapTileResponse(200,byteArrayOf(1),cacheControl="max-age=2"))}
+            catch(t:Throwable) {failure.set(t)}}
+        try {
+            synchronized(memory) {
+                writer.start()
+                val until=System.nanoTime()+5_000_000_000L
+                while(writer.state!=Thread.State.BLOCKED && System.nanoTime()<until)Thread.yield()
+                assertEquals(Thread.State.BLOCKED,writer.state)
+                clock.set(2_100_000_000L)
+            }
+            writer.join(5000);assertFalse(writer.isAlive);assertNull(failure.get())
+            assertNull("A queued response cannot get a new lifetime on entering the memory monitor",memory.read("SYNTHETIC-monitor-queue"))
+        } finally {writer.join(5000)}
+    }
 }

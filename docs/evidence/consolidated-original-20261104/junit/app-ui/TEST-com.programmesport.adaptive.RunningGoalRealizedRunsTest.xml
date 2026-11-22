@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.RunningGoalRealizedRunsTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:41:24.324Z" hostname="9539f5c5dc39" time="0.185">
+  <properties/>
+  <testcase name="9 sans reference aucune prediction" classname="com.programmesport.adaptive.RunningGoalRealizedRunsTest" time="0.027"/>
+  <testcase name="10 objectif 10 km catalogue - standardise intact, course realisee distincte" classname="com.programmesport.adaptive.RunningGoalRealizedRunsTest" time="0.021"/>
+  <testcase name="1 objectif libre 17,4 km et course admissible donnent la derniere course comparable" classname="com.programmesport.adaptive.RunningGoalRealizedRunsTest" time="0.011"/>
+  <testcase name="4 allure depuis la duree admissible et la distance, provenance conservee" classname="com.programmesport.adaptive.RunningGoalRealizedRunsTest" time="0.032"/>
+  <testcase name="2 une course de 17,0 km n'est pas comparable" classname="com.programmesport.adaptive.RunningGoalRealizedRunsTest" time="0.009"/>
+  <testcase name="3 une course ordinaire n'est jamais un test standardise" classname="com.programmesport.adaptive.RunningGoalRealizedRunsTest" time="0.009"/>
+  <testcase name="8 evolution seulement si justifiee" classname="com.programmesport.adaptive.RunningGoalRealizedRunsTest" time="0.028"/>
+  <testcase name="5 une duree non admissible ne produit aucun repere" classname="com.programmesport.adaptive.RunningGoalRealizedRunsTest" time="0.012"/>
+  <testcase name="6 une course prevue ou abandonnee n'est pas une performance" classname="com.programmesport.adaptive.RunningGoalRealizedRunsTest" time="0.008"/>
+  <testcase name="7 correction du journal sans double comptage" classname="com.programmesport.adaptive.RunningGoalRealizedRunsTest" time="0.008"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+]]></system-err>
+</testsuite>

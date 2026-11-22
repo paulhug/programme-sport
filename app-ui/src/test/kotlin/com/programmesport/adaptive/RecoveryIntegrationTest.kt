@@ -19,6 +19,7 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36], application = TestSportApplication::class)
 class RecoveryIntegrationTest {
+    @get:org.junit.Rule val restoreOwner=RestoreBackupOwnerRule()
     @Test
     fun closedRecoveryRemainsReplayableAfterCorrectionAndRestore() = runBlocking {
         val db =
@@ -26,7 +27,7 @@ class RecoveryIntegrationTest {
                     ApplicationProvider.getApplicationContext<Context>(),
                     LocalDatabase::class.java,
                 )
-                .build()
+                .build().also(restoreOwner::attach)
         val day = 86400000L
         val now = 100 * day
         val repo = Repository(db, Clock.fixed(Instant.ofEpochMilli(now + 2 * day), ZoneOffset.UTC))
@@ -106,12 +107,15 @@ class RecoveryIntegrationTest {
                 SessionReducer.start("new", prepared, now).copy(actual = actual),
                 Decision("d", now, prepared.id, prepared.reasons),
             )
+            // V1.1 (e637fdcff) : une séance arrêtée (ABORT) reste partielle et ne fait pas avancer la reprise ;
+            // ce rejeu porte sur une séance de reprise menée à son terme puis corrigée.
             repo.act(
-                Action("finish", "new", ActionKind.ABORT, now + 1200000, now + 1200000, "test")
+                Action("finish", "new", ActionKind.FINISH, now + 1200000, now + 1200000, "test")
             )
             val original = Journal.inspect(Codec.json.encodeToString(repo.backup()))
             repo.reset()
-            repo.restore(original)
+            val restoreReceipt=repo.restore(original)
+            assertAuthenticatedRestore(repo,restoreReceipt,original.entries,emptyList())
             val restored = Snapshot(repo.visible.first(), true)
             assertEquals("return", restored.activities.first { it.id == "new" }.context)
             assertEquals(

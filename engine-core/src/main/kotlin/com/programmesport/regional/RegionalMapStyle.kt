@@ -16,44 +16,74 @@ import kotlinx.serialization.json.put
  */
 object RegionalMapStyle {
     fun fileUrl(absolutePath: String): String {
-        require(absolutePath.startsWith("/") && !absolutePath.contains("://") && !absolutePath.contains(" "))
+        require(absolutePath.startsWith("/") && !absolutePath.startsWith("//") &&
+            !absolutePath.contains("://") && absolutePath.none { it.code < 33 || it in "\\?#%" } &&
+            absolutePath.split('/').none { it == "." || it == ".." })
         return "pmtiles://file://$absolutePath"
     }
 
-    fun json(archiveAbsolutePath: String, route: List<List<GeoPoint>> = emptyList(), attribution: String): String {
-        val url = fileUrl(archiveAbsolutePath)
-        val sources = buildJsonObject {
-            put("regional", buildJsonObject {
-                put("type", "vector")
-                put("url", url)
-            })
-            put("route", buildJsonObject {
-                put("type", "geojson")
-                put("data", routeCollection(route))
-            })
+    data class Fragments(val sources: JsonObject, val layers: JsonArray, val attribution: String)
+
+    /** Explicit schemas share the geometric palette. Text is drawn by RegionalLabels
+     * with local bitmap labels; no glyph/style URL from the online style is retained. */
+    fun fragments(archiveAbsolutePath: String, metadataJson: String, attribution: String,
+        dark: Boolean = false): Fragments {
+        return when (RegionalStyleProfile.requireLocalReader(metadataJson)) {
+            RegionalStyleProfile.Schema.REGIONAL_LINES_V1 -> legacyFragments(archiveAbsolutePath, attribution, dark)
+            RegionalStyleProfile.Schema.OPENMAPTILES -> {
+                val online = com.programmesport.map.VectorBasemapStyle.fragments(dark)
+                val source = buildJsonObject { put("type", "vector"); put("url", fileUrl(archiveAbsolutePath)) }
+                val layers = JsonArray(online.layers.map { it as JsonObject }.filter {
+                    it["type"] != JsonPrimitive("symbol")
+                }.map { layer -> JsonObject(layer + buildMap {
+                    put("id", JsonPrimitive((layer.getValue("id") as JsonPrimitive).content.replaceFirst("basemap-", "regional-")))
+                    if (layer.containsKey("source")) put("source", JsonPrimitive("regional"))
+                }) })
+                Fragments(JsonObject(mapOf("regional" to source)), layers, attribution)
+            }
+            else -> error(RegionalStyleProfile.UNKNOWN_REFUSAL)
         }
+    }
+
+    private fun legacyFragments(path: String, attribution: String, dark: Boolean): Fragments {
+        val url = fileUrl(path)
+        val p = com.programmesport.map.VectorBasemapStyle.palette(dark)
+        val sources = buildJsonObject { put("regional", buildJsonObject {
+            put("type", "vector"); put("url", url)
+        }) }
         val layers = buildJsonArray {
-            add(layer("ground", "background", null, paint("background-color" to "#F0EEE5")))
-            add(line("water", "water", "#79AFC5", 1.4, 12))
-            add(line("roads", "roads", "#5C5346", 1.8, 12))
-            add(line("paths", "paths", "#2F6B45", 1.6, 13, dash = true))
-            add(layer("places", "circle", "regional", paint(
-                "circle-radius" to 3,
-                "circle-color" to "#527364",
-                "circle-stroke-color" to "#FFFDF7",
-                "circle-stroke-width" to 1.5,
-            ), "places", 14))
+            add(layer("regional-ground", "background", null, paint("background-color" to p.ground)))
+            add(line("regional-water", "water", p.stream, 1.4, 12))
+            if (!dark) add(line("regional-road-casing", "roads", p.casing, 4.4, 12))
+            add(line("regional-roads", "roads", p.road, 3.0, 12))
+            add(line("regional-paths", "paths", p.path, 1.6, 12, dash = true))
+            add(layer("regional-places", "circle", "regional", paint(
+                "circle-radius" to 3, "circle-color" to p.path,
+                "circle-stroke-color" to p.halo, "circle-stroke-width" to 1.5,
+            ), "places", 14, filter = JsonArray(listOf(JsonPrimitive("in"), JsonPrimitive("kind")) +
+                RegionalLabels.LOCAL_POINT_KINDS.sorted().map(::JsonPrimitive))))
+        }
+        return Fragments(sources, layers, attribution)
+    }
+
+    /** Backward-compatible legacy-only document. New arbitrary imports must use
+     * fragments(..., metadataJson, ...) after the store's archive validation. */
+    fun json(archiveAbsolutePath: String, route: List<List<GeoPoint>> = emptyList(), attribution: String,
+        dark: Boolean = false): String {
+        val f = legacyFragments(archiveAbsolutePath, attribution, dark)
+        val sources = JsonObject(f.sources + ("route" to buildJsonObject {
+            put("type", "geojson"); put("data", routeCollection(route))
+        }))
+        val layers = buildJsonArray {
+            f.layers.forEach { add(it) }
             add(line("route-halo", null, "#FFFDF7", 7.0, null))
             add(line("route-line", null, "#7051CA", 4.0, null))
         }
-        val style = buildJsonObject {
-            put("version", 8)
-            put("name", "Programme Sport · carte régionale")
-            put("sources", sources)
-            put("layers", layers)
+        return buildJsonObject {
+            put("version", 8); put("name", "Programme Sport · carte régionale")
+            put("sources", sources); put("layers", layers)
             put("metadata", buildJsonObject { put("attribution", attribution) })
-        }
-        return style.toString()
+        }.toString()
     }
 
     private fun routeCollection(route: List<List<GeoPoint>>): JsonObject {
@@ -79,7 +109,7 @@ object RegionalMapStyle {
         val paint = buildJsonObject {
             put("line-color", color)
             put("line-width", width)
-            if (dash) put("line-dasharray", JsonArray(listOf(JsonPrimitive(1), JsonPrimitive(1.4))))
+            if (dash) put("line-dasharray", JsonArray(listOf(JsonPrimitive(4), JsonPrimitive(2))))
         }
         val source = if (sourceLayer == null) "route" else "regional"
         return layer(id, "line", source, paint, sourceLayer, minZoom, lineCap = true)
@@ -93,6 +123,7 @@ object RegionalMapStyle {
         sourceLayer: String? = null,
         minZoom: Int? = null,
         lineCap: Boolean = false,
+        filter: kotlinx.serialization.json.JsonElement? = null,
     ): JsonObject = buildJsonObject {
         put("id", id)
         put("type", type)
@@ -100,6 +131,7 @@ object RegionalMapStyle {
         sourceLayer?.let { put("source-layer", it) }
         minZoom?.let { put("minzoom", it) }
         put("paint", paint)
+        filter?.let { put("filter", it) }
         if (lineCap) put("layout", buildJsonObject {
             put("line-cap", "round")
             put("line-join", "round")

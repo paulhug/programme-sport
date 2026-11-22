@@ -1,0 +1,65 @@
+> Task :editorial-2027:classes UP-TO-DATE
+> Task :editorial-2027:jar UP-TO-DATE
+> Task :engine-core:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :engine-core:compileKotlin UP-TO-DATE
+> Task :engine-core:compileJava NO-SOURCE
+> Task :engine-core:processResources UP-TO-DATE
+> Task :engine-core:classes UP-TO-DATE
+> Task :engine-core:jar UP-TO-DATE
+> Task :experience-2027:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :map-v2:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :map-v2:compileKotlin UP-TO-DATE
+> Task :map-v2:compileJava NO-SOURCE
+> Task :map-v2:processResources NO-SOURCE
+> Task :map-v2:classes UP-TO-DATE
+> Task :map-v2:jar UP-TO-DATE
+> Task :route-safety-v2:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :route-safety-v2:compileKotlin UP-TO-DATE
+> Task :route-safety-v2:compileJava NO-SOURCE
+> Task :route-safety-v2:processResources NO-SOURCE
+> Task :route-safety-v2:classes UP-TO-DATE
+> Task :route-safety-v2:jar UP-TO-DATE
+> Task :experience-2027:compileKotlin UP-TO-DATE
+> Task :experience-2027:compileJava NO-SOURCE
+> Task :experience-2027:processResources UP-TO-DATE
+> Task :experience-2027:classes UP-TO-DATE
+> Task :experience-2027:jar UP-TO-DATE
+> Task :outdoor-follow:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :outdoor-f…62270 tokens truncated…enarioRule<A>, A>' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createAndroidComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
+w: file:///workspace/chemin-c4-c/connectors/src/samsungHealthTest/kotlin/com/programmesport/healtharchive/samsung/SamsungFixtures.kt:12:67 Java type mismatch: inferred type is 'Any?', but 'Any' was expected.
+
+> Task :app-ui:javaPreCompileDebugUnitTest UP-TO-DATE
+> Task :app-ui:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :app-ui:generateDebugAssets UP-TO-DATE
+> Task :connectors:generateDebugAssets UP-TO-DATE
+> Task :connectors:mergeDebugAssets UP-TO-DATE
+> Task :data-local:generateDebugAssets UP-TO-DATE
+> Task :data-local:mergeDebugAssets UP-TO-DATE
+> Task :app-ui:mergeDebugAssets UP-TO-DATE
+> Task :app-ui:packageDebugUnitTestForUnitTest UP-TO-DATE
+> Task :app-ui:mergeDebugUnitTestManifest UP-TO-DATE
+> Task :app-ui:processDebugUnitTestManifest UP-TO-DATE
+> Task :app-ui:generateDebugUnitTestConfig UP-TO-DATE
+> Task :app-ui:processDebugJavaRes UP-TO-DATE
+> Task :app-ui:processDebugUnitTestJavaRes UP-TO-DATE
+> Task :connectors:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :connectors:processDebugJavaRes UP-TO-DATE
+> Task :data-local:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :data-local:processDebugJavaRes UP-TO-DATE
+
+> Task :app-ui:testDebugUnitTest
+
+AmbitionProtocol2027JourneyTest > unknownRemainsUnknownAndMeasuringOpensTheExactExistingPackProtocol STARTED
+
+AmbitionProtocol2027JourneyTest > explicitProtocolLoadAndGripChangeAdmissionWithoutRetrofittingAnOldMeasurement STARTED
+
+AmbitionProtocol2027JourneyTest > threeUsefulQuestionsReplaceLegacyRowsAndLockedGoalModeRemainsReadableAtTwoHundredPercent STARTED
+
+AmbitionProtocol2027JourneyTest > aComparableMeasuredReferenceIsNotAskedAgainAndDocumentaryMethodsStayAbsent STARTED
+
+[Incubating] Problems report is available at: file:///workspace/chemin-c4-c/build/reports/problems/problems-report.html
+
+BUILD SUCCESSFUL in 56s
+93 actionable tasks: 2 executed, 91 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.6.0/userguide/configuration_cache_enabling.html
+

@@ -1,0 +1,13 @@
+{
+  "reviewedUtc": "2026-11-05T03:26:13.905311+00:00",
+  "documentSha256": "ef4213b0f5926bc4d8c322ab774d190e0b83e2226dce70e1b642b6daad9e45e2",
+  "sourceReceiptPinsVerified": 7,
+  "sdkTimingRowsCheckedAgainstIndependentReceipt": 4,
+  "verdict": "FAVORABLE_BOUNDED_STATIC_RECEPTION",
+  "scope": "Existing source-transition receipts and authentic SDK4 only; no new audit or execution",
+  "composeRun41958882742": "UNKNOWN_PENDING_ROOT_RECEPTION",
+  "productionCallbackSeparatelyObserved": false,
+  "api35": "NOT_EXECUTED_GATE_CLOSED",
+  "s21f220FailureUnchanged": true,
+  "findings": []
+}

@@ -71,10 +71,11 @@ class GoalChangesP4Test {
     }
     @Test fun realCopilotCompletionWritesReceiptOnlyAfterValidationAndRestoresConversationOnUndo()=test {repo,_->
         val reply=interpretAssistant(repo,Snapshot(repo.current(),true),pack,null,"Termine l’objectif ${goal.id}","p4-completion")
-        assertEquals("complete_goal",reply.plan.capability?.capability)
+        val capability=reviewedCapability(repo,pack,reply.turn)
+        assertEquals("complete_goal",capability.capability)
         assertEquals(goal,Snapshot(repo.current(),true).goals.single())
         val before=repo.current()
-        val prepared=repo.prepareAction(requireNotNull(reply.plan.capability?.value),reply.turn.id)
+        val prepared=repo.prepareAction(requireNotNull(capability.value),reply.turn.id)
         assertEquals(before,repo.current())
         val receipt=confirm(repo,prepared)
         val turn=repo.conversation("p4-completion").single()

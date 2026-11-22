@@ -1,0 +1,54 @@
+diff --git a/app-ui/src/test/kotlin/com/programmesport/adaptive/LiveEditIntegrationTest.kt b/app-ui/src/test/kotlin/com/programmesport/adaptive/LiveEditIntegrationTest.kt
+index 6d5a22e6..4d7225b6 100644
+--- a/app-ui/src/test/kotlin/com/programmesport/adaptive/LiveEditIntegrationTest.kt
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/LiveEditIntegrationTest.kt
+@@ -15,6 +15,7 @@ import org.robolectric.annotation.Config
+ @RunWith(RobolectricTestRunner::class)
+ @Config(sdk = [34, 35, 36], application = TestSportApplication::class)
+ class LiveEditIntegrationTest {
++    @get:org.junit.Rule val restoreOwner=RestoreBackupOwnerRule()
+     @Test
+     fun replacementRoundTripKeepsAllRawVersionsActualAndFrozenRest() = runBlocking {
+         val db =
+@@ -105,7 +106,9 @@ class LiveEditIntegrationTest {
+             assertEquals(2, beforeReplay.entries.count { it.kind == "session" })
+             val inspected = Journal.inspect(Codec.json.encodeToString(beforeReplay))
+             repo.reset()
+-            repo.restore(inspected)
++            restoreOwner.attach(db)
++            val restoreReceipt=repo.restore(inspected)
++            assertAuthenticatedRestore(repo,restoreReceipt,inspected.entries,emptyList())
+             assertEquals(live, Snapshot(repo.current(), true).live)
+             repo.act(
+                 Action("undo", "s", ActionKind.UNDO_PLAN_EDIT, 4000, 4000, "boot"),
+diff --git a/app-ui/src/test/kotlin/com/programmesport/adaptive/LocalIntegrationTest.kt b/app-ui/src/test/kotlin/com/programmesport/adaptive/LocalIntegrationTest.kt
+index 3c0fd8fc..71f38ceb 100644
+--- a/app-ui/src/test/kotlin/com/programmesport/adaptive/LocalIntegrationTest.kt
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/LocalIntegrationTest.kt
+@@ -20,6 +20,7 @@ import org.robolectric.annotation.Config
+ @RunWith(RobolectricTestRunner::class)
+ @Config(sdk = [34, 35, 36], application = TestSportApplication::class)
+ class LocalIntegrationTest {
++    @get:org.junit.Rule val restoreOwner=RestoreBackupOwnerRule()
+     private val context
+         get() = ApplicationProvider.getApplicationContext<Context>()
+ 
+@@ -49,7 +50,9 @@ class LocalIntegrationTest {
+             val checked = Journal.inspect(Codec.json.encodeToString(before))
+             repo.reset()
+             assertTrue(repo.visible.first().isEmpty())
+-            repo.restore(checked)
++            restoreOwner.attach(db)
++            val restoreReceipt=repo.restore(checked)
++            assertAuthenticatedRestore(repo,restoreReceipt,checked.entries,emptyList())
+             assertEquals(before, repo.backup())
+             assertEquals(1, repo.visible.first().size)
+         } finally {
+@@ -61,6 +64,7 @@ class LocalIntegrationTest {
+     fun failedRestoreLeavesTheDatabaseUntouched() = runBlocking {
+         val db = Room.inMemoryDatabaseBuilder(context, LocalDatabase::class.java).build()
+         val repo = Repository(db, clock)
++        restoreOwner.attach(db)
+         try {
+             repo.put("activity", "a", Codec.json.encodeToString(activity("a")))
+             val before = repo.backup()

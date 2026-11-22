@@ -1,0 +1,632 @@
+diff --git a/app-ui/src/main/kotlin/com/programmesport/adaptive/MapBackgroundNotice.kt b/app-ui/src/main/kotlin/com/programmesport/adaptive/MapBackgroundNotice.kt
+new file mode 100644
+index 00000000..d7231916
+--- /dev/null
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/MapBackgroundNotice.kt
+@@ -0,0 +1,25 @@
++package com.programmesport.adaptive
++
++import androidx.compose.foundation.layout.*
++import androidx.compose.material3.*
++import androidx.compose.runtime.Composable
++import androidx.compose.ui.Modifier
++import androidx.compose.ui.platform.testTag
++import androidx.compose.ui.unit.dp
++
++/** Coverage is a verified local archive, never inferred from cache counters. */
++@Composable internal fun MapBackgroundNotice(online: Boolean, covered: Boolean, network: Boolean,
++    onEnable: () -> Unit, onDownload: (() -> Unit)?, modifier: Modifier = Modifier, fundUnavailable: Boolean = true, partialCoverage: Boolean = false) {
++    Column(modifier.testTag("map-background-notice").padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
++        if (covered) {
++            Text("Carte hors ligne", Modifier.testTag("map-background-local"), style = MaterialTheme.typography.labelMedium)
++            if (partialCoverage) Text("Une partie de la vue est hors de la carte téléchargée.")
++        }
++        else if (!online) {
++            Text("Fond de carte en ligne désactivé")
++            Text("Pas de carte téléchargée ici.")
++            TextButton(onEnable, Modifier.heightIn(min = 48.dp).testTag("map-background-enable")) { Text("Réactiver le fond en ligne") }
++            onDownload?.let { TextButton(it, enabled = network, modifier = Modifier.heightIn(min = 48.dp).testTag("map-background-download")) { Text("Télécharger cette zone") } }
++        } else if (!network) Text(if (fundUnavailable) "Pas de réseau : fond de carte indisponible ici" else "Sans réseau")
++    }
++}
+diff --git a/app-ui/src/main/kotlin/com/programmesport/adaptive/MapBackgroundPreference.kt b/app-ui/src/main/kotlin/com/programmesport/adaptive/MapBackgroundPreference.kt
+new file mode 100644
+index 00000000..0067f3e5
+--- /dev/null
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/MapBackgroundPreference.kt
+@@ -0,0 +1,52 @@
++package com.programmesport.adaptive
++
++import android.content.Context
++import android.content.SharedPreferences
++import androidx.compose.runtime.*
++import androidx.compose.ui.platform.LocalContext
++
++/** D46: only an explicit switch can disable the background. Missing data always means enabled. */
++internal class MapBackgroundPreference(private val preferences: SharedPreferences) : MutableState<Boolean> {
++    private val state = mutableStateOf(preferences.getBoolean(KEY, true))
++    override var value: Boolean
++        get() = state.value
++        set(value) { state.value = value; preferences.edit().putBoolean(KEY, value).apply() }
++    fun refresh() { state.value = preferences.getBoolean(KEY, true) }
++    override fun component1() = value
++    override fun component2(): (Boolean) -> Unit = { value = it }
++    companion object { const val KEY = "online"; const val FILE = "map-background" }
++}
++
++@Composable internal fun rememberMapBackgroundPreference(): MutableState<Boolean> {
++    val context = LocalContext.current.applicationContext
++    val prefs = remember(context) { context.getSharedPreferences(MapBackgroundPreference.FILE, Context.MODE_PRIVATE) }
++    val choice = remember(prefs) { MapBackgroundPreference(prefs) }
++    DisposableEffect(prefs) {
++        val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key -> if (key == null || key == MapBackgroundPreference.KEY) choice.refresh() }
++        prefs.registerOnSharedPreferenceChangeListener(listener)
++        onDispose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
++    }
++    return choice
++}
++
++/** Observes connectivity only; it never activates GPS or makes a network request. */
++@Composable internal fun rememberMapNetworkAvailability(): State<Boolean> {
++    val context = LocalContext.current.applicationContext
++    val manager = remember(context) { context.getSystemService(android.net.ConnectivityManager::class.java) }
++    fun available(): Boolean = runCatching {
++        val caps = manager?.getNetworkCapabilities(manager.activeNetwork)
++        caps?.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET) == true &&
++            caps.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_VALIDATED)
++    }.getOrDefault(false)
++    val state = remember(manager) { mutableStateOf(available()) }
++    DisposableEffect(manager) {
++        val callback = object : android.net.ConnectivityManager.NetworkCallback() {
++            override fun onAvailable(network: android.net.Network) { state.value = available() }
++            override fun onLost(network: android.net.Network) { state.value = available() }
++            override fun onCapabilitiesChanged(network: android.net.Network, capabilities: android.net.NetworkCapabilities) { state.value = available() }
++        }
++        val registered = runCatching { manager?.registerDefaultNetworkCallback(callback); manager != null }.getOrDefault(false)
++        onDispose { if (registered) runCatching { manager?.unregisterNetworkCallback(callback) } }
++    }
++    return state
++}
+diff --git a/app-ui/src/main/kotlin/com/programmesport/adaptive/NativeMap.kt b/app-ui/src/main/kotlin/com/programmesport/adaptive/NativeMap.kt
+index bc6c8664..eac442d0 100644
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/NativeMap.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/NativeMap.kt
+@@ -213,6 +213,9 @@ internal fun NativeRouteMap(
+     compact: Boolean = false,
+     acquisitionProbe: OutdoorLocationAcquisitionProbe? = null,
+     onAllowLiveTiles: (() -> Unit)? = null,
++    onDownloadRegion: (() -> Unit)? = null,
++    onLocalCoverageChanged: (Boolean) -> Unit = {},
++    networkAvailable: Boolean = true,
+     contentPadding: PaddingValues = PaddingValues(0.dp),
+     bare: Boolean = false,
+     controls: OutdoorMapControls? = null,
+@@ -339,10 +342,20 @@ internal fun NativeRouteMap(
+     // L'état régional est observé une seule fois ; le choix hors ligne en dépend (lint StateFlowValueCalledInComposition).
+     val atlas=regionalMaps?.state?.collectAsState()?.value ?: RegionalMapState()
+     val local=offlineSelected && offlineManifest!=null && !atlas.enabled
+-    val regionalOn=atlas.enabled
++    val regionalOn=atlas.enabled && (!online || atlas.opened?.card?.covers(GeoPoint(lat, lon)) == true)
+     val regional=atlas.opened?.takeIf {regionalOn && it.card.covers(GeoPoint(lat,lon))}
+     val regionalPath=regional?.file?.absolutePath
+     val regionalAttribution=regional?.card?.attribution
++    val currentCoverage = regionalPath != null || local && offlineManifest?.let { manifest ->
++        OfflineMapGeometry.coverage(manifest).any { it.contains(GeoPoint(lat, lon)) } } == true
++    SideEffect { onLocalCoverageChanged(currentCoverage) }
++    LaunchedEffect(online, networkAvailable, lat, lon, atlas.regions, atlas.selected, atlas.enabled, atlas.busy) {
++        if ((!online || !networkAvailable) && !atlas.busy) {
++            val here = GeoPoint(lat, lon)
++            val covering = atlas.regions.firstOrNull { it.presence == RegionalMapStore.Presence.READY && it.card?.covers(here) == true }
++            if (covering != null && (atlas.selected != covering.slug || !atlas.enabled)) regionalMaps?.select(covering.slug)
++        }
++    }
+     var regionalLabels by remember {mutableStateOf<List<Pair<GeoPoint,String>>>(emptyList())}
+     val importRegional=rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) {uri->
+         if(uri!=null)regionalMaps?.importDocument(uri)
+@@ -410,6 +423,17 @@ internal fun NativeRouteMap(
+     )
+     val focalX = inset.focalX(pixels.width)
+     val focalY = inset.focalY(pixels.height)
++    // A conservative circle includes rotated viewport corners; it never promises full local coverage from the centre alone.
++    val visibleRadius = kotlin.math.hypot(
++        maxOf(focalX - inset.left, pixels.width - inset.right - focalX).toDouble(),
++        maxOf(focalY - inset.top, pixels.height - inset.bottom - focalY).toDouble()) /
++        ((if (native) 512 else 256) * density * 2.0.pow(zoom))
++    val coverageNorthWest = geographic(wx - visibleRadius, wy - visibleRadius)
++    val coverageSouthEast = geographic(wx + visibleRadius, wy + visibleRadius)
++    val coverageEnvelope = MapBounds(coverageNorthWest.lon, coverageSouthEast.lat, coverageSouthEast.lon, coverageNorthWest.lat)
++    val coverageAreas = if (regionalPath != null) listOf(requireNotNull(regional).card.bounds())
++        else offlineManifest?.let(OfflineMapGeometry::coverage).orEmpty()
++    val partialLocalCoverage = currentCoverage && (!coverageEnvelope.valid() || !OfflineMapGeometry.covers(coverageAreas, coverageEnvelope))
+     val sx = wx * scale - focalX
+     val sy = wy * scale - focalY
+     val visible =
+@@ -552,6 +576,7 @@ internal fun NativeRouteMap(
+         if(regionalMaps!=null) {
+             FilterChip(regionalOn,{if(regionalOn)regionalMaps.disable() else regionalMaps.enable()},
+                 label={Text("Région hors ligne · ${atlas.regions.count {it.presence==RegionalMapStore.Presence.READY}} prête(s)")},modifier=Modifier.testTag("regional-map-choice"))
++            RegionalMapPreparation(GeoPoint(lat, lon), currentCoverage, networkAvailable) { importRegional.launch(arrayOf("*/*")) }
+             TextButton({importRegional.launch(arrayOf("*/*"))},enabled=!atlas.busy,modifier=Modifier.testTag("regional-map-import")) {Text("Importer une archive régionale")}
+             if(atlas.busy) {
+                 LinearProgressIndicator(Modifier.fillMaxWidth())
+@@ -726,10 +751,8 @@ internal fun NativeRouteMap(
+                     GeoPoint((place.bounds.north+place.bounds.south)/2,(place.bounds.west+place.bounds.east)/2)
+                 lat=point.lat;lon=point.lon;zoom=zoom.coerceAtLeast(15.0)
+             }
+-        } else if (!online)
+-            Empty(
+-                "Hors ligne : tracé et tuiles déjà consultées en cache. Les zones non chargées restent vides."
+-            )
++        } else if (!online && !regionalOn)
++            Text("Fond de carte en ligne désactivé. Le tracé reste disponible.")
+         else if (failed || native && nativeFailures>0)
+             Empty(
+                 "Certaines tuiles sont indisponibles. Le tracé ne change pas ; réessaye avec une connexion."
+@@ -966,7 +989,7 @@ internal fun NativeRouteMap(
+                     }
+                 }
+             }
+-            if (!local && !regionalOn && (tilesLoading || failed || fundFailed || native && nativeFailures>0 || !online)) {
++            if (online && networkAvailable && !local && !regionalOn && (tilesLoading || failed || fundFailed || native && nativeFailures>0)) {
+                 Surface(Modifier.align(Alignment.TopCenter).padding(top=80.dp,start=56.dp,end=56.dp),
+                     shape=RoundedCornerShape(16.dp), color=MaterialTheme.colorScheme.surface.copy(alpha=.96f)) {
+                     MapLoadStatus(online, tilesLoading, failed || native && nativeFailures>0,
+@@ -979,6 +1002,15 @@ internal fun NativeRouteMap(
+                     }
+                 }
+             }
++            val localCoverage = currentCoverage
++            if ((!online || !networkAvailable) && (localCoverage || onAllowLiveTiles != null)) {
++                Surface(Modifier.align(Alignment.TopCenter).padding(top = 80.dp, start = 56.dp, end = 56.dp),
++                    shape = RoundedCornerShape(18.dp), color = MaterialTheme.colorScheme.surface.copy(alpha = .96f)) {
++                    MapBackgroundNotice(online, localCoverage, networkAvailable, onAllowLiveTiles ?: {}, onDownloadRegion,
++                        fundUnavailable = !tilesLoading && images.isEmpty() && fundLoad.received == 0 &&
++                            (failed || fundFailed || nativeFailures > 0), partialCoverage = partialLocalCoverage)
++                }
++            }
+             if (!bare) {
+             if (!compact) Surface(Modifier.align(Alignment.TopStart).padding(12.dp),shape=RoundedCornerShape(50.dp),color=MaterialTheme.colorScheme.surface.copy(alpha=.92f)) {
+                 TextButton({expanded=!expanded},modifier=Modifier.testTag("map-expand")) {Text(if(expanded)"Réduire" else "Agrandir")}
+@@ -999,26 +1031,6 @@ internal fun NativeRouteMap(
+                     Text("−")
+                 }
+             }
+-            if (privateViewport && !online && !local && !regionalOn) {
+-                Surface(
+-                    Modifier.align(Alignment.BottomCenter).padding(start = 12.dp, end = 12.dp, bottom = 52.dp).fillMaxWidth(),
+-                    shape = RoundedCornerShape(18.dp),
+-                    color = MaterialTheme.colorScheme.surface.copy(alpha = .96f),
+-                ) {
+-                    Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
+-                        Text(
+-                            "Fond en ligne suspendu : aucune tuile n’est demandée tant que la position peut être révélée. L’image restante peut être agrandie.",
+-                            style = MaterialTheme.typography.labelMedium,
+-                            modifier = Modifier.testTag("map-tiles-suspended"),
+-                        )
+-                        if (onAllowLiveTiles != null) {
+-                            TextButton(onClick = onAllowLiveTiles, modifier = Modifier.testTag("map-allow-live-tiles")) {
+-                                Text("Autoriser les fonds autour de ma position")
+-                            }
+-                        }
+-                    }
+-                }
+-            }
+             Surface(
+                 Modifier.align(Alignment.BottomStart),
+                 color = MaterialTheme.colorScheme.surface.copy(alpha = .95f),
+diff --git a/app-ui/src/main/kotlin/com/programmesport/adaptive/RegionalMapDownloads.kt b/app-ui/src/main/kotlin/com/programmesport/adaptive/RegionalMapDownloads.kt
+new file mode 100644
+index 00000000..86ebae07
+--- /dev/null
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/RegionalMapDownloads.kt
+@@ -0,0 +1,41 @@
++package com.programmesport.adaptive
++
++import androidx.compose.foundation.layout.*
++import androidx.compose.material3.*
++import androidx.compose.runtime.Composable
++import androidx.compose.ui.Modifier
++import androidx.compose.ui.platform.LocalUriHandler
++import androidx.compose.ui.platform.testTag
++import androidx.compose.ui.unit.dp
++import com.programmesport.GeoPoint
++import com.programmesport.MapBounds
++
++/** Exact existing regional packages. The private source requires the owner's browser session, never an embedded credential. */
++internal object RegionalMapDownloads {
++    private const val SOURCE = "eaacc6d47007cebdb1d2e5da24c3df41ecdc9b88"
++    data class Region(val slug: String, val name: String, val bytes: Long, val bounds: MapBounds, val sha256: String) {
++        val url get() = "https://github.com/paulhug/programme-sport/raw/$SOURCE/regional-archives/$slug.pmtiles"
++    }
++    val regions = listOf(
++        Region("fr-queyras", "Queyras : Guillestre, Ceillac et le haut massif", 6456437L, MapBounds(6.6, 44.52, 7.1, 44.92), "5d661f83e7e15bea46cbc70f56bba3c8e97e7972803d30f9b86971022d295807"),
++        Region("it-courmayeur-vallees", "Courmayeur, Val Vény et Val Ferret", 1610586L, MapBounds(6.78, 45.73, 7.08, 45.9), "41ec73296894246e12e82d088d400976cb2db800ac2ac224676d6f5e3001a3e8"),
++        Region("nz-aoraki-hooker", "Aoraki / Mount Cook : village, Hooker et Tasman", 631380L, MapBounds(170.02, -43.78, 170.25, -43.55), "5bcca087e5471c3e0e2898ab56d850bd8fd62fdb4a72274d8bdaacf2f4afde7d")
++    )
++    fun covering(point: GeoPoint?) = point?.let { p -> regions.firstOrNull { it.bounds.contains(p) } }
++}
++
++@Composable internal fun RegionalMapPreparation(point: GeoPoint?, covered: Boolean, network: Boolean, onImport: () -> Unit) {
++    if (covered) return
++    val uri = LocalUriHandler.current
++    val region = RegionalMapDownloads.covering(point)
++    Column(Modifier.fillMaxWidth().testTag("regional-map-preparation"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
++        Text("Télécharger la carte de cette zone pour l'utiliser sans réseau")
++        if (region == null) Text("Aucun paquet régional n’est publié pour cette zone. Tu peux importer une archive régionale compatible.")
++        else {
++            Text("${region.name} · ${region.bytes} octets", Modifier.testTag("regional-map-download-size"))
++            Text("Archive du dépôt privé : le téléchargement s’ouvre dans ton navigateur connecté à GitHub. Importe ensuite le fichier ; sa couverture et sa taille seront vérifiées avant publication.")
++            TextButton({ uri.openUri(region.url) }, enabled = network, modifier = Modifier.heightIn(min = 48.dp).testTag("regional-map-download-source")) { Text("Télécharger l’archive régionale") }
++        }
++        TextButton(onImport, Modifier.heightIn(min = 48.dp).testTag("regional-map-import-preparation")) { Text("Importer l’archive régionale") }
++    }
++}
+diff --git a/app-ui/src/main/kotlin/com/programmesport/adaptive/RoutePlanner.kt b/app-ui/src/main/kotlin/com/programmesport/adaptive/RoutePlanner.kt
+index 9a93984a..007a891c 100644
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/RoutePlanner.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/RoutePlanner.kt
+@@ -217,7 +217,13 @@ internal fun RoutePlannerScreen(
+     var suggestions by rememberSaveable { mutableStateOf(false) }
+     var searchAround by rememberSaveable { mutableStateOf(true) }
+     var pickOnMap by rememberSaveable { mutableStateOf(false) }
+-    var online by rememberSaveable { mutableStateOf(false) }
++    var online by rememberMapBackgroundPreference()
++    val mapNetworkAvailable by rememberMapNetworkAvailability()
++    var backgroundCovered by remember { mutableStateOf(false) }
++    var backgroundWarned by rememberSaveable { mutableStateOf(false) }
++    var backgroundWarning by rememberSaveable { mutableStateOf(false) }
++    val regionalState by vm.regionalMaps.state.collectAsState()
++    val regionalImport = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> uri?.let(vm.regionalMaps::importDocument) }
+     var mode by rememberSaveable { mutableStateOf("EASY") }
+     var travel by rememberSaveable { mutableStateOf("RUN") }
+     // One recipe for the saved list and global search. An explicit new selection reloads
+@@ -467,7 +473,7 @@ internal fun RoutePlannerScreen(
+                     state.selected?.takeIf { it.imported }?.origin ?: origin,
+                     state.selected,
+                     if (special) venue else null,
+-                    outdoorOnlineAllowed(online,privateViewport,liveTilesConsent) && !offline.busy,
++                    online,
+                     if (pickOnMap && !outingVisible)
+                         { point ->
+                             val pending = state.places.getOrNull(pendingIndex)
+@@ -500,9 +506,10 @@ internal fun RoutePlannerScreen(
+                     // The foreground recording owns this fix; the stopped consultation
+                     // controller cannot supply acquisition timings for another provider session.
+                     acquisitionProbe=if(recordingOwnsPosition)null else location.acquisitionProbe,regionalMaps=vm.regionalMaps,
+-                    onAllowLiveTiles=if (privateViewport && !liveTilesConsent) {
+-                        { liveTilesConsent = true; online = true }
+-                    } else null,
++                    onAllowLiveTiles={ online = true },
++                    onDownloadRegion={ mapControls.options = true },
++                    onLocalCoverageChanged={ backgroundCovered = it },
++                    networkAvailable=mapNetworkAvailable,
+                     contentPadding = cameraPadding,
+                     bare = !outingVisible,
+                     controls = mapControls,
+@@ -518,10 +525,14 @@ internal fun RoutePlannerScreen(
+                             onRetry=location.retry,progress=progress,
+                             onOpenAppSettings=location.openAppSettings,onOpenLocationSettings=location.openLocationSettings,
+                             settingsError=location.settingsError)
+-                        if (privateViewport && !liveTilesConsent) {
+-                            Text("Les fonds en ligne révèlent la zone affichée à leur fournisseur.",Modifier.testTag("outdoor-live-network-paused"))
+-                            Secondary("Autoriser les fonds IGN / OSM autour de ma position") { liveTilesConsent=true; online=true }
+-                        } else FilterChip(online, { online=!online; if(!online)liveTilesConsent=false }, label={Text("Fonds en ligne")})
++                        Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
++                            Text("Fond de carte en ligne", Modifier.weight(1f))
++                            Switch(online, { enabled ->
++                                online = enabled
++                                if (!enabled && !backgroundCovered && !backgroundWarned) { backgroundWarning = true; backgroundWarned = true }
++                            }, Modifier.testTag("map-background-switch"))
++                        }
++                        if (backgroundWarning) Text("Aucune carte téléchargée ici : tu verras un fond vide sans réseau.", Modifier.testTag("map-background-warning"))
+                     },
+                 )
+     }
+@@ -645,7 +656,6 @@ internal fun RoutePlannerScreen(
+                             searchingStop = null
+                             editingStopId = null
+                             pickOnMap = true
+-                            online = true
+                         },
+                         Modifier.weight(1f),
+                     ) {
+@@ -890,12 +900,15 @@ internal fun RoutePlannerScreen(
+             Box(Modifier.fillMaxWidth().onGloballyPositioned { planY = it.positionInParent().y.toInt() }) {
+                 Text("Préparer un parcours", style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
+             }
++            RegionalMapPreparation(state.selected?.origin ?: origin,
++                regionalState.regions.any { it.presence == com.programmesport.regional.RegionalMapStore.Presence.READY &&
++                    (state.selected?.origin ?: origin)?.let { point -> it.card?.covers(point) } == true },
++                mapNetworkAvailable, { regionalImport.launch(arrayOf("*/*")) })
+             if(!special) RouteWaypointsEditor(shape,stops,startLabel,
+                 onShape={shape=it;searchingStop=null;editingStopId=null;invalidate()},
+                 onStops={commitStops(RouteWaypointEdits.change(stops,it))},
+                 onAdd={index,map->
+                     searchingStop=index;editingStopId=null;searchingVenue=false;query="";pickOnMap=map
+-                    if(map)online=true
+                     uiScope.launch { pageScroll.animateScrollTo(if(map) 0 else planY) }
+                 },onEdit={id ->
+                     val at=stops.indexOfFirst { it.id==id }
+@@ -979,7 +992,6 @@ internal fun RoutePlannerScreen(
+                         { choose(it.point, it.label) },
+                         {
+                             pickOnMap = true
+-                            online = true
+                             uiScope.launch { pageScroll.animateScrollTo(0) }
+                         },
+                         { pendingIndex = -1 },
+@@ -1190,7 +1202,6 @@ internal fun RoutePlannerScreen(
+                             },
+                             {
+                                 pickOnMap = true
+-                                online = true
+                                 uiScope.launch { pageScroll.animateScrollTo(0) }
+                             },
+                             { pendingIndex = -1 },
+@@ -1206,7 +1217,6 @@ internal fun RoutePlannerScreen(
+                     Secondary("Choisir le terrain sur la carte") {
+                         searchingVenue = true
+                         pickOnMap = true
+-                        online = true
+                         uiScope.launch { pageScroll.animateScrollTo(0) }
+                     }
+                     Empty(
+@@ -1278,7 +1288,6 @@ internal fun RoutePlannerScreen(
+                         if(request.shape==RouteShape.GENERATED_LOOP)RouteMath.target(request) else RouteItinerary.points(request)
+                     }
+                     localError = null
+-                    online = true
+                     placeLookup = false
+                     if(special) controller.calculate(request) else controller.inquire(AtlasChoice.Intention(
+                         discipline=when(request.travel) {
+@@ -1349,10 +1358,9 @@ internal fun RoutePlannerScreen(
+                 primaryFr=if(pickOnMap) null else if(usableSelection!=null || outingActive || trackingRoute) startEntry.labelFr else "Tracer un parcours",
+                 secondaryFr=if(pickOnMap) null else if(usableSelection!=null || outingActive || trackingRoute) "Tracer un parcours" else startEntry.labelFr,
+                 onSecondary={if(usableSelection!=null || outingActive || trackingRoute) {plannerOpen=true;outdoorSheet=OutdoorSheet.HALF} else enterOuting()},
+-                notice=if(pickOnMap || !online || privateViewport && !liveTilesConsent) ({
++                notice=if(pickOnMap) ({
+                     if(pickOnMap) OutdoorNotice2027("Touche la carte pour placer le point", "Annuler", {pickOnMap=false;pendingIndex=-1;searchingStop=null;editingStopId=null;searchingVenue=false;placeLookup=false;query="";plannerOpen=true})
+-                    else if(privateViewport && !liveTilesConsent) OutdoorNotice2027("Fonds en ligne suspendus", "Pourquoi ?", {mapControls.options=true})
+-                    else OutdoorNotice2027("Fond de carte désactivé", "Afficher", {online=true})
++                    else OutdoorNotice2027("Fond de carte en ligne désactivé", "Réactiver", {online=true})
+                 }) else null,
+                 panel=if(plannerOpen) OutdoorPanel2027(outdoorSheet, {outdoorSheet=it},
+                     header={OutdoorPanelTitle2027(state.selected?.name ?: "Tracer un parcours", {plannerOpen=false})},
+@@ -1623,9 +1631,9 @@ fun RouteSearchStatus(state: PlannerState, onCancel: () -> Unit, onRetry: () ->
+     }
+ }
+ 
+-/** Online map consent predating GPS cannot silently authorize revealing a live viewport. */
++/** D46: map background preference is independent from voluntary GPS activation. */
+ internal fun outdoorOnlineAllowed(online:Boolean,privateViewport:Boolean,liveTilesConsent:Boolean):Boolean =
+-    online && (!privateViewport || liveTilesConsent)
++    online
+ 
+ /** The dashboard deliberately excludes route geometry. Read only this page and the open expedition. */
+ internal suspend fun readOutdoorRoutes(repo: Repository, pageIds: List<String>, referencedIds: Set<String>): List<RunningRoute> =
+diff --git a/app-ui/src/test/kotlin/com/programmesport/adaptive/MapBackgroundPolicyTest.kt b/app-ui/src/test/kotlin/com/programmesport/adaptive/MapBackgroundPolicyTest.kt
+new file mode 100644
+index 00000000..cb7f4da6
+--- /dev/null
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/MapBackgroundPolicyTest.kt
+@@ -0,0 +1,157 @@
++package com.programmesport.adaptive
++
++import android.content.Context
++import androidx.compose.material3.MaterialTheme
++import androidx.compose.runtime.*
++import androidx.compose.ui.platform.LocalUriHandler
++import androidx.compose.ui.platform.UriHandler
++import com.programmesport.GeoPoint
++import com.programmesport.regional.RegionalAtlas
++import com.programmesport.regional.RegionalMapStore
++import android.graphics.Bitmap
++import kotlinx.coroutines.*
++import java.io.File
++import java.io.ByteArrayOutputStream
++import kotlin.math.*
++import androidx.compose.ui.test.*
++import androidx.compose.ui.test.junit4.createComposeRule
++import androidx.test.core.app.ApplicationProvider
++import org.junit.Assert.*
++import org.junit.Rule
++import org.junit.Test
++import org.junit.runner.RunWith
++import org.robolectric.RobolectricTestRunner
++import org.robolectric.annotation.Config
++import org.robolectric.annotation.GraphicsMode
++
++@RunWith(RobolectricTestRunner::class)
++@Config(sdk = [34], application = TestSportApplication::class)
++@GraphicsMode(GraphicsMode.Mode.NATIVE)
++class MapBackgroundPolicyTest {
++    @get:Rule val compose = createComposeRule()
++
++    @Test fun aReadyRegionFallsBackToTheEnabledBackgroundWhenTheViewportLeavesItsCoverage() {
++        val context = ApplicationProvider.getApplicationContext<Context>()
++        val directory = File(context.cacheDir, "synthetic-region-${java.util.UUID.randomUUID()}")
++        val source = File.createTempFile("synthetic-region-", ".pmtiles", context.cacheDir)
++        val inside = GeoPoint(45.96, 6.88)
++        val outside = GeoPoint(45.961, 6.881)
++        val card = RegionalAtlas.Card("synthetic-region", "SYNTHETIC local coverage", 6.8797, 45.9597, 6.8803, 45.9603,
++            "ODbL-1.0", "SYNTHETIC fixture", "2026-11-03", "Synthetic geometry, no real-world coverage claim")
++        source.writeBytes(RegionalAtlas.build(card, listOf(RegionalAtlas.Line("roads", "path", "SYNTHETIC",
++            listOf(inside, GeoPoint(45.9601, 6.8801)))), emptyList(), 12..12))
++        val store = RegionalMapStore(directory)
++        val opened = store.importFile(source)
++        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
++        val regional = RegionalMapController(context, scope, store)
++        regional.select(opened.card.slug)
++        val cache = File(context.cacheDir, "map-tiles").apply { mkdirs() }
++        val png = ByteArrayOutputStream().also { output ->
++            Bitmap.createBitmap(2, 2, Bitmap.Config.ARGB_8888).also { bitmap ->
++                bitmap.compress(Bitmap.CompressFormat.PNG, 100, output); bitmap.recycle()
++            }
++        }.toByteArray()
++        val cached = mutableListOf<File>()
++        // Cover the tiny movement with fresh synthetic raster cache entries, so this UI regression makes no HTTP call.
++        for (z in 14..16) {
++            val count = 1 shl z
++            val x = floor((outside.lon + 180) / 360 * count).toInt()
++            val radians = Math.toRadians(outside.lat)
++            val y = floor((1 - ln(tan(radians) + 1 / cos(radians)) / PI) / 2 * count).toInt()
++            for (dx in -8..8) for (dy in -8..8) {
++                File(cache, "IGN-$z-${x + dx}-${y + dy}.png").also { it.writeBytes(png); cached += it }
++            }
++        }
++        var point by mutableStateOf(inside)
++        var network by mutableStateOf(true)
++        var online by mutableStateOf(false)
++        val controls = OutdoorMapControls()
++        MapLoadCenter.resetForTest()
++        compose.setContent { MaterialTheme {
++            NativeRouteMap(point, null, null, online, regionalMaps = regional, bare = true, controls = controls,
++                onAllowLiveTiles = { online = true }, networkAvailable = network)
++        } }
++        try {
++            compose.awaitOrDump("verified READY region selected") { regional.state.value.opened != null && controls.layer == "Région hors ligne" }
++            assertEquals(RegionalMapStore.Presence.READY, regional.state.value.regions.single().presence)
++            compose.onNodeWithText("Carte hors ligne").assertExists()
++            compose.onNodeWithText("Une partie de la vue est hors de la carte téléchargée.").assertExists()
++            compose.runOnIdle { online = true }
++            compose.awaitOrDump("local region retained while its centre is covered") { controls.layer == "Région hors ligne" }
++            compose.runOnIdle { point = outside }
++            compose.awaitOrDump("same enabled background resumes outside the local region") { controls.layer == "Plan IGN" }
++            assertTrue(online)
++            compose.runOnIdle { network = false }
++            compose.awaitOrDump("network loss outside an archive retains the cache-capable background") { controls.layer == "Plan IGN" }
++            compose.onNodeWithText("Pas de réseau : fond de carte indisponible ici").assertDoesNotExist()
++            assertTrue(regional.state.value.enabled)
++            assertTrue("Fresh synthetic cache must avoid HTTP", MapLoadCenter.state.value.observations.isEmpty())
++        } finally {
++            scope.cancel(); cached.forEach { it.delete() }; source.delete(); directory.deleteRecursively()
++        }
++    }
++
++    @Test fun missingPreferenceEnablesMapsAndAnExplicitOffSurvivesANewOwner() {
++        val context = ApplicationProvider.getApplicationContext<Context>()
++        val prefs = context.getSharedPreferences("map-background-fixture", Context.MODE_PRIVATE)
++        prefs.edit().clear().commit()
++        val first = MapBackgroundPreference(prefs)
++        assertTrue(first.value)
++        first.value = false
++        assertFalse(MapBackgroundPreference(prefs).value)
++        first.value = true
++        assertTrue(MapBackgroundPreference(prefs).value)
++        prefs.edit().clear().commit()
++        assertTrue(MapBackgroundPreference(prefs).value)
++    }
++
++    @Test fun preparationNamesTheRealRegionalPackageAndSizeBeforeOpeningItsPrivateSource() {
++        var point by mutableStateOf(GeoPoint(44.7, 6.8))
++        var opened: String? = null
++        var imports = 0
++        compose.setContent {
++            CompositionLocalProvider(LocalUriHandler provides object : UriHandler {
++                override fun openUri(uri: String) { opened = uri }
++            }) { MaterialTheme { RegionalMapPreparation(point, false, true, { imports++ }) } }
++        }
++        compose.onNodeWithTag("regional-map-download-size").assertTextContains("6456437 octets", substring = true)
++        assertNull(opened)
++        compose.onNodeWithTag("regional-map-download-source").performClick()
++        assertTrue(opened!!.endsWith("/regional-archives/fr-queyras.pmtiles"))
++        assertEquals(0, imports)
++        compose.onNodeWithTag("regional-map-import-preparation").performClick()
++        assertEquals(1, imports)
++        compose.runOnIdle { point = GeoPoint(0.0, 0.0) }
++        compose.onNodeWithTag("regional-map-download-source").assertDoesNotExist()
++        compose.onNodeWithTag("regional-map-download-size").assertDoesNotExist()
++        compose.onNodeWithText("Aucun paquet régional n’est publié pour cette zone. Tu peux importer une archive régionale compatible.").assertExists()
++    }
++
++    @Test fun coveredOfflineMapIsQuietButAnUncoveredViewOffersExplicitRecovery() {
++        var covered by mutableStateOf(true)
++        var network by mutableStateOf(true)
++        var online by mutableStateOf(false)
++        var fundUnavailable by mutableStateOf(true)
++        var enabled = 0
++        var downloads = 0
++        compose.setContent { MaterialTheme {
++            MapBackgroundNotice(online, covered, network, { enabled++; online = true }, { downloads++ }, fundUnavailable = fundUnavailable)
++        } }
++        compose.onNodeWithText("Carte hors ligne").assertExists()
++        compose.onNodeWithTag("map-background-enable").assertDoesNotExist()
++        compose.onNodeWithTag("map-background-download").assertDoesNotExist()
++        compose.runOnIdle { covered = false }
++        compose.onNodeWithText("Fond de carte en ligne désactivé").assertExists()
++        compose.onNodeWithText("Pas de carte téléchargée ici.").assertExists()
++        compose.onNodeWithTag("map-background-download").performClick()
++        assertEquals(1, downloads)
++        compose.runOnIdle { network = false }
++        compose.onNodeWithTag("map-background-download").assertIsNotEnabled()
++        compose.onNodeWithTag("map-background-enable").performClick()
++        assertEquals(1, enabled)
++        compose.onNodeWithText("Pas de réseau : fond de carte indisponible ici").assertExists()
++        compose.runOnIdle { fundUnavailable = false }
++        compose.onNodeWithText("Pas de réseau : fond de carte indisponible ici").assertDoesNotExist()
++        compose.onNodeWithText("Sans réseau").assertExists()
++    }
++}
+diff --git a/app-ui/src/test/kotlin/com/programmesport/adaptive/MapLayersTest.kt b/app-ui/src/test/kotlin/com/programmesport/adaptive/MapLayersTest.kt
+index 6f88cc86..18e550f4 100644
+--- a/app-ui/src/test/kotlin/com/programmesport/adaptive/MapLayersTest.kt
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/MapLayersTest.kt
+@@ -103,7 +103,7 @@ class MapLayersTest {
+         compose.onNodeWithTag("map-tiles-suspended").assertDoesNotExist()
+     }
+ 
+-    @Test fun aPrivatePositionDoesNotLoadTilesUntilThePersonAllowsThatViewport() {
++    @Test fun anExplicitlyDisabledBackgroundOffersReactivationForTheSameViewport() {
+         var allowed = 0
+         compose.setContent {
+             MaterialTheme {
+@@ -112,8 +112,8 @@ class MapLayersTest {
+                 }
+             }
+         }
+-        compose.onNodeWithTag("map-tiles-suspended").assertExists()
+-        compose.onNodeWithTag("map-allow-live-tiles").performScrollTo().performClick()
++        compose.onNodeWithText("Fond de carte en ligne désactivé").assertExists()
++        compose.onNodeWithTag("map-background-enable").performScrollTo().performClick()
+         assertEquals(1, allowed)
+     }
+ 
+diff --git a/app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorMapLocationTest.kt b/app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorMapLocationTest.kt
+index a651bb7d..169249c1 100644
+--- a/app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorMapLocationTest.kt
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorMapLocationTest.kt
+@@ -33,7 +33,7 @@ class OutdoorMapLocationTest {
+     private fun cameraMode()=compose.onNodeWithTag("map-gestures").fetchSemanticsNode()
+         .config[SemanticsProperties.StateDescription]
+ 
+-    @Test fun plannerKeepsLiveViewportPrivateAfterStoppingAndDoesNotSaveThePosition() {
++    @Test fun plannerKeepsTheBackgroundEnabledAcrossGpsActivationWithoutSavingThePosition() {
+         val application=ApplicationProvider.getApplicationContext<TestSportApplication>()
+         shadowOf(application).denyPermissions(Manifest.permission.ACCESS_FINE_LOCATION,Manifest.permission.ACCESS_COARSE_LOCATION)
+         val vm=AppModel(application)
+@@ -46,11 +46,11 @@ class OutdoorMapLocationTest {
+         compose.onNodeWithTag("outdoor-live-network-paused").assertDoesNotExist()
+         compose.onNodeWithTag("outdoor-layers-button").performClick()
+         compose.onNodeWithTag("outdoor-location-activate").performScrollTo().performClick()
+-        compose.onNodeWithTag("outdoor-live-network-paused").performScrollTo().assertIsDisplayed()
++        compose.onNodeWithTag("map-background-switch").performScrollTo().assertIsOn()
+         compose.onNodeWithTag("outdoor-location-stop").performScrollTo().performClick()
+         compose.onNodeWithText("Localisation inactive").assertExists()
+-        compose.onNodeWithTag("outdoor-live-network-paused").performScrollTo().assertIsDisplayed()
+-        compose.onNodeWithText("Autoriser les fonds IGN / OSM autour de ma position").assertExists()
++        compose.onNodeWithTag("map-background-switch").performScrollTo().assertIsOn()
++        compose.onNodeWithText("Autoriser les fonds IGN / OSM autour de ma position").assertDoesNotExist()
+         assertTrue(runBlocking {vm.repo.current()}.none {it.kind in setOf("route","activity","session")})
+     }
+ 
+@@ -74,8 +74,8 @@ class OutdoorMapLocationTest {
+         assertTrue(cameraMode().contains("Position indisponible"))
+     }
+ 
+-    @Test fun onlineBackgroundRequiresDistinctLiveConsentAndExternalCentreRequiresAnExplicitAction() {
+-        assertFalse(outdoorOnlineAllowed(true,true,false))
++    @Test fun onlinePreferenceIsIndependentFromGpsAndExternalCentreRequiresAnExplicitAction() {
++        assertTrue(outdoorOnlineAllowed(true,true,false))
+         assertTrue(outdoorOnlineAllowed(true,true,true))
+         assertTrue(outdoorOnlineAllowed(true,false,false))
+         assertFalse(outdoorOnlineAllowed(false,true,true))

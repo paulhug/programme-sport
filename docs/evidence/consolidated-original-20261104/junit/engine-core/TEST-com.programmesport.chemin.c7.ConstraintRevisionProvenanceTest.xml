@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.chemin.c7.ConstraintRevisionProvenanceTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:01:46.189Z" hostname="9539f5c5dc39" time="0.123">
+  <properties/>
+  <testcase name="aBudgetChangePointsToItsActualSettingsHeadAndRecordedDate" classname="com.programmesport.chemin.c7.ConstraintRevisionProvenanceTest" time="0.038"/>
+  <testcase name="anEngagementUsesItsCanonicalKindAndEditDateInsteadOfItsOccurrenceDate" classname="com.programmesport.chemin.c7.ConstraintRevisionProvenanceTest" time="0.045"/>
+  <testcase name="anEquipmentChangePointsToItsActualEquipmentHeadAndRecordedDate" classname="com.programmesport.chemin.c7.ConstraintRevisionProvenanceTest" time="0.04"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

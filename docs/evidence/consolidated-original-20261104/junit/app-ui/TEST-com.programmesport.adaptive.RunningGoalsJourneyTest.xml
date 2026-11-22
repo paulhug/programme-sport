@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.RunningGoalsJourneyTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:41:24.518Z" hostname="9539f5c5dc39" time="15.016">
+  <properties/>
+  <testcase name="EightGoalsAreReachableAndLongTargetsSurviveRecreationEditAndBackupWithoutCreatingPerformance[34]" classname="com.programmesport.adaptive.RunningGoalsJourneyTest" time="7.438"/>
+  <testcase name="EightGoalsAreReachableAndLongTargetsSurviveRecreationEditAndBackupWithoutCreatingPerformance" classname="com.programmesport.adaptive.RunningGoalsJourneyTest" time="7.57"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.Wave2PerformanceTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:48:40.668Z" hostname="9539f5c5dc39" time="10.873">
+  <properties/>
+  <testcase name="goalRoadmapWithLongJournal" classname="com.programmesport.adaptive.Wave2PerformanceTest" time="4.544"/>
+  <testcase name="trainingOpening" classname="com.programmesport.adaptive.Wave2PerformanceTest" time="0.685"/>
+  <testcase name="runtimeAttachDetachAndAssistantLongThreadReconstruction" classname="com.programmesport.adaptive.Wave2PerformanceTest" time="4.75"/>
+  <testcase name="progressWithLongJournal" classname="com.programmesport.adaptive.Wave2PerformanceTest" time="0.363"/>
+  <testcase name="calculationsRunOffMain" classname="com.programmesport.adaptive.Wave2PerformanceTest" time="0.055"/>
+  <testcase name="programsWithLongHistory" classname="com.programmesport.adaptive.Wave2PerformanceTest" time="0.379"/>
+  <system-out><![CDATA[WAVE2_TIMING path=goal_roadmap activities=1000 goals=12 ready_ms=1272
+WAVE2_TIMING path=training activities=1000 goals=12 ready_ms=488
+WAVE2_TIMING path=runtime_attach_detach cycles=1000 elapsed_ms=8
+WAVE2_TIMING path=assistant_long_thread turns=1000 reconstruct_ms=255
+WAVE2_TIMING path=assistant_long_resume turns=1000 ready_ms=589
+WAVE2_TIMING path=progress activities=1000 goals=12 ready_ms=250
+WAVE2_TIMING path=programs activities=1000 goals=12 ready_ms=303
+]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

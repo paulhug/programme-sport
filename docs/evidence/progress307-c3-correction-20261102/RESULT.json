@@ -1,0 +1,69 @@
+{
+  "status": "QUALIFIED_TARGETED_JVM_ROBOLECTRIC",
+  "distinct_tests": 16,
+  "suites": [
+    {
+      "path": "final-green/TEST-com.programmesport.adaptive.ProgressAmbitionCapacitiesJourneyTest.xml",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "path": "final-green/TEST-com.programmesport.adaptive.ProgressCanonicalFactsRepositoryTest.xml",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "path": "final-green/TEST-com.programmesport.experience.progress.AmbitionCapacityFactsReceptionCounterTest.xml",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "path": "final-green/TEST-com.programmesport.experience.progress.AmbitionCapacityFactsTest.xml",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "path": "final-green/TEST-com.programmesport.experience.progress.AmbitionCapacityProvenanceReceptionCounterTest.xml",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "tests": [
+    "com.programmesport.adaptive.ProgressAmbitionCapacitiesJourneyTest#correctionAndWithdrawalUpdateTheReadWithoutGhostProgress",
+    "com.programmesport.adaptive.ProgressAmbitionCapacitiesJourneyTest#emptyStateIsHonestWithoutInventedEntries",
+    "com.programmesport.adaptive.ProgressAmbitionCapacitiesJourneyTest#theRealProgressEntryOpensTheExactCanonicalSourceAndReturnsToTheSameAmbitionAndPeriod",
+    "com.programmesport.adaptive.ProgressAmbitionCapacitiesJourneyTest#twoAmbitionsReadFactuallyWithoutCrossAttributionAndPeriodsFilter",
+    "com.programmesport.adaptive.ProgressCanonicalFactsRepositoryTest#progressMustKeepTheFullCanonicalRevisionIncludingRawAndDeletedHeads",
+    "com.programmesport.experience.progress.AmbitionCapacityFactsReceptionCounterTest#aFreeContextHangCannotBecomeMeasuredWhenCanonicalC3RejectsIt",
+    "com.programmesport.experience.progress.AmbitionCapacityFactsReceptionCounterTest#aFutureHangCannotBecomeMeasuredWhenCanonicalC3RejectsIt",
+    "com.programmesport.experience.progress.AmbitionCapacityFactsReceptionCounterTest#canonicalScoringDistinguishesSplitDistanceGapFromHoldSecondsAndRunningTime",
+    "com.programmesport.experience.progress.AmbitionCapacityFactsReceptionCounterTest#continuousRunningPrerequisiteCannotMeasureEccentricTolerance",
+    "com.programmesport.experience.progress.AmbitionCapacityFactsReceptionCounterTest#sameCapacityAndScopeCannotBorrowTheOtherAmbitionsAdoptedState",
+    "com.programmesport.experience.progress.AmbitionCapacityFactsTest#correctionReplacesAndWithdrawalRemovesWithoutGhostProgress",
+    "com.programmesport.experience.progress.AmbitionCapacityFactsTest#factsSeparateComparableFromVersionConditionsAndRespect",
+    "com.programmesport.experience.progress.AmbitionCapacityFactsTest#nonAmbitionGoalsAndUnreadablePathsNeverAppear",
+    "com.programmesport.experience.progress.AmbitionCapacityFactsTest#observationsStayUnattachedUnlessTheContractNamesTheirMetric",
+    "com.programmesport.experience.progress.AmbitionCapacityFactsTest#twoAmbitionsKeepTheirOwnRequirementsWithoutCrossAttribution",
+    "com.programmesport.experience.progress.AmbitionCapacityProvenanceReceptionCounterTest#exactC3SourcesAndObservedDateSurviveCoincidentTestsAndLaterImportMetadata"
+  ],
+  "qualification_stages": [
+    "11 pure tests from unchanged calculation kernel in phase15 (46s whole targeted batch)",
+    "5 UI SDK34/Room methods on final full-canonical provider sources (72s)"
+  ],
+  "strict": true,
+  "official_sdk": true,
+  "workers": 1,
+  "flock": "/tmp/experience2027-gradle.lock",
+  "native_qualified": false,
+  "apk_assembled": false
+}

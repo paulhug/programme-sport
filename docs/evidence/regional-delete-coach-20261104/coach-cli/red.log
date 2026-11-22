@@ -1,0 +1,14 @@
+JUnit version 4.13.2
+.E
+Time: 0.238
+There was 1 failure:
+1) anExistingPainBecomingAnAlertInvalidatesTheDisplayedSessionContext(com.programmesport.adaptive.SessionChangeRedFlagContextTest)
+java.lang.AssertionError: The shown preview must be invalidated when the existing pain becomes an alert. Actual: eq|dfalse|bfalse|s|t[]|pSYNTHETIC-alert:main:1:;|e
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failEquals(Assert.java:187)
+	at org.junit.Assert.assertNotEquals(Assert.java:163)
+	at com.programmesport.adaptive.SessionChangeRedFlagContextTest.anExistingPainBecomingAnAlertInvalidatesTheDisplayedSessionContext(SessionChangeRedFlagContextTest.kt:23)
+
+FAILURES!!!
+Tests run: 1,  Failures: 1
+

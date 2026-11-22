@@ -40,11 +40,19 @@ class RouteItineraryJourneyTest {
             compose.onNodeWithTag("route-shape-ORDERED").performScrollTo().assertIsDisplayed()
             compose.onNodeWithText("Circuit et aller-retour").performScrollTo().performClick()
             compose.onNodeWithTag("route-shape-CIRCUIT").performScrollTo().performClick()
+            fun fixtureTag(name: String): String {
+                val point = when (name) {
+                    "Lac Sainte-Anne" -> GeoPoint(44.6168,6.8117)
+                    "Lac Miroir" -> GeoPoint(44.6265,6.8055)
+                    else -> error("Unknown exact synthetic place: $name")
+                }
+                return "outdoor-place-" + PlaceSearchSelection.key(PlaceResult("$name — Ceillac, France", point, "Ceillac", "poi"))
+            }
             fun add(name:String,first:Boolean=false) {
                 compose.onNodeWithText(if(first) "Ajouter l’arrivée" else "Ajouter une destination ou étape").performScrollTo().performClick()
                 compose.onNode(hasSetTextAction() and hasText("Commune, lac, sommet, refuge ou adresse")).performScrollTo().performTextReplacement(name)
                 compose.onNodeWithText("Rechercher cette étape").performScrollTo().performClick()
-                compose.onNodeWithTag("outdoor-place-place-0").performScrollTo().performClick()
+                compose.onNodeWithTag(fixtureTag(name)).performScrollTo().performClick()
                 compose.onNodeWithTag("place-confirm").performScrollTo().performClick()
             }
             add("Lac Sainte-Anne",first=true);add("Lac Miroir")
@@ -62,14 +70,16 @@ class RouteItineraryJourneyTest {
             compose.onNodeWithContentDescription("Modifier l’étape 1").performScrollTo().performClick()
             compose.onNode(hasSetTextAction() and hasText("Commune, lac, sommet, refuge ou adresse")).performScrollTo().performTextReplacement("Lac Miroir")
             compose.onNodeWithText("Rechercher cette étape").performScrollTo().performClick()
-            compose.onNodeWithTag("outdoor-place-place-0").performScrollTo().performClick()
+            compose.onNodeWithTag(fixtureTag("Lac Miroir")).performScrollTo().performClick()
             compose.onNodeWithTag("place-confirm").performScrollTo().performClick()
             compose.onNodeWithText("1. Lac Miroir — Ceillac, France").performScrollTo().assertIsDisplayed()
             restore.emulateSavedInstanceStateRestore()
             assertEquals(originalIds,ids())
             compose.onNodeWithTag("route-undo-waypoints").performScrollTo().performClick()
             compose.onNodeWithText("1. Lac Sainte-Anne — Ceillac, France").performScrollTo().assertIsDisplayed()
-            compose.onNodeWithContentDescription("Monter l’étape 2").performScrollTo().performClick()
+            val reorder = compose.onNodeWithContentDescription("Maintenir puis glisser l’étape 2").performScrollTo()
+                .fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsActions.CustomActions]
+            compose.runOnIdle { assertTrue(reorder.single { it.label == "Déplacer avant" }.action()) }
             compose.onNodeWithText("1. Lac Miroir — Ceillac, France").performScrollTo().assertIsDisplayed()
             restore.emulateSavedInstanceStateRestore()
             compose.onNodeWithText("1. Lac Miroir — Ceillac, France").performScrollTo().assertIsDisplayed()

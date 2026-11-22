@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.AppDestinationsTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:02:50.490Z" hostname="9539f5c5dc39" time="0.037">
+  <properties/>
+  <testcase name="an unknown identifier resolves to nothing rather than to something else" classname="com.programmesport.AppDestinationsTest" time="0.024"/>
+  <testcase name="identifiers are unique and stable" classname="com.programmesport.AppDestinationsTest" time="0.003"/>
+  <testcase name="the words the search field itself suggests actually find something" classname="com.programmesport.AppDestinationsTest" time="0.001"/>
+  <testcase name="every destination is nameable and described" classname="com.programmesport.AppDestinationsTest" time="0.0"/>
+  <testcase name="settings is findable by the words a tester would actually type" classname="com.programmesport.AppDestinationsTest" time="0.008"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

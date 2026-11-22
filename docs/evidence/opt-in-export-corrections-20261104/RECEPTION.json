@@ -1,0 +1,37 @@
+{
+  "base": "7a434f8f5808093b8e28a5d55e3da5f7b967a6f4",
+  "patches": [
+    {
+      "path": "/tmp/empty-tour-initial-pump.patch",
+      "sha256": "22757bcb71fc81db191692f4efd078bdefe5e45d26cf5621ab04bf8afb8e3ad4"
+    },
+    {
+      "path": "/tmp/grid-export-window-fix.patch",
+      "sha256": "ffe98594bbaa8f5523b5fd39663effb4cd228377cbca675f674f2933cb9912a7"
+    },
+    {
+      "path": "/tmp/preview-six-optins/preview-six-optins.patch",
+      "sha256": "3ae64e297ff15bcf3b7804b505a601cfe98d335e0084a36de2db8e39ffd0c2ee"
+    }
+  ],
+  "changedFiles": [
+    ".github/workflows/build-preview.yml",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/EmptyStatesTourCaptureTest.kt",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/GridFinishTourCaptureTest.kt",
+    "tools/check_preview_pipeline.py",
+    "tools/test_ci_preview_pipeline.py"
+  ],
+  "productionRuntimeSourcesChanged": false,
+  "exportsNeedReplay": {
+    "Empty": 2,
+    "Grid": 3
+  },
+  "candidate3dRetainedPass": 1,
+  "originalOptInRun": {
+    "passed": 5,
+    "failures": 1,
+    "skipped": 0
+  },
+  "ciActionsDispatched": false,
+  "newIllustrationAdmission": false
+}

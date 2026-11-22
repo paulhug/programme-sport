@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.experience.training.SessionFinishChoiceTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:05:14.073Z" hostname="9539f5c5dc39" time="0.075">
+  <properties/>
+  <testcase name="aDeferredStepDoesNotForceTheSessionToBeAborted" classname="com.programmesport.experience.training.SessionFinishChoiceTest" time="0.024"/>
+  <testcase name="aSessionClosedWithADeferredStepIsASessionThatHappened" classname="com.programmesport.experience.training.SessionFinishChoiceTest" time="0.021"/>
+  <testcase name="aDeferredStepStaysNotDoneInTheReport" classname="com.programmesport.experience.training.SessionFinishChoiceTest" time="0.029"/>
+  <testcase name="aSessionWithoutAnySeriesIsNotClosedAsASessionThatHappened" classname="com.programmesport.experience.training.SessionFinishChoiceTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

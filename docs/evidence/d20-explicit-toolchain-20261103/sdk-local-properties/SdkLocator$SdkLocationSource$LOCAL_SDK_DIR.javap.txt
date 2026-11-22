@@ -1,0 +1,37 @@
+Compiled from "SdkLocator.kt"
+final class com.android.build.gradle.internal.SdkLocator$SdkLocationSource$LOCAL_SDK_DIR extends com.android.build.gradle.internal.SdkLocator$SdkLocationSource {
+  com.android.build.gradle.internal.SdkLocator$SdkLocationSource$LOCAL_SDK_DIR();
+    Code:
+       0: aload_0
+       1: aload_1
+       2: iload_2
+       3: getstatic     #13                 // Field com/android/build/gradle/internal/SdkType.REGULAR:Lcom/android/build/gradle/internal/SdkType;
+       6: aconst_null
+       7: invokespecial #16                 // Method com/android/build/gradle/internal/SdkLocator$SdkLocationSource."<init>":(Ljava/lang/String;ILcom/android/build/gradle/internal/SdkType;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+      10: return
+
+  public com.android.build.gradle.internal.SdkLocator$ValidationResult<java.io.File> getSdkPathProperty(com.android.build.gradle.internal.SdkLocationSourceSet);
+    Code:
+       0: aload_1
+       1: ldc           #29                 // String sourceSet
+       3: invokestatic  #35                 // Method kotlin/jvm/internal/Intrinsics.checkNotNullParameter:(Ljava/lang/Object;Ljava/lang/String;)V
+       6: aload_1
+       7: invokevirtual #41                 // Method com/android/build/gradle/internal/SdkLocationSourceSet.getLocalProperties$gradle_core:()Ljava/util/Properties;
+      10: ldc           #43                 // String sdk.dir
+      12: invokevirtual #49                 // Method java/util/Properties.getProperty:(Ljava/lang/String;)Ljava/lang/String;
+      15: dup
+      16: ifnull        37
+      19: astore_2
+      20: iconst_0
+      21: istore_3
+      22: aload_0
+      23: aload_2
+      24: aload_1
+      25: invokevirtual #53                 // Method com/android/build/gradle/internal/SdkLocationSourceSet.getProjectRoot:()Ljava/io/File;
+      28: getstatic     #59                 // Field com/android/build/gradle/internal/SdkLocator$PropertyLocation.SDK_DIR_PROPERTY_LOCATION:Lcom/android/build/gradle/internal/SdkLocator$PropertyLocation;
+      31: invokevirtual #63                 // Method validateSdkPath:(Ljava/lang/String;Ljava/io/File;Lcom/android/build/gradle/internal/SdkLocator$PropertyLocation;)Lcom/android/build/gradle/internal/SdkLocator$ValidationResult;
+      34: goto          39
+      37: pop
+      38: aconst_null
+      39: areturn
+}

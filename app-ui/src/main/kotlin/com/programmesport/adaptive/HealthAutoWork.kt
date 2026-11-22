@@ -48,16 +48,22 @@ class HealthAutoWork(private val context: Context, private val preferences: Heal
             val jobs = work.getWorkInfosByTag(slotTag(slot)).healthAwait()
             val active = jobs.filter { !it.state.isFinished }
             val wanted = "generation:${state.generation}:$zone"
-            active
-                .filter { wanted !in it.tags }
-                .forEach { work.cancelWorkById(it.id).result.healthAwait() }
-            if (active.none { wanted in it.tags }) enqueueWindow(state, slot, now, zone)
+            val opportunity="opportunity:${nextHealthWindow(state.config.windows[slot],now,zone)}"
+            // Generation and zone alone cannot detect a clock rollback across an opportunity.
+            // Keep the current running owner; queued opportunities must match the new clock.
+            fun retained(info:WorkInfo)=wanted in info.tags &&
+                (info.state==WorkInfo.State.RUNNING || opportunity in info.tags)
+            active.filterNot(::retained).forEach {work.cancelWorkById(it.id).result.healthAwait()}
+            if(active.none(::retained))enqueueWindow(state,slot,now,zone)
         }
     }
 
-    suspend fun trigger(access: HealthAccess) = gate.withLock {
+    suspend fun trigger(access: HealthAccess) = trigger(access,null)
+
+    /** An old inspection cannot admit work under a newly selected source generation. */
+    internal suspend fun trigger(access: HealthAccess,expectedGeneration:String?) = gate.withLock {
         val state = preferences.load()
-        if (!allowed(state, access)) return@withLock
+        if (expectedGeneration!=null && state.generation!=expectedGeneration || !allowed(state, access)) return@withLock
         work
             .enqueueUniqueWork(
                 "health-auto-trigger-${state.generation}",
@@ -136,6 +142,7 @@ class HealthAutoWork(private val context: Context, private val preferences: Heal
                 .addTag(TAG)
                 .addTag(slotTag(slot))
                 .addTag("generation:${state.generation}:$zone")
+                .addTag("opportunity:$at")
                 .build()
     }
 }
@@ -145,6 +152,13 @@ class HealthAutoWorker(context: Context, params: WorkerParameters) :
     override suspend fun doWork(): Result {
         val app = applicationContext as SportApplication
         val generation = inputData.getString("generation") ?: return Result.failure()
+        val current = app.healthAuto.preferences.load()
+        if (
+            current.generation != generation ||
+                !current.config.enabled ||
+                !current.config.background
+        )
+            return Result.success()
         inputData.getString("archive")?.let { token ->
             if(!token.matches(Regex("[a-f0-9]{64}")))return Result.failure()
             return try {
@@ -155,13 +169,7 @@ class HealthAutoWorker(context: Context, params: WorkerParameters) :
         }
         val slot = inputData.getInt("slot", -2)
         if (slot !in -1..1) return Result.failure()
-        val current = app.healthAuto.preferences.load()
-        if (
-            current.generation != generation ||
-                !current.config.enabled ||
-                !current.config.background
-        )
-            return Result.success()
+        if(slot>=0 && "generation:$generation:${ZoneId.systemDefault().id}" !in tags)return Result.success()
         return try {
             // A delayed/retired slot never creates another day's work or reads data.
             val access = app.healthAuto.inspectAccess()
@@ -188,6 +196,7 @@ class HealthAutoWorker(context: Context, params: WorkerParameters) :
                 else -> Result.success()
             }
         } catch (e: Exception) {
+            if(e is HealthAutoCalendarChanged)return if(runAttemptCount<3)Result.retry() else Result.success()
             if (e is kotlinx.coroutines.CancellationException) throw e
             if (runAttemptCount < 3) Result.retry() else Result.failure()
         }

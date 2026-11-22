@@ -1,0 +1,67 @@
+{
+  "Commit": "cab93d503cbdb9eb9c80f9064ea9988be5f70b15",
+  "Parent": "4491d338cc100607d16889c644ba471b164714b7",
+  "HostSource": "9df4092461a2496aa23cfeb12f6dea148ebe00b6",
+  "HostTree": "ab084ef53d1b3b9557dc4472f3f158fe0e1dd096",
+  "Sources": {
+    "Source": "9df4092461a2496aa23cfeb12f6dea148ebe00b6",
+    "Tree": "ab084ef53d1b3b9557dc4472f3f158fe0e1dd096",
+    "RuntimeSha256": "9080CD3D2A30EDFF56B0A1997ABD2EC5E0AE894D8DB6C58C18B1D26585C9FA8B",
+    "Sources": [
+      {
+        "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\mandate-outdoor\\app-ui\\src\\main\\kotlin\\com\\programmesport\\adaptive\\OutdoorGuidanceRuntime.kt",
+        "Hash": "272B3B3228CF8BE6059B41BFCDC59A94ACD0B0F3206A9F5231371A00E8246790"
+      },
+      {
+        "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\mandate-outdoor\\app-ui\\src\\main\\kotlin\\com\\programmesport\\adaptive\\OutdoorRecordingRuntime.kt",
+        "Hash": "D906C8723A620BA4B46C37CF60CC9DD8707B99E399B643A5B16EA035866385B3"
+      },
+      {
+        "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\mandate-outdoor\\app-ui\\src\\test\\kotlin\\com\\programmesport\\adaptive\\OutdoorGuidanceRecoveredFinishTest.kt",
+        "Hash": "7A988F377E9E96055097A838108D18E16EAD2266F197FB9C59B63C2669E88A1C"
+      }
+    ]
+  },
+  "Red": {
+    "Ignored": 0,
+    "Milliseconds": 1703,
+    "Failures": 4,
+    "Label": "guidance-cleanup-red18",
+    "Tests": 7
+  },
+  "InitialGreen": {
+    "Limitation": "Partial START identity was not yet asserted; independent review found stale metadata projection",
+    "Ignored": 0,
+    "Tests": 7,
+    "Milliseconds": 2669,
+    "Failures": 0,
+    "Label": "guidance-cleanup-green18"
+  },
+  "IdentityCounterexample": {
+    "Ignored": 0,
+    "Milliseconds": 1755,
+    "Failures": 1,
+    "Label": "guidance-cleanup-identity-red18",
+    "Tests": 1
+  },
+  "FinalGreen": {
+    "Ignored": 0,
+    "Milliseconds": 1789,
+    "Failures": 0,
+    "Label": "guidance-cleanup-final18",
+    "Tests": 7
+  },
+  "Contract": [
+    "STOP failure preserves exact snapshot bytes and remains an actual failure",
+    "Committed STOP stays FINISHED while cleanup warning remains visible",
+    "Audio and file cleanup are independent; unconfirmed audio is never reported silent",
+    "Every new START retires any prior snapshot before creating an identity; active/interrupted resume remains separately admitted",
+    "Service failure consults canonical current metadata identity, not old UI phase",
+    "Partial START never projects previous outing metadata or samples"
+  ],
+  "IndependentReviewer": "physical_intake",
+  "Limit": "Host liaison tests use synthetic file journal; no production crypto/fsync changes, device runs or physical process-death qualification",
+  "DeviceOperations": 0,
+  "GradleRuns": 0,
+  "Candidate16Unchanged": true
+}

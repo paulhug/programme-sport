@@ -115,7 +115,7 @@ class SurfacesSyntheticTest {
         }
         assertTrue(has("terrain-ghost-time_delta")); assertTrue(has("terrain-ghost-gps_interrupt"))
         compose.onNodeWithTag("terrain-segment-s3").performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); compose.waitForIdle()
-        compose.onNodeWithText("○ Trou de temps entre deux points acceptés", useUnmergedTree = true).assertExists()
+        compose.onNodeWithText("Trou de temps entre deux points acceptés", useUnmergedTree = true).assertExists()
         capture("$prefix-05-atlas-ruban")
     }
 

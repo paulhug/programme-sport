@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.StreamingBackupEntryLimitTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:04:22.067Z" hostname="9539f5c5dc39" time="0.939">
+  <properties/>
+  <testcase name="aValidGoalWhoseEscapedArchiveEntryExceedsTheReaderLimitIsNotAcknowledged" classname="com.programmesport.StreamingBackupEntryLimitTest" time="0.938"/>
+  <system-out><![CDATA[STREAMING_ENTRY_LIMIT payloadBytes=34952888 entryBytes=69905683 journalErrors=0 sizeAcknowledged=false writeAcknowledged=false emittedBytes=34
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

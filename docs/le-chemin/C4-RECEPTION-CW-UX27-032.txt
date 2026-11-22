@@ -1,0 +1,70 @@
+C4 — réception sélective CW-UX27-032 — 02/11/2026
+
+Source Claude : 3c4174e284533026428e57250279e17c0b027bab.
+Comparaison : 62e5f5bc4 -> 3c4174e28 (un seul commit).
+Source Codex reçue : #280 / 317a20ca6 ; critique structurel 4588db6e6 ;
+correction des chapitres sans protocole 67063a669.
+
+Décision reçue
+
+Claude retire CheminComposer/CheminVerifier et son raccord composer_chemin.
+Le C4 de référence est celui de Codex. Son ancien C4-COMPOSER.md est
+explicitement SUPERSEDED. Aucun moteur parallèle n'est à réintroduire.
+Le raccord IA composer_chemin est EN ATTENTE et reste au lead Claude.
+
+La copie C4-SCENARIOS-ACCEPTATION.kt.txt est documentaire, PROPOSED et
+non exécutable. Elle conserve les douze scénarios de Claude à l'identique :
+SHA-256 56bee8562402c3ad87e6cb6f0d96dcf0c5044c0f9f7f99cb55abdd5b592c00b8.
+Ses types, sceaux et attendus numériques ne deviennent pas des contrats.
+Elle ne crée aucune qualification de méthode, de protocole ou de périmètre.
+
+Lecture des douze scénarios face aux garanties déjà reçues
+
+1. Marathon : garder phrase/cible ; ne pas affirmer couverture, 52 semaines,
+   quatre séances ni équivalence run_42k/marathon officiel.
+2. Grand écart : conserver les axes et le manque de méthode qualifiée ;
+   aucune dose ni protocole C5 ne découle d'un dossier NON_PRESCRIPTIF.
+3. Diagonale : rendre visibles les lacunes ; ne pas inventer 104 semaines
+   ni couvrir l'ultra ou le trail par un solveur de course plate.
+4. Apnée : conserver la garde d'encadrement et les refus de sécurité ;
+   le sceau reste aussi borné par la couverture réelle des exigences.
+5. Kitesurf : garder la pratique inconnue visible ; aucune couverture de
+   gainage, préhension ou endurance n'est déduite d'un simple préfixe.
+   Ces cinq phrases passent dans le vrai snapshot C6 vide :
+   PathStructureCriticTest.c6FiveAmbitionsFromARealEmptyRepositorySnapshotPassTheStructuralCritic.
+6. Marathon dans trois semaines : garder l'horizon dit. Le minimum de
+   seize semaines n'est pas qualifié. Une négociation qualitative peut
+   présenter les blocages réels ; elle ne conclut pas à une faisabilité.
+7. Douleur : restrictions canoniques et garde moteur, sans dose réparée.
+8. Refus : la garde demeure prioritaire sur couverture et composition.
+   Contrôles existants : PathComposerTest « restriction and recovery
+   prevent unsafe prescription without editing plan » et « refusal clarify
+   confirmation and stale capacities block all prescriptions ».
+9. Plan falsifié : PathPrescriptionCriticTest « legitimate method cannot
+   authorize a forged dose or source » ; critique structurel même sans séance.
+10. Horizon : conserver son texte ; pas de conversion implicite saison ->
+    21 juin, ni de durée garantie de préparation.
+11. Séances : seulement prescriptions des méthodes authentifiées, mêmes
+    doses et sources, budget/récupération communs ; pas de rythme par défaut.
+    Contrôle existant : CheminProjectorJourneyTest.
+12. Libellés français : intention de présentation compatible ; réserver la
+    rédaction C6/IA à ses responsables, sans seconde table de couverture.
+
+Les chapitres affichent les critères effectivement présents dans PathProject.
+Risques et inconnues viennent de reasonsFr/unknownsFr/limitsFr. Des chapitres
+sans protocole de mesure ne sont pas créés ; le critique reste strict.
+Une présentation qualitative n'ajoute ni fréquence, durée, dose ni promesse.
+
+Réserves de réception
+
+Le diff du registre de relais retire aussi des corps CW-UX27-025 à 031 et
+des reçus historiques : ne pas remplacer le registre entier ni interpréter
+ces suppressions comme une nouvelle abrogation des décisions correspondantes.
+D-28 (IA en ligne dans la version finale) reste déclaré valable par CW-032 ;
+cela n'attribue pas à cette réception C4 le chantier IA ou son branchement.
+Informer Claude des chantiers déjà pris, notamment C6, relève de la coordination
+du parent. Aucun envoi de message externe n'est réalisé par cette réception.
+
+Cette réception ne modifie ni IA, UI, AppModel, C2, corpus C5, registre de
+méthodes, schéma ou persistance. Elle ne qualifie ni APK, appareil, campagne
+native, #281 ou #279. Aucun nouveau test moteur ni nouvelle campagne lancé.

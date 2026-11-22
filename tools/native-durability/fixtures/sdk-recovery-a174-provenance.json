@@ -1,0 +1,15 @@
+{
+  "repository": "paulhug/programme-sport",
+  "headSha": "a174154f77d4eb5589938fce24b4aeda2547cc5b",
+  "headBranch": "diagnostic/native-ready-v1-recovery-20261105",
+  "event": "push",
+  "path": ".github/workflows/native-ready-v1-recovery.yml",
+  "status": "completed",
+  "conclusion": "success",
+  "runId": 41951104823,
+  "runAttempt": 1,
+  "htmlUrl": "https://github.com/paulhug/programme-sport/actions/runs/41951104823",
+  "artifactId": 13382953702,
+  "artifactSha256": "f14e2176f81a05c56cf54737a20f8cb4a270ba41995524dab90dbf45de5c2f18",
+  "summarySha256": "9218da48502db0a7432c241460b3b1a6e1a32b983b01eb8d28309572315912af"
+}

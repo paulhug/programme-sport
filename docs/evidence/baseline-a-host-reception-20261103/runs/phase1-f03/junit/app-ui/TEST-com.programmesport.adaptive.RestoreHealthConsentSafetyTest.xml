@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.RestoreHealthConsentSafetyTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-11-03T22:52:59.106Z" hostname="9539f5c5dc39" time="3.25">
+  <properties/>
+  <testcase name="explicitRefusalRejectsArchiveBeforeWritingAnyAutomaticBackup" classname="com.programmesport.adaptive.RestoreHealthConsentSafetyTest" time="2.388"/>
+  <testcase name="explicitDeviceAgreementAllowsExactSnapshotWithoutMergingLocalFacts" classname="com.programmesport.adaptive.RestoreHealthConsentSafetyTest" time="0.859"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

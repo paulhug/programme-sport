@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.FollowUpQueriesTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-11-04T01:59:58.442Z" hostname="9539f5c5dc39" time="0.034">
+  <properties/>
+  <testcase name="the most recently touched running goal wins when several exist" classname="com.programmesport.FollowUpQueriesTest" time="0.007"/>
+  <testcase name="an implausible pace outside human range is not accepted" classname="com.programmesport.FollowUpQueriesTest" time="0.005"/>
+  <testcase name="no running goal at all is answered, not silently ignored" classname="com.programmesport.FollowUpQueriesTest" time="0.005"/>
+  <testcase name="a stated pace already at or faster than the target says so, not a negative gap" classname="com.programmesport.FollowUpQueriesTest" time="0.006"/>
+  <testcase name="the exact recette question is resolved against the goal just created" classname="com.programmesport.FollowUpQueriesTest" time="0.005"/>
+  <testcase name="unrelated sentences are not misread as this follow-up" classname="com.programmesport.FollowUpQueriesTest" time="0.006"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

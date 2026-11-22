@@ -1,0 +1,37 @@
+{
+  "status": "PASS",
+  "mode": "JVM Robolectric 4.17 / Android API34 instrumented / native SQLite",
+  "tests": 9,
+  "failures": 0,
+  "skipped": 0,
+  "seconds": 11.001,
+  "classes": [
+    "AuthorizedAmbitionFactsRepositoryTest",
+    "CheminD43ToolTest",
+    "PourquoiCheminToolContractTest"
+  ],
+  "production_compilation": {
+    "tool_seconds": 6.8960126,
+    "data_local_seconds": 56.5169748,
+    "data_local_sources": 27
+  },
+  "generated_room_source": {
+    "files": [
+      "EventDao_Impl.kt",
+      "LocalDatabase_Impl.kt"
+    ],
+    "schema18_sha256": "26d81c0187a9cf3e48e4264a53b50e1ac21ec24c0d2a75d9a8059a8fdfd6fc51",
+    "recompiled_against_current_repository": true,
+    "dao_contract": "identical",
+    "checkout": "93610454699eff1129615082a1c3d1e8f33c4819"
+  },
+  "source_manifest": "data-tool-source-hashes.json",
+  "log": "d43-room-junit.log",
+  "initial_harness_failure": "d43-room-junit-initialization-missing-android.log",
+  "initial_failure_scope": "3 JUnit class initialization errors, zero business test methods executed; missing Android host classpath, corrected only in CLI harness",
+  "limits": [
+    "No APK assembly or physical/native Android instrumentation",
+    "Repository and P4 executed on host Room/native SQLite, not device persistence/process death",
+    "No model/provider/network/Health archive access or personal data"
+  ]
+}

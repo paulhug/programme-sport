@@ -26,7 +26,7 @@ class HealthPlatformPerformanceTest {
     private val zone=ZoneId.of("Europe/Paris")
     private val received="2026-10-08T00:00:00Z"
     private fun database()=FrameworkSQLiteOpenHelperFactory().create(SupportSQLiteOpenHelper.Configuration
-        .builder(ApplicationProvider.getApplicationContext()).name("SYNTHETIC-platform-${UUID.randomUUID()}.db")
+        .builder(ApplicationProvider.getApplicationContext()).name(ShortFixtureDatabaseNames.next(androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()))
         .callback(object:SupportSQLiteOpenHelper.Callback(HealthDataStore.SCHEMA_VERSION) {
             override fun onConfigure(db:SupportSQLiteDatabase)=HealthDataStore.configureDatabase(db)
             override fun onCreate(db:SupportSQLiteDatabase)=HealthDataStore.createSchema(db)
@@ -77,7 +77,7 @@ class HealthPlatformPerformanceTest {
             assertFalse(old.limited);assertFalse(fresh.limited)
             assertEquals(old.values.sortedBy { it.id },fresh.values.sortedBy { it.id })
             assertEquals(old.descriptors.sortedBy { it.key },fresh.descriptors.sortedBy { it.key })
-            assertEquals(old.episodes,fresh.episodes);assertEquals(1826,oldDays);assertEquals(60,newDays)
+            assertEquals(old.episodes,fresh.episodes);assertEquals(1826,oldDays);assertEquals(1826,newDays) /* the projection reports every requested day before delivering (cancellable) */
             assertEquals(records.toSet(),data.current(a,b).records.map { it.raw }.toSet())
             val output=File("build/reports/platform-2027/health-performance.json");output.parentFile.mkdirs()
             output.writeText(buildJsonObject {

@@ -1,0 +1,24 @@
+{
+  "checkedUtc": "2026-11-05T04:38:07.876228+00:00",
+  "verdict": "FAVORABLE_BOUNDED",
+  "archiveSha256": "99d94b90285dda51b2de21a84343282d217361c7b61b52173a0de43fd37f10c5",
+  "membersByteComparedToOrigins": 61,
+  "source": "61fa2c61ea0b471a324f9425b0b3bb56589b937a",
+  "actualOsExit": {
+    "exitCode": 0,
+    "source": "61fa2c61ea0b471a324f9425b0b3bb56589b937a",
+    "finishedUtc": "2026-11-05T04:34:45.556850+00:00",
+    "capturedBy": "actual subprocess.wait, persisted before any source/XML parsing"
+  },
+  "actualXml": "oneSDK34largeDarkrawunsuffixedPASS",
+  "acceptedPairs": 15,
+  "rejected": 0,
+  "probes": 4,
+  "nativeCompileLint": "NOT_SELECTED",
+  "limits": [
+    "RawlegacyHealthPlanningobserverlabel noted but not rewritten; selection/command/JUnit establishactualGridcase",
+    "No physical/GL/Claudevisa",
+    "No old45 replay orretrybranchclaim",
+    "No Gradle/ADB/rootmodification"
+  ]
+}

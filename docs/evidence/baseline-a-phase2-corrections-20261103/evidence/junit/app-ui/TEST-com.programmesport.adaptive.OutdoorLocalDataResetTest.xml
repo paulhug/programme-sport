@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.OutdoorLocalDataResetTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-11-03T23:16:39.535Z" hostname="9539f5c5dc39" time="0.269">
+  <properties/>
+  <testcase name="aCommandQueuedBeforeResetAndAnOldServiceDestructionCannotReattachOrAlterTheNewRecording" classname="com.programmesport.adaptive.OutdoorLocalDataResetTest" time="0.166"/>
+  <testcase name="aNewRuntimeCannotEraseAPersistedUnfinishedRecordingBeforeThePersonFinishesIt" classname="com.programmesport.adaptive.OutdoorLocalDataResetTest" time="0.009"/>
+  <testcase name="theLastJoinedAltitudeWritePrecedesErasureAndAnActiveGuidanceLosesItsRetainedGeometry" classname="com.programmesport.adaptive.OutdoorLocalDataResetTest" time="0.051"/>
+  <testcase name="cancellationWhileJoiningRemainsCancellationWithItsOriginalCauseAndErasesNoOwnedStore" classname="com.programmesport.adaptive.OutdoorLocalDataResetTest" time="0.005"/>
+  <testcase name="recordingPausedAndInterruptedEachRefuseBeforeJoiningOrErasingAnything" classname="com.programmesport.adaptive.OutdoorLocalDataResetTest" time="0.015"/>
+  <testcase name="aStorageRefusalCannotBeReportedAsACompleteResetOrExposeItsPrivateDiagnostic" classname="com.programmesport.adaptive.OutdoorLocalDataResetTest" time="0.004"/>
+  <testcase name="aServiceStillAttachedRefusesEvenAfterTheRuntimeHasFinished" classname="com.programmesport.adaptive.OutdoorLocalDataResetTest" time="0.003"/>
+  <testcase name="anUnreadableRecordingRefusesBeforeJoiningOrErasingAnyOtherOwnedStore" classname="com.programmesport.adaptive.OutdoorLocalDataResetTest" time="0.004"/>
+  <testcase name="aPersistedUnopenedGuidanceSnapshotAndAllOwnedDocumentsAreErasedWithoutRevival" classname="com.programmesport.adaptive.OutdoorLocalDataResetTest" time="0.011"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

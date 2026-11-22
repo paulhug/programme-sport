@@ -1,0 +1,24 @@
+{
+  "status": "FAVORABLE_EXACT_FIXTURE_COORDINATION",
+  "patchSha256": "f6414777ce3dbc1b38a6251bfbb92751d6b019c0ba7c4ffe47ea6861a685494c",
+  "commit": "da75edbaeb528604b04d640d5e853e9e24b59684",
+  "authorGitRepo": "/workspace/native-route-map-ready-smoke",
+  "fixtures": {
+    "sdk": {
+      "fixtureSha256": "4ea1e95fb2d91c2af97f359690fb39bb1e0f86a4a1ea23262d4fde60bc93835c",
+      "postimageSourceSha256": "054ce09d348c5143de797da2ff99d414b5340dc4de34f10bc04c8cfda9aafc99",
+      "identicalToAuthorCommit": "0b59280cc2e2c357c7e5acc5f67d1c402173dae3"
+    },
+    "compose": {
+      "fixtureSha256": "e4b752dde474356c77b54ab29186eef09c4a499756d3b8cc56ce1218671fe2fb",
+      "postimageSourceSha256": "f3eea41a930c17c71fc25d5688611af6d08a34d35600a242ca9bc7cdb9fbbc84",
+      "identicalToAuthorCommit": "0b59280cc2e2c357c7e5acc5f67d1c402173dae3"
+    }
+  },
+  "postimageVerification": "Read-only byte reconstruction, not repeated apply/compile/native tests",
+  "parserDeltaFromApproved53c": "Only SDK default path and PATCH_HASH literals",
+  "oldFixturesAndRunnerPreserved": true,
+  "sdk53cReviewStillApplies": true,
+  "composeDeltaReview": "Pending separate integration delta; SDK4PASS gate remains closed",
+  "gradleAdbPushOrNativeExecution": false
+}

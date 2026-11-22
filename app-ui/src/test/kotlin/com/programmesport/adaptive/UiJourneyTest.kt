@@ -130,20 +130,20 @@ class UiJourneyTest {
         compose.onNodeWithText("Matériel disponible").assertDoesNotExist()
         openSurface("exercises")
         compose.onNodeWithTag("open-equipment").performClick()
-        compose.onNodeWithText("Matériel disponible").assertIsDisplayed()
+        compose.onNodeWithText("Matériel disponible").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("Rechercher un matériel").performTextInput(saved.name)
         compose.waitUntil(10000) {
             compose
-                .onAllNodesWithText(saved.name + " · confirmé")
+                .onAllNodes(confirmedEquipment(saved.name))
                 .fetchSemanticsNodes()
                 .isNotEmpty()
         }
         screenshot("18-materiel")
-        compose.onNodeWithText(saved.name + " · confirmé").performScrollTo().performClick()
+        compose.onAllNodes(confirmedEquipment(saved.name)).onFirst().performScrollTo().performClick()
         val values = compose.onNodeWithText("Masses disponibles par main, séparées par ;")
         values.assertTextContains("10 ; 12,5 ; 15")
         values.performTextReplacement("10 ; 12,5 ; 15 ; 17,5")
-        compose.onNodeWithText("Enregistrer").assertIsDisplayed().performClick()
+        compose.onNodeWithText("Enregistrer").performScrollTo().assertIsDisplayed().performClick()
         compose.waitUntil(10000) {
             compose.onAllNodesWithText("Enregistrer").fetchSemanticsNodes().isEmpty()
         }
@@ -162,7 +162,7 @@ class UiJourneyTest {
     }
 
     private fun startPreviewedSession() {
-        compose.onNodeWithTag("training-start").assertIsDisplayed().performClick()
+        compose.onNodeWithTag("training-start").performScrollTo().assertIsDisplayed().performClick()
         try {
             compose.waitUntil(10000) {
                 compose.onAllNodesWithText("Séance en cours").fetchSemanticsNodes().isNotEmpty()
@@ -216,9 +216,10 @@ class UiJourneyTest {
         startPreviewedSession()
         val live = model.state.value.live!!
         val target = requireNotNull(live.plan.steps.first { it.id == live.current }.seconds)
-        // Le minuteur montre la durée prévue tant qu'il n'est pas lancé ; il ne remplit rien.
-        compose.onNodeWithTag("training-work-timer-value", useUnmergedTree = true)
-            .assertTextEquals("%d:%02d".format(target / 60, target % 60))
+        // Non lancé, le minuteur n'affiche pas de temps restant (« — ») ; la durée prévue reste dite dans l'explication.
+        compose.onNodeWithTag("training-work-timer-value", useUnmergedTree = true).assertTextEquals("—")
+        org.junit.Assert.assertTrue(com.programmesport.experience.training.SessionTimerPresentation.work(null, target, null, false)
+            .stateFr.contains(com.programmesport.HumanDuration.seconds(target.toLong(), com.programmesport.HumanDuration.Precision.SECONDS)))
         compose.onNodeWithTag("training-seconds-minus").performScrollTo().performClick()
         val adjusted = draftValue("training-seconds")
         org.junit.Assert.assertNotEquals(HumanDuration.seconds(target.toLong(), HumanDuration.Precision.SECONDS), adjusted)
@@ -238,12 +239,12 @@ class UiJourneyTest {
         val model = androidx.lifecycle.ViewModelProvider(compose.activity)[AppModel::class.java]
         openSessionPreview()
         startPreviewedSession()
-        compose.onNodeWithTag("training-validate").assertIsDisplayed().performClick()
+        compose.onNodeWithTag("training-validate").performScrollTo().assertIsDisplayed().performClick()
         compose.waitUntil(10000) {
             compose.onAllNodesWithTag("training-undo-last").fetchSemanticsNodes().isNotEmpty() &&
                 model.state.value.live?.actual?.size == 1
         }
-        compose.onNodeWithTag("training-undo-last").assertIsDisplayed().performClick()
+        compose.onNodeWithTag("training-undo-last").performScrollTo().assertIsDisplayed().performClick()
         compose.waitUntil(10000) { compose.onAllNodes(isRoot()).fetchSemanticsNodes(); model.state.value.live?.actual?.isEmpty() == true }
         compose.onNodeWithTag("training-progress").assertTextContains("Séries 0/", substring = true)
         org.junit.Assert.assertEquals(ActionKind.UNDO_LAST.name, model.state.value.live!!.corrections.last().kind)
@@ -256,11 +257,11 @@ class UiJourneyTest {
         val model = androidx.lifecycle.ViewModelProvider(compose.activity)[AppModel::class.java]
         openSessionPreview()
         startPreviewedSession()
-        compose.onNodeWithTag("training-validate").assertIsDisplayed().performClick()
+        compose.onNodeWithTag("training-validate").performScrollTo().assertIsDisplayed().performClick()
         compose.waitUntil(10000) { compose.onAllNodes(isRoot()).fetchSemanticsNodes(); model.state.value.live?.actual?.size == 1 }
         val before = model.state.value.live!!
         val result = before.actual.single()
-        compose.onNodeWithTag("training-rail-${result.step}").assertIsDisplayed().performClick()
+        compose.onNodeWithTag("training-rail-${result.step}").performScrollTo().assertIsDisplayed().performClick()
         compose.onNodeWithTag("training-live-correct-${result.id}").performScrollTo().performClick()
         compose.onNodeWithTag("training-correct-seconds-plus").performScrollTo().performClick()
         screenshot("19-correction-serie")
@@ -474,7 +475,7 @@ class UiJourneyTest {
             .performScrollTo()
             .performTextInput("6,25")
         compose.onNodeWithText("6 min 15 s pour parcourir 1 km").assertExists()
-        compose.onNodeWithText("Enregistrer").assertIsDisplayed().performClick()
+        compose.onNodeWithText("Enregistrer").performScrollTo().assertIsDisplayed().performClick()
         val model = androidx.lifecycle.ViewModelProvider(compose.activity)[AppModel::class.java]
         compose.waitUntil(10000) {
             compose.onAllNodesWithText("Préférences").fetchSemanticsNodes().isEmpty() &&

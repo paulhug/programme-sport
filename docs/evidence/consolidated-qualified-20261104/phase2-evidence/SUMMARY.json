@@ -1,0 +1,189 @@
+{
+  "source": "7a434f8f5808093b8e28a5d55e3da5f7b967a6f4",
+  "phase": "phase2",
+  "selectionFromActualCommand": {
+    "app-ui": [
+      "com.programmesport.adaptive.AmbitionC6ApplicationJourneyTest",
+      "com.programmesport.adaptive.DataSourcesJourney20261031Test",
+      "com.programmesport.adaptive.WorkoutStudioAdvancedJourneyTest",
+      "com.programmesport.adaptive.GoalProgramComposerJourneyTest",
+      "com.programmesport.adaptive.LivingBody2027StatesTest",
+      "com.programmesport.adaptive.DigitalBodyComparisonAccessibilityTest",
+      "com.programmesport.adaptive.DigitalBodyJourneyTest",
+      "com.programmesport.adaptive.ChaptersJourneyTest",
+      "com.programmesport.adaptive.TodayFunctionalConvergenceTest",
+      "com.programmesport.adaptive.TodayResponsiveRecipeTest",
+      "com.programmesport.adaptive.SketchFigure2027JourneyTest"
+    ]
+  },
+  "exitCode": 0,
+  "exitProvenance": "persistent-runner-record",
+  "terminalOutcome": "SUCCESSFUL",
+  "gatePassed": true,
+  "checks": {
+    "actualExitZero": true,
+    "terminalSuccess": true,
+    "sourceUnchanged": true,
+    "allExpectedClassesPassing": true,
+    "extraTasksComplete": true,
+    "lintZeroErrors": true
+  },
+  "uniqueHostCases": {
+    "tests": 41,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "modules": [
+    {
+      "module": "app-ui",
+      "task": ":app-ui:testDebugUnitTest",
+      "taskOutcome": "EXECUTED",
+      "expectedClasses": [
+        "com.programmesport.adaptive.AmbitionC6ApplicationJourneyTest",
+        "com.programmesport.adaptive.DataSourcesJourney20261031Test",
+        "com.programmesport.adaptive.WorkoutStudioAdvancedJourneyTest",
+        "com.programmesport.adaptive.GoalProgramComposerJourneyTest",
+        "com.programmesport.adaptive.LivingBody2027StatesTest",
+        "com.programmesport.adaptive.DigitalBodyComparisonAccessibilityTest",
+        "com.programmesport.adaptive.DigitalBodyJourneyTest",
+        "com.programmesport.adaptive.ChaptersJourneyTest",
+        "com.programmesport.adaptive.TodayFunctionalConvergenceTest",
+        "com.programmesport.adaptive.TodayResponsiveRecipeTest",
+        "com.programmesport.adaptive.SketchFigure2027JourneyTest"
+      ],
+      "observed": [
+        {
+          "class": "com.programmesport.adaptive.AmbitionC6ApplicationJourneyTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.AmbitionC6ApplicationJourneyTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.adaptive.ChaptersJourneyTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.ChaptersJourneyTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 10,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.adaptive.DataSourcesJourney20261031Test",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.DataSourcesJourney20261031Test.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.adaptive.DigitalBodyComparisonAccessibilityTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.DigitalBodyComparisonAccessibilityTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.adaptive.DigitalBodyJourneyTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.DigitalBodyJourneyTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 6,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.adaptive.GoalProgramComposerJourneyTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.GoalProgramComposerJourneyTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 8,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.adaptive.LivingBody2027StatesTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.LivingBody2027StatesTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.adaptive.SketchFigure2027JourneyTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.SketchFigure2027JourneyTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.adaptive.TodayFunctionalConvergenceTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.TodayFunctionalConvergenceTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.adaptive.TodayResponsiveRecipeTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.TodayResponsiveRecipeTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.adaptive.WorkoutStudioAdvancedJourneyTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.WorkoutStudioAdvancedJourneyTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "missingClasses": [],
+      "staleExcluded": [],
+      "unexpectedFreshClasses": [],
+      "passing": true
+    }
+  ],
+  "failures": [],
+  "skips": [],
+  "extraTasks": {
+    ":app-ui:compileDebugAndroidTestKotlin": "EXECUTED",
+    ":app-ui:lintDebug": "EXECUTED"
+  },
+  "lint": {
+    "levels": {
+      "warning": 102
+    }
+  },
+  "deviceTestsExecuted": 0,
+  "paidHttpRequestsExecuted": 0,
+  "scope": "Cold Guide publication first, then C6/DataSources and actual Guide consumers; host tests and Lint only",
+  "sourceInputCount": 3170,
+  "collectedAtUtc": "2026-11-04T03:06:20.890922+00:00"
+}

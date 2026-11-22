@@ -1,0 +1,23 @@
+{
+  "base": "61fa2c61ea0b471a324f9425b0b3bb56589b937a",
+  "branch": "codex/hc-changes-exclusive-window",
+  "testCommit": "547b7455590b00852ce48858ab18fc7b377f96d8",
+  "prodCommit": "4c6030c20cc815b605959737da4a1570ef0b1d81",
+  "selectedNewTests": [
+    "com.programmesport.adaptive.HealthConnectDataImportTest#changesRespectExclusiveIntervalEdgesButKeepPointAtWindowStart"
+  ],
+  "newDistinctTests": 1,
+  "runtimeExecuted": false,
+  "files": {
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthConnectDataImport.kt": {
+      "sha256": "3b0459f2b86dc6f45df3a1a8bcc5f09e7551f57f3ff73684b057471f3544448b",
+      "baseBlob": "8e6654e2b727d03a99e533bcf4b070f3b9d66d21",
+      "finalBlob": "9addad2ecd77613b91978b296ab7b63a77578a9d"
+    },
+    "app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthConnectDataImportTest.kt": {
+      "sha256": "00476b308df9dd07138e8bd5ba7083978c5f71a232f0f88c7baedc4dbeb18309",
+      "baseBlob": "c17dc02736094999bbd590fcb76f5c227064053f",
+      "finalBlob": "34101f095b1c0d133dcac528bcd4eaaed70eaaf1"
+    }
+  }
+}

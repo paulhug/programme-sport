@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.OutdoorRecordingMetricsTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-11-03T18:32:33.672Z" hostname="9539f5c5dc39" time="0.263">
+  <properties/>
+  <testcase name="liveMetricsMatchRawPrefixesAndRemainImmutableAcrossPauseResumeAndRestore" classname="com.programmesport.OutdoorRecordingMetricsTest" time="0.001"/>
+  <testcase name="longTraceLiveReadingAvoidsTheRawTraceCopyAndRepeatedScan" classname="com.programmesport.OutdoorRecordingMetricsTest" time="0.262"/>
+  <system-out><![CDATA[OUTDOOR_LIVE_METRICS samples=30000 readings=100 fullNs=49978660 scalarNs=9944 fullAllocatedBytes=12036248 scalarAllocatedBytes=18424 hostOnly=true
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

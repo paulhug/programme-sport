@@ -25,7 +25,7 @@ class ExperienceConvergenceJourneyTest {
     private fun waitTag(tag:String)=compose.awaitOrDump(tag,20000) { compose.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty() }
     private fun assertDisplayed(tag:String) {
         val node=compose.onNodeWithTag(tag)
-        try { node.assertIsDisplayed() }
+        try { node.performScrollTo().assertIsDisplayed() }
         catch(error:AssertionError) {
             val item=runCatching { node.fetchSemanticsNode().boundsInRoot }.getOrNull()
             val root=runCatching { compose.onAllNodes(isRoot()).onFirst().fetchSemanticsNode().boundsInRoot }.getOrNull()
@@ -127,7 +127,7 @@ class ExperienceConvergenceJourneyTest {
         compose.openProductDestination("routes")
         compose.runOnIdle { vm.routeController.showSaved(route) }
         openOutdoorPlannerForTest(compose)
-        compose.onNodeWithTag("recording-start").assertIsDisplayed().performClick()
+        compose.onNodeWithTag("recording-start").performScrollTo().assertIsDisplayed().performClick()
         compose.onNodeWithTag("outing-start-follow").performScrollTo().performClick()
         waitTag("outing")
         compose.onNodeWithTag("nav-training").assertDoesNotExist()
@@ -135,7 +135,7 @@ class ExperienceConvergenceJourneyTest {
         compose.runOnIdle { compose.activity.onBackPressedDispatcher.onBackPressed() }
         compose.onNodeWithTag("outing").assertDoesNotExist()
         compose.onNodeWithTag("nav-training").assertExists()
-        compose.onNodeWithTag("recording-start").assertIsDisplayed().assertTextEquals("Revenir à la sortie")
+        compose.onNodeWithTag("outdoor-primary").performScrollTo().assertIsDisplayed().assertTextEquals("Revenir à la sortie")
         assertEquals(route.id,vm.routeController.state.value.selected!!.id)
     }
 }

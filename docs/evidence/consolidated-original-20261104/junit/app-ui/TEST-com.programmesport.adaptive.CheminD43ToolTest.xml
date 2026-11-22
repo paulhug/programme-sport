@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.CheminD43ToolTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:18:42.987Z" hostname="9539f5c5dc39" time="0.131">
+  <properties/>
+  <testcase name="deniedHealthCompositionUsesTheAuthorizedSnapshotAndWritesNothing" classname="com.programmesport.adaptive.CheminD43ToolTest" time="0.052"/>
+  <testcase name="staleNonNullConfigurationNeverGetsAnInferredDefault" classname="com.programmesport.adaptive.CheminD43ToolTest" time="0.032"/>
+  <testcase name="seventeenthAmbitionIsExplicitlyOutsideTheComposedSixteen" classname="com.programmesport.adaptive.CheminD43ToolTest" time="0.046"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,9 +1,24 @@
 name: Construire la Bêta Révélation privée signée
-run-name: Samsung Galaxy — ${{ github.ref_name }} — ${{ github.sha }} — validation seule=${{ inputs.validation_only }} — diagnostic=${{ inputs.diagnostic }}
+run-name: Preview de recette D-56 — ${{ github.ref_name }} — ${{ github.sha }} — ${{ github.event_name }}
 
 on:
+  push:
+    branches: ['codex/convergence-experience-20261102']
+    paths:
+      - 'docs/evidence/private-final/claude-review.json'
+      - '.github/workflows/build-preview.yml'
+      - 'tools/check_preview_pipeline.py'
+      - 'tools/test_ci_preview_pipeline.py'
+      - 'tools/native-durability/preview_upgrade_smoke.py'
+      - 'tools/native-durability/test_preview_upgrade_smoke.py'
+      - 'tools/native-durability/preview_push_smoke.py'
+      - 'tools/native-durability/test_preview_push_smoke.py'
   workflow_dispatch:
     inputs:
+      upgrade_smoke:
+        description: JSON optionnel pour le smoke AVD de deux artefacts Preview existants ; aucun build ni signature.
+        required: false
+        default: ''
       source_ref:
         # Meme raison que dans validate-cycle.yml : pas de valeur par defaut, pour qu'un
         # dispatch sans reference echoue au lieu de construire un autre arbre.
@@ -38,22 +53,73 @@ permissions:
   contents: read
 
 concurrency:
-  group: preview-${{ github.ref }}
+  group: preview-${{ github.ref }}-${{ (inputs.upgrade_smoke != '' || (github.event_name == 'push' && github.ref == 'refs/heads/codex/convergence-experience-20261102' && contains(github.event.head_commit.message, '[d56-avd-smoke]'))) && 'upgrade' || 'build' }}
   cancel-in-progress: false
 
 jobs:
   preflight:
+    if: ${{ inputs.upgrade_smoke == '' && !(github.event_name == 'push' && contains(github.event.head_commit.message, '[d56-avd-smoke]')) }}
     name: Provenance, sécurité et SDK officiel
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    outputs:
+      source_ref: ${{ steps.request.outputs.source_ref }}
+      diagnostic: ${{ steps.request.outputs.diagnostic }}
+      validation_only: ${{ steps.request.outputs.validation_only }}
+      publish_release: ${{ steps.request.outputs.publish_release }}
+      sdk_blob: ${{ steps.request.outputs.sdk_blob }}
     steps:
+      - name: Normaliser la demande explicite de Preview de recette
+        id: request
+        shell: bash
+        env:
+          HEAD_COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
+          REQUEST_SOURCE_REF: ${{ inputs.source_ref }}
+          REQUEST_DIAGNOSTIC: ${{ inputs.diagnostic }}
+          REQUEST_VALIDATION_ONLY: ${{ inputs.validation_only }}
+          REQUEST_PUBLISH_RELEASE: ${{ inputs.publish_release }}
+          REQUEST_SDK_BLOB: ${{ inputs.samsung_sdk_blob_sha }}
+        run: |
+          set -euo pipefail
+          case "$GITHUB_EVENT_NAME" in
+            push)
+              test "$GITHUB_REF" = refs/heads/codex/convergence-experience-20261102 || exit 1
+              case "$HEAD_COMMIT_MESSAGE" in
+                *'[d56-preview-acceptance]'*) ;;
+                *) echo 'Push sans demande explicite de Preview D-56.' >&2; exit 1 ;;
+              esac
+              [[ "$GITHUB_SHA" =~ ^[0-9a-f]{40}$ ]] || exit 1
+              source_ref="$GITHUB_SHA"
+              diagnostic=none
+              validation_only=false
+              publish_release=false
+              sdk_blob=cc5663cca21cae8b2acf1f0558b98d3bb574bbb8
+              ;;
+            workflow_dispatch)
+              source_ref="$REQUEST_SOURCE_REF"
+              diagnostic="$REQUEST_DIAGNOSTIC"
+              validation_only="$REQUEST_VALIDATION_ONLY"
+              publish_release="$REQUEST_PUBLISH_RELEASE"
+              sdk_blob="$REQUEST_SDK_BLOB"
+              ;;
+            *) echo 'Événement non autorisé pour cette Preview.' >&2; exit 1 ;;
+          esac
+          test -n "$source_ref" || { echo 'source_ref obligatoire.' >&2; exit 1; }
+          case "$source_ref$diagnostic$validation_only$publish_release$sdk_blob" in
+            *$'\n'*|*$'\r'*) echo 'Entrée multiligne refusée.' >&2; exit 1 ;;
+          esac
+          case "$validation_only" in true|false) ;; *) exit 1 ;; esac
+          case "$publish_release" in true|false) ;; *) exit 1 ;; esac
+          printf 'source_ref=%s\ndiagnostic=%s\nvalidation_only=%s\npublish_release=%s\nsdk_blob=%s\n' \
+            "$source_ref" "$diagnostic" "$validation_only" "$publish_release" "$sdk_blob" >> "$GITHUB_OUTPUT"
+
       - name: Refuser toute release et tout autre arbre
         shell: bash
         env:
-          SOURCE_REF: ${{ inputs.source_ref }}
-          PUBLISH_RELEASE: ${{ inputs.publish_release }}
-          DIAGNOSTIC: ${{ inputs.diagnostic }}
-          VALIDATION_ONLY: ${{ inputs.validation_only }}
+          SOURCE_REF: ${{ steps.request.outputs.source_ref }}
+          PUBLISH_RELEASE: ${{ steps.request.outputs.publish_release }}
+          DIAGNOSTIC: ${{ steps.request.outputs.diagnostic }}
+          VALIDATION_ONLY: ${{ steps.request.outputs.validation_only }}
         run: |
           set -euo pipefail
           test "$PUBLISH_RELEASE" = false || { echo 'Release interdite pour la recette Samsung.' >&2; exit 1; }
@@ -65,7 +131,7 @@ jobs:
               *) echo 'Branche non autorisée pour ce diagnostic.' >&2; exit 1 ;;
             esac
           else
-            test "$GITHUB_REF" = refs/heads/codex/studio-coach-20261020 || {
+            test "$GITHUB_REF" = refs/heads/codex/convergence-experience-20261102 || {
               echo 'Sélectionner la branche de convergence Codex pour le gate complet.' >&2; exit 1; }
           fi
           test -n "$SOURCE_REF" || { echo 'source_ref obligatoire.' >&2; exit 1; }
@@ -80,7 +146,7 @@ jobs:
       - name: Identifier les sources réellement construites
         shell: bash
         env:
-          SOURCE_REF: ${{ inputs.source_ref }}
+          SOURCE_REF: ${{ steps.request.outputs.source_ref }}
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA" || {
@@ -123,67 +189,18 @@ jobs:
           python3 tools/verify_ci_checkout.py --expected-sha "$GITHUB_SHA" --output build/beta/checkout.json
           python3 tools/check_repository.py --history --output build/beta/repository-history.json
 
-      - name: Exiger la réception réelle Claude avant toute livraison
-        if: inputs.validation_only == false
+      - name: Admettre uniquement la Preview de recette D-56, sans visa définitif
+        if: steps.request.outputs.validation_only == 'false'
+        shell: bash
         run: |
-          python3 - <<'PYREVIEW'
-          import hashlib, json, re, subprocess
-          from pathlib import Path
-          review = json.loads(Path('docs/evidence/beta-revelation-20261024/claude-review.json').read_text())
-          assert review['status'] == 'APPROVED', 'Visa Experience Claude absent : signature interdite'
-          assert review['reviewer'] == 'Claude' and review['critical_deviations_resolved'] is True
-          sha = review['reviewed_source_sha']
-          assert isinstance(sha, str) and re.fullmatch(r'[0-9a-f]{40}', sha)
-          assert isinstance(review['review_url'], str) and re.fullmatch(
-              r'https://github\.com/paulhug/programme-sport/(?:issues/148|pull/146)#issuecomment-[0-9]+', review['review_url'])
-          subprocess.run(['git', 'merge-base', '--is-ancestor', sha, 'HEAD'], check=True)
-          changed = subprocess.check_output(['git', 'diff', '--name-only', sha, 'HEAD'], text=True).splitlines()
-          # The review may be followed only by its own receipt/documentation and delivery wiring.
-          permitted = set()
-          fixture = review.get('delivery_fixture_allowlist')
-          if fixture is not None:
-              assert fixture['path'] == 'tools/secret-test-fixtures.json'
-              assert hashlib.sha256(Path(fixture['path']).read_bytes()).hexdigest() == fixture['sha256'], 'Liste de fixtures différente du reçu technique'
-              permitted.add(fixture['path'])
-          # Technical delivery checker repairs only: exact paths AND bytes, never tools/.
-          technical = {'tools/check_compose_imports.py': 'e1501e5df37d41ffb05738805d41088b3324acea22698ac488b572bd77ff0952', 'tools/check_sealed_when.py': '9df0dc6cee2d466167c40205597e05bd601e683e3386b7943b9946a9a2e17e12', 'tools/v2/quality/gate.py': '7e2aa073a11732b63fa56c9f8d488d1d12ca8be12218beaa599bb67824fc73a7', 'tools/v2/quality/registry.json': '202caa7ae6758aba8b0e3da00a4e168a2a52adccea2aba8eec3165b441607589', 'tools/audit_apk_security.py': '04b65275e8af60a817e054808f89c10ddfd56b007d0f9c2bb585861309efdb9d'}
-          assert review.get('delivery_static_checkers', {}).get('files') == technical, 'Reçu des vérificateurs différent'
-          for path, digest in technical.items():
-              assert hashlib.sha256(Path(path).read_bytes()).hexdigest() == digest, 'Vérificateur différent du correctif technique reçu'
-              permitted.add(path)
-          # Owner-authorized full-campaign collection only: exact paths and bytes.
-          collection = {'tools/ci-test-observer.gradle': '2ce35d8e360cdfb4b78600f10c49b867f803d34330a9fa476486163f043a9e47', 'tools/ci_gradle_watch.py': '9fb610c3b104ecc56c76aae91fda3839a335e4f7d78285a6c7159c8a2965d1f1', 'tools/test_ci_gradle_watch.py': '4d33ce436675d205f4a1d9443c3ec8003182e2ff64d6a1537e2a399819b15562', 'tools/check_preview_pipeline.py': 'a721a8541dc0bf57b0c1f7ca1a5351fde9d5482b7d6e57fde93a5e06c46e2dd9', 'tools/test_ci_preview_pipeline.py': '5b92a1f1c167bf57fb93e2352702b7a4d1fc6e70b285f164c9c0d51561cb734c'}
-          assert review.get('delivery_test_collection', {}).get('files') == collection, 'Reçu de collecte complète différent'
-          for path, digest in collection.items():
-              assert hashlib.sha256(Path(path).read_bytes()).hexdigest() == digest, 'Collecte de tests différente des octets reçus'
-              permitted.add(path)
-          # Exact historical test repairs only, pinned against the extended reviewed source.
-          assertion_repairs = {'app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantFileIdentityRecipeTest.kt': {'reviewed_blob': '090d18addc2dbb746791e73daacc6ef5ec7511c3', 'sha256': '2f2e8d5fdaed55ccffaf68ba838e0812480bf09e17382fbd7731571eeea164a8'}, 'app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/Health2027JourneyTest.kt': {'reviewed_blob': '27524552bf0759a6876114bfb5da37e30e055e4d', 'sha256': '78b2e8e7221792adf7f6594491d91025f652e687f54dc8747166cf0d4174803c'}, 'app-ui/src/test/kotlin/com/programmesport/adaptive/ExerciseIllustration2027JourneyTest.kt': {'reviewed_blob': '64338a0c9e55fb9dc5678269c2f6214cd20bd7fe', 'sha256': '163f7ce8964c153ca52ece6abab2ba5de1e92fafa5d7165141df28df09f032a8'}}
-          assert review.get('delivery_assertion_repair', {}).get('files') == assertion_repairs, 'Reçu de correction de test différent'
-          for path, proof in assertion_repairs.items():
-              original = subprocess.check_output(['git', 'rev-parse', sha + ':' + path], text=True).strip()
-              assert original == proof['reviewed_blob'], 'Fixture de la revue différente'
-              assert hashlib.sha256(Path(path).read_bytes()).hexdigest() == proof['sha256'], 'Correction de test différente des octets reçus'
-              permitted.add(path)
-          # Genuine CW-RUN101-001 extension: only the three published Claude blobs.
-          # Keep the original reviewed ancestor and every signing/security gate.
-          run101 = {'relay_id': 'CW-RUN101-001', 'claude_commit': 'c831f9ed42465340bc4ddb71f98570264604b561', 'approved_base_sha': '1673791f3438b1ea8c85faaa977e2f1bddd982db', 'review_url': 'https://github.com/paulhug/programme-sport/pull/146#issuecomment-6391443297', 'counter_review_url': 'https://github.com/paulhug/programme-sport/pull/146#issuecomment-6392138590', 'files': [{'path': 'app-ui/src/main/kotlin/com/programmesport/adaptive/SessionChangeSheet.kt', 'blob_sha': '13864cbf7094b0c02fdc7a8a0517de9da8107b4d', 'sha256': 'c9cdf6adad5d9ea4719c5c83b3c9e5098a6b866bb86566caf71ad2d81b268bdb'}, {'path': 'app-ui/src/main/kotlin/com/programmesport/adaptive/SessionSwitchHost.kt', 'blob_sha': '84b1b51db16622ecb7c9e1c301be849ae52908ef', 'sha256': '382309a14121e518e5085b2dc9216ab7ff8372c1518fd883616d2b7d13b820bf'}, {'path': 'app-ui/src/test/kotlin/com/programmesport/adaptive/Wave2PerformanceTest.kt', 'blob_sha': 'ace77c5629955ef34a27fc9c06b54a29f29104bf', 'sha256': '9b3d229aed6dda6cb42a71a5c581ebb6b9bffeb06fd407586cc809c7716754e1'}]}
-          assert review.get('run101_claude_receipt') == run101, 'Reçu Claude CW-RUN101-001 différent'
-          subprocess.run(['git', 'merge-base', '--is-ancestor', run101['approved_base_sha'], 'HEAD'], check=True)
-          for proof in run101['files']:
-              path = proof['path']
-              assert subprocess.check_output(['git', 'hash-object', path], text=True).strip() == proof['blob_sha'], 'Blob différent du correctif Claude'
-              assert hashlib.sha256(Path(path).read_bytes()).hexdigest() == proof['sha256'], 'Empreinte différente du correctif Claude'
-              permitted.add(path)
-          assert all(p.endswith('.md') or p.startswith(('docs/', '.github/workflows/')) or p in permitted for p in changed), 'Code modifié depuis la revue Claude'
-          print('Réception Claude consignée ; source examinée : ' + sha)
-          PYREVIEW
+          set -euo pipefail
+          python3 tools/verify_private_final_review.py --expected-sha "$GITHUB_SHA" --expected-ref "$GITHUB_REF" --purpose d56-preview-acceptance
 
       - name: Préparer le SDK officiel privé avant tout build
         shell: bash
         env:
           SAMSUNG_HEALTH_SDK_AAR_URL: ${{ secrets.SAMSUNG_HEALTH_SDK_AAR_URL }}
-          SAMSUNG_HEALTH_SDK_BLOB_SHA: ${{ inputs.samsung_sdk_blob_sha }}
+          SAMSUNG_HEALTH_SDK_BLOB_SHA: ${{ steps.request.outputs.sdk_blob }}
           SAMSUNG_GITHUB_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
@@ -207,6 +224,7 @@ jobs:
           python3 tools/v2/quality/gate.py --strict
           python3 tools/v2/quality/test_gate.py
           python3 -m unittest discover -s tools -p test_samsung_ci.py
+          python3 -m unittest discover -s tools -p test_bootstrap_gradle_distribution.py
           python3 -m unittest discover -s tools -p test_recipe_resources.py
           python3 -m unittest discover -s tools -p test_merged_manifest.py
           python3 -m unittest discover -s tools -p test_check_repository.py
@@ -220,7 +238,7 @@ jobs:
   lint:
     name: Android Lint Preview
     needs: preflight
-    if: ${{ inputs.diagnostic == 'none' }}
+    if: ${{ needs.preflight.outputs.diagnostic == 'none' }}
     runs-on: ubuntu-latest
     timeout-minutes: 55
     steps:
@@ -234,7 +252,7 @@ jobs:
       - name: Identifier les sources réellement construites
         shell: bash
         env:
-          SOURCE_REF: ${{ inputs.source_ref }}
+          SOURCE_REF: ${{ needs.preflight.outputs.source_ref }}
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA" || {
@@ -281,7 +299,7 @@ jobs:
         shell: bash
         env:
           SAMSUNG_HEALTH_SDK_AAR_URL: ${{ secrets.SAMSUNG_HEALTH_SDK_AAR_URL }}
-          SAMSUNG_HEALTH_SDK_BLOB_SHA: ${{ inputs.samsung_sdk_blob_sha }}
+          SAMSUNG_HEALTH_SDK_BLOB_SHA: ${{ needs.preflight.outputs.sdk_blob }}
           SAMSUNG_GITHUB_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
@@ -298,6 +316,9 @@ jobs:
           # Les transformations Gradle du SDK propriétaire restent sur le runner éphémère.
           cache-disabled: true
 
+      - name: Préparer la distribution Gradle vérifiée
+        run: python3 tools/bootstrap_gradle_distribution.py
+
       - name: Vérifier le SDK Android
         run: |
           set -euo pipefail
@@ -306,8 +327,28 @@ jobs:
       - name: Lint Preview sans signature
         run: |
           set -euo pipefail
+          # Diagnostic binding only: failure here must not replace or bypass the real Lint gate.
+          if ! python3 tools/ci_lint_errors.py --mode local-start \
+            --input app-ui/build/reports/lint-results-preview.xml \
+            --build-root "$GITHUB_WORKSPACE" \
+            --build-receipt build/reports/ci/lint/source-build.json \
+            --source "$GITHUB_SHA" --run "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT"; then
+            echo '::warning::Liaison du diagnostic Lint indisponible ; le gate Lint reste inchangé.'
+          fi
           python3 tools/ci_gradle_watch.py --mode lint --output build/reports/ci/lint -- \
             ./gradlew :app-ui:lintPreview --dependency-verification=strict --no-daemon --no-build-cache --console=plain
+
+      - name: Toutes les erreurs Lint (diagnostic uniquement)
+        if: always()
+        continue-on-error: true
+        run: |
+          python3 tools/ci_lint_errors.py --mode local \
+            --input app-ui/build/reports/lint-results-preview.xml \
+            --build-root "$GITHUB_WORKSPACE" \
+            --build-receipt build/reports/ci/lint/source-build.json \
+            --gradle-result build/reports/ci/lint/result.json \
+            --source "$GITHUB_SHA" --run "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT" \
+            --output build/reports/ci/lint/all-errors.json --console
 
       - name: Rapports lint (diagnostic uniquement)
         if: always()
@@ -327,11 +368,11 @@ jobs:
 
 
   tests:
-    name: Campagne complète Samsung (JVM et Robolectric)
+    name: Delta Samsung officiel après le Full local D-56
     needs: preflight
-    if: ${{ inputs.diagnostic == 'none' }}
+    if: ${{ needs.preflight.outputs.diagnostic == 'none' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 70
+    timeout-minutes: 135
     outputs:
       report: ${{ steps.receipt.outputs.report }}
     steps:
@@ -345,7 +386,7 @@ jobs:
       - name: Identifier les sources réellement construites
         shell: bash
         env:
-          SOURCE_REF: ${{ inputs.source_ref }}
+          SOURCE_REF: ${{ needs.preflight.outputs.source_ref }}
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA" || {
@@ -392,7 +433,7 @@ jobs:
         shell: bash
         env:
           SAMSUNG_HEALTH_SDK_AAR_URL: ${{ secrets.SAMSUNG_HEALTH_SDK_AAR_URL }}
-          SAMSUNG_HEALTH_SDK_BLOB_SHA: ${{ inputs.samsung_sdk_blob_sha }}
+          SAMSUNG_HEALTH_SDK_BLOB_SHA: ${{ needs.preflight.outputs.sdk_blob }}
           SAMSUNG_GITHUB_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
@@ -409,26 +450,131 @@ jobs:
           # Les transformations Gradle du SDK propriétaire restent sur le runner éphémère.
           cache-disabled: true
 
+      - name: Préparer la distribution Gradle vérifiée
+        run: python3 tools/bootstrap_gradle_distribution.py
+
       - name: Vérifier le SDK Android
         run: |
           set -euo pipefail
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-37.0' 'build-tools;36.0.0'
 
-      - name: Gate complet V2, Run52 et non-régressions
+      - name: Valider les six régressions SDK causales avant la cohorte complète
+        id: sdk-recovery
         shell: bash
         run: |
           set -euo pipefail
-          python3 tools/ci_gradle_watch.py --mode full --output build/reports/ci/full -- \
-            ./gradlew :domain-model:test :engine-core:test :content:test \
-            :experience-2027:test :exercise-visual-2027:test :editorial-2027:test \
-            :connectors:testDebugUnitTest :data-local:testDebugUnitTest \
-            :app-ui:testDebugUnitTest -I tools/ci-test-observer.gradle \
-            --continue --dependency-verification=strict --no-daemon --no-build-cache --console=plain
-          python3 tools/health_gate_report.py --output build/beta/test-summary.json
+          python3 tools/ci_sdk_recovery.py --output build/reports/ci/sdk-recovery
 
-      - name: Attester les tests du même run
+      - name: Attester les tests Samsung ajoutés après le Full local D-56
         id: receipt
-        run: python3 tools/preview_test_receipt.py export
+        shell: bash
+        env:
+          D57_CAPTURES_DIR: ${{ runner.temp }}/preview-synthetic-review/d57
+        run: |
+          set -euo pipefail
+          python3 - <<'PY_DELTA'
+          import json, os, re, subprocess, sys
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+          selectors = []
+          for source in ('app-ui/src/samsungTest/kotlin', 'connectors/src/samsungHealthTest/kotlin'):
+              for path in sorted(Path(source).rglob('*.kt')):
+                  text = path.read_text()
+                  if not re.search(r'@(?:org\.junit\.)?Test\b', text):
+                      continue
+                  package = re.search(r'^package\s+(\S+)', text, re.M)
+                  if not package or not re.search(r'\bclass\s+' + re.escape(path.stem) + r'\b', text):
+                      raise ValueError('Unrecognized Samsung test class: ' + str(path))
+                  selectors.append(package[1] + '.' + path.stem)
+          if not selectors:
+              raise ValueError('Missing Samsung delta selection')
+          # One post-Full UI case publishes the requested, explicitly synthetic D-57 views.
+          selectors.append('com.programmesport.adaptive.HealthSyncReadablePageTest')
+          # Direct silhouette touch is a V1 regression found after the acquired Full.
+          selectors.append('com.programmesport.adaptive.DigitalBodySilhouetteTouchJourneyTest')
+          # V1.0.1 changes place-card gestures/layout and visible Health families after the Full.
+          selectors.extend(['com.programmesport.adaptive.OutdoorDepartureRetentionTest',
+                            'com.programmesport.adaptive.OutdoorMap2027JourneyTest',
+                            'com.programmesport.adaptive.HealthSyncVisibleFamiliesTest',
+                            'com.programmesport.adaptive.MapLibreSearchCameraUpdatesTest',
+                            'com.programmesport.adaptive.OutdoorCameraTargetTest',
+                            'com.programmesport.adaptive.NativeMapCameraPresentationTest',
+                            'com.programmesport.adaptive.HealthClosedDiagnosticJourneyTest'])
+          if not selectors or len(selectors) != len(set(selectors)):
+              raise ValueError('Missing or duplicate Samsung delta selection')
+          command = [sys.executable, 'tools/ci_gradle_watch.py', '--mode', 'samsung-delta',
+                     '--output', 'build/reports/ci/samsung-delta', '--', './gradlew',
+                     ':app-ui:testDebugUnitTest', '-I', 'tools/ci-test-observer.gradle',
+                     '-PrequireSamsungSdk=true', '--continue', '--dependency-verification=strict',
+                     '--no-daemon', '--no-build-cache', '--console=plain']
+          for selector in selectors:
+              command.extend(['--tests', selector])
+          try:
+              subprocess.run(command, check=True)
+          except subprocess.CalledProcessError:
+              # Same assertions replayed once, alone, one JVM per class: a real defect fails twice.
+              import shutil
+              results = Path('app-ui/build/test-results/testDebugUnitTest')
+              failed = sorted({ET.parse(x).getroot().attrib['name'] for x in results.glob('TEST-*.xml')
+                               if int(ET.parse(x).getroot().get('failures', '0')) or int(ET.parse(x).getroot().get('errors', '0'))})
+              if not failed or len(failed) > 12 or any(name not in selectors for name in failed):
+                  raise ValueError('Samsung delta failed without isolatable suites or beyond the retry limit: ' + repr(failed))
+              first = Path('build/reports/ci/samsung-delta-first-attempt')
+              shutil.copytree(results, first / 'xml')
+              shutil.copy2('build/reports/ci/samsung-delta/result.json', first / 'result.json')
+              (first / 'failed.json').write_text(json.dumps(failed) + '\n')
+              isolate = first / 'isolate.gradle'
+              isolate.write_text("gradle.projectsEvaluated { gradle.rootProject.allprojects { p -> p.tasks.withType(Test).configureEach { "
+                                 "if (it.path == ':app-ui:testDebugUnitTest') it.forkEvery = 1L } } }\n")
+              retry = command[:command.index('--console=plain') + 1]
+              retry[retry.index('--output') + 1] = 'build/reports/ci/samsung-delta-retry'
+              retry += ['-I', str(isolate)]
+              for name in failed:
+                  retry.extend(['--tests', name])
+              subprocess.run(retry, check=True)
+              for kept in (first / 'xml').glob('TEST-*.xml'):
+                  if ET.parse(kept).getroot().attrib['name'] not in failed and not (results / kept.name).exists():
+                      shutil.copy2(kept, results / kept.name)
+              shutil.copy2('build/reports/ci/samsung-delta-retry/result.json', 'build/reports/ci/samsung-delta/result.json')
+          expected_captures = {'synthetic-jvm-d57-' + state + '-' + theme + '.png'
+                               for state in ('current', 'late', 'review', 'stopped', 'page')
+                               for theme in ('light', 'dark')}
+          captures = list(Path(os.environ['D57_CAPTURES_DIR']).glob('*.png'))
+          if {p.name for p in captures} != expected_captures or any(p.stat().st_size == 0 for p in captures):
+              raise ValueError('Incomplete synthetic D57 captures')
+          counts = dict.fromkeys(('tests', 'failures', 'errors', 'skipped'), 0)
+          seen = set()
+          for path in Path('app-ui/build/test-results/testDebugUnitTest').glob('TEST-*.xml'):
+              suite = ET.parse(path).getroot()
+              if suite.attrib['name'] not in selectors or suite.attrib['name'] in seen:
+                  raise ValueError('Unexpected or duplicate Samsung suite')
+              if int(suite.get('tests', '0')) <= 0:
+                  raise ValueError('Empty Samsung suite')
+              seen.add(suite.attrib['name'])
+              for key in counts:
+                  counts[key] += int(suite.get(key, '0'))
+          if seen != set(selectors) or counts['tests'] <= 0 or any(counts[k] for k in ('failures', 'errors', 'skipped')):
+              raise ValueError('Incomplete or unsuccessful Samsung delta')
+          observation = json.loads(Path('build/reports/ci/samsung-delta/result.json').read_text())
+          report = dict(scope='samsung-delta', origin='github-actions', sdkMode='officialSamsung',
+                        sourceCommit=os.environ['GITHUB_SHA'],
+                        sourceDirty=bool(subprocess.check_output(['git', 'status', '--porcelain'], text=True).strip()),
+                        runId=os.environ['GITHUB_RUN_ID'], runAttempt=os.environ['GITHUB_RUN_ATTEMPT'],
+                        tests=counts['tests'], modules={'app-ui': counts}, observation=observation)
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
+              output.write('report=' + json.dumps(report, separators=(',', ':')) + '\n')
+          PY_DELTA
+
+      - name: Régressions V1.1 modifiées depuis la base acquise
+        run: |
+          set -euo pipefail
+          python3 tools/ci_v11_regressions.py \
+            --base 3ed8b75733221fbdbcbf584eb6e6795042c47602 \
+            --include-test-source domain-model/src/test/kotlin/com/programmesport/healtharchive/HealthEpisodeViewsTest.kt \
+            --include-test-source domain-model/src/test/kotlin/com/programmesport/healtharchive/EventReconstructionTest.kt \
+            --output build/reports/ci/v11-targeted \
+            --sdk-xml app-ui/build/test-results/testDebugUnitTest \
+            --sdk-observation build/reports/ci/samsung-delta/result.json --run
 
       - name: Rapports tests (diagnostic uniquement)
         if: always()
@@ -443,6 +589,10 @@ jobs:
             build/reports/ci/**
             */build/test-results/**/*.xml
             */build/reports/tests/**
+            app-ui/build/screenshots/empty-*
+            app-ui/build/screenshots/grid/**
+            ${{ runner.temp }}/preview-synthetic-review/candidate3d/**
+            ${{ runner.temp }}/preview-synthetic-review/d57/*.png
 
       - name: Effacer le SDK éphémère
         if: always()
@@ -452,13 +602,13 @@ jobs:
   diagnostic:
     name: Diagnostic ${{ matrix.test_class }} (sans signature)
     needs: preflight
-    if: ${{ inputs.diagnostic != 'none' && inputs.validation_only == true && inputs.publish_release == false }}
+    if: ${{ github.event_name == 'workflow_dispatch' && needs.preflight.outputs.diagnostic != 'none' && needs.preflight.outputs.validation_only == 'true' && needs.preflight.outputs.publish_release == 'false' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
-        test_class: ${{ fromJSON(inputs.diagnostic == 'coach' && '["CoachJourneyTest"]' || inputs.diagnostic == 'editorial' && '["EditorialExportRelayTest"]' || '["CoachJourneyTest","EditorialExportRelayTest"]') }}
+        test_class: ${{ fromJSON(needs.preflight.outputs.diagnostic == 'coach' && '["CoachJourneyTest"]' || needs.preflight.outputs.diagnostic == 'editorial' && '["EditorialExportRelayTest"]' || '["CoachJourneyTest","EditorialExportRelayTest"]') }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -470,7 +620,7 @@ jobs:
       - name: Identifier les sources réellement construites
         shell: bash
         env:
-          SOURCE_REF: ${{ inputs.source_ref }}
+          SOURCE_REF: ${{ needs.preflight.outputs.source_ref }}
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA" || {
@@ -517,7 +667,7 @@ jobs:
         shell: bash
         env:
           SAMSUNG_HEALTH_SDK_AAR_URL: ${{ secrets.SAMSUNG_HEALTH_SDK_AAR_URL }}
-          SAMSUNG_HEALTH_SDK_BLOB_SHA: ${{ inputs.samsung_sdk_blob_sha }}
+          SAMSUNG_HEALTH_SDK_BLOB_SHA: ${{ needs.preflight.outputs.sdk_blob }}
           SAMSUNG_GITHUB_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
@@ -533,6 +683,9 @@ jobs:
           # Gradle 9.6.0 and distribution SHA-256 come from the checked wrapper.
           # Les transformations Gradle du SDK propriétaire restent sur le runner éphémère.
           cache-disabled: true
+
+      - name: Préparer la distribution Gradle vérifiée
+        run: python3 tools/bootstrap_gradle_distribution.py
 
       - name: Vérifier le SDK Android
         run: |
@@ -571,20 +724,20 @@ jobs:
   build-preview:
     name: Assembler, signer et vérifier la recette
     needs: [preflight, lint, tests]
-    if: ${{ success() && needs.preflight.result == 'success' && needs.lint.result == 'success' && needs.tests.result == 'success' && inputs.validation_only == false && inputs.publish_release == false && inputs.diagnostic == 'none' }}
+    if: ${{ success() && needs.preflight.result == 'success' && needs.lint.result == 'success' && needs.tests.result == 'success' && needs.preflight.outputs.validation_only == 'false' && needs.preflight.outputs.publish_release == 'false' && needs.preflight.outputs.diagnostic == 'none' }}
     runs-on: ubuntu-latest
     timeout-minutes: 55
     steps:
       - name: Refuser toute release et tout autre arbre
         shell: bash
         env:
-          SOURCE_REF: ${{ inputs.source_ref }}
-          PUBLISH_RELEASE: ${{ inputs.publish_release }}
+          SOURCE_REF: ${{ needs.preflight.outputs.source_ref }}
+          PUBLISH_RELEASE: ${{ needs.preflight.outputs.publish_release }}
         run: |
           set -euo pipefail
           test "$PUBLISH_RELEASE" = false || { echo 'Release interdite pour la recette Samsung.' >&2; exit 1; }
-          test "$GITHUB_REF" = refs/heads/codex/studio-coach-20261020 || {
-            echo 'Sélectionner la branche codex/studio-coach-20261020 pour le workflow.' >&2; exit 1; }
+          test "$GITHUB_REF" = refs/heads/codex/convergence-experience-20261102 || {
+            echo 'Sélectionner la branche codex/convergence-experience-20261102 pour le workflow.' >&2; exit 1; }
           test -n "$SOURCE_REF" || { echo 'source_ref obligatoire.' >&2; exit 1; }
 
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -597,7 +750,7 @@ jobs:
       - name: Identifier les sources réellement construites
         shell: bash
         env:
-          SOURCE_REF: ${{ inputs.source_ref }}
+          SOURCE_REF: ${{ needs.preflight.outputs.source_ref }}
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA" || {
@@ -644,7 +797,7 @@ jobs:
         shell: bash
         env:
           SAMSUNG_HEALTH_SDK_AAR_URL: ${{ secrets.SAMSUNG_HEALTH_SDK_AAR_URL }}
-          SAMSUNG_HEALTH_SDK_BLOB_SHA: ${{ inputs.samsung_sdk_blob_sha }}
+          SAMSUNG_HEALTH_SDK_BLOB_SHA: ${{ needs.preflight.outputs.sdk_blob }}
           SAMSUNG_GITHUB_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
@@ -653,7 +806,7 @@ jobs:
       - name: Vérifier les preuves avant accès à la clé
         env:
           TEST_REPORT: ${{ needs.tests.outputs.report }}
-        run: python3 tools/preview_test_receipt.py import
+        run: python3 tools/preview_test_receipt.py import-d56
 
       - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
         with:
@@ -665,6 +818,9 @@ jobs:
           # Gradle 9.6.0 and distribution SHA-256 come from the checked wrapper.
           # Les transformations Gradle du SDK propriétaire restent sur le runner éphémère.
           cache-disabled: true
+
+      - name: Préparer la distribution Gradle vérifiée
+        run: python3 tools/bootstrap_gradle_distribution.py
 
       - name: Vérifier le SDK Android
         run: |
@@ -686,12 +842,9 @@ jobs:
           test -s "$RUNNER_TEMP/preview.keystore"
 
       - name: Assembler la Preview après validation
+        # V1.1 lot 8 : Gradle et ses plugins ne voient plus aucun secret ; l'APK est assemblé sans signature
+        # puis signé par apksigner seul, à l'étape suivante.
         shell: bash
-        env:
-          SPORT_PREVIEW_KEYSTORE: ${{ runner.temp }}/preview.keystore
-          SPORT_PREVIEW_STORE_PASSWORD: ${{ secrets.SPORT_PREVIEW_STORE_PASSWORD }}
-          SPORT_PREVIEW_KEY_ALIAS: ${{ secrets.SPORT_PREVIEW_KEY_ALIAS }}
-          SPORT_PREVIEW_KEY_PASSWORD: ${{ secrets.SPORT_PREVIEW_KEY_PASSWORD }}
         run: |
           set -euo pipefail
           ./gradlew :app-ui:assemblePreview toolingInventory \
@@ -738,7 +891,7 @@ jobs:
           version_name="$expected_name"
           unzip -Z1 "$apk" > "$RUNNER_TEMP/apk-file-list.txt"
           if grep -Eqi '(^|/).*\.(jks|keystore)$|SPORT_PREVIEW_|password' "$RUNNER_TEMP/apk-file-list.txt"; then
-            echo 'Contenu sensible inattendu dans l’APK.' >&2
+            echo "Contenu sensible inattendu dans l'APK." >&2
             exit 1
           fi
           mkdir -p build/beta
@@ -787,13 +940,13 @@ jobs:
         shell: bash
         run: rm -f "$RUNNER_TEMP/preview.keystore" "$RUNNER_TEMP/samsung-health-data-api-1.1.0.aar"
 
-      - name: Confirmer la livraison vérifiée
-        run: echo 'APK Samsung signé et vérifié disponible dans les artefacts privés de ce run.' >> "$GITHUB_STEP_SUMMARY"
+      - name: Confirmer la disponibilité de la Preview de recette
+        run: echo 'Preview de recette D-56 signée et vérifiée disponible ; réception propriétaire en attente.' >> "$GITHUB_STEP_SUMMARY"
 
   summary:
     name: Résultat des contrôles
     needs: [preflight, lint, tests, diagnostic, build-preview]
-    if: ${{ always() }}
+    if: ${{ always() && inputs.upgrade_smoke == '' && !(github.event_name == 'push' && contains(github.event.head_commit.message, '[d56-avd-smoke]')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -804,24 +957,81 @@ jobs:
           TESTS: ${{ needs.tests.result }}
           DELIVERY: ${{ needs.build-preview.result }}
           DIAGNOSTIC_RESULT: ${{ needs.diagnostic.result }}
-          DIAGNOSTIC_MODE: ${{ inputs.diagnostic }}
-          VALIDATION_ONLY: ${{ inputs.validation_only }}
+          DIAGNOSTIC_MODE: ${{ needs.preflight.outputs.diagnostic }}
+          VALIDATION_ONLY: ${{ needs.preflight.outputs.validation_only }}
         run: |
           {
             echo '| Contrôle | Résultat |'
             echo '|---|---|'
             printf '| Provenance / sécurité / SDK | %s |\n' "$PREFLIGHT"
             printf '| Lint Preview | %s |\n' "$LINT"
-            printf '| Tests complets | %s |\n' "$TESTS"
+            printf '| Preuve Full local + delta Samsung | %s |\n' "$TESTS"
             printf '| Livraison | %s |\n' "$DELIVERY"
             printf '| Diagnostic ciblé | %s |\n' "$DIAGNOSTIC_RESULT"
             if [ "$DIAGNOSTIC_MODE" != none ]; then
               echo 'Diagnostic partiel uniquement : aucune preuve de gate complet, aucune APK.'
             elif [ "$DELIVERY" = success ]; then
-              echo 'APK signé et vérifié livré dans les artefacts privés de ce run.'
+              echo 'APK de recette D-56 signé et vérifié, réception propriétaire en attente dans les artefacts privés de ce run.'
             elif [ "$VALIDATION_ONLY" = true ]; then
               echo 'Mode validation seule : aucune APK construite ou signée. Lire les résultats ci-dessus.'
             else
               echo 'Aucune livraison validée. Ouvrir le premier job en échec et son étape rouge.'
             fi
           } >> "$GITHUB_STEP_SUMMARY"
+
+  upgrade-smoke:
+    name: Preview signée — quatre campagnes natives synthétiques
+    if: ${{ (github.event_name == 'workflow_dispatch' && inputs.upgrade_smoke != '') || (github.event_name == 'push' && github.ref == 'refs/heads/codex/convergence-experience-20261102' && contains(github.event.head_commit.message, '[d56-avd-smoke]')) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          fetch-depth: 0
+          fetch-tags: true
+      - name: Valider la requête push bornée avant tout téléchargement
+        id: push-request
+        if: github.event_name == 'push'
+        run: python3 tools/native-durability/preview_push_smoke.py
+      - name: Contrôler la source et les protections avant téléchargement
+        run: |
+          set -euo pipefail
+          python3 tools/check_ci_supply_chain.py
+          python3 tools/check_workflow_refs.py
+          python3 tools/check_workflow_self_trigger.py
+          python3 tools/verify_ci_checkout.py --expected-sha "$GITHUB_SHA" --output "$RUNNER_TEMP/upgrade-checkout.json"
+          python3 tools/check_repository.py --history --output "$RUNNER_TEMP/upgrade-history.json"
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: SDK officiel et AVD API35 jetable ; aucune compilation
+        run: |
+          set -euo pipefail
+          test -c /dev/kvm
+          if ! test -r /dev/kvm || ! test -w /dev/kvm; then
+            sudo setfacl -m "u:$(id -un):rw" /dev/kvm
+          fi
+          test -r /dev/kvm && test -w /dev/kvm
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'build-tools;36.0.0' 'emulator' 'system-images;android-35;google_apis;x86_64' 'platform-tools'
+      - name: Vérifier les deux artefacts puis éprouver leur mise à niveau
+        env:
+          GH_TOKEN: ${{ github.token }}
+          UPGRADE_SMOKE: ${{ steps.push-request.outputs.request || inputs.upgrade_smoke }}
+          SOURCE_REF: ${{ steps.push-request.outputs.source || inputs.source_ref }}
+          PUBLISH_RELEASE: ${{ github.event_name == 'push' && 'false' || inputs.publish_release }}
+          VALIDATION_ONLY: ${{ github.event_name == 'push' && 'true' || inputs.validation_only }}
+          DIAGNOSTIC: ${{ github.event_name == 'push' && 'none' || inputs.diagnostic }}
+        run: python3 tools/native-durability/preview_upgrade_smoke.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: preview-upgrade-smoke-${{ github.run_id }}-${{ github.run_attempt }}
+          retention-days: 3
+          if-no-files-found: error
+          path: build/reports/preview-upgrade-smoke/

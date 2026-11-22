@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.RunningProgramsTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:00:15.447Z" hostname="9539f5c5dc39" time="0.051">
+  <properties/>
+  <testcase name="HighestPriorityGoalIsDefaultButAnExplicitChoiceIsStable" classname="com.programmesport.RunningProgramsTest" time="0.017"/>
+  <testcase name="RestLiveAvailabilityPainAndFatiguePreventNewWorkWithoutCreatingDebt" classname="com.programmesport.RunningProgramsTest" time="0.006"/>
+  <testcase name="MissingFactsExplainWhyNoSessionIsOfferedWithoutInventingDefaults" classname="com.programmesport.RunningProgramsTest" time="0.006"/>
+  <testcase name="EveryRunningGoalGetsSpecificWorkOnlyFromItsOwnStandardizedResult" classname="com.programmesport.RunningProgramsTest" time="0.009"/>
+  <testcase name="DistancesHaveDistinctDosesAndLucLegerUsesMeasuredFortyMetreRepeatsWithoutAFalseScore" classname="com.programmesport.RunningProgramsTest" time="0.007"/>
+  <testcase name="EasySessionKeepsTheLastEasyDurationAndIncludesWarmupCoreMobilityAndCooldown" classname="com.programmesport.RunningProgramsTest" time="0.005"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

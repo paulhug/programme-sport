@@ -30,6 +30,10 @@ internal object HealthWindowPrivacy {
     }
     private fun apply(window:Window,state:Owners) {
         val secure=state.lock || (state.health>0 && !state.recipeCapture)
+        // Chaque changement d'attributs relance la mise en page de la fenêtre (clignotement vu sur le S21+) : on ne touche
+        // au drapeau que s'il change réellement.
+        val now=window.attributes.flags and WindowManager.LayoutParams.FLAG_SECURE!=0
+        if(secure==now)return
         if(secure)window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         else window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
     }

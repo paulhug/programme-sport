@@ -1,0 +1,272 @@
+{
+  "status": "NON_REPRODUCTION_NO_CULPRIT",
+  "source": "a174154f77d4eb5589938fce24b4aeda2547cc5b",
+  "smokePatchSha256": "4ea1e95fb2d91c2af97f359690fb39bb1e0f86a4a1ea23262d4fde60bc93835c",
+  "rows": [
+    {
+      "source": "02a9f791cd0153d42258afa4032842a6c8d0e43a",
+      "repeat": 0,
+      "verdict": "PASS",
+      "exceptionClass": null,
+      "api": 34,
+      "abi": "x86_64",
+      "gpu": "swiftshader_indirect",
+      "freshAvd": true,
+      "smokePatchSha256": "4ea1e95fb2d91c2af97f359690fb39bb1e0f86a4a1ea23262d4fde60bc93835c",
+      "oracle": "SDK",
+      "overlays": [
+        [
+          "tools/native-durability/fixtures/native-ready-smoke-status-0b592.patch",
+          "4ea1e95fb2d91c2af97f359690fb39bb1e0f86a4a1ea23262d4fde60bc93835c"
+        ]
+      ],
+      "buildReused": false,
+      "sourceTree": "1f96a0b01fc83f35e417c9cc97ca8d3d5a11d8ec",
+      "buildReceiptDirectory": "00-02a9f791-0",
+      "apks": [
+        {
+          "name": "app-ui-debug.apk",
+          "sha256": "ce123da1dcfb642fcb40f2f72bf8fe7c0b2c15f977acd34cc7e8e23f96b877c4",
+          "bytes": 197335722
+        },
+        {
+          "name": "app-ui-debug-androidTest.apk",
+          "sha256": "eac83af2c7623fc00459405f0a8cb46e2130d6f0bd03b9e0ced702e8407bdb8d",
+          "bytes": 4585129
+        }
+      ],
+      "postBuildFreeSpaceReady": true,
+      "preBootKvmReady": true,
+      "instrumentationExit": 0,
+      "receipt": {
+        "completedWithinWait": true,
+        "stageAtDeadline": "CALLBACK",
+        "stageAtDiagnostic": "CALLBACK",
+        "callbackElapsedNs": 1587153730,
+        "stages": [
+          "INITIALIZATION_POSTED:2798:Instr: androidx.test.runner.AndroidJUnitRunner",
+          "SDK_SCOPE_INITIALIZATION:12893052:main",
+          "SDK_SCOPE_INITIALIZED:761889857:main",
+          "OPEN_VIEW:761918500:main",
+          "OPEN_VIEW_RETURNED:1147981704:main",
+          "MAP_VIEW_CONSTRUCTION:1148006562:main",
+          "MAP_VIEW_CONSTRUCTED:1364915344:main",
+          "ON_CREATE:1364950905:main",
+          "ON_CREATE_RETURNED:1364994520:main",
+          "GET_MAP_ASYNC:1370172457:main",
+          "GET_MAP_ASYNC_REGISTERED:1370228647:main",
+          "CALLBACK:1587196248:main"
+        ],
+        "testPid": 3970,
+        "mainPid": 3970,
+        "targetHostPackageMatches": true,
+        "diagnosticThread": "Instr: androidx.test.runner.AndroidJUnitRunner",
+        "created": 1,
+        "destroyed": 0,
+        "lifecycle": "RESUMED",
+        "javaTerminal": "{\"attached\":true,\"shown\":true,\"width\":320,\"height\":616,\"hardware\":true,\"texturePresent\":true,\"textureAvailable\":true,\"surfaceTexturePresent\":true,\"lifetimeAlive\":true}"
+      }
+    },
+    {
+      "source": "02a9f791cd0153d42258afa4032842a6c8d0e43a",
+      "repeat": 1,
+      "verdict": "PASS",
+      "exceptionClass": null,
+      "api": 34,
+      "abi": "x86_64",
+      "gpu": "swiftshader_indirect",
+      "freshAvd": true,
+      "smokePatchSha256": "4ea1e95fb2d91c2af97f359690fb39bb1e0f86a4a1ea23262d4fde60bc93835c",
+      "oracle": "SDK",
+      "overlays": [
+        [
+          "tools/native-durability/fixtures/native-ready-smoke-status-0b592.patch",
+          "4ea1e95fb2d91c2af97f359690fb39bb1e0f86a4a1ea23262d4fde60bc93835c"
+        ]
+      ],
+      "buildReused": true,
+      "sourceTree": "1f96a0b01fc83f35e417c9cc97ca8d3d5a11d8ec",
+      "buildReceiptDirectory": "00-02a9f791-0",
+      "apks": [
+        {
+          "name": "app-ui-debug.apk",
+          "sha256": "ce123da1dcfb642fcb40f2f72bf8fe7c0b2c15f977acd34cc7e8e23f96b877c4",
+          "bytes": 197335722
+        },
+        {
+          "name": "app-ui-debug-androidTest.apk",
+          "sha256": "eac83af2c7623fc00459405f0a8cb46e2130d6f0bd03b9e0ced702e8407bdb8d",
+          "bytes": 4585129
+        }
+      ],
+      "postBuildFreeSpaceReady": true,
+      "preBootKvmReady": true,
+      "instrumentationExit": 0,
+      "receipt": {
+        "completedWithinWait": true,
+        "stageAtDeadline": "CALLBACK",
+        "stageAtDiagnostic": "CALLBACK",
+        "callbackElapsedNs": 1130710650,
+        "stages": [
+          "INITIALIZATION_POSTED:2571:Instr: androidx.test.runner.AndroidJUnitRunner",
+          "SDK_SCOPE_INITIALIZATION:8204203:main",
+          "SDK_SCOPE_INITIALIZED:930035182:main",
+          "OPEN_VIEW:930083511:main",
+          "OPEN_VIEW_RETURNED:986265748:main",
+          "MAP_VIEW_CONSTRUCTION:986290879:main",
+          "MAP_VIEW_CONSTRUCTED:1008253840:main",
+          "ON_CREATE:1008298476:main",
+          "ON_CREATE_RETURNED:1008353610:main",
+          "GET_MAP_ASYNC:1011725214:main",
+          "GET_MAP_ASYNC_REGISTERED:1011797945:main",
+          "CALLBACK:1130717211:main"
+        ],
+        "testPid": 4005,
+        "mainPid": 4005,
+        "targetHostPackageMatches": true,
+        "diagnosticThread": "Instr: androidx.test.runner.AndroidJUnitRunner",
+        "created": 1,
+        "destroyed": 0,
+        "lifecycle": "RESUMED",
+        "javaTerminal": "{\"attached\":true,\"shown\":true,\"width\":320,\"height\":616,\"hardware\":true,\"texturePresent\":true,\"textureAvailable\":true,\"surfaceTexturePresent\":true,\"lifetimeAlive\":true}"
+      }
+    },
+    {
+      "source": "f220864f5f3cea81e64e2f42c48843a61ff28fa2",
+      "repeat": 0,
+      "verdict": "PASS",
+      "exceptionClass": null,
+      "api": 34,
+      "abi": "x86_64",
+      "gpu": "swiftshader_indirect",
+      "freshAvd": true,
+      "smokePatchSha256": "4ea1e95fb2d91c2af97f359690fb39bb1e0f86a4a1ea23262d4fde60bc93835c",
+      "oracle": "SDK",
+      "overlays": [
+        [
+          "tools/native-durability/fixtures/native-ready-smoke-status-0b592.patch",
+          "4ea1e95fb2d91c2af97f359690fb39bb1e0f86a4a1ea23262d4fde60bc93835c"
+        ]
+      ],
+      "buildReused": false,
+      "sourceTree": "269be7a83cb3309a49aa027e701030f321323c1b",
+      "buildReceiptDirectory": "02-f220864f-0",
+      "apks": [
+        {
+          "name": "app-ui-debug.apk",
+          "sha256": "7b8b1e1312b2b9e0490ded3c6bbf77bfcf89f701987ae77a99efa327fec8bcef",
+          "bytes": 197417642
+        },
+        {
+          "name": "app-ui-debug-androidTest.apk",
+          "sha256": "ef4de8467b101fb24cd3896c6c6f9a89809ee6f570c00fe904a5af91819292b3",
+          "bytes": 4597277
+        }
+      ],
+      "postBuildFreeSpaceReady": true,
+      "preBootKvmReady": true,
+      "instrumentationExit": 0,
+      "receipt": {
+        "completedWithinWait": true,
+        "stageAtDeadline": "CALLBACK",
+        "stageAtDiagnostic": "CALLBACK",
+        "callbackElapsedNs": 1184132506,
+        "stages": [
+          "INITIALIZATION_POSTED:3369:Instr: androidx.test.runner.AndroidJUnitRunner",
+          "SDK_SCOPE_INITIALIZATION:6389759:main",
+          "SDK_SCOPE_INITIALIZED:708399180:main",
+          "OPEN_VIEW:708438018:main",
+          "OPEN_VIEW_RETURNED:717147154:main",
+          "MAP_VIEW_CONSTRUCTION:717236864:main",
+          "MAP_VIEW_CONSTRUCTED:801161192:main",
+          "ON_CREATE:801351350:main",
+          "ON_CREATE_RETURNED:802719690:main",
+          "GET_MAP_ASYNC:804413479:main",
+          "GET_MAP_ASYNC_REGISTERED:804472823:main",
+          "CALLBACK:1184167923:main"
+        ],
+        "testPid": 3928,
+        "mainPid": 3928,
+        "targetHostPackageMatches": true,
+        "diagnosticThread": "Instr: androidx.test.runner.AndroidJUnitRunner",
+        "created": 1,
+        "destroyed": 0,
+        "lifecycle": "RESUMED",
+        "javaTerminal": "{\"attached\":true,\"shown\":true,\"width\":320,\"height\":616,\"hardware\":true,\"texturePresent\":true,\"textureAvailable\":true,\"surfaceTexturePresent\":true,\"lifetimeAlive\":true}"
+      }
+    },
+    {
+      "source": "f220864f5f3cea81e64e2f42c48843a61ff28fa2",
+      "repeat": 1,
+      "verdict": "PASS",
+      "exceptionClass": null,
+      "api": 34,
+      "abi": "x86_64",
+      "gpu": "swiftshader_indirect",
+      "freshAvd": true,
+      "smokePatchSha256": "4ea1e95fb2d91c2af97f359690fb39bb1e0f86a4a1ea23262d4fde60bc93835c",
+      "oracle": "SDK",
+      "overlays": [
+        [
+          "tools/native-durability/fixtures/native-ready-smoke-status-0b592.patch",
+          "4ea1e95fb2d91c2af97f359690fb39bb1e0f86a4a1ea23262d4fde60bc93835c"
+        ]
+      ],
+      "buildReused": true,
+      "sourceTree": "269be7a83cb3309a49aa027e701030f321323c1b",
+      "buildReceiptDirectory": "02-f220864f-0",
+      "apks": [
+        {
+          "name": "app-ui-debug.apk",
+          "sha256": "7b8b1e1312b2b9e0490ded3c6bbf77bfcf89f701987ae77a99efa327fec8bcef",
+          "bytes": 197417642
+        },
+        {
+          "name": "app-ui-debug-androidTest.apk",
+          "sha256": "ef4de8467b101fb24cd3896c6c6f9a89809ee6f570c00fe904a5af91819292b3",
+          "bytes": 4597277
+        }
+      ],
+      "postBuildFreeSpaceReady": true,
+      "preBootKvmReady": true,
+      "instrumentationExit": 0,
+      "receipt": {
+        "completedWithinWait": true,
+        "stageAtDeadline": "CALLBACK",
+        "stageAtDiagnostic": "CALLBACK",
+        "callbackElapsedNs": 1618390378,
+        "stages": [
+          "INITIALIZATION_POSTED:3363:Instr: androidx.test.runner.AndroidJUnitRunner",
+          "SDK_SCOPE_INITIALIZATION:1820560:main",
+          "SDK_SCOPE_INITIALIZED:1294904049:main",
+          "OPEN_VIEW:1294935493:main",
+          "OPEN_VIEW_RETURNED:1510764210:main",
+          "MAP_VIEW_CONSTRUCTION:1510788507:main",
+          "MAP_VIEW_CONSTRUCTED:1525247778:main",
+          "ON_CREATE:1525289701:main",
+          "ON_CREATE_RETURNED:1525331268:main",
+          "GET_MAP_ASYNC:1528770191:main",
+          "GET_MAP_ASYNC_REGISTERED:1528825941:main",
+          "CALLBACK:1618396274:main"
+        ],
+        "testPid": 3828,
+        "mainPid": 3828,
+        "targetHostPackageMatches": true,
+        "diagnosticThread": "Instr: androidx.test.runner.AndroidJUnitRunner",
+        "created": 1,
+        "destroyed": 0,
+        "lifecycle": "RESUMED",
+        "javaTerminal": "{\"attached\":true,\"shown\":true,\"width\":320,\"height\":616,\"hardware\":true,\"texturePresent\":true,\"textureAvailable\":true,\"surfaceTexturePresent\":true,\"lifetimeAlive\":true}"
+      }
+    }
+  ],
+  "physicalDeviceClaim": false,
+  "oracle": "SDK",
+  "overlays": [
+    [
+      "tools/native-durability/fixtures/native-ready-smoke-status-0b592.patch",
+      "4ea1e95fb2d91c2af97f359690fb39bb1e0f86a4a1ea23262d4fde60bc93835c"
+    ]
+  ],
+  "prerequisite": null
+}

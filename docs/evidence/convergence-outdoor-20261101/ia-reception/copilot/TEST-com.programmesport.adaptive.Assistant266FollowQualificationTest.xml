@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.Assistant266FollowQualificationTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-11-01T03:20:30.400Z" hostname="307fb7d058d1" time="2.909">
+  <properties/>
+  <testcase name="semanticHistoryReadingDoesNotJumpToTheNewTurnWhenTranscriptRefreshes" classname="com.programmesport.adaptive.Assistant266FollowQualificationTest" time="2.417"/>
+  <testcase name="returningToTheBottomResumesFollowingNewTurns" classname="com.programmesport.adaptive.Assistant266FollowQualificationTest" time="0.121"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

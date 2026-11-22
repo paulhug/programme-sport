@@ -1,0 +1,11 @@
+# Adoption et formulaires — réception c26
+
+Source `c26f31c908c8a7436012c88b78a544ddae0d7d37`, arbre `6deea1c165cc0cbd8baeb839a4c2358298c6e4b8` : **14 tests frais PASS, zéro échec/erreur/ignoré**, quatre classes exactes. Controller avec vrai Repository, parcours Atelier, formulaire Corps et concurrence Planning. Compilation AndroidTest et Lint exécutés, zéro erreur/98 warnings/8 hints. Source/SDK inchangés, sorties OS persistées, observateur clos et XML uniques concordants ; `gatePassed=true`.
+
+Le contrôle préalable sur `d754d0dcee8659b7f5198cd7e0d8a8cebc10b129` exécute exactement les trois nouveaux tests : trois assertions en échec, zéro autre cas. Deux adoptions étaient réellement enregistrées puis annoncées REFUSED au lieu de DONE ; le troisième enregistrait le brouillon suivant, que l'ancien nettoyage effaçait. Aucune assertion n'a été réduite pour la correction. Le premier collecteur attendait le libellé générique `test-failure`, alors que le watcher classait correctement ces AssertionError en `assertion-failure` : reçu initial conservé, supplément de classification explicite dans l'archive.
+
+Le correctif garde le reçu commité honnête même si son affichage ou celui de l'erreur échoue. Le nettoyage rejoint la chaîne de persistance avant DONE/navigation ; une nouvelle création écrit après ce nettoyage. Repository/P4/undo restent les propriétaires du journal. L'annulation continue à se propager ; aucune atomicité générale commit/UI ou persistance après destruction du scope n'est promise.
+
+Corps et la feuille Planning annoncent leur erreur de validation avec `LiveRegionMode.Polite`. Validation, focus, textes et écritures restent inchangés. Les tests couvrent sémantique, refus sans mutation, fermeture/réouverture et sauvegarde explicite ; ils ne prouvent pas la parole réelle de TalkBack. La duplication préexistante d'un texte non live derrière le Dialog n'est pas un échec de double annonce démontré.
+
+Les preuves brutes et revues sont dans l'archive jointe ; son reçu donne les empreintes et tailles. Les 177 cas carte/Santé qualifient séparément f220 et le full6692 reste E07 : aucun total de tests uniques n'est fabriqué. Le pin physique carte reste [f220](https://github.com/paulhug/programme-sport/pull/285#issuecomment-6642684888), sans nouveau rejeu demandé par cette correction.

@@ -1,0 +1,32 @@
+DataSourcesJourney20261031Test > from absent source to consulted data provenance coverage and back FAILED
+    java.lang.AssertionError: « Poids » affiché : toujours faux après 20000 ms.
+    — fenêtre 1 sur 1 —
+    Text = '[Corps]'
+    Text = '[Santé]'
+    Text = '[Progrès]'
+    Text = '[MERCREDI 4 NOVEMBRE]'
+    Text = '[Aucune donnée de santé reçue depuis le 1 oct..]'
+    Text = '[Chercher dans ton historique]'
+    Text = '[Rien n'a encore été reçu]'
+    Text = '[Rien n'a encore été reçu. Connecte une source (Samsung Health, Health Connect) ou importe un fichier : tes mesures apparaîtront ici, avec leur source.]'
+    Text = '[Connecter une source]'
+    Text = '[Toutes mes données, Mesures originales, versions et corrections]'
+    Text = '[TES SOURCES, TON HISTORIQUE, État de mes données, Un calendrier pour voir ce qui est présent et ce qui reste à vérifier., Couverture, catégories et dernières lectures →]'
+    Text = '[Sources et imports, Samsung Health, Health Connect, fichiers et sauvegardes]'
+    Text = '[Santé montre ce que tes sources ont mesuré et transmis. Ce n'est ni un avis médical ni un diagnostic : un écart décrit tes mesures, pas leur cause. En cas de doute sur ta santé, parles-en à un professionnel.]'
+    Text = '[Assistant]'
+    Text = '[Jour]'
+    Text = '[Entraîner]'
+    Text = '[Explorer]'
+    Text = '[Corps]'
+        at com.programmesport.adaptive.JourneySupportKt.awaitOrDump(JourneySupport.kt:46)
+        at com.programmesport.adaptive.DataSourcesJourney20261031Test.awaitText(DataSourcesJourney20261031Test.kt:43)
+        at com.programmesport.adaptive.DataSourcesJourney20261031Test.from absent source to consulted data provenance coverage and back(DataSourcesJourney20261031Test.kt:80)
+
+        Caused by:
+        androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 20000 ms
+            at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:901)
+            at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:500)
+            at com.programmesport.adaptive.JourneySupportKt.awaitOrDump(JourneySupport.kt:41)
+            ... 2 more
+

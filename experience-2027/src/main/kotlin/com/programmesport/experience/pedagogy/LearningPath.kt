@@ -16,10 +16,10 @@ import com.programmesport.ActivityState
  * étape : c'est une lecture, pas un verrou.
  */
 enum class LearningStage(val labelFr: String, val focusFr: String) {
-    DISCOVERY("Découverte", "Installez-vous, apprenez la version la plus simple et repérez quand vous arrêter."),
+    DISCOVERY("Découverte", "Installe-toi, apprends la version la plus simple et repère quand t’arrêter."),
     TECHNIQUE("Apprentissage technique", "Le geste pas à pas et les erreurs à surveiller : la technique avant la charge ou le nombre."),
     CONSOLIDATION("Consolidation", "La même exécution à chaque série : rythme, respiration et repères identiques."),
-    MASTERY("Perfectionnement", "Affiner les détails et, quand votre séance le prévoit, la variante plus difficile."),
+    MASTERY("Perfectionnement", "Affiner les détails et, quand ta séance le prévoit, la variante plus difficile."),
 }
 
 /** Ce que le journal dit de votre pratique d'un geste. */
@@ -66,13 +66,13 @@ object LearningPaths {
         val stage = chosen ?: suggested
         val paused = p.lastAt != null && now - p.lastAt > 90 * DAY
         val why = buildString {
-            append(when (p.sessions) { 0 -> "Aucune séance avec ce geste dans votre journal"; 1 -> "1 séance avec ce geste dans votre journal"
-                else -> "${p.sessions} séances avec ce geste dans votre journal" })
+            append(when (p.sessions) { 0 -> "Aucune séance avec ce geste dans ton journal"; 1 -> "1 séance avec ce geste dans ton journal"
+                else -> "${p.sessions} séances avec ce geste dans ton journal" })
             if (paused) append(", la dernière il y a plus de 3 mois : on revoit les bases")
             if (p.recentTechniqueIssue) append(" ; une série récente notée « technique non correcte » ramène l'attention sur la technique")
             if (advanced) append(" ; geste à technique avancée, chaque étape demande plus de pratique")
             append(".")
-            if (stage != suggested) append(" Vous lisez l'étape « ${stage.labelFr} » ; celle qui correspond à votre journal est « ${suggested.labelFr} ».")
+            if (stage != suggested) append(" Tu lis l'étape « ${stage.labelFr} » ; celle qui correspond à ton journal est « ${suggested.labelFr} ».")
         }
         return LearningStageScene(stage, suggested, why, focus(stage, sheet), next(stage, advanced))
     }
@@ -95,7 +95,7 @@ object LearningPaths {
         LearningStage.MASTERY -> listOfNotNull(
             s.keyPoints.lastOrNull()?.let { StageFocus("Affiner", it) },
             s.feelFr?.let { StageFocus("Sentir le bon travail", it) },
-            s.harderFr?.let { StageFocus("Plus difficile, si votre séance le prévoit", it) },
+            s.harderFr?.let { StageFocus("Plus difficile, si ta séance le prévoit", it) },
         )
     }
 

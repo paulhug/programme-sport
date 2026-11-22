@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.DigitalBodyJourneyTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:22:37.530Z" hostname="9539f5c5dc39" time="6.52">
+  <properties/>
+  <testcase name="twoYearsOfBodyAreTraversedAndEveryOpeningReturnsToTheRegion" classname="com.programmesport.adaptive.DigitalBodyJourneyTest" time="1.967"/>
+  <testcase name="anEmptyJournalLightsNothingAndSaysSo" classname="com.programmesport.adaptive.DigitalBodyJourneyTest" time="0.29"/>
+  <testcase name="regionsAndLayersExposeOpenAndAskTalkBackActions" classname="com.programmesport.adaptive.DigitalBodyJourneyTest" time="0.646"/>
+  <testcase name="dark" classname="com.programmesport.adaptive.DigitalBodyJourneyTest" time="1.685"/>
+  <testcase name="large" classname="com.programmesport.adaptive.DigitalBodyJourneyTest" time="1.358"/>
+  <testcase name="reducedMotionKeepsTheBodyReadable" classname="com.programmesport.adaptive.DigitalBodyJourneyTest" time="0.569"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+]]></system-err>
+</testsuite>

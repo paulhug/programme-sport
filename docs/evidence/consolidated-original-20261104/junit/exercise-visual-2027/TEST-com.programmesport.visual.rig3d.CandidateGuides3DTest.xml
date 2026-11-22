@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.visual.rig3d.CandidateGuides3DTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:09:09.258Z" hostname="9539f5c5dc39" time="0.021">
+  <properties/>
+  <testcase name="everyCandidateHoldsTheStrictInvariantsOverTheWholeRepetition" classname="com.programmesport.visual.rig3d.CandidateGuides3DTest" time="0.015"/>
+  <testcase name="hipThrustRestsTheShouldersOnTheBenchAndKeepsTheFeetFlat" classname="com.programmesport.visual.rig3d.CandidateGuides3DTest" time="0.0"/>
+  <testcase name="reverseLungeHasTwoRealAnklesTakenFromBothProfileLegs" classname="com.programmesport.visual.rig3d.CandidateGuides3DTest" time="0.0"/>
+  <testcase name="dipsKeepTheShouldersInRangeBetweenTwoParallelBars" classname="com.programmesport.visual.rig3d.CandidateGuides3DTest" time="0.001"/>
+  <testcase name="frontPlankForearmsAndFeetAreSymmetricAndOnTheFloor" classname="com.programmesport.visual.rig3d.CandidateGuides3DTest" time="0.002"/>
+  <testcase name="strictPressRacksUnderTheElbowLimitAndLocksOut" classname="com.programmesport.visual.rig3d.CandidateGuides3DTest" time="0.0"/>
+  <testcase name="gobletSquatHoldsTheLoadElbowsDownAndHeelsDown" classname="com.programmesport.visual.rig3d.CandidateGuides3DTest" time="0.0"/>
+  <testcase name="machinesAreModelledWithEveryPadAndContactHeld" classname="com.programmesport.visual.rig3d.CandidateGuides3DTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

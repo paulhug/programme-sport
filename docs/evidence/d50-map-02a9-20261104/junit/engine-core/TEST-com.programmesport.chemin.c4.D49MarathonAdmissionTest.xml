@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.chemin.c4.D49MarathonAdmissionTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-11-04T18:59:19.528Z" hostname="9539f5c5dc39" time="0.741">
+  <properties/>
+  <testcase name="actualLegacyTwoHourPlanCannotExceedFortyPercentOfTheKnownWeek" classname="com.programmesport.chemin.c4.D49MarathonAdmissionTest" time="0.332"/>
+  <testcase name="earlierLongSuggestionsConsumeLongMarginButNeverSupplyHypotheticalSupport" classname="com.programmesport.chemin.c4.D49MarathonAdmissionTest" time="0.12"/>
+  <testcase name="fortyFiveMinutesCannotBeAddedToAnAlreadyFullFortyFiveMinuteWeek" classname="com.programmesport.chemin.c4.D49MarathonAdmissionTest" time="0.047"/>
+  <testcase name="unknownCanonicalPlannedOrActualVolumeNeverSuppliesAMargin" classname="com.programmesport.chemin.c4.D49MarathonAdmissionTest" time="0.017"/>
+  <testcase name="criticIndependentlyRejectsAnAuthenticDoseMovedIntoAFullWeek" classname="com.programmesport.chemin.c4.D49MarathonAdmissionTest" time="0.033"/>
+  <testcase name="futureEnvelopeNeverPromotesTheCurrentIncompleteWeekToAReference" classname="com.programmesport.chemin.c4.D49MarathonAdmissionTest" time="0.044"/>
+  <testcase name="actualCanonicalThreeRunsKeepEnduranceAndEveryProposedWeekWithinItsRealBudget" classname="com.programmesport.chemin.c4.D49MarathonAdmissionTest" time="0.042"/>
+  <testcase name="canonicalPlacementConsumesMarginAgainAndOtherSuggestionsNeverBecomeKnownSupport" classname="com.programmesport.chemin.c4.D49MarathonAdmissionTest" time="0.024"/>
+  <testcase name="duplicateIdenticalPlannedRowsNeverInflateKnownSupportingVolume" classname="com.programmesport.chemin.c4.D49MarathonAdmissionTest" time="0.051"/>
+  <testcase name="longProgressionNeverExceedsFifteenMinutesEvenWhenTotalWeeklyBudgetIsAvailable" classname="com.programmesport.chemin.c4.D49MarathonAdmissionTest" time="0.03"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

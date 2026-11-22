@@ -1,0 +1,189 @@
+{
+  "base_source": "3f45889b255f51c0a8bb9a5b5be43a23b8641f45",
+  "project_jars": [
+    {
+      "path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\experience2027-qualification-wave7\\app-ui\\build\\intermediates\\runtime_app_classes_jar\\debug\\bundleDebugClassesToRuntimeJar\\classes.jar",
+      "sha256": "8702C9C2CFB60F88DA4172CAA15D535F71F1DB459BF5DCEC9B12FA7B0ABC0C8D"
+    },
+    {
+      "path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\experience2027-qualification-wave7\\connectors\\build\\intermediates\\runtime_library_classes_jar\\debug\\bundleLibRuntimeToJarDebug\\classes.jar",
+      "sha256": "343B16AA2D1BF0CDA97EEA22E173949DC586E6F03DD781976D30D462D593BE1E"
+    },
+    {
+      "path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\experience2027-qualification-wave7\\exercise-media-v2\\build\\libs\\exercise-media-v2.jar",
+      "sha256": "B96B15EFDCCB9637114552C9B0CC85757132FEFB52524541E7A1758C0CD5EE14"
+    },
+    {
+      "path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\experience2027-qualification-wave7\\data-local\\build\\intermediates\\runtime_library_classes_jar\\debug\\bundleLibRuntimeToJarDebug\\classes.jar",
+      "sha256": "D28A60BF0644EF064920FEF3FD23168B631363BAC132BF75D8CF4CF536E52572"
+    },
+    {
+      "path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\experience2027-qualification-wave7\\experience-2027\\build\\libs\\experience-2027.jar",
+      "sha256": "532FF6BF61223D24A5447EB76EF33DCC3DB9418C4409B1D3D159E12F3C2D168F"
+    },
+    {
+      "path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\experience2027-qualification-wave7\\outdoor-follow\\build\\libs\\outdoor-follow.jar",
+      "sha256": "52F50BFC78E8FE0543C8D17EB1410839B8F9A4A84D7A17FF2A459F8C527AEE4A"
+    },
+    {
+      "path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\experience2027-qualification-wave7\\engine-core\\build\\libs\\engine-core.jar",
+      "sha256": "32B3B3B5185B07BEE00585524E458EADB291F4BF8FE12D0DD27460822D2D56A6"
+    },
+    {
+      "path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\experience2027-qualification-wave7\\content\\build\\libs\\content.jar",
+      "sha256": "81BEBAB3503613099E308A5D0555FEC0BE0777B5D5C5CD277DDA6734E7367C55"
+    },
+    {
+      "path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\experience2027-qualification-wave7\\exercise-visual-2027\\build\\libs\\exercise-visual-2027.jar",
+      "sha256": "C1D21A1E398C012ED24B6B5F3623991607087370278552A7A892F9A8C7C0A53B"
+    },
+    {
+      "path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\experience2027-qualification-wave7\\anatomy-v2\\build\\libs\\anatomy-v2.jar",
+      "sha256": "0E2507446CD536AEE0FECCA1805B39CE28F1AD9DD56522121514D53BB9D9277B"
+    },
+    {
+      "path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\experience2027-qualification-wave7\\route-safety-v2\\build\\libs\\route-safety-v2.jar",
+      "sha256": "B5B133C3790B3C5CE004617C915725AA4DB3B86C29ED56DDA96D0288214F4D01"
+    },
+    {
+      "path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\experience2027-qualification-wave7\\map-v2\\build\\libs\\map-v2.jar",
+      "sha256": "B957C437769AC9188E3B77BD52C769FD4E9420B62317C6086C3761E36889E26B"
+    },
+    {
+      "path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\experience2027-qualification-wave7\\domain-model\\build\\libs\\domain-model.jar",
+      "sha256": "57D33B61BE94006F250C8DA35021A262273670027920A8B6B5AB86002F2CA35B"
+    },
+    {
+      "path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\experience2027-qualification-wave7\\editorial-2027\\build\\libs\\editorial-2027.jar",
+      "sha256": "5951E094B09958729B9D46BF295DCC885CEF13946C8A5D220EFE6E6ECFD05C29"
+    },
+    {
+      "path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\experience2027-qualification-wave7\\app-ui\\build\\intermediates\\compile_and_runtime_r_class_jar\\debug\\processDebugResources\\R.jar",
+      "sha256": "55A644DD06E1F9B2581650DF72767862F70F9A184F12535AD53EF76793047374"
+    }
+  ],
+  "selector": "com.programmesport.adaptive.ActiveSessionAndroidTest",
+  "overlays": [
+    {
+      "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\android-wave11-evidence\\overlays\\paused-notification-owned-green-classes\\com\\programmesport\\adaptive\\ActiveSessionAndroidTest.class",
+      "Hash": "DA9CA0E9F96E076D21DCC1DC0DD37527CBCFEB7B9245AC17CECF707DD409AD13"
+    },
+    {
+      "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\android-wave11-evidence\\overlays\\paused-notification-owned-green-classes\\com\\programmesport\\adaptive\\ActiveSessionAndroidTest$destroyedServiceCannotRewriteNotificationFromLateDeadline$1.class",
+      "Hash": "F8E4957AECD8170397CE5057B298C7C54A22BDEC9C12116F6ACBFB255E7E39C9"
+    },
+    {
+      "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\android-wave11-evidence\\overlays\\paused-notification-owned-green-classes\\com\\programmesport\\adaptive\\ActiveSessionAndroidTest$malformedNotificationCommandCannotCreateAnAction$1.class",
+      "Hash": "93FACE6511031331BF2D48E1CB753129549A3EB7BB3AD7EDB16CE0192DB1EE87"
+    },
+    {
+      "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\android-wave11-evidence\\overlays\\paused-notification-owned-green-classes\\com\\programmesport\\adaptive\\ActiveSessionAndroidTest$notificationShowsCatalogueExerciseAndRealProgressWithoutPlanName$locked$1.class",
+      "Hash": "6B532F40C8FB3D072F79B8951634755285DD7BC50BE5F943FB80E1CDB8E10E10"
+    },
+    {
+      "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\android-wave11-evidence\\overlays\\paused-notification-owned-green-classes\\com\\programmesport\\adaptive\\ActiveSessionAndroidTest$notificationShowsCatalogueExerciseAndRealProgressWithoutPlanName$n$1.class",
+      "Hash": "5DA79535D1190DC286B08FFB7250B0D732C49F21D891D55B291E179E4898E694"
+    },
+    {
+      "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\android-wave11-evidence\\overlays\\paused-notification-owned-green-classes\\com\\programmesport\\adaptive\\ActiveSessionAndroidTest$pausedSessionUsesOrdinaryNotificationAndNoLiveService$1.class",
+      "Hash": "6C0AFF1E8A000795120DF565DB037E1541F4E6276AD90E880C219CCD83B74E27"
+    },
+    {
+      "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\android-wave11-evidence\\overlays\\paused-notification-owned-green-classes\\com\\programmesport\\adaptive\\ActiveSessionAndroidTest$repeatedStartBeforePausedServiceDestructionRestoresTheResumeNotification$1.class",
+      "Hash": "5592AC8E7BF7CC5A1FAAE4309CC277C55E9A29190AE2CE31EAD4FC1E93EAA045"
+    },
+    {
+      "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\android-wave11-evidence\\overlays\\paused-notification-owned-green-classes\\com\\programmesport\\adaptive\\ActiveSessionAndroidTest$repeatedVisibleStartAcknowledgesTheExistingForegroundServiceWithoutDuplicateResources$1.class",
+      "Hash": "B0D6E1D43FCD7955ED3D0CC60DA77171CB7BFFB73B6EA51EAE9AFF6FAA6AB2EA"
+    },
+    {
+      "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\android-wave11-evidence\\overlays\\paused-notification-owned-green-classes\\com\\programmesport\\adaptive\\ActiveSessionAndroidTest$resumeFromColdPausedNotificationWaitsForDurableSnapshotAndKeepsService$1.class",
+      "Hash": "FE9D0984C250830DDD76B574D86903989C0CB035D6EB4E4880AA536030B584D7"
+    },
+    {
+      "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\android-wave11-evidence\\overlays\\paused-notification-owned-green-classes\\com\\programmesport\\adaptive\\ActiveSessionAndroidTest$serviceNotificationFollowsCommittedSetsAndIsRemovedWhenTheSessionCloses$1.class",
+      "Hash": "EA93CBC6DA059F50C58EE42ACECF3479A3A1AFBFCD72ED4C7C54C460AEAE2B9A"
+    },
+    {
+      "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\android-wave11-evidence\\overlays\\paused-notification-owned-green-classes\\com\\programmesport\\adaptive\\ActiveSessionAndroidTest$serviceRestoresSessionWithoutActivityAndHasOneDeadlineNotATicker$1.class",
+      "Hash": "7DD5A11E1FA19E48DEBFB4B9C00998DDBD3D0DB43DBA98D5406A2EFC8484927D"
+    },
+    {
+      "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\android-wave11-evidence\\overlays\\paused-notification-owned-green-classes\\com\\programmesport\\adaptive\\ActiveSessionNotification.class",
+      "Hash": "F8A56ABADD4EA6D74852AB9ED2AF8FA4F885FF654C490DCA83A4D3CAF2F0FC8F"
+    },
+    {
+      "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\android-wave11-evidence\\overlays\\paused-notification-owned-green-classes\\com\\programmesport\\adaptive\\ActiveSessionNotification$WhenMappings.class",
+      "Hash": "5DBABBA05896849F81CC5079B43B0FF204AD5C382F97CDF97C3716B6645EAA85"
+    },
+    {
+      "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\android-wave11-evidence\\overlays\\paused-notification-owned-green-classes\\com\\programmesport\\adaptive\\ActiveSessionService.class",
+      "Hash": "5D9608067FEFDC6C5523D7882A76090043B77D4561AB18266051E6FAFFFA3BDB"
+    },
+    {
+      "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\android-wave11-evidence\\overlays\\paused-notification-owned-green-classes\\com\\programmesport\\adaptive\\ActiveSessionService$Companion.class",
+      "Hash": "FA199D95D7032ABE96FC974EB301AD4F124F6C90098AC1EE6EF5EA06C8BE107A"
+    },
+    {
+      "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\android-wave11-evidence\\overlays\\paused-notification-owned-green-classes\\com\\programmesport\\adaptive\\ActiveSessionService$onStartCommand$2.class",
+      "Hash": "D85DAD18E546E0F8454AAFDEB8F20C16CC1625789EF60A36FCBB61B9C24210D1"
+    },
+    {
+      "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\android-wave11-evidence\\overlays\\paused-notification-owned-green-classes\\com\\programmesport\\adaptive\\ActiveSessionService$onStartCommand$2$1.class",
+      "Hash": "96EFD95858D4632615E8F6F8CDD357C27E313D243C22799726651B2FA600F2C8"
+    },
+    {
+      "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\android-wave11-evidence\\overlays\\paused-notification-owned-green-classes\\com\\programmesport\\adaptive\\ActiveSessionService$onStartCommand$2$1$1.class",
+      "Hash": "183C543CE4D4539DD988AFE36C9DE3714F96275144E7ECE1CEBDCCFB14B40023"
+    },
+    {
+      "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\android-wave11-evidence\\overlays\\paused-notification-owned-green-classes\\com\\programmesport\\adaptive\\ActiveSessionService$onStartCommand$nextObserver$1.class",
+      "Hash": "0A0A41BBB94BD9DDDB2A3E8D83EBE37B26D3212963902DB3616EE284FADA0A3D"
+    },
+    {
+      "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\android-wave11-evidence\\overlays\\paused-notification-owned-green-classes\\com\\programmesport\\adaptive\\ActiveSessionService$onStartCommand$nextObserver$1$1.class",
+      "Hash": "7D238406EE94E4C4C53C2FCFC2A2370FBBA0A95DB72388C2F219DFDD3A5F206E"
+    },
+    {
+      "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\android-wave11-evidence\\overlays\\paused-notification-owned-green-classes\\com\\programmesport\\adaptive\\ActiveSessionService$onStartCommand$nextObserver$1$1$WhenMappings.class",
+      "Hash": "8C1B75F301D5F950DDA5F2D6FE7879D1865E57C0F3BE282282F903A5014C8441"
+    },
+    {
+      "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\android-wave11-evidence\\overlays\\paused-notification-owned-green-classes\\com\\programmesport\\adaptive\\ActiveSessionService$render$1.class",
+      "Hash": "26375295E1A96834DF82B33E807EE54ACD3BB79AE92EE54CF5709472521B0D4A"
+    },
+    {
+      "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\android-wave11-evidence\\overlays\\paused-notification-owned-green-classes\\com\\programmesport\\adaptive\\ActiveSessionService$render$2.class",
+      "Hash": "8F18ED109273045EC1B3C1E219AB839D88D26307955093E3CE880207B070F8B6"
+    },
+    {
+      "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\android-wave11-evidence\\overlays\\paused-notification-owned-green-classes\\com\\programmesport\\adaptive\\ActiveSessionService$timeChanged$1.class",
+      "Hash": "3210E722AE7F4758307ED359DDA30BE9FE2AA3FDBC3643358C29C17AE834B4ED"
+    },
+    {
+      "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\android-wave11-evidence\\overlays\\paused-notification-owned-green-classes\\com\\programmesport\\adaptive\\AndroidSessionClock.class",
+      "Hash": "7C4F0BA1A5A91DA29357DD569EF8210680A002C75D4CF52FBDB0D7CCD58FEE96"
+    },
+    {
+      "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\android-wave11-evidence\\overlays\\paused-notification-owned-green-classes\\com\\programmesport\\adaptive\\AndroidSessionRuntime.class",
+      "Hash": "80D6ABF85A94E44A45B264187447679F1CBCBA0F30DF08D191F5EC3FFB2BE978"
+    },
+    {
+      "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\android-wave11-evidence\\overlays\\paused-notification-owned-green-classes\\com\\programmesport\\adaptive\\AndroidSessionRuntime$privacyChanged$2.class",
+      "Hash": "A2314859F83F256D75852AD58444052F94721A25C82E74AD1D7268BB8347E352"
+    },
+    {
+      "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\android-wave11-evidence\\overlays\\paused-notification-owned-green-classes\\com\\programmesport\\adaptive\\AndroidSessionRuntime$runtime$1.class",
+      "Hash": "45B943148DC3367AF54EA9D6948D14159E517D8C04D25CCD9454D54E2858CD3F"
+    },
+    {
+      "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\android-wave11-evidence\\overlays\\paused-notification-owned-green-classes\\com\\programmesport\\adaptive\\SessionBackgroundState.class",
+      "Hash": "BE0FD45D96958A72FED3BC1D4ED0D31D2711847AF282134126052F6E6E7E7517"
+    },
+    {
+      "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\android-wave11-evidence\\overlays\\paused-notification-owned-green-classes\\META-INF\\qualification_paused-notification-owned-green.kotlin_module",
+      "Hash": "06D262CF732152000D8CB1453E8DC1209B37FA4411E5C4D202265FF0D18EC16D"
+    }
+  ],
+  "device_tests": 0
+}

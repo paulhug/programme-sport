@@ -1,0 +1,46 @@
+{
+  "source": "b1cab1f8ea9882c3e8a270e358f4034eb94feef5",
+  "phase": "harness",
+  "selectionFromActualCommand": {
+    "app-ui": [
+      "com.programmesport.adaptive.RestoreFixtureDirectorySyncTest"
+    ]
+  },
+  "exitCode": 1,
+  "exitProvenance": "persistent-runner-record",
+  "terminalOutcome": "FAILED",
+  "gatePassed": false,
+  "checks": {
+    "actualExitZero": false,
+    "terminalSuccess": false,
+    "sourceUnchanged": true,
+    "allExpectedClassesPassing": false,
+    "extraTasksComplete": true,
+    "lintZeroErrors": true
+  },
+  "uniqueHostCases": {},
+  "modules": [
+    {
+      "module": "app-ui",
+      "task": ":app-ui:testDebugUnitTest",
+      "taskOutcome": "NOT_OBSERVED",
+      "expectedClasses": [
+        "com.programmesport.adaptive.RestoreFixtureDirectorySyncTest"
+      ],
+      "observed": [],
+      "missingClasses": [
+        "com.programmesport.adaptive.RestoreFixtureDirectorySyncTest"
+      ],
+      "staleExcluded": [],
+      "unexpectedFreshClasses": [],
+      "passing": false
+    }
+  ],
+  "failures": [],
+  "skips": [],
+  "extraTasks": {},
+  "lint": {},
+  "deviceTestsExecuted": 0,
+  "sourceInputCount": 3131,
+  "collectedAtUtc": "2026-11-03T22:34:48.077413+00:00"
+}

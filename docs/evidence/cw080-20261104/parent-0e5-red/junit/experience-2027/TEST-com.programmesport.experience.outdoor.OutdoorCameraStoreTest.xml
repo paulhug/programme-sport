@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.experience.outdoor.OutdoorCameraStoreTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-11-04T12:43:48.168Z" hostname="9539f5c5dc39" time="1.16">
+  <properties/>
+  <testcase name="exactCameraAndPrivateClassificationSurviveReopeningTheRealDocumentStore" classname="com.programmesport.experience.outdoor.OutdoorCameraStoreTest" time="0.071"/>
+  <testcase name="cameraIsNotAddedToPortableBackupOrRestoredAsAnAdventure" classname="com.programmesport.experience.outdoor.OutdoorCameraStoreTest" time="1.05"/>
+  <testcase name="scopedCleanupLeavesTheOtherContextIntactAndCannotBeUndoneByALateWrite" classname="com.programmesport.experience.outdoor.OutdoorCameraStoreTest" time="0.004"/>
+  <testcase name="canonicalPurgeInvalidatesAlreadyQueuedWritesAndLeavesNoCoordinateDocumentOrUndo" classname="com.programmesport.experience.outdoor.OutdoorCameraStoreTest" time="0.021"/>
+  <testcase name="invalidOrUnreadableCameraNeverBecomesAnInventedDefaultPose" classname="com.programmesport.experience.outdoor.OutdoorCameraStoreTest" time="0.003"/>
+  <testcase name="interruptedAtomicPublicationReopensTheActualStagedCamera" classname="com.programmesport.experience.outdoor.OutdoorCameraStoreTest" time="0.004"/>
+  <testcase name="separateContextNeverBorrowsAnotherCameraAndReplacingOwnerInvalidatesOldCallbacks" classname="com.programmesport.experience.outdoor.OutdoorCameraStoreTest" time="0.003"/>
+  <testcase name="lateIoCannotOverwriteTheMostRecentlyReservedSnapshot" classname="com.programmesport.experience.outdoor.OutdoorCameraStoreTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

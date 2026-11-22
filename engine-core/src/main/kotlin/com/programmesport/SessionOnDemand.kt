@@ -202,6 +202,11 @@ data class SessionOnDemandProposal(
 
 object SessionOnDemand {
 
+    /** D35 qualified hip method; keeps its protocol/side bounds separate from generic mobility. */
+    fun hipRomSplit(pack: Pack, journal: SelfJournal, now: Long,
+        request: com.programmesport.chemin.c5.D35HipRom.Request): com.programmesport.chemin.c5.D35HipRom.Report =
+        com.programmesport.chemin.c5.D35HipRom.build(pack, journal, now, request)
+
     private const val DAY = 86_400_000L
     private const val REFERENCE_WINDOW_DAYS = 28
     private const val MIN_MINUTES = 10
@@ -494,15 +499,38 @@ object SessionOnDemand {
             return !request.bodyweightOnly || exercise.equipment.isEmpty()
         }
 
+        // MOUVEMENTS DE CATALOGUE RÉELS disponibles pour servir le budget demandé : fiches,
+        // matériel et zones existants, dose du catalogue, restrictions déjà passées.
+        // Un mouvement retiré par les filtres du jour (douleur, matériel, récupération) ne
+        // revient JAMAIS : jamais de réintroduction après filtrage.
+        val removedExercises = skeleton.steps.map { it.exercise }.toSet() -
+            recoveryFiltered.steps.map { it.exercise }.toSet()
+        val suspendedGoals = goals.filter { g ->
+            CoachPeriodization.blocksDirectHardWork(periodizationByGoal.getValue(g.id)) ||
+                recoveryByGoal.getValue(g.id).blocksHardWork
+        }
+        // Un mouvement DIFFICILE qui sert un objectif suspendu ne peut pas non plus être
+        // ajouté par la composition : la suspension vaut pour la séance entière.
+        val suspendedHard = if (suspendedGoals.isEmpty()) emptySet() else
+            pack.templates.flatMap { it.steps }.filter { it.hard }
+                .filter { step -> suspendedGoals.any { g -> Coach.serves(pack, recoveryFiltered.copy(steps = listOf(step)), g) } }
+                .map { it.exercise }.toSet()
+        val catalogue = cataloguePool(
+            pack, input, now, recoveryFiltered.steps, effectiveEquipmentIds, request.bodyweightOnly,
+            allowEquipment = request.gymSetup || request.sessionEquipment.isNotEmpty(),
+            qualities = if (focused) focus.targetQualities else null,
+            restrictions = { s -> respectsRestrictions(s) }, mobility = request.kind == SessionKind.MOBILITY,
+            excluded = removedExercises + suspendedHard,
+        )
         // Discipline-calibré : la course porte un volume plafonné par la sortie démontrée
-        // (jamais 162 min sans historique), la mobilité garde la dose du catalogue
-        // (répéter des étirements n'ajoute rien), le calisthenics reste strict (contrainte
+        // (jamais 162 min sans historique), la mobilité sert le temps demandé par les
+        // mouvements de mobilité du catalogue, le calisthenics reste strict (contrainte
         // technique et nerveuse), la musculation compose passages/séries sur plafonds démontrés.
         val composed = when (request.kind) {
             SessionKind.STRENGTH ->
-                compose(pack, recoveryFiltered, budget, demonstratedByExercise, { s -> respectsRestrictions(s) }, notices)
+                compose(pack, recoveryFiltered, budget, demonstratedByExercise, { s -> respectsRestrictions(s) }, notices, catalogue)
             SessionKind.CALISTHENICS ->
-                compose(pack, recoveryFiltered, budget, demonstratedByExercise, { s -> respectsRestrictions(s) }, notices)
+                compose(pack, recoveryFiltered, budget, demonstratedByExercise, { s -> respectsRestrictions(s) }, notices, catalogue)
                     .let { capped ->
                         // Calisthenics : contrainte technique et nerveuse — un seul
                         // passage au-delà du catalogue jamais ; la dose démontrée reste
@@ -513,7 +541,11 @@ object SessionOnDemand {
             // est le plan réel — les allures chiffrées des efforts ne sont JAMAIS
             // recomposées ni écrasées ; les filtres de sécurité l'ont déjà traversé.
             SessionKind.RUN -> recoveryFiltered
-            SessionKind.MOBILITY, SessionKind.WALK, SessionKind.RUCK, SessionKind.BIKE,
+            // Mobilité : ni charge ni capacité à démontrer — le temps demandé se sert des
+            // mouvements de mobilité réels du catalogue.
+            SessionKind.MOBILITY ->
+                composeMobility(recoveryFiltered, budget, catalogue.filter { it.block == Block.MOBILITY }, notices)
+            SessionKind.WALK, SessionKind.RUCK, SessionKind.BIKE,
             SessionKind.SWIM, SessionKind.HYROX, SessionKind.CLIMB -> recoveryFiltered
         }
 
@@ -528,6 +560,11 @@ object SessionOnDemand {
         }
 
         val candidate = composed.copy(id = "on-demand-${request.kind.name.lowercase()}-$now", reasons = emptyList())
+        // Les DISCLOSURES du squelette (ex. « aucune allure enregistrée : plage prudente par
+        // défaut ») sont honnêtes : elles remontent dans les notices, jamais effacées.
+        composed.reasons.forEach { disclosure ->
+            notices.add(reason(Code.SKELETON_DISCLOSURE, disclosure, Facts(sport = request.kind.sport)))
+        }
 
         // 6. Charges : fondées sur les faits, sinon méthode explicite — jamais une devinette.
         val loadBases = mutableMapOf<String, LoadBasis>()
@@ -581,8 +618,46 @@ object SessionOnDemand {
         // nombres. Une notice ne « satisfait » pas une demande inadaptée : elle nomme
         // la limite réelle et l'option la plus utile.
         if (estimated < budget) {
+            // La CAUSE PRÉCISE de l'écart, et ce qu'il faut mesurer pour l'élargir. Une prise
+            // de repères courte n'est jamais présentée comme une séance de la durée demandée.
+            val withoutReference = recoveryFiltered.steps
+                .filter { it.block == Block.MAIN }
+                .mapNotNull { s -> s.exercise.takeIf { demonstratedByExercise[it] == null } }
+                .distinct()
+            val runHistory = input.activities
+                .filter { it.at <= now && it.sport == "run" }
+                .mapNotNull { a -> ActiveDuration.admissibleSeconds(a)?.let { a to it } }
+                .maxByOrNull { it.first.at }?.second
+            val runWithoutHistory = request.kind == SessionKind.RUN && runHistory == null
+            val cause = when {
+                request.kind == SessionKind.MOBILITY ->
+                    "aucune capacité n'est en cause (ni charge, ni effort) : le temps disponible est servi par les mouvements de mobilité réels du catalogue, chacun à sa dose ; répéter un mouvement n'y ajouterait rien — il manque ${budget - estimated} min de contenu réel"
+                runWithoutHistory ->
+                    "aucune sortie course démontrée : le volume principal reste plafonné à ${RUN_PRUDENT_MAIN_SECONDS / 60} minutes prudentes, jamais extrapolé à partir de la demande"
+                request.kind == SessionKind.RUN ->
+                    "le volume principal est plafonné à ta dernière sortie démontrée (× 1,25) ; l'échauffement et le retour au calme sont fixes, d'où l'écart de ${budget - estimated} min"
+                withoutReference.isNotEmpty() ->
+                    "aucune exposition démontrée comparable pour ${withoutReference.joinToString(", ")} : leur dose reste celle du catalogue, en un seul passage, et leurs séries ne sont pas gonflées sans preuve ; les exercices démontrés, eux, servent le budget"
+                else ->
+                    "les prescriptions sûres du catalogue et tes restrictions actuelles plafonnent la séance à cette durée"
+            }
+            val toMeasure = when {
+                request.kind == SessionKind.MOBILITY ->
+                    "Ce qu'il faut confirmer pour une séance plus complète : aucun relevé à faire — ce reliquat vient du contenu du catalogue de mobilité, pas d'une capacité à démontrer. Pour occuper plus de temps aujourd'hui, demande une autre discipline (course, musculation) ou accepte cette séance de mobilité de $estimated min."
+                runWithoutHistory ->
+                    "Ce qu'il faut mesurer pour une séance plus complète : une sortie course enregistrée (durée et allure) fait foi ; sans elle, le volume prudent reste le même."
+                request.kind == SessionKind.RUN ->
+                    "Ce qu'il faut mesurer pour une séance plus complète : une sortie course plus longue enregistrée ferait monter le volume principal ; sans elle, le plafond prudent reste valable."
+                withoutReference.isNotEmpty() ->
+                    "Ce qu'il faut mesurer pour une séance plus complète : enregistre tes séries réelles de ${withoutReference.joinToString(", ")} (répétitions et charges) — la prochaine séance s'appuiera sur ces preuves et pourra servir le budget demandé."
+                else ->
+                    "Ce qu'il faut confirmer pour une séance plus complète : le matériel réellement disponible aujourd'hui, les séries déjà réalisées et les douleurs en cours ; puis redemande la séance."
+            }
             notices.add(reason(Code.DURATION_BELOW_BUDGET, "Durée estimée $estimated min pour un budget de $budget min : les prescriptions sûres du catalogue et tes restrictions actuelles plafonnent la séance à cette durée. Le reliquat n'est pas comblé artificiellement ; allonge les repos au ressenti ou demande une seconde discipline aujourd'hui.",
                 Facts(estimatedMinutes = estimated, budgetMinutes = budget)))
+            notices.add(reason(Code.CALIBRATION_DURATION_SHORT,
+                "$budget min demandées · $estimated min proposées : $cause. $toMeasure",
+                Facts(requestedMinutes = budget, estimatedMinutes = estimated, budgetMinutes = budget, detail = cause)))
         }
 
         // Limitation de couverture DITE : sans étape de tirage sûre dans la séance, la
@@ -1166,12 +1241,99 @@ object SessionOnDemand {
     }
 
     /**
+     * MOUVEMENTS DE CATALOGUE RÉELS pour servir le budget demandé.
+     *
+     * Le budget disponible peut servir des mouvements RÉELS du catalogue — fiche technique,
+     * matériel et zones existants — à la **dose du catalogue** : ni séries gonflées, ni
+     * charge inventée, ni exercice inventé. On ajoute des MOUVEMENTS distincts, jamais des
+     * séries ; la dose reste celle de la fiche du catalogue.
+     *
+     * Deux conditions, non négociables :
+     * - en force, un mouvement n'entre que s'il a une exposition MAIN RÉELLE récente
+     *   ([hasRecentMainExposure]) : « aucune donnée » n'est ni un niveau débutant ni une
+     *   permission — c'est la même loi que le squelette ;
+     * - en mobilité, aucune capacité n'est en cause (ni charge, ni force) : les mouvements
+     *   de mobilité réels du catalogue servent le temps demandé.
+     *
+     * Les autres conditions sont celles du squelette : matériel réellement disponible,
+     * contractions de douleur respectées, mouvements « difficile » exclus sans exposition
+     * MAIN réelle, et mouvements retirés par les filtres du jour jamais réintroduits.
+     *
+     * L'ordre est déterministe : d'abord les qualités que la séance ne couvre PAS encore
+     * (un Full Body sans tirage gagne un mouvement de tirage s'il en existe un de possible),
+     * puis le transfert le plus fort, puis l'identifiant — la composition ne change pas d'une
+     * minute de budget à l'autre.
+     */
+    internal fun cataloguePool(
+        pack: Pack,
+        input: Input,
+        now: Long,
+        existing: List<Step>,
+        availableIds: Set<String>,
+        bodyweightOnly: Boolean,
+        /** Le matériel n'entre JAMAIS par défaut : seulement sur une demande explicite. */
+        allowEquipment: Boolean,
+        /** Qualités du focus éventuel : aucun mouvement ne dilue un focus choisi. */
+        qualities: Set<String>?,
+        restrictions: (Step) -> Boolean,
+        mobility: Boolean,
+        /** Mouvements écartés par les filtres du jour : ils ne reviennent jamais. */
+        excluded: Set<String> = emptySet(),
+    ): List<Step> {
+        val used = existing.map { it.exercise }.toSet() + excluded
+        val hard = pack.templates.flatMap { it.steps }.filter { it.hard }.map { it.exercise }.toSet()
+        val covered = existing.flatMap { s ->
+            pack.exercises.firstOrNull { it.id == s.exercise }?.transfers.orEmpty()
+                .filter { (_, v) -> v > 0 }.keys
+        }.toSet()
+        // La DOSE d'un mouvement reste celle du catalogue : la fiche fait foi.
+        val catalogueSteps = pack.templates.flatMap { it.steps }.groupBy { it.exercise }
+        return pack.exercises
+            .filter { it.id !in used }
+            .filter { if (mobility) it.type == "mobility" else it.type == "strength" }
+            .filter { it.equipment.all { id -> id in availableIds } }
+            .filter { !bodyweightOnly || it.equipment.isEmpty() }
+            // Aucun matériel par défaut : sans demande explicite, la séance reste le socle
+            // poids du corps du catalogue (loi du squelette « salle équipée », inchangée).
+            .filter { allowEquipment || it.equipment.isEmpty() }
+            .filter { qualities == null || it.transfers.any { (q, v) -> q in qualities && v > 0 } }
+            // En force : une exposition MAIN RÉELLE est exigée. En mobilité : aucune
+            // capacité n'est en cause, le catalogue seul fait foi.
+            .filter { mobility || hasRecentMainExposure(input, it.id, now) }
+            .filter { it.id !in hard || hasRecentMainExposure(input, it.id, now) }
+            .sortedWith(
+                compareBy<com.programmesport.Exercise> { ex ->
+                    ex.transfers.none { (quality, value) -> quality !in covered && value > 0 }
+                }.thenBy { ex ->
+                    -(ex.transfers.filter { (q, _) -> q !in covered }.values.maxOrNull() ?: 0.0)
+                }.thenBy { it.id },
+            )
+            .mapNotNull { ex ->
+                // La fiche du catalogue, telle quelle : mêmes séries, mêmes répétitions,
+                // même instruction, même charge — seule l'identification change.
+                val source = catalogueSteps[ex.id]?.firstOrNull {
+                    if (mobility) it.block == Block.MOBILITY else it.block == Block.MAIN
+                } ?: return@mapNotNull null
+                // Un mouvement principal du catalogue doit porter la RÉSERVE et le TEMPO :
+                // une étape sans repère de série ne peut pas être ajoutée telle quelle.
+                if (!mobility && (source.rir == null || source.tempo == null)) return@mapNotNull null
+                val step = source.copy(id = "od-cat-${ex.id}")
+                if (restrictions(step)) step else null
+            }
+            .toList()
+    }
+
+    /**
      * Volume et structure — politique « démontrée » :
      * - SANS exposition comparable d'au moins un exercice principal : un seul passage,
      *   doses du catalogue (aucun remplissage du chronomètre) ;
-     * - AVEC expositions sur tous les exercices principaux : passages multiples
+     * - AVEC expositions sur les exercices principaux : passages multiples
      *   (≤ [MAX_ROUNDS], ≤ [HARD_MAX_ROUNDS] pour les étapes difficiles), séries par
      *   passage plafonnées par [sessionCap], compléments du catalogue pré-filtrés ;
+     * - un passage supplémentaire ne concerne QUE les exercices dont la capacité est
+     *   démontrée : les autres restent à leur dose de catalogue, en un seul passage ;
+     * - quand le budget reste sous la durée demandée, des MOUVEMENTS RÉELS du catalogue
+     *   ([cataloguePool]) peuvent compléter la séance — jamais des séries gonflées ;
      * - sélection GLOUTONNE et MONOTONE : le budget croissant ne retire jamais une
      *   structure (une minute de plus ne change pas la prescription sans raison
      *   sportive), les séries sont réduites en dépassement — derniers passages d'abord.
@@ -1183,6 +1345,7 @@ object SessionOnDemand {
         demonstratedByExercise: Map<String, Int?>,
         restrictions: (Step) -> Boolean,
         notices: SportReasons.Trace,
+        catalogue: List<Step> = emptyList(),
     ): Plan {
         val byBlock = skeleton.steps.groupBy { it.block }
         val warmup = byBlock[Block.WARMUP].orEmpty()
@@ -1195,12 +1358,11 @@ object SessionOnDemand {
             step.exercise to sessionCap(step, demonstratedByExercise[step.exercise])
         }
         val allDemonstrated = mains.all { demonstratedByExercise[it.exercise] != null }
-        val anyHard = mains.any { it.hard }
-        val maxRounds = when {
-            !allDemonstrated -> 1
-            anyHard -> HARD_MAX_ROUNDS
-            else -> MAX_ROUNDS
-        }
+        // Un passage supplémentaire ne concerne QUE les exercices dont la capacité est
+        // démontrée ; les autres restent à leur dose de catalogue, en un seul passage.
+        val repeatable = mains.filter { demonstratedByExercise[it.exercise] != null }
+            .map { it.exercise }.toSet()
+        val maxRounds = if (repeatable.isEmpty()) 1 else MAX_ROUNDS
 
         // Compléments du catalogue, filtrés par les restrictions AVANT toute insertion.
         val supplements = if (budget >= SUPPLEMENT_THRESHOLD_MINUTES) {
@@ -1219,16 +1381,19 @@ object SessionOnDemand {
         val mobilitySteps = mobilityBase + supplements.filter { it.block == Block.MOBILITY }
         val fixed = warmup + coreSteps + mobilitySteps + cooldown
 
-        fun candidate(rounds: Int, boost: Int): Plan {
+        fun candidate(rounds: Int, boost: Int, extra: List<Step> = emptyList()): Plan {
             val boosted = mains.map { step ->
                 val cap = caps.getValue(step.exercise)
                 if (boost > 0) step.copy(sets = (step.sets + boost).coerceAtMost(cap)) else step
             }
             val mainSteps = (1..rounds).flatMap { round ->
-                if (round == 1) boosted
-                else boosted.map { it.copy(id = "od-r$round-${it.id}") }
+                // Un passage de plus ne concerne que les exercices DÉMONTRÉS ; une étape
+                // difficile ne dépasse jamais HARD_MAX_ROUNDS passages (prudence nerveuse).
+                val inRound = if (round == 1) boosted
+                else boosted.filter { it.exercise in repeatable && (round <= HARD_MAX_ROUNDS || !it.hard) }
+                if (round == 1) inRound else inRound.map { it.copy(id = "od-r$round-${it.id}") }
             }
-            val steps = warmup + mainSteps + coreSteps + mobilitySteps + cooldown
+            val steps = warmup + mainSteps + extra + coreSteps + mobilitySteps + cooldown
             return reduceToFit(skeleton.copy(steps = steps), budget)
         }
 
@@ -1255,12 +1420,65 @@ object SessionOnDemand {
                 }
             }
         }
+        // Le budget restant sert des MOUVEMENTS RÉELS du catalogue (distincts, à la dose
+        // du catalogue) : des mouvements, jamais des séries gonflées.
+        var extra: List<Step> = emptyList()
+        for (step in catalogue) {
+            // Complements may use only the remaining budget. Never reduce the already
+            // selected priority volume to make room for a lower-priority movement.
+            val insertion = best.steps.indexOfLast { it.block == Block.MAIN } + 1
+            val next = best.copy(steps = best.steps.take(insertion) + step + best.steps.drop(insertion))
+            if (Coach.estimateMinutes(next) > budget) continue
+            extra = extra + step
+            best = next
+        }
+        if (extra.isNotEmpty()) {
+            notices.add(reason(Code.CATALOGUE_MOVEMENTS_ADDED,
+                "Mouvements réels du catalogue ajoutés pour servir le budget demandé : " +
+                    extra.joinToString(", ") { it.exercise } +
+                    " (dose du catalogue, telle quelle : ni séries gonflées, ni charge inventée, aucun échec recherché). " +
+                    "Aucune série n'a été gonflée, aucun mouvement n'est inventé.",
+                Facts(detail = extra.joinToString(",") { it.exercise })))
+        }
         describe(pack, best, skeleton, bestRounds, bestBoost, supplements.isNotEmpty(), allDemonstrated, notices)
         return best
     }
 
+    /**
+     * Mobilité : le temps demandé se sert des mouvements de mobilité RÉELS du catalogue.
+     *
+     * Une mobilité n'a ni charge ni capacité à démontrer : ce qui s'allonge, c'est le TEMPS
+     * passé sur les mouvements RÉELS du catalogue, chacun à SA dose. Répéter un étirement
+     * n'ajouterait rien (loi du catalogue) : aucun passage supplémentaire n'est inventé.
+     * Les mouvements sont ajoutés un par un, dans l'ordre : la séance ne dépasse JAMAIS le
+     * budget demandé, et l'écart restant est DIT.
+     */
+    internal fun composeMobility(
+        skeleton: Plan,
+        budget: Int,
+        catalogue: List<Step>,
+        notices: SportReasons.Trace,
+    ): Plan {
+        var plan = skeleton
+        val added = mutableListOf<Step>()
+        for (step in catalogue) {
+            val next = plan.copy(steps = plan.steps + step)
+            if (Coach.estimateMinutes(next) > budget) continue
+            plan = next
+            added += step
+        }
+        if (added.isNotEmpty()) {
+            notices.add(reason(Code.CATALOGUE_MOVEMENTS_ADDED,
+                "Mobilité : le temps disponible est servi par les mouvements de mobilité réels du catalogue " +
+                    "(${added.joinToString(", ") { it.exercise }}) — chacun à sa dose, aucun mouvement répété. " +
+                    "Aucune charge n'est concernée, aucune capacité n'est présumée.",
+                Facts(detail = "mobility-moves=" + added.joinToString(",") { it.exercise })))
+        }
+        return plan
+    }
+
     /** Réduction fine en dépassement : derniers passages d'abord, puis premier passage, puis tronc — jamais un bloc obligatoire. */
-    private fun reduceToFit(plan: Plan, budget: Int): Plan {
+    internal fun reduceToFit(plan: Plan, budget: Int): Plan {
         var steps = plan.steps
         var guard = 0
         while (Coach.estimateMinutes(plan.copy(steps = steps)) > budget && guard < 200) {
@@ -1294,7 +1512,7 @@ object SessionOnDemand {
         notices: SportReasons.Trace,
     ) {
         val actions = mutableListOf<String>()
-        if (rounds > 1) actions += "$rounds passages des exercices principaux (expositions démontrées sur chacun)"
+        if (rounds > 1) actions += "$rounds passages des exercices à capacité démontrée"
         if (boost > 0) actions += "séries portées vers les plafonds justifiés par tes expositions réelles"
         if (supplements) actions += "compléments de tronc et de mobilité ajoutés depuis le catalogue, filtrés par tes restrictions"
         if (!allDemonstrated)
@@ -1377,9 +1595,13 @@ object SessionOnDemand {
                     notices.add(reason(Code.LOAD_BODYWEIGHT_NO_REFERENCE, "${step.exercise} : aucune exposition réalisée comparable — « poids du corps » et méthode de choix explicite (RIR ${step.rir ?: 3}) ; aucune performance supposée.",
                         Facts(exerciseId = step.exercise, stepId = step.id, rir = step.rir ?: 3, load = Load(LoadKind.BODYWEIGHT))))
                     bases?.put(step.id, LoadBasis.NOT_APPLICABLE)
+                    // Le RIR n'est pertinent que là où une réserve se mesure (force) : sur un
+                    // mouvement sans charge, l'amplitude facile tient lieu de critère.
+                    val margin = step.rir?.let { "qui laisse au moins $it répétition(s) en réserve sur toutes les séries" }
+                        ?: "de façon confortable, sans jamais chercher la butée"
                     step.copy(
                         load = Load(LoadKind.BODYWEIGHT),
-                        instruction = step.instruction + " Charge : poids du corps. Aucune charge n'est présumée faute d'exposition réalisée comparable — choisis la première charge qui laisse au moins ${step.rir ?: 3} répétition(s) en réserve sur toutes les séries, ou reviens au poids du corps dès que la technique change.",
+                        instruction = step.instruction + " Charge : poids du corps. Aucune charge n'est présumée faute d'exposition réalisée comparable — choisis la première charge $margin, ou reviens au poids du corps dès que la technique change.",
                     )
                 }
             }

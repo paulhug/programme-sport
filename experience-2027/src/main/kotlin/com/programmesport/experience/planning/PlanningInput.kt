@@ -132,7 +132,7 @@ enum class GoalSelection2027 { ALL_ACTIVE, CHOSEN }
  *
  * Adaptateur : `DoneActivity2027(a.id, a.sport, libellé du sport (pack), a.at, a.duration, a.activeDuration)` pour les
  * activités de la veille et de l'horizon. [engagementId] reste nul tant que le journal ne relie pas une activité à un
- * cours : la correspondance se fait alors par discipline, jour et heure ([PlanningAgenda.CONFIRM_BEFORE_MS]).
+ * cours : elle reste une réalisation indépendante, sans confirmation automatique.
  */
 data class DoneActivity2027(
     val id: String,
@@ -144,6 +144,7 @@ data class DoneActivity2027(
     /** Durée d'effort mesurée par la source (secondes), pauses exclues ; préférée quand elle existe. */
     val activeSeconds: Long? = null,
     val engagementId: String? = null,
+    val occurrenceDay: Long? = null,
 )
 
 /**

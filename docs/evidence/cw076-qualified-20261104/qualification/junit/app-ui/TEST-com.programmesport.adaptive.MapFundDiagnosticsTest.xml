@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.MapFundDiagnosticsTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-11-04T01:07:44.989Z" hostname="9539f5c5dc39" time="3.874">
+  <properties/>
+  <testcase name="refusalExplainsTheNeutralGroundAndOffersIgnOnlyByExplicitGesture" classname="com.programmesport.adaptive.MapFundDiagnosticsTest" time="3.381"/>
+  <testcase name="diagnosticIsBoundedAndAResponseFromBeforeRetryCannotPolluteTheNewAttempt" classname="com.programmesport.adaptive.MapFundDiagnosticsTest" time="0.051"/>
+  <testcase name="openFreeMapRefusalOffersIgnOnlyAfterAnExplicitOnlineGesture" classname="com.programmesport.adaptive.MapFundDiagnosticsTest" time="0.172"/>
+  <testcase name="sixInjectedFetchesEnterBeforeReleaseWithoutAnApplicationTwoRequestCeiling" classname="com.programmesport.adaptive.MapFundDiagnosticsTest" time="0.102"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

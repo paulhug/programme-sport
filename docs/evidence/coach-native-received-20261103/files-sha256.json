@@ -1,0 +1,13 @@
+{
+  "README.md": "826a454b43cdd82f447c852c782719e5a36efc97b4e7918c2517977ef2f325e0",
+  "coach-native.patch": "488eacd2c41f0802d6d027cf843f07c283c089799076e35d8b87dcad4d054d7e",
+  "coach-controlled-green-native-typecheck.log": "46df5e404e55ac78c7ccbc1d0ce3d11424b3e099bc3e5cef8801fb5a90e58155",
+  "coach-native-current-source.json": "d9186a9a3e4d036ae7722740b8a251b103ceeb4fe96f88d4272548524a68a2f5",
+  "coach-clock-diagnostic.log": "63749dd2e5ddb0687820a430d7946dfb68c206ff7349f20b5140d84fe48db5d3",
+  "RECEPTION.json": "714a7619ef854a8656cb34e3c377dca421290b58584b981b3da38e826a605827",
+  "qualified-source-hashes.json": "d4e0a6dc4e8e9a85d97135a65d7b134238bff156c50c9b665e484f73d4f4bcd8",
+  "coach-clock-controlled-red.log": "70650bbdf62d6700498c213540c7c52cba22404f59e6e2bdee6e3d46d9e097ef",
+  "coach-green.xml": "778d000a448dbba1dcb3a09c0cf5142f3903624bbcb40b18d8d69af6fdf277b9",
+  "coach-clock-controlled-red-xml/TEST-com.programmesport.adaptive.CoachRoadmapClockJourneyTest.xml": "f8a17f39a054f536b940f0df2fb4b9b4b78df84bb891ec020788fcde41f3c053",
+  "coach-clock-diagnostic-xml/TEST-com.programmesport.adaptive.CoachRoadmapClockJourneyTest.xml": "ea06b8e06addb01b8abf7e6e65e2c2f2b081c0913d32f9a839156bce9e7f2daa"
+}

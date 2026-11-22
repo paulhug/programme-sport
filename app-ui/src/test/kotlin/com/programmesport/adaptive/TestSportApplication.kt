@@ -20,11 +20,22 @@ open class TestSportApplication : SportApplication() {
         // Each case supplies a new in-memory journal. Reset the *test* factory, not product data.
         val field=androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory::class.java.getDeclaredField("_instance")
         field.isAccessible=true;field.set(null,null)
+        // A real phone always has a boot counter; Robolectric leaves it unset, which reads as an unknown clock
+        // origin and refuses every remaining-time calculation. Tests that need another value still set it.
+        if (android.provider.Settings.Global.getString(contentResolver, android.provider.Settings.Global.BOOT_COUNT) == null)
+            android.provider.Settings.Global.putInt(contentResolver, android.provider.Settings.Global.BOOT_COUNT, 1)
+        // The first-visit welcome is passed by default; journeys about it declare FirstVisitWelcomeRule.
+        getSharedPreferences(PreferencesFirstUseMemory.PREFERENCES, MODE_PRIVATE).let { preferences ->
+            preferences.edit().putStringSet("closed", preferences.getStringSet("closed", emptySet()).orEmpty() +
+                com.programmesport.experience.discovery.FirstUse.TODAY_CALIBRATION.id).commit()
+        }
         super.onCreate()
     }
 
+    internal lateinit var fixtureJournalDatabase: LocalDatabase
+        private set
     override fun createDatabase(): LocalDatabase =
-        Room.inMemoryDatabaseBuilder(this, LocalDatabase::class.java).build()
+        Room.inMemoryDatabaseBuilder(this, LocalDatabase::class.java).build().also { fixtureJournalDatabase=it }
 
     /** Toujours [TestHealthGateway] : un relais unique, dont seule la réponse se change. */
     override fun createHealthGateway(): HealthGateway = TestHealthGateway

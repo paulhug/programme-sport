@@ -188,15 +188,74 @@ class NativeJournalRecoveryTest {
         repo.seedNativeTurn("snapshot-new")
         val newer=repo.backup()
         val inFlight=repo.beginAssistantCommit("native-thread")
-        repo.restore(older)
+        val firstRestore=repo.restore(older)
         assertFalse(repo.assistantCommitCurrent(inFlight))
         repo=Repository(h.reopen())
         assertEquals(older.entries,repo.backup().entries)
         assertEquals(listOf("snapshot-old"),repo.conversation("native-thread").map {it.id})
+        // Actual protected archive survives a fresh Room/SQLCipher connection and owner.
+        val protected=repo.prepareAutomaticJournalBackup(firstRestore.automaticBackup.id)
+        try { assertEquals(newer.entries,protected.entries) }
+        finally { (protected.entries as? java.io.Closeable)?.close() }
+        assertTrue(repo.automaticJournalBackups().any {it.id==firstRestore.automaticBackup.id && it.entryCount==newer.entries.size})
         repo.restore(newer)
         repo=Repository(h.reopen())
         assertEquals(newer.entries,repo.backup().entries)
         assertEquals(2,repo.conversationTurnCount("native-thread"))
+        h.assertNoPlaintextFiles()
+    }
+
+    @Test fun tamperedAutomaticBackupNeverChangesTheCurrentJournal() = runBlocking {
+        var repo=Repository(h.open())
+        repo.seedNativeTurn("automatic-before")
+        val before=repo.backup()
+        val receipt=repo.restore(before.copy(entries=emptyList()))
+        val current=repo.backup()
+        val file=java.io.File(h.context.noBackupFilesDir,
+            "journal-restore-backups-v1/${receipt.automaticBackup.id}.psbackup")
+        assertTrue(file.isFile)
+        java.io.RandomAccessFile(file,"rw").use { target ->
+            target.seek(target.length()-1);val value=target.readByte()
+            target.seek(target.length()-1);target.writeByte(value.toInt() xor 1)
+        }
+        try {repo.restoreAutomaticJournalBackup(receipt.automaticBackup.id);fail("Authenticated automatic backup required")}
+        catch (_: Exception) { }
+        repo=Repository(h.reopen())
+        assertEquals(current.entries,repo.backup().entries)
+        assertTrue(file.isFile) // No repair, key replacement or silent archive deletion.
+        h.assertNoPlaintextFiles()
+    }
+
+    @Test fun definitiveErasureInvalidatesAutomaticArchivesAndAlreadyOpenedPreviews() = runBlocking {
+        var repo=Repository(h.open())
+        val assistantCategory=DataInventory.categories.first {"assistant_turn" in it.kinds}.id
+        for(erase in listOf<suspend (Repository)->Unit>({it.deleteConversation("native-thread")},
+            {it.deleteCategory(assistantCategory)}, {it.reset()})) {
+            repo.reset();repo.seedNativeTurn("automatic-erased")
+            val receipt=repo.restore(repo.backup())
+            val preview=repo.prepareAutomaticJournalBackup(receipt.automaticBackup.id)
+            try {
+                erase(repo)
+                assertTrue(repo.automaticJournalBackups().isEmpty())
+                try {repo.restore(preview);fail("An erased preview must never be restored")}
+                catch (_: IllegalArgumentException) { }
+                try {repo.restoreAutomaticJournalBackup(receipt.automaticBackup.id);fail("An erased automatic archive must stay unavailable")}
+                catch (_: IllegalArgumentException) { }
+                repo=Repository(h.reopen())
+                assertTrue(repo.conversation("native-thread").isEmpty())
+                assertTrue(repo.automaticJournalBackups().isEmpty())
+            } finally { (preview.entries as? java.io.Closeable)?.close() }
+        }
+        // An ordinary reversible deletion does not purge the private archives. Its
+        // protected tombstone still refuses an older snapshot instead of merging it.
+        repo.reset();repo.seedNativeTurn("ordinary-delete")
+        val receipt=repo.restore(repo.backup())
+        repo.delete("assistant_turn","ordinary-delete")
+        assertTrue(repo.automaticJournalBackups().any {it.id==receipt.automaticBackup.id})
+        val tombstone=repo.backup()
+        try {repo.restoreAutomaticJournalBackup(receipt.automaticBackup.id);fail("Protected deletion must not be resurrected")}
+        catch (_: IllegalArgumentException) { }
+        assertEquals(tombstone.entries,Repository(h.reopen()).backup().entries)
         h.assertNoPlaintextFiles()
     }
 

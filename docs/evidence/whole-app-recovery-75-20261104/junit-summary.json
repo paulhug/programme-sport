@@ -1,0 +1,91 @@
+{
+  "source": "c6fd218ee02ca6296a40713ab61311c0eb38f220",
+  "suites": [
+    {
+      "file": "results/junit/app-ui/TEST-com.programmesport.adaptive.AssistantErrorAnnouncementTest.xml",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "name": "com.programmesport.adaptive.AssistantErrorAnnouncementTest"
+    },
+    {
+      "file": "results/junit/app-ui/TEST-com.programmesport.adaptive.NextSportSessionJourneyTest.xml",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "name": "com.programmesport.adaptive.NextSportSessionJourneyTest"
+    },
+    {
+      "file": "results/junit/app-ui/TEST-com.programmesport.adaptive.NextSportSessionPreviewTest.xml",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "name": "com.programmesport.adaptive.NextSportSessionPreviewTest"
+    },
+    {
+      "file": "results/junit/app-ui/TEST-com.programmesport.adaptive.PlanningConcurrentEditJourneyTest.xml",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "name": "com.programmesport.adaptive.PlanningConcurrentEditJourneyTest"
+    },
+    {
+      "file": "results/junit/app-ui/TEST-com.programmesport.adaptive.Training2027JourneyTest.xml",
+      "tests": 12,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "name": "com.programmesport.adaptive.Training2027JourneyTest"
+    },
+    {
+      "file": "results/junit/connectors/TEST-com.programmesport.HealthAutoReaderTest.xml",
+      "tests": 17,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "name": "com.programmesport.HealthAutoReaderTest"
+    },
+    {
+      "file": "results/junit/engine-core/TEST-com.programmesport.AssistantOrchestratorTest.xml",
+      "tests": 23,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "name": "com.programmesport.AssistantOrchestratorTest"
+    },
+    {
+      "file": "results/junit/experience-2027/TEST-com.programmesport.experience.chapters.ChaptersEmptyYearTest.xml",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "name": "com.programmesport.experience.chapters.ChaptersEmptyYearTest"
+    },
+    {
+      "file": "results/junit/experience-2027/TEST-com.programmesport.experience.chapters.ChaptersTest.xml",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "name": "com.programmesport.experience.chapters.ChaptersTest"
+    },
+    {
+      "file": "results/junit/experience-2027/TEST-com.programmesport.experience.chapters.ChaptersTestRecordComparabilityTest.xml",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "name": "com.programmesport.experience.chapters.ChaptersTestRecordComparabilityTest"
+    }
+  ],
+  "totals": {
+    "tests": 75,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  }
+}

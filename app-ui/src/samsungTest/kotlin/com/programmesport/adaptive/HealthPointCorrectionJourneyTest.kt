@@ -34,9 +34,9 @@ class HealthPointCorrectionJourneyTest {
             assertTrue(data.corrections().history.isEmpty())
             compose.onNodeWithTag("health-point-confirm").performScrollTo().performClick()
             compose.waitUntil(15000) { data.corrections().history.size==1 }
-            compose.waitUntil(15000) { compose.onAllNodesWithText("Points exclus des calculs locaux · 1").fetchSemanticsNodes().isNotEmpty() }
+            compose.waitUntil(15000) { compose.onAllNodesWithText("Mesures écartées · 1").fetchSemanticsNodes().isNotEmpty() }
             assertTrue(HealthEpisodes.series(rebuild()).isEmpty())
-            compose.onNodeWithText("Points exclus des calculs locaux · 1").performScrollTo().performClick()
+            compose.onNodeWithText("Mesures écartées · 1").performScrollTo().performClick()
             compose.onNodeWithText("Réintégrer ce point aux calculs").performScrollTo().performClick()
             compose.onNodeWithTag("health-point-confirm").performScrollTo().performClick()
             compose.waitUntil(15000) { data.corrections().history.size==2 }

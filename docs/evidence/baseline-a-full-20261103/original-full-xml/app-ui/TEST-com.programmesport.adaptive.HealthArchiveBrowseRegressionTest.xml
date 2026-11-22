@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.HealthArchiveBrowseRegressionTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:27:28.637Z" hostname="9539f5c5dc39" time="0.431">
+  <properties/>
+  <testcase name="warmIndexDoesNotDecodePagesAndLaterWindowsBackfillIndependently" classname="com.programmesport.adaptive.HealthArchiveBrowseRegressionTest" time="0.169"/>
+  <testcase name="overviewDoesNotRetainEmbeddedExerciseSamplesAndDetailStillHasEveryPoint" classname="com.programmesport.adaptive.HealthArchiveBrowseRegressionTest" time="0.106"/>
+  <testcase name="limitedOverviewCannotClaimAnEmptyOrCompletePeriod" classname="com.programmesport.adaptive.HealthArchiveBrowseRegressionTest" time="0.024"/>
+  <testcase name="marchActivityReceivedAndModifiedInOctoberStaysInMarchAfterReopen" classname="com.programmesport.adaptive.HealthArchiveBrowseRegressionTest" time="0.026"/>
+  <testcase name="detailWindowsKeepExactSourcePathsAndEveryBoundaryPointOnce" classname="com.programmesport.adaptive.HealthArchiveBrowseRegressionTest" time="0.094"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

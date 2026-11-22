@@ -1,0 +1,418 @@
+{
+  "mode": "apply",
+  "base": "792d4d0fced927445af0071383cedd4016de0faa",
+  "central": "/workspace/reception-guard",
+  "bundle": "/workspace/d47-ready-792-ignfixture",
+  "qualification": "/workspace/qualification-d47-792-ignfixture",
+  "manifestSha256": "aa5d80214ac5c71fbd3226a48650f3603d5868374bbf0572375a198f0ee25467",
+  "appliedPatches": [
+    {
+      "index": 1,
+      "sha256": "a28da9714cb57db6b654695c2b2947e55009bca71603d156367adbb2c9700e9e",
+      "name": "01-transport.patch"
+    },
+    {
+      "index": 2,
+      "sha256": "aec3c0bb2a359b10175ea255ebde466d2997d4204fecf6f599fe8cf7a30b014c",
+      "name": "02-cache.patch"
+    },
+    {
+      "index": 3,
+      "sha256": "9ea4eacfcc27f5ccab7e0a888cdd3280a9bbf70aacc27bc4f2f86eed230bb8d9",
+      "name": "03-renderer.patch"
+    },
+    {
+      "index": 4,
+      "sha256": "dc66e87e9425ad621f6a2ac8e14818b20b65e2c31f409afa2589ab531c06a883",
+      "name": "04-navigation.patch"
+    },
+    {
+      "index": 5,
+      "sha256": "4dd6552bbcdbda8c12a230231fd02e63dd2d2656bd6e7dd07ec355dd71a2ee65",
+      "name": "05-viewport-readiness.patch"
+    },
+    {
+      "index": 6,
+      "sha256": "434c14a57904b9b68a5209bd8dc8e27f56dc7cb9b00830fd461389cecda818bc",
+      "name": "06-regional-explicit-download.patch.patch"
+    },
+    {
+      "index": 7,
+      "sha256": "5df1868c18f453a80a70a4fa86255aa54e1ff9b129c36d2f3746101fb1c71448",
+      "name": "07-d47-explicit-sdk-transport-review.patch.patch"
+    },
+    {
+      "index": 8,
+      "sha256": "83abb3f1fdbd4eef24c6b1ef5477932037453c7122e5432f5e81eec5946367fe",
+      "name": "08-d47-regional-offline.patch.patch"
+    },
+    {
+      "index": 9,
+      "sha256": "8dd37d0836d19dab51eef78a69c8f520078749677a60ac5339dc53502a8eca49",
+      "name": "09-d47-openmaptiles-local.patch.patch"
+    },
+    {
+      "index": 10,
+      "sha256": "07824a287834c3f93117281db39929379c9beedaec97fe0f101da514771f7a40",
+      "name": "10-regional-download-android.patch.patch"
+    },
+    {
+      "index": 11,
+      "sha256": "6c1ba3cae109594dd74495a1cae54a24e0b3fe75d097449276167d72db0bd7d8",
+      "name": "11-regional-download-parent-zooms.patch.patch"
+    },
+    {
+      "index": 12,
+      "sha256": "e51fdf9a495c3c5c76fdb7c8a6148baee99bfc28518354d7b78d1749bf43d362",
+      "name": "12-5e2181cd0762937431270691d6439d4c0ce05bbf.patch"
+    },
+    {
+      "index": 13,
+      "sha256": "b8f023661aa51672d32c8c52e95cb984a60129b62174a42148bc41212bdb7373",
+      "name": "13-b01aea2912566a931e903fff14b5af8220dcb443.patch"
+    },
+    {
+      "index": 14,
+      "sha256": "4a6013809368db139b349b746f342068e2f0127ce6bc30410bf809c68c4bd72d",
+      "name": "14-d47-regional-ui.patch.patch"
+    },
+    {
+      "index": 15,
+      "sha256": "eb9a32353b750b48871335b45ca30c75c627243ebac6c64dbf75d816b170597f",
+      "name": "15-d47-reviewed-plan-guard.patch"
+    },
+    {
+      "index": 16,
+      "sha256": "154ebe43a1c6e67e57967ca3f9e913017722a7b92cda970a2b2d05a2764f5ada",
+      "name": "16-d47-regional-renderer-fix.patch"
+    },
+    {
+      "index": 17,
+      "sha256": "324322ea379be3794354c47be8d637bb3a6cbe2aff81d07f9361cbd64bd18c6f",
+      "name": "17-verified-gradle-locks.patch"
+    },
+    {
+      "index": 18,
+      "sha256": "6d12e39cceb7e21be1aef65245af0026494c585af6887c92bb10999275d1c134",
+      "name": "18-regional-download-accessibility.patch"
+    },
+    {
+      "index": 19,
+      "sha256": "5b118267db94d671cf895e1a29945130a56c2038474a55b027b1573fca60ecff",
+      "name": "19-d47-sdk-diagnostic-card-compile.patch"
+    },
+    {
+      "index": 20,
+      "sha256": "b3875ea4006cc269d9267180350769fffe6532fc3c4ea112d3dc92fa66fe4bba",
+      "name": "20-d47-transport-preparation-diagnostics.patch"
+    },
+    {
+      "index": 21,
+      "sha256": "3239641c599045d6213ef473cd86b61a56a6363bc2acb732c50fc086d108c87b",
+      "name": "21-ofm-explicit-ign-refusal.patch"
+    },
+    {
+      "index": 22,
+      "sha256": "9cd1b333fd07fc352267ae4e7fcb4a33e6b48ac887ac8ca67d4d345d5f04dd1e",
+      "name": "22-d47-native-lifetime-named-fetch.patch"
+    },
+    {
+      "index": 23,
+      "sha256": "cbb4e528efc2131d121496397f4371ed045f342a64222d1eb7abef6b9e36991b",
+      "name": "23-ofm-stateflow-lint-fix.patch"
+    },
+    {
+      "index": 24,
+      "sha256": "d280e76e7d82c89bd54215c9216f2c439efb59f475704ff49ed2530e8fa55355",
+      "name": "24-map-layers-d47-vector-oracle.patch"
+    },
+    {
+      "index": 25,
+      "sha256": "834fd20e7e6e514b8bc13460d868902c743b1029e0f2aa294c3e93de7cc22d1e",
+      "name": "25-map-background-download-fixture.patch"
+    },
+    {
+      "index": 26,
+      "sha256": "781446503660be9a9d7b77e5e12e050b4a8a05c686c040c5f52476e6fb29d4fc",
+      "name": "26-map-background-explicit-ign.patch"
+    }
+  ],
+  "centralModifiedByThisScript": true,
+  "status": "applied-and-verified-not-committed",
+  "snapshotSha256": "6b942ef1b140c99ffa1424bb864c4271a2111f2b34f420a0794f2b8440c2be3b",
+  "frozenInputs": 3183,
+  "patchesVerified": 26,
+  "scopeFiles": 87,
+  "orderedPatches": [
+    {
+      "index": 1,
+      "name": "01-transport.patch",
+      "sha256": "a28da9714cb57db6b654695c2b2947e55009bca71603d156367adbb2c9700e9e"
+    },
+    {
+      "index": 2,
+      "name": "02-cache.patch",
+      "sha256": "aec3c0bb2a359b10175ea255ebde466d2997d4204fecf6f599fe8cf7a30b014c"
+    },
+    {
+      "index": 3,
+      "name": "03-renderer.patch",
+      "sha256": "9ea4eacfcc27f5ccab7e0a888cdd3280a9bbf70aacc27bc4f2f86eed230bb8d9"
+    },
+    {
+      "index": 4,
+      "name": "04-navigation.patch",
+      "sha256": "dc66e87e9425ad621f6a2ac8e14818b20b65e2c31f409afa2589ab531c06a883"
+    },
+    {
+      "index": 5,
+      "name": "05-viewport-readiness.patch",
+      "sha256": "4dd6552bbcdbda8c12a230231fd02e63dd2d2656bd6e7dd07ec355dd71a2ee65"
+    },
+    {
+      "index": 6,
+      "name": "06-regional-explicit-download.patch.patch",
+      "sha256": "434c14a57904b9b68a5209bd8dc8e27f56dc7cb9b00830fd461389cecda818bc"
+    },
+    {
+      "index": 7,
+      "name": "07-d47-explicit-sdk-transport-review.patch.patch",
+      "sha256": "5df1868c18f453a80a70a4fa86255aa54e1ff9b129c36d2f3746101fb1c71448"
+    },
+    {
+      "index": 8,
+      "name": "08-d47-regional-offline.patch.patch",
+      "sha256": "83abb3f1fdbd4eef24c6b1ef5477932037453c7122e5432f5e81eec5946367fe"
+    },
+    {
+      "index": 9,
+      "name": "09-d47-openmaptiles-local.patch.patch",
+      "sha256": "8dd37d0836d19dab51eef78a69c8f520078749677a60ac5339dc53502a8eca49"
+    },
+    {
+      "index": 10,
+      "name": "10-regional-download-android.patch.patch",
+      "sha256": "07824a287834c3f93117281db39929379c9beedaec97fe0f101da514771f7a40"
+    },
+    {
+      "index": 11,
+      "name": "11-regional-download-parent-zooms.patch.patch",
+      "sha256": "6c1ba3cae109594dd74495a1cae54a24e0b3fe75d097449276167d72db0bd7d8"
+    },
+    {
+      "index": 12,
+      "name": "12-5e2181cd0762937431270691d6439d4c0ce05bbf.patch",
+      "sha256": "e51fdf9a495c3c5c76fdb7c8a6148baee99bfc28518354d7b78d1749bf43d362"
+    },
+    {
+      "index": 13,
+      "name": "13-b01aea2912566a931e903fff14b5af8220dcb443.patch",
+      "sha256": "b8f023661aa51672d32c8c52e95cb984a60129b62174a42148bc41212bdb7373"
+    },
+    {
+      "index": 14,
+      "name": "14-d47-regional-ui.patch.patch",
+      "sha256": "4a6013809368db139b349b746f342068e2f0127ce6bc30410bf809c68c4bd72d"
+    },
+    {
+      "index": 15,
+      "name": "15-d47-reviewed-plan-guard.patch",
+      "sha256": "eb9a32353b750b48871335b45ca30c75c627243ebac6c64dbf75d816b170597f"
+    },
+    {
+      "index": 16,
+      "name": "16-d47-regional-renderer-fix.patch",
+      "sha256": "154ebe43a1c6e67e57967ca3f9e913017722a7b92cda970a2b2d05a2764f5ada"
+    },
+    {
+      "index": 17,
+      "name": "17-verified-gradle-locks.patch",
+      "sha256": "324322ea379be3794354c47be8d637bb3a6cbe2aff81d07f9361cbd64bd18c6f"
+    },
+    {
+      "index": 18,
+      "name": "18-regional-download-accessibility.patch",
+      "sha256": "6d12e39cceb7e21be1aef65245af0026494c585af6887c92bb10999275d1c134"
+    },
+    {
+      "index": 19,
+      "name": "19-d47-sdk-diagnostic-card-compile.patch",
+      "sha256": "5b118267db94d671cf895e1a29945130a56c2038474a55b027b1573fca60ecff"
+    },
+    {
+      "index": 20,
+      "name": "20-d47-transport-preparation-diagnostics.patch",
+      "sha256": "b3875ea4006cc269d9267180350769fffe6532fc3c4ea112d3dc92fa66fe4bba"
+    },
+    {
+      "index": 21,
+      "name": "21-ofm-explicit-ign-refusal.patch",
+      "sha256": "3239641c599045d6213ef473cd86b61a56a6363bc2acb732c50fc086d108c87b"
+    },
+    {
+      "index": 22,
+      "name": "22-d47-native-lifetime-named-fetch.patch",
+      "sha256": "9cd1b333fd07fc352267ae4e7fcb4a33e6b48ac887ac8ca67d4d345d5f04dd1e"
+    },
+    {
+      "index": 23,
+      "name": "23-ofm-stateflow-lint-fix.patch",
+      "sha256": "cbb4e528efc2131d121496397f4371ed045f342a64222d1eb7abef6b9e36991b"
+    },
+    {
+      "index": 24,
+      "name": "24-map-layers-d47-vector-oracle.patch",
+      "sha256": "d280e76e7d82c89bd54215c9216f2c439efb59f475704ff49ed2530e8fa55355"
+    },
+    {
+      "index": 25,
+      "name": "25-map-background-download-fixture.patch",
+      "sha256": "834fd20e7e6e514b8bc13460d868902c743b1029e0f2aa294c3e93de7cc22d1e"
+    },
+    {
+      "index": 26,
+      "name": "26-map-background-explicit-ign.patch",
+      "sha256": "781446503660be9a9d7b77e5e12e050b4a8a05c686c040c5f52476e6fb29d4fc"
+    }
+  ],
+  "centralBeforeHead": "12234a57f35383a858710cad9c007a80dc6dac82",
+  "allPreimagesEqualBase": true,
+  "locks": {
+    "checks": {
+      "sameLockfiles": true,
+      "onlyAppLockMayChange": true,
+      "otherConfigurationsAndHistoryPreserved": true,
+      "allFiveTargetsResolved": true,
+      "noNewCoordinateVersion": true,
+      "existingTargetModuleVersionsUnchanged": true,
+      "noNonTargetMembershipAddedOrRemoved": true
+    },
+    "targetMembershipChanges": {
+      "debugAndroidTestCompileClasspath": {
+        "added": [
+          "com.squareup.okhttp3:okhttp:4.12.0",
+          "com.squareup.okio:okio-jvm:3.6.0",
+          "com.squareup.okio:okio:3.6.0",
+          "org.jetbrains.kotlin:kotlin-stdlib-common:2.4.20",
+          "org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.9.10",
+          "org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.9.10"
+        ],
+        "removed": []
+      },
+      "debugCompileClasspath": {
+        "added": [
+          "com.squareup.okhttp3:okhttp:4.12.0",
+          "com.squareup.okio:okio-jvm:3.6.0",
+          "com.squareup.okio:okio:3.6.0",
+          "org.jetbrains.kotlin:kotlin-stdlib-common:2.4.20",
+          "org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.9.10",
+          "org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.9.10"
+        ],
+        "removed": []
+      },
+      "debugUnitTestCompileClasspath": {
+        "added": [
+          "com.squareup.okhttp3:okhttp:4.12.0",
+          "com.squareup.okio:okio-jvm:3.6.0",
+          "com.squareup.okio:okio:3.6.0",
+          "org.jetbrains.kotlin:kotlin-stdlib-common:2.4.20",
+          "org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.9.10",
+          "org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.9.10"
+        ],
+        "removed": []
+      },
+      "previewCompileClasspath": {
+        "added": [
+          "com.squareup.okhttp3:okhttp:4.12.0",
+          "com.squareup.okio:okio-jvm:3.6.0",
+          "com.squareup.okio:okio:3.6.0",
+          "org.jetbrains.kotlin:kotlin-stdlib-common:2.4.20",
+          "org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.9.10",
+          "org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.9.10"
+        ],
+        "removed": []
+      },
+      "releaseCompileClasspath": {
+        "added": [
+          "com.squareup.okhttp3:okhttp:4.12.0",
+          "com.squareup.okio:okio-jvm:3.6.0",
+          "com.squareup.okio:okio:3.6.0",
+          "org.jetbrains.kotlin:kotlin-stdlib-common:2.4.20",
+          "org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.9.10",
+          "org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.9.10"
+        ],
+        "removed": []
+      }
+    }
+  },
+  "actualD47GatePassed": true,
+  "preflightVerified": true,
+  "postApplicationLocks": {
+    "checks": {
+      "sameLockfiles": true,
+      "onlyAppLockMayChange": true,
+      "otherConfigurationsAndHistoryPreserved": true,
+      "allFiveTargetsResolved": true,
+      "noNewCoordinateVersion": true,
+      "existingTargetModuleVersionsUnchanged": true,
+      "noNonTargetMembershipAddedOrRemoved": true
+    },
+    "targetMembershipChanges": {
+      "debugAndroidTestCompileClasspath": {
+        "added": [
+          "com.squareup.okhttp3:okhttp:4.12.0",
+          "com.squareup.okio:okio-jvm:3.6.0",
+          "com.squareup.okio:okio:3.6.0",
+          "org.jetbrains.kotlin:kotlin-stdlib-common:2.4.20",
+          "org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.9.10",
+          "org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.9.10"
+        ],
+        "removed": []
+      },
+      "debugCompileClasspath": {
+        "added": [
+          "com.squareup.okhttp3:okhttp:4.12.0",
+          "com.squareup.okio:okio-jvm:3.6.0",
+          "com.squareup.okio:okio:3.6.0",
+          "org.jetbrains.kotlin:kotlin-stdlib-common:2.4.20",
+          "org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.9.10",
+          "org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.9.10"
+        ],
+        "removed": []
+      },
+      "debugUnitTestCompileClasspath": {
+        "added": [
+          "com.squareup.okhttp3:okhttp:4.12.0",
+          "com.squareup.okio:okio-jvm:3.6.0",
+          "com.squareup.okio:okio:3.6.0",
+          "org.jetbrains.kotlin:kotlin-stdlib-common:2.4.20",
+          "org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.9.10",
+          "org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.9.10"
+        ],
+        "removed": []
+      },
+      "previewCompileClasspath": {
+        "added": [
+          "com.squareup.okhttp3:okhttp:4.12.0",
+          "com.squareup.okio:okio-jvm:3.6.0",
+          "com.squareup.okio:okio:3.6.0",
+          "org.jetbrains.kotlin:kotlin-stdlib-common:2.4.20",
+          "org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.9.10",
+          "org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.9.10"
+        ],
+        "removed": []
+      },
+      "releaseCompileClasspath": {
+        "added": [
+          "com.squareup.okhttp3:okhttp:4.12.0",
+          "com.squareup.okio:okio-jvm:3.6.0",
+          "com.squareup.okio:okio:3.6.0",
+          "org.jetbrains.kotlin:kotlin-stdlib-common:2.4.20",
+          "org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.9.10",
+          "org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.9.10"
+        ],
+        "removed": []
+      }
+    }
+  }
+}

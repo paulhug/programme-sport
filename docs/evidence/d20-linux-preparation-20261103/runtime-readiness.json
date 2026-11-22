@@ -1,0 +1,13 @@
+{
+  "command": "python3 tools/native-durability/build_d20_candidate.py readiness",
+  "exit": 2,
+  "observation": {
+    "key_configuration_complete": false,
+    "configured_variable_names": [],
+    "certificate_checked": false,
+    "build_started": false
+  },
+  "signature_performed": false,
+  "apk_assembled": false,
+  "workflow_activated": false
+}

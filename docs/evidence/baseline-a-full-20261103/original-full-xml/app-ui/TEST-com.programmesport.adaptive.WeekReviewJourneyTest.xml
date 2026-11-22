@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.WeekReviewJourneyTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:48:52.420Z" hostname="9539f5c5dc39" time="8.771">
+  <properties/>
+  <testcase name="changedJournalRemovesTheOldP4PreviewBeforeAnyConfirmation" classname="com.programmesport.adaptive.WeekReviewJourneyTest" time="2.569"/>
+  <testcase name="sourceAndRecreationRetainReviewAndJournalCorrectionReplacesDisplayedFacts" classname="com.programmesport.adaptive.WeekReviewJourneyTest" time="1.118"/>
+  <testcase name="copilotAdoptionOpensTheCanonicalPlannedActivityAndItsStartPreview" classname="com.programmesport.adaptive.WeekReviewJourneyTest" time="2.084"/>
+  <testcase name="copilotReceivesTheReviewedPeriodAndBackRestoresItsSectionAfterRecreation" classname="com.programmesport.adaptive.WeekReviewJourneyTest" time="1.048"/>
+  <testcase name="dark360PreviewDoesNotWrite" classname="com.programmesport.adaptive.WeekReviewJourneyTest" time="0.65"/>
+  <testcase name="light360PreviewDoesNotWrite" classname="com.programmesport.adaptive.WeekReviewJourneyTest" time="0.58"/>
+  <testcase name="largeTextPreviewDoesNotWrite" classname="com.programmesport.adaptive.WeekReviewJourneyTest" time="0.71"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

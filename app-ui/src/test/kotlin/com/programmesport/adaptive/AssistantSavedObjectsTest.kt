@@ -57,7 +57,7 @@ class AssistantSavedObjectsTest {
             repo.put("activity",a.id,Codec.json.encodeToString(a),now)
         }) { _,state,turn->
         assertEquals(1,state.activities.size);assertEquals("watch",turn.actions.single().target)
-        assertNotEquals(state.rawActivities.single().id,turn.actions.single().target)
+        assertNotEquals(state.values<com.programmesport.RawActivityObservation>("raw_activity").single().id,turn.actions.single().target)
     }
     @Test fun measurementsAndPainHaveLinksToTheirPersistedRecords()=checkSaved(
         listOf(AssistantIntent.Measurement("weight",80.0,"kg",now),AssistantIntent.PainReport("genou","gauche",3,now))) { _,state,turn->

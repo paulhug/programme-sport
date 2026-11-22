@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.NarrationConsentReceptionTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-11-01T18:30:40.703Z" hostname="307fb7d058d1" time="0.075">
+  <properties/>
+  <testcase name="withdrawingTheNarratorConsentHidesAnAlreadyDisplayedHealthNarrative" classname="com.programmesport.adaptive.NarrationConsentReceptionTest" time="0.072"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

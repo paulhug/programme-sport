@@ -1,0 +1,83 @@
+{
+  "frozen": true,
+  "contracts": [
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.DigitalBodyFirstUsefulStateTest",
+      "declaredTestMethods": [
+        "exactJournalAbsenceIsReadableWhileNativeFigurePreparationIsStillBlockedOffMain",
+        "regionOpensWithCanonicalNameAndCachesExactHistoryOnlyForItsSnapshot"
+      ],
+      "sdkMultiplicity": 1,
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/DigitalBodyFirstUsefulStateTest.kt"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.DigitalBodyJourneyTest",
+      "declaredTestMethods": [
+        "twoYearsOfBodyAreTraversedAndEveryOpeningReturnsToTheRegion",
+        "dark",
+        "large",
+        "anEmptyJournalLightsNothingAndSaysSo",
+        "regionsAndLayersExposeOpenAndAskTalkBackActions",
+        "reducedMotionKeepsTheBodyReadable"
+      ],
+      "sdkMultiplicity": 1,
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/DigitalBodyJourneyTest.kt"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.DigitalBodyComparisonAccessibilityTest",
+      "declaredTestMethods": [
+        "comparisonIsOneNamedSwitchWhoseActionAndRestorationKeepTheComparisonAtLargeText"
+      ],
+      "sdkMultiplicity": 1,
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/DigitalBodyComparisonAccessibilityTest.kt"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.BodyAmbitionHostJourneyTest",
+      "declaredTestMethods": [
+        "canonicalRequirementsOpenTheirAmbitionAndReturnToTheSameRegionAt200Percent",
+        "canonicalRequirementsKeepTheSameReturnInDarkAt200Percent"
+      ],
+      "sdkMultiplicity": 1,
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/BodyAmbitionHostJourneyTest.kt"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.BodyAmbitionHostRevisionTest",
+      "declaredTestMethods": [
+        "rawHeadsRefreshTheBodyEvenWhenDashboardRowsNeverChange"
+      ],
+      "sdkMultiplicity": 1,
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/BodyAmbitionHostRevisionTest.kt"
+    }
+  ],
+  "pending": [],
+  "extraTasks": [
+    ":app-ui:compileDebugAndroidTestKotlin",
+    ":app-ui:lintDebug"
+  ],
+  "limits": [
+    "Body app12 only; retain other31 parent host cases at their actual source",
+    "No device or native collector execution; no global full claim"
+  ],
+  "source": "83415aad58f67e2031fcca7975827b9fa2c6917f",
+  "phase2": {
+    "app-ui": [
+      "com.programmesport.adaptive.DigitalBodyFirstUsefulStateTest",
+      "com.programmesport.adaptive.DigitalBodyJourneyTest",
+      "com.programmesport.adaptive.DigitalBodyComparisonAccessibilityTest",
+      "com.programmesport.adaptive.BodyAmbitionHostJourneyTest",
+      "com.programmesport.adaptive.BodyAmbitionHostRevisionTest"
+    ]
+  },
+  "sourceFiles": {
+    "com.programmesport.adaptive.DigitalBodyFirstUsefulStateTest": "app-ui/src/test/kotlin/com/programmesport/adaptive/DigitalBodyFirstUsefulStateTest.kt",
+    "com.programmesport.adaptive.DigitalBodyJourneyTest": "app-ui/src/test/kotlin/com/programmesport/adaptive/DigitalBodyJourneyTest.kt",
+    "com.programmesport.adaptive.DigitalBodyComparisonAccessibilityTest": "app-ui/src/test/kotlin/com/programmesport/adaptive/DigitalBodyComparisonAccessibilityTest.kt",
+    "com.programmesport.adaptive.BodyAmbitionHostJourneyTest": "app-ui/src/test/kotlin/com/programmesport/adaptive/BodyAmbitionHostJourneyTest.kt",
+    "com.programmesport.adaptive.BodyAmbitionHostRevisionTest": "app-ui/src/test/kotlin/com/programmesport/adaptive/BodyAmbitionHostRevisionTest.kt"
+  }
+}

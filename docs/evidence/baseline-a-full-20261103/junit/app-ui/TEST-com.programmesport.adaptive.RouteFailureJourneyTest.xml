@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.RouteFailureJourneyTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:41:44.316Z" hostname="9539f5c5dc39" time="0.439">
+  <properties/>
+  <testcase name="bicycleBanReachesTheScreenWithItsMeasuredMetresAndNoReplacement" classname="com.programmesport.adaptive.RouteFailureJourneyTest" time="0.199"/>
+  <testcase name="recordedFootBanReachesTheLoopScreenWithoutAnyReplacement" classname="com.programmesport.adaptive.RouteFailureJourneyTest" time="0.176"/>
+  <testcase name="failedServicesNeverOfferAnInventedLoopAndRetryKeepsTheRequest" classname="com.programmesport.adaptive.RouteFailureJourneyTest" time="0.061"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,4 @@
+QUALIFICATION_TEST_STARTED aFreshCachedObservationFromThePauseCannotAnchorTheResumedRecording(com.programmesport.adaptive.OutdoorRecordingAcquisitionEpochTest)
+Intent = Intent { act=android.location.MODE_CHANGED (has extras) }; Matching wrappers: []
+QUALIFICATION_TEST_FINISHED aFreshCachedObservationFromThePauseCannotAnchorTheResumedRecording(com.programmesport.adaptive.OutdoorRecordingAcquisitionEpochTest)
+QUALIFICATION_RESULT com.programmesport.adaptive.OutdoorRecordingAcquisitionEpochTest tests=1 failures=0 ignored=0 milliseconds=4331

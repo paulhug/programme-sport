@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.RouteOrderedServiceTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:05:32.367Z" hostname="9539f5c5dc39" time="0.023">
+  <properties/>
+  <testcase name="sameWaypointIdWithNewCoordinatesRejectsLateOldGeometryAfterInvalidation" classname="com.programmesport.RouteOrderedServiceTest" time="0.005"/>
+  <testcase name="aSuccessfulLaterLegRemainsAPartialRouteWithItsOwnOrigin" classname="com.programmesport.RouteOrderedServiceTest" time="0.003"/>
+  <testcase name="editedLastStopReusesTheUnchangedFirstLeg" classname="com.programmesport.RouteOrderedServiceTest" time="0.002"/>
+  <testcase name="anAutomaticallyDisplayedCompleteRouteSurvivesAFailedNewCalculation" classname="com.programmesport.RouteOrderedServiceTest" time="0.003"/>
+  <testcase name="aFailedOrPartialReplacementDoesNotDiscardTheExplicitlyRetainedRoute" classname="com.programmesport.RouteOrderedServiceTest" time="0.004"/>
+  <testcase name="failedLegIsNamedAndRetryReusesGoodGeometryWithoutAnotherNetworkCall" classname="com.programmesport.RouteOrderedServiceTest" time="0.002"/>
+  <testcase name="autocompleteDisambiguatesAndBiasesNearbyWithoutInventingCoordinates" classname="com.programmesport.RouteOrderedServiceTest" time="0.002"/>
+  <testcase name="controllerKeepsOrderedDestinationAndValidatesEachLegWithoutLoopTarget" classname="com.programmesport.RouteOrderedServiceTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

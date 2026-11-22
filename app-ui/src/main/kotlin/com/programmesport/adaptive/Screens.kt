@@ -15,12 +15,16 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -54,7 +58,7 @@ fun OverviewProgressScreen(
         Page(goal.name, "Progression observée · chaque source garde sa propre série") {
             Secondary("Revenir aux objectifs et mesures") { opened = null }
             SignatureSurface(SignatureTone.CALM) {
-                Overline("Votre objectif · ${goalLabel(goal.status)}")
+                Overline("Ton objectif · ${goalLabel(goal.status)}")
                 Text(goal.name, style=MaterialTheme.typography.headlineLarge)
                 Text(goal.target?.let { "Cible : ${number(it)} ${goal.unit}" } ?: "Sans cible chiffrée", style=MaterialTheme.typography.titleMedium)
                 goal.deadline?.let { Empty("Échéance choisie : ${GoalDates.display(it)}") }
@@ -76,7 +80,7 @@ fun OverviewProgressScreen(
         }
         return
     }
-    Page("Votre progression", "Les mesures observées restent distinctes des estimations.") {
+    Page("Ta progression", "Les mesures observées restent distinctes des estimations.") {
         SignatureSurface(SignatureTone.CALM) {
             Overline("Objectifs et mesures")
             Text("Des repères pour avancer.",style=MaterialTheme.typography.displaySmall)
@@ -86,7 +90,7 @@ fun OverviewProgressScreen(
         }
         ObservationProgressPanel(state.observations,editMeasure,deleteMeasure)
         SectionHeader("Objectifs")
-        if(state.goals.isEmpty()) EmptyState(SportIcons.Goals,"Un prochain cap à choisir","Ajoutez un objectif mesurable ou une intention d’entretien.")
+        if(state.goals.isEmpty()) EmptyState(SportIcons.Goals,"Un prochain cap à choisir","Ajoute un objectif mesurable ou une intention d’entretien.")
         state.goals.sortedByDescending {it.modified}.forEach { goal ->
             Card(onClick={opened=goal.id},modifier=Modifier.fillMaxWidth().testTag("progress-goal-${goal.id}"),shape=RoundedCornerShape(26.dp),
                 colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.surfaceContainerLow)) {
@@ -105,7 +109,7 @@ fun OverviewProgressScreen(
         }
         WideButton("Ajouter un objectif",onClick=newGoal)
         ListRow("","Équilibre des qualités","Contributions des activités · résultats par mouvement · indices du modèle",icon=SportIcons.Progress,onClick=openQualities)
-        Empty("Les indices du modèle expliquent la sélection des séances ; ils ne mesurent pas votre état de santé.")
+        Empty("Les indices du modèle expliquent la sélection des séances ; ils ne mesurent pas ton état de santé.")
     }
 }
 
@@ -154,58 +158,73 @@ fun HistoryScreen(
     var deleting by remember { mutableStateOf<Activity?>(null) }
     var inspectedActivity by rememberSaveable { mutableStateOf<String?>(null) }
     var correctingBenchmark by rememberSaveable { mutableStateOf<String?>(null) }
-    Page("Journal", "Votre histoire sportive, activité par activité.") {
+    Page("Journal", "Ton histoire sportive, activité par activité.") {
         Secondary("Revenir à la progression", back)
-        SignatureSurface(SignatureTone.CALM) {
-            Overline("LE JOURNAL SPORTIF")
-            Text("${state.activities.size}", style = MaterialTheme.typography.displayMedium, fontWeight = FontWeight.Bold)
-            Text("activités enregistrées", style = MaterialTheme.typography.titleMedium)
-            Text("Recherchez une séance, retrouvez ses résultats, corrigez vos repères.", style = MaterialTheme.typography.bodyMedium)
-        }
-        if (state.activities.isEmpty()) EmptyState(SportIcons.Archive, "Aucune activité enregistrée", "Vos séances réalisées ou prévues apparaîtront ici.")
-        OutlinedTextField(query, { query = it; count = 30 }, label = { Text("Sport, exercice, date, source ou note…") }, modifier = Modifier.fillMaxWidth().testTag("activity-history-search"))
+        // Refonte (19/11) : une liste à la Samsung Health. Le nombre d'activités en une ligne, une recherche en pilule,
+        // puis une ligne par activité : sport, date, chiffres clés ; toucher ouvre la fiche, les actions rares dans « ⋯ ».
+        Text("${state.activities.size} activité${if (state.activities.size > 1) "s" else ""} dans ton journal", style = MaterialTheme.typography.titleMedium)
+        if (state.activities.isEmpty()) EmptyState(SportIcons.Archive, "Aucune activité enregistrée", "Tes séances réalisées ou prévues apparaîtront ici.")
+        TextField(query, { query = it; count = 30 }, placeholder = { Text("Sport, exercice, date, source ou note…") }, singleLine = true,
+            leadingIcon = { Icon(SportIcons.Search, null) }, shape = RoundedCornerShape(28.dp),
+            colors = TextFieldDefaults.colors(focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent,
+                focusedContainerColor = MaterialTheme.colorScheme.surfaceContainer, unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainer),
+            modifier = Modifier.fillMaxWidth().testTag("activity-history-search"))
         Choose("Sport", sport, linkedMapOf("all" to "Tous les sports") + state.activities.map { it.sport }.distinct().associateWith { sportName(it) }) { sport = it; count = 30 }
-        Text("${matching.size} activités trouvées", style = MaterialTheme.typography.labelLarge)
+        Text("${matching.size} activités trouvées", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
         matching.take(count)
             .forEachIndexed { index, a ->
                 val month = ActivityCivilTime.at(a).format(java.time.format.DateTimeFormatter.ofPattern("MMMM yyyy", java.util.Locale.FRENCH))
                 val previous = matching.getOrNull(index - 1)?.let { old -> ActivityCivilTime.at(old).format(java.time.format.DateTimeFormatter.ofPattern("MMMM yyyy", java.util.Locale.FRENCH)) }
-                if (month != previous) Overline(month)
+                if (month != previous) Overline(month.replaceFirstChar { it.titlecase(java.util.Locale.FRENCH) })
                 key(a.id) {
-                Surface(shape = RoundedCornerShape(28.dp), color = MaterialTheme.colorScheme.surfaceContainerLow, modifier = Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Surface(shape = Calm.cardShape, color = MaterialTheme.colorScheme.surfaceContainerLow, modifier = Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(start = 16.dp, end = 4.dp, top = 6.dp, bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    var menu by remember { mutableStateOf(false) }
+                    val open = { if (a.state == ActivityState.PLANNED && a.targets.isNotEmpty()) edit(a) else inspectedActivity = a.id }
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Icon(SportIcons.Today, null, tint = MaterialTheme.colorScheme.primary)
-                        Text(sportName(a.sport), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
-                        Text(
-                            listOfNotNull(
-                                ActivityOutcome.of(a.state.name)?.titleFr ?: ActivityFacts.shortFr(a.state),
-                                ActivityOutcome.CORRECTED_FR.takeIf { a.corrected },
-                            ).joinToString(" · "),
-                            style = MaterialTheme.typography.labelMedium,
-                            modifier = Modifier.testTag("activity-history-state-${a.id}"),
-                        )
+                        // Toute la ligne ouvre la fiche (une séance prévue ouvre sa feuille complète).
+                        Row(Modifier.weight(1f).clip(RoundedCornerShape(14.dp)).clickable(onClickLabel = "Voir l’activité et ses sources", onClick = open)
+                            .padding(vertical = 6.dp).testTag("activity-history-detail-${a.id}"),
+                            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            // Une sortie montre la vignette de son tracé ; les autres activités, leur pastille.
+                            val badge: @Composable () -> Unit = { IconBadge(SportIcons.Today, MaterialTheme.colorScheme.primary, 40.dp) }
+                            outdoorTraceIdentity(a)?.let { TraceRowThumb2027(it, universe(Universe.OUTDOOR).accent, badge) } ?: badge()
+                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                Text(sportName(a.sport), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                                Text(activityDateLabel(a), Modifier.testTag("activity-history-time-${a.id}"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                            // Les chiffres clés à droite, comme une tuile de séance : distance, sinon durée.
+                            Column(horizontalAlignment = Alignment.End) {
+                                val headline = a.distanceM?.let { "${number(it/1000)} km" } ?: a.duration?.let { HumanDuration.seconds(it.toLong()) }
+                                Text(headline ?: "—", style = SportType.metric.copy(fontSize = 22.sp, lineHeight = 24.sp))
+                                if (a.distanceM != null) a.duration?.let { Text(HumanDuration.seconds(it.toLong()), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                            }
+                        }
+                        Box {
+                            IconButton({ menu = true }, Modifier.semantics { contentDescription = "Plus d’actions pour cette activité" }) { Icon(SportIcons.More, null) }
+                            DropdownMenu(menu, { menu = false }) {
+                                if (state.benchmarks.any { it.id == a.id }) {
+                                    if (state.benchmarks.any { it.id == a.id && it.result != null })
+                                        DropdownMenuItem({ Text("Corriger le score du test") }, { menu = false; correctingBenchmark = a.id })
+                                } else DropdownMenuItem({ Text("Corriger les informations") }, { menu = false; edit(a) })
+                                DropdownMenuItem({ Text("Supprimer cette activité") }, { menu = false; deleting = a }, Modifier.testTag("activity-list-delete-${a.id}"))
+                            }
+                        }
                     }
-                    Text(activityDateLabel(a), Modifier.testTag("activity-history-time-${a.id}"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    TextButton({deleting=a},Modifier.testTag("activity-list-delete-${a.id}")) {Text("Supprimer cette activité")}
-                    if (a.reviewState == ReviewState.TO_REVIEW || a.conflicts.isNotEmpty()) Text(
-                        if (a.conflicts.isNotEmpty()) "Valeurs source en conflit · activité à relire" else "Activité à relire · données à vérifier",
-                        Modifier.testTag("activity-history-review-${a.id}"), color = MaterialTheme.colorScheme.tertiary,
-                        style = MaterialTheme.typography.labelLarge)
                     Text(
                         listOfNotNull(
-                                a.duration?.let { "${HumanDuration.seconds(it.toLong())}" },
-                                a.distanceM?.let { "${number(it/1000)} km" },
-                                a.rpe?.let { "RPE ${number(it)}" },
-                            )
-                            .joinToString(" · ")
-                            .ifBlank { "Durée, distance et RPE inconnus" }
+                            ActivityOutcome.of(a.state.name)?.titleFr ?: ActivityFacts.shortFr(a.state),
+                            ActivityOutcome.CORRECTED_FR.takeIf { a.corrected },
+                            a.rpe?.let { "RPE ${number(it)}" },
+                        ).joinToString(" · "),
+                        style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(end = 12.dp).testTag("activity-history-state-${a.id}"),
                     )
-                    a.notes?.let { Text(it) }
-                    Empty(a.sources.joinToString(" · ") { it.name })
-                    TextButton({ inspectedActivity = a.id }, Modifier.testTag("activity-history-detail-${a.id}")) {
-                        Text("Voir l’activité et ses sources")
-                    }
+                    if (a.reviewState == ReviewState.TO_REVIEW || a.conflicts.isNotEmpty()) Text(
+                        if (a.conflicts.isNotEmpty()) "Valeurs en désaccord entre tes sources · à relire" else "Activité à relire",
+                        Modifier.testTag("activity-history-review-${a.id}"), color = MaterialTheme.colorScheme.tertiary,
+                        style = MaterialTheme.typography.labelLarge)
+                    a.notes?.let { Text(it, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.padding(end = 12.dp)) }
                     if (a.sets.isNotEmpty()) {
                         var expanded by remember { mutableStateOf(false) }
                         TextButton({ expanded = !expanded }) {
@@ -240,10 +259,6 @@ fun HistoryScreen(
                                     vm.prepareNext(guided.id, preview)
                                 }
                         }
-                    if (state.benchmarks.any { it.id == a.id }) {
-                        if (state.benchmarks.any { it.id == a.id && it.result != null })
-                            Secondary("Corriger le score du test") { correctingBenchmark = a.id }
-                    } else Secondary("Corriger les informations") { edit(a) }
                 }
                 }
                 }
@@ -280,6 +295,7 @@ fun LibraryScreen(
     requestedSection: String = "exercises",
     onSection: (String) -> Unit = {},
     tests: () -> Unit = {},
+    exerciseFromSearch: ((Exercise, String) -> Unit)? = null,
 ) {
     var section by rememberSaveable(requestedSection) { mutableStateOf(requestedSection) }
     Column(Modifier.fillMaxSize()) {
@@ -307,10 +323,22 @@ fun LibraryScreen(
             when (section) {
                 "glossary" -> GlossaryScreen(vm.pack, exercise)
                 "equipment" -> EquipmentScreen(vm, state, equipment)
-                else -> ExerciseCatalogueScreen(vm, state, exercise, plan, builder)
+                else -> ExerciseCatalogueScreen(vm, state, exercise, plan, builder, exerciseFromSearch)
             }
         }
     }
+}
+
+/** Display historical catalogue wording without changing stored equipment or confirmation. */
+internal fun equipmentDisplayName(name:String):String=when(name) {
+    "Leg curl assis · machine dédiée" -> "Flexion des jambes assis · machine"
+    "Leg extension · machine dédiée" -> "Extension des jambes · machine"
+    "Chest press · machine dédiée" -> "Développé pour la poitrine · machine"
+    "Tirage vertical · machine dédiée" -> "Tirage vertical · machine"
+    "Presse à cuisses · machine dédiée" -> "Presse à cuisses · machine"
+    "Marche / box basse et stable" -> "Marche basse et stable"
+    "Trap bar · tare à confirmer" -> "Barre hexagonale · tare inconnue"
+    else -> name
 }
 
 @Composable
@@ -318,29 +346,31 @@ fun EquipmentScreen(vm: AppModel, state: Snapshot, edit: (Equipment) -> Unit) {
     var query by rememberSaveable { mutableStateOf("") }
     var onlyConfirmed by rememberSaveable { mutableStateOf(false) }
     val equipment = state.input(vm.pack).equipment
-    Page("Matériel disponible", "Votre terrain de jeu, vos réglages, vos charges.") {
+    Page("Matériel disponible", "Ton terrain de jeu, tes réglages, tes charges.") {
         SignatureSurface(SignatureTone.CALM) {
-            Overline("VOTRE ÉQUIPEMENT")
+            Overline("Ton matériel")
             Text("${equipment.count { it.confirmed }}", style = MaterialTheme.typography.displayMedium, fontWeight = FontWeight.Bold)
             Text("matériels confirmés sur ${equipment.size}", style = MaterialTheme.typography.titleMedium)
-            Text("Ouvrez une fiche pour vérifier les charges et les réglages disponibles.", style = MaterialTheme.typography.bodyMedium)
+            Text("Ouvre une fiche pour vérifier les charges et les réglages disponibles.", style = MaterialTheme.typography.bodyMedium)
         }
         Field("Rechercher un matériel", query, { query = it })
         FilterChip(onlyConfirmed, { onlyConfirmed = !onlyConfirmed }, label = { Text("Confirmé uniquement") })
-        val filtered = equipment.filter { (!onlyConfirmed || it.confirmed) && searchText(it.name).contains(searchText(query)) }
-        if (filtered.isEmpty()) EmptyState(SportIcons.Settings, "Aucun matériel trouvé", "Essayez un autre mot ou désactivez le filtre.")
+        val filtered = equipment.filter { (!onlyConfirmed || it.confirmed) && searchText(it.name + " " + equipmentDisplayName(it.name)).contains(searchText(query)) }
+        if (filtered.isEmpty()) EmptyState(SportIcons.Settings, "Aucun matériel trouvé", "Essaie un autre mot ou désactive le filtre.")
         filtered.forEach { item ->
-            Card(onClick = { edit(item) }, shape = RoundedCornerShape(24.dp), modifier = Modifier.fillMaxWidth(),
+            Card(onClick = { edit(item) }, shape = RoundedCornerShape(24.dp), modifier = Modifier.fillMaxWidth().semantics {
+                stateDescription=if(item.confirmed) "Confirmé" else "Non confirmé"
+            },
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)) {
                 Row(Modifier.padding(18.dp), verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                    Icon(SportIcons.Settings, null, tint = MaterialTheme.colorScheme.primary)
+                    Checkbox(item.confirmed,onCheckedChange=null,modifier=Modifier.size(24.dp))
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text(item.name + if (item.confirmed) " · confirmé" else " · à confirmer", style = MaterialTheme.typography.titleMedium)
+                        Text(equipmentDisplayName(item.name), style = MaterialTheme.typography.titleMedium)
                         item.rangeLabel()?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                         if (item.kind == LoadKind.BODYWEIGHT) Text("Poids du corps", style = MaterialTheme.typography.bodyMedium)
                     }
-                    Text("→", style = MaterialTheme.typography.titleLarge)
+                    Icon(SportIcons.ChevronForward, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         }
@@ -354,6 +384,7 @@ private fun ExerciseCatalogueScreen(
     exercise: (Exercise) -> Unit,
     plan: (Plan) -> Unit,
     builder: () -> Unit,
+    exerciseFromSearch: ((Exercise, String) -> Unit)? = null,
 ) {
     var query by rememberSaveable { mutableStateOf("") }
     var family by rememberSaveable { mutableStateOf("all") }
@@ -364,7 +395,8 @@ private fun ExerciseCatalogueScreen(
     Page("Exercices", "${vm.pack.exercises.size} fiches consultables sans connexion.") {
         Field("Rechercher en français ou en anglais", query, { query = it })
         val families = remember(vm.pack) { vm.pack.exercises.flatMap { it.families }.distinct().sorted() }
-        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        val familyScroll = rememberScrollState()
+        Row(Modifier.fillMaxWidth().rightOverflowFade(familyScroll).horizontalScroll(familyScroll), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             (listOf("all") + families).forEach { key ->
                 val active = family == key
                 FilterChip(active, { family = key }, label = { Text(if (key == "all") "Toutes" else key) },
@@ -393,7 +425,7 @@ private fun ExerciseCatalogueScreen(
         filtered.take(visibleCount).chunked(perRow).forEach { row ->
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 row.forEach { e ->
-                    Surface(onClick = { exercise(e) }, shape = RoundedCornerShape(26.dp), color = MaterialTheme.colorScheme.surfaceContainerLow,
+                    Surface(onClick = { exerciseFromSearch?.invoke(e, query) ?: exercise(e) }, shape = RoundedCornerShape(26.dp), color = MaterialTheme.colorScheme.surfaceContainerLow,
                         modifier = Modifier.weight(1f).pressScale().testTag("exercise-catalogue-${e.id}")) {
                         Column {
                             Box(Modifier.fillMaxWidth().height(150.dp).background(u.tint), contentAlignment = Alignment.Center) {
@@ -420,7 +452,7 @@ private fun ExerciseCatalogueScreen(
                         modifier = Modifier.width(220.dp).pressScale()) {
                         HeroBackground(u) {
                             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                                Text("SÉANCE", style = SportType.overline, color = u.onHeroMuted)
+                                Text("Séance", style = SportType.overline, color = u.onHeroMuted)
                                 Text(suggested.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = u.onHero, maxLines = 2)
                                 Text("Échauffement, exercices et retour au calme", style = MaterialTheme.typography.bodySmall, color = u.onHeroMuted)
                             }
@@ -454,11 +486,15 @@ fun Builder(vm: AppModel, state: Snapshot, dismiss: () -> Unit, course: () -> Un
     var rest by rememberSaveable { mutableStateOf(initial.rest) }
     var rir by rememberSaveable { mutableStateOf(initial.rir) }
     var tempo by rememberSaveable { mutableStateOf(initial.tempo) }
+    // Séance libre en 3 gestes : bloc, tempo et marge restent sous « Plus de réglages », ouverts d'office
+    // seulement quand le brouillon en porte déjà une valeur.
+    var advanced by rememberSaveable { mutableStateOf(initial.tempo.isNotBlank() || initial.rir.isNotBlank() || initial.block.name != Block.MAIN.name) }
     var loadId by rememberSaveable { mutableStateOf(initial.loadId) }
     var kg by rememberSaveable { mutableStateOf(initial.kg) }
     var steps by rememberJsonDraft<List<Step>>(initial.steps)
     var studioBlocks by rememberJsonDraft<List<WorkoutBlock>>(initial.blocks)
     var grouping by rememberSaveable { mutableStateOf(emptyList<String>()) }
+    val blockDraftState = androidx.compose.runtime.saveable.rememberSaveableStateHolder()
     var guided by rememberJsonDraft<List<WorkoutGuidedPart>>(initial.guided)
     var guidedSport by rememberSaveable { mutableStateOf(initial.guidedSport.name) }
     var guidedMinutes by rememberSaveable { mutableStateOf(initial.guidedMinutes) }
@@ -480,10 +516,19 @@ fun Builder(vm: AppModel, state: Snapshot, dismiss: () -> Unit, course: () -> Un
         guidedRunKind = guidedRunKind, guidedEditing = guidedEditing, swimFocus = swimFocus, poolLength = poolLength)
     val draft = currentDraft()
     var persisted by remember { mutableStateOf(initial) }
-    var saveFailed by remember { mutableStateOf(false) }
+    // A failed write blocks repeated retries of that input, not a later corrected draft.
+    var failedDraft by remember { mutableStateOf<WorkoutDraft?>(null) }
+    var saveError by remember { mutableStateOf<String?>(null) }
+    val saveFailed=failedDraft==draft
     fun persist(next: WorkoutDraft = draft, after: () -> Unit = {}) {
-        vm.persistWorkoutDraft(next, { error = it; saveFailed = true }) {
-            persisted = next; saveFailed = false; after()
+        val source=currentDraft()
+        vm.persistWorkoutDraft(next, {
+            if(currentDraft()==source) {saveError=it;failedDraft=source}
+        }) {
+            persisted = next; failedDraft = null; saveError = null
+            // A navigation/replacement acknowledgement owns the input reviewed when it started.
+            // `next` may deliberately be a different model waiting to replace that input.
+            if(currentDraft()==source)after()
         }
     }
     LaunchedEffect(draft, busy, saveFailed) {
@@ -509,11 +554,17 @@ fun Builder(vm: AppModel, state: Snapshot, dismiss: () -> Unit, course: () -> Un
         name = d.name; calibration = d.calibration; steps = d.steps; selected = d.selected
         search = d.search; sets = d.sets; reps = d.reps; seconds = d.seconds; rest = d.rest
         rir = d.rir; tempo = d.tempo; loadId = d.loadId; kg = d.kg; block = d.block.name; editing = d.editing
-        studioBlocks = d.blocks; grouping = emptyList()
+        studioBlocks = d.blocks
         guided = d.guided; guidedSport = d.guidedSport.name; guidedMinutes = d.guidedMinutes
         guidedRunKind = d.guidedRunKind; guidedEditing = d.guidedEditing
         swimFocus = d.swimFocus; poolLength = d.poolLength
-        error = null; saveFailed = false
+        error = null; failedDraft = null; saveError = null
+    }
+    fun replaceDraft(d: WorkoutDraft) {
+        // Only an explicit replacement discards the unfinished block of the previous draft.
+        blockDraftState.removeState("block-composer")
+        grouping = emptyList()
+        load(d)
     }
     // Studio 2027 : trois lieux (la séance, l'ajout, les modèles), actions principales fixées en bas. Tout l'état
     // ci-dessus reste celui du brouillon canonique : changer de lieu ne remet aucun champ à zéro.
@@ -541,10 +592,12 @@ fun Builder(vm: AppModel, state: Snapshot, dismiss: () -> Unit, course: () -> Un
         saveFailed = saveFailed, busy = busy, onRetry = { persist() }, onClose = { if (!busy) persist(after = dismiss) },
         bottom = {
             // L'erreur d'une saisie de mouvement est déjà dite sous son bouton ; ailleurs, elle l'est ici.
-            if (!(tab == StudioTab.COMPOSE && addKind == StudioAddKind.MOVEMENT)) error?.let {
+            if (!(tab == StudioTab.COMPOSE && addKind == StudioAddKind.MOVEMENT)) (error ?: saveError)?.let {
                 Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("studio-error"))
             }
-            if (waiting != null) StudioWaiting(waiting)
+            // Recette 17/11 : an exercise already chosen but not yet added must say the one gesture left.
+            if (waiting != null) StudioWaiting(if (steps.isEmpty() && tab == StudioTab.COMPOSE && addKind == StudioAddKind.MOVEMENT)
+                "Touche « Ajouter cet exercice » sous le réglage de la dose." else waiting)
             else required.filterNot(::confirmed).takeIf { it.isNotEmpty() }?.let { missing ->
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(if (largeText()) (if (missing.size > 1) "${missing.size} confirmations à donner" else "1 confirmation à donner") + " avant l’aperçu."
@@ -567,8 +620,8 @@ fun Builder(vm: AppModel, state: Snapshot, dismiss: () -> Unit, course: () -> Un
             OutlinedButton({
                 vm.saveWorkoutTemplate(draft, { error = it }) { saved ->
                     // Typing can continue during disk I/O. Only adopt the identity; never discard newer input.
-                    if (currentDraft() == draft) load(saved)
-                    else { templateId = saved.templateId; templateRevision = saved.templateRevision }
+                    if (currentDraft() == draft) { error = null; failedDraft = null; saveError = null }
+                    templateId = saved.templateId; templateRevision = saved.templateRevision
                     persisted = saved
                 }
             }, Modifier.heightIn(min = 48.dp).testTag("studio-save-model"), enabled = canFinish) { Text(if (templateId == null) "Enregistrer mon modèle" else "Mettre à jour mon modèle") }
@@ -635,8 +688,11 @@ fun Builder(vm: AppModel, state: Snapshot, dismiss: () -> Unit, course: () -> Un
                         )
                     }
                 }
-                if (steps.size > 1 || studioBlocks.isNotEmpty()) WorkoutStudioBlocks(steps, studioBlocks, grouping, busy,
-                    { nextSteps, nextBlocks -> steps = nextSteps; studioBlocks = nextBlocks }, { grouping = it })
+                if (steps.size > 1 || studioBlocks.isNotEmpty()) blockDraftState.SaveableStateProvider("block-composer") {
+                    // Switching Studio tabs removes this form from composition; keep its unsubmitted input.
+                    WorkoutStudioBlocks(steps, studioBlocks, grouping, busy,
+                        { nextSteps, nextBlocks -> steps = nextSteps; studioBlocks = nextBlocks }, { grouping = it })
+                }
                 if (required.isNotEmpty() || planning != null) StudioSection("Avant de partir",
                     if (required.isNotEmpty()) "Ces confirmations valent pour aujourd’hui seulement ; le modèle ne les garde pas." else null) {
                     if (guided.any { it.sport == WorkoutGuidedSport.SWIM })
@@ -740,7 +796,15 @@ fun Builder(vm: AppModel, state: Snapshot, dismiss: () -> Unit, course: () -> Un
                                     Text("Dans « ${it.name} », changer le nombre de séries ou la partie de séance s’applique aux autres exercices du superset. Ses repos sont définis dans le bloc.",
                                         style = MaterialTheme.typography.bodySmall)
                                 }
-                                Choose("Bloc", block, Block.entries.associate { it.name to blockLabel(it) }) { block = it }
+                                // Une dose en un geste ; les champs restent là pour l'ajuster.
+                                if (e.id != CombatTraining.EXERCISE) Row(Modifier.fillMaxWidth().testTag("studio-dose-presets"), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    listOf(Triple("3 × 8", "3", "8"), Triple("3 × 10", "3", "10"), Triple("5 × 5", "5", "5"), Triple("3 × 30 s", "3", null)).forEach { (label, n, r) ->
+                                        val on = sets == n && (if (r == null) seconds == "30" && reps.isBlank() else reps == r && seconds.isBlank())
+                                        FilterChip(on, { sets = n; if (r == null) { reps = ""; seconds = "30" } else { reps = r; seconds = "" } },
+                                            { Text(label) }, Modifier.weight(1f).heightIn(min = 48.dp))
+                                    }
+                                }
+                                if (advanced) Choose("Bloc", block, Block.entries.associate { it.name to blockLabel(it) }) { block = it }
                                 Field(if (e.id == CombatTraining.EXERCISE) "Nombre de rounds" else "Nombre de séries", sets, { sets = it }, keyboardType = KeyboardType.Number)
                                 Field("Répétitions" + (if (e.unilateral) " par côté" else ""), reps, { reps = it },
                                     keyboardType = KeyboardType.Number)
@@ -754,7 +818,10 @@ fun Builder(vm: AppModel, state: Snapshot, dismiss: () -> Unit, course: () -> Un
                                 Field("Repos entre séries en secondes", rest, { rest = it }, keyboardType = KeyboardType.Number)
                             }
                         }
-                        StudioPanel("Exécution", SportIcons.Tests) {
+                        TextButton({ advanced = !advanced }, Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("studio-advanced")) {
+                            Text(if (advanced) "Moins de réglages" else "Plus de réglages (partie de séance, tempo, marge)")
+                        }
+                        if (advanced) StudioPanel("Exécution", SportIcons.Tests) {
                             TempoFields(e.id, tempo) { tempo = it }
                             RirTargetField(rir) { rir = it }
                         }
@@ -768,21 +835,17 @@ fun Builder(vm: AppModel, state: Snapshot, dismiss: () -> Unit, course: () -> Un
                             }
                         val equipment = items.find { it.id == loadId }
                         StudioPanel("Matériel et charge", SportIcons.Settings) {
-                            Choose(
-                                "Convention de charge",
-                                loadId,
-                                (if (!loaded) mapOf("body" to "Poids du corps") else emptyMap()) +
-                                    items.associate { it.id to it.name },
-                            ) {
-                                loadId = it
-                            }
+                            val loadOptions = (if (!loaded) mapOf("body" to "Poids du corps") else emptyMap()) +
+                                items.associate { it.id to it.name }
+                            // No usable choice: say what to do instead of showing an empty or raw selector.
+                            if (loadOptions.isNotEmpty()) Choose("Matériel", loadId, loadOptions) { loadId = it }
                             if (loaded && items.isEmpty())
                                 Empty(
-                                    "Confirme le matériel et ses charges dans Exercices → Matériel avant de composer cet exercice chargé."
+                                    "Ajoute d’abord ton matériel (barre, disques) dans Exercices → Matériel."
                                 )
                             if (equipment != null) EquipmentLoadField("Charge disponible", kg, equipment) { kg = it }
                         }
-                        error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+                        (error ?: saveError)?.let { Text(it, color = MaterialTheme.colorScheme.error) }
                         WideButton(if (editing == null) "Ajouter cet exercice" else "Enregistrer cet exercice", !busy) {
                             try {
                                 require(steps.size < 100 || editing != null) { "Limite de 100 exercices par modèle." }
@@ -831,7 +894,8 @@ fun Builder(vm: AppModel, state: Snapshot, dismiss: () -> Unit, course: () -> Un
                                 }
                                 editing = null
                                 error = null
-                                saveFailed = false
+                                failedDraft = null
+                                saveError = null
                                 if (wasEditing) { addedFr = null; tab = StudioTab.SESSION }
                                 else addedFr = "« ${e.fr} » ajouté en position ${steps.size}."
                             } catch (_: Exception) {
@@ -858,7 +922,7 @@ fun Builder(vm: AppModel, state: Snapshot, dismiss: () -> Unit, course: () -> Un
                     Secondary("Nouveau modèle") { if (!busy) replacementDraft = WorkoutDraft() }
                     if (templateId != null || steps.isNotEmpty()) {
                         Secondary("Créer une copie indépendante") {
-                            if (!busy) { load(draft.copy(templateId = null, templateRevision = null, name = name.take(110) + " · copie")); tab = StudioTab.SESSION }
+                            if (!busy) { replaceDraft(draft.copy(templateId = null, templateRevision = null, name = name.take(110) + " · copie")); tab = StudioTab.SESSION }
                         }
                     }
                 }
@@ -869,7 +933,7 @@ fun Builder(vm: AppModel, state: Snapshot, dismiss: () -> Unit, course: () -> Un
         Confirm("Remplacer le brouillon ouvert ?",
             "Les modèles déjà enregistrés et les séances réalisées sont conservés. Les modifications de ce brouillon qui ne sont pas enregistrées dans un modèle seront remplacées.",
             "Remplacer le brouillon", { replacementDraft = null }) {
-            if (!busy) persist(next) { load(next); replacementDraft = null; tab = if (next.steps.isEmpty()) StudioTab.COMPOSE else StudioTab.SESSION }
+            if (!busy) persist(next) { replaceDraft(next); replacementDraft = null; tab = if (next.steps.isEmpty()) StudioTab.COMPOSE else StudioTab.SESSION }
         }
     }
 }

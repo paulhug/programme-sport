@@ -52,7 +52,7 @@ class WeeklyBudgetHostJourneyTest {
     }
     private fun confirm() {
         compose.onNodeWithTag("budget-save").performScrollTo().performClick()
-        compose.onNodeWithTag("budget-confirm").assertIsDisplayed().performClick()
+        compose.onNodeWithTag("budget-confirm").performScrollTo().assertIsDisplayed().performClick()
     }
     @Test fun sevenUnknownDaysThenConfirmedTuesday45AndUndoUseTheDurableJournal() {
         val vm = start()

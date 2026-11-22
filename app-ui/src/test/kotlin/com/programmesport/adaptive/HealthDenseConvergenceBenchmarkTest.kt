@@ -27,7 +27,7 @@ class HealthDenseConvergenceBenchmarkTest {
     private val first=LocalDate.of(2021,1,1)
     private val last=LocalDate.of(2025,12,31)
     private fun open()=FrameworkSQLiteOpenHelperFactory().create(SupportSQLiteOpenHelper.Configuration
-        .builder(ApplicationProvider.getApplicationContext()).name("SYNTHETIC-dense-${UUID.randomUUID()}.db")
+        .builder(ApplicationProvider.getApplicationContext()).name(ShortFixtureDatabaseNames.next(androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()))
         .callback(object:SupportSQLiteOpenHelper.Callback(HealthDataStore.SCHEMA_VERSION) {
             override fun onConfigure(db:SupportSQLiteDatabase)=HealthDataStore.configureDatabase(db)
             override fun onCreate(db:SupportSQLiteDatabase)=HealthDataStore.createSchema(db)

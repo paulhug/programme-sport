@@ -37,7 +37,7 @@ import java.util.Locale
 import kotlinx.coroutines.*
 
 internal fun coverageSourceName(source: HealthImportSource) =
-    if (source == HealthImportSource.SAMSUNG_DIRECT) "Samsung direct" else "Health Connect"
+    if (source == HealthImportSource.SAMSUNG_DIRECT) "Samsung Health" else "Health Connect"
 
 internal fun coverageReadTime(value: String, zone: ZoneId): String = runCatching {
     Instant.parse(value).atZone(zone).format(DateTimeFormatter.ofPattern("d MMM yyyy · HH:mm", Locale.FRENCH))
@@ -75,7 +75,7 @@ private data class CoverageLocalState(
         Text("Un calendrier pour voir ce qui est présent et ce qui reste à vérifier.", style = MaterialTheme.typography.bodyMedium)
         Text(when {
             failed -> "Bilan local à relire · tes archives restent accessibles"
-            lastRead != null -> "Fin des pages confirmées · $lastRead"
+            lastRead != null -> "Dernière lecture confirmée · $lastRead"
             else -> "Couverture, catégories et dernières lectures →"
         }, style = MaterialTheme.typography.labelLarge)
     }
@@ -102,7 +102,7 @@ private data class CoverageLocalState(
     var result by remember { mutableStateOf<CoverageLocalState?>(null) }
     var loading by remember { mutableStateOf(true) }
     var error by remember { mutableStateOf(false) }
-    var information by rememberSaveable { mutableStateOf(false) }
+    val information = rememberSaveable { mutableStateOf(false) }
     var producerInformation by rememberSaveable { mutableStateOf(false) }
     val month = YearMonth.parse(monthText)
     val source = HealthImportSource.valueOf(selectedSource)
@@ -173,7 +173,7 @@ private data class CoverageLocalState(
                 Text("Lecture du calendrier local…", style = MaterialTheme.typography.bodyMedium)
             }
             error -> {
-                EmptyState(SportIcons.Sync, "Le bilan ne peut pas être lu", "Aucune absence de données n’est déduite de cette erreur. Tes archives sont conservées.")
+                EmptyState(SportIcons.Sync, "Le bilan ne peut pas être lu", "Réessaie ou ouvre toutes tes données.")
                 TextButton({ retry++ }) { Text("Réessayer") }
             }
             else -> result?.let { local ->
@@ -190,11 +190,10 @@ private data class CoverageLocalState(
                     else HealthProducerLabels.known(application) ?: unknownNames.getValue(application)
                 val producerLabel = selectedProducer?.let { producerName(it.application) }
                 if(source == HealthImportSource.HEALTH_CONNECT) {
-                    SectionHeader("Applications productrices")
-                    Text("Le canal Health Connect et l’application ayant produit chaque enregistrement sont deux informations distinctes.",style=MaterialTheme.typography.bodySmall)
+                    SectionHeader("Applications sources")
                     if(!sourceChannel.producerCoverageComplete) {
-                        HealthSourceState("Classement par application incomplet", if(local.windows.limited) "Ce mois dépasse le plafond du bilan. Les comptes et la provenance ne peuvent pas être établis dans cette vue ; ouvre toutes les données."
-                            else "${coverageRecords(sourceChannel.producerRecordsUnclassified)} ne ${if(sourceChannel.producerRecordsUnclassified==1) "peut" else "peuvent"} pas être ${if(sourceChannel.producerRecordsUnclassified==1) "classé" else "classés"} dans cette vue. ${if(sourceChannel.producerRecordsUnreadable>0) "La source locale de ${coverageRecords(sourceChannel.producerRecordsUnreadable)} ne peut pas être relue. Les enregistrements lisibles restent pris en compte. " else ""}Le calendrier du canal reste consultable ; aucune provenance manquante n’est attribuée à Samsung.",
+                        HealthSourceState("Classement par application incomplet", if(local.windows.limited) "Ce mois contient trop de données pour ce bilan. Ouvre toutes tes données."
+                            else "${coverageRecords(sourceChannel.producerRecordsUnclassified)} à classer. ${if(sourceChannel.producerRecordsUnreadable>0) "${coverageRecords(sourceChannel.producerRecordsUnreadable)} illisibles." else ""}",
                             retry=if(local.windows.limited)archive else ({retry++; Unit}),retryLabel=if(local.windows.limited)"Explorer l’archive" else if(sourceChannel.producerRecordsUnreadable>0)"Réessayer la lecture locale" else "Reprendre le classement",modifier=Modifier.testTag("coverage-producer-incomplete"))
                     } else {
                         Row(Modifier.horizontalScroll(rememberScrollState()).testTag("coverage-producer-options"),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
@@ -208,15 +207,14 @@ private data class CoverageLocalState(
                     }
                     producerLabel?.let { label ->
                         Text("Vue filtrée · $label",style=MaterialTheme.typography.titleMedium,modifier=Modifier.testTag("coverage-producer-selected"))
-                        if(selectedProducer?.application == null)Text("L’application productrice n’était pas renseignée dans ces enregistrements. Leur origine n’est pas déduite du canal.",style=MaterialTheme.typography.bodySmall)
-                        Text("Les dernières lectures ci-dessous concernent le canal Health Connect, toutes applications réunies.",style=MaterialTheme.typography.bodySmall)
+                        Text("Health Connect · toutes les applications",style=MaterialTheme.typography.bodySmall)
                     }
                     if(sourceChannel.producerCoverageComplete && sourceChannel.producers.isNotEmpty()) {
-                        TextButton({producerInformation=!producerInformation},modifier=Modifier.testTag("coverage-producer-diagnostic-toggle")) { Text(if(producerInformation)"Masquer les identités source" else "Sources · identités des applications") }
+                        TextButton({producerInformation=!producerInformation},modifier=Modifier.testTag("coverage-producer-diagnostic-toggle")) { Text(if(producerInformation)"Masquer les applications sources" else "Voir les applications sources") }
                         if(producerInformation) {
-                            Text("Identités déclarées dans provenance.application, sans modification ni attribution supposée.",style=MaterialTheme.typography.bodySmall)
+                            Text("Applications indiquées dans tes enregistrements.",style=MaterialTheme.typography.bodySmall)
                             producerChoices.forEach { producer ->
-                                Text("${producerName(producer.application)} · ${producer.application ?: "Identité non fournie"}",style=MaterialTheme.typography.bodySmall,modifier=Modifier.testTag("coverage-producer-diagnostic-${coverageProducerKey(producer.application)}"))
+                                Text("${producerName(producer.application)}",style=MaterialTheme.typography.bodySmall,modifier=Modifier.testTag("coverage-producer-diagnostic-${coverageProducerKey(producer.application)}"))
                             }
                         }
                     }
@@ -234,17 +232,16 @@ private data class CoverageLocalState(
                     Text(readState.label, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.testTag("coverage-read-state"))
                     if (local.windows.limited) {
                         Text("Mois trop dense pour ce bilan", style = MaterialTheme.typography.titleLarge)
-                        Text("Le plafond de lecture est atteint. Les totaux et les jours absents ne peuvent pas être établis ici ; ouvre toutes les données.", style = MaterialTheme.typography.bodyMedium)
+                        Text("Ouvre toutes tes données ou choisis un autre mois.", style = MaterialTheme.typography.bodyMedium)
                     } else {
                         Text("${channel.days.size} / ${local.windows.through.dayOfMonth}", style = MaterialTheme.typography.displayMedium, modifier = Modifier.testTag("coverage-days-present"))
-                        Text("jours avec au moins un enregistrement source", style = MaterialTheme.typography.bodyMedium)
+                        Text("jours avec des données", style = MaterialTheme.typography.bodyMedium)
                         if (month == currentMonth) Text("Ce mois jusqu’à aujourd’hui", style = MaterialTheme.typography.labelMedium)
                         Text("${coverageRecords(channel.records)} · ${channel.categories.size} ${if (channel.categories.size == 1) "catégorie" else "catégories"} dans ce mois", style = MaterialTheme.typography.labelLarge, modifier = Modifier.testTag("coverage-record-count"))
                     }
-                    Text("Exhaustivité de la source non vérifiable", style = MaterialTheme.typography.labelLarge, modifier = Modifier.testTag("coverage-completeness"))
                 }
                 confirmed?.let { run ->
-                    Text("Fin des pages confirmées · ${coverageReadTime(run.finishedAt ?: run.startedAt, zone)}. Ce n’est pas l’heure du geste de confirmation.", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("coverage-last-confirmed"))
+                    Text("Dernière lecture confirmée · ${coverageReadTime(run.finishedAt ?: run.startedAt, zone)}", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("coverage-last-confirmed"))
                 }
                 latest?.let { run ->
                     if (run != confirmed) Text("Dernier essai commencé · ${coverageReadTime(run.startedAt, zone)}", style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("coverage-latest-attempt"))
@@ -252,7 +249,7 @@ private data class CoverageLocalState(
                         Text("Période demandée · ${coverageRequestedDate(requested.first, zone)} → ${coverageRequestedDate(requested.second, zone)} (fin exclue)", style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("coverage-request-window"))
                     }
                     val faults = run.tasks.count { it.failed }
-                    if (faults > 0) Text("$faults ${if (faults == 1) "lecture" else "lectures"} de catégorie ou de fenêtre en erreur. Les éléments confirmés antérieurement sont conservés.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
+                    if (faults > 0) Text("$faults ${if (faults == 1) "lecture" else "lectures"} incomplète(s).", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
                     else if (pendingProblem) Text("Un import en attente demande un examen dans Sources et diagnostic.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
                 }
                 if (otherPending.isNotEmpty()) {
@@ -261,12 +258,11 @@ private data class CoverageLocalState(
                 val archiveFrom = channel.archiveFrom
                 val archiveUntil = channel.archiveUntil
                 if (archiveFrom != null && archiveUntil != null) {
-                    Text("Dates source présentes dans l’archive · ${archiveFrom.atZone(zone).format(dates)} → ${archiveUntil.atZone(zone).format(dates)}", style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("coverage-archive-range"))
-                    Text("Ces bornes ne prouvent pas une présence continue entre les deux dates.", style = MaterialTheme.typography.bodySmall)
+                    Text("Dates des enregistrements · ${archiveFrom.atZone(zone).format(dates)} → ${archiveUntil.atZone(zone).format(dates)}", style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("coverage-archive-range"))
                 }
 
                 SectionHeader("Le calendrier de tes données")
-                if (local.windows.limited) Text("Calendrier non vérifiable pour ce mois : aucun jour n’est présenté comme manquant.", style = MaterialTheme.typography.bodyMedium)
+                if (local.windows.limited) Text("Calendrier indisponible pour ce mois.", style = MaterialTheme.typography.bodyMedium)
                 else {
                     val categories = listOf("Tout") + channel.categories.keys.sorted()
                     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -274,21 +270,19 @@ private data class CoverageLocalState(
                     }
                     val selectedDay = selectedDayText?.let(LocalDate::parse)
                     HealthCoverageCalendar(month, channel, category, selectedDay, local.windows.through, producerLabel) { selectedDayText = it.toString() }
-                    Text("Un jour coloré contient un enregistrement dont la date source commence ce jour. Une case vide indique une absence reçue dans ce canal, pas une absence d’activité ou de mesure chez le fournisseur.", style = MaterialTheme.typography.bodySmall)
                     val presentDays = channel.days.filter { category == "Tout" || (it.categories[category] ?: 0) > 0 }
                     val missingDays = local.windows.through.dayOfMonth - presentDays.size
-                    Text("${presentDays.size} ${if (presentDays.size == 1) "jour présent" else "jours présents"} · $missingDays ${if (missingDays == 1) "jour" else "jours"} sans enregistrement reçu${if (category != "Tout") " pour $category" else ""}", style = MaterialTheme.typography.labelLarge, modifier = Modifier.testTag("coverage-gaps"))
+                    Text("${presentDays.size} ${if (presentDays.size == 1) "jour présent" else "jours présents"} · $missingDays ${if (missingDays == 1) "jour" else "jours"} sans enregistrement${if (category != "Tout") " pour $category" else ""}", style = MaterialTheme.typography.labelLarge, modifier = Modifier.testTag("coverage-gaps"))
                     selectedDay?.let { day ->
                         val bucket = channel.days.firstOrNull { it.day == day }
                         SignatureSurface(SignatureTone.CALM, Modifier.testTag("coverage-selected-day")) {
                             Text(day.format(DateTimeFormatter.ofPattern("EEEE d MMMM yyyy", Locale.FRENCH)), style = MaterialTheme.typography.titleLarge)
                             producerLabel?.let { Text("Health Connect · $it",style=MaterialTheme.typography.bodyMedium) }
                             val count = if (category == "Tout") bucket?.records ?: 0 else bucket?.categories?.get(category) ?: 0
-                            Text(if (count == 0) "Aucun enregistrement reçu dans cette vue" else "${coverageRecords(count)} source", style = MaterialTheme.typography.titleMedium)
+                            Text(if (count == 0) "Aucun enregistrement dans cette vue" else "${coverageRecords(count)}", style = MaterialTheme.typography.titleMedium)
                             bucket?.categories?.filter { category == "Tout" || it.key == category }?.forEach { (name, quantity) ->
                                 CoverageQuantityRow(name, quantity)
                             }
-                            Text("Les séries contenues dans un enregistrement peuvent comporter plusieurs mesures. Ce nombre ne compte pas les échantillons fins.", style = MaterialTheme.typography.bodySmall)
                             TextButton(archive) { Text("Explorer les enregistrements") }
                         }
                     }
@@ -297,11 +291,14 @@ private data class CoverageLocalState(
                         channel.categories.toSortedMap().forEach { (name, quantity) -> CoverageQuantityRow(name, quantity) { category = name; selectedDayText = null } }
                     }
                 }
-                if (source == HealthImportSource.HEALTH_CONNECT) Text("La ventilation par application vient uniquement de l’identité productrice conservée avec les sources. « Application non renseignée » indique une valeur absente, tandis qu’un classement incomplet empêche le filtre. Les comptes restent des enregistrements, pas des échantillons ni une preuve d’exhaustivité fournisseur.", style = MaterialTheme.typography.bodySmall)
-                TextButton({ information = !information }) { Text(if (information) "Masquer les explications" else "Comment lire ce bilan ?") }
-                if (information) {
+                Disclosure("Comment c’est calculé", "health-coverage-calculation", openState=information) {
+                    Text("Les dates du calendrier viennent des enregistrements ; la dernière lecture confirmée date la fin de leur lecture, pas ton geste de confirmation. Les premières et dernières dates ne prouvent pas une présence continue.")
+                    Text("Un jour coloré contient un enregistrement qui commence ce jour. Une case vide ne décrit pas ton activité ni les données encore chez la source. Les comptes portent sur les enregistrements, pas sur les mesures détaillées qu’ils contiennent.")
+                    Text("Le canal Health Connect et l’application source restent distincts. Une application absente n’est pas déduite du canal ; un classement incomplet empêche le filtre. Les dernières lectures concernent le canal entier. Les données déjà confirmées restent conservées après une erreur.")
+                    Text("Les enregistrements lisibles restent comptés. Un classement incomplet n’empêche pas de consulter le calendrier Health Connect et n’attribue pas les sources inconnues à Samsung Health.")
+                    Text("Le bilan ne permet pas de vérifier que la source a transmis toutes ses données.", modifier=Modifier.testTag("coverage-completeness"))
                     Text("La dernière lecture est datée par le compte rendu d’import, le calendrier par les dates des enregistrements confirmés. Les données en attente, annulées, supprimées par la source ou remplacées par une révision ne gonflent pas ces comptes.", style = MaterialTheme.typography.bodyMedium)
-                    Text("« Fenêtre demandée parcourue » signifie que les tâches enregistrées sont terminées. Cela ne démontre ni la totalité des données Samsung sur ton compte, ni le port permanent de la montre. Les jours vides demandent une comparaison avec ton historique réel.", style = MaterialTheme.typography.bodyMedium)
+                    Text("Une période parcourue signifie que les étapes enregistrées sont terminées. Cela ne démontre ni la totalité des données Samsung sur ton compte, ni le port permanent de la montre. Les jours vides demandent une comparaison avec ton historique réel.", style = MaterialTheme.typography.bodyMedium)
                 }
             }
         }

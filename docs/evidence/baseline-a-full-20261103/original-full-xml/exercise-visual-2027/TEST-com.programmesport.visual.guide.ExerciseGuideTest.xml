@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.visual.guide.ExerciseGuideTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:02:08.671Z" hostname="9539f5c5dc39" time="0.073">
+  <properties/>
+  <testcase name="everyGuideCoversEveryTopicOrSaysWhyNot" classname="com.programmesport.visual.guide.ExerciseGuideTest" time="0.008"/>
+  <testcase name="theDrawingObeysItsOwnCues" classname="com.programmesport.visual.guide.ExerciseGuideTest" time="0.017"/>
+  <testcase name="identifiersAreUniqueAndReferencesResolve" classname="com.programmesport.visual.guide.ExerciseGuideTest" time="0.025"/>
+  <testcase name="everyDeclaredFaultIsDrawableAndDiffersFromTheRightPose" classname="com.programmesport.visual.guide.ExerciseGuideTest" time="0.017"/>
+  <testcase name="everyErrorHasACorrectionAndTheStopSignalsAreExplicit" classname="com.programmesport.visual.guide.ExerciseGuideTest" time="0.006"/>
+  <system-out><![CDATA[bench · setup-safeties : 42.1 mm (attendu 8…60)
+bench · setup-eyes : 0.0 mm (attendu -40…40)
+bench · setup-feet : 3.9 mm (attendu -90…50)
+bench · setup-grip : 0.0 ° (attendu 0…12)
+bench · setup-unrack : 15.3 mm (attendu -30…45)
+bench · cue-path : 118.7 mm (attendu 60…190)
+deadlift · setup-bar : 3.8 mm (attendu -25…25)
+deadlift · setup-pelvis : 155.4 mm (attendu 20…400)
+deadlift · setup-shoulders : 23.0 mm (attendu 0…70)
+deadlift · setup-arms : 4.2 mm (attendu 0…25)
+deadlift · cue-path : 3.8 mm (attendu -35…35)
+deadlift · cue-lockout : -3.8 mm (attendu -40…40)
+pullup · setup-hang : 0.5 mm (attendu 0…25)
+pullup · setup-body : 25.3 mm (attendu 0…60)
+pullup · cue-chin : 47.6 mm (attendu 0…150)
+pushup · setup-hands : 98.4 mm (attendu 20…130)
+pushup · setup-body : 2.4 mm (attendu 0…25)
+pushup · cue-forearms : 24.1 ° (attendu 0…30)
+pushup · cue-path : 2.4 mm (attendu 0…25)
+pushup · cue-depth : 143.5 mm (attendu 20…160)
+back_squat · cue-bar : -3.8 mm (attendu -30…30)
+back_squat · cue-depth : 5.0 mm (attendu -70…150)
+back_squat · cue-heels : 0.0 mm (attendu -6…8)
+bar_row · setup-feet : 0.0 mm (attendu -5…5)
+bar_row · cue-brace : 61.6 ° (attendu 50…72)
+bar_row · cue-path : -34.5 mm (attendu -50…-20)
+bar_rdl · setup-feet : 0.0 mm (attendu -5…5)
+bar_rdl · cue-gaze : 73.6 ° (attendu 55…85)
+bar_rdl · cue-brace : 34.5 mm (attendu 20…50)
+leg_press · setup-place : 45.4 ° (attendu 38…52)
+leg_press · setup-feet : 516.3 mm (attendu 480…560)
+leg_press · cue-pelvis : 45.4 ° (attendu 38…52)
+leg_press · cue-amp : 362.5 mm (attendu 300…420)
+leg_press · cue-lock : 49.7 mm (attendu 40…120)
+lat_pulldown · setup-feet : 0.0 mm (attendu -5…5)
+lat_pulldown · cue-gaze : 280.9 mm (attendu 150…400)
+lat_pulldown · cue-brace : 15.4 ° (attendu 3…22)
+lat_pulldown · cue-amp : 60.2 mm (attendu 20…120)
+farmer · setup-stand : 0.4 ° (attendu 0…8)
+farmer · cue-elbows : 5.2 mm (attendu 0…25)
+farmer · cue-back : 0.4 ° (attendu 0…8)
+farmer · cue-lock : -0.0 mm (attendu -5…15)
+db_step_up · setup-box : 118.7 mm (attendu 80…160)
+db_step_up · cue-back : 1.6 ° (attendu 0…12)
+db_step_up · cue-lock : 34.2 mm (attendu 0…40)
+db_step_up · cue-amp : 0.6 ° (attendu 0…12)
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

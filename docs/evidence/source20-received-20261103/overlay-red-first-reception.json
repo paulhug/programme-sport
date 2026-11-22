@@ -1,0 +1,41 @@
+{
+  "base": "35f51ba3d20ee76656c45b367fef1780690ebcdb",
+  "classes": [
+    {
+      "path": "overlay-red-xml/TEST-com.programmesport.OutdoorSessionTransitionFailureTest.xml",
+      "tests": 3,
+      "failures": 3,
+      "kind": "fixture-error-before-test-body"
+    },
+    {
+      "path": "overlay-red-xml/TEST-com.programmesport.adaptive.AmbitionDeclarations2027Test.xml",
+      "tests": 1,
+      "failures": 1,
+      "kind": "valid-product-counterexamples"
+    },
+    {
+      "path": "overlay-red-xml/TEST-com.programmesport.adaptive.CloudTransportRevocationBoundaryTest.xml",
+      "tests": 10,
+      "failures": 4,
+      "kind": "valid-product-counterexamples"
+    },
+    {
+      "path": "overlay-red-xml/TEST-com.programmesport.adaptive.CoachRoadmapClockJourneyTest.xml",
+      "tests": 1,
+      "failures": 1,
+      "kind": "valid-product-counterexamples"
+    },
+    {
+      "path": "overlay-red-xml/TEST-com.programmesport.adaptive.OutdoorGuidanceRecoveredFinishTest.xml",
+      "tests": 10,
+      "failures": 3,
+      "kind": "valid-product-counterexamples"
+    }
+  ],
+  "validAppTests": 22,
+  "validProductCounterexamples": 9,
+  "invalidFixtureCases": 3,
+  "fixtureCause": "nullable rejected mark matched null metadata frame; not a product counterexample",
+  "compilationExit": 0,
+  "testCommandExit": 1
+}

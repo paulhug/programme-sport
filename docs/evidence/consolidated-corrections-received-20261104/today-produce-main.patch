@@ -1,0 +1,68 @@
+diff --git a/app-ui/src/main/kotlin/com/programmesport/adaptive/Today2027.kt b/app-ui/src/main/kotlin/com/programmesport/adaptive/Today2027.kt
+index 4b1229d..e18da99 100644
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/Today2027.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/Today2027.kt
+@@ -182,7 +182,11 @@ internal fun Today2027(
+         catch (c: CancellationException) { throw c }
+         catch (e: Exception) { vm.message.value = "Historique éditorial non chargé ; données conservées." }
+     }
+-    val anatomy by produceState<TodayAnatomy?>(null) { value = withContext(Dispatchers.Default) { runCatching { TodayAnatomy.shared }.getOrNull() } }
++    val anatomy by produceState<TodayAnatomy?>(null) {
++        withContext(Dispatchers.Main.immediate) {
++            value = withContext(Dispatchers.Default) { runCatching { TodayAnatomy.shared }.getOrNull() }
++        }
++    }
+     var favorites by remember(editorial) { mutableStateOf(editorial?.store?.favoriteIds ?: emptySet()) }
+ 
+     var signals by remember { mutableStateOf<SignalsInput>(SignalsInput.Loading) }
+@@ -219,7 +223,9 @@ internal fun Today2027(
+     val firstPlan = sessions.firstOrNull()?.plan
+     val gestureExercises = firstPlan?.steps?.map { it.exercise }?.distinct().orEmpty()
+     val gestureFacts by produceState(emptyMap<String, GestureFacts>(), gestureExercises) {
+-        value = withContext(Dispatchers.Default) { gestureExercises.mapNotNull { id -> todayGestureFacts(id)?.let { id to it } }.toMap() }
++        withContext(Dispatchers.Main.immediate) {
++            value = withContext(Dispatchers.Default) { gestureExercises.mapNotNull { id -> todayGestureFacts(id)?.let { id to it } }.toMap() }
++        }
+     }
+     val exercisesById = remember(vm.pack) { vm.pack.exercises.associateBy { it.id } }
+     val live = state.live?.let { s -> LivePresence.badge(s, exercisesById, tick, zone) }?.let { LiveNote(it.titleFr, it.nowFr) }
+@@ -227,16 +233,18 @@ internal fun Today2027(
+     // Source unique : `NextAfterSessionBinding` — aucune deuxième rédaction de l'explication.
+     val selfHost = rememberSelfHost(vm, state)
+     val doneSession by produceState<DoneSessionCard?>(null, selfHost, state.sessions, tick) {
+-        value = withContext(Dispatchers.Default) {
+-            val day = Instant.ofEpochMilli(tick).atZone(zone).toLocalDate()
+-            state.sessions
+-                .filter { it.finished != null }
+-                .filter { Instant.ofEpochMilli(it.finished!!).atZone(zone).toLocalDate() == day }
+-                .maxByOrNull { it.finished!! }
+-                ?.let { closed ->
+-                    val next = NextAfterSessionBinding.of(selfHost.world, closed, { id -> names[id] ?: id }, zone, tick)
+-                    DoneSessionCard(closed.id, closed.plan.name, next.changeFr, next.change)
+-                }
++        withContext(Dispatchers.Main.immediate) {
++            value = withContext(Dispatchers.Default) {
++                val day = Instant.ofEpochMilli(tick).atZone(zone).toLocalDate()
++                state.sessions
++                    .filter { it.finished != null }
++                    .filter { Instant.ofEpochMilli(it.finished!!).atZone(zone).toLocalDate() == day }
++                    .maxByOrNull { it.finished!! }
++                    ?.let { closed ->
++                        val next = NextAfterSessionBinding.of(selfHost.world, closed, { id -> names[id] ?: id }, zone, tick)
++                        DoneSessionCard(closed.id, closed.plan.name, next.changeFr, next.change)
++                    }
++            }
+         }
+     }
+     // Same effective goals as the existing planner: paused/archived parents are not active caps,
+@@ -770,7 +778,9 @@ internal fun SessionStructure(timeline: SessionTimeline, focus: Int?, d: Dawn, d
+ internal fun MuscleFocusRow(focus: MuscleFocus, anatomy: TodayAnatomy?, d: Dawn) {
+     val dark = MaterialTheme.colorScheme.background.luminance() < .2f
+     val ops by produceState<NativeDrawOps?>(null, anatomy, focus.highlights, dark) {
+-        value = anatomy?.let { a -> withContext(Dispatchers.Default) { runCatching { compileFocus(a.renderer, focus.highlights, dark) }.getOrNull() } }
++        withContext(Dispatchers.Main.immediate) {
++            value = anatomy?.let { a -> withContext(Dispatchers.Default) { runCatching { compileFocus(a.renderer, focus.highlights, dark) }.getOrNull() } }
++        }
+     }
+     // Grand texte : la figure passe au-dessus des noms (côte à côte, ils s'écrasaient en colonne de mots) ; sinon, inchangé.
+     @Composable fun Figure() = Box(Modifier.size(width = 120.dp, height = 146.dp).background(d.ink.copy(alpha = .06f), RoundedCornerShape(16.dp))

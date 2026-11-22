@@ -1,0 +1,30 @@
+{
+  "checkedUtc": "2026-11-05T03:29:18.919675+00:00",
+  "verdict": "FAVORABLE_BOUNDED",
+  "archiveSha256": "1d8b2bc1441c1173a70df9d93c276835c3539f8025c1e3ec9a56ace146d6c25d",
+  "source": "bebf2b700fa544c26ff2e3dd288fbe87246a60f0",
+  "verifiedOriginalMembers": 1295,
+  "topLevelHashes": "ALL_MATCH",
+  "actualXmlCases": 6798,
+  "pass": 6797,
+  "failures": [
+    [
+      "com.programmesport.adaptive.GridFinishTourCaptureTest",
+      "large"
+    ]
+  ],
+  "skip": 0,
+  "originalGatePassed": false,
+  "actualOsExit": 1,
+  "nativeCompileLint": "EXECUTED,0errors/98warnings/8hints",
+  "sixOptIns": "5PASS/1GridLargeFAIL",
+  "externalExportReferences": 1797,
+  "externalGroups": 5,
+  "externalBodiesRehashedByReviewer": false,
+  "limits": [
+    "Archive members independently rehashed and compared to origin bytes; E external export SHA verification recorded, not independently rehashed here",
+    "Group presence does not establish45validGridpairs",
+    "Initial before/after trees absent; exact cause UNKNOWN",
+    "No active Grid3 runner/source touched, Gradle/ADB/native claim or composite counts"
+  ]
+}

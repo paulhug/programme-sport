@@ -1,0 +1,3 @@
+/tmp/cloud-paid-continuation-fixture/CloudReceptionContractTest.kt:23:59: warning: 'constructor(p0: String!): URL' is deprecated. Deprecated in Java.
+        val onResponseCode:()->Unit={}):HttpURLConnection(URL("https://fixture.invalid")) {
+                                                          ^^^

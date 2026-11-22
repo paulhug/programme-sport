@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.ConvergenceBindingsTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:19:59.595Z" hostname="9539f5c5dc39" time="0.246">
+  <properties/>
+  <testcase name="explorerAdapterPreservesEveryEngineSegmentAndItsSource" classname="com.programmesport.adaptive.ConvergenceBindingsTest" time="0.043"/>
+  <testcase name="routingProviderDoesNotBecomeElevationProvenanceAndNoMissingValueBecomesZero" classname="com.programmesport.adaptive.ConvergenceBindingsTest" time="0.017"/>
+  <testcase name="planningAdapterKeepsEngineReportAndJournalExactly" classname="com.programmesport.adaptive.ConvergenceBindingsTest" time="0.157"/>
+  <testcase name="atlasUsesDeclaredActivityAndNeverBorrowsWalkingDurationForRunningOrCycling" classname="com.programmesport.adaptive.ConvergenceBindingsTest" time="0.025"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

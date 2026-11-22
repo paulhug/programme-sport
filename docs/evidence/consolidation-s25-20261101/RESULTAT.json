@@ -1,0 +1,42 @@
+{
+  "debugCommit": "6a58a9bbe6930e1d7999b3484898e9626a0aa332",
+  "gradleResult": "BUILD SUCCESSFUL",
+  "dependencyVerification": "strict",
+  "tests": [
+    {
+      "scope": "engine",
+      "tests": 2033,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "scope": "android",
+      "tests": 42,
+      "failed": 0,
+      "skipped": 0
+    }
+  ],
+  "apk": {
+    "name": "app-ui-debug.apk",
+    "bytes": 213536754,
+    "sha256": "d44f8e31a7147137c891c097d4f256c75d2fc5c7ddc5939b3d1c23c2397d4953",
+    "package": "com.programmesport.adaptive.debug",
+    "versionCode": 58,
+    "versionName": "0.48.0",
+    "minSdk": 34,
+    "targetSdk": 37,
+    "compileSdk": 37,
+    "buildTools": "36.0.0",
+    "debuggable": true,
+    "signatureVerified": true,
+    "signatureScheme": "v2",
+    "certificateSha256": "fa430cbab363d5be9a5977fc32cfef502c138efd2dbfc1b398a9c58912471ad3",
+    "sameDebugCertificateAsFrozenA": true,
+    "dexContainsNewNanoControlsAndBoundedPrompt": true,
+    "doesNotContainReceptionTestClass": true
+  },
+  "frozenADebugUnchanged": "8061d495986c111280fecc1030cdc8032b70f6374d2e6a87003cd166cc51367e",
+  "physicalInstallationExecuted": false,
+  "galaxyExecuted": false,
+  "nativeNanoAvailableOrGenerated": false
+}

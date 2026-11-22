@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.AmbitionPathTimeline2027Test" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:13:34.745Z" hostname="9539f5c5dc39" time="0.409">
+  <properties/>
+  <testcase name="theActualFilLensShowsAnOldDocumentAt360And200PercentWithoutInventingASportingEvent" classname="com.programmesport.adaptive.AmbitionPathTimeline2027Test" time="0.402"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

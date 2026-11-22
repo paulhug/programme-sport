@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.AmbitionDeclarationReferenceApplicationJourneyTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:12:57.197Z" hostname="9539f5c5dc39" time="1.873">
+  <properties/>
+  <testcase name="thePersonChoosesTheSecondCanonicalSourceThenAdoptsAndReopensTheSameReferenceWithoutCopyingItsFields" classname="com.programmesport.adaptive.AmbitionDeclarationReferenceApplicationJourneyTest" time="1.845"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

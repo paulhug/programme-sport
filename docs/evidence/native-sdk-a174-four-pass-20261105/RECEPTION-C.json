@@ -1,0 +1,162 @@
+{
+  "kind": "ORIGINAL_NATIVE_SDK_INTAKE_C",
+  "status": "FOUR_GENUINE_ISOLATED_SDK_CALLBACK_PASSES_NON_REPRODUCTION",
+  "source": "a174154f77d4eb5589938fce24b4aeda2547cc5b",
+  "run": 41951104823,
+  "runUrl": "https://github.com/paulhug/programme-sport/actions/runs/41951104823",
+  "runAttempt": 1,
+  "artifactId": 13382953702,
+  "originalZip": "/workspace/native-ci-status-run41951104823/original-artifact.zip",
+  "artifactSha256": "f14e2176f81a05c56cf54737a20f8cb4a270ba41995524dab90dbf45de5c2f18",
+  "digestApiMatches": true,
+  "zipSafety": {
+    "members": 36,
+    "uncompressedBytes": 1264045,
+    "pathsSafe": true
+  },
+  "runConclusion": "success",
+  "jobClosed": [
+    {
+      "id": 126994987132,
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-11-05T01:49:32Z",
+      "completed_at": "2026-11-05T02:40:05Z"
+    }
+  ],
+  "summaryOriginal": "/workspace/native-ci-status-run41951104823/received-summary-original.json",
+  "summarySha256": "9218da48502db0a7432c241460b3b1a6e1a32b983b01eb8d28309572315912af",
+  "summaryStatus": "NON_REPRODUCTION_NO_CULPRIT",
+  "provenanceFromRealApi": "/workspace/native-ci-status-run41951104823/received-provenance-from-api.json",
+  "provenanceSha256": "2e8fc3c4850f777d11e2cd591015a7380f2d4f3a5af674b2e8e0e12326093229",
+  "rows": [
+    {
+      "source": "02a9f791cd0153d42258afa4032842a6c8d0e43a",
+      "repeat": 0,
+      "reportedVerdict": "PASS",
+      "originalParserVerdict": "PASS",
+      "statusKeyCount": 1,
+      "testPid": 3970,
+      "mainPid": 3970,
+      "callbackElapsedNs": 1587153730,
+      "junitOk1Count": 1,
+      "summaryVerdictMatchesRaw": true,
+      "summaryReceiptMatchesRaw": true,
+      "diskVerified": true,
+      "kvmVerified": true
+    },
+    {
+      "source": "02a9f791cd0153d42258afa4032842a6c8d0e43a",
+      "repeat": 1,
+      "reportedVerdict": "PASS",
+      "originalParserVerdict": "PASS",
+      "statusKeyCount": 1,
+      "testPid": 4005,
+      "mainPid": 4005,
+      "callbackElapsedNs": 1130710650,
+      "junitOk1Count": 1,
+      "summaryVerdictMatchesRaw": true,
+      "summaryReceiptMatchesRaw": true,
+      "diskVerified": true,
+      "kvmVerified": true
+    },
+    {
+      "source": "f220864f5f3cea81e64e2f42c48843a61ff28fa2",
+      "repeat": 0,
+      "reportedVerdict": "PASS",
+      "originalParserVerdict": "PASS",
+      "statusKeyCount": 1,
+      "testPid": 3928,
+      "mainPid": 3928,
+      "callbackElapsedNs": 1184132506,
+      "junitOk1Count": 1,
+      "summaryVerdictMatchesRaw": true,
+      "summaryReceiptMatchesRaw": true,
+      "diskVerified": true,
+      "kvmVerified": true
+    },
+    {
+      "source": "f220864f5f3cea81e64e2f42c48843a61ff28fa2",
+      "repeat": 1,
+      "reportedVerdict": "PASS",
+      "originalParserVerdict": "PASS",
+      "statusKeyCount": 1,
+      "testPid": 3828,
+      "mainPid": 3828,
+      "callbackElapsedNs": 1618390378,
+      "junitOk1Count": 1,
+      "summaryVerdictMatchesRaw": true,
+      "summaryReceiptMatchesRaw": true,
+      "diskVerified": true,
+      "kvmVerified": true
+    }
+  ],
+  "apkSourceChecks": [
+    {
+      "source": "02a9f791cd0153d42258afa4032842a6c8d0e43a",
+      "tree": "1f96a0b01fc83f35e417c9cc97ca8d3d5a11d8ec",
+      "samePairAcrossFreshRepeats": true,
+      "buildReusedFlags": [
+        false,
+        true
+      ],
+      "reportedApkPair": [
+        {
+          "name": "app-ui-debug.apk",
+          "sha256": "ce123da1dcfb642fcb40f2f72bf8fe7c0b2c15f977acd34cc7e8e23f96b877c4",
+          "bytes": 197335722
+        },
+        {
+          "name": "app-ui-debug-androidTest.apk",
+          "sha256": "eac83af2c7623fc00459405f0a8cb46e2130d6f0bd03b9e0ced702e8407bdb8d",
+          "bytes": 4585129
+        }
+      ],
+      "binaryFilesNotIncludedInArtifact": true
+    },
+    {
+      "source": "f220864f5f3cea81e64e2f42c48843a61ff28fa2",
+      "tree": "269be7a83cb3309a49aa027e701030f321323c1b",
+      "samePairAcrossFreshRepeats": true,
+      "buildReusedFlags": [
+        false,
+        true
+      ],
+      "reportedApkPair": [
+        {
+          "name": "app-ui-debug.apk",
+          "sha256": "7b8b1e1312b2b9e0490ded3c6bbf77bfcf89f701987ae77a99efa327fec8bcef",
+          "bytes": 197417642
+        },
+        {
+          "name": "app-ui-debug-androidTest.apk",
+          "sha256": "ef4de8467b101fb24cd3896c6c6f9a89809ee6f570c00fe904a5af91819292b3",
+          "bytes": 4597277
+        }
+      ],
+      "binaryFilesNotIncludedInArtifact": true
+    }
+  ],
+  "rawParserSource": {
+    "source": "a174154f77d4eb5589938fce24b4aeda2547cc5b",
+    "pins": {
+      "tools/native-durability/native_ready_recovery_ci.py": "124bdb5e0e88740010a3e081438043d79e487ec8a97c09492e84d6864f27d712",
+      "tools/native-durability/prepare_native_ready_recovery.py": "1a927df260cfc8710db732287d7274b9f319ed24f8e531a39c77a512216156ef"
+    },
+    "purpose": "Exact original run parser for offline receipt classification only; main/KVM functions are never invoked by intake."
+  },
+  "rawEvidenceIntake": "/workspace/native-ci-status-run41951104823/INTAKE.json",
+  "intakeSha256": "e0193dae53a4858c07711248c0a1edee11d9e7f270e1a79de13a57e60e85ed74",
+  "observedKvmRecovery": "last3trials EACCES13 -> single UIDACLrepairExit0 -> same node/open+close verified; cause of permission changes UNKNOWN",
+  "independentFReview": "requested; pending receiver receipt",
+  "ownerGoNotIssuedByReceiver": true,
+  "notAdmitted": [
+    "Compose writer callback",
+    "native first pixels",
+    "D50/offline reader",
+    "S21",
+    "final delivery"
+  ],
+  "noAdditionalNativeExecutionOrRerun": true,
+  "olderThreeInfrafailuresPreservedDistinct": true
+}

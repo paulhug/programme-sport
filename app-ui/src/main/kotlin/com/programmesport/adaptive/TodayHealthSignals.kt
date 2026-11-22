@@ -84,25 +84,17 @@ internal suspend fun readTodayHealthSignals(data: HealthDataStore, now: Instant,
     }
 
 @Composable internal fun TodayHealthSignals(openMetric: (String) -> Unit, modifier: Modifier = Modifier,
-    dataOverride: HealthDataStore? = null) {
+    dataOverride: HealthDataStore? = null, settings: com.programmesport.Settings = com.programmesport.Settings()) {
     val context = LocalContext.current
-    val zone = ZoneId.systemDefault()
-    var signals by remember { mutableStateOf<List<TodayHealthSignal>?>(null) }
-    var failed by remember { mutableStateOf(false) }
+    val clock = rememberCivilClock(settings)
+    val zone = clock.zone
     var retry by remember { mutableIntStateOf(0) }
-    LaunchedEffect(dataOverride, retry) {
-        failed = false; signals = null
-        try {
-            val data = withContext(Dispatchers.IO) { dataOverride ?: HealthDataFiles.open(context) }
-            signals = readTodayHealthSignals(data, Instant.now(), zone)
-        } catch (c: CancellationException) { throw c }
-        catch (t: Throwable) { if (com.programmesport.ScreenFailures.fatal(t)) throw t; failed = true }
-    }
-    if (failed) {
+    val read = rememberTodayHealthSignalRead(clock, retry, dataOverride)
+    if (read.error != null) {
         TextButton({ retry++ }, modifier.testTag("today-health-signals-retry")) { Text("Réessayer la lecture de mes signaux") }
         return
     }
-    val current = signals ?: return
+    val current = read.value ?: return
     if (current.isEmpty()) return
     val window = context.healthActivity()?.window
     DisposableEffect(window) {

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.PlanningMoveDraftOwnershipJourneyTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-11-05T15:50:39.088Z" hostname="9539f5c5dc39" time="2.858">
+  <properties/>
+  <testcase name="aCompletedMoveCannotCloseTheNewerDateAndTimeDraft" classname="com.programmesport.adaptive.PlanningMoveDraftOwnershipJourneyTest" time="2.851"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

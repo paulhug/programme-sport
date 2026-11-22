@@ -25,16 +25,16 @@ fun ActivityFileImportScreen(vm: AppModel, dismiss:()->Unit) {
     val picker=rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) {uri ->
         if(uri!=null) vm.readActivityFile(uri)
     }
-    Page("Importer des activités", "Fichiers TCX, dont les exports Strava · analyse locale, enregistrement après confirmation") {
+    Page("Importer des activités", "Retrouve tes activités dans ton journal") {
         Secondary("Retour",dismiss)
         SignatureSurface(SignatureTone.AURORA, Modifier.testTag("activity-file-import-summary-v2")) {
             Icon(SportIcons.Archive,null,Modifier.size(32.dp),MaterialTheme.colorScheme.primary)
-            Overline("Votre historique rejoint votre journal")
-            Text("Lire. Vérifier. Confirmer.",style=MaterialTheme.typography.headlineMedium)
-            Text("Choisissez un export TCX. Vous relirez les activités et déciderez de ce qui entre dans votre journal.",style=MaterialTheme.typography.bodyLarge)
+            Overline("Ton historique rejoint ton journal")
+            Text("Tes activités, au même endroit",style=MaterialTheme.typography.headlineMedium)
+            Text("Choisis un export TCX. Tu reliras les activités et décideras de ce qui entre dans ton journal.",style=MaterialTheme.typography.bodyLarge)
             FlowRow(horizontalArrangement=Arrangement.spacedBy(8.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
                 Surface(shape=RoundedCornerShape(18.dp),color=MaterialTheme.colorScheme.surface.copy(alpha=.75f)) {
-                    Text("Lecture locale",Modifier.padding(horizontal=12.dp,vertical=8.dp),style=MaterialTheme.typography.labelMedium)
+                    Text("TCX",Modifier.padding(horizontal=12.dp,vertical=8.dp),style=MaterialTheme.typography.labelMedium)
                 }
                 Surface(shape=RoundedCornerShape(18.dp),color=MaterialTheme.colorScheme.surface.copy(alpha=.75f)) {
                     Text("16 Mo maximum",Modifier.padding(horizontal=12.dp,vertical=8.dp),style=MaterialTheme.typography.labelMedium)
@@ -43,7 +43,7 @@ fun ActivityFileImportScreen(vm: AppModel, dismiss:()->Unit) {
             if(!reading) WideButton("Choisir un fichier TCX",enabled=!busy) {picker.launch(arrayOf("application/xml","text/xml","application/octet-stream","*/*"))}
             if(reading) {
                 LinearProgressIndicator(Modifier.fillMaxWidth())
-                Text("Lecture et analyse du fichier…",style=MaterialTheme.typography.bodyMedium)
+                Text("Ouverture du fichier…",style=MaterialTheme.typography.bodyMedium)
                 Secondary("Annuler la lecture", vm::cancelActivityFileRead)
             }
         }
@@ -52,12 +52,10 @@ fun ActivityFileImportScreen(vm: AppModel, dismiss:()->Unit) {
                 Text(message,Modifier.padding(18.dp),color=MaterialTheme.colorScheme.onErrorContainer,style=MaterialTheme.typography.bodyMedium)
             }
         }
-        Panel("Ce que vous pourrez retrouver") {
-            Text("Date, sport, distance et durée des tours",style=MaterialTheme.typography.titleLarge)
-            Empty("Exportez une activité au format TCX depuis sa source, puis choisissez le fichier. Aucune connexion OAuth n’est simulée. Seuls date, sport, distance et durée des tours sont lus ; les coordonnées GPS ne sont pas importées.")
-        }
-        Panel("Un historique conservé") {
-            Empty("Une activité déjà reconnue est enrichie sans remplacer ses valeurs. Les doublons ambigus demandent un arbitrage ; les fichiers déjà importés ne sont pas comptés à nouveau.")
+        Disclosure("Comment c’est calculé", "activity-file-calculation") {
+            Text("Exporte une activité au format TCX depuis sa source, puis choisis le fichier. Aucune connexion au compte source n’est simulée.")
+            Text("Seuls la date, le sport, la distance et la durée des tours sont lus. Les coordonnées GPS ne sont pas importées et aucun effort n’est déduit.")
+            Text("Une activité déjà reconnue est enrichie sans remplacer ses valeurs. Les doublons ambigus demandent ton choix ; un fichier déjà importé n’est pas compté à nouveau.")
         }
     }
     if(preview.isNotEmpty()) FormDialog("Relire l’import", {preview=emptyList();selected=emptySet()}, actions={
@@ -72,13 +70,13 @@ fun ActivityFileImportScreen(vm: AppModel, dismiss:()->Unit) {
                 val count=vm.repo.importActivityFile(chosen)
                 // A late provider result or a new review must not be cleared by this older commit.
                 if(preview === reviewed) {preview=emptyList();selected=emptySet()}
-                vm.message.value="$count activité(s) importée(s) ; les données existantes sont conservées."
+                vm.message.value="$count activité(s) ajoutée(s) à ton journal."
             }
         }
     }) {
         SignatureSurface(SignatureTone.CALM) {
             Text("${preview.size} activité${if(preview.size>1) "s" else ""} lue${if(preview.size>1) "s" else ""}",style=MaterialTheme.typography.headlineSmall)
-            Text("Vérifiez les dates et les valeurs. Les champs absents restent inconnus ; aucun effort n’est déduit.",style=MaterialTheme.typography.bodyMedium)
+            Text("Vérifie les dates et les valeurs avant de confirmer.",style=MaterialTheme.typography.bodyMedium)
         }
         preview.forEach {raw ->
             Surface(shape=RoundedCornerShape(24.dp),color=MaterialTheme.colorScheme.surfaceContainerLow) {
@@ -93,10 +91,14 @@ fun ActivityFileImportScreen(vm: AppModel, dismiss:()->Unit) {
                     }
                     HorizontalDivider(color=MaterialTheme.colorScheme.outlineVariant)
                     Text("${raw.activity.distanceM?.let {number(it/1000)+" km"} ?: "Distance inconnue"} · ${raw.activity.duration?.let {HumanDuration.seconds(it.toLong())} ?: "Durée inconnue"}",style=MaterialTheme.typography.bodyLarge)
-                    Empty("Source : fichier TCX · UTC · effort non déduit")
-                    Text("Date affichée dans le fuseau du téléphone. Lecture : ${date(raw.receivedAt)}",style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
+                    Empty("TCX")
+                    Text("Fichier ouvert le ${date(raw.receivedAt)}",style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
+        }
+        Disclosure("Comment c’est calculé", "activity-file-review-calculation") {
+            Text("Les dates d’activité sont affichées dans le fuseau de ton téléphone. La date d’ouverture indique quand le fichier a été lu.")
+            Text("Les champs absents restent inconnus et aucun effort n’est déduit. Tes données existantes sont conservées.")
         }
     }
 }

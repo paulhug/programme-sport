@@ -87,14 +87,14 @@ data class SourcesHub(
 )
 
 object HealthSources2027 {
-    const val SAMSUNG_FR = "Samsung Health direct"
+    const val SAMSUNG_FR = "Samsung Health"
     const val HEALTH_CONNECT_FR = "Health Connect"
     const val FILES_FR = "Fichiers TCX et GPX"
     const val RULES_FR = "Une autorisation accordée ne prouve pas une lecture. Un fichier importé n’est pas une source " +
         "synchronisée : il n’est jamais relu ensuite."
 
     private fun short(key: SourceKey) = when (key) {
-        SourceKey.SAMSUNG_DIRECT -> "Samsung direct"
+        SourceKey.SAMSUNG_DIRECT -> "Samsung Health"
         SourceKey.HEALTH_CONNECT -> "Health Connect"
         SourceKey.FILES -> "Fichier"
     }
@@ -148,14 +148,14 @@ object HealthSources2027 {
                 val name = short(key)
                 val open = if (key == SourceKey.SAMSUNG_DIRECT) HubAction.OPEN_SAMSUNG else HubAction.OPEN_HEALTH_CONNECT_ARCHIVE
                 when (kind) {
-                    ArchivePending.REVIEW -> Head(SyncTone.ACTION, "Un import $name attend votre confirmation.", open, "Examiner l’import $name", null)
+                    ArchivePending.REVIEW -> Head(SyncTone.ACTION, "Un import $name attend ta confirmation.", open, "Examiner l’import $name", null)
                     ArchivePending.PROBLEM -> Head(SyncTone.PROBLEM, "Un import $name est à examiner.", open, "Examiner l’import $name", null)
                     ArchivePending.PARTIAL -> Head(SyncTone.PROBLEM, "Un import $name est partiel : une action est nécessaire.", open, "Examiner l’import $name", null)
                     ArchivePending.INTERRUPTED -> Head(SyncTone.ACTION, "Un import $name est interrompu.", open, "Reprendre l’import $name", null)
                 }
             }
             hcInUse -> Head(f.scene.glance.tone, f.scene.headlineFr, f.scene.primary?.let { HubAction.SYNC }, f.scene.primaryFr, f.scene.primary)
-            best != null -> Head(SyncTone.OFF, "Vos sources se lisent à la demande : aucune lecture automatique n’est configurée.",
+            best != null -> Head(SyncTone.OFF, "Tes sources se lisent à la demande. Aucune lecture automatique n’est configurée.",
                 if (f.samsungInBuild) HubAction.OPEN_SAMSUNG else f.scene.primary?.let { HubAction.SYNC },
                 if (f.samsungInBuild) "Ouvrir $SAMSUNG_FR" else f.scene.primaryFr, f.scene.primary.takeUnless { f.samsungInBuild })
             !ready -> Head(if (f.archive == ArchiveRead.FAILED) SyncTone.PROBLEM else SyncTone.BUSY,
@@ -301,7 +301,7 @@ object HealthSources2027 {
             else -> "${f.fileActivities} activités importées"
         }
         // Les deux imports sont des rangées de la carte (TCX : une activité réalisée ; GPX : un parcours) ; l'écoute les nomme aussi.
-        val heard = listOf(SourceLine("TCX : une activité réalisée, ajoutée à votre journal"), SourceLine("GPX : un parcours à suivre, ouvert dans Outdoor"))
+        val heard = listOf(SourceLine("TCX : une activité réalisée, ajoutée à ton journal"), SourceLine("GPX : un parcours à suivre, ouvert dans Outdoor"))
         return SourceRow(SourceKey.FILES, title, state, SyncTone.OFF, emptyList(), spoken(title, state, heard))
     }
 }

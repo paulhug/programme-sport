@@ -41,7 +41,7 @@ class RecetteGalaxyRegressionTest {
         // Coque 2027 : quatre espaces, l'orbe de séance et l'étincelle de l'Assistant.
         listOf("nav-today", "nav-training", "nav-assistant", "nav-health", "nav-map", "dock-orb")
             .forEach { compose.onNodeWithTag(it).assertExists() }
-        compose.onNodeWithTag("nav-label-today", useUnmergedTree = true).assertTextContains("Jour")
+        compose.assertTagShowsText("nav-label-today", "Jour")
         compose.onNodeWithText("Assistant").assertExists()
     }
 
@@ -76,7 +76,9 @@ class RecetteGalaxyRegressionTest {
         compose.waitUntil(15000) { compose.onAllNodesWithTag("assistant-model-banner").fetchSemanticsNodes().isNotEmpty() }
         // Recette 0.46 (WC-G46-AI-01) : la bannière nomme la phase réelle, jamais un « indisponible » vague.
         compose.onNodeWithTag("assistant-model-banner")
-            .assert(hasText("Aucun modèle installé", substring = true) or hasText("Le modèle local est désactivé", substring = true))
+            .assert(hasText("Aucun modèle installé", substring = true) or hasText("Le modèle local est désactivé", substring = true) or
+                // V1.1 : le modèle système (Gemini Nano) est la voie par défaut ; sa phase réelle est nommée.
+                hasText("Gemini Nano · ", substring = true))
         compose.onNodeWithTag("assistant-configure").performClick()
         compose.waitUntil(15000) { compose.onAllNodesWithTag("assistant-settings-local-ai").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithText("Assistant / IA").assertExists()
@@ -184,10 +186,10 @@ class RecetteGalaxyRegressionTest {
     @Test fun theFinderStillListsEverySecondaryDestination() {
         ready()
         compose.onNodeWithTag("find-feature").performClick()
-        compose.waitUntil(15000) { compose.onAllNodesWithText("Que cherchez-vous ?").fetchSemanticsNodes().isNotEmpty() }
+        compose.waitUntil(15000) { compose.onAllNodesWithText("Que cherches-tu ?").fetchSemanticsNodes().isNotEmpty() }
         listOf("settings","exercises","programs","tests","routes","body","profile","sync").forEach { id ->
             val destination=AppDestinations.all.first { it.id==id }
-            compose.onNodeWithText("Que cherchez-vous ?").performTextReplacement(destination.title)
+            compose.onNodeWithText("Que cherches-tu ?").performTextReplacement(destination.title)
             compose.onAllNodesWithText(destination.title).onLast().assertExists()
         }
     }
@@ -198,6 +200,7 @@ class RecetteGalaxyRegressionTest {
     @Test fun `the Programmes hub names the three usages and keeps every plan reachable`() {
         ready()
         compose.openProductDestination("programs")
+        compose.onNodeWithText("Voir les préparations et objectifs existants").performScrollTo().assertIsDisplayed().performClick()
         // On attend une marque propre au carrefour, pas le mot « Programmes » : celui-ci est
         // déjà le titre de la ligne de la feuille « Plus », donc l'attente serait satisfaite
         // avant même d'avoir navigué.
@@ -224,8 +227,11 @@ class RecetteGalaxyRegressionTest {
         compose.openProductDestination("settings")
         compose.waitUntil(15000) { compose.onAllNodesWithText("Paramètres").fetchSemanticsNodes().isNotEmpty() }
         // Depuis la 0.42, tout ce qui règle l'Assistant vit dans Paramètres → Assistant / IA.
-        compose.onNodeWithText("Ouvrir les réglages de l'Assistant").performScrollTo().performClick()
+        compose.onNodeWithText("Réglages de l'Assistant").performScrollTo().performClick()
         compose.waitUntil(15000) { compose.onAllNodesWithTag("assistant-settings-local-ai").fetchSemanticsNodes().isNotEmpty() }
+        // Les réglages des modèles importés sont repliés sous leur section facultative.
+        if (compose.onAllNodesWithTag("choice-Profil mémoire du modèle").fetchSemanticsNodes().isEmpty())
+            compose.onNodeWithTag("assistant-imported-models").performScrollTo().performClick()
         compose.onNodeWithTag("choice-Profil mémoire du modèle").performScrollTo().assertExists()
         compose.onNodeWithTag("choice-Processeur du modèle").performScrollTo().assertExists()
     }
@@ -358,7 +364,7 @@ class DataLifecycleDeletionTest {
         repository.put("goal_program", program.id, Codec.json.encodeToString(GoalProgram.serializer(), program))
         assertEquals(1, Snapshot(repository.current(), true).goalPrograms.size)
 
-        repository.delete("goal_program", program.id)
+        repository.deleteGoalProgram(program.id) // the real deletion detaches its goals (GoalLifecycle.deletingProgram)
 
         val after = Snapshot(repository.current(), true)
         assertTrue("the program is gone from the current snapshot", after.goalPrograms.isEmpty())

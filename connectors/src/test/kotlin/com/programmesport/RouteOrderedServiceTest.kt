@@ -106,7 +106,7 @@ class RouteOrderedServiceTest {
 
     @Test fun autocompleteDisambiguatesAndBiasesNearbyWithoutInventingCoordinates()=runBlocking {
         var seen=""
-        val service=RouteService { seen=URLDecoder.decode(it,"UTF-8");"""{"status":"OK","results":[{"x":6.811687,"y":44.61678,"names":["Lac Sainte-Anne"],"city":"Ceillac","zipcode":"05600","kind":"lac"},{"x":181,"y":95,"names":["Invalid"]}]}""" }
+        val service=RouteService { if(it.contains("photon.komoot.io")) return@RouteService """{"features":[]}"""; seen=URLDecoder.decode(it,"UTF-8");"""{"status":"OK","results":[{"x":6.811687,"y":44.61678,"names":["Lac Sainte-Anne"],"city":"Ceillac","zipcode":"05600","kind":"lac"},{"x":181,"y":95,"names":["Invalid"]}]}""" }
         val places=service.search("Lac Sainte-Anne",around=GeoPoint(44.667,6.777),autocomplete=true)
         assertEquals("Lac Sainte-Anne — Ceillac, 05600, France",places.single().label)
         assertEquals(6.811687,places.single().point.lon,0.0)
@@ -136,5 +136,52 @@ class RouteOrderedServiceTest {
             assertEquals(fresh,controller.state.value.selected)
             assertEquals(d,controller.state.value.segments.last().route!!.points.last())
         } finally { oldResponse.complete(Unit);scope.cancel() }
+    }
+    @Test fun aFailedOrPartialReplacementDoesNotDiscardTheExplicitlyRetainedRoute() = runBlocking {
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
+        val retained = RunningRoute("SYNTHETIC-retained", "Parcours conservé", a, listOf(a, c),
+            RouteMath.distance(a, c), null, null, mode=RunMode.EASY, computedAt=System.currentTimeMillis(),
+            shape=RouteShape.POINT_TO_POINT, waypoints=listOf(RouteWaypoint("c", "C", c)))
+        val controller = RouteController(scope, RouteService { url ->
+            if ("altimetrie" in url || "start=${a.lon},${a.lat}" in URLDecoder.decode(url, "UTF-8"))
+                throw java.io.IOException("SYNTHETIC missing leg")
+            response(b, c)
+        })
+        try {
+            controller.showSaved(retained)
+            controller.calculate(request)
+            val result = controller.state.value
+            assertNotNull(result.error)
+            assertEquals(retained, result.selected)
+            assertEquals(RouteProposalKind.RETAINED, result.kind(retained))
+            assertTrue(result.currentRouteIds.isEmpty())
+            assertTrue(result.routes.any { it.id == retained.id })
+            assertEquals(listOf(b, c), result.segments[1].route!!.points)
+            assertNull("the previous route is not the new request", controller.plannedRequest())
+            controller.selectSegment(1)
+            assertEquals(RouteProposalKind.PARTIAL, controller.state.value.kind(controller.state.value.selected!!))
+            assertEquals(listOf(b, c), controller.state.value.selected!!.points)
+            controller.invalidate()
+            assertNull(controller.state.value.selected)
+        } finally { scope.cancel() }
+    }
+    @Test fun anAutomaticallyDisplayedCompleteRouteSurvivesAFailedNewCalculation() = runBlocking {
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
+        var broken = false
+        val controller = RouteController(scope, RouteService { url ->
+            if ("altimetrie" in url) throw java.io.IOException("SYNTHETIC no relief")
+            if ("start=${a.lon},${a.lat}" in URLDecoder.decode(url, "UTF-8")) response(a, b)
+            else if (broken) throw java.io.IOException("SYNTHETIC second leg unavailable") else response(b, c)
+        })
+        try {
+            controller.calculate(request)
+            val previous = requireNotNull(controller.state.value.selected)
+            broken = true
+            val moved = c.copy(lat = c.lat + .001)
+            controller.calculate(request.copy(waypoints = request.waypoints.dropLast(1) + RouteWaypoint("c", "C", moved)))
+            assertNotNull(controller.state.value.error)
+            assertEquals(previous, controller.state.value.selected)
+            assertEquals(previous, controller.state.value.routes.first { it.id == previous.id })
+        } finally { scope.cancel() }
     }
 }

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.ActivityFusionTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-11-01T18:26:58.812Z" hostname="307fb7d058d1" time="0.002">
+  <properties/>
+  <testcase name="explicit link can retain incompatible raw values for review" classname="com.programmesport.ActivityFusionTest" time="0.0"/>
+  <testcase name="successive reconciliation keeps field provenance conflicts and lineage" classname="com.programmesport.ActivityFusionTest" time="0.001"/>
+  <testcase name="human arbitration keeps lineage and marks the activity verified" classname="com.programmesport.ActivityFusionTest" time="0.0"/>
+  <testcase name="two distinct runs the same day remain distinct" classname="com.programmesport.ActivityFusionTest" time="0.0"/>
+  <testcase name="assistant enriches an imported activity without duplicating it" classname="com.programmesport.ActivityFusionTest" time="0.001"/>
+  <testcase name="same five km from three relays becomes one canonical activity" classname="com.programmesport.ActivityFusionTest" time="0.0"/>
+  <testcase name="conflicting copies with the same external id are never averaged" classname="com.programmesport.ActivityFusionTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

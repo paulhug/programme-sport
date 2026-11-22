@@ -28,7 +28,7 @@ class UsabilityControlUiTest {
             assertEquals(0, activity.onAllNodesWithTag("recipe-capture-banner").fetchSemanticsNodes().size)
             activity.onNodeWithTag("settings-recipe-capture").performScrollTo().performClick()
             activity.waitUntil(20_000) { RecipeCapture.allowed.value }
-            activity.onNodeWithTag("recipe-capture-banner").assertExists()
+            activity.onNodeWithTag("recipe-capture-banner").assertDoesNotExist()
             activity.onNodeWithTag("settings-recipe-capture-notice").performScrollTo().assertExists()
             activity.onNodeWithTag("settings-recipe-capture").performScrollTo().performClick()
             activity.waitUntil(20_000) { !RecipeCapture.allowed.value }

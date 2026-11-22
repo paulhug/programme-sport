@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.RegionalMapDeletionControllerTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-11-04T07:17:43.781Z" hostname="9539f5c5dc39" time="4.448">
+  <properties/>
+  <testcase name="aCancelledOwnerCannotDeleteOrLeaveBusyStuck" classname="com.programmesport.adaptive.RegionalMapDeletionControllerTest" time="2.914"/>
+  <testcase name="failedRevalidationCannotKeepADeletedArchiveInTheReadyList" classname="com.programmesport.adaptive.RegionalMapDeletionControllerTest" time="0.146"/>
+  <testcase name="deletingAnArchiveOwnsTheSlotBeforeDiskDispatchAndRejectsCompetingStarts" classname="com.programmesport.adaptive.RegionalMapDeletionControllerTest" time="0.058"/>
+  <testcase name="aFailedPartialRemovalRevalidatesFilesBeforeKeepingAReadySelection" classname="com.programmesport.adaptive.RegionalMapDeletionControllerTest" time="0.067"/>
+  <testcase name="stoppingDuringDeletionWaitsForRemovalAndSelectionPublication" classname="com.programmesport.adaptive.RegionalMapDeletionControllerTest" time="0.079"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

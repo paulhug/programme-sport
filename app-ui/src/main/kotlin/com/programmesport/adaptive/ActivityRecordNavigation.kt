@@ -9,5 +9,7 @@ internal data class ActivityRecordNavigation(
     val remove:(Activity,()->Unit)->Unit,
     val openTrace:(Activity,String,()->Unit)->Unit,
     val restoreTrace:(Activity)->Unit,
+    /** « Refaire avec le fantôme » : ouvre le planificateur sur la trace, la référence reste en mémoire. */
+    val ghostReplay:((Activity,GhostReplayPlan,()->Unit)->Unit)?=null,
 )
 internal val LocalActivityRecordNavigation=staticCompositionLocalOf<ActivityRecordNavigation?> {null}

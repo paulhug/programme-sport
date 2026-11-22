@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.PlatformDurableRecoveryTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-11-03T23:16:46.645Z" hostname="9539f5c5dc39" time="3.868">
+  <properties/>
+  <testcase name="cancelledTransactionCannotPromoteAssistantOutdoorOrEditorialFactsAfterReopen[34]" classname="com.programmesport.adaptive.PlatformDurableRecoveryTest" time="0.072"/>
+  <testcase name="committedViewportXmlCanBeDecodedWithoutTheSharedPreferencesObjectCache[34]" classname="com.programmesport.adaptive.PlatformDurableRecoveryTest" time="0.062"/>
+  <testcase name="encryptedJournalRestoresIntoIndependentDatabaseAndEffectiveEraseSurvivesReopen[34]" classname="com.programmesport.adaptive.PlatformDurableRecoveryTest" time="1.865"/>
+  <testcase name="cancelledTransactionCannotPromoteAssistantOutdoorOrEditorialFactsAfterReopen" classname="com.programmesport.adaptive.PlatformDurableRecoveryTest" time="0.074"/>
+  <testcase name="committedViewportXmlCanBeDecodedWithoutTheSharedPreferencesObjectCache" classname="com.programmesport.adaptive.PlatformDurableRecoveryTest" time="0.034"/>
+  <testcase name="encryptedJournalRestoresIntoIndependentDatabaseAndEffectiveEraseSurvivesReopen" classname="com.programmesport.adaptive.PlatformDurableRecoveryTest" time="1.749"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

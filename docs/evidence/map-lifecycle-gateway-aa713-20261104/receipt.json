@@ -1,0 +1,21 @@
+{
+  "source": "aa713cc04c8182a8a2d0eb7a98b7b7f936ce0c48",
+  "tree": "8f6d10243bdc14e92d0f1caf188f795fa151b1d4",
+  "gatePassed": true,
+  "archive": {
+    "name": "aa713-15-qualified.tar.gz",
+    "bytes": 266438,
+    "sha256": "c6160ae8dbb10fc91d73ff65fabada10c6710fd2bb370f765ec18305b671e05b"
+  },
+  "supplement04fbLint": {
+    "source": "04fb94d7d260b02c734ce3ddedf6dc5b725907cd",
+    "name": "04fb-lint-results-debug.xml",
+    "sha256": "67c155e5fea2b4e05fb56507dec12f14dead5211020ec63a24354511ea09ac67"
+  },
+  "nativeExecuted": false,
+  "HCProviderExecuted": false,
+  "limits": [
+    "Targeted actual lifecycle wrapper exceptions/ownership terminal diagnostic probes, and real AndroidBenchmarkHealthGateway with controlled HealthConnectClient SDK API fixtures; no native GL or provider/device executed by JVM tests.",
+    "AndroidTest compilation does not execute native MapLibre GL or physical tests."
+  ]
+}

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.PerformanceReviewJourneyTest" tests="14" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:40:16.491Z" hostname="9539f5c5dc39" time="3.475">
+  <properties/>
+  <testcase name="qualityTabCanOpenTheCorrespondingExerciseAnalysis[34]" classname="com.programmesport.adaptive.PerformanceReviewJourneyTest" time="0.378"/>
+  <testcase name="runningAndRuckFactsHaveADedicatedProgressScreenWithoutInventedValues[34]" classname="com.programmesport.adaptive.PerformanceReviewJourneyTest" time="0.275"/>
+  <testcase name="datedRawHistoricalAndRecentValuesRemainDistinctOnScreen[34]" classname="com.programmesport.adaptive.PerformanceReviewJourneyTest" time="0.14"/>
+  <testcase name="incompleteLatestRuckKeepsItsDistanceButCannotInventAnAllureOrLoad[34]" classname="com.programmesport.adaptive.PerformanceReviewJourneyTest" time="0.058"/>
+  <testcase name="aFailedCalculationStaysUnavailableAndDoesNotShowCourse[34]" classname="com.programmesport.adaptive.PerformanceReviewJourneyTest" time="0.033"/>
+  <testcase name="waitForIdleReturnsWhileADelayedCalculationIsStillReading[34]" classname="com.programmesport.adaptive.PerformanceReviewJourneyTest" time="0.033"/>
+  <testcase name="readyProgressWithoutARunGroupHasNoCourseControl[34]" classname="com.programmesport.adaptive.PerformanceReviewJourneyTest" time="0.123"/>
+  <testcase name="qualityTabCanOpenTheCorrespondingExerciseAnalysis" classname="com.programmesport.adaptive.PerformanceReviewJourneyTest" time="1.043"/>
+  <testcase name="runningAndRuckFactsHaveADedicatedProgressScreenWithoutInventedValues" classname="com.programmesport.adaptive.PerformanceReviewJourneyTest" time="0.442"/>
+  <testcase name="datedRawHistoricalAndRecentValuesRemainDistinctOnScreen" classname="com.programmesport.adaptive.PerformanceReviewJourneyTest" time="0.383"/>
+  <testcase name="incompleteLatestRuckKeepsItsDistanceButCannotInventAnAllureOrLoad" classname="com.programmesport.adaptive.PerformanceReviewJourneyTest" time="0.162"/>
+  <testcase name="aFailedCalculationStaysUnavailableAndDoesNotShowCourse" classname="com.programmesport.adaptive.PerformanceReviewJourneyTest" time="0.195"/>
+  <testcase name="waitForIdleReturnsWhileADelayedCalculationIsStillReading" classname="com.programmesport.adaptive.PerformanceReviewJourneyTest" time="0.062"/>
+  <testcase name="readyProgressWithoutARunGroupHasNoCourseControl" classname="com.programmesport.adaptive.PerformanceReviewJourneyTest" time="0.131"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+]]></system-err>
+</testsuite>

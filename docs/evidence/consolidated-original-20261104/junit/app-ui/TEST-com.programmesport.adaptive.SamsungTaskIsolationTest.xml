@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.SamsungTaskIsolationTest" tests="14" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:42:08.881Z" hostname="9539f5c5dc39" time="1.193">
+  <properties/>
+  <testcase name="firstSdkFailureHasExactTaskWindowStageWithoutAdvancingCursor" classname="com.programmesport.adaptive.SamsungTaskIsolationTest" time="0.04"/>
+  <testcase name="recordMappingFailureIsNotEmptyAndResponseIsRecognized" classname="com.programmesport.adaptive.SamsungTaskIsolationTest" time="0.025"/>
+  <testcase name="partitionFailureRollsBackEntireResponseAndSamsungCancellationPreservesConfirmedHc" classname="com.programmesport.adaptive.SamsungTaskIsolationTest" time="0.726"/>
+  <testcase name="quotaIsLocalAndNeverMisreportedAsSamsungFailure" classname="com.programmesport.adaptive.SamsungTaskIsolationTest" time="0.034"/>
+  <testcase name="invalidMappedRecordFailsValidationBeforeStorage" classname="com.programmesport.adaptive.SamsungTaskIsolationTest" time="0.028"/>
+  <testcase name="sourceResponseLimitHasItsOwnStage" classname="com.programmesport.adaptive.SamsungTaskIsolationTest" time="0.033"/>
+  <testcase name="requestConstructionFailureHasNoSdkRequestOrResponse" classname="com.programmesport.adaptive.SamsungTaskIsolationTest" time="0.022"/>
+  <testcase name="firstPageRetryAfterReopenKeepsOtherFamilyAndItsCursorUntouched" classname="com.programmesport.adaptive.SamsungTaskIsolationTest" time="0.057"/>
+  <testcase name="mixedRecordsAggregatesAndChangesKeepTheirApiAnd28DayWindows" classname="com.programmesport.adaptive.SamsungTaskIsolationTest" time="0.092"/>
+  <testcase name="secondFamilyFailurePreservesFirstAndCanBeConfirmedOnlyAsPartial" classname="com.programmesport.adaptive.SamsungTaskIsolationTest" time="0.026"/>
+  <testcase name="uiPublicationFailureDoesNotUndoOrMisclassifyCommittedSourcePage" classname="com.programmesport.adaptive.SamsungTaskIsolationTest" time="0.025"/>
+  <testcase name="emptyFamilyIsSuccessfulEmptyAndNotUnavailable" classname="com.programmesport.adaptive.SamsungTaskIsolationTest" time="0.021"/>
+  <testcase name="appendFailureStopsAllFamiliesAndRollsBackChunksKeysBytesAndCursor" classname="com.programmesport.adaptive.SamsungTaskIsolationTest" time="0.028"/>
+  <testcase name="permissionAbsentForOneFamilyDoesNotBlockAuthorizedFamily" classname="com.programmesport.adaptive.SamsungTaskIsolationTest" time="0.024"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

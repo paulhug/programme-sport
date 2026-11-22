@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.chemin.c5.D35CanonicalDeclarationsTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-11-02T09:45:16.109Z" hostname="307fb7d058d1" time="0.66">
+  <properties/>
+  <testcase name="measuredMethodsCannotBypassTestsAndRestrictionsStillApplyToDeclarations" classname="com.programmesport.chemin.c5.D35CanonicalDeclarationsTest" time="0.211"/>
+  <testcase name="burpeeStationPreservesExactRepetitions" classname="com.programmesport.chemin.c5.D35CanonicalDeclarationsTest" time="0.041"/>
+  <testcase name="personalBrickPreservesDeclaredSequence" classname="com.programmesport.chemin.c5.D35CanonicalDeclarationsTest" time="0.048"/>
+  <testcase name="explicitSelectionIsRequiredEvenWithOneOrSeveralActualDeclarations" classname="com.programmesport.chemin.c5.D35CanonicalDeclarationsTest" time="0.057"/>
+  <testcase name="actualC4DeclarationReplaysAndHeldPathRoundTripsWithoutMethodWireMigration" classname="com.programmesport.chemin.c5.D35CanonicalDeclarationsTest" time="0.227"/>
+  <testcase name="personalChainUsesHyroxPrograms" classname="com.programmesport.chemin.c5.D35CanonicalDeclarationsTest" time="0.019"/>
+  <testcase name="revisionsVersionsPackAndDuplicateHeadsFailClosedWithoutChoosingAnotherSource" classname="com.programmesport.chemin.c5.D35CanonicalDeclarationsTest" time="0.036"/>
+  <testcase name="swimSchoolSupervisedScope" classname="com.programmesport.chemin.c5.D35CanonicalDeclarationsTest" time="0.02"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.regional.RegionalOpenMapTilesTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:01:49.944Z" hostname="9539f5c5dc39" time="0.014">
+  <properties/>
+  <testcase name="standardNumericMvtValuesDoNotPreventReadingLocalNames" classname="com.programmesport.regional.RegionalOpenMapTilesTest" time="0.001"/>
+  <testcase name="legacySubsetsAndSharedWaterLayerAreDistinguishedByDeclaredProperties" classname="com.programmesport.regional.RegionalOpenMapTilesTest" time="0.0"/>
+  <testcase name="openMapTilesArchiveImportsReopensAndUsesOnlyLocalGeometryAndNamesInBothThemes" classname="com.programmesport.regional.RegionalOpenMapTilesTest" time="0.011"/>
+  <testcase name="truncatedNumericAndOversizedTilesRefuseBeforeReturningAFalseName" classname="com.programmesport.regional.RegionalOpenMapTilesTest" time="0.0"/>
+  <testcase name="unrelatedPoiNamesCannotConsumeTheLocalPlaceLabelBudget" classname="com.programmesport.regional.RegionalOpenMapTilesTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.CloudD45SpendingTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-11-04T01:51:49.075Z" hostname="9539f5c5dc39" time="0.08">
+  <properties/>
+  <testcase name="webSettlementUsesUpdatedInputAndCacheCountsFromTheFinalReceipt" classname="com.programmesport.adaptive.CloudD45SpendingTest" time="0.014"/>
+  <testcase name="aCompletedWebStreamWithoutFinalUsageCannotRetireItsRiskMarker" classname="com.programmesport.adaptive.CloudD45SpendingTest" time="0.004"/>
+  <testcase name="webOverrunIsRecordedBeforeItsGuardAndStopsTheTurnWithoutReplay" classname="com.programmesport.adaptive.CloudD45SpendingTest" time="0.027"/>
+  <testcase name="anAmbiguousPaidWebResponseRetainsItsPreSendMarker" classname="com.programmesport.adaptive.CloudD45SpendingTest" time="0.004"/>
+  <testcase name="webThatDoesNotFitIsExplicitlyRefusedBeforeSendingTheDialogue" classname="com.programmesport.adaptive.CloudD45SpendingTest" time="0.005"/>
+  <testcase name="monthlyWebGuardLeavesDialogueAvailableAndExplainsRefusal" classname="com.programmesport.adaptive.CloudD45SpendingTest" time="0.001"/>
+  <testcase name="failedDurableArmingReleasesOnlyTheUnsentReserveAndContinuesWithoutWeb" classname="com.programmesport.adaptive.CloudD45SpendingTest" time="0.003"/>
+  <testcase name="anUnfundedDialogueDoesNotEmitTheWebNoticeBeforeTheLegitimateFallback" classname="com.programmesport.adaptive.CloudD45SpendingTest" time="0.007"/>
+  <testcase name="arbiterBoundsAllInputAndUsesFiftyTokensWithActualReceiptCost" classname="com.programmesport.adaptive.CloudD45SpendingTest" time="0.014"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

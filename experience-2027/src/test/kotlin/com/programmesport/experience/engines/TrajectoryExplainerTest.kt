@@ -83,7 +83,7 @@ class TrajectoryExplainerTest {
         assertNull(CoachDecisions.pending(RunningPrograms.build(pack, input(goal("run", "run")), emptyList(), now)))
         // Un texte que l'adaptateur ne connaît pas reste les mots du moteur, jamais une cause devinée.
         val other = TrajectoryExplainer.pending(GoalPending("hyrox", listOf(CoachDecisions.blocker("Station indisponible : rameur absent."))), { "Hyrox" })
-        assertEquals(listOf("Le moteur indique : « Station indisponible : rameur absent. »"), other.stepsFr)
+        assertEquals(listOf("Le Coach précise : « Station indisponible : rameur absent. »"), other.stepsFr)
         assertNull(other.action)
     }
 
@@ -94,7 +94,7 @@ class TrajectoryExplainerTest {
         assertEquals(SlotStability.READY, CoachDecisions.stability("Prête à vérifier")); assertNull(CoachDecisions.stability("Réservée"))
         assertEquals(RecoveryStage.UNKNOWN, CoachDecisions.stage("Étape nouvelle"))
         // Une étape de reprise inconnue garde les mots du moteur ; un signal d'alerte retire toute action d'effort.
-        assertEquals("Tractions : le moteur indique « Paliers propres à la préhension. »",
+        assertEquals("Tractions : le Coach précise « Paliers propres à la préhension. »",
             TrajectoryExplainer.recoveryFr(GoalRecoveryState("pull", RecoveryStage.UNKNOWN, engineText = "Paliers propres à la préhension."), ::goalName))
         val alarm = TrajectoryExplainer.pending(GoalPending("run", listOf(Blocker(BlockerKind.PACE_MISSING), CoachDecisions.blocker("Un signal d’alerte actif interdit toute proposition d’effort."))), ::goalName)
         assertNull(alarm.action)

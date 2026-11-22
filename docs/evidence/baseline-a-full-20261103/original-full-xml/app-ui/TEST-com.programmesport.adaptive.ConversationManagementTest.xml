@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.ConversationManagementTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:21:08.624Z" hostname="9539f5c5dc39" time="1.284">
+  <properties/>
+  <testcase name="searchFindsOldAnswersAndRenamedTitlesBeforePagingAndSeparatesArchives[34]" classname="com.programmesport.adaptive.ConversationManagementTest" time="0.432"/>
+  <testcase name="deleting a conversation removes every turn beyond the first page[34]" classname="com.programmesport.adaptive.ConversationManagementTest" time="0.1"/>
+  <testcase name="renaming and archiving a conversation does not touch its turns[34]" classname="com.programmesport.adaptive.ConversationManagementTest" time="0.029"/>
+  <testcase name="searchFindsOldAnswersAndRenamedTitlesBeforePagingAndSeparatesArchives" classname="com.programmesport.adaptive.ConversationManagementTest" time="0.561"/>
+  <testcase name="deleting a conversation removes every turn beyond the first page" classname="com.programmesport.adaptive.ConversationManagementTest" time="0.121"/>
+  <testcase name="renaming and archiving a conversation does not touch its turns" classname="com.programmesport.adaptive.ConversationManagementTest" time="0.036"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

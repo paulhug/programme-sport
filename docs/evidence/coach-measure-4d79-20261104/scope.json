@@ -1,0 +1,22 @@
+{
+  "classes": {
+    "experience-2027": [
+      "com.programmesport.experience.training.NextSportSessionStartTest",
+      "com.programmesport.experience.training.NextSportSessionStartForgeryTest",
+      "com.programmesport.experience.training.NextSportSessionBindingTest"
+    ],
+    "app-ui": [
+      "com.programmesport.adaptive.NextSportSessionPreviewTest",
+      "com.programmesport.adaptive.NextSportSessionJourneyTest",
+      "com.programmesport.adaptive.NextSportSessionMissingProofTest",
+      "com.programmesport.adaptive.Training2027JourneyTest",
+      "com.programmesport.adaptive.PlanningConcurrentEditJourneyTest",
+      "com.programmesport.adaptive.MeasureLifecycleJourneyTest",
+      "com.programmesport.adaptive.ObservationFormValuesTest"
+    ]
+  },
+  "expectedDistinctHostCases": 61,
+  "limits": "New source freeze pending commit. Experience23, app38 inclPlanning3, MissingProofSDK34/36, Measures9SDK36+helper3. No S21 or full global claim.",
+  "source": "4d79f49df3722f1c8d9c21d91f05d6df84f7b73a",
+  "frozen": true
+}

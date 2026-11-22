@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.HealthMeasuresCaptureTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:30:35.859Z" hostname="9539f5c5dc39" time="5.66">
+  <properties/>
+  <testcase name="dark" classname="com.programmesport.adaptive.HealthMeasuresCaptureTest" time="2.916"/>
+  <testcase name="large" classname="com.programmesport.adaptive.HealthMeasuresCaptureTest" time="1.412"/>
+  <testcase name="light" classname="com.programmesport.adaptive.HealthMeasuresCaptureTest" time="1.323"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -21,7 +21,8 @@ import org.robolectric.annotation.GraphicsMode
 @Config(sdk = [34, 36], qualifiers = "fr-rFR-w411dp-h891dp", application = TestSportApplication::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class ExtendedRunningJourneyTest {
-    @get:Rule val compose = createAndroidComposeRule<MainActivity>()
+    @get:Rule(order=0) val restoreOwner=RestoreBackupOwnerRule()
+    @get:Rule(order=1) val compose = createAndroidComposeRule<MainActivity>()
 
     private fun vm(): AppModel {
         val vm = ViewModelProvider(compose.activity)[AppModel::class.java]
@@ -123,6 +124,8 @@ class ExtendedRunningJourneyTest {
     @Test
     fun FortyTwoKmAcceptsClockNotationAndRestoresOneExactActivity() {
         val vm = vm()
+        // ActivityScenario must be read on the test thread, before the IO repository worker.
+        val database=(compose.activity.application as TestSportApplication).fixtureJournalDatabase
         compose.repositoryFixture { seed(vm, "run_42k", 15330) }
         waitFor(vm) { vm.state.value.liveBenchmark?.stage == BenchmarkStage.REVIEW }
         field("Temps réellement réalisé · secondes", "4:15:30")
@@ -138,7 +141,12 @@ class ExtendedRunningJourneyTest {
         compose.repositoryFixture {
             val backup = Journal.inspect(Codec.json.encodeToString(vm.repo.backup()))
             vm.repo.reset()
-            vm.repo.restore(backup)
+            restoreOwner.attach(database)
+            val receipt=vm.repo.restore(backup)
+            assertEquals(0,receipt.automaticBackup.entryCount)
+            restoreOwner.assertPrivateArchive(database,receipt.automaticBackup)
+            assertEquals(listOf(receipt.automaticBackup),vm.repo.automaticJournalBackups())
+            assertEquals(backup.entries,vm.repo.backup().entries)
         }
         waitFor(vm) { vm.state.value.tests.size == 1 }
         assertEquals(t, vm.state.value.tests.single())
@@ -149,6 +157,8 @@ class ExtendedRunningJourneyTest {
     @Test
     fun ShuttleScoreRequiresObservedStageAndShuttleThenKeepsALateAudioFaultAcrossRestore() {
         val vm = vm()
+        // ActivityScenario must be read on the test thread, before the IO repository worker.
+        val database=(compose.activity.application as TestSportApplication).fixtureJournalDatabase
         val review = compose.repositoryFixture { seed(vm, "leger_20m", 180) }
         waitFor(vm) { vm.state.value.liveBenchmark?.stage == BenchmarkStage.REVIEW }
         assertEquals(
@@ -162,7 +172,7 @@ class ExtendedRunningJourneyTest {
         )
         field("Dernier palier avec une navette réussie", "2")
         field("Dernière navette réussie dans ce palier", "9")
-        field("Durée du protocole réalisée · secondes", "170")
+        field("Durée réalisée · secondes", "170")
         click("Confirmer le résultat")
         compose
             .onNode(hasText("Indique le palier", substring = true))
@@ -192,7 +202,12 @@ class ExtendedRunningJourneyTest {
             vm.repo.recordBenchmarkAudio(fault)
             assertEquals(once.entries, vm.repo.backup().entries)
             vm.repo.reset()
-            vm.repo.restore(Journal.inspect(Codec.json.encodeToString(once)))
+            restoreOwner.attach(database)
+            val receipt=vm.repo.restore(Journal.inspect(Codec.json.encodeToString(once)))
+            assertEquals(0,receipt.automaticBackup.entryCount)
+            restoreOwner.assertPrivateArchive(database,receipt.automaticBackup)
+            assertEquals(listOf(receipt.automaticBackup),vm.repo.automaticJournalBackups())
+            assertEquals(once.entries,vm.repo.backup().entries)
         }
         waitFor(vm) { vm.state.value.tests.singleOrNull()?.context == "free" }
         assertEquals(1, vm.state.value.activities.size)

@@ -202,5 +202,46 @@ fun RawModelSmokeTestScreen(vm: AppModel, dismiss: () -> Unit) {
                 TextButton({ runs.clear() }) { Text("Repartir de zéro") }
             }
         }
+
+        LocalModelComparePanel(vm)
+    }
+}
+
+/**
+ * « Comparer les modèles locaux » : les 20 demandes d'outil de [LocalToolBench] sur le modèle chargé. Les résultats de
+ * chaque modèle restent affichés pendant la session : installer un autre modèle, le choisir, relancer, comparer.
+ */
+@Composable
+private fun LocalModelComparePanel(vm: AppModel) {
+    val scope = rememberCoroutineScope()
+    var running by remember { mutableStateOf<Int?>(null) }
+    val scores = remember { mutableStateListOf<LocalToolBench.Score>() }
+    Panel("Comparer les modèles locaux") {
+        Empty("Joue ${LocalToolBench.CASES.size} demandes d'outil sur le modèle chargé et mesure : JSON valide, bon outil, arguments justes, " +
+            "jetons par seconde, temps jusqu'au premier jeton et mémoire. Change de modèle puis relance pour comparer.")
+        WideButton(running?.let { "Demande ${it + 1}/${LocalToolBench.CASES.size}…" } ?: "Lancer la comparaison", enabled = running == null) {
+            scope.launch {
+                var json = 0; var tool = 0; var args = 0; val tps = mutableListOf<Double>(); val first = mutableListOf<Long>(); var pss = 0L; var model = ""
+                try {
+                    for ((i, case) in LocalToolBench.CASES.withIndex()) {
+                        running = i
+                        val m = runCatching { vm.localAssistant.rawSmokeTest(case.text, timeoutMs = 60_000L, system = LocalToolBench.systemPrompt()) }.getOrNull() ?: continue
+                        model = m.modelTitle.ifBlank { m.modelId }
+                        val (j, t, a) = LocalToolBench.grade(case, m.rawResponse.orEmpty())
+                        if (j) json++; if (t) tool++; if (a) args++
+                        m.estimatedTokensPerSecond?.let(tps::add); m.timeToFirstTokenMs?.let(first::add)
+                        pss = maxOf(pss, m.processPssPeakKb / 1024)
+                    }
+                } finally { running = null }
+                fun <T : Comparable<T>> median(l: List<T>) = l.sorted().getOrNull(l.size / 2)
+                scores += LocalToolBench.Score(model.ifBlank { "modèle local" }, json, tool, args, LocalToolBench.CASES.size, median(tps), median(first), pss)
+            }
+        }
+        scores.forEach { s ->
+            Text("${s.modelId} · JSON ${s.validJson * 100 / s.total} % · outil ${s.rightTool * 100 / s.total} % · arguments ${s.rightArgs * 100 / s.total} % · " +
+                (s.medianTokensPerSecond?.let { "%.1f jetons/s".format(it) } ?: "débit inconnu") + " · " +
+                (s.medianFirstTokenMs?.let { "1er jeton $it ms" } ?: "1er jeton inconnu") + " · mémoire ${s.peakPssMb} Mo",
+                style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("local-compare-row"))
+        }
     }
 }

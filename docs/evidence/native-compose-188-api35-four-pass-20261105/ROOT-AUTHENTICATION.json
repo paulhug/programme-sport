@@ -1,0 +1,75 @@
+{
+  "directGitHubApiMetadata": {
+    "receivedBy": "Root direct GitHub API calls",
+    "run": {
+      "id": 41964683975,
+      "head_sha": "188e54a134feae600f8f62a5d4db307dad67e633",
+      "head_branch": "diagnostic/native-compose-ready-api35-v1-20261105",
+      "event": "push",
+      "path": ".github/workflows/native-compose-ready-api35-v1-diagnostic.yml",
+      "status": "completed",
+      "conclusion": "success",
+      "run_attempt": 1
+    },
+    "artifact": {
+      "id": 13388647859,
+      "size_in_bytes": 247164,
+      "digest": "sha256:44776d6f7e5ca2499d478699e47028d984c5f3c4e8223e1bae340dece25d07ac",
+      "expired": false,
+      "workflow_run": {
+        "id": 41964683975,
+        "repository_id": 1375828910,
+        "head_repository_id": 1375828910,
+        "head_branch": "diagnostic/native-compose-ready-api35-v1-20261105",
+        "head_sha": "188e54a134feae600f8f62a5d4db307dad67e633"
+      }
+    }
+  },
+  "apiMetadataSha256": "0c4c91584b7e5a82048a6a98ecafa9ae3db3d80db04e1537b468c46834c1fd53",
+  "originalArtifactSha256": "44776d6f7e5ca2499d478699e47028d984c5f3c4e8223e1bae340dece25d07ac",
+  "summarySha256": "9347f55d62300a699ec6642bbc90f94316fad2a0e5a5992557270c560ef21dbe",
+  "rows": [
+    {
+      "source": "02a9f791cd0153d42258afa4032842a6c8d0e43a",
+      "repeat": 0,
+      "api": 35,
+      "callbackElapsedNs": 2125501252,
+      "testPid": 2596,
+      "mainPid": 2596,
+      "verdict": "PASS"
+    },
+    {
+      "source": "02a9f791cd0153d42258afa4032842a6c8d0e43a",
+      "repeat": 1,
+      "api": 35,
+      "callbackElapsedNs": 1476820161,
+      "testPid": 2566,
+      "mainPid": 2566,
+      "verdict": "PASS"
+    },
+    {
+      "source": "f220864f5f3cea81e64e2f42c48843a61ff28fa2",
+      "repeat": 0,
+      "api": 35,
+      "callbackElapsedNs": 1851402303,
+      "testPid": 2570,
+      "mainPid": 2570,
+      "verdict": "PASS"
+    },
+    {
+      "source": "f220864f5f3cea81e64e2f42c48843a61ff28fa2",
+      "repeat": 1,
+      "api": 35,
+      "callbackElapsedNs": 1979517391,
+      "testPid": 2726,
+      "mainPid": 2726,
+      "verdict": "PASS"
+    }
+  ],
+  "exactRunParserBytesVerifiedAgainstGit188": true,
+  "classification": "NON_REPRODUCTION_NO_CULPRIT",
+  "productionCallbackSeparatelyObserved": false,
+  "independentFReviewStillRequired": true,
+  "noNativeRerun": true,
+  "noS21PixelCacheOrFinalVisaClaim": true
+}

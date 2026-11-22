@@ -97,10 +97,10 @@ class Lcl46GuidesTest {
     }
     @Test fun burpeeTransitionsKeepInvariantsDensely() {
         // Biblio 2026-10-28 : transitions ~0.25 / ~0.72 corrigées (morph + appuis).
-        // Reste candidat tant que Codex n'a pas admis ; densément OK sans baisser les seuils.
-        assertNull(Guides.of("burpee"))
-        assertNull(Motions3D.of("burpee"))
-        val m = requireNotNull(Motions3D.ofCandidate("burpee"))
+        // Admis par Claude le 7 novembre ; invariants denses aux mêmes seuils.
+        assertNotNull(Guides.of("burpee"))
+        assertNull(Motions3D.ofCandidate("burpee"))
+        val m = requireNotNull(Motions3D.of("burpee"))
         for (i in 0..100) {
             val ph = i / 100f
             val report = Invariants3.check(m.frame(ph).pose, m.frame(ph).contacts, m.mirrored)

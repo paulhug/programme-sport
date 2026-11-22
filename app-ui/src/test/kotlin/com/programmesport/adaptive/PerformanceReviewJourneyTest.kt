@@ -170,7 +170,7 @@ class PerformanceReviewJourneyTest {
         capture("51-suivi-qualite")
         val name = pack.exercises.first { it.id == work.exercise }.fr
         compose.onNodeWithText("Suivre $name").performScrollTo().performClick()
-        compose.onNodeWithText("Progrès par exercice").assertIsDisplayed()
+        compose.onNodeWithText("Progrès par exercice").performScrollTo().assertIsDisplayed()
         compose.onNodeWithTag("choice-Exercice suivi").assertTextEquals(name)
         compose.onNodeWithTag("progress-back").performClick()
         compose.awaitOrDump("le domaine Qualités calculé hors Main") {
@@ -313,7 +313,7 @@ class PerformanceReviewJourneyTest {
         }
         compose.waitForIdle()
         assertEquals(0L, entered.count)
-        compose.onNodeWithTag("progress-reading").assertIsDisplayed()
+        compose.onNodeWithTag("progress-reading").performScrollTo().assertIsDisplayed()
         compose.onNodeWithTag("progress-ready").assertDoesNotExist()
         compose.onNodeWithTag("endurance-progress").assertDoesNotExist()
         release.countDown()

@@ -1,0 +1,52 @@
+{
+  "reviewedUtc": "2026-11-05T12:03:38.320447+00:00",
+  "source": "70e74b08d8548f823a075572a86e3bced504b5d5",
+  "tree": "c1b791a8b8238c984b5fbf3b1baaa6b5d05391a9",
+  "actualExit": {
+    "exitCode": 1,
+    "source": "70e74b08d8548f823a075572a86e3bced504b5d5",
+    "finishedUtc": "2026-11-05T12:00:30.600926+00:00",
+    "capturedBy": "actual subprocess.wait, persisted before any source/XML parsing"
+  },
+  "counts": {
+    "PASS": 0,
+    "FAIL": 2,
+    "ERROR": 0,
+    "SKIP": 0
+  },
+  "gatePassed": false,
+  "failures": [
+    {
+      "identity": "com.programmesport.adaptive.OutdoorRecordingWithoutNativeMapJourneyTest#realGpsRecordingClockAndJournalContinueWhenNativeMapCannotInitializeOnTheHost",
+      "message": "java.lang.AssertionError: real foreground service owns the real Android provider : toujours faux apr\u00e8s 15000 ms.\n\u2014 fen\u00eatre 1 sur 1 \u2014\nText = '[Plan IGN]'\nText = '[Photos IGN]'\nText = '[OSM]'\nText = '[Topo 25 \u00b7 ouvrir chez IGN \u2197]'\nText = '[Cr\u00e9dits OpenFreeMap \u00b7 OpenMapTiles \u00b7 OpenStreetMap \u2197]'\nText = '[\u00c9tat du fond]'\nText = '[Fournisseur : OpenFreeMap \u00b7 vectoriel]'\nText = '[R\u00e9seau d\u00e9sactiv\u00e9 pour cette vue.]'\nText = '[Le relev\u00e9 d\u00e9taill\u00e9 des r\u00e9ponses n\u00e9cessite le rendu MapLibre.]'\nText = '[Ce relev\u00e9 reste en m\u00e9moire, sans adresse ni position enregistr\u00e9e.]'\nText = '[Agrandir]'\nText = '[\u2316]'\nText = '[+]'\nText = '[\u2212]'\nText = '[OpenFreeMap \u00b7 \u00a9 OpenMapTiles \u00b7 \u00a9 OpenStreetMap contributors]'\nText = '[Fais glisser, pince pour zoomer. Touche le trac\u00e9 pour retrouver un point dans son profil.]'\nText = '[Couches facultatives]'\nText = '[Relief ombr\u00e9]'\nText = '[Courbes de niveau]'\nText = '[Pentes \u2265 30\u00b0]'\nText = '[Randonn\u00e9e hivernale]'\nText = '[Fond de carte en ligne d\u00e9sactiv\u00e9. Le trac\u00e9 reste disponible.]'\nText = '[Point plein : d\u00e9part / retour]'\nText = '[Enregistrement de la sortie]'\nText = '[Trace mesur\u00e9e ind\u00e9pendante du parcours pr\u00e9vu. Stockage priv\u00e9 chiffr\u00e9 sur cet appareil.]'\nText = '[Enregistrement \u00b7 distance pas encore mesur\u00e9e]'\n\u2026 18 autre(s).",
+      "stackHead": "java.lang.AssertionError: real foreground service owns the real Android provider : toujours faux apr\u00e8s 15000 ms.\n\u2014 fen\u00eatre 1 sur 1 \u2014\nText = '[Plan IGN]'\nText = '[Photos IGN]'\nText = '[OSM]'\nText = '[Topo 25 \u00b7 ouvrir chez IGN \u2197]'\nText = '[Cr\u00e9dits OpenFreeMap \u00b7 OpenMapTiles \u00b7 OpenStreetMap \u2197]'\nText = '[\u00c9tat du fond]'\nText = '[Fournisseur : OpenFreeMap \u00b7 vectoriel]'\nText = '[R\u00e9seau d\u00e9sactiv\u00e9 pour cette vue.]'"
+    },
+    {
+      "identity": "com.programmesport.adaptive.MapOpeningPresentationJourneyTest#onlyVisibleResumedTimeRevealsTheMessageAndTheCurrentLateReadyClearsIt",
+      "message": "java.lang.AssertionError: Assert failed: The component with Text + InputText + EditableText contains 'La carte ne s'affiche pas.' (ignoreCase: false) is not displayed!",
+      "stackHead": "java.lang.AssertionError: Assert failed: The component with Text + InputText + EditableText contains 'La carte ne s'affiche pas.' (ignoreCase: false) is not displayed!\n\tat androidx.compose.ui.test.AssertionsKt.assertIsDisplayed(Assertions.kt:34)\n\tat com.programmesport.adaptive.MapOpeningPresentationJourneyTest.onlyVisibleResumedTimeRevealsTheMessageAndTheCurrentLateReadyClearsIt(MapOpeningPresentationJourneyTest.kt:91)\n\tat java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)\n\tat java.base/java.lang.reflect.Method.invoke(Method.java:580)\n\tat org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)\n\tat org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)\n\tat org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)\n\tat org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)\n\tat androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$testWithDisposal$1.evaluate(AndroidComposeTestRule.android.kt:426)"
+    }
+  ],
+  "separateNativeLint": {
+    "compileExecuted": true,
+    "lintExecuted": true,
+    "Error": 0,
+    "Warning": 98,
+    "Hint": 8
+  },
+  "limits": [
+    "No composite gate true",
+    "Watcher test-timeout is classification; interruption null and unfinished empty",
+    "No killed process or physical/GL outcome inferred",
+    "Corrected test-only replay remains separate future source"
+  ],
+  "rawPins": {
+    "SUMMARY.json": "bbb8d8e28f1eec491d7f3fe564339d25b8d515f84ce7794a87c887be1ccd6c8e",
+    "process-exit.json": "e04f94d55aa0df0aa6edd2fcc5fc26ea7a0966f66cf75e9c93b740bfd4e185b3",
+    "source-before.json": "8ca14b695fd53bcb00af58e82357222e3355c0389f29d2070c27f12fc3eff202",
+    "source-after.json": "f83c74be86c052df1bdbe5daf9a71f045e3a62933349004a3f301c1954ecb394",
+    "exit.json": "7365d0dbc5f99f87c0645a5ee879b6c31cb0dc80f854651b21de64600a50bee2",
+    "gradle.log": "54acfdf66ccccf7a53f25f7d8b5f048f7b651e53eb45f245448bd7742a2a4ce2",
+    "lint-results-debug.xml": "1edfb1370884641640c1fea3ce3117485def587b1aec381bbc2155198996cac6"
+  }
+}

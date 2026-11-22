@@ -1,0 +1,214 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.AmbitionMeasuredMethodsApplicationJourneyTest" tests="2" skipped="0" failures="2" errors="0" timestamp="2026-11-02T09:34:22.498Z" hostname="307fb7d058d1" time="48.371">
+  <properties/>
+  <testcase name="anExactMeasuredPlankOpensTheRealGuidedTestThenAdoptsAndReopensItsConditionsWithoutEditingFacts" classname="com.programmesport.adaptive.AmbitionMeasuredMethodsApplicationJourneyTest" time="26.473">
+    <failure message="java.lang.AssertionError: same conditions and actual measured C3 state : toujours faux après 20000 ms.&#10;— fenêtre 1 sur 3 —&#10;Text = '[Séances]'&#10;Text = '[Ambitions]'&#10;Text = '[Exercices]'&#10;Text = '[ENTRAÎNER]'&#10;Text = '[Tes ambitions]'&#10;Text = '[Une phrase pour ouvrir un chemin, puis une décision à valider.]'&#10;Text = '[Nouvelle ambition]'&#10;Text = '[Ambition en cours de création · reprendre, Je veux tenir une planche de 60 secondes.]'&#10;Text = '[Aucune ambition enregistrée pour le moment.]'&#10;Text = '[Ton brouillon reste distinct des ambitions adoptées. Aucune séance n'est ajoutée sans ta validation.]'&#10;Text = '[Voir les préparations et objectifs existants]'&#10;Text = '[Assistant]'&#10;Text = '[Jour]'&#10;Text = '[Entraîner]'&#10;Text = '[Explorer]'&#10;Text = '[Corps]'&#10;— fenêtre 2 sur 3 —&#10;Text = '[L'Atelier]'&#10;Text = '[Garder le brouillon et fermer]'&#10;Text = '[Une phrase pour commencer. Tu peux corriger ce que j'ai compris.]'&#10;Text = '[Ton ambition, Tes mots restent la référence. Rien n'est adopté ici sans validation.]'&#10;Text = '[Compris]'&#10;Text = '[Exigé]'&#10;Text = '[Connu]'&#10;Text = '[Chemin]'&#10;Text = '[Compris, Je veux tenir une planche de 60 secondes.]'&#10;Text = '[Exigé, Les capacités demandées par cette ambition]'&#10;Text = '[Connu]'&#10;Text = '[Où tu en es.]'&#10;Text = '[Gainage, Mesuré, 60 secondes, Grandeur observée seulement ; aucun niveau de préparation n'est déduit., Écart à la cible non évalué, Validité non établie., Comparable dans les conditions demandées.]'&#10;Text = '[Consulter la source · Test enregistré le 2026-11-01]'&#10;Text = '[Mesure proposée pour Gainage. Un repère facile complet de moins de 7 jours est nécessaire sur ce mouvement exact, avec technique et marge connues. Commence par une prise de repères ou une séance facile. Aucune séance de test n'est créée.]'&#10;Text = '[Lire le chemin proposé]'&#10;Text = '[Chemin, Construit]'&#10;— fenêtre 3 sur 3 —&#10;Text = '[Poignée de déplacement]'" type="java.lang.AssertionError">java.lang.AssertionError: same conditions and actual measured C3 state : toujours faux après 20000 ms.
+— fenêtre 1 sur 3 —
+Text = '[Séances]'
+Text = '[Ambitions]'
+Text = '[Exercices]'
+Text = '[ENTRAÎNER]'
+Text = '[Tes ambitions]'
+Text = '[Une phrase pour ouvrir un chemin, puis une décision à valider.]'
+Text = '[Nouvelle ambition]'
+Text = '[Ambition en cours de création · reprendre, Je veux tenir une planche de 60 secondes.]'
+Text = '[Aucune ambition enregistrée pour le moment.]'
+Text = '[Ton brouillon reste distinct des ambitions adoptées. Aucune séance n'est ajoutée sans ta validation.]'
+Text = '[Voir les préparations et objectifs existants]'
+Text = '[Assistant]'
+Text = '[Jour]'
+Text = '[Entraîner]'
+Text = '[Explorer]'
+Text = '[Corps]'
+— fenêtre 2 sur 3 —
+Text = '[L'Atelier]'
+Text = '[Garder le brouillon et fermer]'
+Text = '[Une phrase pour commencer. Tu peux corriger ce que j'ai compris.]'
+Text = '[Ton ambition, Tes mots restent la référence. Rien n'est adopté ici sans validation.]'
+Text = '[Compris]'
+Text = '[Exigé]'
+Text = '[Connu]'
+Text = '[Chemin]'
+Text = '[Compris, Je veux tenir une planche de 60 secondes.]'
+Text = '[Exigé, Les capacités demandées par cette ambition]'
+Text = '[Connu]'
+Text = '[Où tu en es.]'
+Text = '[Gainage, Mesuré, 60 secondes, Grandeur observée seulement ; aucun niveau de préparation n'est déduit., Écart à la cible non évalué, Validité non établie., Comparable dans les conditions demandées.]'
+Text = '[Consulter la source · Test enregistré le 2026-11-01]'
+Text = '[Mesure proposée pour Gainage. Un repère facile complet de moins de 7 jours est nécessaire sur ce mouvement exact, avec technique et marge connues. Commence par une prise de repères ou une séance facile. Aucune séance de test n'est créée.]'
+Text = '[Lire le chemin proposé]'
+Text = '[Chemin, Construit]'
+— fenêtre 3 sur 3 —
+Text = '[Poignée de déplacement]'
+	at com.programmesport.adaptive.JourneySupportKt.awaitOrDump(JourneySupport.kt:46)
+	at com.programmesport.adaptive.AmbitionMeasuredMethodsApplicationJourneyTest.anExactMeasuredPlankOpensTheRealGuidedTestThenAdoptsAndReopensItsConditionsWithoutEditingFacts(AmbitionMeasuredMethodsApplicationJourneyTest.kt:108)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$testWithDisposal$1.evaluate(AndroidComposeTestRule.android.kt:426)
+	at org.junit.rules.ExternalResource$1.evaluate(ExternalResource.java:54)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1$evaluate$1.invokeSuspend(AndroidComposeTestRule.android.kt:448)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1$evaluate$1.invoke(AndroidComposeTestRule.android.kt)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1$evaluate$1.invoke(AndroidComposeTestRule.android.kt)
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1$1.invokeSuspend(ComposeUiTest.android.kt:689)
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1$1.invoke(ComposeUiTest.android.kt)
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1$1.invoke(ComposeUiTest.android.kt)
+	at androidx.compose.ui.test.IdlingStrategy.withStrategy$suspendImpl(IdlingStrategy.android.kt:55)
+	at androidx.compose.ui.test.IdlingStrategy.withStrategy(IdlingStrategy.android.kt)
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1.invokeSuspend(ComposeUiTest.android.kt:686)
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1.invoke(ComposeUiTest.android.kt)
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1.invoke(ComposeUiTest.android.kt)
+	at kotlinx.coroutines.test.TestBuildersKt__TestBuildersKt$runTest$2$1$1.invokeSuspend(TestBuilders.kt:317)
+	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)
+	at kotlinx.coroutines.test.TestDispatcher.processEvent$kotlinx_coroutines_test(TestDispatcher.kt:24)
+	at kotlinx.coroutines.test.TestCoroutineScheduler.tryRunNextTaskUnless$kotlinx_coroutines_test(TestCoroutineScheduler.kt:98)
+	at kotlinx.coroutines.test.TestBuildersKt__TestBuildersKt$runTest$2$1$workRunner$1.invokeSuspend(TestBuilders.kt:326)
+	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)
+	at kotlinx.coroutines.EventLoopImplBase.processNextEvent(EventLoop.common.kt:256)
+	at kotlinx.coroutines.BlockingCoroutine.joinBlocking(Builders.kt:54)
+	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlockingImpl(Builders.kt:30)
+	at kotlinx.coroutines.BuildersKt.runBlockingImpl(Unknown Source)
+	at kotlinx.coroutines.BuildersKt__Builders_concurrentKt.runBlockingK(Builders.concurrent.kt:172)
+	at kotlinx.coroutines.BuildersKt.runBlockingK(Unknown Source)
+	at kotlinx.coroutines.BuildersKt__Builders_concurrentKt.runBlockingK$default(Builders.concurrent.kt:157)
+	at kotlinx.coroutines.BuildersKt.runBlockingK$default(Unknown Source)
+	at kotlinx.coroutines.test.TestBuildersJvmKt.createTestResult(TestBuildersJvm.kt:10)
+	at kotlinx.coroutines.test.TestBuildersKt__TestBuildersKt.runTest-8Mi8wO0(TestBuilders.kt:309)
+	at kotlinx.coroutines.test.TestBuildersKt.runTest-8Mi8wO0(TestBuilders.kt:1)
+	at kotlinx.coroutines.test.TestBuildersKt__TestBuildersKt.runTest-8Mi8wO0(TestBuilders.kt:167)
+	at kotlinx.coroutines.test.TestBuildersKt.runTest-8Mi8wO0(TestBuilders.kt:1)
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.runTest(ComposeUiTest.android.kt:665)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1.evaluate(AndroidComposeTestRule.android.kt:447)
+	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+	at org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:542)
+	at org.robolectric.internal.SandboxTestRunner.lambda$executeInSandbox$4(SandboxTestRunner.java:429)
+	at org.robolectric.internal.SandboxTestRunner.runInSandbox(SandboxTestRunner.java:455)
+	at org.robolectric.internal.SandboxTestRunner.executeInSandbox(SandboxTestRunner.java:420)
+	at org.robolectric.internal.SandboxTestRunner$5.evaluate(SandboxTestRunner.java:405)
+	at org.junit.runners.BlockJUnit4ClassRunner$1.evaluate(BlockJUnit4ClassRunner.java:100)
+	at org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:366)
+	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:103)
+	at org.robolectric.internal.SandboxTestRunner.access$000(SandboxTestRunner.java:64)
+	at org.robolectric.internal.SandboxTestRunner$4.evaluate(SandboxTestRunner.java:294)
+	at org.robolectric.internal.SandboxTestRunner$2.evaluate(SandboxTestRunner.java:260)
+	at org.robolectric.internal.SandboxTestRunner$3.lambda$evaluate$0(SandboxTestRunner.java:280)
+	at org.robolectric.internal.bytecode.Sandbox.lambda$runOnMainThreadWithClassLoader$1(Sandbox.java:112)
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:317)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Caused by: androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 20000 ms
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:901)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:500)
+	at com.programmesport.adaptive.JourneySupportKt.awaitOrDump(JourneySupport.kt:41)
+	... 61 more
+</failure>
+  </testcase>
+  <testcase name="aDeclaredNonTechnicalRunningDescentUsesOnlyTheActualPrerequisiteAndKeepsItsFirstTenMinutesAfterReopening" classname="com.programmesport.adaptive.AmbitionMeasuredMethodsApplicationJourneyTest" time="21.485">
+    <failure message="java.lang.AssertionError: same saved conditions in actual editor : toujours faux après 20000 ms.&#10;— fenêtre 1 sur 1 —&#10;Text = '[Retour aux ambitions]'&#10;Text = '[TON AMBITION · ACTIVE]'&#10;Text = '[Je veux préparer les descentes en course.]'&#10;Text = '[Sans date d'échéance enregistrée]'&#10;Text = '[Le cap]'&#10;Text = '[Chapitre proposé · Établir les références communes]'&#10;Text = '[Chapitre du document adopté ; position et passage de critère non mesurés.]'&#10;Text = '[Prochain jalon proposé]'&#10;Text = '[Études sur tapis à −20 % chez de jeunes hommes ; transfert au trail supposé. Pente ≤10 %, progression : règle de prudence D35 ; aucune prévention des blessures annoncée. Référence standardisée run_continuous_minutes vd35-c5-v1 (run_continuous_minutes), dans les conditions déclarées et comparables.]'&#10;Text = '[Données insuffisantes pour situer la trajectoire.]'&#10;Text = '[Écart à la cible non évalué.]'&#10;Text = '[Relire le chemin avec mon journal]'&#10;Text = '[Le chemin adopté est conservé ; aucune nouvelle décision n'est proposée depuis les faits relus.]'&#10;Text = '[Comparer le chemin adopté aux faits actuels]'&#10;Text = '[Préciser les conditions de cette ambition]'&#10;Text = '[Chemin]'&#10;Text = '[Preuves]'&#10;Text = '[Révisions]'&#10;Text = '[Hors champ, Couverture du document de chemin adopté, pas une mesure du niveau personnel ni une levée des restrictions actuelles.]'&#10;Text = '[Document adopté · calcul du 2026-11-02 à 09:34]'&#10;Text = '[Les candidates du document adopté ne sont pas proposées au placement avec ces faits. Relis la comparaison ; aucune ancienne séance n'est déplacée implicitement.]'&#10;Text = '[Établir les références communes]'&#10;Text = '[Chapitre conditionnel · sans durée de progression mesurée]'&#10;Text = '[Pour entrer · Compréhension confirmée, restrictions et disponibilité relues.]'&#10;Text = '[Critère de passage · Études sur tapis à −20 % chez de jeunes hommes ; transfert au trail supposé.]'&#10;Text = '[Critère de passage · Pente ≤10 %, progression : règle de prudence D35 ; aucune prévention des blessures annoncée.]'&#10;… 56 autre(s)." type="java.lang.AssertionError">java.lang.AssertionError: same saved conditions in actual editor : toujours faux après 20000 ms.
+— fenêtre 1 sur 1 —
+Text = '[Retour aux ambitions]'
+Text = '[TON AMBITION · ACTIVE]'
+Text = '[Je veux préparer les descentes en course.]'
+Text = '[Sans date d'échéance enregistrée]'
+Text = '[Le cap]'
+Text = '[Chapitre proposé · Établir les références communes]'
+Text = '[Chapitre du document adopté ; position et passage de critère non mesurés.]'
+Text = '[Prochain jalon proposé]'
+Text = '[Études sur tapis à −20 % chez de jeunes hommes ; transfert au trail supposé. Pente ≤10 %, progression : règle de prudence D35 ; aucune prévention des blessures annoncée. Référence standardisée run_continuous_minutes vd35-c5-v1 (run_continuous_minutes), dans les conditions déclarées et comparables.]'
+Text = '[Données insuffisantes pour situer la trajectoire.]'
+Text = '[Écart à la cible non évalué.]'
+Text = '[Relire le chemin avec mon journal]'
+Text = '[Le chemin adopté est conservé ; aucune nouvelle décision n'est proposée depuis les faits relus.]'
+Text = '[Comparer le chemin adopté aux faits actuels]'
+Text = '[Préciser les conditions de cette ambition]'
+Text = '[Chemin]'
+Text = '[Preuves]'
+Text = '[Révisions]'
+Text = '[Hors champ, Couverture du document de chemin adopté, pas une mesure du niveau personnel ni une levée des restrictions actuelles.]'
+Text = '[Document adopté · calcul du 2026-11-02 à 09:34]'
+Text = '[Les candidates du document adopté ne sont pas proposées au placement avec ces faits. Relis la comparaison ; aucune ancienne séance n'est déplacée implicitement.]'
+Text = '[Établir les références communes]'
+Text = '[Chapitre conditionnel · sans durée de progression mesurée]'
+Text = '[Pour entrer · Compréhension confirmée, restrictions et disponibilité relues.]'
+Text = '[Critère de passage · Études sur tapis à −20 % chez de jeunes hommes ; transfert au trail supposé.]'
+Text = '[Critère de passage · Pente ≤10 %, progression : règle de prudence D35 ; aucune prévention des blessures annoncée.]'
+… 56 autre(s).
+	at com.programmesport.adaptive.JourneySupportKt.awaitOrDump(JourneySupport.kt:46)
+	at com.programmesport.adaptive.AmbitionMeasuredMethodsApplicationJourneyTest.adoptAndReopen(AmbitionMeasuredMethodsApplicationJourneyTest.kt:72)
+	at com.programmesport.adaptive.AmbitionMeasuredMethodsApplicationJourneyTest.aDeclaredNonTechnicalRunningDescentUsesOnlyTheActualPrerequisiteAndKeepsItsFirstTenMinutesAfterReopening(AmbitionMeasuredMethodsApplicationJourneyTest.kt:137)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$testWithDisposal$1.evaluate(AndroidComposeTestRule.android.kt:426)
+	at org.junit.rules.ExternalResource$1.evaluate(ExternalResource.java:54)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1$evaluate$1.invokeSuspend(AndroidComposeTestRule.android.kt:448)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1$evaluate$1.invoke(AndroidComposeTestRule.android.kt)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1$evaluate$1.invoke(AndroidComposeTestRule.android.kt)
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1$1.invokeSuspend(ComposeUiTest.android.kt:689)
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1$1.invoke(ComposeUiTest.android.kt)
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1$1.invoke(ComposeUiTest.android.kt)
+	at androidx.compose.ui.test.IdlingStrategy.withStrategy$suspendImpl(IdlingStrategy.android.kt:55)
+	at androidx.compose.ui.test.IdlingStrategy.withStrategy(IdlingStrategy.android.kt)
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1.invokeSuspend(ComposeUiTest.android.kt:686)
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1.invoke(ComposeUiTest.android.kt)
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1.invoke(ComposeUiTest.android.kt)
+	at kotlinx.coroutines.test.TestBuildersKt__TestBuildersKt$runTest$2$1$1.invokeSuspend(TestBuilders.kt:317)
+	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)
+	at kotlinx.coroutines.test.TestDispatcher.processEvent$kotlinx_coroutines_test(TestDispatcher.kt:24)
+	at kotlinx.coroutines.test.TestCoroutineScheduler.tryRunNextTaskUnless$kotlinx_coroutines_test(TestCoroutineScheduler.kt:98)
+	at kotlinx.coroutines.test.TestBuildersKt__TestBuildersKt$runTest$2$1$workRunner$1.invokeSuspend(TestBuilders.kt:326)
+	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)
+	at kotlinx.coroutines.EventLoopImplBase.processNextEvent(EventLoop.common.kt:256)
+	at kotlinx.coroutines.BlockingCoroutine.joinBlocking(Builders.kt:54)
+	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlockingImpl(Builders.kt:30)
+	at kotlinx.coroutines.BuildersKt.runBlockingImpl(Unknown Source)
+	at kotlinx.coroutines.BuildersKt__Builders_concurrentKt.runBlockingK(Builders.concurrent.kt:172)
+	at kotlinx.coroutines.BuildersKt.runBlockingK(Unknown Source)
+	at kotlinx.coroutines.BuildersKt__Builders_concurrentKt.runBlockingK$default(Builders.concurrent.kt:157)
+	at kotlinx.coroutines.BuildersKt.runBlockingK$default(Unknown Source)
+	at kotlinx.coroutines.test.TestBuildersJvmKt.createTestResult(TestBuildersJvm.kt:10)
+	at kotlinx.coroutines.test.TestBuildersKt__TestBuildersKt.runTest-8Mi8wO0(TestBuilders.kt:309)
+	at kotlinx.coroutines.test.TestBuildersKt.runTest-8Mi8wO0(TestBuilders.kt:1)
+	at kotlinx.coroutines.test.TestBuildersKt__TestBuildersKt.runTest-8Mi8wO0(TestBuilders.kt:167)
+	at kotlinx.coroutines.test.TestBuildersKt.runTest-8Mi8wO0(TestBuilders.kt:1)
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.runTest(ComposeUiTest.android.kt:665)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1.evaluate(AndroidComposeTestRule.android.kt:447)
+	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+	at org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:542)
+	at org.robolectric.internal.SandboxTestRunner.lambda$executeInSandbox$4(SandboxTestRunner.java:429)
+	at org.robolectric.internal.SandboxTestRunner.runInSandbox(SandboxTestRunner.java:455)
+	at org.robolectric.internal.SandboxTestRunner.executeInSandbox(SandboxTestRunner.java:420)
+	at org.robolectric.internal.SandboxTestRunner$5.evaluate(SandboxTestRunner.java:405)
+	at org.junit.runners.BlockJUnit4ClassRunner$1.evaluate(BlockJUnit4ClassRunner.java:100)
+	at org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:366)
+	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:103)
+	at org.robolectric.internal.SandboxTestRunner.access$000(SandboxTestRunner.java:64)
+	at org.robolectric.internal.SandboxTestRunner$4.evaluate(SandboxTestRunner.java:294)
+	at org.robolectric.internal.SandboxTestRunner$2.evaluate(SandboxTestRunner.java:260)
+	at org.robolectric.internal.SandboxTestRunner$3.lambda$evaluate$0(SandboxTestRunner.java:280)
+	at org.robolectric.internal.bytecode.Sandbox.lambda$runOnMainThreadWithClassLoader$1(Sandbox.java:112)
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:317)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Caused by: androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 20000 ms
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:901)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:500)
+	at com.programmesport.adaptive.JourneySupportKt.awaitOrDump(JourneySupport.kt:41)
+	... 62 more
+</failure>
+  </testcase>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

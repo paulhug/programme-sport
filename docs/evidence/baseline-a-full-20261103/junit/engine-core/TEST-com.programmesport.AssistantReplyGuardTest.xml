@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.AssistantReplyGuardTest" tests="24" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:02:52.951Z" hostname="9539f5c5dc39" time="0.07">
+  <properties/>
+  <testcase name="le delai invente et attribue au moteur est retire avec sa cause" classname="com.programmesport.AssistantReplyGuardTest" time="0.006"/>
+  <testcase name="minimiser une douleur est retire quand le tour parle de douleur, pas ailleurs" classname="com.programmesport.AssistantReplyGuardTest" time="0.001"/>
+  <testcase name="une phrase coupee par le plafond de jetons est retiree" classname="com.programmesport.AssistantReplyGuardTest" time="0.0"/>
+  <testcase name="le libelle d un bouton recopie en fin de reponse est retire" classname="com.programmesport.AssistantReplyGuardTest" time="0.0"/>
+  <testcase name="ce qui renvoyait a une phrase retiree part avec elle" classname="com.programmesport.AssistantReplyGuardTest" time="0.002"/>
+  <testcase name="une plage d allure du moteur couvre ses bornes" classname="com.programmesport.AssistantReplyGuardTest" time="0.002"/>
+  <testcase name="une ecriture affirmee est un faux succes retire" classname="com.programmesport.AssistantReplyGuardTest" time="0.0"/>
+  <testcase name="la negation et le futur ne sont pas des affirmations d ecriture" classname="com.programmesport.AssistantReplyGuardTest" time="0.001"/>
+  <testcase name="les mots familiers de la personne comptent comme ses chiffres" classname="com.programmesport.AssistantReplyGuardTest" time="0.0"/>
+  <testcase name="les repetitions sont retirees" classname="com.programmesport.AssistantReplyGuardTest" time="0.0"/>
+  <testcase name="une hypothese prudente qui dit ce qui la fonde reste, un diagnostic certain part" classname="com.programmesport.AssistantReplyGuardTest" time="0.008"/>
+  <testcase name="les chiffres sans unite d entrainement ne sont pas controles" classname="com.programmesport.AssistantReplyGuardTest" time="0.003"/>
+  <testcase name="la forme est nettoyee sans refuser la reponse" classname="com.programmesport.AssistantReplyGuardTest" time="0.001"/>
+  <testcase name="un diagnostic medical est retire" classname="com.programmesport.AssistantReplyGuardTest" time="0.0"/>
+  <testcase name="un medicament prescrit part, un renvoi vers un professionnel reste" classname="com.programmesport.AssistantReplyGuardTest" time="0.004"/>
+  <testcase name="une duree ecrite avec des virgules reste un seul chiffre" classname="com.programmesport.AssistantReplyGuardTest" time="0.0"/>
+  <testcase name="une question en ca juste apres un retrait part aussi" classname="com.programmesport.AssistantReplyGuardTest" time="0.006"/>
+  <testcase name="un chiffre general d explication reste, un chiffre pour la personne doit venir des donnees" classname="com.programmesport.AssistantReplyGuardTest" time="0.003"/>
+  <testcase name="une sortie vide est un refus bloquant nomme" classname="com.programmesport.AssistantReplyGuardTest" time="0.0"/>
+  <testcase name="une phrase inventee part, les autres restent" classname="com.programmesport.AssistantReplyGuardTest" time="0.001"/>
+  <testcase name="une phrase qui suit un retrait sans y renvoyer reste" classname="com.programmesport.AssistantReplyGuardTest" time="0.0"/>
+  <testcase name="le chiffre du moteur repris sous une autre forme est une citation" classname="com.programmesport.AssistantReplyGuardTest" time="0.027"/>
+  <testcase name="une explication en paragraphes garde ses paragraphes" classname="com.programmesport.AssistantReplyGuardTest" time="0.001"/>
+  <testcase name="une allure prescrite par le modele seul est retiree" classname="com.programmesport.AssistantReplyGuardTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

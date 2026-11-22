@@ -33,13 +33,20 @@ class Engine(val pack: Pack, val clock: Clock) {
     private val ex = pack.exercises.associateBy { it.id }
     private val day = 86400000.0
 
-    fun contribution(a: Activity): Contribution {
+    /** The same admission applies to sets, cardio, fatigue and prescription references. */
+    private fun admittedActivity(a: Activity): Boolean =
+        ActivityFacts.isTrainingInput(a) && a.reviewState == ReviewState.VERIFIED && a.conflicts.isEmpty()
+
+    fun contribution(a: Activity): Contribution = contributionAt(a, clock.millis())
+
+    private fun contributionAt(a: Activity, now: Long): Contribution {
+        if (a.at > now || !admittedActivity(a)) return Contribution(emptyMap(), emptyMap(), emptySet())
         val s = mutableMapOf<String, Double>()
         val f = mutableMapOf<String, Double>()
         val direct = mutableSetOf<String>()
         if (a.sets.isNotEmpty() || a.planned.isNotEmpty()) {
             a.sets
-                .filter { it.block in setOf(Block.MAIN, Block.CORE, Block.MOBILITY) }
+                .filter { it.at <= now && it.block in setOf(Block.MAIN, Block.CORE, Block.MOBILITY) }
                 .groupBy { it.exercise }
                 .forEach { (id, sets) ->
                     val e = ex[id] ?: return@forEach
@@ -73,9 +80,6 @@ class Engine(val pack: Pack, val clock: Clock) {
                 }
         } else {
             val p = pack.sports.find { it.id == a.sport } ?: return Contribution(s, f, direct)
-            // Les faits à relire ne deviennent pas admissibles par le calcul de charge.
-            if (!ActivityFacts.isTrainingInput(a) || a.reviewState != ReviewState.VERIFIED || a.conflicts.isNotEmpty())
-                return Contribution(s, f, direct)
             val verdict = ActiveDuration.verdict(a)
             val duration = ActiveDuration.admissibleSeconds(a) ?: 0L
             val time = min(1.0, duration / 3600.0)
@@ -108,7 +112,10 @@ class Engine(val pack: Pack, val clock: Clock) {
             val d: Decision? = null,
         )
         val ticks =
-            (i.activities.distinctBy { it.id }.map { Tick(it.at, it.id, a = it) } +
+            (i.activities.filter(::admittedActivity).distinctBy { it.id }
+                // A future-only result carries no current tick, including no rounding-only decay step.
+                .filterNot { a -> a.sets.isNotEmpty() && a.sets.all { it.at > now } }
+                .map { Tick(it.at, it.id, a = it) } +
                     i.decisions.filter { it.applied }.map { Tick(it.at, it.id, d = it) })
                 .filter { it.at <= now }
                 .sortedWith(compareBy<Tick> { it.at }.thenBy { it.id })
@@ -132,7 +139,7 @@ class Engine(val pack: Pack, val clock: Clock) {
                 states[id]?.let { states[id] = it.copy(opportunities = it.opportunities + 1) }
             }
             tick.a?.let { a ->
-                val c = contribution(a)
+                val c = contributionAt(a, now)
                 c.stimulus.forEach { (id, dose) ->
                     val old = states[id] ?: return@forEach
                     val d = dose.coerceIn(0.0, 1.0)
@@ -251,7 +258,7 @@ class Engine(val pack: Pack, val clock: Clock) {
             s.hard &&
                 !calibration &&
                 i.activities.none { a ->
-                    a.at <= now &&
+                    admittedActivity(a) && a.at <= now &&
                         now - a.at < 28 * day &&
                         a.sets.any { r ->
                             r.exercise == s.exercise &&
@@ -311,6 +318,7 @@ class Engine(val pack: Pack, val clock: Clock) {
     fun recommend(i: Input, preserveRunPrescriptions: Boolean = false): Recommendation {
         val state = replay(i)
         val now = clock.millis()
+        val observed = i.copy(activities = i.activities.filter(::admittedActivity))
         val pain =
             i.pain.filter { it.status != "resolved" && (it.until == null || it.until!! > now) }
         if (i.live)
@@ -341,7 +349,7 @@ class Engine(val pack: Pack, val clock: Clock) {
                 .filter { it.finished?.let { end -> end <= now } == true }
                 .sortedWith(compareByDescending<Session> { it.started }.thenBy { it.id })
                 .mapNotNull { session ->
-                    i.activities
+                    observed.activities
                         .find {
                             it.id == session.id &&
                                 it.at <= now &&
@@ -358,7 +366,7 @@ class Engine(val pack: Pack, val clock: Clock) {
                     if (i.settings.availability[t.sport]?.let { it != "active" } == true)
                         errors += "Discipline indisponible"
                     if (
-                        i.activities.none { a ->
+                        observed.activities.none { a ->
                             a.at <= now && a.sets.any { it.block == Block.MAIN && it.at <= now }
                         } && !t.calibration
                     )
@@ -376,7 +384,7 @@ class Engine(val pack: Pack, val clock: Clock) {
                                 s.copy(paceLow = pace?.plus(off), paceHigh = pace?.plus(off + 20))
                             } else s
                         }
-                    val preparation = planning.prepare(t.copy(steps = steps), i)
+                    val preparation = planning.prepare(t.copy(steps = steps), observed)
                     errors += preparation.errors
                     val p = preparation.plan
                     p.steps.forEach { s -> errors += stepSafetyErrors(s, i, t.calibration, state) }
@@ -392,7 +400,7 @@ class Engine(val pack: Pack, val clock: Clock) {
                 .flatMap { ex[it.exercise]?.transfers?.keys ?: emptySet() }
                 .toSet()
         val hasReference =
-            i.activities.any {
+            observed.activities.any {
                 it.at <= now && it.sets.any { r -> r.block == Block.MAIN && r.at <= now }
             }
         val ranked =

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.HealthIntegrationTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:29:25.099Z" hostname="9539f5c5dc39" time="9.672">
+  <properties/>
+  <testcase name="repeatImportUpdateAndBackupRestorePreserveOneCurrentValueAndFullAudit" classname="com.programmesport.adaptive.HealthIntegrationTest" time="4.626"/>
+  <testcase name="stalePreviewAndInvalidChoiceCannotPartiallyCommitABatch" classname="com.programmesport.adaptive.HealthIntegrationTest" time="0.069"/>
+  <testcase name="anArchivedAssociationPreventsReimportAfterTheActivityIsRecreated" classname="com.programmesport.adaptive.HealthIntegrationTest" time="0.641"/>
+  <testcase name="samsungWinsInEitherImportOrderWithAnIntactRawAuditAndRepeatRestoreIsIdempotent" classname="com.programmesport.adaptive.HealthIntegrationTest" time="1.882"/>
+  <testcase name="aSourceCorrectionReconcilesWithSamsungButExplicitSeparateAndManualChangesAreProtected" classname="com.programmesport.adaptive.HealthIntegrationTest" time="0.084"/>
+  <testcase name="linkingRetainsActualSetsAndDeletionDoesNotResurrectTheLinkedSource" classname="com.programmesport.adaptive.HealthIntegrationTest" time="0.742"/>
+  <testcase name="samsungUpdateCollisionIsNotAppliedUntilChosenAndRestoresWithoutAnotherCurrentCopy" classname="com.programmesport.adaptive.HealthIntegrationTest" time="0.762"/>
+  <testcase name="localChangeRequiresExplicitReplacementAndDeletionSurvivesImportAndRestore" classname="com.programmesport.adaptive.HealthIntegrationTest" time="0.727"/>
+  <testcase name="contradictoryPreferenceAndForgedTargetsRollbackBeforeAnyFactChanges" classname="com.programmesport.adaptive.HealthIntegrationTest" time="0.032"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

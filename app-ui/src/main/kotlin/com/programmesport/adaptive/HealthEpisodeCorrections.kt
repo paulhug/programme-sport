@@ -44,11 +44,11 @@ import kotlinx.coroutines.Dispatchers
     val anchors=episode.seeds.map { HealthEpisodes.stableId(it.raw.key) }
     TextButton(onClick={open=!open},modifier=Modifier.testTag("health-corrections-open")) { Text("Mes corrections · ${episode.corrections.size} décisions enregistrées") }
     if(!open)return
-    Text("Vos décisions restent locales et réversibles. Elles modifient la lecture de cet événement, sans réécrire les valeurs reçues ni donner une priorité globale à un fournisseur.",style=MaterialTheme.typography.bodySmall)
+    Text("Tes décisions restent locales et réversibles. Elles concernent cet événement, sans modifier les valeurs enregistrées. Aucun fournisseur ne devient prioritaire pour les autres événements.",style=MaterialTheme.typography.bodySmall)
     feedback?.let { Text(it,Modifier.testTag("health-correction-feedback")) }
     pending?.let { (command,description)->
         Text(description,style=MaterialTheme.typography.titleMedium)
-        Text("Ce choix sera enregistré dans les données chiffrées. Vous pourrez revenir au calcul automatique ici.")
+        Text("Ton choix reste chiffré. Tu peux revenir au calcul automatique ici.")
         Button(enabled=!busy,onClick={busy=true;scope.launch {
             try { save(command);pending=null;feedback="Correction enregistrée ; fiche reconstruite à partir des sources conservées." }
             catch(c: CancellationException) { throw c }
@@ -101,7 +101,7 @@ import kotlinx.coroutines.Dispatchers
         Text("Décision actuelle : ${when(option.kind) {
             EventIdentityKind.SAME_SOURCE_DUPLICATE->"copie de la même source"
             EventIdentityKind.SAME_REAL_EVENT_HIGH_CONFIDENCE->"même événement, forte concordance"
-            EventIdentityKind.SAME_REAL_EVENT_CONFIRMED->"même événement déclaré par vous"
+            EventIdentityKind.SAME_REAL_EVENT_CONFIRMED->"même événement déclaré par toi"
             EventIdentityKind.SAME_REAL_EVENT_PROBABLE->"même événement probable"
             EventIdentityKind.AMBIGUOUS->"identité ambiguë"
             EventIdentityKind.DISTINCT->"événements distincts"
@@ -149,7 +149,7 @@ import kotlinx.coroutines.Dispatchers
         } }
     }
     val points=sorted
-    Text("Heure locale ($zone), valeur et unité lisibles (conversion exacte si nécessaire). Touchez une valeur pour vérifier son original. 25 observations par page ; aucun point retiré de l’archive.",style=MaterialTheme.typography.bodySmall)
+    Text("Heure locale ($zone), valeur et unité lisibles (conversion exacte si nécessaire). Touche une valeur pour vérifier son original. 25 observations par page ; aucun point retiré de l’archive.",style=MaterialTheme.typography.bodySmall)
     Row(Modifier.fillMaxWidth()) {
         TextButton(onClick={sort=if(sort=="TIME_ASC")"TIME_DESC" else "TIME_ASC";page=0},modifier=Modifier.weight(1f)) { Text("Heure ${if(sort=="TIME_ASC")"↑" else if(sort=="TIME_DESC")"↓" else ""}") }
         TextButton(onClick={sort=if(sort=="VALUE_ASC")"VALUE_DESC" else "VALUE_ASC";page=0},modifier=Modifier.weight(1f)) { Text("Valeur ${if(sort=="VALUE_ASC")"↑" else if(sort=="VALUE_DESC")"↓" else ""}") }

@@ -1,0 +1,14 @@
+{
+  "base": "7a434f8f5808093b8e28a5d55e3da5f7b967a6f4",
+  "yamlParsed": true,
+  "nineModuleFullCommandByteIdentical": true,
+  "signJobByteEquivalentYaml": true,
+  "preflightAndDiagnosticUnchanged": true,
+  "optInsOnlyInFullStep": true,
+  "supplyChainFindings": [],
+  "pipelineTests": 17,
+  "syntaxTests": 1,
+  "actionsDispatched": false,
+  "gradleExecuted": false,
+  "patchSha256": "3ae64e297ff15bcf3b7804b505a601cfe98d335e0084a36de2db8e39ffd0c2ee"
+}

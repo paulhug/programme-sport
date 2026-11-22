@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.TodayFunctionalConvergenceTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-04T03:01:14.645Z" hostname="9539f5c5dc39" time="1.484">
+  <properties/>
+  <testcase name="todayResumesTheSameOpenSessionWithoutCreatingAProposalOrResult" classname="com.programmesport.adaptive.TodayFunctionalConvergenceTest" time="0.599"/>
+  <testcase name="realGestureGoalTrajectoryAndWeekRemainLinkedToCurrentProgramAndCompletedFacts" classname="com.programmesport.adaptive.TodayFunctionalConvergenceTest" time="0.677"/>
+  <testcase name="anOldOpenSessionWaitsInTheBarUntilExplicitlyResumed" classname="com.programmesport.adaptive.TodayFunctionalConvergenceTest" time="0.202"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

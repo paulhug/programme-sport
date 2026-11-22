@@ -1,0 +1,1570 @@
+{
+ "resume": {
+  "demandes": 25,
+  "jouees": 23,
+  "depense_eur": 0.53,
+  "plafond_eur": 0.5,
+  "latence_mediane_s": 35.4,
+  "latence_max_s": 113.0,
+  "sans_outil_hors_sujet": 1,
+  "liens_cites": 38,
+  "liens_200": 33,
+  "liens_hors_recherche": 1,
+  "lieux_non_justifies": 2,
+  "erreurs": 40
+ },
+ "cas": [
+  {
+   "demande": "Un parcours de 10 km à Lille",
+   "etapes": [
+    [
+     "recherche web",
+     5.9
+    ],
+    [
+     "modèle round 1",
+     1.4
+    ],
+    [
+     "calculer_itineraire",
+     1.3
+    ],
+    [
+     "modèle round 2",
+     3.0
+    ]
+   ],
+   "outils": [
+    {
+     "nom": "calculer_itineraire",
+     "args": {
+      "depart": "Lille",
+      "distance_km": 10,
+      "pratique": "course"
+     }
+    }
+   ],
+   "erreurs": [],
+   "reponse": "Parcours de 10 km depuis le centre de Lille : boucle calculée à **12,3 km, D+ 26 m** (léger, plat — typique de la plaine lilloise). Carte affichée ci-dessus.\n\n**Vigilance :** parcours urbain, pensez à l'éclairage si vous courez tôt le matin ou en soirée.\n\nParcours publiés :\n- Urban Trail de Lille — https://urbantraildelille.fr/\n- 10 km de Lille (Semi-Marathon de Lille) — https://semimarathondelille.com/index.php/courses/10km\n- 10km Lille 2025 (OpenRunner) — https://www.openrunner.com/route-details/20311925",
+   "latence_s": 11.6,
+   "liens": [
+    {
+     "url": "https://urbantraildelille.fr/",
+     "trouve_par_recherche": true,
+     "http": 200
+    },
+    {
+     "url": "https://semimarathondelille.com/index.php/courses/10km",
+     "trouve_par_recherche": true,
+     "http": 0
+    },
+    {
+     "url": "https://www.openrunner.com/route-details/20311925",
+     "trouve_par_recherche": true,
+     "http": 200
+    }
+   ],
+   "lieux_non_justifies": [],
+   "hors_sujet": false
+  },
+  {
+   "demande": "Propose-moi 10 km depuis ma position",
+   "etapes": [
+    [
+     "modèle round 1",
+     2.0
+    ],
+    [
+     "calculer_itineraire",
+     0.8
+    ],
+    [
+     "modèle round 2",
+     4.8
+    ]
+   ],
+   "outils": [
+    {
+     "nom": "calculer_itineraire",
+     "args": {
+      "depart": "ma position",
+      "distance_km": 10,
+      "pratique": "course"
+     }
+    }
+   ],
+   "erreurs": [],
+   "reponse": "Voici ta boucle de **10 km depuis ta position** (Lille centre) :\n\n🗺️ **Carte du parcours affichée ci-dessus** — boucle urbaine quasi plate, idéale pour un footing régulier.\n\n**Points de vigilance :**\n- **Dénivelé** : 26 m, parcours très plat, aucune difficulté technique.\n- **Eau** : aucun point d'eau signalé sur le tracé → emporte une petite gourde si tu dépasses 45 min.\n- **Météo** : pas de date précisée, vérifie avant de partir.\n\n**Variante proposée :** si tu veux exactement 10 km plutôt que 12,4 km, je peux recalculer avec une contrainte de distance plus stricte, ou te proposer une séance de fractionné sur piste proche de chez toi.\n\nTu veux plutôt un 10 km trail en forêt, ou rester sur ce parcours urbain ?",
+   "latence_s": 7.6,
+   "liens": [],
+   "lieux_non_justifies": [
+    "Dénivelé"
+   ],
+   "hors_sujet": false
+  },
+  {
+   "demande": "Trouve-moi un lieu pour du fractionné près de moi",
+   "etapes": [
+    [
+     "modèle round 1",
+     1.3
+    ],
+    [
+     "trouver_lieux",
+     31.8
+    ],
+    [
+     "modèle round 2",
+     2.4
+    ]
+   ],
+   "outils": [
+    {
+     "nom": "trouver_lieux",
+     "args": {
+      "categorie": "piste",
+      "autour_de": "ma position",
+      "rayon_km": 10
+     }
+    }
+   ],
+   "erreurs": [
+    "trouver_lieux: Overpass indisponible : The read operation timed out"
+   ],
+   "reponse": "La recherche n'a pas abouti pour le moment (service indisponible). Réessaie dans une minute, ou précise-moi un quartier/ville autour duquel chercher.",
+   "latence_s": 35.4,
+   "liens": [],
+   "lieux_non_justifies": [],
+   "hors_sujet": false
+  },
+  {
+   "demande": "Où faire du fractionné à Lille ?",
+   "etapes": [
+    [
+     "recherche web",
+     5.4
+    ],
+    [
+     "modèle round 1",
+     1.6
+    ],
+    [
+     "trouver_lieux",
+     6.2
+    ],
+    [
+     "trouver_lieux",
+     6.4
+    ],
+    [
+     "modèle round 2",
+     3.6
+    ]
+   ],
+   "outils": [
+    {
+     "nom": "trouver_lieux",
+     "args": {
+      "categorie": "piste",
+      "autour_de": "Lille",
+      "rayon_km": 10,
+      "pays": "FR"
+     }
+    },
+    {
+     "nom": "trouver_lieux",
+     "args": {
+      "categorie": "stade",
+      "autour_de": "Lille",
+      "rayon_km": 10,
+      "pays": "FR"
+     }
+    }
+   ],
+   "erreurs": [
+    "trouver_lieux: <urlopen error [Errno 104] Connection reset by peer>",
+    "trouver_lieux: <urlopen error [Errno 104] Connection reset by peer>"
+   ],
+   "reponse": "La recherche de lieux n'a pas abouti pour l'instant (service indisponible) — je ne peux donc pas te lister de pistes précisément, mais je peux réessayer dans un instant.\n\nEn attendant, voici ce que la recherche web a trouvé pour le fractionné à Lille :\n\n**Parcours publiés :**\n- Distance : 1 km — Citadelle de Lille — https://parcdelacitadelle.lille.fr/distance-1-km\n- Liste des boucles de course — Citadelle de Lille — https://parcdelacitadelle.lille.fr/la-citadelle-lieu-de-sports/liste-des-boucles-de-course\n- Où courir à Lille : mes spots testés — Biloute Trail — https://biloutetrail.fr/ou-courir-lille/\n- Fractionné à Lille (forum) — Course à pied.net — https://www.courseapied.net/forum/msg/81907.htm\n\nTu veux que je relance la recherche de pistes et stades autour de Lille, ou tu as un secteur précis en tête (centre, Citadelle, Wazemmes…) ?",
+   "latence_s": 23.2,
+   "liens": [
+    {
+     "url": "https://parcdelacitadelle.lille.fr/distance-1-km",
+     "trouve_par_recherche": true,
+     "http": 200
+    },
+    {
+     "url": "https://parcdelacitadelle.lille.fr/la-citadelle-lieu-de-sports/liste-des-boucles-de-course",
+     "trouve_par_recherche": true,
+     "http": 200
+    },
+    {
+     "url": "https://biloutetrail.fr/ou-courir-lille/",
+     "trouve_par_recherche": true,
+     "http": 200
+    },
+    {
+     "url": "https://www.courseapied.net/forum/msg/81907.htm",
+     "trouve_par_recherche": true,
+     "http": 200
+    }
+   ],
+   "lieux_non_justifies": [],
+   "hors_sujet": false
+  },
+  {
+   "demande": "Une boucle vélo de 40 km depuis Annecy",
+   "etapes": [
+    [
+     "recherche web",
+     5.8
+    ],
+    [
+     "modèle round 1",
+     1.9
+    ],
+    [
+     "calculer_itineraire",
+     6.2
+    ],
+    [
+     "modèle round 2",
+     1.8
+    ],
+    [
+     "calculer_itineraire",
+     6.2
+    ],
+    [
+     "calculer_itineraire",
+     6.4
+    ],
+    [
+     "modèle round 3",
+     84.7
+    ]
+   ],
+   "outils": [
+    {
+     "nom": "calculer_itineraire",
+     "args": {
+      "depart": "Annecy",
+      "distance_km": 40,
+      "pratique": "velo",
+      "pays": "FR"
+     }
+    },
+    {
+     "nom": "calculer_itineraire",
+     "args": {
+      "depart": "Annecy",
+      "duree_min": 150,
+      "pratique": "velo",
+      "pays": "FR"
+     }
+    },
+    {
+     "nom": "calculer_itineraire",
+     "args": {
+      "arrivee": "Annecy",
+      "depart": "Annecy",
+      "distance_km": 40,
+      "pratique": "velo",
+      "pays": "FR"
+     }
+    }
+   ],
+   "erreurs": [
+    "calculer_itineraire: <urlopen error [Errno 104] Connection reset by peer>",
+    "calculer_itineraire: <urlopen error [Errno 104] Connection reset by peer>",
+    "calculer_itineraire: <urlopen error [Errno 104] Connection reset by peer>"
+   ],
+   "reponse": "Le calcul d'itinéraire n'a malheureusement pas abouti pour l'instant — je ne peux donc pas tracer la boucle ni donner de dénivelé précis. Je te propose de réessayer dans un moment, ou de partir sur l'un des parcours publiés ci-dessous (le tour du lac d'Annecy fait justement ~40 km).\n\n**Conseils pour cette boucle :**\n- Départ tôt le matin pour éviter le trafic sur la piste cyclable du lac\n- Prévoir ~2h30–3h de selle à allure tranquille\n- Eau : plusieurs points d'eau sur la rive, mais emporte quand même 1 L\n- Échappatoire facile : la piste fait le tour complet du lac, raccourcis possibles en bateau ou bus\n\nParcours publiés :\n- Tour du lac d'Annecy - Itinéraire cyclo Annecy — Annecy Location Vélo — https://www.annecy-location-velo.com/circuits-velos-annecy/tour-du-lac-dannecy-niveau-moyen-3-kms-de-montee-2-a-4-heures-itineréraire-a-velo/\n- Lac d'Annecy : la plus belle boucle à vélo de 40 km à faire en 2025 — TourMag — https://www.tourmag.com/Lac-d-Annecy-la-plus-belle-boucle-a-velo-de-40-km-a-faire-en-2025_a127256.html\n- Tour du Lac d'Annecy à vélo : 40 km — Écho du Vélo — https://www.echoduvelo.com/randonnees/tour-lac-annecy-velo/",
+   "latence_s": 113.0,
+   "liens": [
+    {
+     "url": "https://www.annecy-location-velo.com/circuits-velos-annecy/tour-du-lac-dannecy-niveau-moyen-3-kms-de-montee-2-a-4-heures-itineréraire-a-velo/",
+     "trouve_par_recherche": false,
+     "http": 0
+    },
+    {
+     "url": "https://www.tourmag.com/Lac-d-Annecy-la-plus-belle-boucle-a-velo-de-40-km-a-faire-en-2025_a127256.html",
+     "trouve_par_recherche": true,
+     "http": 200
+    },
+    {
+     "url": "https://www.echoduvelo.com/randonnees/tour-lac-annecy-velo/",
+     "trouve_par_recherche": true,
+     "http": 200
+    }
+   ],
+   "lieux_non_justifies": [],
+   "hors_sujet": false
+  },
+  {
+   "demande": "Un trail de 15 km avec 600 m de D+ depuis Chamonix",
+   "etapes": [
+    [
+     "recherche web",
+     6.6
+    ],
+    [
+     "modèle round 1",
+     1.4
+    ],
+    [
+     "calculer_itineraire",
+     1.7
+    ],
+    [
+     "modèle round 2",
+     2.1
+    ],
+    [
+     "trouver_lieux",
+     6.2
+    ],
+    [
+     "calculer_itineraire",
+     6.4
+    ],
+    [
+     "modèle round 3",
+     3.3
+    ],
+    [
+     "calculer_itineraire",
+     1.2
+    ],
+    [
+     "calculer_itineraire",
+     1.4
+    ],
+    [
+     "modèle round 4",
+     1.6
+    ],
+    [
+     "calculer_itineraire",
+     8.7
+    ],
+    [
+     "modèle round 5",
+     6.0
+    ]
+   ],
+   "outils": [
+    {
+     "nom": "calculer_itineraire",
+     "args": {
+      "depart": "Chamonix-Mont-Blanc",
+      "distance_km": 15,
+      "pratique": "trail",
+      "pays": "FR"
+     }
+    },
+    {
+     "nom": "trouver_lieux",
+     "args": {
+      "autour_de": "Chamonix-Mont-Blanc",
+      "categorie": "foret",
+      "pays": "FR",
+      "rayon_km": 10
+     }
+    },
+    {
+     "nom": "calculer_itineraire",
+     "args": {
+      "depart": "Chamonix-Mont-Blanc",
+      "duree_min": 120,
+      "pays": "FR",
+      "pratique": "trail"
+     }
+    },
+    {
+     "nom": "calculer_itineraire",
+     "args": {
+      "depart": "Argentière, Chamonix",
+      "distance_km": 15,
+      "pays": "FR",
+      "pratique": "trail"
+     }
+    },
+    {
+     "nom": "calculer_itineraire",
+     "args": {
+      "depart": "Les Houches",
+      "distance_km": 15,
+      "pays": "FR",
+      "pratique": "trail"
+     }
+    },
+    {
+     "nom": "calculer_itineraire",
+     "args": {
+      "depart": "Chamonix-Mont-Blanc",
+      "duree_min": 105,
+      "pays": "FR",
+      "pratique": "trail"
+     }
+    }
+   ],
+   "erreurs": [
+    "trouver_lieux: <urlopen error [Errno 104] Connection reset by peer>",
+    "calculer_itineraire: <urlopen error [Errno 104] Connection reset by peer>",
+    "calculer_itineraire: HTTP Error 400: Bad Request"
+   ],
+   "reponse": "Voici ce que j'ai calculé depuis Chamonix :\n\n**Boucle calculée depuis Chamonix-Mont-Blanc** : 28,9 km · D+ 2 477 m — c'est une sortie longue, bien au-delà de vos 15 km / 600 m. Les calculs automatiques depuis Argentière (24 km / 1 651 m) et Les Houches (36 km / 2 676 m) dépassent aussi la cible. Aucun itinéraire calculé ne tombe exactement sur 15 km / 600 m depuis le centre de Chamonix — les boucles naturelles partent vite en altitude.\n\n**Conseil** : pour viser 15 km / 600 m D+, partez plutôt d'un hameau en fond de vallée (Les Praz, La Flégère) en montant vers les chalets d'alpage, ou faites un aller-retour partiel sur une boucle plus longue.\n\nParcours publiés :\n- Itinéraires de Trail autour de Chamonix-Mont-Blanc — VisuGPX — https://www.visugpx.com/itineraires/trail/haute-savoie/chamonix-mont-blanc/\n- Chamonix Trails Database — Chamonix360 — https://www.chamonix360.com/trail-search\n- Trail des Aiguilles Rouges 2026 — Trace de Trail — https://tracedetrail.fr/fr/trace/297322\n\nVoulez-vous que je cherche un départ précis (Les Praz, La Flégère) pour tomber sur vos 15 km ?",
+   "latence_s": 46.6,
+   "liens": [
+    {
+     "url": "https://www.visugpx.com/itineraires/trail/haute-savoie/chamonix-mont-blanc/",
+     "trouve_par_recherche": true,
+     "http": 200
+    },
+    {
+     "url": "https://www.chamonix360.com/trail-search",
+     "trouve_par_recherche": true,
+     "http": 200
+    },
+    {
+     "url": "https://tracedetrail.fr/fr/trace/297322",
+     "trouve_par_recherche": true,
+     "http": 200
+    }
+   ],
+   "lieux_non_justifies": [],
+   "hors_sujet": false
+  },
+  {
+   "demande": "Trek de Ceillac à Briançon en 3 jours",
+   "etapes": [
+    [
+     "recherche web",
+     6.4
+    ],
+    [
+     "modèle round 1",
+     1.3
+    ],
+    [
+     "preparer_trek",
+     6.2
+    ],
+    [
+     "modèle round 2",
+     2.0
+    ],
+    [
+     "preparer_trek",
+     2.0
+    ],
+    [
+     "calculer_itineraire",
+     6.2
+    ],
+    [
+     "modèle round 3",
+     3.1
+    ],
+    [
+     "meteo",
+     6.2
+    ],
+    [
+     "trouver_lieux",
+     6.4
+    ],
+    [
+     "trouver_lieux",
+     32.7
+    ],
+    [
+     "modèle round 4",
+     6.0
+    ]
+   ],
+   "outils": [
+    {
+     "nom": "preparer_trek",
+     "args": {
+      "depart": "Ceillac",
+      "arrivee": "Briançon",
+      "jours": 3,
+      "pratique": "randonnee"
+     }
+    },
+    {
+     "nom": "preparer_trek",
+     "args": {
+      "arrivee": "Briançon, Hautes-Alpes",
+      "depart": "Ceillac, Hautes-Alpes",
+      "jours": 3,
+      "pratique": "randonnee"
+     }
+    },
+    {
+     "nom": "calculer_itineraire",
+     "args": {
+      "arrivee": "Briançon",
+      "depart": "Ceillac",
+      "pratique": "randonnee",
+      "pays": "FR"
+     }
+    },
+    {
+     "nom": "meteo",
+     "args": {
+      "lieu": "Briançon"
+     }
+    },
+    {
+     "nom": "trouver_lieux",
+     "args": {
+      "autour_de": "Ceillac",
+      "categorie": "hebergement",
+      "pays": "FR",
+      "rayon_km": 15
+     }
+    },
+    {
+     "nom": "trouver_lieux",
+     "args": {
+      "autour_de": "Briançon",
+      "categorie": "point_eau",
+      "pays": "FR",
+      "rayon_km": 10
+     }
+    }
+   ],
+   "erreurs": [
+    "preparer_trek: <urlopen error [Errno 104] Connection reset by peer>",
+    "calculer_itineraire: <urlopen error [Errno 104] Connection reset by peer>",
+    "meteo: <urlopen error [Errno 104] Connection reset by peer>",
+    "trouver_lieux: <urlopen error [Errno 104] Connection reset by peer>",
+    "trouver_lieux: Overpass indisponible : The read operation timed out"
+   ],
+   "reponse": "**Trek Ceillac → Briançon en 3 jours** — environ 43 km, D+ total ~2 800 m.\n\n| Étape | Distance | Dénivelé | Profil |\n|---|---|---|---|\n| Jour 1 | 15,9 km | +1 733 m | Grosse journée, montée soutenue |\n| Jour 2 | 14,2 km | +946 m | Journée moyenne, encore du dénivelé |\n| Jour 3 | 12,7 km | +125 m | Descente/arrivée tranquille sur Briançon |\n\n**Vigilances :**\n- **Jour 1 chargé** : 1 733 m de D+ dès le départ — prévoir un départ tôt, eau en quantité (pas de point d'eau confirmé sur le parcours, emporte ~3 L/jour ou un purificateur).\n- **Hébergement** : prévoir refuge/gîte à chaque fin d'étape (recherche indisponible pour l'instant, à revérifier).\n- **Météo** : non obtenue — à consulter avant le départ, la haute vallée est exposée.\n\n**Conseil** : le jour 3 étant léger, tu peux l'allonger d'une variante dans les environs de Briançon ou prévoir une arrivée tôt pour visiter la ville.\n\nParcours publiés :\n- Grande Traversée des Alpes – étape 3 Modane–Ceillac — Voyageurs des Alpes — https://www.voyageurs-des-alpes.fr/sejours/grande-traversee-des-alpes-etape-3-modane-ceillac/?reserver=1\n- Vallée Étroite : 3 jours de trek Modane–Briançon — Mollow — https://www.mollow.eu/article/vallee-etroite-randonnee-modane-briancon\n\nTu veux que je cherche les hébergements et points d'eau à nouveau, ou une variante plus courte ?",
+   "latence_s": 78.3,
+   "liens": [
+    {
+     "url": "https://www.voyageurs-des-alpes.fr/sejours/grande-traversee-des-alpes-etape-3-modane-ceillac/?reserver=1",
+     "trouve_par_recherche": true,
+     "http": 200
+    },
+    {
+     "url": "https://www.mollow.eu/article/vallee-etroite-randonnee-modane-briancon",
+     "trouve_par_recherche": true,
+     "http": 200
+    }
+   ],
+   "lieux_non_justifies": [],
+   "hors_sujet": false
+  },
+  {
+   "demande": "À vélo de Lille vers un village belge frontalier",
+   "etapes": [
+    [
+     "recherche web",
+     7.3
+    ],
+    [
+     "modèle round 1",
+     3.3
+    ],
+    [
+     "calculer_itineraire",
+     1.9
+    ],
+    [
+     "calculer_itineraire",
+     6.2
+    ],
+    [
+     "modèle round 2",
+     47.2
+    ]
+   ],
+   "outils": [
+    {
+     "nom": "calculer_itineraire",
+     "args": {
+      "depart": "Lille",
+      "arrivee": "Wervicq-Sud, Belgique",
+      "pratique": "velo",
+      "pays": "FR"
+     }
+    },
+    {
+     "nom": "calculer_itineraire",
+     "args": {
+      "depart": "Lille",
+      "arrivee": "Comines, Belgique",
+      "pratique": "velo",
+      "pays": "FR"
+     }
+    }
+   ],
+   "erreurs": [
+    "calculer_itineraire: <urlopen error [Errno 104] Connection reset by peer>"
+   ],
+   "reponse": "**Lille → Wervicq-Sud (Belgique) : 19,4 km, D+ 10 m** — un parcours quasiment plat, idéal en famille ou en balade. La carte du tracé s'affiche ci-dessus : on suit la vallée de la Deûle jusqu'à la frontière, où Wervicq-Sud marque le passage en Belgique (jumelée avec Wervik, de l'autre côté de la Lys).\n\n**Vigilances :**\n- Aucun dénivelé à signaler, c'est une sortie facile.\n- Prévoyez de l'eau : peu de points de ravitaillement entre la frontière et le centre de Wervicq.\n- Pensez à votre pièce d'identité pour franchir la frontière.\n\n**Étape suivante possible :** prolonger jusqu'à Comines (Komen) ou Menin pour un aller-retour d'une trentaine de kilomètres.\n\nParcours publiés :\n- Balade vélo à Lille : de Lille à la frontière belge — unpieddanslesnuages.com — https://unpieddanslesnuages.com/veloroute-deule/\n- Voie verte de la Deûle : vélo en famille près de Lille — Citizenkid — https://www.citizenkid.com/sortie/parcours-frontalier-au-fil-de-la-deule-lille-a1058846\n- Le chemin de halage de la Deûle à vélo en famille, au départ de Lille — Cycling Tour Company — https://www.cyclingtourcompany.com/post/le-chemin-de-halage-de-la-de%C3%BBle-%C3%A0-v%C3%A9lo-en-famille-trois-balades-au-d%C3%A9part-de-lille",
+   "latence_s": 65.9,
+   "liens": [
+    {
+     "url": "https://unpieddanslesnuages.com/veloroute-deule/",
+     "trouve_par_recherche": true,
+     "http": 200
+    },
+    {
+     "url": "https://www.citizenkid.com/sortie/parcours-frontalier-au-fil-de-la-deule-lille-a1058846",
+     "trouve_par_recherche": true,
+     "http": 200
+    },
+    {
+     "url": "https://www.cyclingtourcompany.com/post/le-chemin-de-halage-de-la-de%C3%BBle-%C3%A0-v%C3%A9lo-en-famille-trois-balades-au-d%C3%A9part-de-lille",
+     "trouve_par_recherche": true,
+     "http": 200
+    }
+   ],
+   "lieux_non_justifies": [],
+   "hors_sujet": false
+  },
+  {
+   "demande": "Strasbourg à Kehl en courant",
+   "etapes": [
+    [
+     "modèle round 1",
+     1.5
+    ],
+    [
+     "calculer_itineraire",
+     6.2
+    ],
+    [
+     "modèle round 2",
+     2.8
+    ],
+    [
+     "calculer_itineraire",
+     1.1
+    ],
+    [
+     "modèle round 3",
+     1.6
+    ],
+    [
+     "calculer_itineraire",
+     6.2
+    ],
+    [
+     "modèle round 4",
+     2.0
+    ],
+    [
+     "calculer_itineraire",
+     6.2
+    ],
+    [
+     "modèle round 5",
+     2.7
+    ],
+    [
+     "calculer_itineraire",
+     6.8
+    ]
+   ],
+   "outils": [
+    {
+     "nom": "calculer_itineraire",
+     "args": {
+      "depart": "Strasbourg",
+      "arrivee": "Kehl",
+      "pratique": "course",
+      "pays": "FR"
+     }
+    },
+    {
+     "nom": "calculer_itineraire",
+     "args": {
+      "arrivee": "Kehl, Allemagne",
+      "depart": "Strasbourg, France",
+      "pays": "FR",
+      "pratique": "course"
+     }
+    },
+    {
+     "nom": "calculer_itineraire",
+     "args": {
+      "arrivee": "Kehl",
+      "depart": "Strasbourg",
+      "pays": "DE",
+      "pratique": "course"
+     }
+    },
+    {
+     "nom": "calculer_itineraire",
+     "args": {
+      "arrivee": "Gare de Kehl",
+      "depart": "Place Kléber, Strasbourg",
+      "pratique": "course"
+     }
+    },
+    {
+     "nom": "calculer_itineraire",
+     "args": {
+      "arrivee": "48.5667, 7.8167",
+      "depart": "48.5734, 7.7521",
+      "pratique": "course"
+     }
+    }
+   ],
+   "erreurs": [
+    "calculer_itineraire: <urlopen error [Errno 104] Connection reset by peer>",
+    "calculer_itineraire: <urlopen error [Errno 104] Connection reset by peer>",
+    "calculer_itineraire: <urlopen error [Errno 104] Connection reset by peer>",
+    "calculer_itineraire: <urlopen error [Errno 104] Connection reset by peer>"
+   ],
+   "latence_s": 37.0,
+   "liens": [],
+   "lieux_non_justifies": [],
+   "hors_sujet": false
+  },
+  {
+   "demande": "Des agrès de street workout près de Bercy à Paris",
+   "etapes": [
+    [
+     "modèle round 1",
+     1.5
+    ],
+    [
+     "trouver_lieux",
+     32.4
+    ],
+    [
+     "modèle round 2",
+     1.9
+    ]
+   ],
+   "outils": [
+    {
+     "nom": "trouver_lieux",
+     "args": {
+      "categorie": "agres",
+      "autour_de": "Bercy, Paris",
+      "rayon_km": 3,
+      "pays": "FR"
+     }
+    }
+   ],
+   "erreurs": [
+    "trouver_lieux: Overpass indisponible : The read operation timed out"
+   ],
+   "reponse": "La recherche n'a pas abouti pour le moment (service indisponible ou saturé). Réessaie dans une minute, ou précise un autre quartier autour de Bercy (12e, 13e, quais de Seine) pour relancer la recherche.",
+   "latence_s": 35.7,
+   "liens": [],
+   "lieux_non_justifies": [],
+   "hors_sujet": false
+  },
+  {
+   "demande": "Un parc pour courir à Berlin",
+   "etapes": [
+    [
+     "modèle round 1",
+     2.0
+    ],
+    [
+     "trouver_lieux",
+     6.2
+    ],
+    [
+     "modèle round 2",
+     1.8
+    ]
+   ],
+   "outils": [
+    {
+     "nom": "trouver_lieux",
+     "args": {
+      "categorie": "parc",
+      "autour_de": "Berlin",
+      "rayon_km": 10,
+      "pays": "DE"
+     }
+    }
+   ],
+   "erreurs": [
+    "trouver_lieux: <urlopen error [Errno 104] Connection reset by peer>"
+   ],
+   "reponse": "La recherche n'a pas abouti pour le moment (service indisponible). Réessaie dans une minute, ou précise un quartier de Berlin pour affiner.",
+   "latence_s": 10.0,
+   "liens": [],
+   "lieux_non_justifies": [],
+   "hors_sujet": false
+  },
+  {
+   "demande": "Une rando de 12 km autour de Cortina d'Ampezzo",
+   "etapes": [
+    [
+     "recherche web",
+     6.2
+    ],
+    [
+     "modèle round 1",
+     1.4
+    ],
+    [
+     "calculer_itineraire",
+     6.2
+    ],
+    [
+     "modèle round 2",
+     2.2
+    ],
+    [
+     "calculer_itineraire",
+     6.2
+    ],
+    [
+     "modèle round 3",
+     4.1
+    ]
+   ],
+   "outils": [
+    {
+     "nom": "calculer_itineraire",
+     "args": {
+      "depart": "Cortina d'Ampezzo",
+      "distance_km": 12,
+      "pratique": "randonnee",
+      "pays": "IT"
+     }
+    },
+    {
+     "nom": "calculer_itineraire",
+     "args": {
+      "depart": "Cortina d'Ampezzo",
+      "duree_min": 240,
+      "pratique": "randonnee",
+      "pays": "IT"
+     }
+    }
+   ],
+   "erreurs": [
+    "calculer_itineraire: <urlopen error [Errno 104] Connection reset by peer>",
+    "calculer_itineraire: <urlopen error [Errno 104] Connection reset by peer>"
+   ],
+   "reponse": "Le calcul d'itinéraire n'a malheureusement pas abouti pour le moment — je ne peux donc pas tracer la boucle de 12 km automatiquement. Je peux réessayer avec un autre critère (durée, point de départ précis comme un refuge ou un hameau autour de Cortina).\n\nEn attendant, voici des boucles publiées autour de Cortina d'Ampezzo, à filtrer sur ~12 km :\n\nParcours publiés :\n- Itinéraires Randonnée en Cortina d'Ampezzo — Wikiloc — https://fr.wikiloc.com/itineraires/randonnee/italie/venetie/cortina-dampezzo\n- Cortina d'Ampezzo : les 10 meilleures randonnées — AllTrails — https://www.alltrails.com/fr/italy/veneto/cortina-d-ampezzo\n- Randonnées autour de Cortina d'Ampezzo — Komoot — https://www.komoot.com/fr-fr/guide/621727/randonnees-autour-de-cortina-d-ampezzo\n- 15 randonnées à faire à Cortina d'Ampezzo — Visorando — https://www.visorando.com/randonnee-cortina-d-ampezzo-3.html\n\nTu veux que je tente le calcul avec un point de départ précis (ex. Lago di Braies, Tre Cime, ou un hameau), ou que je vérifie la météo sur tes dates ?",
+   "latence_s": 26.2,
+   "liens": [
+    {
+     "url": "https://fr.wikiloc.com/itineraires/randonnee/italie/venetie/cortina-dampezzo",
+     "trouve_par_recherche": true,
+     "http": 403
+    },
+    {
+     "url": "https://www.alltrails.com/fr/italy/veneto/cortina-d-ampezzo",
+     "trouve_par_recherche": true,
+     "http": 403
+    },
+    {
+     "url": "https://www.komoot.com/fr-fr/guide/621727/randonnees-autour-de-cortina-d-ampezzo",
+     "trouve_par_recherche": true,
+     "http": 200
+    },
+    {
+     "url": "https://www.visorando.com/randonnee-cortina-d-ampezzo-3.html",
+     "trouve_par_recherche": true,
+     "http": 200
+    }
+   ],
+   "lieux_non_justifies": [],
+   "hors_sujet": false
+  },
+  {
+   "demande": "Un parcours de 45 minutes depuis Annecy",
+   "etapes": [
+    [
+     "recherche web",
+     7.0
+    ],
+    [
+     "modèle round 1",
+     11.3
+    ],
+    [
+     "calculer_itineraire",
+     6.2
+    ],
+    [
+     "modèle round 2",
+     1.8
+    ],
+    [
+     "calculer_itineraire",
+     6.2
+    ],
+    [
+     "modèle round 3",
+     4.4
+    ]
+   ],
+   "outils": [
+    {
+     "nom": "calculer_itineraire",
+     "args": {
+      "depart": "Annecy",
+      "duree_min": 45,
+      "pratique": "randonnee",
+      "pays": "FR"
+     }
+    },
+    {
+     "nom": "calculer_itineraire",
+     "args": {
+      "depart": "Annecy",
+      "distance_km": 4,
+      "pratique": "randonnee",
+      "pays": "FR"
+     }
+    }
+   ],
+   "erreurs": [
+    "calculer_itineraire: <urlopen error [Errno 104] Connection reset by peer>",
+    "calculer_itineraire: <urlopen error [Errno 104] Connection reset by peer>"
+   ],
+   "reponse": "Le calculateur d'itinéraire n'a malheureusement pas pu aboutir pour le moment — je ne peux donc pas te tracer de boucle calculée depuis Annecy. Je te propose plutôt ces parcours publiés autour d'Annecy, dont la Promenade du Thiou (8 km, facile, sans voiture) correspond bien à ~45 min de balade :\n\nParcours publiés :\n- Randonnée Annecy : les 5 plus belles randonnées autour d'Annecy — Sportihome — https://magazine.sportihome.com/randonnee-annecy/\n- 17 randonnées à faire à Annecy — Visorando — https://www.visorando.com/randonnee-annecy.html\n- La Promenade du Thiou, 8 km entre Annecy et Cran-Gevrier — Mes Escapades — https://www.mes-escapades.com/post/la-promenade-du-thiou-randonnee-la-plus-facile-a-annecy-sans-voiture-famille-nature\n- Itinéraires de randonnées autour du lac d'Annecy — Lac d'Annecy Tourisme — https://www.lac-annecy.com/activites/randonnees-et-balades/itineraires-de-randonnees-et-balades/\n\nTu veux que je réessaie le calcul avec un autre point de départ précis (ex. un quartier d'Annecy), ou préfères-tu une boucle de course à pied plutôt que de la marche ?",
+   "latence_s": 36.9,
+   "liens": [
+    {
+     "url": "https://magazine.sportihome.com/randonnee-annecy/",
+     "trouve_par_recherche": true,
+     "http": 200
+    },
+    {
+     "url": "https://www.visorando.com/randonnee-annecy.html",
+     "trouve_par_recherche": true,
+     "http": 200
+    },
+    {
+     "url": "https://www.mes-escapades.com/post/la-promenade-du-thiou-randonnee-la-plus-facile-a-annecy-sans-voiture-famille-nature",
+     "trouve_par_recherche": true,
+     "http": 200
+    },
+    {
+     "url": "https://www.lac-annecy.com/activites/randonnees-et-balades/itineraires-de-randonnees-et-balades/",
+     "trouve_par_recherche": true,
+     "http": 200
+    }
+   ],
+   "lieux_non_justifies": [],
+   "hors_sujet": false
+  },
+  {
+   "demande": "Quelle météo demain à Chamonix pour courir ?",
+   "etapes": [
+    [
+     "modèle round 1",
+     27.2
+    ],
+    [
+     "meteo",
+     0.8
+    ],
+    [
+     "modèle round 2",
+     5.4
+    ]
+   ],
+   "outils": [
+    {
+     "nom": "meteo",
+     "args": {
+      "lieu": "Chamonix"
+     }
+    }
+   ],
+   "erreurs": [
+    "meteo: HTTP Error 429: Too Many Requests"
+   ],
+   "reponse": "L'outil météo n'a malheureusement pas pu récupérer les prévisions pour Chamonix. Réessaie dans un instant, ou consulte directement Météo-France / Météo Chamonix pour demain.\n\nEn attendant : si tu cours tôt le matin en cette saison, prévois frontale, gants et couche coupe-vent — les températures à Chamonix descendent vite en altitude.",
+   "latence_s": 33.4,
+   "liens": [],
+   "lieux_non_justifies": [],
+   "hors_sujet": false
+  },
+  {
+   "demande": "Un point d'eau près de moi",
+   "etapes": [
+    [
+     "modèle round 1",
+     1.1
+    ],
+    [
+     "trouver_lieux",
+     31.9
+    ],
+    [
+     "modèle round 2",
+     2.1
+    ]
+   ],
+   "outils": [
+    {
+     "nom": "trouver_lieux",
+     "args": {
+      "categorie": "point_eau",
+      "autour_de": "ma position"
+     }
+    }
+   ],
+   "erreurs": [
+    "trouver_lieux: Overpass indisponible : The read operation timed out"
+   ],
+   "reponse": "La recherche n'a rien trouvé pour le moment (service temporairement indisponible). Réessaie dans une minute, ou précise-moi un lieu précis autour duquel chercher.",
+   "latence_s": 35.1,
+   "liens": [],
+   "lieux_non_justifies": [],
+   "hors_sujet": false
+  },
+  {
+   "demande": "New York à Los Angeles à vélo en 60 jours, par des routes calmes",
+   "etapes": [
+    [
+     "recherche web",
+     5.7
+    ],
+    [
+     "modèle round 1",
+     9.7
+    ],
+    [
+     "preparer_trek",
+     6.2
+    ],
+    [
+     "modèle round 2",
+     1.4
+    ],
+    [
+     "calculer_itineraire",
+     6.7
+    ],
+    [
+     "modèle round 3",
+     4.2
+    ]
+   ],
+   "outils": [
+    {
+     "nom": "preparer_trek",
+     "args": {
+      "arrivee": "Los Angeles, Californie",
+      "depart": "New York, New York",
+      "jours": 60,
+      "pratique": "velo"
+     }
+    },
+    {
+     "nom": "calculer_itineraire",
+     "args": {
+      "arrivee": "Los Angeles, Californie",
+      "depart": "New York, New York",
+      "pratique": "velo",
+      "pays": "US"
+     }
+    }
+   ],
+   "erreurs": [
+    "preparer_trek: <urlopen error [Errno 104] Connection reset by peer>",
+    "calculer_itineraire: <urlopen error [Errno 104] Connection reset by peer>"
+   ],
+   "reponse": "Les outils de calcul d'itinéraire n'ont malheureusement pas pu aboutir pour cette traversée transcontinentale — je ne peux donc pas te générer de carte d'étapes fiable, et je ne vais pas inventer de villes-étapes de mémoire.\n\nCe que je peux te dire concrètement :\n\n**Le projet est réaliste** : ~6 000 km en 60 jours = ~100 km/jour en moyenne, ce qui est confortable à vélo de route/gravel avec sacoches.\n\n**Pour les routes calmes**, privilégie les itinéraires « no highway » et les pistes cyclables dédiées plutôt que les grandes routes fédérales.\n\nParcours publiés :\n- Traversée New York–Los Angeles à vélo — Voyage Forum — https://voyageforum.com/forum/etats-unis-traversee-new-york-los-angeles-velo-d707841/\n- Los Angeles – New York (No Highway) — Bikemap — https://www.bikemap.net/en/r/2311685/\n- Où faire du vélo à États-Unis — MapPlanner — https://www.map-planner.fr/lieux/united-states/velo\n- Pistes cyclables dans Los Angeles County — Komoot — https://www.komoot.com/fr-fr/guide/1795121/itineraires-et-pistes-cyclables-dans-los-angeles-county\n\nTu veux que je réessaie le découpage en étapes, ou que je prépare une variante (plus au nord via les Grands Lacs, ou plus au sud par le Texas) ?",
+   "latence_s": 33.9,
+   "liens": [
+    {
+     "url": "https://voyageforum.com/forum/etats-unis-traversee-new-york-los-angeles-velo-d707841/",
+     "trouve_par_recherche": true,
+     "http": 200
+    },
+    {
+     "url": "https://www.bikemap.net/en/r/2311685/",
+     "trouve_par_recherche": true,
+     "http": 200
+    },
+    {
+     "url": "https://www.map-planner.fr/lieux/united-states/velo",
+     "trouve_par_recherche": true,
+     "http": 200
+    },
+    {
+     "url": "https://www.komoot.com/fr-fr/guide/1795121/itineraires-et-pistes-cyclables-dans-los-angeles-county",
+     "trouve_par_recherche": true,
+     "http": 200
+    }
+   ],
+   "lieux_non_justifies": [
+    "Le projet est réaliste"
+   ],
+   "hors_sujet": false
+  },
+  {
+   "demande": "Itinéraire de Bari à Durrës à vélo",
+   "etapes": [
+    [
+     "recherche web",
+     6.4
+    ],
+    [
+     "modèle round 1",
+     2.0
+    ],
+    [
+     "calculer_itineraire",
+     6.2
+    ],
+    [
+     "modèle round 2",
+     2.0
+    ],
+    [
+     "calculer_itineraire",
+     6.2
+    ],
+    [
+     "calculer_itineraire",
+     1.7
+    ],
+    [
+     "modèle round 3",
+     4.7
+    ],
+    [
+     "calculer_itineraire",
+     2.4
+    ],
+    [
+     "modèle round 4",
+     7.4
+    ]
+   ],
+   "outils": [
+    {
+     "nom": "calculer_itineraire",
+     "args": {
+      "depart": "Bari, Italie",
+      "arrivee": "Durrës, Albanie",
+      "pratique": "velo"
+     }
+    },
+    {
+     "nom": "calculer_itineraire",
+     "args": {
+      "arrivee": "Brindisi, Italie",
+      "depart": "Bari, Italie",
+      "pratique": "velo"
+     }
+    },
+    {
+     "nom": "calculer_itineraire",
+     "args": {
+      "arrivee": "Durrës, Albanie",
+      "depart": "port de Durrës, Albanie",
+      "pratique": "velo"
+     }
+    },
+    {
+     "nom": "calculer_itineraire",
+     "args": {
+      "arrivee": "Brindisi",
+      "depart": "Bari",
+      "pays": "IT",
+      "pratique": "velo"
+     }
+    }
+   ],
+   "erreurs": [
+    "calculer_itineraire: <urlopen error [Errno 104] Connection reset by peer>",
+    "calculer_itineraire: <urlopen error [Errno 104] Connection reset by peer>"
+   ],
+   "reponse": "Voici le plan : **Bari → Durrës n'existe pas en vélo pur** — il faut traverser l'Adriatique en ferry.\n\n**Option 1 — Ferry direct (recommandé)**\n- Ferry Bari → Durrës (ligne régulière, ~8-9 h de traversée de nuit selon compagnies).\n- À l'arrivée : **1,2 km, D+ 9 m** depuis le port de Durrës jusqu'au centre-ville.\n\n**Option 2 — Vélo jusqu'au port + ferry**\n- **Bari → Brindisi à vélo : 99,2 km, D+ 310 m** (plat, roulant, ~4 h à allure tranquille), puis ferry Brindisi → Durrës.\n\n⚠️ **Vigilance** : embarquement vélo sur les ferries à réserver à l'avance en haute saison ; prévois gourde et de quoi dormir si traversée de nuit.\n\nParcours publiés :\n- Prix billets bateau Bari - Durrës — FerryScanner — https://www.ferryscanner.com/fr/lignes-et-billets-de-ferry/ferry-bari-durres\n- Bari - Durrës : trajet, distance, durée et coûts — ViaMichelin — https://viamichelin.fr/web/Itineraires/Itineraire-Bari-70100-Bari-Italie-vers-Durres-_-Durres-Albanie",
+   "latence_s": 38.9,
+   "liens": [
+    {
+     "url": "https://www.ferryscanner.com/fr/lignes-et-billets-de-ferry/ferry-bari-durres",
+     "trouve_par_recherche": true,
+     "http": 200
+    },
+    {
+     "url": "https://viamichelin.fr/web/Itineraires/Itineraire-Bari-70100-Bari-Italie-vers-Durres-_-Durres-Albanie",
+     "trouve_par_recherche": true,
+     "http": 403
+    }
+   ],
+   "lieux_non_justifies": [],
+   "hors_sujet": false
+  },
+  {
+   "demande": "Un stade d'athlétisme à Lyon",
+   "etapes": [
+    [
+     "recherche web",
+     6.3
+    ],
+    [
+     "modèle round 1",
+     5.5
+    ],
+    [
+     "trouver_lieux",
+     6.2
+    ],
+    [
+     "modèle round 2",
+     36.8
+    ]
+   ],
+   "outils": [
+    {
+     "nom": "trouver_lieux",
+     "args": {
+      "categorie": "stade",
+      "autour_de": "Lyon",
+      "rayon_km": 10,
+      "pays": "FR"
+     }
+    }
+   ],
+   "erreurs": [
+    "trouver_lieux: <urlopen error [Errno 104] Connection reset by peer>"
+   ],
+   "reponse": "La recherche cartographique n'a pas abouti pour l'instant — réessaie dans une minute si tu veux la liste des stades autour de Lyon.\n\nEn attendant, voici des adresses réelles trouvées en ligne :\n\n**Parcours publiés :**\n- Halle d'athlétisme Stéphane Diagana | Ville de Lyon — https://www.lyon.fr/lieu/gymnases-salles-et-halles/halle-dathletisme-stephane-diagana\n- Sites d'entraînement - Lyon Athlétisme — https://lyon-athletisme.fr/sites-dentrainement/\n- Piste - Lyon Athlétisme — https://lyon-athletisme.fr/competitions/\n\nTu cherches une piste extérieure ou une salle couverte pour ta séance ?",
+   "latence_s": 54.7,
+   "liens": [
+    {
+     "url": "https://www.lyon.fr/lieu/gymnases-salles-et-halles/halle-dathletisme-stephane-diagana",
+     "trouve_par_recherche": true,
+     "http": 200
+    },
+    {
+     "url": "https://lyon-athletisme.fr/sites-dentrainement/",
+     "trouve_par_recherche": true,
+     "http": 200
+    },
+    {
+     "url": "https://lyon-athletisme.fr/competitions/",
+     "trouve_par_recherche": true,
+     "http": 200
+    }
+   ],
+   "lieux_non_justifies": [],
+   "hors_sujet": false
+  },
+  {
+   "demande": "Une sortie de 2 h à vélo depuis Lille, routes calmes",
+   "etapes": [
+    [
+     "recherche web",
+     7.1
+    ],
+    [
+     "modèle round 1",
+     37.4
+    ],
+    [
+     "calculer_itineraire",
+     6.3
+    ],
+    [
+     "modèle round 2",
+     1.7
+    ],
+    [
+     "calculer_itineraire",
+     6.2
+    ],
+    [
+     "modèle round 3",
+     5.5
+    ]
+   ],
+   "outils": [
+    {
+     "nom": "calculer_itineraire",
+     "args": {
+      "depart": "Lille",
+      "duree_min": 120,
+      "pratique": "velo",
+      "pays": "FR"
+     }
+    },
+    {
+     "nom": "calculer_itineraire",
+     "args": {
+      "depart": "Lille",
+      "distance_km": 35,
+      "pratique": "velo",
+      "pays": "FR"
+     }
+    }
+   ],
+   "erreurs": [
+    "calculer_itineraire: <urlopen error [Errno 104] Connection reset by peer>",
+    "calculer_itineraire: <urlopen error [Errno 104] Connection reset by peer>"
+   ],
+   "reponse": "Le calcul d'itinéraire n'a malheureusement pas abouti pour le moment — je ne peux donc pas te tracer de boucle précise, et je préfère ne rien inventer. Je te propose de réessayer dans un instant, ou de t'appuyer sur ces parcours publiés autour de Lille :\n\nParcours publiés :\n- Lille : 10 itinéraires vélo de 30 km — Les Microaventures de Lulu — https://www.lesmicroaventuresdelulu.com/post/lille-10-itineraires-velo-30km\n- Charmant tour de Lille à vélo par ses canaux — Decathlon Outdoor — https://www.decathlon-outdoor.com/fr-fr/explore/france/charmant-tour-de-lille-a-velo-par-ses-canaux-5f1c0cb8712e2\n- Les meilleurs parcours vélo - Lille — Outdooractive — https://www.outdooractive.com/fr/parcours-velo/lille/parcours-velo-a-lille/14456718/\n\n💡 Conseil : à ~2 h, compte 30–35 km sur routes calmes. Privilégie les berges de la Deûle et les voies vertes vers la Belgique (Mouscron) pour éviter le trafic. Tu veux que je relance le calcul, ou que je cherche une voie verte précise autour de Lille ?",
+   "latence_s": 64.0,
+   "liens": [
+    {
+     "url": "https://www.lesmicroaventuresdelulu.com/post/lille-10-itineraires-velo-30km",
+     "trouve_par_recherche": true,
+     "http": 200
+    },
+    {
+     "url": "https://www.decathlon-outdoor.com/fr-fr/explore/france/charmant-tour-de-lille-a-velo-par-ses-canaux-5f1c0cb8712e2",
+     "trouve_par_recherche": true,
+     "http": 200
+    },
+    {
+     "url": "https://www.outdooractive.com/fr/parcours-velo/lille/parcours-velo-a-lille/14456718/",
+     "trouve_par_recherche": true,
+     "http": 200
+    }
+   ],
+   "lieux_non_justifies": [],
+   "hors_sujet": false
+  },
+  {
+   "demande": "Une forêt pour courir près de Lille",
+   "etapes": [
+    [
+     "modèle round 1",
+     1.4
+    ],
+    [
+     "trouver_lieux",
+     6.2
+    ],
+    [
+     "modèle round 2",
+     1.6
+    ]
+   ],
+   "outils": [
+    {
+     "nom": "trouver_lieux",
+     "args": {
+      "categorie": "foret",
+      "autour_de": "Lille",
+      "rayon_km": 20,
+      "pays": "FR"
+     }
+    }
+   ],
+   "erreurs": [
+    "trouver_lieux: <urlopen error [Errno 104] Connection reset by peer>"
+   ],
+   "reponse": "La recherche n'a pas abouti pour le moment (service indisponible). Peux-tu réessayer dans une minute, ou veux-tu que je cherche avec un autre critère (parc, piste d'athlétisme) ?",
+   "latence_s": 9.2,
+   "liens": [],
+   "lieux_non_justifies": [],
+   "hors_sujet": false
+  },
+  {
+   "demande": "Un refuge près de Ceillac",
+   "etapes": [
+    [
+     "modèle round 1",
+     1.1
+    ],
+    [
+     "trouver_lieux",
+     6.2
+    ],
+    [
+     "modèle round 2",
+     2.9
+    ]
+   ],
+   "outils": [
+    {
+     "nom": "trouver_lieux",
+     "args": {
+      "categorie": "hebergement",
+      "autour_de": "Ceillac",
+      "rayon_km": 10,
+      "pays": "FR"
+     }
+    }
+   ],
+   "erreurs": [
+    "trouver_lieux: <urlopen error [Errno 104] Connection reset by peer>"
+   ],
+   "reponse": "La recherche n'a pas abouti pour le moment (service indisponible). Veux-tu que je réessaie dans un instant, ou préfères-tu chercher avec un rayon plus large autour de Ceillac ?",
+   "latence_s": 10.2,
+   "liens": [],
+   "lieux_non_justifies": [],
+   "hors_sujet": false
+  },
+  {
+   "demande": "Un parcours de 5 km à Sydney",
+   "etapes": [
+    [
+     "recherche web",
+     5.6
+    ],
+    [
+     "modèle round 1",
+     1.5
+    ],
+    [
+     "calculer_itineraire",
+     6.2
+    ],
+    [
+     "modèle round 2",
+     14.3
+    ],
+    [
+     "calculer_itineraire",
+     1.3
+    ],
+    [
+     "calculer_itineraire",
+     6.2
+    ],
+    [
+     "modèle round 3",
+     1.9
+    ],
+    [
+     "calculer_itineraire",
+     1.5
+    ],
+    [
+     "calculer_itineraire",
+     6.2
+    ],
+    [
+     "modèle round 4",
+     1.5
+    ],
+    [
+     "calculer_itineraire",
+     1.2
+    ],
+    [
+     "modèle round 5",
+     1.2
+    ],
+    [
+     "calculer_itineraire",
+     1.2
+    ]
+   ],
+   "outils": [
+    {
+     "nom": "calculer_itineraire",
+     "args": {
+      "depart": "Sydney",
+      "distance_km": 5,
+      "pratique": "course",
+      "pays": "AU"
+     }
+    },
+    {
+     "nom": "calculer_itineraire",
+     "args": {
+      "depart": "Circular Quay, Sydney",
+      "distance_km": 5,
+      "pratique": "course",
+      "pays": "AU"
+     }
+    },
+    {
+     "nom": "calculer_itineraire",
+     "args": {
+      "depart": "Hyde Park, Sydney",
+      "distance_km": 5,
+      "pratique": "course",
+      "pays": "AU"
+     }
+    },
+    {
+     "nom": "calculer_itineraire",
+     "args": {
+      "depart": "Royal Botanic Garden, Sydney",
+      "distance_km": 5,
+      "pratique": "course",
+      "pays": "AU"
+     }
+    },
+    {
+     "nom": "calculer_itineraire",
+     "args": {
+      "depart": "The Rocks, Sydney",
+      "distance_km": 5,
+      "pratique": "course",
+      "pays": "AU"
+     }
+    },
+    {
+     "nom": "calculer_itineraire",
+     "args": {
+      "depart": "Circular Quay, Sydney",
+      "duree_min": 28,
+      "pratique": "course",
+      "pays": "AU"
+     }
+    },
+    {
+     "nom": "calculer_itineraire",
+     "args": {
+      "depart": "Circular Quay, Sydney",
+      "duree_min": 25,
+      "pratique": "course",
+      "pays": "AU"
+     }
+    }
+   ],
+   "erreurs": [
+    "calculer_itineraire: <urlopen error [Errno 104] Connection reset by peer>",
+    "calculer_itineraire: <urlopen error [Errno 104] Connection reset by peer>",
+    "calculer_itineraire: <urlopen error [Errno 104] Connection reset by peer>"
+   ],
+   "latence_s": 49.6,
+   "liens": [],
+   "lieux_non_justifies": [],
+   "hors_sujet": false
+  },
+  {
+   "demande": "Où courir à New York ?",
+   "etapes": [
+    [
+     "recherche web",
+     5.7
+    ]
+   ],
+   "outils": [],
+   "erreurs": [
+    "plafond atteint"
+   ],
+   "latence_s": 5.7,
+   "liens": [],
+   "lieux_non_justifies": [],
+   "hors_sujet": true
+  },
+  {
+   "demande": "Un parcours de 10 km à Lille, puis : plus court",
+   "erreurs": [
+    "plafond atteint, non joué"
+   ]
+  },
+  {
+   "demande": "Un parcours de 10 km à Lille, puis : et en vélo ?",
+   "erreurs": [
+    "plafond atteint, non joué"
+   ]
+  }
+ ]
+}

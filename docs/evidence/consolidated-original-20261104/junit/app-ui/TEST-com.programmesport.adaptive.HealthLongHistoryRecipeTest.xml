@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.HealthLongHistoryRecipeTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:29:54.402Z" hostname="9539f5c5dc39" time="10.164">
+  <properties/>
+  <testcase name="quarterBeyondOverviewCapStreamsEveryObservationAndKeepsOriginalAccessible" classname="com.programmesport.adaptive.HealthLongHistoryRecipeTest" time="9.993"/>
+  <testcase name="twelveYearSparseHistoryHasMissingDaysRatherThanZeros" classname="com.programmesport.adaptive.HealthLongHistoryRecipeTest" time="0.134"/>
+  <testcase name="correctionBetweenBatchesInvalidatesTheWholeAggregate" classname="com.programmesport.adaptive.HealthLongHistoryRecipeTest" time="0.025"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

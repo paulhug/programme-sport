@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.CoachPlannerCoherenceTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-11-04T01:59:48.508Z" hostname="9539f5c5dc39" time="0.383">
+  <properties/>
+  <testcase name="sansEngagementLePlanningNEstPasUneSecondeTrajectoire" classname="com.programmesport.CoachPlannerCoherenceTest" time="0.018"/>
+  <testcase name="engagementsQuiSeChevauchentSontDits" classname="com.programmesport.CoachPlannerCoherenceTest" time="0.023"/>
+  <testcase name="unePropositionDeCalendrierNeDevientPasRealisee" classname="com.programmesport.CoachPlannerCoherenceTest" time="0.1"/>
+  <testcase name="annulationRefusEtExceptionNeCreentPasDeDette" classname="com.programmesport.CoachPlannerCoherenceTest" time="0.107"/>
+  <testcase name="plusieursObjectifsClubBudgetsEtJournal" classname="com.programmesport.CoachPlannerCoherenceTest" time="0.022"/>
+  <testcase name="maladieRepriseEtChangementDHeure" classname="com.programmesport.CoachPlannerCoherenceTest" time="0.065"/>
+  <testcase name="budgetsEtJoursSansCreneauSontCompatibles" classname="com.programmesport.CoachPlannerCoherenceTest" time="0.023"/>
+  <testcase name="ordreParIdentifiantSignaleEtNonCorrige" classname="com.programmesport.CoachPlannerCoherenceTest" time="0.025"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

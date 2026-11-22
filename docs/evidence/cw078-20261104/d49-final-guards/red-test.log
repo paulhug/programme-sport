@@ -1,0 +1,40 @@
+JUnit version 4.13.2
+......E.E.E..E..E...
+Time: 1.259
+There were 5 failures:
+1) actualLegacyTwoHourPlanCannotExceedFortyPercentOfTheKnownWeek(com.programmesport.chemin.c4.D49MarathonAdmissionTest)
+java.lang.AssertionError
+	at org.junit.Assert.fail(Assert.java:87)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at org.junit.Assert.assertTrue(Assert.java:53)
+	at com.programmesport.chemin.c4.D49MarathonAdmissionTest.actualLegacyTwoHourPlanCannotExceedFortyPercentOfTheKnownWeek(D49MarathonAdmissionTest.kt:55)
+2) earlierLongSuggestionsConsumeLongMarginButNeverSupplyHypotheticalSupport(com.programmesport.chemin.c4.D49MarathonAdmissionTest)
+java.lang.AssertionError: expected:<1> but was:<3>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:120)
+	at org.junit.Assert.assertEquals(Assert.java:146)
+	at com.programmesport.chemin.c4.D49MarathonAdmissionTest.earlierLongSuggestionsConsumeLongMarginButNeverSupplyHypotheticalSupport(D49MarathonAdmissionTest.kt:102)
+3) fortyFiveMinutesCannotBeAddedToAnAlreadyFullFortyFiveMinuteWeek(com.programmesport.chemin.c4.D49MarathonAdmissionTest)
+java.lang.AssertionError
+	at org.junit.Assert.fail(Assert.java:87)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at org.junit.Assert.assertTrue(Assert.java:53)
+	at com.programmesport.chemin.c4.D49MarathonAdmissionTest.fortyFiveMinutesCannotBeAddedToAnAlreadyFullFortyFiveMinuteWeek(D49MarathonAdmissionTest.kt:44)
+4) criticIndependentlyRejectsAnAuthenticDoseMovedIntoAFullWeek(com.programmesport.chemin.c4.D49MarathonAdmissionTest)
+java.lang.AssertionError
+	at org.junit.Assert.fail(Assert.java:87)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at org.junit.Assert.assertTrue(Assert.java:53)
+	at com.programmesport.chemin.c4.D49MarathonAdmissionTest.criticIndependentlyRejectsAnAuthenticDoseMovedIntoAFullWeek(D49MarathonAdmissionTest.kt:91)
+5) actualCanonicalThreeRunsKeepEnduranceAndEveryProposedWeekWithinItsRealBudget(com.programmesport.chemin.c4.D49MarathonAdmissionTest)
+java.lang.AssertionError: expected:<[]> but was:<[Le volume total de course dépasserait +10 % de la meilleure des trois semaines réellement faites.]>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:120)
+	at org.junit.Assert.assertEquals(Assert.java:146)
+	at com.programmesport.chemin.c4.D49MarathonAdmissionTest.actualCanonicalThreeRunsKeepEnduranceAndEveryProposedWeekWithinItsRealBudget(D49MarathonAdmissionTest.kt:36)
+
+FAILURES!!!
+Tests run: 15,  Failures: 5
+

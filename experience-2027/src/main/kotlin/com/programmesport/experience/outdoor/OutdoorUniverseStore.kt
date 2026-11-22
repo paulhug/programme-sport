@@ -12,7 +12,8 @@ import kotlinx.serialization.json.encodeToStream
  * dans un dossier distinct des traces GPS. Aucune nouvelle clé.
  * Une restauration ajoute les documents absents et n'écrase pas un contenu différent.
  */
-class OutdoorUniverseStore(private val persistence: OutingPersistence) {
+class OutdoorUniverseStore @JvmOverloads constructor(private val persistence: OutingPersistence,
+    private val cameraReader: OutingPersistence = persistence) {
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
 
     @Serializable
@@ -24,6 +25,66 @@ class OutdoorUniverseStore(private val persistence: OutingPersistence) {
     data class Index(val expeditions: List<Expedition>, val adventures: List<Adventure>, val unreadable: Int)
 
     data class RestoreReport(val added: Int, val unchanged: Int, val conflicts: List<String>)
+
+    @Serializable private data class CameraDocument(val context:String,val latitude:Double,val longitude:Double,
+        val zoom:Double,val bearing:Double,val tilt:Double,val privateViewport:Boolean)
+    private val cameraOwners=HashMap<String,OutdoorCameraAccess>()
+    private fun cameraId(context:String):String {
+        require(context.isNotBlank() && context.length<=200 && context.none {it.isISOControl()}) { "Contexte caméra Outdoor invalide." }
+        return "oc-camera-"+com.programmesport.AssistantGateway.digest(context.toByteArray(Charsets.UTF_8))
+    }
+    /** Call off Main. Coordinates stay in the existing authenticated Outdoor store, excluded from portable copies. */
+    @Synchronized fun openCamera(context:String):OutdoorCameraAccess {
+        // Preserve explicit opening's existing recovery contract; host preparation uses prepareCamera.
+        val id=cameraId(context)
+        cameraOwners.remove(id)
+        AtomicOutdoorDocuments.recover(persistence)
+        return prepareCamera(context)
+    }
+    @Synchronized fun prepareCamera(context:String):OutdoorCameraAccess {
+        val id=cameraId(context)
+        cameraOwners.remove(id) // A failed new read must also retire callbacks from its previous owner.
+        // Read-only opening: preserve recovery precedence without publishing or deleting any stage.
+        // In particular host read-ahead must never recover unrelated journal documents.
+        val ids=cameraReader.ids()
+        val source=when {id in ids -> id; AtomicOutdoorDocuments.stageId(id) in ids -> AtomicOutdoorDocuments.stageId(id); else -> null}
+        val snapshot=if(source==null) null else {
+            val lines=cameraReader.boundedLines(source,65536,2)
+            check(lines.size==2 && lines.first()=="1|camera|1") { "La dernière vue Outdoor ne peut pas être relue." }
+            val document=runCatching {json.decodeFromString(CameraDocument.serializer(),lines[1])}.getOrNull()
+                ?: error("La dernière vue Outdoor ne peut pas être relue.")
+            check(document.context==context) { "Le contexte caméra Outdoor ne correspond pas." }
+            val pose=OutdoorCameraPose(com.programmesport.GeoPoint(document.latitude,document.longitude),document.zoom,document.bearing,document.tilt)
+            check(pose.valid()) { "La dernière vue Outdoor est invalide." }
+            OutdoorCameraSnapshot(pose,document.privateViewport)
+        }
+        return OutdoorCameraAccess(this,id,context,snapshot).also {cameraOwners[id]=it}
+    }
+    /** A prepared access is unusable after another owner opens this context or local data is purged. */
+    @Synchronized fun isCurrentCamera(access:OutdoorCameraAccess):Boolean =
+        access.store===this && cameraOwners[access.documentId]===access
+
+    /** Reserve on the callback's owner thread before dispatching IO so late writes cannot rewind the camera. */
+    @Synchronized fun saveCamera(access:OutdoorCameraAccess,snapshot:OutdoorCameraSnapshot,
+        sequence:Long=access.reserveWrite()):Boolean {
+        if(access.store!==this || cameraOwners[access.documentId]!==access || !access.current(sequence)) return false
+        require(snapshot.pose.valid()) { "Caméra Outdoor invalide." }
+        val p=snapshot.pose
+        val document=CameraDocument(access.context,p.center.lat,p.center.lon,p.zoom,p.bearing,p.tilt,snapshot.privateViewport)
+        val payload=json.encodeToString(CameraDocument.serializer(),document)
+        AtomicOutdoorDocuments.publish(persistence,access.documentId,listOf("1|camera|1",payload),keepPreviousAsUndo=false)
+        return true
+    }
+
+    /** Remove only this context, including an interrupted publication, and retire queued callbacks. */
+    @Synchronized fun forgetCamera(access:OutdoorCameraAccess):Boolean {
+        if(access.store!==this || cameraOwners[access.documentId]!==access) return false
+        cameraOwners.remove(access.documentId)
+        val ids=setOf(access.documentId,AtomicOutdoorDocuments.stageId(access.documentId))
+        ids.forEach {id -> if(id in persistence.ids())check(persistence.delete(id)) { "Effacement caméra Outdoor non confirmé." }}
+        check(persistence.ids().none {it in ids}) { "La caméra Outdoor n’a pas été effacée." }
+        return true
+    }
 
     @Synchronized fun index(): Index {
         AtomicOutdoorDocuments.recover(persistence)
@@ -65,6 +126,13 @@ class OutdoorUniverseStore(private val persistence: OutingPersistence) {
 
     @Synchronized fun deletePhoto(id: String): Boolean = delete(PHOTO + id)
 
+    /** Global erasure also removes undo documents and interrupted publications: neither may revive a carnet. */
+    @Synchronized fun purgeLocalData() {
+        cameraOwners.clear() // Invalidate callbacks before erasure, including when erasure is refused part way.
+        persistence.ids().forEach { id -> check(persistence.delete(id)) { "Outdoor universe erasure not acknowledged." } }
+        check(persistence.ids().isEmpty()) { "Outdoor universe documents remain after erasure." }
+    }
+
     @OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)
     @Synchronized fun exportEncrypted(password: CharArray): ByteArray {
         AtomicOutdoorDocuments.recover(persistence)
@@ -72,7 +140,7 @@ class OutdoorUniverseStore(private val persistence: OutingPersistence) {
         val output = object : java.io.ByteArrayOutputStream() {
             private fun room(length: Int) {
                 check(length >= 0 && size() <= com.programmesport.InputLimits.BACKUP_BYTES - length) {
-                    "La copie dépasserait 50 Mio. Rien n'a été écrit. Retirez des photos avant une nouvelle copie."
+                    "La copie dépasserait 50 Mio. Rien n'a été écrit. Retire des photos avant une nouvelle copie."
                 }
             }
             override fun write(value: Int) { room(1); super.write(value) }

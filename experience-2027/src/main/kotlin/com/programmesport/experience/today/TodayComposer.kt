@@ -71,7 +71,7 @@ class TodayComposer(private val anatomy: ExerciseAnatomyCatalog? = null, private
         return Hero.Session(
             planId = p.id,
             overlineFr = "Prochaine séance",
-            nameFr = p.name,
+            nameFr = com.programmesport.SessionTitlePresentation.title(p.name),
             durationFr = HumanDuration.minutes(com.programmesport.experience.training.PlanDurations.minutes(s.plan).toLong()),
             intensityFr = s.intensityFr,
             priorityFr = "Priorité ${s.priorityFr}",
@@ -107,7 +107,7 @@ class TodayComposer(private val anatomy: ExerciseAnatomyCatalog? = null, private
     }
 
     private fun teaser(s: PlannedSession, rank: Int) =
-        SessionTeaser(s.plan.id, s.plan.name, HumanDuration.minutes(com.programmesport.experience.training.PlanDurations.minutes(s.plan).toLong()), s.intensityFr, rank, s.plan.reasons)
+        SessionTeaser(s.plan.id, com.programmesport.SessionTitlePresentation.title(s.plan.name), HumanDuration.minutes(com.programmesport.experience.training.PlanDurations.minutes(s.plan).toLong()), s.intensityFr, rank, s.plan.reasons)
 
     // ------------------------------------------------------------------ Jours passés
 
@@ -242,7 +242,7 @@ class TodayComposer(private val anatomy: ExerciseAnatomyCatalog? = null, private
                 days == 1L -> "échéance demain"
                 days == 0L -> "échéance aujourd'hui"
                 else -> "échéance passée de ${-days} jour${if (days < -1) "s" else ""}"
-            }, days != null && days <= 14)
+            }, days != null && days <= 14, g.programFr)
         }
         return Cap(lines, null, (goals.size - lines.size).takeIf { it > 0 }?.let { "et ${plural(it, "autre objectif", "autres objectifs")}" })
     }

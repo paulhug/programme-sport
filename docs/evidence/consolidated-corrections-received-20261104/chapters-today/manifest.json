@@ -1,0 +1,31 @@
+{
+  "base": "8f6d13628da50a0b129f45f19571873b9b79cd1a",
+  "reason": "Defensive correction of same producer publication boundary as demonstrated Guide failure; no independent crash claimed.",
+  "files": [
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/Chapters2027.kt",
+      "patch": "/tmp/chapters-produce-main.patch",
+      "sha256": "a868d87df7054add0d5404b14c1f10893ff93ea677774b556e515b48106a0b33",
+      "main_publication_wrappers_added": 4,
+      "nonwrapper_tokens_unchanged": true,
+      "string_literals_unchanged": true,
+      "scanner_findings": []
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/Today2027.kt",
+      "patch": "/tmp/today-produce-main.patch",
+      "sha256": "791e661cc69f968fbdde858fac6b41328f3b4d378c811eadc79ccbbe2c53642a",
+      "main_publication_wrappers_added": 4,
+      "nonwrapper_tokens_unchanged": true,
+      "string_literals_unchanged": true,
+      "scanner_findings": []
+    }
+  ],
+  "existing_target_classes": [
+    "ChaptersJourneyTest",
+    "TodayFunctionalConvergenceTest",
+    "TodayResponsiveRecipeTest"
+  ],
+  "untouched": "QuoteSheetDialog has no Default result boundary; no wrapper added. No already-protected producer in these8sites. Editorial/Training/Health/Outdoor untouched.",
+  "gradle_executed": false
+}

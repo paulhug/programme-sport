@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.CandidateCapacityQuestionsTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:02:58.413Z" hostname="9539f5c5dc39" time="0.05">
+  <properties/>
+  <testcase name="comparisonConditionsUseHumanNamesWhileOriginalMissingCodesRemainInTheTrace" classname="com.programmesport.CandidateCapacityQuestionsTest" time="0.032"/>
+  <testcase name="conflictsUseApprovedWordsWithoutLosingCanonicalCorrectionOrEvidence" classname="com.programmesport.CandidateCapacityQuestionsTest" time="0.007"/>
+  <testcase name="deferredQuestionsKeepInternalDiagnosticTextAndRemainOutsideUsefulQuestions" classname="com.programmesport.CandidateCapacityQuestionsTest" time="0.01"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

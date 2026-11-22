@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.RouteProfileInspectionTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:41:00.337Z" hostname="9539f5c5dc39" time="0.509">
+  <properties/>
+  <testcase name="offlineExplanationsSeparateTraceMapPositionAndRouting" classname="com.programmesport.adaptive.RouteProfileInspectionTest" time="0.172"/>
+  <testcase name="profileSelectsARealPointAndAccessibleControlsReachTheEndpoints" classname="com.programmesport.adaptive.RouteProfileInspectionTest" time="0.197"/>
+  <testcase name="verticalDragOnElevationLeavesSelectionAloneAndScrollsOnlyByTheFingerDistance" classname="com.programmesport.adaptive.RouteProfileInspectionTest" time="0.135"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

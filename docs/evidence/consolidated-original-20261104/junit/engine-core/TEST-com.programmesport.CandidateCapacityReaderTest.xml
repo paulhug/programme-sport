@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.CandidateCapacityReaderTest" tests="45" skipped="0" failures="0" errors="0" timestamp="2026-11-04T01:59:47.761Z" hostname="9539f5c5dc39" time="0.388">
+  <properties/>
+  <testcase name="duplicateTestDoesNotMultiplyProofs" classname="com.programmesport.CandidateCapacityReaderTest" time="0.02"/>
+  <testcase name="unknownCapacityNeverGetsFabricated" classname="com.programmesport.CandidateCapacityReaderTest" time="0.003"/>
+  <testcase name="roadBikeSwimmingRowingAndMountainsAreNotInterchangeable" classname="com.programmesport.CandidateCapacityReaderTest" time="0.011"/>
+  <testcase name="healthAbsentGrantedThenRevokedRecomputesFromAdmittedFacts" classname="com.programmesport.CandidateCapacityReaderTest" time="0.011"/>
+  <testcase name="painRemainsP8DeclarationAndGoalIsNeverEvidenceOfCapacity" classname="com.programmesport.CandidateCapacityReaderTest" time="0.009"/>
+  <testcase name="boundedReadNeverConcludesFromTruncatedRecordsOrEvidence" classname="com.programmesport.CandidateCapacityReaderTest" time="0.005"/>
+  <testcase name="insufficientMeasuresUseApprovedWordsAndKeepEveryDiagnosticReason" classname="com.programmesport.CandidateCapacityReaderTest" time="0.003"/>
+  <testcase name="dstAndInjectedZonesUseInstantAgesAndCivilDateWithoutLosingProof" classname="com.programmesport.CandidateCapacityReaderTest" time="0.01"/>
+  <testcase name="differentTerrainDoesNotBecomeComparable" classname="com.programmesport.CandidateCapacityReaderTest" time="0.003"/>
+  <testcase name="freshExactMeasurementAsksZeroQuestions" classname="com.programmesport.CandidateCapacityReaderTest" time="0.003"/>
+  <testcase name="missingAndUnknownFacetsStayExplicit" classname="com.programmesport.CandidateCapacityReaderTest" time="0.003"/>
+  <testcase name="correctionImmediatelyReplacesValueAndDeletionRemovesIt" classname="com.programmesport.CandidateCapacityReaderTest" time="0.008"/>
+  <testcase name="canonicalHangIdentityIsComparableOnlyWithTheSameDeclaredGrip" classname="com.programmesport.CandidateCapacityReaderTest" time="0.004"/>
+  <testcase name="noDefaultFreshnessThresholdIsInvented" classname="com.programmesport.CandidateCapacityReaderTest" time="0.002"/>
+  <testcase name="emptyJournalKeepsEveryOntologyCapacityUnknown" classname="com.programmesport.CandidateCapacityReaderTest" time="0.015"/>
+  <testcase name="equipmentLoadAndFarmerCarryDetailsArePreservedWithoutEquivalence" classname="com.programmesport.CandidateCapacityReaderTest" time="0.004"/>
+  <testcase name="qualifiedProtocolStillHasClosedProposedScope" classname="com.programmesport.CandidateCapacityReaderTest" time="0.003"/>
+  <testcase name="cooperIsRecordedDistanceAndNeverDerivedVo2Measurement" classname="com.programmesport.CandidateCapacityReaderTest" time="0.003"/>
+  <testcase name="importedDuplicateRetainsP8WinnerAndProvenance" classname="com.programmesport.CandidateCapacityReaderTest" time="0.006"/>
+  <testcase name="fiveC1SelectionsProduceHonestReportsWithoutParsingOrProgramming" classname="com.programmesport.CandidateCapacityReaderTest" time="0.016"/>
+  <testcase name="approvedAnswerWordingDoesNotChangeDiagnosticOutcomesOrPathEffects" classname="com.programmesport.CandidateCapacityReaderTest" time="0.004"/>
+  <testcase name="stablePermutationPropertiesAndCanonicalInputUnchanged" classname="com.programmesport.CandidateCapacityReaderTest" time="0.132"/>
+  <testcase name="oneTwoThreeUsefulQuestionsAndStrictDeterministicLimit" classname="com.programmesport.CandidateCapacityReaderTest" time="0.026"/>
+  <testcase name="noReliableProtocolMeansNoMeasurementAlternative" classname="com.programmesport.CandidateCapacityReaderTest" time="0.003"/>
+  <testcase name="explicitFixturePolicyDistinguishesRecentAndHistorical" classname="com.programmesport.CandidateCapacityReaderTest" time="0.005"/>
+  <testcase name="healthPreferenceCannotBeReplacedByGrantAlone" classname="com.programmesport.CandidateCapacityReaderTest" time="0.002"/>
+  <testcase name="deadHangMeasuresHoldNotMaximalGripForce" classname="com.programmesport.CandidateCapacityReaderTest" time="0.007"/>
+  <testcase name="activityElapsedDurationRetainsCanonicalSecondsWithoutInferringActiveEffort" classname="com.programmesport.CandidateCapacityReaderTest" time="0.003"/>
+  <testcase name="conflictingSameTimeMeasurementsRefuseConclusionAndAskCorrection" classname="com.programmesport.CandidateCapacityReaderTest" time="0.002"/>
+  <testcase name="invalidVersionUnrespectedProtocolAndUnmeasuredCourseStayIndicators" classname="com.programmesport.CandidateCapacityReaderTest" time="0.009"/>
+  <testcase name="sameIdDifferentPayloadIsRefusedIndependentlyOfImportOrder" classname="com.programmesport.CandidateCapacityReaderTest" time="0.004"/>
+  <testcase name="proposedScopePreventsConclusionDespiteMeasuredTest" classname="com.programmesport.CandidateCapacityReaderTest" time="0.005"/>
+  <testcase name="dontKnowIsAlwaysAllowedAndDoesNotCreateAnAnswerOrCapacity" classname="com.programmesport.CandidateCapacityReaderTest" time="0.005"/>
+  <testcase name="tombstoneAndVoluntaryExclusionDoNotLeaveCachedValue" classname="com.programmesport.CandidateCapacityReaderTest" time="0.007"/>
+  <testcase name="injectedZoneAlsoAppliesToReusedP8Restrictions" classname="com.programmesport.CandidateCapacityReaderTest" time="0.003"/>
+  <testcase name="repeatedCoherentMeasuresSelectLatestWithoutInventingTrend" classname="com.programmesport.CandidateCapacityReaderTest" time="0.002"/>
+  <testcase name="fiveKmNeverMeasuresVo2OrLactateThreshold" classname="com.programmesport.CandidateCapacityReaderTest" time="0.002"/>
+  <testcase name="firstManualSessionRemainsDeclaredPerformanceNotPhysiology" classname="com.programmesport.CandidateCapacityReaderTest" time="0.003"/>
+  <testcase name="proxiesDoNotQualifyMeasurementProposals" classname="com.programmesport.CandidateCapacityReaderTest" time="0.002"/>
+  <testcase name="futureAndOutsideWindowRecordsAreNotUsed" classname="com.programmesport.CandidateCapacityReaderTest" time="0.002"/>
+  <testcase name="estimatedSourceAndImportRemainDistinctFromMeasuredSource" classname="com.programmesport.CandidateCapacityReaderTest" time="0.007"/>
+  <testcase name="recordBudgetIncludesNestedSeriesAndSourceRecords" classname="com.programmesport.CandidateCapacityReaderTest" time="0.002"/>
+  <testcase name="firstStandardizedTestRetainsExactMeasuredObservableAndDate" classname="com.programmesport.CandidateCapacityReaderTest" time="0.002"/>
+  <testcase name="bodyweightConditionRequiresCanonicalHangProtocolVersion" classname="com.programmesport.CandidateCapacityReaderTest" time="0.004"/>
+  <testcase name="hrvIsNotHrrOrCardiacRecovery" classname="com.programmesport.CandidateCapacityReaderTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

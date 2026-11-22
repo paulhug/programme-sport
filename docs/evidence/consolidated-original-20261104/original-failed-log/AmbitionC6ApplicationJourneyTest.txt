@@ -1,0 +1,6 @@
+AmbitionC6ApplicationJourneyTest > freelyExpressedAmbitionReachesCanonicalAdoptionAndItsFreshPageThroughTheRealApplication FAILED
+    androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 20000 ms
+        at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:901)
+        at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:500)
+        at com.programmesport.adaptive.AmbitionC6ApplicationJourneyTest.freelyExpressedAmbitionReachesCanonicalAdoptionAndItsFreshPageThroughTheRealApplication(AmbitionC6ApplicationJourneyTest.kt:30)
+

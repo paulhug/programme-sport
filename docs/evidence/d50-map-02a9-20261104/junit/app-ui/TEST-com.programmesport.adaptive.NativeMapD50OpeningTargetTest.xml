@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.NativeMapD50OpeningTargetTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-04T19:04:19.915Z" hostname="9539f5c5dc39" time="0.001">
+  <properties/>
+  <testcase name="missingOrInvalidPixelCallbacksCannotSatisfyEitherOpeningTarget" classname="com.programmesport.adaptive.NativeMapD50OpeningTargetTest" time="0.001"/>
+  <testcase name="actualProcessDeathUsesTheColdTargetIncludingTheOfflineWitness" classname="com.programmesport.adaptive.NativeMapD50OpeningTargetTest" time="0.0"/>
+  <testcase name="liveApplicationReturnKeepsTheStrictThreeHundredMillisecondBoundary" classname="com.programmesport.adaptive.NativeMapD50OpeningTargetTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

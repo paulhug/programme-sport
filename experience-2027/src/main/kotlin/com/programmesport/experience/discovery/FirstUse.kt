@@ -34,8 +34,8 @@ object FirstUse {
     /** Aujourd'hui, installation sans historique : pourquoi la première séance proposée est une prise de repères. */
     val TODAY_CALIBRATION = FirstUseHint(
         "today.first-calibration", FirstUseScreen.TODAY, "Pour commencer",
-        "Sans historique, la séance proposée est une prise de repères : courte et facile, elle situe votre point de départ. " +
-            "Rien n'est enregistré sans votre validation ; une autre activité reste possible.",
+        "Une séance courte et facile pour situer ton point de départ. " +
+            "Tu peux aussi choisir une autre activité.",
     )
 
     /** Règles du produit. Un autre écran ajoute la sienne ici (une par écran au plus), pas une seconde mécanique. */

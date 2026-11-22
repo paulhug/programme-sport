@@ -1,0 +1,8 @@
+{
+  "source": "7a434f8f5808093b8e28a5d55e3da5f7b967a6f4",
+  "runnerPid": 1405544,
+  "wrapperPid": 1405571,
+  "startedUtc": "2026-11-04T03:10:57.652693+00:00",
+  "signingTasksInCheckedGraph": false,
+  "profile": "Debug AndroidTest intermediate DEX only; not D20 APK"
+}

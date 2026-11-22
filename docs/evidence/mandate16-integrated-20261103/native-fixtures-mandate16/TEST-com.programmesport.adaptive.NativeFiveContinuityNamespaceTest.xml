@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.NativeFiveContinuityNamespaceTest" tests="9" failures="0" skipped="4" time="0.440">
+<properties><property name="qualification.source" value="9df4092461a2496aa23cfeb12f6dea148ebe00b6"/><property name="qualification.tree" value="ab084ef53d1b3b9557dc4472f3f158fe0e1dd096"/><property name="qualification.runtime" value="Gradle-built Android classes; host JUnit/Robolectric; not a device run"/></properties>
+<testcase classname="com.programmesport.adaptive.NativeFiveContinuityNamespaceTest" name="expectedCheckpointFilesCanNeverBeLinksEvenToAnotherExpectedSibling" time="0.114"><skipped/></testcase>
+<testcase classname="com.programmesport.adaptive.NativeFiveContinuityNamespaceTest" name="existingRunDirectoryIsOnlyObservedAndNeverChanged" time="0.073"></testcase>
+<testcase classname="com.programmesport.adaptive.NativeFiveContinuityNamespaceTest" name="traversalSeparatorsAndUnboundedRunIdsAreRefused" time="0.029"></testcase>
+<testcase classname="com.programmesport.adaptive.NativeFiveContinuityNamespaceTest" name="unavailableParentAndNonDirectoryRunRefuseWithoutDeletingAnything" time="0.060"></testcase>
+<testcase classname="com.programmesport.adaptive.NativeFiveContinuityNamespaceTest" name="danglingAndOutsideRootLinksAreRefusedWithoutRepair" time="0.027"><skipped/></testcase>
+<testcase classname="com.programmesport.adaptive.NativeFiveContinuityNamespaceTest" name="unknownFilesAndDirectoriesRefuseWithoutRemovingTheUnexpectedEntry" time="0.059"></testcase>
+<testcase classname="com.programmesport.adaptive.NativeFiveContinuityNamespaceTest" name="canonicalParentIsAcquiredBeforeComparingTheSyntheticChild" time="0.030"></testcase>
+<testcase classname="com.programmesport.adaptive.NativeFiveContinuityNamespaceTest" name="metadataLinksOutsideTheRunRefuseBeforeAnyContentRead" time="0.023"><skipped/></testcase>
+<testcase classname="com.programmesport.adaptive.NativeFiveContinuityNamespaceTest" name="rootLinksToSiblingsAreRefusedEvenWhenTheirTargetStaysInThePrivateParent" time="0.022"><skipped/></testcase>
+</testsuite>

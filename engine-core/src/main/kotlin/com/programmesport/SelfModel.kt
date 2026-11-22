@@ -21,6 +21,12 @@ object SelfModel {
     const val WRITES = false
     const val SCHEDULED = false
 
+    /** Read-only C3 projection for explicit structured demands; no runtime registration. */
+    fun readCandidateCapacities(
+        pack: Pack, journal: SelfJournal, registry: CandidateCapacityRegistry,
+        selections: List<CapacitySelection>, context: CapacityReadContext,
+    ): CandidateCapacityReport = CandidateCapacityReader.read(pack, journal, registry, selections, context)
+
     /**
      * Lecture mise en cache en mémoire seulement. La clé est l'empreinte complète des entrées.
      * Aucune persistance. [readUncached] recalcule toujours.
@@ -805,7 +811,14 @@ internal object HealthGate {
         source.dataDomain == SourceDataDomain.HEALTH ||
             (source.dataDomain == null && source.origin in setOf(Origin.IMPORTED, Origin.MEASURED))
 
-    fun isHealth(activity: Activity): Boolean = AssistantModelPrivacy.containsHealth(activity)
+    fun isHealth(activity: Activity): Boolean {
+        // A hand-entered activity keeps only its own "manual:" observation and no health provenance:
+        // it is sport the person declared, not health data (the coarse privacy API stays deliberately strict).
+        val manualOnly = activity.rawObservationIds.isNotEmpty() && activity.rawObservationIds.all { it.startsWith("manual:") } &&
+            (activity.sources + activity.fieldSources.values).none { it.dataDomain == SourceDataDomain.HEALTH ||
+                it.origin in setOf(Origin.IMPORTED, Origin.MEASURED) }
+        return !manualOnly && AssistantModelPrivacy.containsHealth(activity)
+    }
 
     fun admits(settings: Settings, grant: HealthReadGrant, at: Long): Boolean =
         settings.assistantHealthAccess && grant.admits(at)

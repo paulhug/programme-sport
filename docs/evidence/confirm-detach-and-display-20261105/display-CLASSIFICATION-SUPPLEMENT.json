@@ -1,0 +1,60 @@
+{
+  "status": "CORRECTED_CLASSIFICATION_SUPPLEMENT",
+  "source": "ea871246115174229b292e7d2d20b708a9c17e62",
+  "originalReceiptPreserved": true,
+  "originalGatePassed": false,
+  "originalFalseCheck": "noJUnitTask matched a UnitTest suffix inside Lint task names",
+  "reclassifiedLintTasks": [
+    ":connectors:lintAnalyzeDebugUnitTest",
+    ":data-local:lintAnalyzeDebugUnitTest",
+    ":app-ui:lintAnalyzeDebugUnitTest"
+  ],
+  "classifier": "Final colon-separated task name starts test or equals samsungTest; connected/device AndroidTest families separately checked. No Gradle task type introspection or new invocation performed.",
+  "testFamilyTasksObserved": [],
+  "androidExecutionTasksObserved": [],
+  "checks": {
+    "realOsExitZero": true,
+    "sameSource": true,
+    "sourceUnchanged": true,
+    "cleanAfter": true,
+    "sameTree": true,
+    "sdkUnchanged": true,
+    "helpersUnchanged": true,
+    "nativeCompilationExecuted": true,
+    "lintExecuted": true,
+    "lintFresh": true,
+    "lintZeroError": true,
+    "noJUnitTask": true,
+    "noTestEvents": true,
+    "closedFreshObserver": true,
+    "exactTwoRequestedTasks": true,
+    "zeroTestEventsAndNoUnfinishedTests": true,
+    "actualExitZero": true
+  },
+  "gatePassed": true,
+  "junit": "NONE_REQUESTED",
+  "junitCasesExecuted": 0,
+  "nativeOrDisplayExecution": "NONE_REQUESTED",
+  "lint": {
+    "Warning": 98,
+    "Hint": 8
+  },
+  "evidenceSha256": {
+    "SUMMARY.json": "49d545321cdb4e4910bc29801210e4af55da951ea3c784b4832aab41fb916d0d",
+    "native.log": "6d516c963d663b99174eac057d695375311169f4e599618cb950edc005582479",
+    "invocation.json": "a2fa0e793a0262d606e5151326e2f89eb4d1823dd5f7530f119f700ae13ae553",
+    "process-exit.json": "eb3c4b1862ba7521fcc03b4c3b7533b336d69ff1147d8c8cd549889a25d4a6e2",
+    "source-before.json": "6282e62ff11c33fba9bb6f3fd83c5efbaba95874a6ca5963d1b5a22479bb6fd6",
+    "source-after.json": "e446c777809cd9836fb558decd840f3f6e334aea7e7621dd912f4a435fdd8cde",
+    "prepared-inputs.json": "f50c3885416fe1322fdfbb176653b495caca4a54c23808b2b34179db00b224c4",
+    "lint-results-debug.xml": "7f01843970f2dc649b16446f0869f7f85a5fefa4aedc20ed110d8dfb8de5cb6f"
+  },
+  "observerSha256": "91cb08465c22023a8d3ecfa607c805f21e2ce632de83ce51e1c44c5b08ab6987",
+  "frozenHelpersUnchanged": true,
+  "gradleReplay": false,
+  "limits": [
+    "AndroidTest Kotlin compilation and Lint only",
+    "No emulator, screen command, JNI/GL callback or physical execution",
+    "Earlier15/55JUnit results belong to their original sources; no replay or new global qualification claimed"
+  ]
+}

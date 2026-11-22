@@ -63,7 +63,7 @@ enum class SportFamily(val labelFr: String) {
 }
 
 /** Objectif actif, tel que le journal le connaît (la progression chiffrée reste dans Progrès). */
-data class TodayGoal(val id: String, val nameFr: String, val deadline: LocalDate? = null)
+data class TodayGoal(val id: String, val nameFr: String, val deadline: LocalDate? = null, val programFr: String? = null)
 
 /** Séance ouverte en ce moment (barre de reprise) : le héros la reprend au lieu d'en proposer une autre. */
 data class LiveNote(val nameFr: String, val nowFr: String)
@@ -344,7 +344,8 @@ data class GestureFocus(
 
 data class Cap(val goals: List<GoalLine>, val inviteFr: String?, val moreFr: String?)
 
-data class GoalLine(val id: String, val nameFr: String, val deadlineFr: String, val soon: Boolean)
+/** [programFr] : le programme qui porte cet objectif, nommé sur l'accueil (recette S21+, G1). */
+data class GoalLine(val id: String, val nameFr: String, val deadlineFr: String, val soon: Boolean, val programFr: String? = null)
 
 data class QuickAction(val id: Id, val labelFr: String, val active: Boolean = false) {
     enum class Id { OTHER_SPORT, PAIN, EQUIPMENT, REST, ASK_WHY, PERSONALIZE }

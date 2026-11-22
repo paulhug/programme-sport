@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.SportPlannerHorizonPastSlotsTest" tests="14" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:01:12.022Z" hostname="9539f5c5dc39" time="0.08">
+  <properties/>
+  <testcase name="duplicate moved exceptions for one origin produce a single occurrence" classname="com.programmesport.SportPlannerHorizonPastSlotsTest" time="0.006"/>
+  <testcase name="moved-in occurrence conflicting with another class is reported never hidden" classname="com.programmesport.SportPlannerHorizonPastSlotsTest" time="0.005"/>
+  <testcase name="moved-in target earlier today stays in the agenda even before now" classname="com.programmesport.SportPlannerHorizonPastSlotsTest" time="0.005"/>
+  <testcase name="no free slot starting before now is proposed while past classes stay in the agenda" classname="com.programmesport.SportPlannerHorizonPastSlotsTest" time="0.004"/>
+  <testcase name="moved-in occurrence of a New York club respects its zone and the US transition" classname="com.programmesport.SportPlannerHorizonPastSlotsTest" time="0.005"/>
+  <testcase name="horizon edge - target inside is shown, target just outside is not" classname="com.programmesport.SportPlannerHorizonPastSlotsTest" time="0.006"/>
+  <testcase name="occurrence moved from the previous week into the horizon is shown with its past origin" classname="com.programmesport.SportPlannerHorizonPastSlotsTest" time="0.008"/>
+  <testcase name="exact move target of an ambiguous origin occupies its slot" classname="com.programmesport.SportPlannerHorizonPastSlotsTest" time="0.009"/>
+  <testcase name="occurrence of the following week moved into the 14-day horizon appears at its moved date with its origin" classname="com.programmesport.SportPlannerHorizonPastSlotsTest" time="0.004"/>
+  <testcase name="moved-in toward an ambiguous hour stays unresolved with its exact origin and no invented time" classname="com.programmesport.SportPlannerHorizonPastSlotsTest" time="0.004"/>
+  <testcase name="moved-in occurrence onto the autumn transition day is at the declared hour" classname="com.programmesport.SportPlannerHorizonPastSlotsTest" time="0.004"/>
+  <testcase name="past filter on a transition day uses real instants" classname="com.programmesport.SportPlannerHorizonPastSlotsTest" time="0.008"/>
+  <testcase name="suspended engagement or origin beyond validity never brings a moved-in occurrence" classname="com.programmesport.SportPlannerHorizonPastSlotsTest" time="0.007"/>
+  <testcase name="day change - late evening has no future slot so the proposal moves to the next day" classname="com.programmesport.SportPlannerHorizonPastSlotsTest" time="0.004"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

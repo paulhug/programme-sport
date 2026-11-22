@@ -1,0 +1,7 @@
+{
+  "source": "2a12625c38ee47d4a8b5d99f898229cbd49ad4a5",
+  "watchdogPid": 2177961,
+  "signal": "SIGTERM",
+  "atUtc": "2026-11-04T11:43:18.564406+00:00",
+  "reason": "Prioritize newly received CW080 native collector/product fixes and two proven obsolete D49 test expectations before final consolidation; preserve partial red evidence, do not claim full pass."
+}

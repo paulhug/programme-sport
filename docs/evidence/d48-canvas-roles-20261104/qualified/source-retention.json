@@ -1,0 +1,9 @@
+{
+  "parentSource": "3bce729b08e5572a3e6669b4c175b2aefc514e00",
+  "source": "0e731ff18f685dfbb6be24d5127c6f443afddb1d",
+  "changedInputs": [
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/NativeMap.kt"
+  ],
+  "onlyPaintColorWidthRememberChanged": "Reviewed patch4ef9fe29; no geometry/anchor or source change outside NativeMap",
+  "parent35NotReplayed": true
+}

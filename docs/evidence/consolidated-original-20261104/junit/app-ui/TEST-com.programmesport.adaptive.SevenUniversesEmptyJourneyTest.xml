@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.SevenUniversesEmptyJourneyTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:43:15.631Z" hostname="9539f5c5dc39" time="9.94">
+  <properties/>
+  <testcase name="natationEmptyJourneyOffersRealPreparation" classname="com.programmesport.adaptive.SevenUniversesEmptyJourneyTest" time="6.843"/>
+  <testcase name="coachEmptyExplainsWhatIsPossibleAndOffersTheFirstGoal" classname="com.programmesport.adaptive.SevenUniversesEmptyJourneyTest" time="0.639"/>
+  <testcase name="testsEmptyResultsAreNotAFailureAndPreparationIsOffered" classname="com.programmesport.adaptive.SevenUniversesEmptyJourneyTest" time="0.854"/>
+  <testcase name="courseEmptyGoalsOfferToCreateTheFirstOne" classname="com.programmesport.adaptive.SevenUniversesEmptyJourneyTest" time="0.516"/>
+  <testcase name="programmesAdaptiveBuildsFromTheFirstSessionsWithoutDebt" classname="com.programmesport.adaptive.SevenUniversesEmptyJourneyTest" time="0.579"/>
+  <testcase name="objectifsEmptyProgramsOfferCreation" classname="com.programmesport.adaptive.SevenUniversesEmptyJourneyTest" time="0.428"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

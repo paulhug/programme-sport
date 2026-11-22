@@ -1,0 +1,24 @@
+{
+  "source": "8fc99ce0d273174b479ba6c803334828c0cedc62",
+  "exitCode": 0,
+  "gatePassed": true,
+  "checks": {
+    "actualExitZero": true,
+    "terminalSuccess": true,
+    "sourceAndSdkUnchanged": true,
+    "nativeTypecheckComplete": true,
+    "lintComplete": true,
+    "freshLintZeroErrors": true
+  },
+  "lintSeverities": {
+    "Warning": 90,
+    "Hint": 8
+  },
+  "sourceInputCount": 3165,
+  "junitCasesExecuted": 0,
+  "deviceCasesExecuted": 0,
+  "limits": [
+    "Only native test-source compilation and static Lint were requested; no device or UI execution is established."
+  ],
+  "scope": "Final C14 and C18 native collectors: Kotlin compilation and static Lint only"
+}

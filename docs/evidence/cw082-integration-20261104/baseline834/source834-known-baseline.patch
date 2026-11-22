@@ -1,0 +1,124 @@
+--- a/tools/native-durability/d20_upgrade.py
++++ b/tools/native-durability/d20_upgrade.py
+@@ -45,6 +45,9 @@
+ SOURCE360_SOURCE = "360724beba80846e8218faf033e9fc95668f2eac"
+ SOURCE360_APP_SHA256 = "efb3b7670116e4fc1d2ed76afecbb92a138f03d8ad30ffbd58aa9178a1ca4274"
+ SOURCE360_TEST_SHA256 = "9d2a6697ba8f890991640f7f8528d1a87d8aeee4ab25ef6a13170a8c3bc66983"
++SOURCE834_SOURCE = "83415aad58f67e2031fcca7975827b9fa2c6917f"
++SOURCE834_APP_SHA256 = "8f4fda68fc184ec8ee94ab6982e085d75d941ad750e06a081e86a3e67037555c"
++SOURCE834_TEST_SHA256 = "7dbc68caa19eb92ad98d17e591580c45c3f71916d11efba8b30b9e515c5524ed"
+ CERT_SHA256 = "dd4472cb5af561c49d692145786e70a44af718ee8cbabae1740c7af00c7851bd"
+ ANDROID = "{http://schemas.android.com/apk/res/android}"
+ APP_AUTHORITIES = frozenset(APP + x for x in (".partage", ".mlkitinitprovider", ".androidx-startup"))
+@@ -110,6 +113,7 @@
+     KnownBaseline(SOURCE7A_SOURCE, SOURCE7A_APP_SHA256, SOURCE7A_TEST_SHA256, (DOCUMENT_PROVIDER,)),
+     # Installed pair admission does not qualify the remaining map-reopen/C18 scenarios.
+     KnownBaseline(SOURCE360_SOURCE, SOURCE360_APP_SHA256, SOURCE360_TEST_SHA256, (DOCUMENT_PROVIDER,)),
++    KnownBaseline(SOURCE834_SOURCE, SOURCE834_APP_SHA256, SOURCE834_TEST_SHA256, (DOCUMENT_PROVIDER,)),
+ )
+ 
+ 
+--- a/tools/native-durability/test_d20_upgrade.py
++++ b/tools/native-durability/test_d20_upgrade.py
+@@ -152,7 +152,7 @@
+         self.artifacts = pair(d.C55_SOURCE, old=True) + pair(SOURCE)
+ 
+     def test_second_baseline_is_fixed_to_the_inspected_pair(self):
+-        self.assertEqual(len(d.KNOWN_BASELINES), 8)
++        self.assertEqual(len(d.KNOWN_BASELINES), 9)
+         b = d.baseline_for_hashes(d.C55_APP_SHA256, d.C55_TEST_SHA256)
+         self.assertEqual(b.source, "c55d8c08fa3c24552ec1cc6873c8f28cea64dc5d")
+         self.assertEqual(b.test_providers, (d.DOCUMENT_PROVIDER,))
+@@ -215,7 +215,7 @@
+         self.artifacts = pair(d.SOURCE8_SOURCE, old=True) + pair(SOURCE)
+ 
+     def test_third_baseline_is_the_exact_inspected_source8_pair(self):
+-        self.assertEqual(len(d.KNOWN_BASELINES), 8)
++        self.assertEqual(len(d.KNOWN_BASELINES), 9)
+         b = d.baseline_for_hashes(d.SOURCE8_APP_SHA256, d.SOURCE8_TEST_SHA256)
+         self.assertEqual(b.source, "aa3e0f75e6092e66c8d43332d246cd3c28e5f3c0")
+         self.assertEqual(b.app_sha256, "0873bbe2033446bf06cc9feeb77017032a5a561a10fd5a273c00986fa5ed958c")
+@@ -472,5 +472,52 @@
+             d.validate(*(pair(d.SOURCE360_SOURCE, old=True) + pair(d.SOURCE360_SOURCE)), d.SOURCE360_SOURCE)
+ 
+ 
++class Source834UpgradePolicyTest(UpgradePolicyTest):
++    """Synthetic policy shapes based on Test Local's received pair; no APK inspection here."""
++    def setUp(self):
++        self.artifacts = pair(d.SOURCE834_SOURCE, old=True) + pair(SOURCE)
++
++    def test_source834_is_exactly_the_pair_received_in_6633950724(self):
++        baseline = d.baseline_for_hashes(d.SOURCE834_APP_SHA256, d.SOURCE834_TEST_SHA256)
++        self.assertEqual(baseline.source, "83415aad58f67e2031fcca7975827b9fa2c6917f")
++        self.assertEqual(baseline.app_sha256, "8f4fda68fc184ec8ee94ab6982e085d75d941ad750e06a081e86a3e67037555c")
++        self.assertEqual(baseline.test_sha256, "7dbc68caa19eb92ad98d17e591580c45c3f71916d11efba8b30b9e515c5524ed")
++        self.assertEqual(baseline.test_providers, (d.DOCUMENT_PROVIDER,))
++
++    def test_source834_cannot_mix_with_any_other_baseline_in_either_direction(self):
++        for baseline in d.KNOWN_BASELINES:
++            if baseline.source == d.SOURCE834_SOURCE:
++                continue
++            for hashes in ((d.SOURCE834_APP_SHA256, baseline.test_sha256),
++                           (baseline.app_sha256, d.SOURCE834_TEST_SHA256)):
++                with self.subTest(source=baseline.source, hashes=hashes), self.assertRaisesRegex(ValueError, "PINNED_OLD_APK_BYTES_DIFFER"):
++                    d.baseline_for_hashes(*hashes)
++
++    def test_source834_still_requires_compiled_source_signer_manifest_and_isolation(self):
++        for index in (0, 1):
++            for expected, changes in (
++                ("INDEPENDENT_COMPILED_IDENTITIES_DIFFER", {"source": d.SOURCE16_SOURCE}),
++                ("INDEPENDENT_COMPILED_IDENTITIES_DIFFER", {"build_type": "debug"}),
++                ("INDEPENDENT_COMPILED_IDENTITIES_DIFFER", {"isolated": False}),
++                ("PINNED_DEBUG_CERTIFICATE_DIFFERS", {"certificate": "d" * 64}),
++                ("SHARED_UID_FORBIDDEN", {"shared_uid": "android.uid.shared"}),
++                ("PRIVATE_MANIFEST_STAMP_DIFFERS", {"private_recipe": False}),
++            ):
++                with self.subTest(index=index, changes=changes):
++                    self.reject(index, expected, **changes)
++        self.reject(0, "PRIVATE_MANIFEST_STAMP_DIFFERS", installed_source=d.SOURCE16_SOURCE)
++
++    def test_source834_keeps_exact_document_provider_and_room_compatibility(self):
++        self.reject(1, "PINNED_OLD_RUNNER_PROVIDER_UNEXPECTED", providers=())
++        self.reject(1, "PINNED_OLD_RUNNER_PROVIDER_UNEXPECTED",
++                    providers=(replace(d.DOCUMENT_PROVIDER, authorities=("other.documents",)),))
++        self.reject(2, "PINNED_ROOM18_IMPLEMENTATION_DIFFERS",
++                    room_implementation=(("Lcom/programmesport/LocalDatabase_Impl;", "d" * 64),))
++
++    def test_source834_to_itself_is_not_an_upgrade(self):
++        with self.assertRaisesRegex(ValueError, "REVIEWED_NEW_SOURCE_REQUIRED"):
++            d.validate(*(pair(d.SOURCE834_SOURCE, old=True) + pair(d.SOURCE834_SOURCE)), d.SOURCE834_SOURCE)
++
++
+ if __name__ == "__main__":
+     unittest.main()
+--- a/docs/operations/D20-CONTROLLED-UPGRADE.md
++++ b/docs/operations/D20-CONTROLLED-UPGRADE.md
+@@ -31,6 +31,7 @@
+ | source16 | `9df4092461a2496aa23cfeb12f6dea148ebe00b6` | `50077d1369a2998baf578fa63c35fc170841efd2f816baa6e9ae745c7866611e` | `047e8ab02884a1938d5376019a8c43b5c28a919c4abc06796b7094f43e89e090` | Provider D20 exact, paire historique conservée |
+ | source7a | `7a434f8f5808093b8e28a5d55e3da5f7b967a6f4` | `6707ebd41bb172bdfd56f595e7753bb3c17483765f10f98fc0388058c8aa373b` | `8b6c9d96f9b965b2f71c019b556a8ab108e5f4c1e39508f64933015e35f2f2e3` | Provider D20 exact, déjà présent selon reçu physique Test Local |
+ | source360 | `360724beba80846e8218faf033e9fc95668f2eac` | `efb3b7670116e4fc1d2ed76afecbb92a138f03d8ad30ffbd58aa9178a1ca4274` | `9d2a6697ba8f890991640f7f8528d1a87d8aeee4ab25ef6a13170a8c3bc66983` | Provider D20 exact, déjà présent selon reçu physique session5 |
++| source834 | `83415aad58f67e2031fcca7975827b9fa2c6917f` | `8f4fda68fc184ec8ee94ab6982e085d75d941ad750e06a081e86a3e67037555c` | `7dbc68caa19eb92ad98d17e591580c45c3f71916d11efba8b30b9e515c5524ed` | Même provider D20 exact selon reçu physique CW080 |
+ 
+ Le marqueur doit contenir exactement `d20-fixture-v1:<source de la paire fixée>`,
+ en UTF-8 sans BOM ni retour ligne. La paire de SHA fixe sa source attendue ; aucun
+@@ -39,7 +40,7 @@
+ Les C10 physiques f17 restent acquis. Les APK c55 et source8 conservés et leur relais ne prouvent
+ pas que leur paire est installée : le départ réel reste à relire sur le banc local.
+ 
+-Les huit couples d'empreintes et le certificat sont fixés dans le précontrôle,
++Les neuf couples d'empreintes et le certificat sont fixés dans le précontrôle,
+ sans argument permettant de les remplacer. Une déclaration de SHA source ne
+ remplace jamais la lecture des constantes DEX et du manifeste réels.
+ 
+@@ -221,3 +222,11 @@
+ Les contre-épreuves utilisent des fichiers réels pour les marqueurs manquants,
+ invalides et le refus Debug physique user0 ; les gardes ne les créent/réparent pas.
+ Ce sont des preuves host de sécurité d'admission, pas des résultats Android.
++
++### Paire source834 reçue — C18 acquis, carte non acquise
++
++[Reçu physique CW080 PR285/6633950724](https://github.com/paulhug/programme-sport/pull/285#issuecomment-6633950724) : source `83415aad58f67e2031fcca7975827b9fa2c6917f`, arbre `858d53f3eeaa1a760fe49f8e209efafb61326e15`, app197303094octets et AndroidTest4530001octets. Le banc rapporte la vérification stricte, le certificat historique commun, Room18, le même provider documentaire et la mise à niveau360→834 sans effacement ; empreintes installées, UID, permissions, autorités et marqueur conformes. Les huit paires antérieures restent admises ; aucun mélange d’empreintes n’est admis. Work n’a pas inspecté les APK localement.
++
++Deux JUnit terminés : C18 PASS, carte baseline FAIL. C18 rapporte6années/61mois/300signatures,12gestes,430rapports FrameMetrics,0perte, nettoyage complet ; lecture brute10000activités163,4ms et trois répétitions143,6–155,0ms. Ce résultat acquis n’appelle pas de rejeu C18 et ne mesure pas de FPS physique.
++
++La baseline carte reste refusée : première demande PixelCopy1088ms contre1000ms maximum, malgré une fenêtre murale10008ms ; aucune baseline chiffrée admise et reader après mort réelle NON EXÉCUTÉ. Ni le seuil ni l’ancienne baseline ne sont substitués. Les contrôles réels d’admission et de compatibilité restent obligatoires pour la prochaine paire.

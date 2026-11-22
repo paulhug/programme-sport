@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.AmbitionConfiguredPageBindingTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-11-02T04:10:14.768Z" hostname="307fb7d058d1" time="0.089">
+  <properties/>
+  <testcase name="legacyGoalStaysReadableAndStaleConfigurationNeverSilentlyBecomesAnUnconfiguredPlan" classname="com.programmesport.adaptive.AmbitionConfiguredPageBindingTest" time="0.086"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

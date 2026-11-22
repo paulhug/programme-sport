@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.OutdoorPlanning2027JourneyTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:38:53.775Z" hostname="9539f5c5dc39" time="0.549">
+  <properties/>
+  <testcase name="anAbsentZoneDoesNotShowAZeroSize" classname="com.programmesport.adaptive.OutdoorPlanning2027JourneyTest" time="0.043"/>
+  <testcase name="descendreIsNotTallerThanMonterAtLargeText" classname="com.programmesport.adaptive.OutdoorPlanning2027JourneyTest" time="0.046"/>
+  <testcase name="aBadDistanceBlocksTheTotalAndTheEndsCannotPassEachOther" classname="com.programmesport.adaptive.OutdoorPlanning2027JourneyTest" time="0.038"/>
+  <testcase name="anEmptyRouteDoesNotInventADistance" classname="com.programmesport.adaptive.OutdoorPlanning2027JourneyTest" time="0.035"/>
+  <testcase name="aReadingSearchShowsTheWaitAndNoRetry" classname="com.programmesport.adaptive.OutdoorPlanning2027JourneyTest" time="0.038"/>
+  <testcase name="aFailedSearchOffersARealRetry" classname="com.programmesport.adaptive.OutdoorPlanning2027JourneyTest" time="0.05"/>
+  <testcase name="anUnknownDistanceIsNotReplacedAndTheFirstPartCannotMoveUp" classname="com.programmesport.adaptive.OutdoorPlanning2027JourneyTest" time="0.041"/>
+  <testcase name="reviewFramesLight" classname="com.programmesport.adaptive.OutdoorPlanning2027JourneyTest" time="0.065"/>
+  <testcase name="aSinglePartUsesTheSingularAndCannotMove" classname="com.programmesport.adaptive.OutdoorPlanning2027JourneyTest" time="0.038"/>
+  <testcase name="homonymsStayUnchosenUntilThePersonTaps" classname="com.programmesport.adaptive.OutdoorPlanning2027JourneyTest" time="0.05"/>
+  <testcase name="onePlaceIsNamedAndNotChosenForThePerson" classname="com.programmesport.adaptive.OutdoorPlanning2027JourneyTest" time="0.04"/>
+  <testcase name="reviewFramesDark" classname="com.programmesport.adaptive.OutdoorPlanning2027JourneyTest" time="0.059"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

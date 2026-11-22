@@ -1,0 +1,11 @@
+{
+  "Source": "9df4092461a2496aa23cfeb12f6dea148ebe00b6",
+  "Tree": "ab084ef53d1b3b9557dc4472f3f158fe0e1dd096",
+  "RuntimeSha256": "9080CD3D2A30EDFF56B0A1997ABD2EC5E0AE894D8DB6C58C18B1D26585C9FA8B",
+  "Sources": [
+    {
+      "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\mandate-health\\app-ui\\src\\test\\kotlin\\com\\programmesport\\adaptive\\HealthHistorySelectionRefreshJourneyTest.kt",
+      "Hash": "303613BFF0E490B69A133FAEAEDC8A893BF945CED21C618F43B6C9CA2A0CE0F2"
+    }
+  ]
+}

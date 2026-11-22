@@ -1,0 +1,16 @@
+JUnit version 4.13.2
+......regional-sha256-16MiB ms=45
+....regional-stamp-collisions=0/40
+.E......
+Time: 0.962
+There was 1 failure:
+1) processDeathKeepsTheLastValidatedPair(com.programmesport.regional.RegionalMapTest)
+java.lang.IllegalStateException: halt-aside exit 1
+Error: Could not find or load main class com.programmesport.regional.RegionalMapCrashMain
+Caused by: java.lang.ClassNotFoundException: com.programmesport.regional.RegionalMapCrashMain
+
+	at com.programmesport.regional.RegionalMapTest.runCrash(RegionalMapTest.kt:499)
+	at com.programmesport.regional.RegionalMapTest.processDeathKeepsTheLastValidatedPair(RegionalMapTest.kt:293)
+
+FAILURES!!!
+Tests run: 17,  Failures: 1

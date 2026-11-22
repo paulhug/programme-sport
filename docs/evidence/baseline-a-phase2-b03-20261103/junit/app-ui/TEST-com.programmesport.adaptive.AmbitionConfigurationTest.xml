@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.AmbitionConfigurationTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-11-03T23:11:54.746Z" hostname="9539f5c5dc39" time="9.793">
+  <properties/>
+  <testcase name="explicitUnknownAndClearAreDifferentAndNeverChooseTheFirstProtocol" classname="com.programmesport.adaptive.AmbitionConfigurationTest" time="4.839"/>
+  <testcase name="stalePhrasePackOrCanonicalRevisionAndMissingPermitNeverOverwriteTheGoal" classname="com.programmesport.adaptive.AmbitionConfigurationTest" time="1.714"/>
+  <testcase name="updatingOnlyConfigurationUsesFreshP4RevisionAndEightSecondCanonicalUndo" classname="com.programmesport.adaptive.AmbitionConfigurationTest" time="0.802"/>
+  <testcase name="reviewPayloadIsFrozenAndCancellationExpiryAndASecondCallbackHaveNoAuthority" classname="com.programmesport.adaptive.AmbitionConfigurationTest" time="0.992"/>
+  <testcase name="failedCanonicalInsertRollsBackAndConsumesReviewAndMalformedConfigurationCannotRestore" classname="com.programmesport.adaptive.AmbitionConfigurationTest" time="0.448"/>
+  <testcase name="chosenProtocolSurvivesAdoptionReopenAndCanonicalBackupRestoreWithoutMeasurements" classname="com.programmesport.adaptive.AmbitionConfigurationTest" time="0.891"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+]]></system-err>
+</testsuite>

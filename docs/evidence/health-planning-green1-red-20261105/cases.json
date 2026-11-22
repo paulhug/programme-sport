@@ -1,0 +1,122 @@
+[
+  {
+    "class": "com.programmesport.adaptive.PlanningPendingWriteJourneyTest",
+    "name": "completingAnOlderSaveCannotDismissTheNewCourseDraftOpenedWhileItWasPending",
+    "status": "FAIL"
+  },
+  {
+    "class": "com.programmesport.adaptive.PlanningConcurrentEditJourneyTest",
+    "name": "unchangedReviewWritesOnceAndKeepsItsReceiptAndUndo",
+    "status": "PASS"
+  },
+  {
+    "class": "com.programmesport.adaptive.PlanningConcurrentEditJourneyTest",
+    "name": "aConcurrentEditCannotBeOverwrittenAndExplicitRereadCanThenBeSaved",
+    "status": "PASS"
+  },
+  {
+    "class": "com.programmesport.adaptive.PlanningConcurrentEditJourneyTest",
+    "name": "leavingAStaleEditDoesNotCarryItsRefusalIntoANewCourse",
+    "status": "PASS"
+  },
+  {
+    "class": "com.programmesport.adaptive.OutdoorRasterReliabilityTest",
+    "name": "notModifiedIsRevalidationAndNeverEvidenceOfReceivedImageBytes",
+    "status": "PASS"
+  },
+  {
+    "class": "com.programmesport.adaptive.OutdoorRasterReliabilityTest",
+    "name": "oldCancelledBodyCannotReportUnreadableTileInANewAttempt",
+    "status": "PASS"
+  },
+  {
+    "class": "com.programmesport.adaptive.OutdoorRasterReliabilityTest",
+    "name": "aConditionalNoStoreResponseCannotLeaveAnOlderFreshMemoryCopy",
+    "status": "PASS"
+  },
+  {
+    "class": "com.programmesport.adaptive.OutdoorRasterReliabilityTest",
+    "name": "readableImageBoundsAloneDoNotQualifyATruncatedPng",
+    "status": "PASS"
+  },
+  {
+    "class": "com.programmesport.adaptive.OutdoorRasterReliabilityTest",
+    "name": "noStoreAndNoCacheResponsesAreNeverServedAsFreshMemoryTiles",
+    "status": "PASS"
+  },
+  {
+    "class": "com.programmesport.adaptive.OutdoorRasterReliabilityTest",
+    "name": "aFreshMemoryHitRetainsHttpValidatorsAndPolicy",
+    "status": "PASS"
+  },
+  {
+    "class": "com.programmesport.adaptive.OutdoorRasterReliabilityTest",
+    "name": "a304NoStoreRevalidationCannotLeaveASecondaryRepresentationFresh",
+    "status": "PASS"
+  },
+  {
+    "class": "com.programmesport.adaptive.OutdoorRasterReliabilityTest",
+    "name": "timeoutAndServerRefusalsKeepTheirStatusInsteadOfAGenericFailure",
+    "status": "PASS"
+  },
+  {
+    "class": "com.programmesport.adaptive.HealthProjectionCacheStampTest",
+    "name": "realImportAndProviderSourceRevisionStillRefuseTheWarmRead",
+    "status": "PASS"
+  },
+  {
+    "class": "com.programmesport.adaptive.HealthProjectionCacheStampTest",
+    "name": "browseIndexFromAnotherStoreCannotRefuseAnUnchangedColdStamp",
+    "status": "PASS"
+  },
+  {
+    "class": "com.programmesport.adaptive.HealthProjectionCacheStampTest",
+    "name": "cancellationAndFailureReleaseTheCacheAdmission",
+    "status": "PASS"
+  },
+  {
+    "class": "com.programmesport.adaptive.HealthProjectionCacheStampTest",
+    "name": "anotherConnectionCanonicalWriteStillInvalidatesTheWarmMemo",
+    "status": "PASS"
+  },
+  {
+    "class": "com.programmesport.adaptive.HealthProjectionCacheStampTest",
+    "name": "aNestedStampCannotReleaseTheOuterStampAdmission",
+    "status": "PASS"
+  },
+  {
+    "class": "com.programmesport.adaptive.HealthProjectionCacheStampTest",
+    "name": "aRealPersonalCorrectionStillRefusesEvenWithUnchangedOriginalBytes",
+    "status": "PASS"
+  },
+  {
+    "class": "com.programmesport.adaptive.HealthProjectionCacheStampTest",
+    "name": "onlyTheThreeDisposableCacheKeysMayUseTheOptionalWritePath",
+    "status": "PASS"
+  },
+  {
+    "class": "com.programmesport.adaptive.HealthProjectionCacheStampTest",
+    "name": "consentAndSourceSelectionSettingsAreNeverSkippedOrExempted",
+    "status": "PASS"
+  },
+  {
+    "class": "com.programmesport.adaptive.HealthProjectionCacheStampTest",
+    "name": "consentChangedInsideTheBrowseProducerStillInvalidatesTheStamp",
+    "status": "PASS"
+  },
+  {
+    "class": "com.programmesport.adaptive.HealthProjectionCacheStampTest",
+    "name": "browseIndexMaterializationCannotRefuseAnUnchangedWarmStamp",
+    "status": "PASS"
+  },
+  {
+    "class": "com.programmesport.adaptive.HealthProjectionCacheStampTest",
+    "name": "realCacheProducerCannotInvalidateTheSourceStampAndCanPersistAfterwards",
+    "status": "PASS"
+  },
+  {
+    "class": "com.programmesport.adaptive.Health2027JourneyTest",
+    "name": "longHistorySwitchesSourceThenOpensItsOriginalAndReturnsToTheSameMonth",
+    "status": "PASS"
+  }
+]

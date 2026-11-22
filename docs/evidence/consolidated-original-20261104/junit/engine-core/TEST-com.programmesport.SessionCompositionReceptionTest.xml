@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.SessionCompositionReceptionTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:01:10.344Z" hostname="9539f5c5dc39" time="0.022">
+  <properties/>
+  <testcase name="missingQualitiesPrecedeAlreadyCoveredQualitiesIncludingMixedTransfers" classname="com.programmesport.SessionCompositionReceptionTest" time="0.005"/>
+  <testcase name="catalogueAdditionsNeverSacrificeTheChosenMainVolume" classname="com.programmesport.SessionCompositionReceptionTest" time="0.01"/>
+  <testcase name="increasingTheBudgetDoesNotRemovePriorityMainVolume" classname="com.programmesport.SessionCompositionReceptionTest" time="0.006"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

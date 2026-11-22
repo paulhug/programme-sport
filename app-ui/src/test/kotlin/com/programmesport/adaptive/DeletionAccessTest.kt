@@ -22,10 +22,10 @@ class DeletionAccessTest {
         val activity=Activity("fixture-session","running",1000,"UTC",sources=emptyList())
         var deleted=false
         compose.setContent {MaterialTheme {ActivityRecordDetails(activity,onRemove={deleted=true},dismiss={})}}
-        compose.onNodeWithTag("activity-record-delete").performClick()
+        compose.onNodeWithTag("activity-record-delete").performScrollTo().performClick()
         compose.onNodeWithText("Annuler").performClick()
         assertFalse(deleted)
-        compose.onNodeWithTag("activity-record-delete").performClick()
+        compose.onNodeWithTag("activity-record-delete").performScrollTo().performClick()
         compose.onNodeWithText("Supprimer",substring=false).performClick()
         assertTrue(deleted)
     }

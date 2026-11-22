@@ -199,7 +199,7 @@ class OnDemandWordsTest {
         val report = OnDemandReport2027(req(OnDemandKind2027.STRENGTH), 45, 45, notices = (details + coverage) + (details + coverage))
         val l = OnDemandWords.lines(report, zone, now)
         assertTrue(l.linesFr.isEmpty())
-        assertEquals("une seule fois, malgré la liste passée deux fois", listOf("Le moteur indique : « $coverage »"), l.engineFr)
+        assertEquals("une seule fois, malgré la liste passée deux fois", listOf("Le Coach précise : « $coverage »"), l.engineFr)
         assertTrue(l.diagnosticFr.isEmpty())
         assertEquals((details + coverage), OnDemandWords.lines(report, zone, now, diagnostics = true).diagnosticFr)
         // Une phrase connue dont le fait n'est pas fourni reste les mots du moteur : rien ne disparaît sans être dit.
@@ -255,11 +255,11 @@ class OnDemandWordsTest {
             "La course facile reste disponible : elle est toujours proposable prudemment, sans référence.",
         )
         val tempo = scene(*noTest)
-        assertEquals(listOf("Ces séances se calculent avec un test Luc Léger de moins de 28 jours."), tempo.linesFr)
+        assertEquals(listOf("Ces séances demandent un test Luc Léger valide de moins de 28 jours ou un test de Cooper valide de moins de 8 semaines."), tempo.linesFr)
         assertEquals(listOf("Faire le test Luc Léger", "Voir une course facile"), tempo.actions.map { it.labelFr })
         assertTrue(tempo.engineFr.isEmpty())
         assertTrue(tempo.predictable)
-        assertEquals(listOf("Ces séances se calculent avec un test Luc Léger de moins de 28 jours. Ton test Cooper reste dans ton historique, mais il ne sert pas encore à calculer des allures."),
+        assertEquals(listOf("Ces séances demandent un test Luc Léger valide de moins de 28 jours ou un test de Cooper valide de moins de 8 semaines. Ton test Cooper reste dans ton historique ; ses conditions ne permettent pas cette conversion."),
             scene(*noTest, context = RefusalContext2027(cooperInHistory = true)).linesFr)
 
         val long = scene("Sortie longue : ta dernière sortie continue démontrée est de 32 min. Une sortie longue demande une base d'endurance d'au moins 40 min déjà réalisées ; allonge d'abord la course facile — aucune longue distance n'est inventée.",
@@ -291,7 +291,7 @@ class OnDemandWordsTest {
         val anatomy = "Charge anatomique récente élevée sur Épaule : le travail difficile demandé recouvre ces zones aujourd'hui. Une mobilité légère reste possible sur demande."
         val unknown = scene(anatomy)
         assertEquals(listOf("Aucune séance compatible pour l'instant : rien n'est inventé, rien n'est à rattraper."), unknown.linesFr)
-        assertEquals(listOf("Le moteur indique : « $anatomy »"), unknown.engineFr)
+        assertEquals(listOf("Le Coach précise : « $anatomy »"), unknown.engineFr)
         assertTrue(unknown.actions.isEmpty())
         assertFalse(unknown.predictable)
         val red = scene("Termine ou interromps explicitement la séance en cours avant d'en préparer une autre.", "Signal d'alerte actif : aucune proposition d'effort.")

@@ -1,0 +1,49 @@
+{
+  "status": "FAVORABLE_STATIC_BOUNDED",
+  "patchSha256": "e51c59d9f0636769e6f18fb5bd2772f31cf8bc3f0f47e3a9c2df17c242eebb66",
+  "base": "ed8ffaed7fa9bcd163950c39217cbcf16e4ce82c",
+  "files": {
+    "tools/native-durability/native_ready_recovery_ci.py": "94f8efd99f868e86eb70fdc02c9256246576b3583d1cf04c267bb4b1f1daf4ee",
+    "tools/native-durability/prepare_native_ready_recovery.py": "8a6da2dfa8083399183f924ea3f9290ac9f66fcc4ceeb0e8f4355783c8a6f2b7",
+    "tools/native-durability/test_native_ready_kvm.py": "fcde854e1e7f940068b76817a25002007c3d7f3534fe85634df2e58312c6612b"
+  },
+  "blockingFindings": [],
+  "checks": {
+    "threeInfraFilesOnly": true,
+    "priorCleanupAndDiskFunctionsAstUnchanged": true,
+    "fixedDeviceCharacterLstatNoSymlink": true,
+    "currentNonRootUidEuidMustMatch": true,
+    "githubHostedExactRefGuardBeforeAnyMutation": true,
+    "metadataAndNumericAclBounded8192BytesBeforeAfter": true,
+    "osAccessAndOpenReadWriteCloseRequired": true,
+    "openFlags": [
+      "O_RDWR",
+      "O_NOFOLLOW",
+      "O_CLOEXEC"
+    ],
+    "openedFstatIdentityMustMatchNode": true,
+    "openFstatCloseErrnoDistinct": true,
+    "permissionOnlyAclRepairOnceCurrentUid": true,
+    "otherDeviceErrorsNeverRepairOrAdmit": true,
+    "postRepairAccessAclIdentityOpenCloseRechecked": true,
+    "preflightBeforeEachEmulatorPopen": true,
+    "notReadyClassifiedInfraNoBoot": true,
+    "noIoctlVmGroupKernelOrGlobalAdbChange": true,
+    "priorDisk85GBBuildReuseApkPairAndFiveSecondCriterionUnchanged": true
+  },
+  "testReview": {
+    "newCasesRead": 9,
+    "authorReportedPass": 9,
+    "reviewerReexecution": false,
+    "scope": "Synthetic syscall/ACL fixtures; no actual KVM, sudo, group or emulator operation"
+  },
+  "limits": [
+    "Open/close without ioctl does not establish KVM_CREATE_VM or future emulator acceleration",
+    "No cause asserted for permission loss in previous run",
+    "Prior874053550ns SDKPASS on02a remains partial; secondrepeatINFRA and f220notattempted",
+    "No4PASS gate, Compose/offline/physical result inferred",
+    "Emulator may still fail after preflight and must remain INFRA"
+  ],
+  "originalArtifact": "/workspace/native-ci-recovery-run41939036847/INDEPENDENT-PARTIAL-RECEIPT.json",
+  "reviewerGradleAdbPushDeviceOrAclInvoked": false
+}

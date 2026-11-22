@@ -1,0 +1,5373 @@
+{
+  "authority": "docs/le-chemin/DECISION-CLAUDE-M4-C1.md §2.1, §2.7, CL02, CL12 (D12) ; docs/evidence/demo-cinq-ambitions/VERDICT-REPETITION-1.md §2 (D42)",
+  "historicalInputSha256": {
+    "ontology.proposal.json": "85b7cd3b3505a7a465bc9985522ec525e250182e0e8ae00dbfe54f9ce3dbf7d7",
+    "bindings.proposal.json": "c74c34ec89be7d74acb674b46c06f00db97a7f4eee70337edbfe3f1d4e3bd9db",
+    "scopes.proposal.json": "92ef3d3b07e53b7a124f20de07f467d6cb21e1a421b4af6cb876f6c49c185b00"
+  },
+  "ontology": {
+    "runtime_enabled": false,
+    "ontology_version": "1.1-proposal-d12-c4-readonly-1-d42-road-1",
+    "capacities": [
+      {
+        "id": "energy.aerobic_base",
+        "facets": {
+          "modality": [
+            "run",
+            "walk",
+            "bike",
+            "swim",
+            "climb",
+            "ruck",
+            "mobility",
+            "combat",
+            "row"
+          ]
+        }
+      },
+      {
+        "id": "energy.threshold",
+        "facets": {
+          "modality": [
+            "run",
+            "walk",
+            "bike",
+            "swim",
+            "climb",
+            "ruck",
+            "mobility",
+            "combat",
+            "row"
+          ]
+        }
+      },
+      {
+        "id": "energy.max_aerobic_power",
+        "facets": {
+          "modality": [
+            "run",
+            "walk",
+            "bike",
+            "swim",
+            "climb",
+            "ruck",
+            "mobility",
+            "combat",
+            "row"
+          ]
+        }
+      },
+      {
+        "id": "energy.anaerobic_power",
+        "facets": {
+          "modality": [
+            "run",
+            "walk",
+            "bike",
+            "swim",
+            "climb",
+            "ruck",
+            "mobility",
+            "combat",
+            "row"
+          ]
+        }
+      },
+      {
+        "id": "energy.anaerobic_capacity",
+        "facets": {
+          "modality": [
+            "run",
+            "walk",
+            "bike",
+            "swim",
+            "climb",
+            "ruck",
+            "mobility",
+            "combat",
+            "row"
+          ]
+        }
+      },
+      {
+        "id": "energy.ultra_endurance",
+        "facets": {
+          "modality": [
+            "run",
+            "walk",
+            "bike",
+            "swim",
+            "climb",
+            "ruck",
+            "mobility",
+            "combat",
+            "row"
+          ]
+        }
+      },
+      {
+        "id": "energy.cardiac_recovery",
+        "facets": {
+          "modality": [
+            "run",
+            "walk",
+            "bike",
+            "swim",
+            "climb",
+            "ruck",
+            "mobility",
+            "combat",
+            "row"
+          ]
+        }
+      },
+      {
+        "id": "muscle.pull_strength",
+        "facets": {
+          "pattern": [
+            "vertical",
+            "horizontal",
+            "accessory"
+          ]
+        }
+      },
+      {
+        "id": "muscle.push_strength",
+        "facets": {
+          "pattern": [
+            "vertical",
+            "horizontal",
+            "accessory"
+          ]
+        }
+      },
+      {
+        "id": "muscle.squat_strength",
+        "facets": {}
+      },
+      {
+        "id": "muscle.hinge_strength",
+        "facets": {}
+      },
+      {
+        "id": "muscle.carry_strength",
+        "facets": {}
+      },
+      {
+        "id": "muscle.relative_strength",
+        "facets": {}
+      },
+      {
+        "id": "muscle.power",
+        "facets": {}
+      },
+      {
+        "id": "muscle.strength_endurance",
+        "facets": {}
+      },
+      {
+        "id": "muscle.eccentric_tolerance",
+        "facets": {}
+      },
+      {
+        "id": "muscle.core_stability",
+        "facets": {}
+      },
+      {
+        "id": "muscle.grip_strength",
+        "facets": {}
+      },
+      {
+        "id": "muscle.grip_endurance",
+        "facets": {}
+      },
+      {
+        "id": "mechanics.impact_tolerance",
+        "facets": {}
+      },
+      {
+        "id": "mechanics.hip_mobility",
+        "facets": {
+          "axis": [
+            "abduction",
+            "flexion",
+            "extension",
+            "rotation"
+          ]
+        }
+      },
+      {
+        "id": "mechanics.shoulder_mobility",
+        "facets": {
+          "axis": [
+            "flexion",
+            "abduction",
+            "rotation"
+          ]
+        }
+      },
+      {
+        "id": "mechanics.ankle_mobility",
+        "facets": {}
+      },
+      {
+        "id": "mechanics.thoracic_mobility",
+        "facets": {}
+      },
+      {
+        "id": "mechanics.joint_stability",
+        "facets": {}
+      },
+      {
+        "id": "mechanics.balance",
+        "facets": {}
+      },
+      {
+        "id": "mechanics.proprioception",
+        "facets": {}
+      },
+      {
+        "id": "terrain.ascent",
+        "facets": {
+          "modality": [
+            "walk",
+            "run",
+            "bike"
+          ]
+        }
+      },
+      {
+        "id": "terrain.technical_descent",
+        "facets": {
+          "modality": [
+            "walk",
+            "run",
+            "bike"
+          ]
+        }
+      },
+      {
+        "id": "terrain.loaded_carry_endurance",
+        "facets": {}
+      },
+      {
+        "id": "terrain.heat_tolerance",
+        "facets": {}
+      },
+      {
+        "id": "terrain.altitude_tolerance",
+        "facets": {}
+      },
+      {
+        "id": "terrain.night",
+        "facets": {}
+      },
+      {
+        "id": "composition_respiration.body_composition",
+        "facets": {}
+      },
+      {
+        "id": "composition_respiration.static_dry_apnea",
+        "facets": {}
+      },
+      {
+        "id": "composition_respiration.breath_control",
+        "facets": {}
+      },
+      {
+        "id": "skill.running",
+        "facets": {}
+      },
+      {
+        "id": "skill.cycling",
+        "facets": {}
+      },
+      {
+        "id": "skill.swimming",
+        "facets": {}
+      },
+      {
+        "id": "skill.climbing",
+        "facets": {}
+      },
+      {
+        "id": "skill.combat",
+        "facets": {}
+      },
+      {
+        "id": "skill.hybrid_transitions",
+        "facets": {}
+      }
+    ]
+  },
+  "bindings": {
+    "tests": [
+      {
+        "test_id": "pushup_submax",
+        "source_metric": "pushup_reps",
+        "source_unit": "répétitions",
+        "source_version": null,
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "facets": {},
+            "scope_id": "muscle.strength_endurance:pushup_repetitions",
+            "assessment_kind": "PROXY_ONLY",
+            "limit_fr": "Variante, amplitude, contexte et respect du protocole obligatoires ; pas force maximale."
+          }
+        ]
+      },
+      {
+        "test_id": "pullup_max",
+        "source_metric": "pullup_max",
+        "source_unit": "répétitions",
+        "source_version": "cdc-1.9.1-internal-1",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "facets": {},
+            "scope_id": "muscle.strength_endurance:pullup_repetitions",
+            "assessment_kind": "QUALIFIED_PROTOCOL",
+            "limit_fr": "Variante, amplitude, contexte et respect du protocole obligatoires ; pas force maximale."
+          },
+          {
+            "capacity_id": "muscle.pull_strength",
+            "facets": {
+              "pattern": "vertical"
+            },
+            "scope_id": "muscle.pull_strength:first_pullup_assessment",
+            "assessment_kind": "QUALIFIED_PROTOCOL",
+            "limit_fr": "D12 CL12 : appui de seuil première traction, jamais force maximale ni force relative."
+          }
+        ]
+      },
+      {
+        "test_id": "pushup_max",
+        "source_metric": "pushup_max",
+        "source_unit": "répétitions",
+        "source_version": "cdc-1.9.1-internal-1",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "facets": {},
+            "scope_id": "muscle.strength_endurance:pushup_repetitions",
+            "assessment_kind": "QUALIFIED_PROTOCOL",
+            "limit_fr": "Variante, amplitude, contexte et respect du protocole obligatoires ; pas force maximale."
+          }
+        ]
+      },
+      {
+        "test_id": "pushup_120",
+        "source_metric": "pushup_120",
+        "source_unit": "répétitions",
+        "source_version": "cdc-1.9.1-internal-1",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "facets": {},
+            "scope_id": "muscle.strength_endurance:pushup_repetitions",
+            "assessment_kind": "QUALIFIED_PROTOCOL",
+            "limit_fr": "Variante, amplitude, contexte et respect du protocole obligatoires ; pas force maximale."
+          }
+        ]
+      },
+      {
+        "test_id": "dips_max",
+        "source_metric": "dips_max",
+        "source_unit": "répétitions",
+        "source_version": "cdc-1.9.1-internal-1",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "facets": {},
+            "scope_id": "muscle.strength_endurance:dips_repetitions",
+            "assessment_kind": "QUALIFIED_PROTOCOL",
+            "limit_fr": "Variante, amplitude, contexte et respect du protocole obligatoires ; pas force maximale."
+          }
+        ]
+      },
+      {
+        "test_id": "hang_max",
+        "source_metric": "hang_max",
+        "source_unit": "secondes",
+        "source_version": "cdc-1.9.1-internal-1",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.grip_endurance",
+            "facets": {},
+            "scope_id": "muscle.grip_endurance:bodyweight_dead_hang",
+            "assessment_kind": "QUALIFIED_PROTOCOL",
+            "limit_fr": "Suspension au poids du corps, prise et conditions comparables ; pas force dynamométrique."
+          }
+        ]
+      },
+      {
+        "test_id": "plank_120",
+        "source_metric": "plank_120",
+        "source_unit": "secondes",
+        "source_version": "cdc-1.9.1-internal-1",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.core_stability",
+            "facets": {},
+            "scope_id": "muscle.core_stability:front_plank_hold",
+            "assessment_kind": "QUALIFIED_PROTOCOL",
+            "limit_fr": "Maintien frontal seulement ; aucune stabilité clinique ou globale inférée."
+          }
+        ]
+      },
+      {
+        "test_id": "cooper_720",
+        "source_metric": "cooper_distance_m",
+        "source_unit": "mètres",
+        "source_version": "cdc-1.9.1-running-1",
+        "capacity_links": [
+          {
+            "capacity_id": "energy.max_aerobic_power",
+            "facets": {
+              "modality": "run"
+            },
+            "scope_id": "energy.max_aerobic_power:field_running_proxy:modality_run",
+            "assessment_kind": "QUALIFIED_PROTOCOL",
+            "limit_fr": "Performance de terrain ; ni mesure de puissance en watts ni mesure de laboratoire."
+          }
+        ]
+      },
+      {
+        "test_id": "run_5k",
+        "source_metric": "run_5k_seconds",
+        "source_unit": "secondes",
+        "source_version": "cdc-1.9.1-running-1",
+        "capacity_links": [
+          {
+            "capacity_id": "energy.aerobic_base",
+            "facets": {
+              "modality": "run"
+            },
+            "scope_id": "energy.aerobic_base:flat_running_performance:modality_run",
+            "assessment_kind": "QUALIFIED_PROTOCOL",
+            "limit_fr": "Temps sur distance mesurée ; pas VO₂, seuil lactique ni aptitude trail/ultra."
+          },
+          {
+            "capacity_id": "energy.threshold",
+            "facets": {
+              "modality": "run"
+            },
+            "scope_id": "energy.threshold:estimated_running_paces:modality_run",
+            "assessment_kind": "PROXY_ONLY",
+            "limit_fr": "Allure estimée à partir d’une performance ; aucun seuil physiologique mesuré."
+          }
+        ]
+      },
+      {
+        "test_id": "run_10k",
+        "source_metric": "run_10k_seconds",
+        "source_unit": "secondes",
+        "source_version": "ps-running-distances-1",
+        "capacity_links": [
+          {
+            "capacity_id": "energy.aerobic_base",
+            "facets": {
+              "modality": "run"
+            },
+            "scope_id": "energy.aerobic_base:flat_running_performance:modality_run",
+            "assessment_kind": "QUALIFIED_PROTOCOL",
+            "limit_fr": "Temps sur distance mesurée ; pas VO₂, seuil lactique ni aptitude trail/ultra."
+          },
+          {
+            "capacity_id": "energy.threshold",
+            "facets": {
+              "modality": "run"
+            },
+            "scope_id": "energy.threshold:estimated_running_paces:modality_run",
+            "assessment_kind": "PROXY_ONLY",
+            "limit_fr": "Allure estimée à partir d’une performance ; aucun seuil physiologique mesuré."
+          }
+        ]
+      },
+      {
+        "test_id": "run_15k",
+        "source_metric": "run_15k_seconds",
+        "source_unit": "secondes",
+        "source_version": "ps-running-distances-1",
+        "capacity_links": [
+          {
+            "capacity_id": "energy.aerobic_base",
+            "facets": {
+              "modality": "run"
+            },
+            "scope_id": "energy.aerobic_base:flat_running_performance:modality_run",
+            "assessment_kind": "QUALIFIED_PROTOCOL",
+            "limit_fr": "Temps sur distance mesurée ; pas VO₂, seuil lactique ni aptitude trail/ultra."
+          },
+          {
+            "capacity_id": "energy.threshold",
+            "facets": {
+              "modality": "run"
+            },
+            "scope_id": "energy.threshold:estimated_running_paces:modality_run",
+            "assessment_kind": "PROXY_ONLY",
+            "limit_fr": "Allure estimée à partir d’une performance ; aucun seuil physiologique mesuré."
+          }
+        ]
+      },
+      {
+        "test_id": "run_21k",
+        "source_metric": "run_21k_seconds",
+        "source_unit": "secondes",
+        "source_version": "ps-running-distances-1",
+        "capacity_links": [
+          {
+            "capacity_id": "energy.aerobic_base",
+            "facets": {
+              "modality": "run"
+            },
+            "scope_id": "energy.aerobic_base:flat_running_performance:modality_run",
+            "assessment_kind": "QUALIFIED_PROTOCOL",
+            "limit_fr": "Temps sur distance mesurée ; pas VO₂, seuil lactique ni aptitude trail/ultra."
+          },
+          {
+            "capacity_id": "energy.threshold",
+            "facets": {
+              "modality": "run"
+            },
+            "scope_id": "energy.threshold:estimated_running_paces:modality_run",
+            "assessment_kind": "PROXY_ONLY",
+            "limit_fr": "Allure estimée à partir d’une performance ; aucun seuil physiologique mesuré."
+          }
+        ]
+      },
+      {
+        "test_id": "run_30k",
+        "source_metric": "run_30k_seconds",
+        "source_unit": "secondes",
+        "source_version": "ps-running-distances-1",
+        "capacity_links": [
+          {
+            "capacity_id": "energy.aerobic_base",
+            "facets": {
+              "modality": "run"
+            },
+            "scope_id": "energy.aerobic_base:flat_running_performance:modality_run",
+            "assessment_kind": "QUALIFIED_PROTOCOL",
+            "limit_fr": "Temps sur distance mesurée ; pas VO₂, seuil lactique ni aptitude trail/ultra."
+          },
+          {
+            "capacity_id": "energy.threshold",
+            "facets": {
+              "modality": "run"
+            },
+            "scope_id": "energy.threshold:estimated_running_paces:modality_run",
+            "assessment_kind": "PROXY_ONLY",
+            "limit_fr": "Allure estimée à partir d’une performance ; aucun seuil physiologique mesuré."
+          }
+        ]
+      },
+      {
+        "test_id": "run_42k",
+        "source_metric": "run_42k_seconds",
+        "source_unit": "secondes",
+        "source_version": "ps-running-distances-1",
+        "capacity_links": [
+          {
+            "capacity_id": "energy.aerobic_base",
+            "facets": {
+              "modality": "run"
+            },
+            "scope_id": "energy.aerobic_base:flat_running_performance:modality_run",
+            "assessment_kind": "QUALIFIED_PROTOCOL",
+            "limit_fr": "Temps sur distance mesurée ; pas VO₂, seuil lactique ni aptitude trail/ultra."
+          },
+          {
+            "capacity_id": "energy.threshold",
+            "facets": {
+              "modality": "run"
+            },
+            "scope_id": "energy.threshold:estimated_running_paces:modality_run",
+            "assessment_kind": "PROXY_ONLY",
+            "limit_fr": "Allure estimée à partir d’une performance ; aucun seuil physiologique mesuré."
+          }
+        ]
+      },
+      {
+        "test_id": "leger_20m",
+        "source_metric": "leger_20m_shuttles",
+        "source_unit": "navettes",
+        "source_version": "ps-leger20-8p5-nearest60-v1",
+        "capacity_links": [
+          {
+            "capacity_id": "energy.max_aerobic_power",
+            "facets": {
+              "modality": "run"
+            },
+            "scope_id": "energy.max_aerobic_power:field_running_proxy:modality_run",
+            "assessment_kind": "QUALIFIED_PROTOCOL",
+            "limit_fr": "Performance de terrain ; ni mesure de puissance en watts ni mesure de laboratoire."
+          }
+        ]
+      },
+      {
+        "test_id": "run_half_marathon_21097p5",
+        "source_metric": "run_half_marathon_21097p5_seconds",
+        "source_unit": "secondes",
+        "source_version": "ps-running-official-d43-1",
+        "capacity_links": [
+          {
+            "capacity_id": "energy.aerobic_base",
+            "facets": {
+              "modality": "run"
+            },
+            "scope_id": "energy.aerobic_base:flat_running_performance:modality_run",
+            "assessment_kind": "QUALIFIED_PROTOCOL",
+            "limit_fr": "D42 : temps sur cette distance exacte seulement ; aucun transfert depuis 21 km, 42 km ou un autre test, aucune mesure physiologique."
+          }
+        ]
+      },
+      {
+        "test_id": "run_marathon_42195",
+        "source_metric": "run_marathon_42195_seconds",
+        "source_unit": "secondes",
+        "source_version": "ps-running-official-d43-1",
+        "capacity_links": [
+          {
+            "capacity_id": "energy.aerobic_base",
+            "facets": {
+              "modality": "run"
+            },
+            "scope_id": "energy.aerobic_base:flat_running_performance:modality_run",
+            "assessment_kind": "QUALIFIED_PROTOCOL",
+            "limit_fr": "D42 : temps sur cette distance exacte seulement ; aucun transfert depuis 21 km, 42 km ou un autre test, aucune mesure physiologique."
+          }
+        ]
+      }
+    ],
+    "exercises": [
+      {
+        "exercise_id": "walk",
+        "capacity_links": [
+          {
+            "capacity_id": "energy.aerobic_base",
+            "facets": {
+              "modality": "walk"
+            },
+            "relation": "LEGACY_PROXY"
+          }
+        ]
+      },
+      {
+        "exercise_id": "run",
+        "capacity_links": [
+          {
+            "capacity_id": "energy.aerobic_base",
+            "facets": {
+              "modality": "run"
+            },
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "energy.aerobic_base",
+            "facets": {
+              "modality": "run"
+            },
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "mechanics.impact_tolerance",
+            "relation": "CURATED_TRANSFER"
+          },
+          {
+            "capacity_id": "skill.running",
+            "relation": "CURATED_TRANSFER"
+          }
+        ]
+      },
+      {
+        "exercise_id": "wall_pushup",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.push_strength",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          }
+        ]
+      },
+      {
+        "exercise_id": "pushup",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.push_strength",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.relative_strength",
+            "relation": "CURATED_TRANSFER"
+          }
+        ]
+      },
+      {
+        "exercise_id": "squat",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.squat_strength",
+            "relation": "CURATED_TRANSFER"
+          }
+        ]
+      },
+      {
+        "exercise_id": "bridge",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.hinge_strength",
+            "relation": "CURATED_TRANSFER"
+          }
+        ]
+      },
+      {
+        "exercise_id": "dead_bug",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          }
+        ]
+      },
+      {
+        "exercise_id": "side_plank",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          }
+        ]
+      },
+      {
+        "exercise_id": "ankle",
+        "capacity_links": [
+          {
+            "capacity_id": "mechanics.ankle_mobility",
+            "relation": "CURATED_TRANSFER"
+          }
+        ]
+      },
+      {
+        "exercise_id": "hip90",
+        "capacity_links": [
+          {
+            "capacity_id": "mechanics.hip_mobility",
+            "facets": {
+              "axis": "rotation"
+            },
+            "relation": "CURATED_TRANSFER"
+          }
+        ]
+      },
+      {
+        "exercise_id": "thoracic",
+        "capacity_links": [
+          {
+            "capacity_id": "mechanics.thoracic_mobility",
+            "relation": "CURATED_TRANSFER"
+          }
+        ]
+      },
+      {
+        "exercise_id": "wall_slide",
+        "capacity_links": [
+          {
+            "capacity_id": "mechanics.shoulder_mobility",
+            "relation": "CURATED_TRANSFER"
+          }
+        ]
+      },
+      {
+        "exercise_id": "hip_stretch",
+        "capacity_links": [
+          {
+            "capacity_id": "mechanics.hip_mobility",
+            "facets": {
+              "axis": "extension"
+            },
+            "relation": "CURATED_TRANSFER"
+          }
+        ]
+      },
+      {
+        "exercise_id": "breathing",
+        "capacity_links": [
+          {
+            "capacity_id": "composition_respiration.breath_control",
+            "relation": "CURATED_TRANSFER"
+          }
+        ]
+      },
+      {
+        "exercise_id": "pullup",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.pull_strength",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.grip_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.relative_strength",
+            "relation": "CURATED_TRANSFER"
+          }
+        ]
+      },
+      {
+        "exercise_id": "scap_pull",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.pull_strength",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.grip_endurance",
+            "relation": "LEGACY_PROXY"
+          }
+        ]
+      },
+      {
+        "exercise_id": "bench",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.push_strength",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          }
+        ]
+      },
+      {
+        "exercise_id": "low_row",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.pull_strength",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.grip_endurance",
+            "relation": "LEGACY_PROXY"
+          }
+        ]
+      },
+      {
+        "exercise_id": "farmer",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.grip_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "energy.anaerobic_capacity",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.carry_strength",
+            "relation": "CURATED_TRANSFER"
+          },
+          {
+            "capacity_id": "terrain.loaded_carry_endurance",
+            "relation": "CURATED_TRANSFER"
+          },
+          {
+            "capacity_id": "muscle.grip_strength",
+            "relation": "CURATED_TRANSFER"
+          }
+        ]
+      },
+      {
+        "exercise_id": "calf",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          }
+        ]
+      },
+      {
+        "exercise_id": "pallof",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          }
+        ]
+      },
+      {
+        "exercise_id": "incline_pushup",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.push_strength",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          }
+        ]
+      },
+      {
+        "exercise_id": "knee_pushup",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.push_strength",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          }
+        ]
+      },
+      {
+        "exercise_id": "scap_pushup",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.push_strength",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          }
+        ]
+      },
+      {
+        "exercise_id": "sit_stand",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.squat_strength",
+            "relation": "CURATED_TRANSFER"
+          }
+        ]
+      },
+      {
+        "exercise_id": "reverse_lunge",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "energy.anaerobic_capacity",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.squat_strength",
+            "relation": "CURATED_TRANSFER"
+          },
+          {
+            "capacity_id": "mechanics.balance",
+            "relation": "CURATED_TRANSFER"
+          },
+          {
+            "capacity_id": "muscle.eccentric_tolerance",
+            "relation": "CURATED_TRANSFER"
+          }
+        ]
+      },
+      {
+        "exercise_id": "split_squat",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.squat_strength",
+            "relation": "CURATED_TRANSFER"
+          },
+          {
+            "capacity_id": "mechanics.balance",
+            "relation": "CURATED_TRANSFER"
+          },
+          {
+            "capacity_id": "muscle.eccentric_tolerance",
+            "relation": "CURATED_TRANSFER"
+          }
+        ]
+      },
+      {
+        "exercise_id": "lateral_lunge",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.squat_strength",
+            "relation": "CURATED_TRANSFER"
+          },
+          {
+            "capacity_id": "mechanics.balance",
+            "relation": "CURATED_TRANSFER"
+          },
+          {
+            "capacity_id": "mechanics.hip_mobility",
+            "facets": {
+              "axis": "abduction"
+            },
+            "relation": "CURATED_TRANSFER"
+          }
+        ]
+      },
+      {
+        "exercise_id": "step_up",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "energy.anaerobic_capacity",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.squat_strength",
+            "relation": "CURATED_TRANSFER"
+          },
+          {
+            "capacity_id": "mechanics.balance",
+            "relation": "CURATED_TRANSFER"
+          },
+          {
+            "capacity_id": "muscle.eccentric_tolerance",
+            "relation": "CURATED_TRANSFER"
+          }
+        ]
+      },
+      {
+        "exercise_id": "hip_hinge",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.hinge_strength",
+            "relation": "CURATED_TRANSFER"
+          }
+        ]
+      },
+      {
+        "exercise_id": "bird_dog",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          }
+        ]
+      },
+      {
+        "exercise_id": "front_plank",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          }
+        ]
+      },
+      {
+        "exercise_id": "shoulder_tap",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "energy.anaerobic_capacity",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          }
+        ]
+      },
+      {
+        "exercise_id": "hollow_tuck",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          }
+        ]
+      },
+      {
+        "exercise_id": "single_bridge",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.hinge_strength",
+            "relation": "CURATED_TRANSFER"
+          },
+          {
+            "capacity_id": "mechanics.balance",
+            "relation": "CURATED_TRANSFER"
+          },
+          {
+            "capacity_id": "mechanics.joint_stability",
+            "relation": "CURATED_TRANSFER"
+          }
+        ]
+      },
+      {
+        "exercise_id": "cat_cow",
+        "capacity_links": [
+          {
+            "capacity_id": "mechanics.thoracic_mobility",
+            "relation": "CURATED_TRANSFER"
+          }
+        ]
+      },
+      {
+        "exercise_id": "wrist_rocks",
+        "capacity_links": [
+          {
+            "capacity_id": "mechanics.joint_stability",
+            "relation": "CURATED_TRANSFER"
+          }
+        ]
+      },
+      {
+        "exercise_id": "leg_swing",
+        "capacity_links": [
+          {
+            "capacity_id": "mechanics.hip_mobility",
+            "facets": {
+              "axis": "flexion"
+            },
+            "relation": "CURATED_TRANSFER"
+          }
+        ]
+      },
+      {
+        "exercise_id": "arm_circle",
+        "capacity_links": [
+          {
+            "capacity_id": "mechanics.shoulder_mobility",
+            "relation": "CURATED_TRANSFER"
+          }
+        ]
+      },
+      {
+        "exercise_id": "knee_march",
+        "capacity_links": [
+          {
+            "capacity_id": "energy.aerobic_base",
+            "relation": "LEGACY_PROXY"
+          }
+        ]
+      },
+      {
+        "exercise_id": "double_calf",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          }
+        ]
+      },
+      {
+        "exercise_id": "goblet_squat",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "energy.anaerobic_capacity",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.squat_strength",
+            "relation": "CURATED_TRANSFER"
+          }
+        ]
+      },
+      {
+        "exercise_id": "db_rdl",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.hinge_strength",
+            "relation": "CURATED_TRANSFER"
+          }
+        ]
+      },
+      {
+        "exercise_id": "deadlift",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "energy.anaerobic_capacity",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.hinge_strength",
+            "relation": "CURATED_TRANSFER"
+          }
+        ]
+      },
+      {
+        "exercise_id": "db_bench",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.push_strength",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          }
+        ]
+      },
+      {
+        "exercise_id": "db_row",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.pull_strength",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.grip_endurance",
+            "relation": "LEGACY_PROXY"
+          }
+        ]
+      },
+      {
+        "exercise_id": "lat_pulldown",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.pull_strength",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.grip_endurance",
+            "relation": "LEGACY_PROXY"
+          }
+        ]
+      },
+      {
+        "exercise_id": "leg_press",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.squat_strength",
+            "relation": "CURATED_TRANSFER"
+          }
+        ]
+      },
+      {
+        "exercise_id": "leg_curl",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          }
+        ]
+      },
+      {
+        "exercise_id": "leg_extension",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          }
+        ]
+      },
+      {
+        "exercise_id": "chest_press",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.push_strength",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          }
+        ]
+      },
+      {
+        "exercise_id": "db_press",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.push_strength",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          }
+        ]
+      },
+      {
+        "exercise_id": "lateral_raise",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.push_strength",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          }
+        ]
+      },
+      {
+        "exercise_id": "biceps_curl",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.pull_strength",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.grip_endurance",
+            "relation": "LEGACY_PROXY"
+          }
+        ]
+      },
+      {
+        "exercise_id": "triceps_pushdown",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.push_strength",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          }
+        ]
+      },
+      {
+        "exercise_id": "face_pull",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.pull_strength",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.grip_endurance",
+            "relation": "LEGACY_PROXY"
+          }
+        ]
+      },
+      {
+        "exercise_id": "bike_easy",
+        "capacity_links": [
+          {
+            "capacity_id": "energy.aerobic_base",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "skill.cycling",
+            "relation": "CURATED_TRANSFER"
+          }
+        ]
+      },
+      {
+        "exercise_id": "rower",
+        "capacity_links": [
+          {
+            "capacity_id": "energy.aerobic_base",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "energy.anaerobic_capacity",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          }
+        ]
+      },
+      {
+        "exercise_id": "burpee_step",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "energy.anaerobic_capacity",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "mechanics.impact_tolerance",
+            "relation": "CURATED_TRANSFER"
+          }
+        ]
+      },
+      {
+        "exercise_id": "burpee",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "energy.anaerobic_capacity",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "mechanics.impact_tolerance",
+            "relation": "CURATED_TRANSFER"
+          }
+        ]
+      },
+      {
+        "exercise_id": "kb_swing",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "energy.anaerobic_capacity",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.hinge_strength",
+            "relation": "CURATED_TRANSFER"
+          },
+          {
+            "capacity_id": "muscle.power",
+            "relation": "CURATED_TRANSFER"
+          },
+          {
+            "capacity_id": "energy.anaerobic_power",
+            "relation": "CURATED_TRANSFER"
+          }
+        ]
+      },
+      {
+        "exercise_id": "suitcase",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.grip_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "energy.anaerobic_capacity",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.carry_strength",
+            "relation": "CURATED_TRANSFER"
+          },
+          {
+            "capacity_id": "terrain.loaded_carry_endurance",
+            "relation": "CURATED_TRANSFER"
+          },
+          {
+            "capacity_id": "muscle.grip_strength",
+            "relation": "CURATED_TRANSFER"
+          }
+        ]
+      },
+      {
+        "exercise_id": "wall_ball",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "energy.anaerobic_capacity",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.power",
+            "relation": "CURATED_TRANSFER"
+          },
+          {
+            "capacity_id": "energy.anaerobic_power",
+            "relation": "CURATED_TRANSFER"
+          }
+        ]
+      },
+      {
+        "exercise_id": "sled_push",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "energy.anaerobic_capacity",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          }
+        ]
+      },
+      {
+        "exercise_id": "sled_pull",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.pull_strength",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.grip_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "energy.anaerobic_capacity",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          }
+        ]
+      },
+      {
+        "exercise_id": "battle_rope",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "energy.anaerobic_capacity",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          }
+        ]
+      },
+      {
+        "exercise_id": "back_squat",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "energy.anaerobic_capacity",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.squat_strength",
+            "relation": "CURATED_TRANSFER"
+          }
+        ]
+      },
+      {
+        "exercise_id": "front_squat",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "energy.anaerobic_capacity",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.squat_strength",
+            "relation": "CURATED_TRANSFER"
+          }
+        ]
+      },
+      {
+        "exercise_id": "overhead_squat",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "energy.anaerobic_capacity",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.squat_strength",
+            "relation": "CURATED_TRANSFER"
+          }
+        ]
+      },
+      {
+        "exercise_id": "db_front_squat",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "energy.anaerobic_capacity",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.squat_strength",
+            "relation": "CURATED_TRANSFER"
+          }
+        ]
+      },
+      {
+        "exercise_id": "sumo_squat",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "energy.anaerobic_capacity",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.squat_strength",
+            "relation": "CURATED_TRANSFER"
+          }
+        ]
+      },
+      {
+        "exercise_id": "zercher_squat",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "energy.anaerobic_capacity",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.squat_strength",
+            "relation": "CURATED_TRANSFER"
+          }
+        ]
+      },
+      {
+        "exercise_id": "box_squat",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "energy.anaerobic_capacity",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.squat_strength",
+            "relation": "CURATED_TRANSFER"
+          }
+        ]
+      },
+      {
+        "exercise_id": "bar_rdl",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "energy.anaerobic_capacity",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.hinge_strength",
+            "relation": "CURATED_TRANSFER"
+          }
+        ]
+      },
+      {
+        "exercise_id": "sumo_deadlift",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "energy.anaerobic_capacity",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.hinge_strength",
+            "relation": "CURATED_TRANSFER"
+          }
+        ]
+      },
+      {
+        "exercise_id": "trap_deadlift",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "energy.anaerobic_capacity",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.hinge_strength",
+            "relation": "CURATED_TRANSFER"
+          }
+        ]
+      },
+      {
+        "exercise_id": "kb_deadlift",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "energy.anaerobic_capacity",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.hinge_strength",
+            "relation": "CURATED_TRANSFER"
+          }
+        ]
+      },
+      {
+        "exercise_id": "single_rdl",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "energy.anaerobic_capacity",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.hinge_strength",
+            "relation": "CURATED_TRANSFER"
+          },
+          {
+            "capacity_id": "mechanics.balance",
+            "relation": "CURATED_TRANSFER"
+          },
+          {
+            "capacity_id": "mechanics.joint_stability",
+            "relation": "CURATED_TRANSFER"
+          },
+          {
+            "capacity_id": "muscle.eccentric_tolerance",
+            "relation": "CURATED_TRANSFER"
+          }
+        ]
+      },
+      {
+        "exercise_id": "good_morning",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "energy.anaerobic_capacity",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.hinge_strength",
+            "relation": "CURATED_TRANSFER"
+          }
+        ]
+      },
+      {
+        "exercise_id": "walking_lunge",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "energy.anaerobic_capacity",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.squat_strength",
+            "relation": "CURATED_TRANSFER"
+          },
+          {
+            "capacity_id": "mechanics.balance",
+            "relation": "CURATED_TRANSFER"
+          }
+        ]
+      },
+      {
+        "exercise_id": "db_lunge",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "energy.anaerobic_capacity",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.squat_strength",
+            "relation": "CURATED_TRANSFER"
+          },
+          {
+            "capacity_id": "mechanics.balance",
+            "relation": "CURATED_TRANSFER"
+          }
+        ]
+      },
+      {
+        "exercise_id": "front_rack_lunge",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "energy.anaerobic_capacity",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.squat_strength",
+            "relation": "CURATED_TRANSFER"
+          },
+          {
+            "capacity_id": "mechanics.balance",
+            "relation": "CURATED_TRANSFER"
+          }
+        ]
+      },
+      {
+        "exercise_id": "overhead_lunge",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "energy.anaerobic_capacity",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.squat_strength",
+            "relation": "CURATED_TRANSFER"
+          },
+          {
+            "capacity_id": "mechanics.balance",
+            "relation": "CURATED_TRANSFER"
+          }
+        ]
+      },
+      {
+        "exercise_id": "bulgarian_split",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "energy.anaerobic_capacity",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.squat_strength",
+            "relation": "CURATED_TRANSFER"
+          },
+          {
+            "capacity_id": "mechanics.balance",
+            "relation": "CURATED_TRANSFER"
+          },
+          {
+            "capacity_id": "muscle.eccentric_tolerance",
+            "relation": "CURATED_TRANSFER"
+          }
+        ]
+      },
+      {
+        "exercise_id": "db_step_up",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "energy.anaerobic_capacity",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.squat_strength",
+            "relation": "CURATED_TRANSFER"
+          },
+          {
+            "capacity_id": "mechanics.balance",
+            "relation": "CURATED_TRANSFER"
+          },
+          {
+            "capacity_id": "muscle.eccentric_tolerance",
+            "relation": "CURATED_TRANSFER"
+          }
+        ]
+      },
+      {
+        "exercise_id": "cossack",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "energy.anaerobic_capacity",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.squat_strength",
+            "relation": "CURATED_TRANSFER"
+          },
+          {
+            "capacity_id": "mechanics.balance",
+            "relation": "CURATED_TRANSFER"
+          },
+          {
+            "capacity_id": "mechanics.hip_mobility",
+            "facets": {
+              "axis": "abduction"
+            },
+            "relation": "CURATED_TRANSFER"
+          }
+        ]
+      },
+      {
+        "exercise_id": "pistol",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "energy.anaerobic_capacity",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.squat_strength",
+            "relation": "CURATED_TRANSFER"
+          },
+          {
+            "capacity_id": "mechanics.balance",
+            "relation": "CURATED_TRANSFER"
+          },
+          {
+            "capacity_id": "mechanics.joint_stability",
+            "relation": "CURATED_TRANSFER"
+          }
+        ]
+      },
+      {
+        "exercise_id": "hip_thrust",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.hinge_strength",
+            "relation": "CURATED_TRANSFER"
+          }
+        ]
+      },
+      {
+        "exercise_id": "incline_db_bench",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.push_strength",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          }
+        ]
+      },
+      {
+        "exercise_id": "incline_bar_bench",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.push_strength",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          }
+        ]
+      },
+      {
+        "exercise_id": "close_bench",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.push_strength",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          }
+        ]
+      },
+      {
+        "exercise_id": "floor_press",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.push_strength",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          }
+        ]
+      },
+      {
+        "exercise_id": "db_fly",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.push_strength",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          }
+        ]
+      },
+      {
+        "exercise_id": "pullover",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.push_strength",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          }
+        ]
+      },
+      {
+        "exercise_id": "strict_press",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.push_strength",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "energy.anaerobic_capacity",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          }
+        ]
+      },
+      {
+        "exercise_id": "arnold_press",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.push_strength",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          }
+        ]
+      },
+      {
+        "exercise_id": "landmine_press",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.push_strength",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          }
+        ]
+      },
+      {
+        "exercise_id": "front_raise",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.push_strength",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          }
+        ]
+      },
+      {
+        "exercise_id": "reverse_fly",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.push_strength",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          }
+        ]
+      },
+      {
+        "exercise_id": "bar_row",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.pull_strength",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.grip_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          }
+        ]
+      },
+      {
+        "exercise_id": "chest_row",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.pull_strength",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.grip_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          }
+        ]
+      },
+      {
+        "exercise_id": "tbar_row",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.pull_strength",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.grip_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          }
+        ]
+      },
+      {
+        "exercise_id": "shrug",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.pull_strength",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.grip_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          }
+        ]
+      },
+      {
+        "exercise_id": "chinup",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.pull_strength",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.grip_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "energy.anaerobic_capacity",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.relative_strength",
+            "relation": "CURATED_TRANSFER"
+          }
+        ]
+      },
+      {
+        "exercise_id": "neutral_pullup",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.pull_strength",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.grip_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "energy.anaerobic_capacity",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.relative_strength",
+            "relation": "CURATED_TRANSFER"
+          }
+        ]
+      },
+      {
+        "exercise_id": "inverted_row",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.pull_strength",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.grip_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "energy.anaerobic_capacity",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          }
+        ]
+      },
+      {
+        "exercise_id": "ring_row",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.pull_strength",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.grip_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "energy.anaerobic_capacity",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          }
+        ]
+      },
+      {
+        "exercise_id": "ring_pushup",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.push_strength",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "energy.anaerobic_capacity",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.relative_strength",
+            "relation": "CURATED_TRANSFER"
+          }
+        ]
+      },
+      {
+        "exercise_id": "dips",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.push_strength",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "energy.anaerobic_capacity",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.relative_strength",
+            "relation": "CURATED_TRANSFER"
+          }
+        ]
+      },
+      {
+        "exercise_id": "ring_dip",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.push_strength",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "energy.anaerobic_capacity",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.relative_strength",
+            "relation": "CURATED_TRANSFER"
+          }
+        ]
+      },
+      {
+        "exercise_id": "pike_pushup",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.push_strength",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "energy.anaerobic_capacity",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.relative_strength",
+            "relation": "CURATED_TRANSFER"
+          }
+        ]
+      },
+      {
+        "exercise_id": "diamond_pushup",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.push_strength",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "energy.anaerobic_capacity",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.relative_strength",
+            "relation": "CURATED_TRANSFER"
+          }
+        ]
+      },
+      {
+        "exercise_id": "hack_squat",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.squat_strength",
+            "relation": "CURATED_TRANSFER"
+          }
+        ]
+      },
+      {
+        "exercise_id": "smith_squat",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.squat_strength",
+            "relation": "CURATED_TRANSFER"
+          }
+        ]
+      },
+      {
+        "exercise_id": "lying_leg_curl",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          }
+        ]
+      },
+      {
+        "exercise_id": "calf_seated",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          }
+        ]
+      },
+      {
+        "exercise_id": "hip_abduction",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          }
+        ]
+      },
+      {
+        "exercise_id": "hip_adduction",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          }
+        ]
+      },
+      {
+        "exercise_id": "pec_deck",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.push_strength",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          }
+        ]
+      },
+      {
+        "exercise_id": "reverse_pec_deck",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.push_strength",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          }
+        ]
+      },
+      {
+        "exercise_id": "shoulder_machine",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.push_strength",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          }
+        ]
+      },
+      {
+        "exercise_id": "cable_fly",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.push_strength",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          }
+        ]
+      },
+      {
+        "exercise_id": "straight_pulldown",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.pull_strength",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.grip_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          }
+        ]
+      },
+      {
+        "exercise_id": "cable_lateral",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.push_strength",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          }
+        ]
+      },
+      {
+        "exercise_id": "cable_kickback",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          }
+        ]
+      },
+      {
+        "exercise_id": "cable_crunch",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          }
+        ]
+      },
+      {
+        "exercise_id": "woodchop",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          }
+        ]
+      },
+      {
+        "exercise_id": "hammer_curl",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.pull_strength",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.grip_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          }
+        ]
+      },
+      {
+        "exercise_id": "bar_curl",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.pull_strength",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.grip_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          }
+        ]
+      },
+      {
+        "exercise_id": "ez_curl",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.pull_strength",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.grip_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          }
+        ]
+      },
+      {
+        "exercise_id": "preacher_curl",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.pull_strength",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.grip_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          }
+        ]
+      },
+      {
+        "exercise_id": "incline_curl",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.pull_strength",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.grip_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          }
+        ]
+      },
+      {
+        "exercise_id": "reverse_curl",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.pull_strength",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.grip_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          }
+        ]
+      },
+      {
+        "exercise_id": "cable_curl",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.pull_strength",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.grip_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          }
+        ]
+      },
+      {
+        "exercise_id": "overhead_triceps",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.push_strength",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          }
+        ]
+      },
+      {
+        "exercise_id": "skullcrusher",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.push_strength",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          }
+        ]
+      },
+      {
+        "exercise_id": "triceps_kickback",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.push_strength",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          }
+        ]
+      },
+      {
+        "exercise_id": "wrist_curl",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.grip_endurance",
+            "relation": "LEGACY_PROXY"
+          }
+        ]
+      },
+      {
+        "exercise_id": "wrist_extension",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.grip_endurance",
+            "relation": "LEGACY_PROXY"
+          }
+        ]
+      },
+      {
+        "exercise_id": "push_press",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "energy.anaerobic_capacity",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.power",
+            "relation": "CURATED_TRANSFER"
+          },
+          {
+            "capacity_id": "energy.anaerobic_power",
+            "relation": "CURATED_TRANSFER"
+          }
+        ]
+      },
+      {
+        "exercise_id": "push_jerk",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "energy.anaerobic_capacity",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.power",
+            "relation": "CURATED_TRANSFER"
+          },
+          {
+            "capacity_id": "energy.anaerobic_power",
+            "relation": "CURATED_TRANSFER"
+          }
+        ]
+      },
+      {
+        "exercise_id": "split_jerk",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "energy.anaerobic_capacity",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.power",
+            "relation": "CURATED_TRANSFER"
+          },
+          {
+            "capacity_id": "energy.anaerobic_power",
+            "relation": "CURATED_TRANSFER"
+          }
+        ]
+      },
+      {
+        "exercise_id": "power_clean",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "energy.anaerobic_capacity",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.power",
+            "relation": "CURATED_TRANSFER"
+          },
+          {
+            "capacity_id": "energy.anaerobic_power",
+            "relation": "CURATED_TRANSFER"
+          }
+        ]
+      },
+      {
+        "exercise_id": "hang_power_clean",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "energy.anaerobic_capacity",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.power",
+            "relation": "CURATED_TRANSFER"
+          },
+          {
+            "capacity_id": "energy.anaerobic_power",
+            "relation": "CURATED_TRANSFER"
+          }
+        ]
+      },
+      {
+        "exercise_id": "squat_clean",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "energy.anaerobic_capacity",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.power",
+            "relation": "CURATED_TRANSFER"
+          },
+          {
+            "capacity_id": "energy.anaerobic_power",
+            "relation": "CURATED_TRANSFER"
+          }
+        ]
+      },
+      {
+        "exercise_id": "clean_jerk",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "energy.anaerobic_capacity",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.power",
+            "relation": "CURATED_TRANSFER"
+          },
+          {
+            "capacity_id": "energy.anaerobic_power",
+            "relation": "CURATED_TRANSFER"
+          }
+        ]
+      },
+      {
+        "exercise_id": "power_snatch",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "energy.anaerobic_capacity",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.power",
+            "relation": "CURATED_TRANSFER"
+          },
+          {
+            "capacity_id": "energy.anaerobic_power",
+            "relation": "CURATED_TRANSFER"
+          }
+        ]
+      },
+      {
+        "exercise_id": "hang_snatch",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "energy.anaerobic_capacity",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.power",
+            "relation": "CURATED_TRANSFER"
+          },
+          {
+            "capacity_id": "energy.anaerobic_power",
+            "relation": "CURATED_TRANSFER"
+          }
+        ]
+      },
+      {
+        "exercise_id": "squat_snatch",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "energy.anaerobic_capacity",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.power",
+            "relation": "CURATED_TRANSFER"
+          },
+          {
+            "capacity_id": "energy.anaerobic_power",
+            "relation": "CURATED_TRANSFER"
+          }
+        ]
+      },
+      {
+        "exercise_id": "snatch_balance",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "energy.anaerobic_capacity",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.power",
+            "relation": "CURATED_TRANSFER"
+          },
+          {
+            "capacity_id": "energy.anaerobic_power",
+            "relation": "CURATED_TRANSFER"
+          }
+        ]
+      },
+      {
+        "exercise_id": "sumo_high_pull",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "energy.anaerobic_capacity",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.power",
+            "relation": "CURATED_TRANSFER"
+          },
+          {
+            "capacity_id": "energy.anaerobic_power",
+            "relation": "CURATED_TRANSFER"
+          }
+        ]
+      },
+      {
+        "exercise_id": "medball_clean",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "energy.anaerobic_capacity",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.power",
+            "relation": "CURATED_TRANSFER"
+          },
+          {
+            "capacity_id": "energy.anaerobic_power",
+            "relation": "CURATED_TRANSFER"
+          }
+        ]
+      },
+      {
+        "exercise_id": "db_clean",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "energy.anaerobic_capacity",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.power",
+            "relation": "CURATED_TRANSFER"
+          },
+          {
+            "capacity_id": "energy.anaerobic_power",
+            "relation": "CURATED_TRANSFER"
+          }
+        ]
+      },
+      {
+        "exercise_id": "db_snatch",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "energy.anaerobic_capacity",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.power",
+            "relation": "CURATED_TRANSFER"
+          },
+          {
+            "capacity_id": "energy.anaerobic_power",
+            "relation": "CURATED_TRANSFER"
+          }
+        ]
+      },
+      {
+        "exercise_id": "thruster",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "energy.anaerobic_capacity",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.power",
+            "relation": "CURATED_TRANSFER"
+          },
+          {
+            "capacity_id": "energy.anaerobic_power",
+            "relation": "CURATED_TRANSFER"
+          }
+        ]
+      },
+      {
+        "exercise_id": "db_thruster",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "energy.anaerobic_capacity",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.power",
+            "relation": "CURATED_TRANSFER"
+          },
+          {
+            "capacity_id": "energy.anaerobic_power",
+            "relation": "CURATED_TRANSFER"
+          }
+        ]
+      },
+      {
+        "exercise_id": "hollow_hold",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "energy.anaerobic_capacity",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          }
+        ]
+      },
+      {
+        "exercise_id": "arch_hold",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "energy.anaerobic_capacity",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          }
+        ]
+      },
+      {
+        "exercise_id": "hollow_rock",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "energy.anaerobic_capacity",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          }
+        ]
+      },
+      {
+        "exercise_id": "situp",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "energy.anaerobic_capacity",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          }
+        ]
+      },
+      {
+        "exercise_id": "crunch",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "energy.anaerobic_capacity",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          }
+        ]
+      },
+      {
+        "exercise_id": "reverse_crunch",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "energy.anaerobic_capacity",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          }
+        ]
+      },
+      {
+        "exercise_id": "vup",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "energy.anaerobic_capacity",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          }
+        ]
+      },
+      {
+        "exercise_id": "hanging_knee",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "energy.anaerobic_capacity",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          }
+        ]
+      },
+      {
+        "exercise_id": "knees_elbows",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "energy.anaerobic_capacity",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          }
+        ]
+      },
+      {
+        "exercise_id": "toes_bar",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "energy.anaerobic_capacity",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          }
+        ]
+      },
+      {
+        "exercise_id": "kip_swing",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "energy.anaerobic_capacity",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          }
+        ]
+      },
+      {
+        "exercise_id": "kipping_pullup",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.pull_strength",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.grip_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "energy.anaerobic_capacity",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          }
+        ]
+      },
+      {
+        "exercise_id": "chest_bar",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.pull_strength",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.grip_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "energy.anaerobic_capacity",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.relative_strength",
+            "relation": "CURATED_TRANSFER"
+          }
+        ]
+      },
+      {
+        "exercise_id": "bar_muscleup",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.pull_strength",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.grip_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "energy.anaerobic_capacity",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.relative_strength",
+            "relation": "CURATED_TRANSFER"
+          }
+        ]
+      },
+      {
+        "exercise_id": "ring_muscleup",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.pull_strength",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.grip_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "energy.anaerobic_capacity",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.relative_strength",
+            "relation": "CURATED_TRANSFER"
+          }
+        ]
+      },
+      {
+        "exercise_id": "l_sit",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "energy.anaerobic_capacity",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          }
+        ]
+      },
+      {
+        "exercise_id": "handstand",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.push_strength",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "energy.anaerobic_capacity",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "mechanics.balance",
+            "relation": "CURATED_TRANSFER"
+          },
+          {
+            "capacity_id": "mechanics.joint_stability",
+            "relation": "CURATED_TRANSFER"
+          }
+        ]
+      },
+      {
+        "exercise_id": "hspu",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.push_strength",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "energy.anaerobic_capacity",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.relative_strength",
+            "relation": "CURATED_TRANSFER"
+          }
+        ]
+      },
+      {
+        "exercise_id": "wall_walk",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.push_strength",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "energy.anaerobic_capacity",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "mechanics.balance",
+            "relation": "CURATED_TRANSFER"
+          },
+          {
+            "capacity_id": "mechanics.joint_stability",
+            "relation": "CURATED_TRANSFER"
+          }
+        ]
+      },
+      {
+        "exercise_id": "rope_climb",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.pull_strength",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.grip_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "energy.anaerobic_capacity",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "skill.climbing",
+            "relation": "CURATED_TRANSFER"
+          }
+        ]
+      },
+      {
+        "exercise_id": "mountain_climber",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "energy.anaerobic_capacity",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          }
+        ]
+      },
+      {
+        "exercise_id": "bear_crawl",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "energy.anaerobic_capacity",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          }
+        ]
+      },
+      {
+        "exercise_id": "box_jump",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "energy.anaerobic_capacity",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.power",
+            "relation": "CURATED_TRANSFER"
+          },
+          {
+            "capacity_id": "energy.anaerobic_power",
+            "relation": "CURATED_TRANSFER"
+          },
+          {
+            "capacity_id": "mechanics.impact_tolerance",
+            "relation": "CURATED_TRANSFER"
+          }
+        ]
+      },
+      {
+        "exercise_id": "broad_jump",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "energy.anaerobic_capacity",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.power",
+            "relation": "CURATED_TRANSFER"
+          },
+          {
+            "capacity_id": "energy.anaerobic_power",
+            "relation": "CURATED_TRANSFER"
+          },
+          {
+            "capacity_id": "mechanics.impact_tolerance",
+            "relation": "CURATED_TRANSFER"
+          }
+        ]
+      },
+      {
+        "exercise_id": "single_under",
+        "capacity_links": [
+          {
+            "capacity_id": "energy.aerobic_base",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "energy.anaerobic_capacity",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "mechanics.impact_tolerance",
+            "relation": "CURATED_TRANSFER"
+          },
+          {
+            "capacity_id": "mechanics.balance",
+            "relation": "CURATED_TRANSFER"
+          },
+          {
+            "capacity_id": "mechanics.joint_stability",
+            "relation": "CURATED_TRANSFER"
+          }
+        ]
+      },
+      {
+        "exercise_id": "double_under",
+        "capacity_links": [
+          {
+            "capacity_id": "energy.aerobic_base",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "energy.anaerobic_capacity",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "mechanics.impact_tolerance",
+            "relation": "CURATED_TRANSFER"
+          }
+        ]
+      },
+      {
+        "exercise_id": "kb_american",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "energy.anaerobic_capacity",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.power",
+            "relation": "CURATED_TRANSFER"
+          },
+          {
+            "capacity_id": "energy.anaerobic_power",
+            "relation": "CURATED_TRANSFER"
+          }
+        ]
+      },
+      {
+        "exercise_id": "kb_clean",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "energy.anaerobic_capacity",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.power",
+            "relation": "CURATED_TRANSFER"
+          },
+          {
+            "capacity_id": "energy.anaerobic_power",
+            "relation": "CURATED_TRANSFER"
+          }
+        ]
+      },
+      {
+        "exercise_id": "kb_snatch",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "energy.anaerobic_capacity",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.power",
+            "relation": "CURATED_TRANSFER"
+          },
+          {
+            "capacity_id": "energy.anaerobic_power",
+            "relation": "CURATED_TRANSFER"
+          }
+        ]
+      },
+      {
+        "exercise_id": "slam_ball",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "energy.anaerobic_capacity",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.power",
+            "relation": "CURATED_TRANSFER"
+          },
+          {
+            "capacity_id": "energy.anaerobic_power",
+            "relation": "CURATED_TRANSFER"
+          }
+        ]
+      },
+      {
+        "exercise_id": "skierg",
+        "capacity_links": [
+          {
+            "capacity_id": "energy.aerobic_base",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "energy.anaerobic_capacity",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          }
+        ]
+      },
+      {
+        "exercise_id": "airbike",
+        "capacity_links": [
+          {
+            "capacity_id": "energy.aerobic_base",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "energy.anaerobic_capacity",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          }
+        ]
+      },
+      {
+        "exercise_id": "turkish_getup",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "energy.anaerobic_capacity",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          }
+        ]
+      },
+      {
+        "exercise_id": "db_hang_clean",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "energy.anaerobic_capacity",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.power",
+            "relation": "CURATED_TRANSFER"
+          },
+          {
+            "capacity_id": "energy.anaerobic_power",
+            "relation": "CURATED_TRANSFER"
+          }
+        ]
+      },
+      {
+        "exercise_id": "db_push_press",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "energy.anaerobic_capacity",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.power",
+            "relation": "CURATED_TRANSFER"
+          },
+          {
+            "capacity_id": "energy.anaerobic_power",
+            "relation": "CURATED_TRANSFER"
+          }
+        ]
+      },
+      {
+        "exercise_id": "db_push_jerk",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "energy.anaerobic_capacity",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.power",
+            "relation": "CURATED_TRANSFER"
+          },
+          {
+            "capacity_id": "energy.anaerobic_power",
+            "relation": "CURATED_TRANSFER"
+          }
+        ]
+      },
+      {
+        "exercise_id": "ghd_situp",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "energy.anaerobic_capacity",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          }
+        ]
+      },
+      {
+        "exercise_id": "ghd_hip_extension",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "energy.anaerobic_capacity",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.hinge_strength",
+            "relation": "CURATED_TRANSFER"
+          }
+        ]
+      },
+      {
+        "exercise_id": "back_extension",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "energy.anaerobic_capacity",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.hinge_strength",
+            "relation": "CURATED_TRANSFER"
+          }
+        ]
+      },
+      {
+        "exercise_id": "butterfly_pullup",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.pull_strength",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.grip_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "energy.anaerobic_capacity",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          }
+        ]
+      },
+      {
+        "exercise_id": "kipping_toes_bar",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "energy.anaerobic_capacity",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          }
+        ]
+      },
+      {
+        "exercise_id": "burpee_box",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "energy.anaerobic_capacity",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "mechanics.impact_tolerance",
+            "relation": "CURATED_TRANSFER"
+          }
+        ]
+      },
+      {
+        "exercise_id": "burpee_bar",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "energy.anaerobic_capacity",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "mechanics.impact_tolerance",
+            "relation": "CURATED_TRANSFER"
+          }
+        ]
+      },
+      {
+        "exercise_id": "handstand_walk",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.push_strength",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "energy.anaerobic_capacity",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "mechanics.balance",
+            "relation": "CURATED_TRANSFER"
+          },
+          {
+            "capacity_id": "mechanics.joint_stability",
+            "relation": "CURATED_TRANSFER"
+          }
+        ]
+      },
+      {
+        "exercise_id": "dead_hang",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.grip_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.pull_strength",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          }
+        ]
+      },
+      {
+        "exercise_id": "swim_freestyle",
+        "capacity_links": [
+          {
+            "capacity_id": "energy.aerobic_base",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.pull_strength",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "skill.swimming",
+            "relation": "CURATED_TRANSFER"
+          },
+          {
+            "capacity_id": "composition_respiration.breath_control",
+            "relation": "CURATED_TRANSFER"
+          }
+        ]
+      },
+      {
+        "exercise_id": "combat_shadow",
+        "capacity_links": [
+          {
+            "capacity_id": "skill.combat",
+            "relation": "CURATED_TRANSFER"
+          }
+        ]
+      }
+    ],
+    "sports": [
+      {
+        "sport_id": "run",
+        "capacity_links": [
+          {
+            "capacity_id": "energy.aerobic_base",
+            "facets": {
+              "modality": "run"
+            },
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "energy.max_aerobic_power",
+            "facets": {
+              "modality": "run"
+            },
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "energy.threshold",
+            "facets": {
+              "modality": "run"
+            },
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "skill.running",
+            "relation": "CURATED_CONTEXT"
+          }
+        ]
+      },
+      {
+        "sport_id": "walk",
+        "capacity_links": [
+          {
+            "capacity_id": "energy.aerobic_base",
+            "facets": {
+              "modality": "walk"
+            },
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "terrain.ascent",
+            "relation": "CURATED_CONTEXT"
+          },
+          {
+            "capacity_id": "terrain.technical_descent",
+            "relation": "CURATED_CONTEXT"
+          }
+        ]
+      },
+      {
+        "sport_id": "bike",
+        "capacity_links": [
+          {
+            "capacity_id": "energy.aerobic_base",
+            "facets": {
+              "modality": "bike"
+            },
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.hinge_strength",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.squat_strength",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "skill.cycling",
+            "relation": "CURATED_CONTEXT"
+          }
+        ]
+      },
+      {
+        "sport_id": "swim",
+        "capacity_links": [
+          {
+            "capacity_id": "energy.aerobic_base",
+            "facets": {
+              "modality": "swim"
+            },
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.pull_strength",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.relative_strength",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "skill.swimming",
+            "relation": "CURATED_CONTEXT"
+          }
+        ]
+      },
+      {
+        "sport_id": "climb",
+        "capacity_links": [
+          {
+            "capacity_id": "muscle.core_stability",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.grip_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.grip_strength",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.pull_strength",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.relative_strength",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "skill.climbing",
+            "relation": "CURATED_CONTEXT"
+          }
+        ]
+      },
+      {
+        "sport_id": "hyrox",
+        "capacity_links": [
+          {
+            "capacity_id": "energy.aerobic_base",
+            "facets": {
+              "modality": "hyrox"
+            },
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "energy.anaerobic_capacity",
+            "facets": {
+              "modality": "hyrox"
+            },
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.hinge_strength",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.squat_strength",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "skill.hybrid_transitions",
+            "relation": "CURATED_CONTEXT"
+          }
+        ]
+      },
+      {
+        "sport_id": "ruck",
+        "capacity_links": [
+          {
+            "capacity_id": "energy.aerobic_base",
+            "facets": {
+              "modality": "ruck"
+            },
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.carry_strength",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.hinge_strength",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.squat_strength",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "muscle.strength_endurance",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "terrain.loaded_carry_endurance",
+            "relation": "CURATED_CONTEXT"
+          }
+        ]
+      },
+      {
+        "sport_id": "mobility",
+        "capacity_links": [
+          {
+            "capacity_id": "mechanics.ankle_mobility",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "mechanics.hip_mobility",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "mechanics.shoulder_mobility",
+            "relation": "LEGACY_PROXY"
+          },
+          {
+            "capacity_id": "mechanics.thoracic_mobility",
+            "relation": "LEGACY_PROXY"
+          }
+        ]
+      },
+      {
+        "sport_id": "combat",
+        "capacity_links": [
+          {
+            "capacity_id": "skill.combat",
+            "relation": "CURATED_CONTEXT"
+          }
+        ]
+      }
+    ]
+  },
+  "scopes": {
+    "runtime_enabled": false,
+    "scopes": [
+      {
+        "id": "energy.aerobic_base:flat_running_performance:modality_run",
+        "capacity_id": "energy.aerobic_base",
+        "facets": {
+          "modality": "run"
+        },
+        "status": "APPROVED_BY_CLAUDE",
+        "protocol_ids": [
+          "run_5k",
+          "run_10k",
+          "run_15k",
+          "run_21k",
+          "run_30k",
+          "run_42k",
+          "run_half_marathon_21097p5",
+          "run_marathon_42195"
+        ],
+        "conditions": {}
+      },
+      {
+        "id": "energy.max_aerobic_power:field_running_proxy:modality_run",
+        "capacity_id": "energy.max_aerobic_power",
+        "facets": {
+          "modality": "run"
+        },
+        "status": "APPROVED_BY_CLAUDE",
+        "protocol_ids": [
+          "cooper_720",
+          "leger_20m"
+        ],
+        "conditions": {}
+      },
+      {
+        "id": "muscle.grip_endurance:bodyweight_dead_hang",
+        "capacity_id": "muscle.grip_endurance",
+        "facets": {},
+        "status": "APPROVED_BY_CLAUDE",
+        "protocol_ids": [
+          "hang_max"
+        ],
+        "conditions": {
+          "load": "bodyweight"
+        }
+      },
+      {
+        "id": "muscle.core_stability:front_plank_hold",
+        "capacity_id": "muscle.core_stability",
+        "facets": {},
+        "status": "APPROVED_BY_CLAUDE",
+        "protocol_ids": [
+          "plank_120"
+        ],
+        "conditions": {}
+      },
+      {
+        "id": "muscle.pull_strength:first_pullup_assessment",
+        "capacity_id": "muscle.pull_strength",
+        "facets": {
+          "pattern": "vertical"
+        },
+        "status": "APPROVED_BY_CLAUDE",
+        "protocol_ids": [
+          "pullup_max"
+        ],
+        "conditions": {}
+      },
+      {
+        "id": "muscle.strength_endurance:pushup_repetitions",
+        "capacity_id": "muscle.strength_endurance",
+        "facets": {},
+        "status": "APPROVED_BY_CLAUDE",
+        "protocol_ids": [
+          "pushup_max",
+          "pushup_submax",
+          "pushup_120"
+        ],
+        "conditions": {}
+      },
+      {
+        "id": "muscle.strength_endurance:pullup_repetitions",
+        "capacity_id": "muscle.strength_endurance",
+        "facets": {},
+        "status": "APPROVED_BY_CLAUDE",
+        "protocol_ids": [
+          "pullup_max"
+        ],
+        "conditions": {}
+      },
+      {
+        "id": "muscle.strength_endurance:dips_repetitions",
+        "capacity_id": "muscle.strength_endurance",
+        "facets": {},
+        "status": "APPROVED_BY_CLAUDE",
+        "protocol_ids": [
+          "dips_max"
+        ],
+        "conditions": {}
+      },
+      {
+        "id": "skill.combat:non_contact_rounds",
+        "capacity_id": "skill.combat",
+        "facets": {},
+        "status": "APPROVED_BY_CLAUDE",
+        "protocol_ids": [],
+        "conditions": {}
+      },
+      {
+        "id": "skill.hybrid_transitions:personal_hyrox_chain",
+        "capacity_id": "skill.hybrid_transitions",
+        "facets": {},
+        "status": "APPROVED_BY_CLAUDE",
+        "protocol_ids": [],
+        "conditions": {}
+      }
+    ]
+  },
+  "d12ProjectionDeltaFr": [
+    "D12 §2.1 : le périmètre de suspension conserve la condition load=bodyweight ; la prise reste déclarée et comparée comme texte exact, sans défaut.",
+    "D12 §3 CL05 : la facette modality est conservée pour terrain.ascent et terrain.technical_descent ; walk, run et bike sont les identifiants connus ici. Les valeurs restent ouvertes dans C0 ; aucun sport ski de randonnée ou raquettes n’est créé par cette projection.",
+    "D12 §3 CL06 : row est admis dans le vocabulaire des modalités de C0 ; aucun sport ni protocole supplémentaire n’est ajouté au pack.",
+    "D12 §3 CL10 : hyrox est retiré des valeurs de la facette modality des capacités énergétiques ; les liens historiques d’exposition restent documentaires, jamais une mesure homogène ni une méthode."
+  ]
+}

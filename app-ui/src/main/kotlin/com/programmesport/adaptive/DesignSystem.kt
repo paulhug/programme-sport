@@ -98,16 +98,15 @@ object Spacing {
  * most: a figure meant to be read across a room, and a label meant to disappear.
  */
 /**
- * Identité 2027 : Space Grotesk porte les titres et les actions (géométrique, technique, reconnaissable),
- * Barlow Condensed les chiffres (étroite, haute, lisible de loin comme un tableau de bord sportif).
- * Le texte courant reste dans la police système, faite pour lire longtemps. Polices OFL, fichiers dans
- * `res/font`, licences dans `docs/licenses/fonts`.
+ * Peau 2026-11 : une seule famille ronde et humaine, Figtree, pour les titres, les chiffres et le texte.
+ * Les chiffres en tabulaire gardent les colonnes alignées. Police OFL, fichiers dans `res/font`,
+ * licence dans `docs/licenses/fonts`.
  */
-val Display2027 = FontFamily(Font(R.font.space_grotesk_500, FontWeight.Medium), Font(R.font.space_grotesk_700, FontWeight.SemiBold),
-    Font(R.font.space_grotesk_700, FontWeight.Bold), Font(R.font.space_grotesk_700, FontWeight.ExtraBold), Font(R.font.space_grotesk_500, FontWeight.Normal))
-val Numerals2027 = FontFamily(Font(R.font.barlow_condensed_600, FontWeight.Medium), Font(R.font.barlow_condensed_600, FontWeight.SemiBold),
-    Font(R.font.barlow_condensed_700, FontWeight.Bold), Font(R.font.barlow_condensed_800, FontWeight.ExtraBold), Font(R.font.barlow_condensed_800, FontWeight.Black),
-    Font(R.font.barlow_condensed_600, FontWeight.Normal))
+val Figtree = FontFamily(Font(R.font.figtree_400, FontWeight.Normal), Font(R.font.figtree_400, FontWeight.Medium),
+    Font(R.font.figtree_600, FontWeight.SemiBold), Font(R.font.figtree_700, FontWeight.Bold),
+    Font(R.font.figtree_800, FontWeight.ExtraBold), Font(R.font.figtree_800, FontWeight.Black))
+val Display2027 = Figtree
+val Numerals2027 = Figtree
 
 object SportType {
     /** A pace, a distance, a chrono: the reason the screen exists. */
@@ -124,6 +123,7 @@ object SportType {
 
     /** Demoted unit set beside a [metric], so "4:34" reads first and "/km" second. */
     val metricUnit = TextStyle(
+        fontFamily = Figtree,
         fontWeight = FontWeight.Medium,
         fontSize = 14.sp,
         lineHeight = 18.sp,
@@ -134,9 +134,9 @@ object SportType {
     val overline = TextStyle(
         fontFamily = Display2027,
         fontWeight = FontWeight.SemiBold,
-        fontSize = 11.sp,
-        lineHeight = 14.sp,
-        letterSpacing = 1.0.sp,
+        fontSize = 13.sp,
+        lineHeight = 17.sp,
+        letterSpacing = 0.sp,
     )
 }
 
@@ -161,13 +161,13 @@ val SportTypography = Typography(
 
     // Body is set for reading: Material's defaults are tighter than a paragraph of explanation
     // deserves, and this application explains a great deal.
-    bodyLarge = TextStyle(fontWeight = FontWeight.Normal, fontSize = 16.sp, lineHeight = 24.sp, letterSpacing = 0.1.sp),
-    bodyMedium = TextStyle(fontWeight = FontWeight.Normal, fontSize = 14.sp, lineHeight = 21.sp, letterSpacing = 0.1.sp),
-    bodySmall = TextStyle(fontWeight = FontWeight.Normal, fontSize = 13.sp, lineHeight = 19.sp, letterSpacing = 0.1.sp),
+    bodyLarge = TextStyle(fontFamily = Figtree, fontWeight = FontWeight.Normal, fontSize = 16.sp, lineHeight = 24.sp, letterSpacing = 0.1.sp),
+    bodyMedium = TextStyle(fontFamily = Figtree, fontWeight = FontWeight.Normal, fontSize = 14.sp, lineHeight = 21.sp, letterSpacing = 0.1.sp),
+    bodySmall = TextStyle(fontFamily = Figtree, fontWeight = FontWeight.Normal, fontSize = 13.sp, lineHeight = 19.sp, letterSpacing = 0.1.sp),
 
     labelLarge = TextStyle(fontFamily = Display2027, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, lineHeight = 18.sp, letterSpacing = 0.2.sp),
-    labelMedium = TextStyle(fontWeight = FontWeight.Medium, fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.4.sp),
-    labelSmall = TextStyle(fontWeight = FontWeight.Medium, fontSize = 11.sp, lineHeight = 15.sp, letterSpacing = 0.5.sp),
+    labelMedium = TextStyle(fontFamily = Figtree, fontWeight = FontWeight.Medium, fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.4.sp),
+    labelSmall = TextStyle(fontFamily = Figtree, fontWeight = FontWeight.Medium, fontSize = 11.sp, lineHeight = 15.sp, letterSpacing = 0.5.sp),
 )
 
 /** Softer, more consistent corners than the Material defaults, matching [Spacing.panelCorner]. */
@@ -190,8 +190,9 @@ val SportShapes = Shapes(
  */
 @Composable
 fun Overline(text: String, modifier: Modifier = Modifier) {
+    // Peau 2026-11 : plus de capitales espacées ; un libellé discret en casse normale.
     Text(
-        text.uppercase(),
+        text,
         modifier = modifier,
         style = SportType.overline,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -244,6 +245,9 @@ fun SectionHeader(title: String, trailing: (@Composable () -> Unit)? = null) {
     else LabelAndTrailing(Modifier.fillMaxWidth(), label = { Text(title, style = MaterialTheme.typography.titleMedium) }, trailing = trailing)
 }
 
+/** Vrai à l'intérieur d'un groupe de lignes (Réglages) : la ligne n'a plus sa propre surface. */
+internal val LocalListRowFlat = androidx.compose.runtime.staticCompositionLocalOf { false }
+
 /**
  * Compact list row: a glyph, a title, a subtitle, one tap.
  *
@@ -263,8 +267,9 @@ fun ListRow(
     Surface(
         onClick = onClick,
         modifier = modifier.fillMaxWidth(),
-        color = MaterialTheme.colorScheme.surface,
-        shape = MaterialTheme.shapes.medium,
+        // Peau 2026-11 : chaque ligne est posée sur une surface douce, comme une liste One UI ; dans un groupe, elle est à plat.
+        color = if (LocalListRowFlat.current) androidx.compose.ui.graphics.Color.Transparent else MaterialTheme.colorScheme.surfaceContainer,
+        shape = RoundedCornerShape(20.dp),
     ) {
         // L'icône et le chevron se centrent sur la tête de la ligne (titre + première ligne du sous-titre), pas sur
         // toute sa hauteur (CL-13) : une ligne qui grandit à 200 % (CL-12) ne les éloigne pas du titre. Sur une ligne de
@@ -274,7 +279,7 @@ fun ListRow(
             typography.bodyLarge.lineHeight.toDp() + if (subtitle != null) 3.dp + typography.bodySmall.lineHeight.toDp() else 0.dp
         }
         Row(
-            Modifier.padding(horizontal = 12.dp, vertical = 11.dp),
+            Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
             verticalAlignment = Alignment.Top,
             horizontalArrangement = Arrangement.spacedBy(14.dp),
         ) {
@@ -320,7 +325,7 @@ fun EmptyState(
         verticalArrangement = Arrangement.spacedBy(Spacing.headingGap),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Box(Modifier.size(104.dp).background(androidx.compose.ui.graphics.Brush.radialGradient(listOf(tint.copy(alpha = .22f), tint.copy(alpha = .04f))),
+        Box(Modifier.size(104.dp).background(tint.copy(alpha = .12f),
             androidx.compose.foundation.shape.CircleShape), contentAlignment = Alignment.Center) {
             Icon(icon, null, Modifier.size(40.dp), tint)
         }

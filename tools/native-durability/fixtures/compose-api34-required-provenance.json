@@ -1,0 +1,15 @@
+{
+  "repository": "paulhug/programme-sport",
+  "headSha": "0f283ba2dc21a0d1b90ec72359634b312ef77090",
+  "headBranch": "diagnostic/native-compose-ready-v1-20261105",
+  "event": "push",
+  "path": ".github/workflows/native-compose-ready-v1-diagnostic.yml",
+  "status": "completed",
+  "conclusion": "success",
+  "runId": 41958882742,
+  "runAttempt": 1,
+  "htmlUrl": "https://github.com/paulhug/programme-sport/actions/runs/41958882742",
+  "artifactId": 13385786804,
+  "artifactSha256": "b4387c9cf1f2ae8c7d8a34dc689d6b73c0714646206ca292437b91ec7c6164ad",
+  "summarySha256": "479d118b67213294f2e3578b7ea14bfd0cf25a0fd7e2706d07000e1a0124f2f7"
+}

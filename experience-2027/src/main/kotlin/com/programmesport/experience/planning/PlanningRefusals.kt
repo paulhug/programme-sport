@@ -77,7 +77,7 @@ object PlanningRefusals {
 
     /** Les phrases de `SessionOnDemand`, citées comme le refus du moteur de séance (ENGINES §2.5 : la seule citation). */
     private fun quoted(blockers: List<String>?) = blockers.orEmpty().map { it.trim() }.filter { it.isNotEmpty() }.distinct()
-        .map { "Le moteur indique : « $it »" }
+        .map { "Le Coach précise : « $it »" }
 
     /** La phrase d'un refus d'objectif ; [goalName] nomme l'objectif qui tient un jour (« une par jour »). */
     fun sayFr(r: PlanningRefusal2027, goalName: (String) -> String?): String {
@@ -87,7 +87,7 @@ object PlanningRefusals {
             PlanningRefusal2027.Code.NO_USABLE_SLOT -> when {
                 f.holdingDays != null && f.holdingGoalIds != null && f.holdingDays.isNotEmpty() -> "Chaque jour libre a déjà sa séance (une par jour) : " +
                     f.holdingDays.zip(f.holdingGoalIds).joinToString(" ; ") { (d, g) -> "${day(d)} pour ${goalName(g) ?: "un autre objectif"}" } + "."
-                f.occupiedSlotStarts != null -> "Les créneaux libres restants tombent pendant vos cours (${n(f.occupiedSlotStarts, "départ", "départs")})."
+                f.occupiedSlotStarts != null -> "Les créneaux libres restants tombent pendant tes cours (${n(f.occupiedSlotStarts, "départ", "départs")})."
                 f.daysWithoutUsableWindow != null -> "${n(f.daysWithoutUsableWindow, "jour", "jours")} sans plage disponible utilisable."
                 f.freeSlots == 0 -> "Aucun créneau libre sur la période."
                 else -> "Aucun créneau utilisable sur la période."
@@ -100,7 +100,7 @@ object PlanningRefusals {
             }
             PlanningRefusal2027.Code.DECLARED_BUDGET_INSUFFICIENT -> {
                 val on = f.slotDay?.let { "Le ${day(it)}" } ?: "Ce jour-là"
-                val budget = f.declaredBudgetMinutes?.let { "vos $it min déclarées" } ?: "le temps déclaré"
+                val budget = f.declaredBudgetMinutes?.let { "tes $it min déclarées" } ?: "le temps déclaré"
                 val need = f.composedMinutes?.let { " pour une séance de $it min" } ?: ""
                 "$on, $budget ne suffisaient pas$need." + (if (r.terminal == false) " Le Coach a cherché un autre jour." else "") +
                     quoted(f.sessionOnDemandBlockers).joinToString("") { " $it" }
@@ -121,7 +121,7 @@ object PlanningRefusals {
         val date = f.localDate?.let(::day)
         return when (f.provenSubject) {
             PlanningRefusal2027.Subject.CIVIL_TIME_UNRESOLVED -> "Changement d'heure${date?.let { " le $it" } ?: ""} : l'heure ${f.engagementLabels?.joinToString(" et ")?.let { "de $it " } ?: "d'un cours "}n'existe pas ou se répète, rien n'est placé à cette heure."
-            PlanningRefusal2027.Subject.CIVIL_WINDOW_HOUR_SKIPPED -> "Changement d'heure${date?.let { " le $it" } ?: ""} : ${f.skippedCivilHours?.joinToString(", ")?.let { "les heures $it de votre plage disponible" } ?: "une partie de votre plage disponible"} sautées ou répétées."
+            PlanningRefusal2027.Subject.CIVIL_WINDOW_HOUR_SKIPPED -> "Changement d'heure${date?.let { " le $it" } ?: ""} : ${f.skippedCivilHours?.joinToString(", ")?.let { "les heures $it de ta plage disponible" } ?: "une partie de ta plage disponible"} sautées ou répétées."
             PlanningRefusal2027.Subject.ENGAGEMENT_CONFLICT -> (f.engagementLabels?.takeIf { it.size >= 2 }?.joinToString(" et ") ?: "Deux cours") + " se chevauchent" + (date?.let { " le $it" } ?: "") + "."
             PlanningRefusal2027.Subject.CONTRADICTORY_EXCEPTIONS, null -> null
         }

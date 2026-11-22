@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.InferencePreparationRaceTest" tests="5" failures="0" skipped="0" time="5.495">
+<properties><property name="qualification.source" value="d5508548576cb00913c93b6919eb8e530cfc8a35"/><property name="qualification.tree" value="528d396eae4c7d10b9ca2f5d53329796833b85d1"/><property name="qualification.runtime" value="Gradle-built Android classes; host JUnit/Robolectric; not a device run"/></properties>
+<testcase classname="com.programmesport.adaptive.InferencePreparationRaceTest" name="cancellingAQueuedMessageDoesNotReleaseThePreparationGate" time="3.342"></testcase>
+<testcase classname="com.programmesport.adaptive.InferencePreparationRaceTest" name="queuedVoluntaryStopDoesNotCancelThePreparationOwner" time="0.091"></testcase>
+<testcase classname="com.programmesport.adaptive.InferencePreparationRaceTest" name="messageWaitsForPreparationInsteadOfReportingAnUnavailableModel" time="0.169"></testcase>
+<testcase classname="com.programmesport.adaptive.InferencePreparationRaceTest" name="queuedPreparationCannotReturnAnUnverifiedBackendWhileAnotherRequestOwnsEngine" time="0.059"></testcase>
+<testcase classname="com.programmesport.adaptive.InferencePreparationRaceTest" name="voluntaryStopBeforeEntryReturnsEmptyInterruptedResultWithoutOpeningAModel" time="0.052"></testcase>
+</testsuite>

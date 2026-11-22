@@ -28,7 +28,7 @@ class HealthConvergenceFactsTest {
         overlaps.forEach { other ->
             val unverified=scene(listOf(a,other));val s=unverified.slots.single() as DaySlot.Present
             assertEquals(BigDecimal(30),s.value);assertNull(s.quantity?.verifiedTotal)
-            assertEquals("intervalles reçus qui se recouvrent : total non vérifié",s.quantityNoteFr)
+            assertEquals("intervalles enregistrés qui se recouvrent : total non vérifié",s.quantityNoteFr)
             assertNull(unverified.stats);assertNull(unverified.unusual)
             assertEquals(DayValueKind.RECEIVED_UNVERIFIED,s.kind)
         }

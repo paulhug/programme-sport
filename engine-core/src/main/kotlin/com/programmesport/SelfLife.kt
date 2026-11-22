@@ -177,6 +177,9 @@ internal object SelfLife {
             journal.input.copy(activities = prepared.activities, pain = pain),
             prepared.tests,
             journal.engagements,
+            plannedActivities = journal.entries.asSequence().filter { !it.deleted && it.kind=="activity" }
+                .map { Codec.json.decodeFromString<Activity>(it.payload) }
+                .filter { it.state==ActivityState.PLANNED }.toList(),
         )
         val simulation = runCatching {
             TrajectorySimulator.simulate(pack, SimulationRequest(facts, hypotheses, now, horizonDays))

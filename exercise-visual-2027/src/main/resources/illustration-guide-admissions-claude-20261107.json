@@ -1,0 +1,85 @@
+{
+  "sourceSha": "b38b1cf892cbf44fbb204fde7743e9f0283a687c",
+  "historicalRegisterSha256": "ddc2099f631125a923eb12387a6413983cd8bac9774016b23a3a53a140beecd2",
+  "reviewers": [
+    "Claude — https://github.com/paulhug/programme-sport/pull/285#issuecomment-6699311926"
+  ],
+  "entries": {
+    "burpee": {
+      "show": "GUIDE",
+      "reasonFr": "Les six étapes sont justes : debout, accroupi, planche, pompe, retour, saut. Revue visuelle de Claude ; pas une validation professionnelle.",
+      "issuesFr": [],
+      "shipped047": "legacy",
+      "verdict047": "MINOR",
+      "reviewed": "2026-11-07 — Claude, #285/6699311926"
+    },
+    "box_jump": {
+      "show": "GUIDE",
+      "reasonFr": "Appel, envol au-dessus de la boîte, réception et redressement sur la boîte. Revue visuelle de Claude ; pas une validation professionnelle.",
+      "issuesFr": [
+        "Étape 1 — Départ : Tronc et cuisses verticaux avec les pieds loin derrière les genoux : le centre de gravité est devant les appuis, l'équilibre est impossible et le personnage semble tomber contre la box.",
+        "Étape 1 — Départ : Aucune préparation lisible (ni flexion de hanches, ni bras en arrière), et les genoux sont collés au bord de la box.",
+        "Étape 2 — Impulsion : Le pied de la jambe éloignée est dessiné à l'intérieur de la box, sous le plateau et entre les montants : la jambe traverse la box.",
+        "Étape 2 — Impulsion : Jambes en ciseaux avant/arrière en l'air, alors qu'il s'agit d'un saut à deux pieds.",
+        "Étape 2 — Impulsion : Genou de la jambe proche légèrement plié vers l'arrière.",
+        "Étape 4 — Descente : Genou de la jambe arrière plié à l'envers (hyperextension d'environ 40°) : la cuisse part vers l'arrière, puis le tibia descend presque vertical, genou pointé vers l'arrière."
+      ],
+      "shipped047": "legacy",
+      "verdict047": "INCORRECT",
+      "reviewed": "2026-11-07 — Claude, #285/6699311926"
+    },
+    "front_plank": {
+      "show": "GUIDE",
+      "reasonFr": "Gainage sur les avant-bras, alignement épaules-bassin-chevilles. Statique, donc des étapes identiques : c’est normal. Revue visuelle de Claude ; pas une validation professionnelle.",
+      "issuesFr": [
+        "1 Départ : Bras tendus en oblique vers l'avant, mains loin devant : aucun avant-bras au sol, coudes non alignés sous les épaules.",
+        "1 Départ : Mains suspendues à environ 50 px (sur 480) au-dessus du sol : aucun appui.",
+        "1 Départ : Pied replié à plat vers l'avant sous le tibia : flexion dorsale de cheville impossible.",
+        "1 Départ : Buste redressé à environ 35°, poitrine haute : on dirait une pompe inclinée ou une posture de cobra, pas un gainage.",
+        "2 Geste : Toujours sur des mains en l'air, jamais sur les avant-bras.",
+        "2 Geste : Jambes tendues, mais pied toujours replié à plat sous le tibia."
+      ],
+      "shipped047": "rig",
+      "verdict047": "INCORRECT",
+      "reviewed": "2026-11-07 — Claude, #285/6699311926"
+    },
+    "goblet_squat": {
+      "show": "GUIDE",
+      "reasonFr": "La charge reste contre la poitrine, la descente est progressive, le buste droit. Revue visuelle de Claude ; pas une validation professionnelle.",
+      "issuesFr": [],
+      "shipped047": "legacy",
+      "verdict047": "MINOR",
+      "reviewed": "2026-11-07 — Claude, #285/6699311926"
+    },
+    "hip_thrust": {
+      "show": "GUIDE",
+      "reasonFr": "Les épaules sur le banc, la barre sur les hanches, une extension de hanche visible. Revue visuelle de Claude ; pas une validation professionnelle.",
+      "issuesFr": [
+        "Départ : Barre dessinée dans le sens de la longueur du corps : un disque se trouve sous le tronc, l'autre sous la cuisse ; en vue de profil on devrait voir un seul disque centré sur le pli de la hanche",
+        "Départ : On ne lit pas que la barre repose en travers du pli des hanches (consigne 1) : elle semble posée sous le corps, entre le tronc et les cuisses",
+        "Geste : Les disques traversent le corps : le disque gauche coupe le haut du tronc au niveau de la poitrine, le disque droit coupe la cuisse",
+        "Geste : La barre semble couchée le long du tronc, de la poitrine jusqu'aux cuisses : emplacement de la charge faux pour un exercice où il est déterminant",
+        "Geste : Corps en lui-même correct : tronc et cuisses alignés à l'horizontale, tibias verticaux, genoux à 90°, haut du dos sur le bord du banc",
+        "Retour : Identique au Départ, avec le même défaut d'orientation de la barre"
+      ],
+      "shipped047": "legacy",
+      "verdict047": "MISLEADING",
+      "reviewed": "2026-11-07 — Claude, #285/6699311926"
+    },
+    "reverse_lunge": {
+      "show": "GUIDE",
+      "reasonFr": "Pas arrière, genou arrière qui descend, tibia avant vertical. Revue visuelle de Claude ; pas une validation professionnelle.",
+      "issuesFr": [
+        "1 · Départ (Debout) : Figure censée être debout dessinée accroupie, genoux fléchis en V",
+        "1 · Départ (Debout) : Genou de la jambe arrière plié vers l'arrière (articulation inversée)",
+        "2 · Geste : Pied arrière à plat, talon au sol, sous un tibia presque horizontal : dorsiflexion de cheville impossible ; le pied arrière devrait être sur l'avant-pied",
+        "2 · Geste : Genou arrière loin du sol alors que la cuisse avant est parallèle",
+        "2 · Geste : Fantôme du Départ superposé, genou inversé visible",
+        "3 · Retour : Identique au Départ : non debout, genou arrière inversé"
+      ],
+      "shipped047": "rig",
+      "verdict047": "INCORRECT",
+      "reviewed": "2026-11-07 — Claude, #285/6699311926"
+    }
+  }
+}

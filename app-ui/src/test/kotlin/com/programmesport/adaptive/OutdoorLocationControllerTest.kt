@@ -409,4 +409,36 @@ class OutdoorLocationControllerTest {
         assertEquals(OutdoorLocationStatus.INACTIVE, controller.state.value.status)
     }
 
+    @Test fun aRecentCachedFixFromBeforeForegroundOrPermissionReacquisitionIsNeverPromotedByTheNewCallback() {
+        controller.close();grantPrecise()
+        val replies=mutableListOf<(Location?)->Unit>()
+        val callbacks=mutableListOf<LocationListener>()
+        controller=OutdoorLocationController(context,{now},
+            requestCurrent={_,_,reply->replies+=reply},requestProvider={_,_,callback->callbacks+=callback})
+        active()
+        val first=callbacks.first();val oldReply=replies.first()
+        oldReply(location(at=now-1_000_000_000L))
+        assertNull(controller.state.value.fix)
+        first.onLocationChanged(location());assertNotNull(controller.state.value.fix)
+        controller.setSession(true,false)
+        now+=5_000_000_000L;active()
+        val resumed=callbacks.last()
+        assertNotSame(first,resumed)
+        oldReply(location(latitude=46.0));first.onLocationChanged(location(latitude=46.0))
+        assertNull(controller.state.value.fix)
+        replies.last()(location(at=now-1_000_000_000L))
+        assertNull(controller.state.value.fix)
+        resumed.onLocationChanged(location());assertEquals(44.66,controller.state.value.fix!!.point.lat,0.0)
+        now+=1_000_000_000L
+        shadowOf(context).denyPermissions(Manifest.permission.ACCESS_FINE_LOCATION)
+        controller.refresh()
+        val coarse=callbacks.last();assertNotSame(resumed,coarse)
+        resumed.onLocationChanged(location(latitude=47.0))
+        replies.last()(location(at=now-1_000_000_000L))
+        assertNull(controller.state.value.fix)
+        coarse.onLocationChanged(location(latitude=44.67,accuracy=100f))
+        assertEquals(OutdoorLocationPermission.APPROXIMATE,controller.state.value.permission)
+        assertEquals(44.67,controller.state.value.fix!!.point.lat,0.0)
+    }
+
 }

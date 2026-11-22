@@ -1,0 +1,62 @@
+{
+  "verdict": "NON_REPRODUCTION_NO_CULPRIT",
+  "source": "188e54a134feae600f8f62a5d4db307dad67e633",
+  "runId": 41964683975,
+  "artifactId": 13388647859,
+  "artifactSha256": "44776d6f7e5ca2499d478699e47028d984c5f3c4e8223e1bae340dece25d07ac",
+  "summarySha256": "9347f55d62300a699ec6642bbc90f94316fad2a0e5a5992557270c560ef21dbe",
+  "provenanceSha256": "55858c73966c589bc94fc89e8da44ce8b320842ee1aefd2195bf098242864bb8",
+  "sourceChecks": [
+    {
+      "source": "02a9f791cd0153d42258afa4032842a6c8d0e43a",
+      "tree": "1f96a0b01fc83f35e417c9cc97ca8d3d5a11d8ec",
+      "buildReused": [
+        false,
+        true
+      ],
+      "reportedApkPairsIdentical": true,
+      "apks": [
+        {
+          "name": "app-ui-debug.apk",
+          "sha256": "93acb1fbaeea5bb3993c31029c5acf07cd949f13d979f2f08b501c01676ebd27",
+          "bytes": 197335722
+        },
+        {
+          "name": "app-ui-debug-androidTest.apk",
+          "sha256": "30caddb73287d406358c2c2f1164578b91ba9d7df46dffc7decb4b5579e2b628",
+          "bytes": 4603693
+        }
+      ]
+    },
+    {
+      "source": "f220864f5f3cea81e64e2f42c48843a61ff28fa2",
+      "tree": "269be7a83cb3309a49aa027e701030f321323c1b",
+      "buildReused": [
+        false,
+        true
+      ],
+      "reportedApkPairsIdentical": true,
+      "apks": [
+        {
+          "name": "app-ui-debug.apk",
+          "sha256": "c166c36cfc2cc6253cb783e18c83e4cc6df7c717561ff29de1eacdbd3529508b",
+          "bytes": 197417642
+        },
+        {
+          "name": "app-ui-debug-androidTest.apk",
+          "sha256": "3d5d3573e0804be1e4ec4d2bb02276f908065fe0df1944f039a45ff174b02afa",
+          "bytes": 4615801
+        }
+      ]
+    }
+  ],
+  "fourApi35ComposePassesEstablished": true,
+  "independentF": "pending",
+  "limits": [
+    "API35 x86_64 SwiftShader emulator only",
+    "No APP callback independently observed",
+    "No real writer/pixel/cache attribution or S21 admission",
+    "APKs absent from artifact; pair identity from authenticated runner reports only",
+    "C does not activate surface experiment"
+  ]
+}

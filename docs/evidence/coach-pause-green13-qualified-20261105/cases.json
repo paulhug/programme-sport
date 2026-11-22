@@ -1,0 +1,67 @@
+[
+  {
+    "class": "com.programmesport.adaptive.CoachPauseDraftContinuityTest",
+    "name": "editedSetSurvivesPauseAndReturnThenIsRecordedOnceInTheRecap",
+    "status": "PASS"
+  },
+  {
+    "class": "com.programmesport.experience.training.TrainingEngineTest",
+    "name": "loadStepsFollowTheRealInventoryThenTheUsualGrid",
+    "status": "PASS"
+  },
+  {
+    "class": "com.programmesport.experience.training.TrainingEngineTest",
+    "name": "occupiedSkipReturnPauseAndUndoKeepTheirExactMeaning",
+    "status": "PASS"
+  },
+  {
+    "class": "com.programmesport.experience.training.TrainingEngineTest",
+    "name": "aLiveReplacementIsReportedAndItsResultsAreKept",
+    "status": "PASS"
+  },
+  {
+    "class": "com.programmesport.experience.training.TrainingEngineTest",
+    "name": "thePreviewGroupsBlocksInOrderAndCallsItsDurationAnEstimate",
+    "status": "PASS"
+  },
+  {
+    "class": "com.programmesport.experience.training.TrainingEngineTest",
+    "name": "theReportDistinguishesSkippedDeferredAndInterruptedSteps",
+    "status": "PASS"
+  },
+  {
+    "class": "com.programmesport.experience.training.TrainingEngineTest",
+    "name": "cuesNeverReplayAndRespectWhatHappened",
+    "status": "PASS"
+  },
+  {
+    "class": "com.programmesport.experience.training.TrainingEngineTest",
+    "name": "theHomeSaysWhatIsHappeningWhatComesAndWhatWasDone",
+    "status": "PASS"
+  },
+  {
+    "class": "com.programmesport.experience.training.TrainingEngineTest",
+    "name": "aPerformedSetThenDeferredExerciseRemainsPartialAfterStopping",
+    "status": "PASS"
+  },
+  {
+    "class": "com.programmesport.experience.training.TrainingEngineTest",
+    "name": "aSessionLivesStepByStepAndOnlyOffersWhatTheReducerAccepts",
+    "status": "PASS"
+  },
+  {
+    "class": "com.programmesport.experience.training.TrainingEngineTest",
+    "name": "everyPrescriptionSaysItsLoadItsPaceAndWhatIsMissing",
+    "status": "PASS"
+  },
+  {
+    "class": "com.programmesport.experience.training.TrainingEngineTest",
+    "name": "liveAdaptationIsOfferedOnlyWhereTheEditingEngineAcceptsIt",
+    "status": "PASS"
+  },
+  {
+    "class": "com.programmesport.experience.training.TrainingEngineTest",
+    "name": "finishingSaysWhatWillCountAndTheReportComparesPlannedAndDone",
+    "status": "PASS"
+  }
+]

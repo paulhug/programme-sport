@@ -1,0 +1,45 @@
+{
+  "phase": "green",
+  "pendingContracts": false,
+  "patterns": {
+    "app-ui": [
+      "com.programmesport.adaptive.AssistantStopActionTest.pendingReplyHasANamedImmediateStopWithoutConsumingTheNextDraft*",
+      "com.programmesport.adaptive.HealthConnectDataImportTest.changesRespectExclusiveIntervalEdgesButKeepPointAtWindowStart"
+    ]
+  },
+  "expectedClasses": [
+    "com.programmesport.adaptive.AssistantStopActionTest",
+    "com.programmesport.adaptive.HealthConnectDataImportTest"
+  ],
+  "expectedCaseCounts": {
+    "com.programmesport.adaptive.AssistantStopActionTest": 2,
+    "com.programmesport.adaptive.HealthConnectDataImportTest": 1
+  },
+  "declaredMethods": {
+    "com.programmesport.adaptive.AssistantStopActionTest": [
+      "pendingReplyHasANamedImmediateStopWithoutConsumingTheNextDraft"
+    ],
+    "com.programmesport.adaptive.HealthConnectDataImportTest": [
+      "changesRespectExclusiveIntervalEdgesButKeepPointAtWindowStart"
+    ]
+  },
+  "sourceFiles": {
+    "com.programmesport.adaptive.AssistantStopActionTest": "app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantStopActionTest.kt",
+    "com.programmesport.adaptive.HealthConnectDataImportTest": "app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthConnectDataImportTest.kt"
+  },
+  "sdkMultiplicities": {
+    "com.programmesport.adaptive.AssistantStopActionTest": 2,
+    "com.programmesport.adaptive.HealthConnectDataImportTest": 1
+  },
+  "allowedRawNames": {
+    "com.programmesport.adaptive.AssistantStopActionTest": [
+      "pendingReplyHasANamedImmediateStopWithoutConsumingTheNextDraft[34]",
+      "pendingReplyHasANamedImmediateStopWithoutConsumingTheNextDraft"
+    ],
+    "com.programmesport.adaptive.HealthConnectDataImportTest": [
+      "changesRespectExclusiveIntervalEdgesButKeepPointAtWindowStart"
+    ]
+  },
+  "compileAndLint": true,
+  "expectedRedStatuses": {}
+}

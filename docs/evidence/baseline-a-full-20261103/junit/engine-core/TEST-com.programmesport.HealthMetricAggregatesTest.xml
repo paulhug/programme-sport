@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.HealthMetricAggregatesTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:03:09.746Z" hostname="9539f5c5dc39" time="0.005">
+  <properties/>
+  <testcase name="globalMeanIsWeightedByActualSampleCountNotByObservedDays" classname="com.programmesport.HealthMetricAggregatesTest" time="0.004"/>
+  <testcase name="sourceMixingAndConflictingSameDayResultsAreRejected" classname="com.programmesport.HealthMetricAggregatesTest" time="0.001"/>
+  <testcase name="baselineQuartilesAreDailyMeansAndNeedEightObservedDays" classname="com.programmesport.HealthMetricAggregatesTest" time="0.0"/>
+  <testcase name="dstAndPartialCalendarWindowKeepsOriginalPointTimes" classname="com.programmesport.HealthMetricAggregatesTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

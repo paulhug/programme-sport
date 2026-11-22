@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.LivingBody2027StatesTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:35:42.878Z" hostname="9539f5c5dc39" time="0.207">
+  <properties/>
+  <testcase name="a failed reading is said and no muscle is invented" classname="com.programmesport.adaptive.LivingBody2027StatesTest" time="0.039"/>
+  <testcase name="data without a figure keeps the data and says the figure is missing" classname="com.programmesport.adaptive.LivingBody2027StatesTest" time="0.039"/>
+  <testcase name="an empty journal rests and says so" classname="com.programmesport.adaptive.LivingBody2027StatesTest" time="0.047"/>
+  <testcase name="a reading in progress is not an error" classname="com.programmesport.adaptive.LivingBody2027StatesTest" time="0.038"/>
+  <testcase name="the reader runs outside the Android main thread" classname="com.programmesport.adaptive.LivingBody2027StatesTest" time="0.038"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

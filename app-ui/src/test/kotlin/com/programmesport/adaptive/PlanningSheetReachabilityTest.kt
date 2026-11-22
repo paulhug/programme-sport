@@ -31,9 +31,9 @@ abstract class PlanningSheetReachability {
         compose.onNodeWithTag("planning-add").performScrollTo().performClick()
         val tags = listOf("planning-form-name", "planning-form-sport-swim", "planning-form-day-3", "planning-form-time",
             "planning-form-minutes-60", "planning-form-until", "planning-form-submit", "planning-form-close")
-        println("D82401 ouverture : " + tags.joinToString { t -> "$t=" + runCatching { compose.onNodeWithTag(t).assertIsDisplayed() }.isSuccess })
+        println("D82401 ouverture : " + tags.joinToString { t -> "$t=" + runCatching { compose.onNodeWithTag(t).performScrollTo().assertIsDisplayed() }.isSuccess })
         compose.expandPlanningSheet(compose)
-        println("D82401 après « Développer » : " + tags.joinToString { t -> "$t=" + runCatching { compose.onNodeWithTag(t).assertIsDisplayed() }.isSuccess })
+        println("D82401 après « Développer » : " + tags.joinToString { t -> "$t=" + runCatching { compose.onNodeWithTag(t).performScrollTo().assertIsDisplayed() }.isSuccess })
         // Chaque champ doit être atteignable par défilement de la feuille, puis réellement affiché.
         tags.forEach { compose.onNodeWithTag(it).performScrollTo().assertIsDisplayed() }
     }

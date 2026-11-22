@@ -1,0 +1,34 @@
+{
+  "app-ui": [
+    "com.programmesport.adaptive.MapLibreSdkTransportTest",
+    "com.programmesport.adaptive.MapLibreStyleTest",
+    "com.programmesport.adaptive.MapLibreTransportTest",
+    "com.programmesport.adaptive.MapLibreContentWriterTest",
+    "com.programmesport.adaptive.MapLibreVectorContentCacheTest",
+    "com.programmesport.adaptive.MapLibreVectorRendererTest",
+    "com.programmesport.adaptive.MapNavigationAdmissionTest",
+    "com.programmesport.adaptive.MapNavigationPrefetchTest",
+    "com.programmesport.adaptive.MapSdkTransferScopeTest",
+    "com.programmesport.adaptive.RegionVectorSdkDownloadTransportTest",
+    "com.programmesport.adaptive.RegionalMapDownloadControllerTest",
+    "com.programmesport.adaptive.MapBackgroundPolicyTest",
+    "com.programmesport.adaptive.RegionalDownloadPanelTest",
+    "com.programmesport.adaptive.MapLibreRegionalProductStyleTest",
+    "com.programmesport.adaptive.MapFundDiagnosticsTest",
+    "com.programmesport.adaptive.OutdoorFundLargeTextTest",
+    "com.programmesport.adaptive.MapNativeLifetimeTest",
+    "com.programmesport.adaptive.MapLibreRasterContentCacheTest",
+    "com.programmesport.adaptive.MapLibreAuthorizedCacheTest",
+    "com.programmesport.adaptive.MapLibreCancellationBoundaryTest",
+    "com.programmesport.adaptive.MapLibreDiskAdmissionTest",
+    "com.programmesport.adaptive.MapLibreRasterPurgeTest",
+    "com.programmesport.adaptive.MapLayersTest",
+    "com.programmesport.adaptive.OutdoorMapLocationTest"
+  ],
+  "additionalTasks": [
+    ":app-ui:compileDebugAndroidTestKotlin",
+    ":app-ui:lintDebug"
+  ],
+  "receiptSha256": "4a4f9bb47527ebed410b53a62bb21f84bad7769bbcbe8a5bf67b6ac55c8ef497",
+  "retainedCoreCasesNotRerun": 23
+}

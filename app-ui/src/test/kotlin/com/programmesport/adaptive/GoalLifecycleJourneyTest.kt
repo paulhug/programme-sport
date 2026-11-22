@@ -19,11 +19,12 @@ import org.robolectric.annotation.GraphicsMode
 @Config(sdk=[34,36],qualifiers="fr-rFR-w411dp-h891dp",application=TestSportApplication::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class GoalLifecycleJourneyTest {
-    @get:Rule val compose=createAndroidComposeRule<MainActivity>()
+    @get:Rule(order=0) val restoreOwner=RestoreBackupOwnerRule()
+    @get:Rule(order=1) val compose=createAndroidComposeRule<MainActivity>()
     private fun click(s:String) {
         compose.waitUntil(10000) { compose.onAllNodesWithText("Enregistré sur cet appareil").fetchSemanticsNodes().isEmpty() && compose.onAllNodesWithText("Supprimé de l’affichage ; correction conservée dans le journal").fetchSemanticsNodes().isEmpty() }
         val node=compose.onAllNodesWithText(s).onLast()
-        if(s in setOf("Enregistrer l’objectif","Continuer vers l’objectif")) node.assertIsDisplayed().performClick()
+        if(s in setOf("Enregistrer l’objectif","Continuer vers l’objectif")) node.performScrollTo().assertIsDisplayed().performClick()
         else node.performScrollTo().performClick()
     }
     fun field(s:String,v:String)=compose.onNodeWithText(s).performScrollTo().performTextReplacement(v)
@@ -44,7 +45,11 @@ class GoalLifecycleJourneyTest {
         click("Définir mes objectifs")
         compose.onNodeWithText("Objectifs de course").assertExists()
         capture("objectifs")
-        for(p in RunningGoals.protocols(vm.pack)) {
+        val protocols = RunningGoals.protocols(vm.pack)
+        assertEquals(10, protocols.size)
+        assertEquals(setOf("cooper_720", "run_5k", "run_10k", "run_15k", "run_21k", "run_30k", "run_42k", "leger_20m",
+            "run_half_marathon_21097p5", "run_marathon_42195"), protocols.map { it.id }.toSet())
+        for(p in protocols) {
             compose.onNodeWithTag("choice-Épreuve").performScrollTo().performClick()
             compose.onNode(hasText(p.name) and hasAnyAncestor(isPopup())).performScrollTo().performClick()
             compose.onNodeWithTag("choice-Épreuve").assertTextEquals(p.name)
@@ -67,7 +72,7 @@ class GoalLifecycleJourneyTest {
         compose.onNodeWithText("26/11/2026").assertExists()
         capture("date-francaise")
         click("Enregistrer l’objectif")
-        compose.waitUntil(15000) { compose.onAllNodes(isRoot()).fetchSemanticsNodes();!vm.busy.value && vm.state.value.goals.size==9 }
+        compose.waitUntil(15000) { compose.onAllNodes(isRoot()).fetchSemanticsNodes();!vm.busy.value && vm.state.value.goals.size==11 }
         val custom=vm.state.value.goals.single{it.name=="Course personnelle"}
         assertEquals(7500.0,RunningGoals.customDistance(custom)!!,0.0)
         assertEquals(2400.0,custom.target!!,0.0)
@@ -90,14 +95,20 @@ class GoalLifecycleJourneyTest {
             compose.onAllNodesWithText("Supprimer définitivement").fetchSemanticsNodes().isNotEmpty()
         }
         capture("suppression")
-        compose.onNodeWithText("Supprimer définitivement").assertIsDisplayed().performClick()
-        compose.waitUntil(15000) { compose.onAllNodes(isRoot()).fetchSemanticsNodes();!vm.busy.value && vm.state.value.goals.size==8 }
+        compose.onNodeWithText("Supprimer définitivement").performScrollTo().assertIsDisplayed().performClick()
+        compose.waitUntil(15000) { compose.onAllNodes(isRoot()).fetchSemanticsNodes();!vm.busy.value && vm.state.value.goals.size==10 }
+        val database=(compose.activity.application as TestSportApplication).fixtureJournalDatabase
         compose.repositoryFixture {
             val backup=vm.repo.backup()
             vm.repo.reset()
-            vm.repo.restore(Journal.inspect(Codec.json.encodeToString(Backup.serializer(),backup)))
+            restoreOwner.attach(database)
+            val receipt=vm.repo.restore(Journal.inspect(Codec.json.encodeToString(Backup.serializer(),backup)))
+            assertEquals(0,receipt.automaticBackup.entryCount)
+            restoreOwner.assertPrivateArchive(database,receipt.automaticBackup)
+            assertEquals(listOf(receipt.automaticBackup),vm.repo.automaticJournalBackups())
+            assertEquals(backup.entries,vm.repo.backup().entries)
         }
-        compose.waitUntil(15000) { compose.onAllNodes(isRoot()).fetchSemanticsNodes();vm.state.value.goals.size==8 }
+        compose.waitUntil(15000) { compose.onAllNodes(isRoot()).fetchSemanticsNodes();vm.state.value.goals.size==10 }
         assertFalse(vm.state.value.goals.any{it.id==custom.id})
         assertEquals("retained-run",vm.state.value.activities.single().id);assertTrue(vm.state.value.tests.isEmpty())
     }

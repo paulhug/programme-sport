@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.MovementPreparationPlatformTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:36:26.794Z" hostname="9539f5c5dc39" time="0.208">
+  <properties/>
+  <testcase name="inFlightPreparationMakesProgressAndRetiredExerciseOrThemeCannotBePainted" classname="com.programmesport.adaptive.MovementPreparationPlatformTest" time="0.126"/>
+  <testcase name="readingCourseAtTwoHundredPercentHasAnAccessibleDescriptionAndSelectablePhase" classname="com.programmesport.adaptive.MovementPreparationPlatformTest" time="0.076"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

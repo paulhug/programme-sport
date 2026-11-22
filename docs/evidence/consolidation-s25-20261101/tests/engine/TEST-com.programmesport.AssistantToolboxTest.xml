@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.AssistantToolboxTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-11-01T18:26:59.725Z" hostname="307fb7d058d1" time="0.02">
+  <properties/>
+  <testcase name="onlineAnswersAreNotCutToThreeSentencesAndToolCardsReachTheTurn" classname="com.programmesport.AssistantToolboxTest" time="0.008"/>
+  <testcase name="goalsComeWithTheirIdentifiersSoTheModelCanActOnThem" classname="com.programmesport.AssistantToolboxTest" time="0.0"/>
+  <testcase name="aWriteIsOnlyEverACardToValidate" classname="com.programmesport.AssistantToolboxTest" time="0.001"/>
+  <testcase name="calculationsAreTheEnginesNotTheModels" classname="com.programmesport.AssistantToolboxTest" time="0.001"/>
+  <testcase name="externalConnectorsAndUnknownToolsAreHandled" classname="com.programmesport.AssistantToolboxTest" time="0.0"/>
+  <testcase name="theSessionBuilderReturnsACardNotAnEntry" classname="com.programmesport.AssistantToolboxTest" time="0.002"/>
+  <testcase name="sessionsAndCumulsAreNeverConfused" classname="com.programmesport.AssistantToolboxTest" time="0.001"/>
+  <testcase name="ambitionsGoThroughTheChemineGuard" classname="com.programmesport.AssistantToolboxTest" time="0.006"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

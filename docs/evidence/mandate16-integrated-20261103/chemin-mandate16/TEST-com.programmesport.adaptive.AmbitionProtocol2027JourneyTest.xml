@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.AmbitionProtocol2027JourneyTest" tests="6" failures="0" skipped="0" time="5.334">
+<properties><property name="qualification.source" value="9df4092461a2496aa23cfeb12f6dea148ebe00b6"/><property name="qualification.tree" value="ab084ef53d1b3b9557dc4472f3f158fe0e1dd096"/><property name="qualification.runtime" value="Gradle-built Android classes; host JUnit/Robolectric; not a device run"/></properties>
+<testcase classname="com.programmesport.adaptive.AmbitionProtocol2027JourneyTest" name="unknownRemainsUnknownAndMeasuringOpensTheExactExistingPackProtocol" time="1.842"></testcase>
+<testcase classname="com.programmesport.adaptive.AmbitionProtocol2027JourneyTest" name="anEditedFourthChoiceRemainsVisibleAfterUnknownWhileOnlyThreePanelsAreDisplayed" time="1.081"></testcase>
+<testcase classname="com.programmesport.adaptive.AmbitionProtocol2027JourneyTest" name="aKnownChoiceCanBeEditedAndBecomesUnknownWithoutLosingItsQuestionAtTwoHundredPercent" time="1.533"></testcase>
+<testcase classname="com.programmesport.adaptive.AmbitionProtocol2027JourneyTest" name="explicitProtocolLoadAndGripChangeAdmissionWithoutRetrofittingAnOldMeasurement" time="0.494"></testcase>
+<testcase classname="com.programmesport.adaptive.AmbitionProtocol2027JourneyTest" name="threeUsefulQuestionsReplaceLegacyRowsAndLockedGoalModeRemainsReadableAtTwoHundredPercent" time="0.210"></testcase>
+<testcase classname="com.programmesport.adaptive.AmbitionProtocol2027JourneyTest" name="aComparableMeasuredReferenceIsNotAskedAgainAndQualifiedD35OptionsRemainAvailable" time="0.150"></testcase>
+</testsuite>

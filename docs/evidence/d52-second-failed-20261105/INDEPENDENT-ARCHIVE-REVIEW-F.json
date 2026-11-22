@@ -1,0 +1,14 @@
+{
+  "reviewedUtc": "2026-11-05T12:23:43.409244+00:00",
+  "verdict": "FAVORABLE_ARCHIVE_OF_FAILED_RUN",
+  "source": "16b1941431951711c919a73306be372545ff0996",
+  "archiveSha256": "9158edd13c16d278eaa3859ad08c2983dcb5aca445a207fd4f8d08d3fa2a9475",
+  "originalMembersByteExact": 61,
+  "limits": [
+    "OS1 exact12:15:21.322184/gateFALSE/0PASS2FAIL unchanged",
+    "Native/Lint NOT_SELECTED",
+    "Overlay absent, not offscreen inferred; first run cause not established",
+    "GPS progression partial; final P4 confirmation NOT_PROVEN",
+    "Later supplementary fixes are provenance only, no retrospective green"
+  ]
+}

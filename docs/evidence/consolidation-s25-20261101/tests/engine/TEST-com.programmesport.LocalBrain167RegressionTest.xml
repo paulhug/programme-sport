@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.LocalBrain167RegressionTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-11-01T18:27:09.188Z" hostname="307fb7d058d1" time="0.011">
+  <properties/>
+  <testcase name="exactCalculatorNeverAsksTheModelToRecalculateOrWrite" classname="com.programmesport.LocalBrain167RegressionTest" time="0.001"/>
+  <testcase name="frozenIndependentCasesPreserveUsefulSentencesAndRejectUnsafeOnes" classname="com.programmesport.LocalBrain167RegressionTest" time="0.002"/>
+  <testcase name="diagnosticsRemainOptInAndPreserveFullRemovedSentence" classname="com.programmesport.LocalBrain167RegressionTest" time="0.002"/>
+  <testcase name="turnCapChangesDoNotChangeEngineIdentityOrExceedTheProfile" classname="com.programmesport.LocalBrain167RegressionTest" time="0.001"/>
+  <testcase name="rawSentenceTimingIsNullableAndDoesNotMistakeSplitDecimalsForSentences" classname="com.programmesport.LocalBrain167RegressionTest" time="0.001"/>
+  <testcase name="negatedChangesAndReformulationsDoNotRequestAnotherWorkout" classname="com.programmesport.LocalBrain167RegressionTest" time="0.004"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

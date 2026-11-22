@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.D41D37CadenceTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-11-04T01:59:54.724Z" hostname="9539f5c5dc39" time="0.033">
+  <properties/>
+  <testcase name="anAlreadyPlannedSecondDayKeepsTheTwentyOneDayCadenceThroughBothD37Wrappers" classname="com.programmesport.D41D37CadenceTest" time="0.012"/>
+  <testcase name="wrappedDeloadLongRunsStillConsumeTheLongVolumeCeilingEvenBelowNinetyMinutes" classname="com.programmesport.D41D37CadenceTest" time="0.008"/>
+  <testcase name="freeNotesAndMalformedOrNestedMarkersDoNotBecomeSecondDayEvidence" classname="com.programmesport.D41D37CadenceTest" time="0.006"/>
+  <testcase name="aCompletedSecondDayWithoutRpeKeepsItsRoleAndTheCadenceWithoutInventingAnAdjacentFirstDay" classname="com.programmesport.D41D37CadenceTest" time="0.007"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

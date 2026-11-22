@@ -57,7 +57,7 @@ class GoalLifecycleCleanupTest {
     @Test fun `a detached goal becomes visible again in the training view`() {
         val goals = listOf(goal("g1", "p1"))
         // Avant nettoyage : le programme a disparu, l'objectif est introuvable.
-        assertEquals(1, GoalPrograms.trainingGoals(emptyList(), goals).size)
+        assertEquals(0, GoalPrograms.trainingGoals(emptyList(), goals).size)
         val cleanup = GoalLifecycle.deletingProgram("p1", goals, 99L)
         assertEquals(1, GoalPrograms.trainingGoals(emptyList(), cleanup.goals).size)
     }
@@ -80,6 +80,12 @@ class GoalLifecycleCleanupTest {
         assertTrue(text.contains("Programme p1"))
         assertTrue(text.contains("conservé"))
         assertTrue(text.contains("ne peut pas être annulée"))
+    }
+
+    @Test fun `a program deletion sentence does not deny the undo its banner offers`() {
+        val text = GoalLifecycle.deletionConsequences(program("p1"), emptyList())
+        assertFalse(text.contains("ne peut pas être annulée"))
+        assertTrue(text.contains("« Annuler »"))
     }
 
     @Test fun `the deletion sentence counts the goals a program would release`() {

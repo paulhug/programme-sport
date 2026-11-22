@@ -23,15 +23,21 @@ class MapLoadStatusTest {
             val state by MapLoadCenter.state.collectAsState()
             MaterialTheme {MapLoadStatus(true,true,false,state) {MapLoadCenter.retry()}}
         }
-        compose.onNodeWithText("Le serveur limite les demandes (429). Réessayez dans un instant.").assertIsDisplayed()
+        compose.onNodeWithText("Le serveur limite les demandes. Réessaie dans un instant.").performScrollTo().assertIsDisplayed()
         compose.onNodeWithTag("map-retry").performClick()
-        compose.onNodeWithText("Chargement des détails de la carte…").assertIsDisplayed()
+        compose.onNodeWithText("Chargement des détails de la carte…").performScrollTo().assertIsDisplayed()
         assertEquals(1,MapLoadCenter.retries.value)
         assertEquals(0,MapLoadCenter.state.value.refused)
     }
-    @Test fun disabledNetworkShowsTheFallbackWithoutOfferingANetworkRetry() {
+    @Test fun disabledBackgroundDoesNotClaimThePhoneIsOfflineOrOfferANetworkRetry() {
         compose.setContent {MaterialTheme {MapLoadStatus(false,false,false,MapLoadSnapshot()) {error("No network action")}}}
-        compose.onNodeWithText("Fond de repli · réseau désactivé").assertIsDisplayed()
+        compose.onNodeWithText("Fond de carte désactivé").performScrollTo().assertIsDisplayed()
         compose.onAllNodesWithTag("map-retry").assertCountEquals(0)
+        compose.onNodeWithText("Hors ligne").assertDoesNotExist()
+    }
+    @Test fun onlyUnavailableNetworkReportsOffline() {
+        compose.setContent {MaterialTheme {MapLoadStatus(true,false,false,MapLoadSnapshot(),networkAvailable=false) {error("No network action")}}}
+        compose.onNodeWithText("Hors ligne").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithTag("map-retry").assertDoesNotExist()
     }
 }

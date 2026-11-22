@@ -41,6 +41,12 @@ class PedagogyTest {
         }
     }
 
+    @Test fun downhillSheetRetainsSlopeAndDelayedSorenessLimits() {
+        val guide = requireNotNull(EssentialGuides.of("downhill_walk"))
+        assertTrue(guide.setup.any { it.contains("10 % maximum") })
+        assertTrue(guide.stopFr.contains("J+2") && guide.stopFr.contains("courbatures"))
+    }
+
     @Test fun aGuideNeverPrescribesNorPromisesNorAttributes() {
         val dose = Regex("(?i)\\b\\d+\\s*(séries?|répétitions?|rép\\.|reps?|kg|kilos?|km|kilomètres?|minutes?|min|semaines?|fois par)\\b")
         val promise = Regex("(?i)\\b(guéri\\w*|soign\\w*|trait(e|er|ement)\\b|élimin\\w*|brûl\\w*|détox\\w*|garanti\\w*|miracle\\w*|sans risque)")
@@ -55,10 +61,10 @@ class PedagogyTest {
     @Test fun everyPrescribedExerciseHasMoreThanTheCatalogueSheet() {
         val coverage = PedagogyPlan.coverage(pack, full)
         assertEquals("prescrits sans fiche : ${coverage.prescribedOnCatalogue.map { it.exercise.id }}", emptyList<String>(), coverage.prescribedOnCatalogue.map { it.exercise.id })
-        assertEquals(203, pack.exercises.size)
+        assertEquals(207, pack.exercises.size)
         assertTrue(pack.exercises.any { it.id == "swim_freestyle" })
-        assertEquals(203, coverage.entries.size)
-        assertEquals(11, coverage.count(PedagogyTier.FULL))
+        assertEquals(207, coverage.entries.size)
+        assertEquals(16, coverage.count(PedagogyTier.FULL))
         assertEquals(EssentialGuides.IDS.size, coverage.count(PedagogyTier.ESSENTIAL))
         // Ordre de la méthode : un exercice prescrit passe avant un exercice complexe et chargé non prescrit.
         val firstUnprescribed = coverage.entries.indexOfFirst { !it.prescribed }
@@ -68,8 +74,8 @@ class PedagogyTest {
         assertTrue(next.all { it.tier == PedagogyTier.CATALOGUE })
         assertEquals(next.sortedByDescending { it.priority }.map { it.exercise.id }, next.map { it.exercise.id })
         // Couverture atteinte au lot 8 : chaque exercice du catalogue a au moins une fiche essentielle ; elle ne recule pas.
-        assertEquals(191, EssentialGuides.IDS.size)
-        assertTrue(coverage.summaryFr.startsWith("11 guides complets · ${EssentialGuides.IDS.size} fiches essentielles"))
+        assertEquals(190, EssentialGuides.IDS.size)
+        assertTrue(coverage.summaryFr.startsWith("16 guides complets · ${EssentialGuides.IDS.size} fiches essentielles"))
     }
 
     @Test fun aSheetNeverDropsTheCatalogueCoachingCaution() {

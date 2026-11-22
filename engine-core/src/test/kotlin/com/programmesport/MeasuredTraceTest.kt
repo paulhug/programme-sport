@@ -238,4 +238,46 @@ class MeasuredTraceTest {
         }
         assertFalse(lines[0].jsonObject.toString().contains("45.02"))
     }
+    @Test fun cancellableEncodersKeepTheExactLegacyGeoJsonBytesAndAllSegmentCuts() {
+        fun legacyFeature(kind: String, coordinates: JsonArray) = JsonObject(mapOf(
+            "type" to JsonPrimitive("Feature"),
+            "properties" to JsonObject(mapOf("layer" to JsonPrimitive(MeasuredTrace.MAP_SOURCE))),
+            "geometry" to JsonObject(mapOf("type" to JsonPrimitive(kind),"coordinates" to coordinates))))
+        fun legacyCollection(features: List<JsonObject>) = JsonObject(mapOf(
+            "type" to JsonPrimitive("FeatureCollection"),"features" to JsonArray(features))).toString()
+        val first=listOf(GeoPoint(-0.0,1.23456789e-7),GeoPoint(45.0000000001,-122.123456789))
+        val second=listOf(GeoPoint(48.123456789,2.3),GeoPoint(48.2,2.300000001))
+        val segments=listOf(emptyList(),first,listOf(GeoPoint(46.0,6.0)),second)
+        val expected=legacyCollection(listOf(first,second).map { segment -> legacyFeature("LineString",
+            JsonArray(segment.map { JsonArray(listOf(JsonPrimitive(it.lon),JsonPrimitive(it.lat))) })) })
+        assertEquals(expected,MeasuredTrace.geoJson(segments))
+        var checks=0
+        assertEquals(expected,MeasuredTrace.geoJson(segments) { checks++ })
+        assertTrue(checks>=segments.size+segments.sumOf { it.size })
+        val anchors=first+GeoPoint(Double.NaN,5.0)+second
+        val expectedAnchors=legacyCollection(anchors.filter { it.valid() }.map {
+            legacyFeature("Point",JsonArray(listOf(JsonPrimitive(it.lon),JsonPrimitive(it.lat)))) })
+        assertEquals(expectedAnchors,MeasuredTrace.anchorJson(anchors))
+        assertEquals(expectedAnchors,MeasuredTrace.anchorJson(anchors) {})
+        assertEquals(legacyCollection(emptyList()),MeasuredTrace.geoJson(emptyList()))
+        assertEquals(legacyCollection(emptyList()),MeasuredTrace.anchorJson(emptyList()))
+    }
+
+    @Test fun aCancelledDenseTraceStopsInsideEncodingWithoutReturningAPartialOrChangingTheSource() {
+        val dense=List(20000) { GeoPoint(45.0+it*0.000001,6.0+it*0.000001) }
+        val before=dense.toList()
+        for(anchor in listOf(false,true)) {
+            val stop=java.util.concurrent.CancellationException("Synthetic renderer cancellation")
+            var checks=0
+            val thrown=assertThrows(java.util.concurrent.CancellationException::class.java) {
+                val checkpoint={ if(++checks==123) throw stop }
+                if(anchor) MeasuredTrace.anchorJson(dense,checkpoint) else MeasuredTrace.geoJson(listOf(dense),checkpoint)
+            }
+            assertSame(stop,thrown)
+            assertEquals(123,checks)
+            assertTrue(checks<dense.size)
+            assertEquals(before,dense)
+        }
+    }
+
 }

@@ -20,8 +20,11 @@ class RunZoneUnitsIntegrationTest {
         assertNull(RunTrainingZones.fromShuttle(8, 100, 1))
     }
 
-    @Test fun unqualifiedCooperConversionAndMissingReferenceProduceNoZone() {
-        assertNull(RunTrainingZones.fromCooper(2800.0, 1))
+    @Test fun qualifiedD44CooperUsesFourteenKmhAndMissingReferenceProducesNoZone() {
+        val reference = RunTrainingZones.fromCooper(2800.0, 1)!!
+        assertEquals(14.0, reference.vmaKmh, 1e-12)
+        val interval = RunTrainingZones.paceWindow(reference, RunTrainingZones.ZoneKind.VMA)!!
+        assertEquals(257, interval.fastestSecondsPerKm); assertEquals(271, interval.slowestSecondsPerKm)
         assertTrue(RunTrainingZones.allWindows(null).isEmpty())
     }
 }

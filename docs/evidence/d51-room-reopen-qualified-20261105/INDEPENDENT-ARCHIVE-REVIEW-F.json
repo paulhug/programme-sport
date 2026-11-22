@@ -1,0 +1,26 @@
+{
+  "reviewedUtc": "2026-11-05T11:34:40.870288+00:00",
+  "verdict": "FAVORABLE_BOUNDED",
+  "source": "31d4e0dbdd484707dca0e868577a26883b66077b",
+  "tree": "3ef629622a0e7cd53a7cd89274e2dfb8d7c68d46",
+  "archiveSha256": "e3ffcc7bca8859a65dec2d622a0712abf709f903cd077fcc6855de2bb13c302b",
+  "originalMembersByteExact": 34,
+  "actualExit": {
+    "exitCode": 0,
+    "source": "31d4e0dbdd484707dca0e868577a26883b66077b",
+    "finishedUtc": "2026-11-05T11:31:04.773296+00:00",
+    "capturedBy": "actual subprocess.wait, persisted before any source/XML parsing"
+  },
+  "cases": {
+    "PASS": 1,
+    "FAIL": 0,
+    "ERROR": 0,
+    "SKIP": 0
+  },
+  "limits": [
+    "One actual form/AppModel/Repository/file Room close-reopen test",
+    "Provider and encryption key fixtures; not real HC/OS permission or process death",
+    "Native compile/Lint NOT_SELECTED here; separate e634 receipt retained"
+  ],
+  "rootDocsReview": "Room1 and native e634 separate exact rows; D52 developing only; no new full/private visa claimed"
+}

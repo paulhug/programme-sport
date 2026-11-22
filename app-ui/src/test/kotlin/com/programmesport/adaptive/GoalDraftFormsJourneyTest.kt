@@ -19,7 +19,8 @@ import org.robolectric.annotation.GraphicsMode
 class GoalDraftFormsJourneyTest {
     @get:Rule val compose=createComposeRule()
     private fun field(label:String,value:String)=compose.onNodeWithText(label).performScrollTo().performTextReplacement(value)
-    private fun fixed(text:String)=compose.onNodeWithText(text).assertIsDisplayed().performClick()
+    // Form actions share the form's single scroll (Forms.kt): reach them, then require them displayed.
+    private fun fixed(text:String)=compose.onNodeWithText(text).also { node -> runCatching { node.performScrollTo() } }.assertIsDisplayed().performClick()
 
     @Test fun `exercise draft and open discard survive restoration without creating an objective`() {
         val restoration=StateRestorationTester(compose)
@@ -29,17 +30,24 @@ class GoalDraftFormsJourneyTest {
         restoration.setContent {MaterialTheme {
             ExerciseGoalForm(null,pack,pack.equipment,{dismissed++}) {saves++}
         }}
+        field("Rechercher un exercice", "traction")
+        compose.onNodeWithTag("choice-Exercice").performScrollTo().performClick()
+        compose.onNodeWithText("Tractions pronation").performClick()
+        compose.onNodeWithTag("choice-Performance suivie").performScrollTo().performClick()
+        compose.onNodeWithText("Répétitions sur une série").performClick()
+        compose.onNodeWithTag("choice-Comment compter la charge").performScrollTo().performClick()
+        compose.onNodeWithText("Poids du corps").performClick()
         field("Nom de l’objectif","Tractions contrôlées")
-        field("Cible · répétitions · facultatif","10")
+        field("Cible · répétitions","10")
         field("Fenêtre chronométrée · secondes · facultatif","120")
-        compose.onNodeWithText("Enregistrer l’objectif").assertIsDisplayed()
+        compose.onNodeWithText("Enregistrer l’objectif").also { runCatching { it.performScrollTo() } }.assertIsDisplayed()
         fixed("Fermer")
         compose.onNodeWithText("Abandonner les saisies ?").assertExists()
         restoration.emulateSavedInstanceStateRestore()
         compose.onNodeWithText("Abandonner les saisies ?").assertExists()
         fixed("Annuler")
         compose.onNodeWithText("Nom de l’objectif").performScrollTo().assertTextContains("Tractions contrôlées")
-        compose.onNodeWithText("Cible · répétitions · facultatif").performScrollTo().assertTextContains("10")
+        compose.onNodeWithText("Cible · répétitions").performScrollTo().assertTextContains("10")
         compose.onNodeWithText("Fenêtre chronométrée · secondes · facultatif").performScrollTo().assertTextContains("120")
         compose.runOnIdle {assertEquals(0,dismissed);assertEquals(0,saves)}
         fixed("Fermer")
@@ -93,7 +101,7 @@ class GoalDraftFormsJourneyTest {
         field("Distance en kilomètres","8")
         fixed("Continuer vers l’objectif")
         restoration.emulateSavedInstanceStateRestore()
-        compose.onNodeWithText("Course libre · 8 km").performScrollTo().assertExists()
+        compose.onAllNodesWithText("Course libre · 8 km").onFirst().performScrollTo().assertExists()  // title and summary both name it
         compose.onNodeWithText("Nom de l’objectif").performScrollTo().assertTextContains("Course personnelle")
         compose.onNodeWithText("Temps visé · facultatif").performScrollTo().assertTextContains("40:00")
         compose.onNodeWithText("Échéance facultative").performScrollTo().assertTextContains("26/11/2026")

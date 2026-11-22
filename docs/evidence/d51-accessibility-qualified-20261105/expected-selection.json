@@ -1,0 +1,33 @@
+{
+  "phase": "accessibility",
+  "pendingContracts": false,
+  "patterns": {
+    "app-ui": [
+      "com.programmesport.adaptive.BenchmarkHealthAccessibilityJourneyTest.ambiguousCoursesLeaveManualResultReachableAndPreservedAtLargeDark360"
+    ]
+  },
+  "expectedClasses": [
+    "com.programmesport.adaptive.BenchmarkHealthAccessibilityJourneyTest"
+  ],
+  "expectedCaseCounts": {
+    "com.programmesport.adaptive.BenchmarkHealthAccessibilityJourneyTest": 1
+  },
+  "declaredMethods": {
+    "com.programmesport.adaptive.BenchmarkHealthAccessibilityJourneyTest": [
+      "ambiguousCoursesLeaveManualResultReachableAndPreservedAtLargeDark360"
+    ]
+  },
+  "sourceFiles": {
+    "com.programmesport.adaptive.BenchmarkHealthAccessibilityJourneyTest": "app-ui/src/test/kotlin/com/programmesport/adaptive/BenchmarkHealthAccessibilityJourneyTest.kt"
+  },
+  "sdkMultiplicities": {
+    "com.programmesport.adaptive.BenchmarkHealthAccessibilityJourneyTest": 1
+  },
+  "allowedRawNames": {
+    "com.programmesport.adaptive.BenchmarkHealthAccessibilityJourneyTest": [
+      "ambiguousCoursesLeaveManualResultReachableAndPreservedAtLargeDark360"
+    ]
+  },
+  "compileAndLint": false,
+  "expectedRedStatuses": {}
+}

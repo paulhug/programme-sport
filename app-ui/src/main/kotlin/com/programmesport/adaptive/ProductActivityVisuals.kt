@@ -148,9 +148,23 @@ internal fun activityNeedsReview(activity: Activity) =
             }
         }
     }
-    Text("Touchez un sport pour son détail. La répartition compte les activités enregistrées, indépendamment de leur durée et de leur intensité.", style = MaterialTheme.typography.bodySmall)
+    Text("Touche un sport pour son détail. La répartition compte les activités enregistrées, indépendamment de leur durée et de leur intensité.", style = MaterialTheme.typography.bodySmall)
 }
 
+
+@Composable
+internal fun ActivityCourseSummary(activity: Activity) {
+    val ref = activity.course ?: return
+    val app = androidx.compose.ui.platform.LocalContext.current.applicationContext as SportApplication
+    val label by produceState<String?>(null, ref) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            app.repo.sportSnapshot(app.sessionPack).engagements.firstOrNull { it.id == ref.engagementId }?.let {
+                "${it.label} · ${java.time.Instant.ofEpochMilli(ref.occurrenceDay).atZone(java.time.ZoneId.of(it.zoneId)).toLocalDate()}"
+            } ?: "Cours conservé dans le journal"
+        }
+    }
+    Text("Cours associé : ${label ?: "lecture…"}", Modifier.testTag("activity-course-summary"), style = MaterialTheme.typography.bodyMedium)
+}
 
 /** Read the existing journal fact. No imported, declared or calculated field is completed. */
 @Composable internal fun ActivityRecordDetails(activity: Activity, pack: Pack? = null,
@@ -163,7 +177,8 @@ internal fun activityNeedsReview(activity: Activity) =
             onCorrect ?: navigation?.let { owner -> {fresh:Activity -> dismiss();owner.correct(fresh)} },
             onRemove ?: navigation?.let { owner -> {owner.remove(activity,dismiss)} },
             onOpenTrace ?: navigation?.let { owner -> {id:String -> owner.openTrace(activity,id,dismiss)} },
-            onRestoreTrace ?: navigation?.let { owner -> {dismiss();owner.restoreTrace(activity)} },dismiss)
+            onRestoreTrace ?: navigation?.let { owner -> {dismiss();owner.restoreTrace(activity)} },dismiss,
+            onGhostReplay=navigation?.ghostReplay?.let { open -> {plan:GhostReplayPlan -> open(activity,plan,dismiss)} })
         return
     }
     val navigation=LocalActivityRecordNavigation.current
@@ -173,6 +188,7 @@ internal fun activityNeedsReview(activity: Activity) =
     var diagnostic by rememberSaveable(activity.id) { mutableStateOf(false) }
     val stamp = activityDateLabel(activity)
     FormDialog("Séance et sources", dismiss) {
+        ActivityCourseSummary(activity)
         SignatureSurface(SignatureTone.CALM, Modifier.testTag("activity-record-details")) {
             if(activity.state==ActivityState.PLANNED && activity.targets.isNotEmpty() && onStartPlanned!=null) {
                 Text("Cette séance est prévue, pas réalisée. L’aperçu conserve ses charges et ses repos.")
@@ -193,10 +209,30 @@ internal fun activityNeedsReview(activity: Activity) =
             "Effort déclaré" to (activity.rpe?.let { "RPE ${number(it)} / 10" } ?: "Non renseigné"),
             "Charge portée" to (activity.carriedKg?.let { "${number(it)} kg" } ?: "Non renseignée"),
         )
-        facts.forEachIndexed { index, (label, value) ->
-            Column(Modifier.testTag("activity-record-fact-$index"), verticalArrangement=Arrangement.spacedBy(4.dp)) {
-                Text(label,style=MaterialTheme.typography.labelMedium,color=MaterialTheme.colorScheme.onSurfaceVariant)
-                Text(value,style=MaterialTheme.typography.bodyLarge)
+        // Inspiration Samsung Health (recette S21+) : grille de cartes, étiquette colorée par famille, valeur en avant.
+        val scheme = MaterialTheme.colorScheme
+        val tones = listOf(scheme.primary, scheme.tertiary, scheme.error, scheme.secondary)
+        facts.withIndex().chunked(2).forEach { row ->
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                row.forEach { (index, fact) ->
+                    val (label, value) = fact
+                    Surface(Modifier.weight(1f).testTag("activity-record-fact-$index"), shape = RoundedCornerShape(20.dp), color = scheme.surfaceContainerLow) {
+                        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text(label, style = MaterialTheme.typography.labelMedium, color = tones[index % tones.size])
+                            Text(value, style = MaterialTheme.typography.titleMedium)
+                        }
+                    }
+                }
+                if (row.size == 1) Spacer(Modifier.weight(1f))
+            }
+        }
+        val paceSeconds = activity.distanceM?.takeIf { it >= 200 }?.let { d -> (activity.activeDuration?.toDouble() ?: activity.duration?.toDouble())?.let { it / (d / 1000) } }
+        if (paceSeconds != null && paceSeconds in 120.0..1800.0) {
+            Surface(Modifier.fillMaxWidth().testTag("activity-record-pace"), shape = RoundedCornerShape(20.dp), color = scheme.surfaceContainerLow) {
+                Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text("Allure moyenne", style = MaterialTheme.typography.labelMedium, color = scheme.primary)
+                    Text("${paceSeconds.toInt() / 60}'${"%02d".format(paceSeconds.toInt() % 60)}\" /km", style = MaterialTheme.typography.headlineSmall)
+                }
             }
         }
         if (activity.activeDuration != null || activity.effortContinuity != EffortContinuity.PAR_DEFAULT) {
@@ -207,7 +243,7 @@ internal fun activityNeedsReview(activity: Activity) =
             }
         }
         if(activity.reviewState==ReviewState.TO_REVIEW || activity.conflicts.isNotEmpty()) Text("Activité à relire : certaines données demandent une vérification.",color=MaterialTheme.colorScheme.tertiary)
-        activity.notes?.takeIf { it.isNotBlank() }?.let { SectionHeader("Votre note"); Text(it) }
+        activity.notes?.takeIf { it.isNotBlank() }?.let { SectionHeader("Ta note"); Text(it) }
         if (activity.sets.isNotEmpty()) {
             SectionHeader("${activity.sets.size} séries enregistrées")
             activity.sets.take(seriesLimit).forEach { set ->

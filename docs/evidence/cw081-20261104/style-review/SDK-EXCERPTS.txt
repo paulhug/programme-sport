@@ -1,0 +1,239 @@
+Independent SDK source inspection: android-v13.6.1 -> c7506d6aff3800e946f89e1a51432fc22d1a6534
+
+src/mln/text/placement.cpp
+45: const CollisionGroups::CollisionGroup& CollisionGroups::get(const std::string& sourceID) {
+46:     // The predicate/groupID mechanism allows for arbitrary grouping,
+47:     // but the current interface defines one source == one group when
+48:     // crossSourceCollisions == true.
+49:     if (!crossSourceCollisions) {
+50:         if (!collisionGroups.contains(sourceID)) {
+51:             uint16_t nextGroupID = ++maxGroupID;
+52:             collisionGroups.emplace(
+53:                 sourceID,
+54:                 CollisionGroup(nextGroupID,
+55:                                std::optional<Predicate>([nextGroupID](const RefIndexedSubfeature& feature) -> bool {
+56:                                    return feature.getCollisionGroupId() == nextGroupID;
+57:                                })));
+58:         }
+59:         return collisionGroups[sourceID];
+60:     } else {
+61:         static CollisionGroup nullGroup{0, std::nullopt};
+62:         return nullGroup;
+63:     }
+64: }
+201: void Placement::placeLayers(const RenderLayerReferences& layers) {
+202:     for (auto it = layers.crbegin(); it != layers.crend(); ++it) {
+203:         std::set<uint32_t> seenCrossTileIDs;
+204:         placeLayer(*it, seenCrossTileIDs);
+205:     }
+206:     commit();
+207: }
+539:         const auto& placeIconFeature = [&](const CollisionFeature& collisionFeature) {
+540:             return collisionIndex.placeFeature(collisionFeature,
+541:                                                shift,
+542:                                                posMatrix,
+543:                                                ctx.iconLabelPlaneMatrix,
+544:                                                ctx.pixelRatio,
+545:                                                placedSymbol,
+546:                                                ctx.scale,
+547:                                                fontSize,
+548:                                                ctx.iconAllowOverlap,
+549:                                                ctx.pitchTextWithMap,
+550:                                                showCollisionBoxes,
+551:                                                ctx.avoidEdges,
+552:                                                collisionGroup.second,
+553:                                                iconBoxes);
+554:         };
+555: 
+556:         std::pair<bool, bool> placedIcon;
+557:         if (placedVerticalText.first && symbolInstance.getVerticalIconCollisionFeature()) {
+558:             placedIcon = placedVerticalIcon = placeIconFeature(*symbolInstance.getVerticalIconCollisionFeature());
+559:         } else {
+560:             placedIcon = placeIconFeature(symbolInstance.getIconCollisionFeature());
+561:         }
+562:         placeIcon = placedIcon.first;
+563:         offscreen &= placedIcon.second;
+564:     }
+565: 
+566:     const bool iconWithoutText = !symbolInstance.hasText() || ctx.getLayout().get<TextOptional>();
+567:     const bool textWithoutIcon = !symbolInstance.hasIcon() || ctx.getLayout().get<IconOptional>();
+568: 
+569:     // combine placements for icon and text
+570:     if (!iconWithoutText && !textWithoutIcon) {
+571:         placeText = placeIcon = placeText && placeIcon;
+572:     } else if (!textWithoutIcon) {
+573:         placeText = placeText && placeIcon;
+574:     } else if (!iconWithoutText) {
+575:         placeIcon = placeText && placeIcon;
+576:     }
+577: 
+578:     if (placeText) {
+579:         if (placedVerticalText.first && symbolInstance.getVerticalTextCollisionFeature()) {
+580:             collisionIndex.insertFeature(*symbolInstance.getVerticalTextCollisionFeature(),
+581:                                          textBoxes,
+582:                                          ctx.getLayout().get<TextIgnorePlacement>(),
+583:                                          bucket.bucketInstanceId,
+584:                                          collisionGroup.first);
+585:         } else {
+586:             collisionIndex.insertFeature(symbolInstance.getTextCollisionFeature(),
+587:                                          textBoxes,
+588:                                          ctx.getLayout().get<TextIgnorePlacement>(),
+589:                                          bucket.bucketInstanceId,
+590:                                          collisionGroup.first);
+591:         }
+592:     }
+593: 
+594:     if (placeIcon) {
+595:         if (placedVerticalIcon.first && symbolInstance.getVerticalIconCollisionFeature()) {
+596:             collisionIndex.insertFeature(*symbolInstance.getVerticalIconCollisionFeature(),
+597:                                          iconBoxes,
+598:                                          ctx.getLayout().get<IconIgnorePlacement>(),
+599:                                          bucket.bucketInstanceId,
+600:                                          collisionGroup.first);
+601:         } else {
+602:             collisionIndex.insertFeature(symbolInstance.getIconCollisionFeature(),
+603:                                          iconBoxes,
+604:                                          ctx.getLayout().get<IconIgnorePlacement>(),
+605:                                          bucket.bucketInstanceId,
+606:                                          collisionGroup.first);
+607:         }
+
+src/mln/renderer/layers/render_symbol_layer.cpp
+164: 
+165:     if (hasFormatSectionOverrides) {
+166:         SymbolLayerPaintPropertyOverrides::setOverrides(layout, evaluated);
+167:     }
+168: 
+169:     auto hasIconOpacity = evaluated.get<style::IconColor>().constantOr(Color::black()).a > 0 ||
+170:                           evaluated.get<style::IconHaloColor>().constantOr(Color::black()).a > 0;
+171:     auto hasTextOpacity = evaluated.get<style::TextColor>().constantOr(Color::black()).a > 0 ||
+172:                           evaluated.get<style::TextHaloColor>().constantOr(Color::black()).a > 0;
+173: 
+174:     passes = ((evaluated.get<style::IconOpacity>().constantOr(1) > 0 && hasIconOpacity && iconSize > 0) ||
+175:               (evaluated.get<style::TextOpacity>().constantOr(1) > 0 && hasTextOpacity && textSize > 0))
+176:                  ? RenderPass::Translucent
+177:                  : RenderPass::None;
+178:     properties->renderPasses = mln::underlying_type(passes);
+179:     evaluatedProperties = std::move(properties);
+
+src/mln/layout/symbol_layout.cpp
+726:         // if feature has icon, get sprite atlas position
+727:         SymbolContent iconType{SymbolContent::None};
+728:         if (feature.icon) {
+729:             auto image = imageMap.find(feature.icon->id());
+730:             if (image != imageMap.end()) {
+731:                 iconType = SymbolContent::IconRGBA;
+732:                 shapedIcon = PositionedIcon::shapeIcon(imagePositions.at(feature.icon->id()),
+733:                                                        layout->evaluate<IconOffset>(zoom, feature, canonicalID),
+734:                                                        layout->evaluate<IconAnchor>(zoom, feature, canonicalID));
+735:                 if (image->second->sdf) {
+736:                     iconType = SymbolContent::IconSDF;
+737:                 }
+738:                 if (image->second->pixelRatio != pixelRatio) {
+739:                     iconsNeedLinear = true;
+740:                 } else if (layout->get<IconRotate>().constantOr(1) != 0) {
+741:                     iconsNeedLinear = true;
+742:                 }
+743:             }
+744:         }
+745: 
+746:         // if either shapedText or icon position is present, add the feature
+747:         const Shaping& defaultShaping = getDefaultHorizontalShaping(shapedTextOrientations);
+748:         iconsInText |= defaultShaping && defaultShaping.iconsInText;
+749:         if (defaultShaping || shapedIcon) {
+750:             addFeature(std::distance(features.begin(), it),
+751:                        feature,
+752:                        shapedTextOrientations,
+753:                        std::move(shapedIcon),
+754:                        imageMap,
+
+src/mln/text/shaping.cpp
+71: PositionedIcon PositionedIcon::shapeIcon(const ImagePosition& image,
+72:                                          const std::array<float, 2>& iconOffset,
+73:                                          style::SymbolAnchorType iconAnchor) {
+74:     AnchorAlignment anchorAlign = AnchorAlignment::getAnchorAlignment(iconAnchor);
+75:     float dx = iconOffset[0];
+76:     float dy = iconOffset[1];
+77:     float left = dx - image.displaySize()[0] * anchorAlign.horizontalAlign;
+78:     float right = left + image.displaySize()[0];
+79:     float top = dy - image.displaySize()[1] * anchorAlign.verticalAlign;
+80:     float bottom = top + image.displaySize()[1];
+81: 
+82:     Padding collisionPadding;
+83:     if (image.content) {
+84:         auto& content = *image.content;
+85:         const auto pixelRatio = image.pixelRatio;
+86:         collisionPadding.left = content.left / pixelRatio;
+87:         collisionPadding.top = content.top / pixelRatio;
+88:         collisionPadding.right = image.displaySize()[0] - content.right / pixelRatio;
+89:         collisionPadding.bottom = image.displaySize()[1] - content.bottom / pixelRatio;
+90:     }
+91: 
+92:     return PositionedIcon{image, top, bottom, left, right, collisionPadding};
+
+src/mln/style/image_impl.cpp
+35: Image::Impl::Impl(std::string id_,
+36:                   PremultipliedImage&& image_,
+37:                   const float pixelRatio_,
+38:                   bool sdf_,
+39:                   ImageStretches stretchX_,
+40:                   ImageStretches stretchY_,
+41:                   std::optional<ImageContent> content_,
+42:                   std::optional<TextFit> textFitWidth_,
+43:                   std::optional<TextFit> textFitHeight_)
+44:     : id(std::move(id_)),
+45:       image(std::move(image_)),
+46:       pixelRatio(pixelRatio_),
+47:       sdf(sdf_),
+48:       stretchX(std::move(stretchX_)),
+49:       stretchY(std::move(stretchY_)),
+50:       content(std::move(content_)),
+51:       textFitWidth(std::move(textFitWidth_)),
+52:       textFitHeight(std::move(textFitHeight_)) {
+53:     if (!image.valid()) {
+54:         throw util::StyleImageException("dimensions may not be zero");
+55:     } else if (pixelRatio <= 0) {
+56:         throw util::StyleImageException("pixelRatio may not be <= 0");
+57:     } else if (!validateStretch(stretchX, static_cast<float>(image.size.width))) {
+58:         throw util::StyleImageException("stretchX is out of bounds or overlapping");
+59:     } else if (!validateStretch(stretchY, static_cast<float>(image.size.height))) {
+60:         throw util::StyleImageException("stretchY is out of bounds or overlapping");
+61:     } else if (content && !validateContent(*content, image.size)) {
+62:         throw util::StyleImageException("content area is invalid");
+63:     }
+64: }
+
+src/mln/renderer/image_manager.cpp
+46: 
+47: void ImageManager::addImage(Immutable<style::Image::Impl> image_) {
+48:     std::scoped_lock readLock(rwLock);
+49:     assert(!images.contains(image_->id));
+50: 
+51:     // Increase cache size if requested image was provided.
+52:     if (requestedImages.contains(image_->id)) {
+53:         requestedImagesCacheSize += image_->image.bytes();
+54:     }
+55: 
+56:     availableImages.emplace(image_->id);
+57:     images.emplace(image_->id, std::move(image_));
+58: }
+59: 
+60: bool ImageManager::updateImage(Immutable<style::Image::Impl> image_) {
+61:     std::scoped_lock readWriteLock(rwLock);
+62: 
+
+include/mln/util/image.hpp
+54:         o.size.width = o.size.height = 0;
+55:         return *this;
+56:     }
+57: 
+58:     friend bool operator==(const Image& lhs, const Image& rhs) {
+59:         return std::equal(lhs.data.get(), lhs.data.get() + lhs.bytes(), rhs.data.get(), rhs.data.get() + rhs.bytes());
+60:     }
+61: 
+62:     friend bool operator!=(const Image& lhs, const Image& rhs) { return !(lhs == rhs); }
+63: 
+64:     bool valid() const { return !size.isEmpty() && data != nullptr; }
+65: 
+66:     template <typename T = Image>
+

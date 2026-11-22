@@ -1,0 +1,33 @@
+{
+  "base": "8f6d13628da50a0b129f45f19571873b9b79cd1a",
+  "patchSha256": "8c96ee8096d86596f72f6b8d8afae55a1ed1ea5975199763fac1606958be332d",
+  "class": "com.programmesport.regional.RegionalMapTest",
+  "originalFull": {
+    "tests": 10,
+    "failures": 1,
+    "errors": 0,
+    "xml": "original-full-red-RegionalMapTest.xml"
+  },
+  "patchedCli": {
+    "tests": 10,
+    "failures": 0,
+    "errors": 0,
+    "compileExitCode": 0,
+    "testExitCode": 0
+  },
+  "productionJars": {
+    "/workspace/reception-guard/engine-core/build/libs/engine-core.jar": "dfb3421c80a9912736fcae53742e6d825abccac62aa75d4310bce67ded5f5f80",
+    "/workspace/reception-guard/domain-model/build/libs/domain-model.jar": "57d33b61be94006f250c8da35021a262273670027920a8b6b5ab86002f2ca35b"
+  },
+  "inputsUnchanged": true,
+  "testOnly": true,
+  "gradleRun": false,
+  "centralModified": false,
+  "caseIdentityProof": {
+    "file": "case-identities.json",
+    "sha256": "f4432cc9ac7e7920f7d82c1fd5f43bb3d39113b0c2c463c0128f0080e2932111",
+    "exactSameTenAsOriginalXml": true,
+    "duplicates": 0,
+    "testsExecutedByDiscovery": 0
+  }
+}

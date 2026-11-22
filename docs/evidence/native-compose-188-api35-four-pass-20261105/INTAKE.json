@@ -1,0 +1,508 @@
+{
+  "status": "ORIGINAL_ARTIFACT_RECEIVED",
+  "run": 41964683975,
+  "source": "188e54a134feae600f8f62a5d4db307dad67e633",
+  "runConclusion": "success",
+  "artifactId": 13388647859,
+  "artifactSha256": "44776d6f7e5ca2499d478699e47028d984c5f3c4e8223e1bae340dece25d07ac",
+  "apiDigestMatches": true,
+  "zipSafety": {
+    "members": 36,
+    "uncompressedBytes": 1258087,
+    "pathsSafe": true
+  },
+  "summaryPath": "/workspace/native-ci-compose-api35-run41964683975/extracted/programme-sport/programme-sport/build/reports/native-compose-api35-ci/summary.json",
+  "summarySha256": "9347f55d62300a699ec6642bbc90f94316fad2a0e5a5992557270c560ef21dbe",
+  "summaryStatus": "NON_REPRODUCTION_NO_CULPRIT",
+  "receivedSdkLink": {
+    "sdkApi34": {
+      "source": "a174154f77d4eb5589938fce24b4aeda2547cc5b",
+      "summarySha256": "9218da48502db0a7432c241460b3b1a6e1a32b983b01eb8d28309572315912af",
+      "provenanceSha256": "2e8fc3c4850f777d11e2cd591015a7380f2d4f3a5af674b2e8e0e12326093229",
+      "rootVerifiedRun": 41951104823,
+      "rootReceivedArtifactSha256": "f14e2176f81a05c56cf54737a20f8cb4a270ba41995524dab90dbf45de5c2f18",
+      "independentAuthenticationClaim": false
+    },
+    "composeApi34": {
+      "source": "0f283ba2dc21a0d1b90ec72359634b312ef77090",
+      "runId": 41958882742,
+      "summarySha256": "479d118b67213294f2e3578b7ea14bfd0cf25a0fd7e2706d07000e1a0124f2f7",
+      "provenanceSha256": "3ce3947b17c405bc3e974e1069642883602040243366d84d7305e5efb3f2cb09",
+      "artifactSha256": "b4387c9cf1f2ae8c7d8a34dc689d6b73c0714646206ca292437b91ec7c6164ad"
+    },
+    "independentAuthenticationClaim": false
+  },
+  "rows": [
+    {
+      "index": 0,
+      "source": "02a9f791cd0153d42258afa4032842a6c8d0e43a",
+      "repeat": 0,
+      "reportedVerdict": "PASS",
+      "originalParserVerdict": "PASS",
+      "summaryVerdictMatchesRaw": true,
+      "summaryReceiptMatchesRaw": true,
+      "statusKeyCount": 1,
+      "instrumentationExit": 0,
+      "junitOk1Count": 1,
+      "callbackElapsedNs": 2125501252,
+      "testPid": 2596,
+      "mainPid": 2596,
+      "stageAtDeadline": "MAP_READY_CALLBACK",
+      "failureClass": null,
+      "productionCallbackSeparatelyObserved": false,
+      "disk": {
+        "kind": "recovery_disk_preflight",
+        "observed": {
+          "workspace": {
+            "path": "/home/runner/work/programme-sport/programme-sport",
+            "freeBytes": 15138463744
+          },
+          "avdFilesystem": {
+            "path": "/home/runner/work/_temp/native-compose-api35-ci-avds",
+            "freeBytes": 15138463744
+          }
+        },
+        "requiredFreeBytes": 8500000000,
+        "ready": true,
+        "emulatorPartitionChanged": false,
+        "deletionPerformed": false
+      },
+      "kvm": {
+        "kind": "recovery_kvm_preflight",
+        "path": "/dev/kvm",
+        "currentUid": 1001,
+        "repairAttempted": false,
+        "setfaclExit": null,
+        "ready": true,
+        "causeOfPriorPermissionLoss": "UNKNOWN",
+        "before": {
+          "characterDevice": true,
+          "symlink": false,
+          "mode": "0o660",
+          "uid": 0,
+          "gid": 993,
+          "identity": [
+            7,
+            442,
+            2792
+          ],
+          "readWrite": true,
+          "acl": "user::rw-\nuser:1001:rw-\ngroup::rw-\nmask::rw-\nother::---\n\n",
+          "aclExit": 0,
+          "openReturned": true,
+          "openSucceeded": true,
+          "openErrno": null,
+          "fstatErrno": null,
+          "closeSucceeded": true,
+          "closeErrno": null,
+          "openedIdentity": [
+            7,
+            442,
+            2792
+          ]
+        },
+        "after": {
+          "characterDevice": true,
+          "symlink": false,
+          "mode": "0o660",
+          "uid": 0,
+          "gid": 993,
+          "identity": [
+            7,
+            442,
+            2792
+          ],
+          "readWrite": true,
+          "acl": "user::rw-\nuser:1001:rw-\ngroup::rw-\nmask::rw-\nother::---\n\n",
+          "aclExit": 0,
+          "openReturned": true,
+          "openSucceeded": true,
+          "openErrno": null,
+          "fstatErrno": null,
+          "closeSucceeded": true,
+          "closeErrno": null,
+          "openedIdentity": [
+            7,
+            442,
+            2792
+          ]
+        },
+        "postRepairRechecked": false,
+        "deviceIdentityStable": true
+      },
+      "apks": [
+        {
+          "name": "app-ui-debug.apk",
+          "sha256": "93acb1fbaeea5bb3993c31029c5acf07cd949f13d979f2f08b501c01676ebd27",
+          "bytes": 197335722
+        },
+        {
+          "name": "app-ui-debug-androidTest.apk",
+          "sha256": "30caddb73287d406358c2c2f1164578b91ba9d7df46dffc7decb4b5579e2b628",
+          "bytes": 4603693
+        }
+      ],
+      "buildReused": false,
+      "rawHashes": {
+        "instrumentation.txt": "68702a44ab8c18adab646c22988ac12b1eba28da2351b037fc0f6688783c94d7",
+        "logcat.txt": "e333fc49015d0343793658b88c841f4baf7c7b4d7e7ecd7457eaf1b6da14fccd"
+      },
+      "diskVerified": true,
+      "kvmVerified": true,
+      "protocolEvidenceReady": true
+    },
+    {
+      "index": 1,
+      "source": "02a9f791cd0153d42258afa4032842a6c8d0e43a",
+      "repeat": 1,
+      "reportedVerdict": "PASS",
+      "originalParserVerdict": "PASS",
+      "summaryVerdictMatchesRaw": true,
+      "summaryReceiptMatchesRaw": true,
+      "statusKeyCount": 1,
+      "instrumentationExit": 0,
+      "junitOk1Count": 1,
+      "callbackElapsedNs": 1476820161,
+      "testPid": 2566,
+      "mainPid": 2566,
+      "stageAtDeadline": "MAP_READY_CALLBACK",
+      "failureClass": null,
+      "productionCallbackSeparatelyObserved": false,
+      "disk": {
+        "kind": "recovery_disk_preflight",
+        "observed": {
+          "workspace": {
+            "path": "/home/runner/work/programme-sport/programme-sport",
+            "freeBytes": 15138095104
+          },
+          "avdFilesystem": {
+            "path": "/home/runner/work/_temp/native-compose-api35-ci-avds",
+            "freeBytes": 15138095104
+          }
+        },
+        "requiredFreeBytes": 8500000000,
+        "ready": true,
+        "emulatorPartitionChanged": false,
+        "deletionPerformed": false
+      },
+      "kvm": {
+        "kind": "recovery_kvm_preflight",
+        "path": "/dev/kvm",
+        "currentUid": 1001,
+        "repairAttempted": true,
+        "setfaclExit": 0,
+        "ready": true,
+        "causeOfPriorPermissionLoss": "UNKNOWN",
+        "before": {
+          "characterDevice": true,
+          "symlink": false,
+          "mode": "0o660",
+          "uid": 0,
+          "gid": 993,
+          "identity": [
+            7,
+            442,
+            2792
+          ],
+          "readWrite": false,
+          "acl": "user::rw-\ngroup::rw-\nmask::rw-\nother::---\n\n",
+          "aclExit": 0,
+          "openReturned": false,
+          "openSucceeded": false,
+          "openErrno": 13,
+          "fstatErrno": null,
+          "closeSucceeded": null,
+          "closeErrno": null
+        },
+        "after": {
+          "characterDevice": true,
+          "symlink": false,
+          "mode": "0o660",
+          "uid": 0,
+          "gid": 993,
+          "identity": [
+            7,
+            442,
+            2792
+          ],
+          "readWrite": true,
+          "acl": "user::rw-\nuser:1001:rw-\ngroup::rw-\nmask::rw-\nother::---\n\n",
+          "aclExit": 0,
+          "openReturned": true,
+          "openSucceeded": true,
+          "openErrno": null,
+          "fstatErrno": null,
+          "closeSucceeded": true,
+          "closeErrno": null,
+          "openedIdentity": [
+            7,
+            442,
+            2792
+          ]
+        },
+        "postRepairRechecked": true,
+        "deviceIdentityStable": true
+      },
+      "apks": [
+        {
+          "name": "app-ui-debug.apk",
+          "sha256": "93acb1fbaeea5bb3993c31029c5acf07cd949f13d979f2f08b501c01676ebd27",
+          "bytes": 197335722
+        },
+        {
+          "name": "app-ui-debug-androidTest.apk",
+          "sha256": "30caddb73287d406358c2c2f1164578b91ba9d7df46dffc7decb4b5579e2b628",
+          "bytes": 4603693
+        }
+      ],
+      "buildReused": true,
+      "rawHashes": {
+        "instrumentation.txt": "32c760b42d1b634860fb98860e95b524e7d79d25a9fb76ba5579959f2ec93f11",
+        "logcat.txt": "ff9e658c2f07894831d74c8441cd3083fda9d1956b41571b77cde8bfcb7ccbfb"
+      },
+      "diskVerified": true,
+      "kvmVerified": true,
+      "protocolEvidenceReady": true
+    },
+    {
+      "index": 2,
+      "source": "f220864f5f3cea81e64e2f42c48843a61ff28fa2",
+      "repeat": 0,
+      "reportedVerdict": "PASS",
+      "originalParserVerdict": "PASS",
+      "summaryVerdictMatchesRaw": true,
+      "summaryReceiptMatchesRaw": true,
+      "statusKeyCount": 1,
+      "instrumentationExit": 0,
+      "junitOk1Count": 1,
+      "callbackElapsedNs": 1851402303,
+      "testPid": 2570,
+      "mainPid": 2570,
+      "stageAtDeadline": "MAP_READY_CALLBACK",
+      "failureClass": null,
+      "productionCallbackSeparatelyObserved": false,
+      "disk": {
+        "kind": "recovery_disk_preflight",
+        "observed": {
+          "workspace": {
+            "path": "/home/runner/work/programme-sport/programme-sport",
+            "freeBytes": 15120818176
+          },
+          "avdFilesystem": {
+            "path": "/home/runner/work/_temp/native-compose-api35-ci-avds",
+            "freeBytes": 15120818176
+          }
+        },
+        "requiredFreeBytes": 8500000000,
+        "ready": true,
+        "emulatorPartitionChanged": false,
+        "deletionPerformed": false
+      },
+      "kvm": {
+        "kind": "recovery_kvm_preflight",
+        "path": "/dev/kvm",
+        "currentUid": 1001,
+        "repairAttempted": true,
+        "setfaclExit": 0,
+        "ready": true,
+        "causeOfPriorPermissionLoss": "UNKNOWN",
+        "before": {
+          "characterDevice": true,
+          "symlink": false,
+          "mode": "0o660",
+          "uid": 0,
+          "gid": 993,
+          "identity": [
+            7,
+            442,
+            2792
+          ],
+          "readWrite": false,
+          "acl": "user::rw-\ngroup::rw-\nmask::rw-\nother::---\n\n",
+          "aclExit": 0,
+          "openReturned": false,
+          "openSucceeded": false,
+          "openErrno": 13,
+          "fstatErrno": null,
+          "closeSucceeded": null,
+          "closeErrno": null
+        },
+        "after": {
+          "characterDevice": true,
+          "symlink": false,
+          "mode": "0o660",
+          "uid": 0,
+          "gid": 993,
+          "identity": [
+            7,
+            442,
+            2792
+          ],
+          "readWrite": true,
+          "acl": "user::rw-\nuser:1001:rw-\ngroup::rw-\nmask::rw-\nother::---\n\n",
+          "aclExit": 0,
+          "openReturned": true,
+          "openSucceeded": true,
+          "openErrno": null,
+          "fstatErrno": null,
+          "closeSucceeded": true,
+          "closeErrno": null,
+          "openedIdentity": [
+            7,
+            442,
+            2792
+          ]
+        },
+        "postRepairRechecked": true,
+        "deviceIdentityStable": true
+      },
+      "apks": [
+        {
+          "name": "app-ui-debug.apk",
+          "sha256": "c166c36cfc2cc6253cb783e18c83e4cc6df7c717561ff29de1eacdbd3529508b",
+          "bytes": 197417642
+        },
+        {
+          "name": "app-ui-debug-androidTest.apk",
+          "sha256": "3d5d3573e0804be1e4ec4d2bb02276f908065fe0df1944f039a45ff174b02afa",
+          "bytes": 4615801
+        }
+      ],
+      "buildReused": false,
+      "rawHashes": {
+        "instrumentation.txt": "100e193888242ee7d212a43c10f95b0f342524cb6e462a1f35cb068e7f61a1d0",
+        "logcat.txt": "2a22ac2ce190bd03bae5f26c6e758abd8d9b17f100974af7d58b7aac03a00b6c"
+      },
+      "diskVerified": true,
+      "kvmVerified": true,
+      "protocolEvidenceReady": true
+    },
+    {
+      "index": 3,
+      "source": "f220864f5f3cea81e64e2f42c48843a61ff28fa2",
+      "repeat": 1,
+      "reportedVerdict": "PASS",
+      "originalParserVerdict": "PASS",
+      "summaryVerdictMatchesRaw": true,
+      "summaryReceiptMatchesRaw": true,
+      "statusKeyCount": 1,
+      "instrumentationExit": 0,
+      "junitOk1Count": 1,
+      "callbackElapsedNs": 1979517391,
+      "testPid": 2726,
+      "mainPid": 2726,
+      "stageAtDeadline": "MAP_READY_CALLBACK",
+      "failureClass": null,
+      "productionCallbackSeparatelyObserved": false,
+      "disk": {
+        "kind": "recovery_disk_preflight",
+        "observed": {
+          "workspace": {
+            "path": "/home/runner/work/programme-sport/programme-sport",
+            "freeBytes": 15120551936
+          },
+          "avdFilesystem": {
+            "path": "/home/runner/work/_temp/native-compose-api35-ci-avds",
+            "freeBytes": 15120551936
+          }
+        },
+        "requiredFreeBytes": 8500000000,
+        "ready": true,
+        "emulatorPartitionChanged": false,
+        "deletionPerformed": false
+      },
+      "kvm": {
+        "kind": "recovery_kvm_preflight",
+        "path": "/dev/kvm",
+        "currentUid": 1001,
+        "repairAttempted": true,
+        "setfaclExit": 0,
+        "ready": true,
+        "causeOfPriorPermissionLoss": "UNKNOWN",
+        "before": {
+          "characterDevice": true,
+          "symlink": false,
+          "mode": "0o660",
+          "uid": 0,
+          "gid": 993,
+          "identity": [
+            7,
+            442,
+            2792
+          ],
+          "readWrite": false,
+          "acl": "user::rw-\ngroup::rw-\nmask::rw-\nother::---\n\n",
+          "aclExit": 0,
+          "openReturned": false,
+          "openSucceeded": false,
+          "openErrno": 13,
+          "fstatErrno": null,
+          "closeSucceeded": null,
+          "closeErrno": null
+        },
+        "after": {
+          "characterDevice": true,
+          "symlink": false,
+          "mode": "0o660",
+          "uid": 0,
+          "gid": 993,
+          "identity": [
+            7,
+            442,
+            2792
+          ],
+          "readWrite": true,
+          "acl": "user::rw-\nuser:1001:rw-\ngroup::rw-\nmask::rw-\nother::---\n\n",
+          "aclExit": 0,
+          "openReturned": true,
+          "openSucceeded": true,
+          "openErrno": null,
+          "fstatErrno": null,
+          "closeSucceeded": true,
+          "closeErrno": null,
+          "openedIdentity": [
+            7,
+            442,
+            2792
+          ]
+        },
+        "postRepairRechecked": true,
+        "deviceIdentityStable": true
+      },
+      "apks": [
+        {
+          "name": "app-ui-debug.apk",
+          "sha256": "c166c36cfc2cc6253cb783e18c83e4cc6df7c717561ff29de1eacdbd3529508b",
+          "bytes": 197417642
+        },
+        {
+          "name": "app-ui-debug-androidTest.apk",
+          "sha256": "3d5d3573e0804be1e4ec4d2bb02276f908065fe0df1944f039a45ff174b02afa",
+          "bytes": 4615801
+        }
+      ],
+      "buildReused": true,
+      "rawHashes": {
+        "instrumentation.txt": "0905397be7e742d10dea0bc0676f1028b3eee0c574ab7e05215aeb88817a3aea",
+        "logcat.txt": "e33aa31f4bc45357e9ff4ab5f7c54d1f1d59ced2b0e2a3391faffd2a3b87ef2b"
+      },
+      "diskVerified": true,
+      "kvmVerified": true,
+      "protocolEvidenceReady": true
+    }
+  ],
+  "fourComposePassesEstablished": true,
+  "workflowSucceeded": true,
+  "boundedComposeNonReproductionEstablished": true,
+  "realWriterPixelsOrD50OrS21Admission": false,
+  "classificationUsesExactRunParser": {
+    "source": "188e54a134feae600f8f62a5d4db307dad67e633",
+    "sha256": {
+      "native_compose_api35_ci.py": "35022ee28e355f9829eb7ddd78a78f7c11c2142eb69d7c034e407749e6f7d033",
+      "native_compose_ready_ci.py": "6e6c6f79b48ee616263cd4388d43c70910cf551196009a5225d46fd73af1843e",
+      "native_ready_recovery_ci.py": "a605f3cb768280ddf49d984424e5ffbd90ac6769f6618482d9f4a7189e86f91f",
+      "prepare_native_ready_recovery.py": "844679ab4143c2984f7277a18fa98b400a40a0454b9dbbef214874adcd4686f9"
+    }
+  },
+  "noRerunOrAdditionalNativeExecution": true
+}

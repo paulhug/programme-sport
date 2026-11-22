@@ -269,6 +269,32 @@ class OutdoorJournalJourneyTest {
         } finally {password.fill('\u0000');db.close()}
     }
 
+    @Test fun confirmedTraceDeletionRefusesChangedJournalAndAReplacementRecording()=runBlocking {
+        val (r,p)=recorded();val db=open();val repo=Repository(db)
+        try {
+            val terminal=r.state.value
+            val ticket=requireNotNull(r.commandTicket())
+            val linked=repo.confirmOutdoor(p)
+            val journal=repo.backup().entries
+            val changedJournal=runCatching {r.deleteConfirmed(p.recordingId,terminal,ticket,repo,null)}.exceptionOrNull()
+            assertTrue(changedJournal is IllegalStateException)
+            assertNotNull(r.store.metadata(p.recordingId))
+            assertEquals(terminal,r.state.value)
+            assertEquals(journal,repo.backup().entries)
+
+            now=now.plusSeconds(60)
+            r.start(OutdoorKind.WALK,"SYNTHETIC replacement B",null,null,true,true)
+            val replacement=r.state.value
+            val changedRecording=runCatching {r.deleteConfirmed(p.recordingId,terminal,ticket,repo,linked)}.exceptionOrNull()
+            assertTrue(changedRecording is IllegalStateException)
+            assertEquals(replacement,r.state.value)
+            assertNotNull(r.store.metadata(p.recordingId))
+            assertNotNull(r.store.metadata(replacement.metadata!!.id))
+            assertEquals(ticket,r.commandTicket())
+            assertEquals(journal,repo.backup().entries)
+        } finally {db.close()}
+    }
+
     @Test fun changedFingerprintDoesNotRewriteAnExistingAssociation()=runBlocking {
         val (_,p)=recorded();val db=open();val repo=Repository(db)
         try {repo.confirmOutdoor(p)

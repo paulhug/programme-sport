@@ -20,8 +20,8 @@ class RouteFailureJourneyTest {
     @get:Rule val compose=createComposeRule()
     @Test fun failedServicesNeverOfferAnInventedLoopAndRetryKeepsTheRequest() {
         val scope=CoroutineScope(SupervisorJob()+Dispatchers.Main.immediate)
-        var calls=0
-        val controller=RouteController(scope,RouteService {calls++;throw MapServiceUnavailable("Service indisponible (503)",503)})
+        val calls=mutableListOf<String>()
+        val controller=RouteController(scope,RouteService {url->calls+=url;throw MapServiceUnavailable("Service indisponible (503)",503)})
         val request=RouteRequest(GeoPoint(44.66,6.65),mode=RunMode.EASY,distanceM=5000.0,shape=RouteShape.GENERATED_LOOP)
         try {
             compose.setContent {val state by controller.state.collectAsState();MaterialTheme {RouteSearchStatus(state,controller::cancel,controller::retry)}}
@@ -29,10 +29,16 @@ class RouteFailureJourneyTest {
             compose.awaitOrDump("échec réel du service") {controller.state.value.error!=null && !controller.state.value.loading}
             compose.onNodeWithTag("route-failure-code").assertTextEquals("Service de calcul indisponible")
             assertTrue(controller.state.value.routes.isEmpty());assertNull(controller.state.value.selected)
-            val first=calls
+            // plannedRequest describes an admitted selected route, not a failed search intention.
+            assertNull(controller.plannedRequest())
+            val first=calls.toList()
+            assertTrue(first.isNotEmpty())
             compose.onNodeWithText("Réessayer avec les mêmes paramètres").performClick()
-            compose.awaitOrDump("nouvelle tentative terminée") {calls>first && !controller.state.value.loading}
-            assertEquals(request,controller.plannedRequest())
+            compose.awaitOrDump("nouvelle tentative terminée") {calls.size>first.size && !controller.state.value.loading}
+            // Compare the actual service requests, including their origin, mode, distance and seed.
+            assertEquals(first,calls.drop(first.size))
+            assertNull(controller.plannedRequest())
+            assertNull(controller.state.value.selected)
             assertTrue(controller.state.value.routes.isEmpty())
         } finally {controller.cancel();scope.cancel()}
     }

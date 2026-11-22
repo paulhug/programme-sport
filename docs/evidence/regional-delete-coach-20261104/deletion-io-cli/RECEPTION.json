@@ -1,0 +1,27 @@
+{
+  "baseline": "325775 engine source unchanged; real built engine-core.jar and domain-model.jar pinned in jar-pins.json",
+  "reproduction": {
+    "posix": "Valid READY archive under readonly directory: delete returned normally, two files remained, presenceREADY. Permissions restored in finally.",
+    "nonemptyChild": "Valid archive plus unexpected nonempty directory: delete returned normally despite residual directory; presenceABSENT after partial deletion."
+  },
+  "test": {
+    "class": "com.programmesport.regional.RegionalMapDeletionIoTest",
+    "red": "1 real JUnit failure, exit1, baseline built engine JAR",
+    "greenFinal": "1 real JUnit pass, exit0, exact proposed RegionalMapStore.after.kt compiled ahead of pinned original JAR",
+    "gradle": false
+  },
+  "patches": {
+    "production-io-failure.patch": "d8344cdf6efd20d7748be261946820c5d1298f39af283b1a6bb0ae5e3d8109e4",
+    "tests-io-failure.patch": "3c7fab8ddfdde6506a3cb08b061e75b7192006b9455e35cceafa589a4e5fdd6f"
+  },
+  "sourceHashes": {
+    "RegionalMapStore.before.kt": "b15c3fc64cf549dc444eb59c5fd0bf5dc12dbf17bdf2799a7d231eb4f9bd0c33",
+    "RegionalMapStore.after.kt": "c47982f86b9589e6d7e69b686036b8a3145bc39cc3411fbacca39b2434a83361",
+    "RegionalMapController.busy-base.kt": "9b9aa93f38b3126ec05497479b5a1eb22ac91176d228100a57e4d159466f070f",
+    "RegionalMapController.io-after.kt": "361be48ec4e3829b4227d27c9a2ec77196fdb85913c7a9f7ccbd957cd0553ba3"
+  },
+  "dependency": "Supplemental production patch applies after outdoor-delete-fix/production.patch. Supplemental test patch applies after outdoor-delete-fix/tests.patch. They do not rewrite those earlier patches.",
+  "controllerTest": "RegionalMapDeletionControllerTest.aFailedPartialRemovalRevalidatesFilesBeforeKeepingAReadySelection; real synthetic payload already removed before last failing filesystem removal, UI still old READY. Root Gradle pending.",
+  "preservation": "No central edits or Gradle/ADB. All raw baselines and original permissions restored; synthetic roots only deleted.",
+  "limits": "No S21 or Android filesystem evidence; POSIX probe is host-only, integrated engine test uses portable nonempty-directory failure with no opt-in/skip."
+}

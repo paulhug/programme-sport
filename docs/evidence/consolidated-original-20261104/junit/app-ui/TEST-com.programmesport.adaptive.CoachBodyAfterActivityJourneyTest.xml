@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.CoachBodyAfterActivityJourneyTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:18:51.481Z" hostname="9539f5c5dc39" time="8.121">
+  <properties/>
+  <testcase name="theRegionSurvivesTheDetourItOpened" classname="com.programmesport.adaptive.CoachBodyAfterActivityJourneyTest" time="6.465"/>
+  <testcase name="theCoachTellsTheRealChangeAndTheBodyShowsWhatWasRecorded" classname="com.programmesport.adaptive.CoachBodyAfterActivityJourneyTest" time="1.061"/>
+  <testcase name="theBodyAndTheCoachStayReadableAtTwoHundredPercentOnASmallScreen" classname="com.programmesport.adaptive.CoachBodyAfterActivityJourneyTest" time="0.536"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

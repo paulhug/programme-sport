@@ -36,7 +36,7 @@ fun PerformanceReferences(review: PerformanceReview, metric: PerformanceMetric, 
             }
         }
     }
-    Empty("Records de cet indicateur en contexte habituel avec technique confirmée, à la charge choisie. Le nombre de séries et les repos peuvent différer. Un record historique ne mesure pas votre niveau actuel.")
+    Empty("Records de cet indicateur en contexte habituel avec technique confirmée, à la charge choisie. Le nombre de séries et les repos peuvent différer. Un record historique ne mesure pas ton niveau actuel.")
     Empty("Ces repères couvrent l’historique et les 28 derniers jours, indépendamment du filtre de la courbe.")
     Panel("Comparaison récente") {
         val comparable = review.comparable
@@ -71,14 +71,14 @@ fun PerformanceReferences(review: PerformanceReview, metric: PerformanceMetric, 
                     "Repos réels partiellement inconnus : seuls les repos prescrits et les repos déclarés disponibles sont comparés."
                 )
             Empty(
-                "Description des résultats observés ; cet écart ne prédit pas votre prochaine performance."
+                "Description des résultats observés ; cet écart ne prédit pas ta prochaine performance."
             )
         }
     }
     Panel("Référence de travail") {
         val ref = review.workingReference
         if (ref == null)
-            Empty("Aucune séance avec dose complète, technique et marge confirmées à cette charge.")
+            Empty("Aucune séance complète et bien exécutée à cette charge pour l'instant.")
         else {
             Text("${date(ref.at)} · ${ref.key.load.label()}")
             ref.target?.let { t ->
@@ -138,7 +138,7 @@ fun QualityProgressScreen(
                 style = MaterialTheme.typography.titleLarge)
             Text("Dernier stimulus direct : ${review.state.directAt?.let(::date) ?: "non établi"}",
                 style = MaterialTheme.typography.bodyLarge)
-            Text("Le modèle décrit les activités déclarées. Votre capacité et votre récupération réelle restent distinctes de ces indices.",
+            Text("Le modèle décrit les activités déclarées. Ta capacité et ta récupération réelle restent distinctes de ces indices.",
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Choose("Qualité suivie", quality.id, pack.qualities.associate { it.id to it.name }) {
@@ -147,7 +147,7 @@ fun QualityProgressScreen(
         Panel("Stimulus et fatigue") {
             if (review.events.isEmpty()) {
                 EmptyState(SportIcons.Progress, "Pas encore de contribution",
-                    "Aucune activité enregistrée ne contribue à cette qualité. Votre capacité et votre fatigue réelle restent inconnues.",
+                    "Aucune activité enregistrée ne contribue à cette qualité. Ta capacité et ta fatigue réelle restent inconnues.",
                     "Consulter le journal", history)
             } else {
                 Text(
@@ -223,7 +223,7 @@ fun QualityProgressScreen(
                     }
                 }
             }
-            if (review.events.isEmpty()) Empty("Aucune activité contributrice enregistrée.")
+            if (review.events.isEmpty()) Empty("Aucune activité ne compte encore pour cette qualité.")
             if (review.events.size > 20)
                 Empty(
                     "Les 20 dernières activités sont affichées ; le calcul utilise tout l’historique."

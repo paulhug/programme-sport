@@ -1,0 +1,42 @@
+{
+  "source": "88b01e2dc3909e7075a02ca43cc8ebe4cb3032f3",
+  "received": "3c226c6f9",
+  "unchangedFiles": [
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/AmbitionConfigurationTest.kt",
+      "sourceBlob": "d8fa57a18a9d3a0c322bacafb9791a60fea9b5c5",
+      "receivedBlob": "d8fa57a18a9d3a0c322bacafb9791a60fea9b5c5"
+    },
+    {
+      "path": "data-local/src/main/kotlin/com/programmesport/LocalStore.kt",
+      "sourceBlob": "7369ba4590a2ece66f491bb955aa484f8f212361",
+      "receivedBlob": "7369ba4590a2ece66f491bb955aa484f8f212361"
+    },
+    {
+      "path": "domain-model/src/main/kotlin/com/programmesport/AmbitionConfiguration.kt",
+      "sourceBlob": "5eda3cbe6ffc684dc584d34a37477c376ff2ddb0",
+      "receivedBlob": "5eda3cbe6ffc684dc584d34a37477c376ff2ddb0"
+    },
+    {
+      "path": "domain-model/src/main/kotlin/com/programmesport/Model.kt",
+      "sourceBlob": "bee8fdf50284065a53c32f203fd8f889b07ec71e",
+      "receivedBlob": "bee8fdf50284065a53c32f203fd8f889b07ec71e"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/Journal.kt",
+      "sourceBlob": "49e17b0d5616863c5367b96ecf5ca9adf1029aa2",
+      "receivedBlob": "49e17b0d5616863c5367b96ecf5ca9adf1029aa2"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/chemin/c6/AmbitionProtocols.kt",
+      "sourceBlob": "e8f6dafba185e8804a1e2e6af7e9b637ea8fc9ba",
+      "receivedBlob": "e8f6dafba185e8804a1e2e6af7e9b637ea8fc9ba"
+    },
+    {
+      "path": "engine-core/src/test/kotlin/com/programmesport/chemin/c6/AmbitionProtocolsTest.kt",
+      "sourceBlob": "19dc5f1f1628bce599ec5f15b42ad55afbf0434b",
+      "receivedBlob": "19dc5f1f1628bce599ec5f15b42ad55afbf0434b"
+    }
+  ],
+  "testsReused": 19
+}

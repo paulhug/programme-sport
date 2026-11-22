@@ -9,6 +9,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.test.*
@@ -16,6 +18,8 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
 import com.programmesport.*
+import com.programmesport.map.VectorBasemapSource
+import kotlinx.serialization.json.*
 import java.io.File
 import java.net.URI
 import java.net.URLDecoder
@@ -49,15 +53,30 @@ class MapLayersTest {
     @Test
     fun overlaysUseThePublishedMatricesAndRemainAvailableAboveTheirNativeZoom() {
         assertEquals(256, rasterStyleTileSize(1f))
-        assertEquals(256, rasterStyleTileSize(3f))
+        assertEquals(128, rasterStyleTileSize(3f))
+        assertEquals(256, rasterStyleTileSize(1.5f))
         assertEquals(14, rasterSourceZoom(14.0, 1f, 0, 19))
         assertEquals(16, rasterSourceZoom(15.0, 3f, 0, 19))
         assertEquals(19, rasterSourceZoom(18.0, 3f, 0, 19))
         val sharp = routeMapStyle(listOf(MapLayer.IGN, MapLayer.OSM, MapLayer.PHOTO), null, emptyList(), null, null, emptyList(), null, false, rasterStyleTileSize(3f))
-        assertTrue(sharp.contains("\"tileSize\":256"))
+        assertTrue(sharp.contains("\"tileSize\":128"))
         assertTrue(sharp.contains("GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2"))
         assertTrue(sharp.contains("ORTHOIMAGERY.ORTHOPHOTOS"))
-        assertTrue(sharp.contains("tile.openstreetmap.org"))
+        // D-47 §1: the base selector now draws the canonical vector source; IGN/photo remain optional raster overlays.
+        val document = Codec.json.parseToJsonElement(sharp).jsonObject
+        val sources = document.getValue("sources").jsonObject
+        val vector = sources.getValue(VectorBasemapSource.SOURCE_ID).jsonObject
+        assertEquals("vector", vector.getValue("type").jsonPrimitive.content)
+        assertEquals(VectorBasemapSource.TILES, vector.getValue("tiles").jsonArray.single().jsonPrimitive.content)
+        assertEquals(VectorBasemapSource.MAX_ZOOM, vector.getValue("maxzoom").jsonPrimitive.int)
+        assertEquals(VectorBasemapSource.GLYPHS, document.getValue("glyphs").jsonPrimitive.content)
+        assertFalse(sources.containsKey("tiles-OSM"))
+        assertFalse(sharp.contains("tile.openstreetmap.org"))
+        for (id in listOf("tiles-IGN", "tiles-PHOTO")) {
+            val overlay = sources.getValue(id).jsonObject
+            assertEquals("raster", overlay.getValue("type").jsonPrimitive.content)
+            assertEquals(128, overlay.getValue("tileSize").jsonPrimitive.int)
+        }
         assertEquals(17, MapLayer.SLOPES.nativeZoom(18.0))
         assertEquals(16, MapLayer.WINTER.nativeZoom(18.0))
         assertEquals(15, MapLayer.RELIEF.nativeZoom(18.0))
@@ -68,6 +87,26 @@ class MapLayersTest {
         assertTrue(url.contains("TILEMATRIXSET=PM_6_16"))
         assertTrue(MapLayer.WINTER.covers(8505, 5831, 14)) // Alpine public viewport
         assertFalse(MapLayer.WINTER.covers(8299, 5636, 14)) // Paris is outside published coverage
+    }
+
+    @Test
+    fun aDrawableTraceLegendStaysAboveTheAttributionAtDoubleTextSize() {
+        val origin=GeoPoint(45.96,6.88)
+        var segment by mutableStateOf(listOf(origin))
+        compose.setContent {
+            val density=LocalDensity.current
+            CompositionLocalProvider(LocalDensity provides Density(density.density,2f)) {
+                MaterialTheme {Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+                    NativeRouteMap(origin,null,null,false,measured=listOf(segment))
+                }}
+            }
+        }
+        compose.onNodeWithTag("map-route-legend").assertDoesNotExist()
+        compose.runOnIdle {segment=listOf(origin,GeoPoint(45.961,6.881))}
+        compose.onNodeWithTag("map-route-legend").performScrollTo().assertIsDisplayed()
+        val legend=compose.onNodeWithTag("map-route-legend").fetchSemanticsNode().boundsInRoot
+        val credit=compose.onNodeWithTag("map-inline-attribution").fetchSemanticsNode().boundsInRoot
+        assertTrue("Legend must not cover the attribution: $legend / $credit",legend.bottom<=credit.top)
     }
 
     @Test
@@ -90,7 +129,8 @@ class MapLayersTest {
             }
         }
         assertNull(opened)
-        compose.onNodeWithTag("open-topo25").performClick()
+        compose.onNodeWithTag("map-about").performScrollTo().performClick()
+        compose.onNodeWithTag("open-topo25").performScrollTo().performClick()
         val url = URI(opened!!)
         assertEquals("https", url.scheme)
         assertEquals("cartes.gouv.fr", url.host)
@@ -103,7 +143,7 @@ class MapLayersTest {
         compose.onNodeWithTag("map-tiles-suspended").assertDoesNotExist()
     }
 
-    @Test fun aPrivatePositionDoesNotLoadTilesUntilThePersonAllowsThatViewport() {
+    @Test fun anExplicitlyDisabledBackgroundOffersReactivationForTheSameViewport() {
         var allowed = 0
         compose.setContent {
             MaterialTheme {
@@ -112,8 +152,8 @@ class MapLayersTest {
                 }
             }
         }
-        compose.onNodeWithTag("map-tiles-suspended").assertExists()
-        compose.onNodeWithTag("map-allow-live-tiles").performScrollTo().performClick()
+        compose.onNodeWithText("Fond de carte en ligne désactivé").assertExists()
+        compose.onNodeWithTag("map-background-enable").performScrollTo().performClick()
         assertEquals(1, allowed)
     }
 
@@ -144,9 +184,11 @@ class MapLayersTest {
             }
         }
         compose.onNodeWithText("−").performScrollTo().performClick() // 15 -> 14
-        compose.onNodeWithTag("layer-slopes").performScrollTo().performClick().assertIsSelected()
-        compose.onNodeWithTag("layer-winter").performScrollTo().performClick().assertIsSelected()
+        compose.onNodeWithTag("layer-slopes").performScrollTo().performClick().assertIsOn()
+        compose.onNodeWithTag("layer-winter").performScrollTo().performClick().assertIsOn()
+        compose.onNodeWithTag("map-about").performScrollTo().performClick()
         compose.onNodeWithTag("open-topo25").performScrollTo()
+        compose.onNodeWithTag("map-gestures").performScrollTo()
         compose.waitUntil(10000) {
             val bitmap = compose.onNodeWithTag("map-gestures").captureToImage().asAndroidBitmap()
             val pixels = IntArray(bitmap.width * bitmap.height)
@@ -158,8 +200,8 @@ class MapLayersTest {
             } > 100
         }
         capture("19-couches-ign")
-        compose.onNodeWithTag("layer-slopes").performScrollTo().performClick().assertIsNotSelected()
-        compose.onNodeWithTag("layer-winter").assertIsSelected()
+        compose.onNodeWithTag("layer-slopes").performScrollTo().performClick().assertIsOff()
+        compose.onNodeWithTag("layer-winter").assertIsOn()
     }
 
     @Test

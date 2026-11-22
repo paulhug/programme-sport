@@ -25,7 +25,7 @@ class ProductChartGapsTest {
         compose.setContent { MaterialTheme { Column { ProductChart(daily(0, 1, 2, 6, 7), "bpm", tag = "gap-chart") } } }
         compose.onNodeWithTag("gap-chart-gaps").assertExists().assertTextContains("1 lacune", substring = true)
         compose.onNodeWithTag("gap-chart").assert(hasContentDescription("lacune", substring = true))
-        compose.onNodeWithTag("gap-chart-table").assertIsDisplayed().performClick()
+        compose.onNodeWithTag("gap-chart-table").performScrollTo().assertIsDisplayed().performClick()
         compose.onNodeWithText("56 bpm").assertExists()
     }
 

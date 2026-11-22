@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.experience.ambition.AmbitionAtelierSceneTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:09:12.364Z" hostname="9539f5c5dc39" time="0.822">
+  <properties/>
+  <testcase name="undecidedValidityNeverClaimsThatAnUnknownOrUnruledAgeIsTooOld" classname="com.programmesport.experience.ambition.AmbitionAtelierSceneTest" time="0.361"/>
+  <testcase name="emptyPhraseCannotBeConfirmedAndDoesNotShowAnotherProjectsSeal" classname="com.programmesport.experience.ambition.AmbitionAtelierSceneTest" time="0.036"/>
+  <testcase name="guardedRefusalHasAnExplicitReasonAndNeverAnAdoption" classname="com.programmesport.experience.ambition.AmbitionAtelierSceneTest" time="0.017"/>
+  <testcase name="publicQuestionsExcludeDeferredDiagnosticsBeforeApplyingTheThreeQuestionLimit" classname="com.programmesport.experience.ambition.AmbitionAtelierSceneTest" time="0.077"/>
+  <testcase name="carriedMassIsExactTypedInformationAndNeverInferredFromExplanatoryNotes" classname="com.programmesport.experience.ambition.AmbitionAtelierSceneTest" time="0.044"/>
+  <testcase name="changingPhraseCannotReuseAPreviousComputedPath" classname="com.programmesport.experience.ambition.AmbitionAtelierSceneTest" time="0.027"/>
+  <testcase name="estimationAndDeclarationKeepTheirNatureInsteadOfBecomingMeasured" classname="com.programmesport.experience.ambition.AmbitionAtelierSceneTest" time="0.046"/>
+  <testcase name="oneSheetHasFourNamedStagesAndRequiresUnderstandingConfirmation" classname="com.programmesport.experience.ambition.AmbitionAtelierSceneTest" time="0.022"/>
+  <testcase name="measuredFortySecondsRetainsNatureDateSourceWithoutCallingItReadiness" classname="com.programmesport.experience.ambition.AmbitionAtelierSceneTest" time="0.03"/>
+  <testcase name="emptyJournalKeepsUnknownAndDoesNotInventDiscoverySessionsOrChapters" classname="com.programmesport.experience.ambition.AmbitionAtelierSceneTest" time="0.033"/>
+  <testcase name="testNamesComeFromTheLoadedCatalogueAndUnknownCapacityCodesStayInTheTrace" classname="com.programmesport.experience.ambition.AmbitionAtelierSceneTest" time="0.028"/>
+  <testcase name="fiveAmbitionsPreserveUnderstandingAndNeverInventEventFactsOrC5Methods" classname="com.programmesport.experience.ambition.AmbitionAtelierSceneTest" time="0.096"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

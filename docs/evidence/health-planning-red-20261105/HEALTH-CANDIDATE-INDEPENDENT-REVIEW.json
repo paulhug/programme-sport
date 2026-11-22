@@ -1,0 +1,26 @@
+{
+  "verdict": "favorable-borne-pour-RED-puis-GREEN-root",
+  "testCommit": "b44bd894e0f6ad618a0826a04828ff9d6a5413d3",
+  "productionCandidateCommit": "b22a321a54604fac1b5cb1b0955e355da4c94ac4",
+  "testPatchSha256": "6830c686f0aae692ef4acb269a6f7d85b4f2bdb35a223cd05d2417ca0c72ca80",
+  "productionPatchSha256": "8cce9901e4d106267fb0f1518a4c37168d427320e06971d43bf098f0bdff4559",
+  "causeStatus": "Plausible source-derived-index/stamp race, not yet executed/reproduced; originalUIRefused alone does not prove canonical mutation.",
+  "sourceReadProof": "OriginalSamsungjourney,HealthHistoryHost,HealthDataStore byte-identical to frozen21ea independently checked.",
+  "checked": [
+    "Productiondiff onlyHealthDataStore; originalUI journey/20stimeout/assertions untouched.",
+    "Subtract only own knownbrowseprojection SQLchanges in existing pinnedtransaction, twoqueries/page rather than perrecord; checkActive remains outside.",
+    "Page read/hash/decode anddomaincompact have no user/canonical callbacks; fixedbrowse_records/pages/pending writes only.",
+    "Offsetmetadata weakmap shared by same livedbhandle underglobalgate; Math.addExact andfinally account for SQLite total_changes including rolled-back statements.",
+    "All fourstampversionchecks use normalizedcounter; PRAGMAdata_version preserved for realotherconnection commits; no mutableChanges-only shortcut or blindretry.",
+    "Tests warmmemo derivedbuild and coldotherStore samehandle assert identicaldigest/rawrecords/corrections; actualproducer mustwritepages.",
+    "Canonical consentmutation inside indexcheckActive muststillrefuse, proving no wholetransaction exemption.",
+    "Two actualhelpers samefile externalconsent and externalimport bothmustrefusewarmmemo; sourcecounts checked.",
+    "Existing7 stamp guards retained,4newmethods make11; original120vs60source-navigation oracle unchanged."
+  ],
+  "validationStatus": "No tests/production qualification executed by author or controller; root must execute test-only baselineRED, then candidateGREEN and originalUI journey after frozen fullrun.",
+  "limits": [
+    "Not a proven S21/data-loss issue, nor a runtimefix result.",
+    "No schema18/archive/consentcontract changes; no sourcehealthdata copied.",
+    "NoGradle/ADB/centralmutation by controller."
+  ]
+}

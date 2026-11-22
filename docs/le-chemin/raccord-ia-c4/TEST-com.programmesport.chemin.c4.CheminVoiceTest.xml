@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.chemin.c4.CheminVoiceTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-02T11:04:35.807Z" hostname="vm" time="0.175">
+  <properties/>
+  <testcase name="cleanerRemovesInternalCodesAndPercentages" classname="com.programmesport.chemin.c4.CheminVoiceTest" time="0.056"/>
+  <testcase name="summaryOfOneCommonProjectNeverCarriesAppointmentsLoadsPercentagesOrIds" classname="com.programmesport.chemin.c4.CheminVoiceTest" time="0.103"/>
+  <testcase name="everySealHasAnOfflineFrameWithoutNumbersOrPromises" classname="com.programmesport.chemin.c4.CheminVoiceTest" time="0.015"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

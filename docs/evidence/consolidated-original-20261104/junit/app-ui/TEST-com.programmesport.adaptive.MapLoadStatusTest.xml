@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.MapLoadStatusTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:36:06.036Z" hostname="9539f5c5dc39" time="2.092">
+  <properties/>
+  <testcase name="disabledNetworkShowsTheFallbackWithoutOfferingANetworkRetry" classname="com.programmesport.adaptive.MapLoadStatusTest" time="1.788"/>
+  <testcase name="serverLimitIsExplainedAndRetryStartsANewAttemptWithoutGrantingConsent" classname="com.programmesport.adaptive.MapLoadStatusTest" time="0.301"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

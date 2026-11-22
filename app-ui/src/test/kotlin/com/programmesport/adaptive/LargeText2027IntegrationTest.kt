@@ -68,7 +68,7 @@ class LargeText2027IntegrationTest {
         }
         assertTextFits("Reprise après 18 jours sans cet exercice : étape 2 sur 3, 80 % de la dose d'avant.")
         assertTextFits("4 → 3 séries depuis le 23 septembre.")
-        compose.onNodeWithTag("training-start").assertIsDisplayed().assertIsEnabled().performClick()
+        compose.onNodeWithTag("training-start").performScrollTo().assertIsDisplayed().assertIsEnabled().performClick()
         compose.runOnIdle { assertEquals(1, starts) }
     }
 
@@ -92,11 +92,11 @@ class LargeText2027IntegrationTest {
                 newId = { "set-${session.actual.size + 1}" }, now = { t0 })
         }
         compose.onNodeWithTag("training-set-ordinal").performScrollTo().assertIsDisplayed()
-        compose.onNodeWithTag("training-validate").assertIsDisplayed().assertIsEnabled().performClick()
+        compose.onNodeWithTag("training-validate").performScrollTo().assertIsDisplayed().assertIsEnabled().performClick()
         compose.runOnIdle { assertEquals(1, session.actual.size); assertEquals("b", session.actual.single().step) }
         compose.onNodeWithTag("training-finish").performScrollTo().assertIsDisplayed().performClick()
-        compose.onNodeWithTag("training-finish-body", useUnmergedTree = true).assertIsDisplayed()
-        compose.onNodeWithTag("training-finish-confirm").assertIsDisplayed().assertIsEnabled().performClick()
+        compose.onNodeWithTag("training-finish-body", useUnmergedTree = true).performScrollTo().assertIsDisplayed()
+        compose.onNodeWithTag("training-finish-confirm").performScrollTo().assertIsDisplayed().assertIsEnabled().performClick()
         compose.runOnIdle { assertNotNull(session.finished); assertEquals(1, session.actual.size) }
     }
 

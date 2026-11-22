@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.SecondaryFormsJourneyTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:42:30.957Z" hostname="9539f5c5dc39" time="8.658">
+  <properties/>
+  <testcase name="qualitativeDraftDoesNotDisappearWhenChangingTypeOrClosing[34]" classname="com.programmesport.adaptive.SecondaryFormsJourneyTest" time="1.183"/>
+  <testcase name="programmeDescriptionOnlyDraftRestoresInBothThemesAndSavesWithoutApplyingUncheckedDefaults[34]" classname="com.programmesport.adaptive.SecondaryFormsJourneyTest" time="1.0"/>
+  <testcase name="measurementReferenceOnlyDraftRestoresAndRetainsUnknownTargetAndExistingMetadata[34]" classname="com.programmesport.adaptive.SecondaryFormsJourneyTest" time="0.847"/>
+  <testcase name="preferencesKeepAvailabilityAndObservedPaceThroughCancelledCloseAndRestoration[34]" classname="com.programmesport.adaptive.SecondaryFormsJourneyTest" time="0.743"/>
+  <testcase name="equipmentVerificationAloneIsProtectedAndRestoredWithoutInventingLoadSteps[34]" classname="com.programmesport.adaptive.SecondaryFormsJourneyTest" time="0.67"/>
+  <testcase name="qualitativeDraftDoesNotDisappearWhenChangingTypeOrClosing" classname="com.programmesport.adaptive.SecondaryFormsJourneyTest" time="1.073"/>
+  <testcase name="programmeDescriptionOnlyDraftRestoresInBothThemesAndSavesWithoutApplyingUncheckedDefaults" classname="com.programmesport.adaptive.SecondaryFormsJourneyTest" time="0.835"/>
+  <testcase name="measurementReferenceOnlyDraftRestoresAndRetainsUnknownTargetAndExistingMetadata" classname="com.programmesport.adaptive.SecondaryFormsJourneyTest" time="0.847"/>
+  <testcase name="preferencesKeepAvailabilityAndObservedPaceThroughCancelledCloseAndRestoration" classname="com.programmesport.adaptive.SecondaryFormsJourneyTest" time="0.744"/>
+  <testcase name="equipmentVerificationAloneIsProtectedAndRestoredWithoutInventingLoadSteps" classname="com.programmesport.adaptive.SecondaryFormsJourneyTest" time="0.698"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

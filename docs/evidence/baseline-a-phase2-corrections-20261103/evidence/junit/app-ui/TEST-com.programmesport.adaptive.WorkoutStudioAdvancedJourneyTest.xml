@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.WorkoutStudioAdvancedJourneyTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-11-03T23:18:16.882Z" hostname="9539f5c5dc39" time="3.967">
+  <properties/>
+  <testcase name="searchTwoHundredSimilarModelsDeleteTheChosenOneAndUndoAtLargeText" classname="com.programmesport.adaptive.WorkoutStudioAdvancedJourneyTest" time="1.475"/>
+  <testcase name="createASupersetPerformAlternateSetsPauseRecreateAndKeepTheRealJournal" classname="com.programmesport.adaptive.WorkoutStudioAdvancedJourneyTest" time="2.488"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

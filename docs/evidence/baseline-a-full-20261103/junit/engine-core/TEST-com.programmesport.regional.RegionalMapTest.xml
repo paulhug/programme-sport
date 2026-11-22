@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.regional.RegionalMapTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:04:58.004Z" hostname="9539f5c5dc39" time="0.958">
+  <properties/>
+  <testcase name="frozenContentIdentityDoesNotHideAMiddleByteChange" classname="com.programmesport.regional.RegionalMapTest" time="0.015"/>
+  <testcase name="symlinkHostileArchiveAndWideHashStayHonest" classname="com.programmesport.regional.RegionalMapTest" time="0.024"/>
+  <testcase name="restoredMtimeDoesNotReuseAStaleHash" classname="com.programmesport.regional.RegionalMapTest" time="0.003"/>
+  <testcase name="courmayeurAndAorakiReopenFromDiskAndDoNotFillTheGap" classname="com.programmesport.regional.RegionalMapTest" time="0.162"/>
+  <testcase name="tileIdsMatchThePublishedVectors" classname="com.programmesport.regional.RegionalMapTest" time="0.0"/>
+  <testcase name="coarseClockOverwriteDoesNotStayReady" classname="com.programmesport.regional.RegionalMapTest" time="0.051"/>
+  <testcase name="processDeathKeepsTheLastValidatedPair" classname="com.programmesport.regional.RegionalMapTest" time="0.471"/>
+  <testcase name="offlineStyleHasNoRemoteTileUrlAndKeepsAGapInTheTrace" classname="com.programmesport.regional.RegionalMapTest" time="0.001"/>
+  <testcase name="aShortRoadRoundTripsAtTwoZoomsWithoutAStraightJoin" classname="com.programmesport.regional.RegionalMapTest" time="0.221"/>
+  <testcase name="partialCorruptAndInterruptedReplacementDoNotBecomeReady" classname="com.programmesport.regional.RegionalMapTest" time="0.01"/>
+  <system-out><![CDATA[regional-sha256-16MiB ms=11
+regional-stamp-collisions=0/40
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

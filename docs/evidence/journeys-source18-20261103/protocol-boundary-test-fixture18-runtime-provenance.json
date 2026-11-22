@@ -1,0 +1,66 @@
+{
+  "Source": "d5508548576cb00913c93b6919eb8e530cfc8a35",
+  "Tree": "528d396eae4c7d10b9ca2f5d53329796833b85d1",
+  "RuntimeFile": "C:\\Users\\emman\\AppData\\Local\\Temp\\e27-qualification-20261103\\android-mandate18-recovery-evidence\\gradle-test-runtime.json",
+  "RuntimeSha256": "6D507758D3E63AF5A9BA375B67FACE82D885AFEAEA2FFF8FEDFF1258BF65BBC1",
+  "Profile": "Debug Samsung; D20=false",
+  "RobolectricDependencyDir": "C:\\Users\\emman\\AppData\\Local\\Temp\\e27-regression-sdks",
+  "Selectors": [
+    "com.programmesport.adaptive.AmbitionProtocolApplicationJourneyTest#declaredConditionsReachCanonicalGoalReopenAndReviewedUpdateWithoutInventingOrCorrectingAMeasurement"
+  ],
+  "Overlays": [
+    {
+      "Path": "C:\\Users\\emman\\AppData\\Local\\Temp\\e27-qualification-20261103\\android-mandate18-recovery-evidence\\overlays\\protocol-boundary-test-fixture18-classes",
+      "Classes": [
+        {
+          "Path": "C:\\Users\\emman\\AppData\\Local\\Temp\\e27-qualification-20261103\\android-mandate18-recovery-evidence\\overlays\\protocol-boundary-test-fixture18-classes\\com\\programmesport\\adaptive\\AmbitionProtocolApplicationJourneyTest.class",
+          "Hash": "918B807E49A9ED8950C89A181BB40389FF90606D8DF243617987FA8C3555131B"
+        },
+        {
+          "Path": "C:\\Users\\emman\\AppData\\Local\\Temp\\e27-qualification-20261103\\android-mandate18-recovery-evidence\\overlays\\protocol-boundary-test-fixture18-classes\\com\\programmesport\\adaptive\\AmbitionProtocolApplicationJourneyTest$declaredConditionsReachCanonicalGoalReopenAndReviewedUpdateWithoutInventingOrCorrectingAMeasurement$1.class",
+          "Hash": "5A4600B011A6735111580E7D8719A22B053BBB5298F31E0FB1317FBCC175E868"
+        },
+        {
+          "Path": "C:\\Users\\emman\\AppData\\Local\\Temp\\e27-qualification-20261103\\android-mandate18-recovery-evidence\\overlays\\protocol-boundary-test-fixture18-classes\\com\\programmesport\\adaptive\\AmbitionProtocolApplicationJourneyTest$declaredConditionsReachCanonicalGoalReopenAndReviewedUpdateWithoutInventingOrCorrectingAMeasurement$10.class",
+          "Hash": "8D38922DC49D39B062CA3BD968F45056ACECF1D29FBABAD28719A8064A24E82E"
+        },
+        {
+          "Path": "C:\\Users\\emman\\AppData\\Local\\Temp\\e27-qualification-20261103\\android-mandate18-recovery-evidence\\overlays\\protocol-boundary-test-fixture18-classes\\com\\programmesport\\adaptive\\AmbitionProtocolApplicationJourneyTest$declaredConditionsReachCanonicalGoalReopenAndReviewedUpdateWithoutInventingOrCorrectingAMeasurement$18.class",
+          "Hash": "59DBA2BBC7225A57DEE222184E20222776D98571BADB713AA7071AF89D1486E2"
+        },
+        {
+          "Path": "C:\\Users\\emman\\AppData\\Local\\Temp\\e27-qualification-20261103\\android-mandate18-recovery-evidence\\overlays\\protocol-boundary-test-fixture18-classes\\com\\programmesport\\adaptive\\AmbitionProtocolApplicationJourneyTest$declaredConditionsReachCanonicalGoalReopenAndReviewedUpdateWithoutInventingOrCorrectingAMeasurement$21.class",
+          "Hash": "A0EE6F281E24409811A2498DFAB651B8E8CDC4577959516F4412E6EFCFE782AE"
+        },
+        {
+          "Path": "C:\\Users\\emman\\AppData\\Local\\Temp\\e27-qualification-20261103\\android-mandate18-recovery-evidence\\overlays\\protocol-boundary-test-fixture18-classes\\com\\programmesport\\adaptive\\AmbitionProtocolApplicationJourneyTest$declaredConditionsReachCanonicalGoalReopenAndReviewedUpdateWithoutInventingOrCorrectingAMeasurement$23.class",
+          "Hash": "70EC871F108A9E1092814E989F6672E81665764A9E0182B67E456EAC7834B12C"
+        },
+        {
+          "Path": "C:\\Users\\emman\\AppData\\Local\\Temp\\e27-qualification-20261103\\android-mandate18-recovery-evidence\\overlays\\protocol-boundary-test-fixture18-classes\\com\\programmesport\\adaptive\\AmbitionProtocolApplicationJourneyTest$declaredConditionsReachCanonicalGoalReopenAndReviewedUpdateWithoutInventingOrCorrectingAMeasurement$5.class",
+          "Hash": "5042D1E461699E770A54B045554863E543439B870CFF345038007C7E1DCE5969"
+        },
+        {
+          "Path": "C:\\Users\\emman\\AppData\\Local\\Temp\\e27-qualification-20261103\\android-mandate18-recovery-evidence\\overlays\\protocol-boundary-test-fixture18-classes\\com\\programmesport\\adaptive\\AmbitionProtocolApplicationJourneyTest$declaredConditionsReachCanonicalGoalReopenAndReviewedUpdateWithoutInventingOrCorrectingAMeasurement$6$1.class",
+          "Hash": "6A7DD67D6A07188701DB6875210FF7825810083D6E7E60DA97E9B7A938065B78"
+        },
+        {
+          "Path": "C:\\Users\\emman\\AppData\\Local\\Temp\\e27-qualification-20261103\\android-mandate18-recovery-evidence\\overlays\\protocol-boundary-test-fixture18-classes\\com\\programmesport\\adaptive\\AmbitionProtocolApplicationJourneyTest$declaredConditionsReachCanonicalGoalReopenAndReviewedUpdateWithoutInventingOrCorrectingAMeasurement$beforeTest$1.class",
+          "Hash": "4859A0D33D6D9E986E33386CB1DCF0F3BA711E3F72B90B6AC13A93CBDC9C026D"
+        },
+        {
+          "Path": "C:\\Users\\emman\\AppData\\Local\\Temp\\e27-qualification-20261103\\android-mandate18-recovery-evidence\\overlays\\protocol-boundary-test-fixture18-classes\\com\\programmesport\\adaptive\\AmbitionProtocolApplicationJourneyTest$declaredConditionsReachCanonicalGoalReopenAndReviewedUpdateWithoutInventingOrCorrectingAMeasurement$reloaded$1.class",
+          "Hash": "6041E7C364FF8C1AD1191F204E9FC5F9B23511104B4D6CC011C19A256DE0EC9B"
+        },
+        {
+          "Path": "C:\\Users\\emman\\AppData\\Local\\Temp\\e27-qualification-20261103\\android-mandate18-recovery-evidence\\overlays\\protocol-boundary-test-fixture18-classes\\com\\programmesport\\adaptive\\AmbitionProtocolJourneyApplication.class",
+          "Hash": "4393A045549DAD7E9724704669C1F29929A127D2903AC7E68ED05BAF56F7D20B"
+        },
+        {
+          "Path": "C:\\Users\\emman\\AppData\\Local\\Temp\\e27-qualification-20261103\\android-mandate18-recovery-evidence\\overlays\\protocol-boundary-test-fixture18-classes\\com\\programmesport\\adaptive\\AmbitionProtocolJourneyApplication$draftStore$1.class",
+          "Hash": "1E3AE13AF573DE1147DD89386D38030810538C7F17A0DBDA5E3DC5AD35586400"
+        }
+      ]
+    }
+  ]
+}

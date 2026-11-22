@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.AssistantContextV2JourneyTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:16:07.824Z" hostname="9539f5c5dc39" time="8.998">
+  <properties/>
+  <testcase name="switchingThreadsClearsTheOldPendingPresentationAndRejectsItsStaleSend" classname="com.programmesport.adaptive.AssistantContextV2JourneyTest" time="6.343"/>
+  <testcase name="incomingMetricIsPrivateRemovableAndConsumedOnceAcrossSavedScreenAndNewRequests" classname="com.programmesport.adaptive.AssistantContextV2JourneyTest" time="1.664"/>
+  <testcase name="retryRetainsItsTypedSelectionAndPrivacyWithoutReattachingToAnotherMessage" classname="com.programmesport.adaptive.AssistantContextV2JourneyTest" time="0.501"/>
+  <testcase name="futureOnlyJournalCanAttachAllWithoutInvertingTheWindowOrInventingCompletedWork" classname="com.programmesport.adaptive.AssistantContextV2JourneyTest" time="0.485"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.experience.progress.ProgressUniverseTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:05:12.930Z" hostname="9539f5c5dc39" time="0.014">
+  <properties/>
+  <testcase name="theHistoricalRowsFollowTheLatestExactExerciseSeriesWithoutChangingTheirFacts" classname="com.programmesport.experience.progress.ProgressUniverseTest" time="0.004"/>
+  <testcase name="aGapFollowsTheSeriesCadenceNotAFixedDuration" classname="com.programmesport.experience.progress.ProgressUniverseTest" time="0.001"/>
+  <testcase name="testRowsCarryTheSameVersionAndConditionRefusalsAsTheirChartPoints" classname="com.programmesport.experience.progress.ProgressUniverseTest" time="0.001"/>
+  <testcase name="chartsLinkOnlyComparablePointsAndDrawGapsInsteadOfLines" classname="com.programmesport.experience.progress.ProgressUniverseTest" time="0.001"/>
+  <testcase name="aGoalRowSelectsItsOwnSourcePointAfterNewestFirstOrdering" classname="com.programmesport.experience.progress.ProgressUniverseTest" time="0.003"/>
+  <testcase name="historicalExerciseRowsExplainWhyAnotherLoadOrEquipmentIsOutsideTheCurrentSeries" classname="com.programmesport.experience.progress.ProgressUniverseTest" time="0.001"/>
+  <testcase name="theHomeSaysWhatWasDoneAndComparesOnlyWhatIsComparable" classname="com.programmesport.experience.progress.ProgressUniverseTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,23 @@
+{
+  "internalOnly": true,
+  "ownerDelivery": false,
+  "compiledCommit": "0c770fbba62b0a670d42deec0db4aa8a85cc6360",
+  "versionCode": 59,
+  "versionName": "0.48.1-cw029",
+  "package": "com.programmesport.adaptive.debug",
+  "bytes": 190774190,
+  "sha256": "3bf43452df0d02ae905cbc6c8708b7e7cd7821d052a33ea9e75ac91256abddfe",
+  "debugCertificateSha256": "fa430cbab363d5be9a5977fc32cfef502c138efd2dbfc1b398a9c58912471ad3",
+  "samsungSdkIncluded": true,
+  "samsungSdkClassDefinitions": [
+    "Lcom/samsung/android/sdk/health/data/HealthDataService;",
+    "Lcom/samsung/android/sdk/health/data/HealthDataStore;",
+    "Lcom/samsung/android/sdk/health/data/request/DataTypes;"
+  ],
+  "samsungAarSha256": "f5d3d83cf00b97d0bb1b1db4da076e861eb1c3e6e704d89a34e68909d2f38654",
+  "samsungSigningAuthorization": "NOT_DEMONSTRATED",
+  "nativeEmulatorExecuted": false,
+  "nativeGalaxyExecuted": false,
+  "realProviderExecuted": false,
+  "dependencyVerification": "strict"
+}

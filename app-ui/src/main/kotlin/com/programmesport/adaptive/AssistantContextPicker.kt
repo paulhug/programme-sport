@@ -31,8 +31,8 @@ import java.time.format.DateTimeFormatter
     FormDialog("Choisir un contexte",dismiss) {
         SignatureSurface(SignatureTone.CALM, Modifier.testTag("assistant-context-summary-v2")) {
             Icon(SportIcons.Assistant, null, Modifier.size(28.dp), MaterialTheme.colorScheme.primary)
-            Text("Votre question, votre contexte",style=MaterialTheme.typography.headlineSmall)
-            Text("Facultatif. L’Assistant utilisera cet élément pour votre prochain message.",style=MaterialTheme.typography.bodyMedium)
+            Text("Ta question, ton contexte",style=MaterialTheme.typography.headlineSmall)
+            Text("L’Assistant utilisera cet élément pour ton prochain message.",style=MaterialTheme.typography.bodyMedium)
             Text("Ce choix vaut pour un seul message.",style=MaterialTheme.typography.labelLarge)
         }
         FlowRow(horizontalArrangement=Arrangement.spacedBy(8.dp),verticalArrangement=Arrangement.spacedBy(4.dp)) {
@@ -47,7 +47,7 @@ import java.time.format.DateTimeFormatter
         if(kind=="goal") {
             val goals=remember(state.goals,query) {state.goals.filter {searchText(it.name).contains(searchText(query))}}
             Text("${goals.size} objectif${if(goals.size>1) "s" else ""} disponible${if(goals.size>1) "s" else ""}",style=MaterialTheme.typography.labelLarge,color=MaterialTheme.colorScheme.onSurfaceVariant)
-            if(goals.isEmpty())EmptyState(SportIcons.Goals,"Aucun objectif correspondant.","Essayez un autre mot ou choisissez une activité ou une période.")
+            if(goals.isEmpty())EmptyState(SportIcons.Goals,"Aucun objectif correspondant.","Essaie un autre mot, une activité ou une période.")
             goals.take(count).forEach { goal->
                 AssistantContextItem(goal.name,if(Coach.active(goal))"Objectif actif" else "Objectif archivé",SportIcons.Goals) {
                     choose(AssistantContextSelection("goal",goal.id))
@@ -59,7 +59,7 @@ import java.time.format.DateTimeFormatter
                 state.activities.filter {searchText("${sportName(it.sport)} ${activityDateLabel(it)} ${it.notes}").contains(searchText(query))}.sortedByDescending {it.at}
             }
             Text("${activities.size} élément${if(activities.size>1) "s" else ""} du journal",style=MaterialTheme.typography.labelLarge,color=MaterialTheme.colorScheme.onSurfaceVariant)
-            if(activities.isEmpty())EmptyState(SportIcons.Today,"Aucune activité correspondante.","Recherchez un sport ou une date, ou choisissez une période.")
+            if(activities.isEmpty())EmptyState(SportIcons.Today,"Aucune activité correspondante.","Cherche un sport, une date ou une période.")
             activities.take(count).forEach { activity->
                 AssistantContextItem(sportName(activity.sport),activityDateLabel(activity),SportIcons.Today) {
                     choose(AssistantContextSelection("activity",activity.id))
@@ -79,9 +79,12 @@ import java.time.format.DateTimeFormatter
                 Overline("Journal sportif")
                 Text("${start.format(format)} → ${today.format(format)}",style=MaterialTheme.typography.titleLarge)
                 Text("$elements élément${if(elements>1) "s" else ""} du journal dans cette période",style=MaterialTheme.typography.bodyMedium)
-                Text("Les références sont relues depuis le journal au moment de votre message.",style=MaterialTheme.typography.bodySmall)
+                Text("L’Assistant répondra sur cette période.",style=MaterialTheme.typography.bodySmall)
                 Button({choose(AssistantContextSelection("period",from=from,until=until))},Modifier.fillMaxWidth().testTag("assistant-attach-period")) {Text("Joindre cette période")}
             }
+        }
+        Disclosure("Comment c’est calculé", "assistant-context-calculation") {
+            Text("Tes données sont relues à l’envoi de ton message.")
         }
     }
 }

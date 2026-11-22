@@ -1,0 +1,62 @@
+{
+  "source": "7a434f8f5808093b8e28a5d55e3da5f7b967a6f4",
+  "phase": "phase1",
+  "selectionFromActualCommand": {
+    "app-ui": [
+      "com.programmesport.adaptive.GuideThumbnailAndroidTest"
+    ]
+  },
+  "exitCode": 0,
+  "exitProvenance": "persistent-runner-record",
+  "terminalOutcome": "SUCCESSFUL",
+  "gatePassed": true,
+  "checks": {
+    "actualExitZero": true,
+    "terminalSuccess": true,
+    "sourceUnchanged": true,
+    "allExpectedClassesPassing": true,
+    "extraTasksComplete": true,
+    "lintZeroErrors": true
+  },
+  "uniqueHostCases": {
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "modules": [
+    {
+      "module": "app-ui",
+      "task": ":app-ui:testDebugUnitTest",
+      "taskOutcome": "EXECUTED",
+      "expectedClasses": [
+        "com.programmesport.adaptive.GuideThumbnailAndroidTest"
+      ],
+      "observed": [
+        {
+          "class": "com.programmesport.adaptive.GuideThumbnailAndroidTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.GuideThumbnailAndroidTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "missingClasses": [],
+      "staleExcluded": [],
+      "unexpectedFreshClasses": [],
+      "passing": true
+    }
+  ],
+  "failures": [],
+  "skips": [],
+  "extraTasks": {},
+  "lint": {},
+  "deviceTestsExecuted": 0,
+  "paidHttpRequestsExecuted": 0,
+  "scope": "Cold Guide publication first, then C6/DataSources and actual Guide consumers; host tests and Lint only",
+  "sourceInputCount": 3170,
+  "collectedAtUtc": "2026-11-04T02:59:41.374062+00:00"
+}

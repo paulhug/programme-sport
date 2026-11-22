@@ -1,0 +1,14 @@
+JUnit version 4.13.2
+.E....
+Time: 1.003
+There was 1 failure:
+1) exactMarathonChoiceKeepsMeasurementUnknownButOffersOnlyExistingBaseWithRealProvenance(com.programmesport.chemin.c4.D49MarathonBaseTest)
+java.lang.AssertionError
+	at org.junit.Assert.fail(Assert.java:87)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at org.junit.Assert.assertTrue(Assert.java:53)
+	at com.programmesport.chemin.c4.D49MarathonBaseTest.exactMarathonChoiceKeepsMeasurementUnknownButOffersOnlyExistingBaseWithRealProvenance(D49MarathonBaseTest.kt:43)
+
+FAILURES!!!
+Tests run: 5,  Failures: 1
+

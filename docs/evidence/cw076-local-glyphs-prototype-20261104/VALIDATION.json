@@ -1,0 +1,425 @@
+{
+  "generator": "fontnik@0.7.7",
+  "fontnikGitHead": "dd14aa539c4888d557f1eb0d9ce6a530b5a18567",
+  "generatedByOfficialNativeFontnik": true,
+  "independentProtoAndFontCmapValidation": true,
+  "sdfFabricatedOrRetouched": false,
+  "glyphRangeFiles": 32,
+  "totalPbfBytes": 386724,
+  "faces": [
+    {
+      "slug": "barlow_condensed_600",
+      "weight": 600,
+      "fontstack": "Barlow Condensed SemiBold Regular",
+      "fontSha256": "97de89dcdc022bf366c4117f572256b86afcfdf4ce11039a89226f1da4ceb979",
+      "glyphs": 221,
+      "ranges": 6,
+      "missingSampleCodepoints": [
+        "U+202F"
+      ]
+    },
+    {
+      "slug": "barlow_condensed_700",
+      "weight": 700,
+      "fontstack": "Barlow Condensed Bold",
+      "fontSha256": "be7488a79557cfe9b6ce237352471fd843568f266207ffc1a9d62ad513174f78",
+      "glyphs": 221,
+      "ranges": 6,
+      "missingSampleCodepoints": [
+        "U+202F"
+      ]
+    },
+    {
+      "slug": "barlow_condensed_800",
+      "weight": 800,
+      "fontstack": "Barlow Condensed ExtraBold Regular",
+      "fontSha256": "46eb6ce964951cea5321f6baa986968afcd0c7c88be9187fd2325869d5848d67",
+      "glyphs": 221,
+      "ranges": 6,
+      "missingSampleCodepoints": [
+        "U+202F"
+      ]
+    },
+    {
+      "slug": "space_grotesk_500",
+      "weight": 500,
+      "fontstack": "Space Grotesk Light Medium",
+      "fontSha256": "aa218c6003d78a3bc2a7f1c0bc281b65995018947dc9e434d9c09dffae0451d3",
+      "glyphs": 231,
+      "ranges": 7,
+      "missingSampleCodepoints": [
+        "U+202F"
+      ]
+    },
+    {
+      "slug": "space_grotesk_700",
+      "weight": 700,
+      "fontstack": "Space Grotesk Light Bold",
+      "fontSha256": "4f771adfc18aee2d40063c7d3c81dfb9fc8292c3828a93f15bcf705c4ae8280e",
+      "glyphs": 231,
+      "ranges": 7,
+      "missingSampleCodepoints": [
+        "U+202F"
+      ]
+    }
+  ],
+  "outputs": [
+    {
+      "slug": "barlow_condensed_600",
+      "range": "0-255",
+      "file": "generated/barlow_condensed_600/0-255.pbf",
+      "bytes": 63255,
+      "sha256": "fd773b02ba93de5a0419767e9ffbcb142b6c2e3bf0cf37a9ea8d67e3f9afc475",
+      "fontstack": "Barlow Condensed SemiBold Regular",
+      "glyphCount": 193,
+      "sdfBitmapCount": 189,
+      "asset": "candidate-assets/map-glyphs-v1/Barlow Condensed SemiBold Regular/0-255.pbf"
+    },
+    {
+      "slug": "barlow_condensed_600",
+      "range": "256-511",
+      "file": "generated/barlow_condensed_600/256-511.pbf",
+      "bytes": 1127,
+      "sha256": "878537525fa3cd2132e0db8e759d9a49c47cc542dbcbe8209537793ea93ff7f5",
+      "fontstack": "Barlow Condensed SemiBold Regular",
+      "glyphCount": 3,
+      "sdfBitmapCount": 3,
+      "asset": "candidate-assets/map-glyphs-v1/Barlow Condensed SemiBold Regular/256-511.pbf"
+    },
+    {
+      "slug": "barlow_condensed_600",
+      "range": "512-767",
+      "file": "generated/barlow_condensed_600/512-767.pbf",
+      "bytes": 712,
+      "sha256": "19cd775b4bf8dae44e76ccaf7542963ec26b6ea2e794c6697606c3f88de7a2d2",
+      "fontstack": "Barlow Condensed SemiBold Regular",
+      "glyphCount": 5,
+      "sdfBitmapCount": 5,
+      "asset": "candidate-assets/map-glyphs-v1/Barlow Condensed SemiBold Regular/512-767.pbf"
+    },
+    {
+      "slug": "barlow_condensed_600",
+      "range": "8192-8447",
+      "file": "generated/barlow_condensed_600/8192-8447.pbf",
+      "bytes": 3281,
+      "sha256": "f5fcb3474493aff1ef8a2941f7060b715637325c001ebd613bf8b08d730c49fd",
+      "fontstack": "Barlow Condensed SemiBold Regular",
+      "glyphCount": 17,
+      "sdfBitmapCount": 17,
+      "asset": "candidate-assets/map-glyphs-v1/Barlow Condensed SemiBold Regular/8192-8447.pbf"
+    },
+    {
+      "slug": "barlow_condensed_600",
+      "range": "8448-8703",
+      "file": "generated/barlow_condensed_600/8448-8703.pbf",
+      "bytes": 338,
+      "sha256": "1a0701febfa4454210d16434b41ec39da6dd72d33be137be2ac77dc88c369dad",
+      "fontstack": "Barlow Condensed SemiBold Regular",
+      "glyphCount": 1,
+      "sdfBitmapCount": 1,
+      "asset": "candidate-assets/map-glyphs-v1/Barlow Condensed SemiBold Regular/8448-8703.pbf"
+    },
+    {
+      "slug": "barlow_condensed_600",
+      "range": "8704-8959",
+      "file": "generated/barlow_condensed_600/8704-8959.pbf",
+      "bytes": 567,
+      "sha256": "9656da369e85ebd70d64339a3b4aeb75544b2bd3529963b3156c77f723a233b3",
+      "fontstack": "Barlow Condensed SemiBold Regular",
+      "glyphCount": 2,
+      "sdfBitmapCount": 2,
+      "asset": "candidate-assets/map-glyphs-v1/Barlow Condensed SemiBold Regular/8704-8959.pbf"
+    },
+    {
+      "slug": "barlow_condensed_700",
+      "range": "0-255",
+      "file": "generated/barlow_condensed_700/0-255.pbf",
+      "bytes": 65875,
+      "sha256": "120543e86dbf07d8e881dbe0b4f1ff0b91fa8013c3dce62d07884ccd3cffc92d",
+      "fontstack": "Barlow Condensed Bold",
+      "glyphCount": 193,
+      "sdfBitmapCount": 189,
+      "asset": "candidate-assets/map-glyphs-v1/Barlow Condensed Bold/0-255.pbf"
+    },
+    {
+      "slug": "barlow_condensed_700",
+      "range": "256-511",
+      "file": "generated/barlow_condensed_700/256-511.pbf",
+      "bytes": 1136,
+      "sha256": "b2110eabfc836e4b2ee117f56eb00c19c101dd79ad8fdf7e1d8440c7a791ade0",
+      "fontstack": "Barlow Condensed Bold",
+      "glyphCount": 3,
+      "sdfBitmapCount": 3,
+      "asset": "candidate-assets/map-glyphs-v1/Barlow Condensed Bold/256-511.pbf"
+    },
+    {
+      "slug": "barlow_condensed_700",
+      "range": "512-767",
+      "file": "generated/barlow_condensed_700/512-767.pbf",
+      "bytes": 732,
+      "sha256": "862aaec89ac519d321c3e047cef0b31388a4d5f65161b123595933567d1e231f",
+      "fontstack": "Barlow Condensed Bold",
+      "glyphCount": 5,
+      "sdfBitmapCount": 5,
+      "asset": "candidate-assets/map-glyphs-v1/Barlow Condensed Bold/512-767.pbf"
+    },
+    {
+      "slug": "barlow_condensed_700",
+      "range": "8192-8447",
+      "file": "generated/barlow_condensed_700/8192-8447.pbf",
+      "bytes": 3441,
+      "sha256": "9798edc7e078e7a1b4e2c8dabf5856eec2a72885777af52d1c7faf7a70e0af92",
+      "fontstack": "Barlow Condensed Bold",
+      "glyphCount": 17,
+      "sdfBitmapCount": 17,
+      "asset": "candidate-assets/map-glyphs-v1/Barlow Condensed Bold/8192-8447.pbf"
+    },
+    {
+      "slug": "barlow_condensed_700",
+      "range": "8448-8703",
+      "file": "generated/barlow_condensed_700/8448-8703.pbf",
+      "bytes": 341,
+      "sha256": "a052dcc24ef4f29992d83ea0076908313fe847880ae0d5ddbe531a24af14a4cc",
+      "fontstack": "Barlow Condensed Bold",
+      "glyphCount": 1,
+      "sdfBitmapCount": 1,
+      "asset": "candidate-assets/map-glyphs-v1/Barlow Condensed Bold/8448-8703.pbf"
+    },
+    {
+      "slug": "barlow_condensed_700",
+      "range": "8704-8959",
+      "file": "generated/barlow_condensed_700/8704-8959.pbf",
+      "bytes": 601,
+      "sha256": "5e2a38920ce0716f7b1bd86c28389ea94a8400a1993230a278c86fe721360b63",
+      "fontstack": "Barlow Condensed Bold",
+      "glyphCount": 2,
+      "sdfBitmapCount": 2,
+      "asset": "candidate-assets/map-glyphs-v1/Barlow Condensed Bold/8704-8959.pbf"
+    },
+    {
+      "slug": "barlow_condensed_800",
+      "range": "0-255",
+      "file": "generated/barlow_condensed_800/0-255.pbf",
+      "bytes": 67849,
+      "sha256": "bba47fa820663237a38f19e080c57c80efdb9d28f223f70914bba60e7c6bcbf0",
+      "fontstack": "Barlow Condensed ExtraBold Regular",
+      "glyphCount": 193,
+      "sdfBitmapCount": 189,
+      "asset": "candidate-assets/map-glyphs-v1/Barlow Condensed ExtraBold Regular/0-255.pbf"
+    },
+    {
+      "slug": "barlow_condensed_800",
+      "range": "256-511",
+      "file": "generated/barlow_condensed_800/256-511.pbf",
+      "bytes": 1167,
+      "sha256": "027fac069f6e6b0a60e4f93e6daa8ae06c97a7b65c898883da0702dbd9f59b83",
+      "fontstack": "Barlow Condensed ExtraBold Regular",
+      "glyphCount": 3,
+      "sdfBitmapCount": 3,
+      "asset": "candidate-assets/map-glyphs-v1/Barlow Condensed ExtraBold Regular/256-511.pbf"
+    },
+    {
+      "slug": "barlow_condensed_800",
+      "range": "512-767",
+      "file": "generated/barlow_condensed_800/512-767.pbf",
+      "bytes": 813,
+      "sha256": "9d30f523aeccfdc70b95c0d549f68a8c0c9b83cfa3f7a45fc2603a0ffe1b16dc",
+      "fontstack": "Barlow Condensed ExtraBold Regular",
+      "glyphCount": 5,
+      "sdfBitmapCount": 5,
+      "asset": "candidate-assets/map-glyphs-v1/Barlow Condensed ExtraBold Regular/512-767.pbf"
+    },
+    {
+      "slug": "barlow_condensed_800",
+      "range": "8192-8447",
+      "file": "generated/barlow_condensed_800/8192-8447.pbf",
+      "bytes": 3681,
+      "sha256": "00e0b70328cc25721a24910db8babfb655b858efda60e2704b4a34c14d786b6c",
+      "fontstack": "Barlow Condensed ExtraBold Regular",
+      "glyphCount": 17,
+      "sdfBitmapCount": 17,
+      "asset": "candidate-assets/map-glyphs-v1/Barlow Condensed ExtraBold Regular/8192-8447.pbf"
+    },
+    {
+      "slug": "barlow_condensed_800",
+      "range": "8448-8703",
+      "file": "generated/barlow_condensed_800/8448-8703.pbf",
+      "bytes": 354,
+      "sha256": "6c6701a7e3343fa4b982486b6fd91517514e387b382a6a4a11a40e4b397da8a5",
+      "fontstack": "Barlow Condensed ExtraBold Regular",
+      "glyphCount": 1,
+      "sdfBitmapCount": 1,
+      "asset": "candidate-assets/map-glyphs-v1/Barlow Condensed ExtraBold Regular/8448-8703.pbf"
+    },
+    {
+      "slug": "barlow_condensed_800",
+      "range": "8704-8959",
+      "file": "generated/barlow_condensed_800/8704-8959.pbf",
+      "bytes": 614,
+      "sha256": "00930e1ce48733ecba209c406fb01b115be9388a2cbd7162a20de3cde9197ea8",
+      "fontstack": "Barlow Condensed ExtraBold Regular",
+      "glyphCount": 2,
+      "sdfBitmapCount": 2,
+      "asset": "candidate-assets/map-glyphs-v1/Barlow Condensed ExtraBold Regular/8704-8959.pbf"
+    },
+    {
+      "slug": "space_grotesk_500",
+      "range": "0-255",
+      "file": "generated/space_grotesk_500/0-255.pbf",
+      "bytes": 75406,
+      "sha256": "34887ed82d947143618d7f283b8f9c17a0a24d24cf345de0c51299f275540258",
+      "fontstack": "Space Grotesk Light Medium",
+      "glyphCount": 192,
+      "sdfBitmapCount": 189,
+      "asset": "candidate-assets/map-glyphs-v1/Space Grotesk Light Medium/0-255.pbf"
+    },
+    {
+      "slug": "space_grotesk_500",
+      "range": "256-511",
+      "file": "generated/space_grotesk_500/256-511.pbf",
+      "bytes": 1297,
+      "sha256": "3ed5ba31d9c74320583f4ed504844aaf246419d012638ca13419ed944327db68",
+      "fontstack": "Space Grotesk Light Medium",
+      "glyphCount": 3,
+      "sdfBitmapCount": 3,
+      "asset": "candidate-assets/map-glyphs-v1/Space Grotesk Light Medium/256-511.pbf"
+    },
+    {
+      "slug": "space_grotesk_500",
+      "range": "512-767",
+      "file": "generated/space_grotesk_500/512-767.pbf",
+      "bytes": 790,
+      "sha256": "27c64d07c3342feb4149f95dadfff544ecc9049ad5a76a29289698e574279ac5",
+      "fontstack": "Space Grotesk Light Medium",
+      "glyphCount": 5,
+      "sdfBitmapCount": 5,
+      "asset": "candidate-assets/map-glyphs-v1/Space Grotesk Light Medium/512-767.pbf"
+    },
+    {
+      "slug": "space_grotesk_500",
+      "range": "768-1023",
+      "file": "generated/space_grotesk_500/768-1023.pbf",
+      "bytes": 985,
+      "sha256": "a5c0d07adb173cd02ed70dedcb8a71fbd2423ddb4cc4647d800a94ade2cc9ed8",
+      "fontstack": "Space Grotesk Light Medium",
+      "glyphCount": 7,
+      "sdfBitmapCount": 7,
+      "asset": "candidate-assets/map-glyphs-v1/Space Grotesk Light Medium/768-1023.pbf"
+    },
+    {
+      "slug": "space_grotesk_500",
+      "range": "8192-8447",
+      "file": "generated/space_grotesk_500/8192-8447.pbf",
+      "bytes": 4039,
+      "sha256": "8741ac3f2001687d0ff14c61438d8dc3ce4528b32378ec00cbbd459778f58694",
+      "fontstack": "Space Grotesk Light Medium",
+      "glyphCount": 19,
+      "sdfBitmapCount": 17,
+      "asset": "candidate-assets/map-glyphs-v1/Space Grotesk Light Medium/8192-8447.pbf"
+    },
+    {
+      "slug": "space_grotesk_500",
+      "range": "8448-8703",
+      "file": "generated/space_grotesk_500/8448-8703.pbf",
+      "bytes": 1177,
+      "sha256": "40f29eea97c9b21969a7b6e3f771daf274be89a5b19a62635a2f012afc51c5f4",
+      "fontstack": "Space Grotesk Light Medium",
+      "glyphCount": 3,
+      "sdfBitmapCount": 3,
+      "asset": "candidate-assets/map-glyphs-v1/Space Grotesk Light Medium/8448-8703.pbf"
+    },
+    {
+      "slug": "space_grotesk_500",
+      "range": "8704-8959",
+      "file": "generated/space_grotesk_500/8704-8959.pbf",
+      "bytes": 688,
+      "sha256": "e8ad254e13c7691865c754594707258e2f8b80b6e45429d4430b01aa02154af3",
+      "fontstack": "Space Grotesk Light Medium",
+      "glyphCount": 2,
+      "sdfBitmapCount": 2,
+      "asset": "candidate-assets/map-glyphs-v1/Space Grotesk Light Medium/8704-8959.pbf"
+    },
+    {
+      "slug": "space_grotesk_700",
+      "range": "0-255",
+      "file": "generated/space_grotesk_700/0-255.pbf",
+      "bytes": 77147,
+      "sha256": "a7cbca4a1b19bec898fc037790798577da2637024bd956ead3d37240347be15e",
+      "fontstack": "Space Grotesk Light Bold",
+      "glyphCount": 192,
+      "sdfBitmapCount": 189,
+      "asset": "candidate-assets/map-glyphs-v1/Space Grotesk Light Bold/0-255.pbf"
+    },
+    {
+      "slug": "space_grotesk_700",
+      "range": "256-511",
+      "file": "generated/space_grotesk_700/256-511.pbf",
+      "bytes": 1313,
+      "sha256": "7f60cb9eaf64e72bd6a85486283e0760db3003eea047f1ba35d01b24eeeec2fb",
+      "fontstack": "Space Grotesk Light Bold",
+      "glyphCount": 3,
+      "sdfBitmapCount": 3,
+      "asset": "candidate-assets/map-glyphs-v1/Space Grotesk Light Bold/256-511.pbf"
+    },
+    {
+      "slug": "space_grotesk_700",
+      "range": "512-767",
+      "file": "generated/space_grotesk_700/512-767.pbf",
+      "bytes": 861,
+      "sha256": "ef5c80acde732f6f014b02d1f16f44334009bb893d62efb0f5640394d96a243d",
+      "fontstack": "Space Grotesk Light Bold",
+      "glyphCount": 5,
+      "sdfBitmapCount": 5,
+      "asset": "candidate-assets/map-glyphs-v1/Space Grotesk Light Bold/512-767.pbf"
+    },
+    {
+      "slug": "space_grotesk_700",
+      "range": "768-1023",
+      "file": "generated/space_grotesk_700/768-1023.pbf",
+      "bytes": 1028,
+      "sha256": "90dfda43562ffc29d4b524b30b89762823ccf88365d847a65c00036082610610",
+      "fontstack": "Space Grotesk Light Bold",
+      "glyphCount": 7,
+      "sdfBitmapCount": 7,
+      "asset": "candidate-assets/map-glyphs-v1/Space Grotesk Light Bold/768-1023.pbf"
+    },
+    {
+      "slug": "space_grotesk_700",
+      "range": "8192-8447",
+      "file": "generated/space_grotesk_700/8192-8447.pbf",
+      "bytes": 4248,
+      "sha256": "7f7e464849d9359cff68363e5bc3c7278155aca69eb5a40cda6986c5b3281652",
+      "fontstack": "Space Grotesk Light Bold",
+      "glyphCount": 19,
+      "sdfBitmapCount": 17,
+      "asset": "candidate-assets/map-glyphs-v1/Space Grotesk Light Bold/8192-8447.pbf"
+    },
+    {
+      "slug": "space_grotesk_700",
+      "range": "8448-8703",
+      "file": "generated/space_grotesk_700/8448-8703.pbf",
+      "bytes": 1175,
+      "sha256": "eae2cea15644293915f344fa35205a008e1fb542b8efade3482c6a9975d68fcd",
+      "fontstack": "Space Grotesk Light Bold",
+      "glyphCount": 3,
+      "sdfBitmapCount": 3,
+      "asset": "candidate-assets/map-glyphs-v1/Space Grotesk Light Bold/8448-8703.pbf"
+    },
+    {
+      "slug": "space_grotesk_700",
+      "range": "8704-8959",
+      "file": "generated/space_grotesk_700/8704-8959.pbf",
+      "bytes": 686,
+      "sha256": "374abbaea6b20ff709a0359f5866143a0b7d2506802c2a903ba55c3a02314ae2",
+      "fontstack": "Space Grotesk Light Bold",
+      "glyphCount": 2,
+      "sdfBitmapCount": 2,
+      "asset": "candidate-assets/map-glyphs-v1/Space Grotesk Light Bold/8704-8959.pbf"
+    }
+  ],
+  "sample": "Expérience 2027 · Saint-Étienne · L’Haÿ-les-Roses · Cœur · Œuilly · € 12,5 – 24 m",
+  "prototypeOnly": true,
+  "mapLibreAndroidRenderingExecuted": false,
+  "newProductDependency": false,
+  "fontUpload": false
+}

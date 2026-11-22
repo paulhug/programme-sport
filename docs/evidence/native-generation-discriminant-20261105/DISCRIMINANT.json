@@ -1,0 +1,78 @@
+{
+  "createdUtc": "2026-11-05T12:15:40.419681+00:00",
+  "reviewedLocalSource": "16b1941431951711c919a73306be372545ff0996",
+  "sourcePins": {
+    "MapLibreRouteRenderer.kt": "97161c4a7fdaab41ef673a9d2e1e57ec7c3a974fcc024b0aea870ae1505ca81d",
+    "NativeMap.kt": "553e225a27c31d7a2a777326d26e8a3009619861e59fcc007e38d5f758bda588",
+    "NativeMapCreationProbe.kt": "b78515fe4f2637b0ecc8ae35bbe50ea985d7cd5a62b3ec84f11773e06ed2dd13",
+    "NativeMapLifecycle.kt": "6d68a8a3e0b3f5fc2e89b7c4380ec4a6d9d2bc1f6979645b43cb7b5404adff56"
+  },
+  "singleDiscriminant": "On the same admitted live view generation, did APP callback ENTER and RETURN occur before the existing frozen terminal, independently of HARNESS?",
+  "method": "Read existing bounded RAM probe after terminal only, no extra wait, listener, surface call, guard or SDK modification. Use probe instance + VIEW_CONSTRUCTOR sequence + viewIdentity; hash collisions/repeated creation ambiguous => UNKNOWN.",
+  "admission": "Existing forDebugFixture optIn && DEBUG && D20_ISOLATED_FIXTURE plus original D20 fixture admission. No public debug activation or historical baseline hook injection.",
+  "observations": [
+    [
+      "Initialisation SDK non admise",
+      "Robolectric initialize retourne false avant SDK ; aucune MapView native",
+      "HOST_UNOBSERVABLE, aucun APP/CALLBACK verdict"
+    ],
+    [
+      "Création ou onCreate bloquée",
+      "ENTER sans RETURN même génération avant terminal ; capture Java seulement après délai",
+      "Localise étape, pas cause JNI ; pile/état natif manquants"
+    ],
+    [
+      "Enregistrement bloqué",
+      "APP_GET_MAP_ASYNC_ENTER sans RETURN",
+      "Localise appel SDK ; pas assimiler absence callback"
+    ],
+    [
+      "Enregistrement revenu, callback absent",
+      "GET_RETURN présent, aucun APP_CALLBACK_ENTER avant terminal ; owner vivant même génération",
+      "APP_CALLBACK_NOT_OBSERVED ; surface/GL/SDK encore indépartageables"
+    ],
+    [
+      "Callback livré mais retiré",
+      "APP_CALLBACK_ENTER puis REJECTED_RETIRED",
+      "STALE_GENERATION, pas échec initialisation de la vue actuelle"
+    ],
+    [
+      "Callback entré, traitement incomplet",
+      "APP_CALLBACK_ENTER vivant sans RETURN",
+      "APP_CALLBACK_INCOMPLETE ; chercher exception/traitement sans déclarer cause"
+    ],
+    [
+      "Callback APP revenu mais harnais muet",
+      "APP_ENTER + APP_RETURN même génération avant terminal, aucun DISPOSE/DESTROY/REJECTED_RETIRED ni owner retirement avant terminal ; HARNESS absent",
+      "Delivery APP de génération encore courante acquise ; sinon livraison historique avant retrait seulement, pas ready actuel"
+    ],
+    [
+      "Harnais callback seul",
+      "HARNESS présent, pas APP preuve séparée",
+      "HARNESS_ONLY ; les quatre PASS existants ne prouvent pas APP"
+    ],
+    [
+      "Callback prêt mais absence pixels",
+      "APP_RETURN + HARNESS acquis, PixelCopy absent/invalidé",
+      "Rendu/pixels à distinguer ; aucun pixel vert déduit"
+    ],
+    [
+      "Trace ambiguë",
+      "dropped>0, horodatages horsordre ou identité/génération ambiguë",
+      "UNKNOWN, pas classifier négativement l’absence"
+    ]
+  ],
+  "missingWitness": "An authentic admitted D20 native trace of the failed generation containing existing APP events plus terminal Java attachment/Texture/lifecycle and separate HARNESS/pixel receipt. No such APP failure trace received; f220 historical source lacks hooks.",
+  "limits": [
+    "Robolectric guard prevents native branch; pure probe tests only verify recorder, not SDK delivery",
+    "TextureView.isAvailable does not prove native surface callback, Vulkan ready or pixels",
+    "No new native run, APK, signing, cache/lock/backend changes or four-smoke replay",
+    "No live generation primitive added; repeated viewIdentity or trace saturation invalidates inference"
+  ],
+  "existingEvidence": [
+    "/workspace/map-f220-bisection-review/matrix.json",
+    "/workspace/f220-map-lifecycle-independent-review/receipt.json",
+    "/workspace/f220-map-preready-source-review/RECEIPT.json",
+    "/workspace/native-app-callback-discriminant-proposal/PROPOSAL.md"
+  ]
+}

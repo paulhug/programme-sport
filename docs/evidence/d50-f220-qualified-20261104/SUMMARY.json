@@ -1,0 +1,45 @@
+{
+  "source": "f220864f5f3cea81e64e2f42c48843a61ff28fa2",
+  "tree": "269be7a83cb3309a49aa027e701030f321323c1b",
+  "counts": {
+    "PASS": 177,
+    "FAIL": 0,
+    "ERROR": 0,
+    "SKIP": 0
+  },
+  "checks": {
+    "actualExitPersistedBeforeParsing": true,
+    "preparedHelpersUnchanged": true,
+    "exact39Classes": true,
+    "closedFreshObserver": true,
+    "exitZero": true,
+    "sourceUnchanged": true,
+    "cleanSource": true,
+    "sameHead": true,
+    "sdkUnchanged": true,
+    "nonemptyTests": true,
+    "zeroFailureErrorSkip": true,
+    "uniqueCases": true,
+    "allExpectedClassesPresent": true,
+    "freshXml": true,
+    "observedExactlyOnce": true,
+    "unitTaskExecuted": true,
+    "nativeCompilationExecuted": true,
+    "lintExecuted": true,
+    "lintReportFresh": true,
+    "lintZeroError": true,
+    "healthTaskExecuted": true
+  },
+  "gatePassed": true,
+  "lint": {
+    "Warning": 98,
+    "Hint": 8
+  },
+  "observerModeIsNotSuiteScope": "full watcher mode with targeted2module selection; not nine-module qualification",
+  "expectedClassCount": 39,
+  "actualClassCount": 39,
+  "limits": [
+    "Targeted fresh map and HealthAutoReader qualification; earlier full6692 belongs to E07 parent.",
+    "AndroidTest compilation does not execute native MapLibre GL or physical tests."
+  ]
+}

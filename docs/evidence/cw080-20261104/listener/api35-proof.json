@@ -1,0 +1,9 @@
+{
+  "url": "https://github.com/aosp-mirror/platform_frameworks_base/blob/android15-release/core/java/android/view/Window.java",
+  "provider": "GitHub connector read",
+  "file_sha256": "d5892bc41bacbfbf5eea637ff45b23b1d00a6ede851cc49c42b27ec300049b97",
+  "add_method_line": 980,
+  "remove_method_line": 998,
+  "observation": "add resolves getDecorView and calls decorView.addFrameMetricsListener(this,listener,handler); remove resolves getDecorView and forwards removeFrameMetricsListener(listener). No idempotent registration state at Window API boundary. Physical source360 reports never-added on second remove.",
+  "limits": "android15-release branch source, not a proof of Samsung framework binary. View.java content fetch unavailable; no underlying throw implementation claimed."
+}

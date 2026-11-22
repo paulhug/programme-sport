@@ -1,0 +1,336 @@
+{
+  "repository": "maplibre/demotiles",
+  "ref": "601ae60796ceceda2cbd2ed3d2ea92d17a84be4b",
+  "files": [
+    {
+      "path": "font/Noto Sans Bold/0-255.pbf",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e491bdc702f9298d57f7b78840b4b183b2faab26",
+      "size": 81170,
+      "url": "https://api.github.com/repos/maplibre/demotiles/git/blobs/e491bdc702f9298d57f7b78840b4b183b2faab26",
+      "asset": "app-ui/src/main/assets/map-glyphs/openfreemap-v1/Noto Sans Bold/0-255.pbf",
+      "sha256": "f60ce4cb899455c2203bd8293b550394ade53ffce8032bf9cc7f59255e49259c"
+    },
+    {
+      "path": "font/Noto Sans Bold/11264-11519.pbf",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "913a742ea5af04e9e66caabe2837ba9d3aa919cc",
+      "size": 10963,
+      "url": "https://api.github.com/repos/maplibre/demotiles/git/blobs/913a742ea5af04e9e66caabe2837ba9d3aa919cc",
+      "asset": "app-ui/src/main/assets/map-glyphs/openfreemap-v1/Noto Sans Bold/11264-11519.pbf",
+      "sha256": "9a6df0f7419f916337230298c2e46264075060a445205834a7be57e41c81a958"
+    },
+    {
+      "path": "font/Noto Sans Bold/256-511.pbf",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d60bc19cf12c037cba902fbbc2242cdc0797d849",
+      "size": 134545,
+      "url": "https://api.github.com/repos/maplibre/demotiles/git/blobs/d60bc19cf12c037cba902fbbc2242cdc0797d849",
+      "asset": "app-ui/src/main/assets/map-glyphs/openfreemap-v1/Noto Sans Bold/256-511.pbf",
+      "sha256": "77c830f114b84a58f8829ca1eac4627a6a688bbce4bdb6a04de00f98fa74bb52"
+    },
+    {
+      "path": "font/Noto Sans Bold/42752-43007.pbf",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7d633bfbaeddd467f006d060d49b564ad8864725",
+      "size": 3495,
+      "url": "https://api.github.com/repos/maplibre/demotiles/git/blobs/7d633bfbaeddd467f006d060d49b564ad8864725",
+      "asset": "app-ui/src/main/assets/map-glyphs/openfreemap-v1/Noto Sans Bold/42752-43007.pbf",
+      "sha256": "9d542db96c903e12bb9aaf9eb85443f99d2b49f32571d1db1b14a125044ef133"
+    },
+    {
+      "path": "font/Noto Sans Bold/43776-44031.pbf",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "254cef8ccef73ab6a6b4e6aae15f3f02a4f702f8",
+      "size": 21307,
+      "url": "https://api.github.com/repos/maplibre/demotiles/git/blobs/254cef8ccef73ab6a6b4e6aae15f3f02a4f702f8",
+      "asset": "app-ui/src/main/assets/map-glyphs/openfreemap-v1/Noto Sans Bold/43776-44031.pbf",
+      "sha256": "42e65e4362bcfae3609d13e8919960b08fbea104808f6e6522f4c915d767e45c"
+    },
+    {
+      "path": "font/Noto Sans Bold/512-767.pbf",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "79a4fe736406bd258da6aacd338770374178267e",
+      "size": 101458,
+      "url": "https://api.github.com/repos/maplibre/demotiles/git/blobs/79a4fe736406bd258da6aacd338770374178267e",
+      "asset": "app-ui/src/main/assets/map-glyphs/openfreemap-v1/Noto Sans Bold/512-767.pbf",
+      "sha256": "c0f1fee1a46851224f1c962c6f3d35bd450122125ed18870f39e82d0b962a545"
+    },
+    {
+      "path": "font/Noto Sans Bold/768-1023.pbf",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d97318f6e8aa7780f7f8a69e90de7f2c2874b5a5",
+      "size": 78937,
+      "url": "https://api.github.com/repos/maplibre/demotiles/git/blobs/d97318f6e8aa7780f7f8a69e90de7f2c2874b5a5",
+      "asset": "app-ui/src/main/assets/map-glyphs/openfreemap-v1/Noto Sans Bold/768-1023.pbf",
+      "sha256": "3c7ea7f7b52a97c75bfc123a303badd4fd7c5eaa1bfe66ebaba38cf3fce16ee7"
+    },
+    {
+      "path": "font/Noto Sans Bold/7680-7935.pbf",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3b68982e1aa8a8d4726d284b0d7ad415b5d1245e",
+      "size": 139322,
+      "url": "https://api.github.com/repos/maplibre/demotiles/git/blobs/3b68982e1aa8a8d4726d284b0d7ad415b5d1245e",
+      "asset": "app-ui/src/main/assets/map-glyphs/openfreemap-v1/Noto Sans Bold/7680-7935.pbf",
+      "sha256": "abe63a2773dd655bfbcd400b431add586e3da5e6e4801b74774e4a089a56dc29"
+    },
+    {
+      "path": "font/Noto Sans Bold/8192-8447.pbf",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1d441a03b7f266ba82a91046bc719c7ffc9dd731",
+      "size": 35678,
+      "url": "https://api.github.com/repos/maplibre/demotiles/git/blobs/1d441a03b7f266ba82a91046bc719c7ffc9dd731",
+      "asset": "app-ui/src/main/assets/map-glyphs/openfreemap-v1/Noto Sans Bold/8192-8447.pbf",
+      "sha256": "f31c3c9dcacbd7f9760462c0af5017d9c9f2a9543ab4938476f7a13ffabf0acf"
+    },
+    {
+      "path": "font/Noto Sans Bold/8448-8703.pbf",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "21a4e473ff63faea48a910a2d3175161463fae9b",
+      "size": 44216,
+      "url": "https://api.github.com/repos/maplibre/demotiles/git/blobs/21a4e473ff63faea48a910a2d3175161463fae9b",
+      "asset": "app-ui/src/main/assets/map-glyphs/openfreemap-v1/Noto Sans Bold/8448-8703.pbf",
+      "sha256": "4ae71fe9df8ddbce5fa437d5d9db6846cdd0fa3dd11d2aff621b62f6a14f4701"
+    },
+    {
+      "path": "font/Noto Sans Bold/LICENSE.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "389544364c6819cd2a86afc76b3fb269dcef1d6a",
+      "size": 4300,
+      "url": "https://api.github.com/repos/maplibre/demotiles/git/blobs/389544364c6819cd2a86afc76b3fb269dcef1d6a",
+      "asset": "app-ui/src/main/assets/map-glyphs/openfreemap-v1/Noto Sans Bold/LICENSE.md",
+      "sha256": "9f6ffa4d4ceb839c1d12b830273c1d9f01cb0f5e2535f6143b8f7befdd5650d5"
+    },
+    {
+      "path": "font/Noto Sans Italic/0-255.pbf",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "250591b289aa34b5a82cdf8ef9cbd9a4f133d0d7",
+      "size": 79907,
+      "url": "https://api.github.com/repos/maplibre/demotiles/git/blobs/250591b289aa34b5a82cdf8ef9cbd9a4f133d0d7",
+      "asset": "app-ui/src/main/assets/map-glyphs/openfreemap-v1/Noto Sans Italic/0-255.pbf",
+      "sha256": "ae9c8894b4d2b6297da76a2e875685046f1f037f1a571ae006160a5540406086"
+    },
+    {
+      "path": "font/Noto Sans Italic/11264-11519.pbf",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d503b8f6d7aef8b363b4b58d96a701063f9131d1",
+      "size": 10649,
+      "url": "https://api.github.com/repos/maplibre/demotiles/git/blobs/d503b8f6d7aef8b363b4b58d96a701063f9131d1",
+      "asset": "app-ui/src/main/assets/map-glyphs/openfreemap-v1/Noto Sans Italic/11264-11519.pbf",
+      "sha256": "0a114bba4697306fa3f117d3030eba78cf754c24a23dfeda0d3c8f4edae1ff6d"
+    },
+    {
+      "path": "font/Noto Sans Italic/256-511.pbf",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c44e3ad3ec0ea9f098b6e81691edd8ed7fb9f300",
+      "size": 132406,
+      "url": "https://api.github.com/repos/maplibre/demotiles/git/blobs/c44e3ad3ec0ea9f098b6e81691edd8ed7fb9f300",
+      "asset": "app-ui/src/main/assets/map-glyphs/openfreemap-v1/Noto Sans Italic/256-511.pbf",
+      "sha256": "82be737a8568cc3ef2beaa3f137d8698740ffef1b880076f21c2796c9e0c8c00"
+    },
+    {
+      "path": "font/Noto Sans Italic/42752-43007.pbf",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d1690bf9ffbb81735573111b28d392a91052b1b6",
+      "size": 3637,
+      "url": "https://api.github.com/repos/maplibre/demotiles/git/blobs/d1690bf9ffbb81735573111b28d392a91052b1b6",
+      "asset": "app-ui/src/main/assets/map-glyphs/openfreemap-v1/Noto Sans Italic/42752-43007.pbf",
+      "sha256": "8ebc2cffbdcf11e524feee7ed5a6f48e121612b990482e109ee8024a77938cd1"
+    },
+    {
+      "path": "font/Noto Sans Italic/43776-44031.pbf",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "65c3a42b72ff5125fcd6cf4b781615be8ebc13f8",
+      "size": 19415,
+      "url": "https://api.github.com/repos/maplibre/demotiles/git/blobs/65c3a42b72ff5125fcd6cf4b781615be8ebc13f8",
+      "asset": "app-ui/src/main/assets/map-glyphs/openfreemap-v1/Noto Sans Italic/43776-44031.pbf",
+      "sha256": "5171d15c4178319041262691b9aec6125ae3ebcfb4c2f11e15ad49e0da72b93d"
+    },
+    {
+      "path": "font/Noto Sans Italic/512-767.pbf",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "dde9af68d651f1e3466484fa4941c58a5d58d77f",
+      "size": 97447,
+      "url": "https://api.github.com/repos/maplibre/demotiles/git/blobs/dde9af68d651f1e3466484fa4941c58a5d58d77f",
+      "asset": "app-ui/src/main/assets/map-glyphs/openfreemap-v1/Noto Sans Italic/512-767.pbf",
+      "sha256": "a7faf853b1a74e21a91cf895e104fc63b53ae5a0ae7bcf1e552b95d48c664310"
+    },
+    {
+      "path": "font/Noto Sans Italic/768-1023.pbf",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a8aa2969be01f68361184ad014ad769e3d245493",
+      "size": 75983,
+      "url": "https://api.github.com/repos/maplibre/demotiles/git/blobs/a8aa2969be01f68361184ad014ad769e3d245493",
+      "asset": "app-ui/src/main/assets/map-glyphs/openfreemap-v1/Noto Sans Italic/768-1023.pbf",
+      "sha256": "1d818e823729580b3f6185748b79ae50e73da5eb5bc753e82eb22acca17d817c"
+    },
+    {
+      "path": "font/Noto Sans Italic/7680-7935.pbf",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1f2017b6797e9cc0f3b48de2a0cdd3f48d6d4eff",
+      "size": 135515,
+      "url": "https://api.github.com/repos/maplibre/demotiles/git/blobs/1f2017b6797e9cc0f3b48de2a0cdd3f48d6d4eff",
+      "asset": "app-ui/src/main/assets/map-glyphs/openfreemap-v1/Noto Sans Italic/7680-7935.pbf",
+      "sha256": "200d1c91ac1cf3201331b31bc498588ba0d5ee35e5ec5513d6dd23eaa3a1d5aa"
+    },
+    {
+      "path": "font/Noto Sans Italic/8192-8447.pbf",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "08d3fadc6cee5ff7c9ffb46f1386174ef7f5fe86",
+      "size": 34787,
+      "url": "https://api.github.com/repos/maplibre/demotiles/git/blobs/08d3fadc6cee5ff7c9ffb46f1386174ef7f5fe86",
+      "asset": "app-ui/src/main/assets/map-glyphs/openfreemap-v1/Noto Sans Italic/8192-8447.pbf",
+      "sha256": "da51f9be11f7bddc1c5ea052c1305eb9440790ad7cb79bf27e57f7a04c952427"
+    },
+    {
+      "path": "font/Noto Sans Italic/8448-8703.pbf",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "36f623e653c87a6fbbf0ec207c01fd40e858129a",
+      "size": 42052,
+      "url": "https://api.github.com/repos/maplibre/demotiles/git/blobs/36f623e653c87a6fbbf0ec207c01fd40e858129a",
+      "asset": "app-ui/src/main/assets/map-glyphs/openfreemap-v1/Noto Sans Italic/8448-8703.pbf",
+      "sha256": "e3b294c87693421d1710f4f846d842da6cf042be3e3ec77c20a8b77fc33bc49d"
+    },
+    {
+      "path": "font/Noto Sans Italic/LICENSE.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "389544364c6819cd2a86afc76b3fb269dcef1d6a",
+      "size": 4300,
+      "url": "https://api.github.com/repos/maplibre/demotiles/git/blobs/389544364c6819cd2a86afc76b3fb269dcef1d6a",
+      "asset": "app-ui/src/main/assets/map-glyphs/openfreemap-v1/Noto Sans Italic/LICENSE.md",
+      "sha256": "9f6ffa4d4ceb839c1d12b830273c1d9f01cb0f5e2535f6143b8f7befdd5650d5"
+    },
+    {
+      "path": "font/Noto Sans Regular/0-255.pbf",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "736ba4a9d68baf1bcf6b16febda81f6670e8310e",
+      "size": 76580,
+      "url": "https://api.github.com/repos/maplibre/demotiles/git/blobs/736ba4a9d68baf1bcf6b16febda81f6670e8310e",
+      "asset": "app-ui/src/main/assets/map-glyphs/openfreemap-v1/Noto Sans Regular/0-255.pbf",
+      "sha256": "ef1f38a3f1978591e846e9eaddf8a54f7047f546fc6aaed7872cc53151a5de78"
+    },
+    {
+      "path": "font/Noto Sans Regular/11264-11519.pbf",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ea800dfbed241e8d1c4eb3a32760533ed0832342",
+      "size": 10453,
+      "url": "https://api.github.com/repos/maplibre/demotiles/git/blobs/ea800dfbed241e8d1c4eb3a32760533ed0832342",
+      "asset": "app-ui/src/main/assets/map-glyphs/openfreemap-v1/Noto Sans Regular/11264-11519.pbf",
+      "sha256": "5fef3fa21327b0a38e8f650fd3e6edd26aa7e11ac32a39915da7115e9d9366b2"
+    },
+    {
+      "path": "font/Noto Sans Regular/256-511.pbf",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6cc68507f3600c2b4612be4cf808f6aa3701ab58",
+      "size": 127219,
+      "url": "https://api.github.com/repos/maplibre/demotiles/git/blobs/6cc68507f3600c2b4612be4cf808f6aa3701ab58",
+      "asset": "app-ui/src/main/assets/map-glyphs/openfreemap-v1/Noto Sans Regular/256-511.pbf",
+      "sha256": "992557f9e2574cfb9a75e16c7b52832578849772b7c9a6e480d6213fb008fe5d"
+    },
+    {
+      "path": "font/Noto Sans Regular/42752-43007.pbf",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c75d73f1f25efe1108c0231ef58cf5b12e7b684a",
+      "size": 3377,
+      "url": "https://api.github.com/repos/maplibre/demotiles/git/blobs/c75d73f1f25efe1108c0231ef58cf5b12e7b684a",
+      "asset": "app-ui/src/main/assets/map-glyphs/openfreemap-v1/Noto Sans Regular/42752-43007.pbf",
+      "sha256": "79a223006f9c012f93f89f6785b0fa8b48c3a27e19cd67c181f3f0973afd2367"
+    },
+    {
+      "path": "font/Noto Sans Regular/43776-44031.pbf",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "769804b1eba1bd45b9dae665f22fcd9385c4e23c",
+      "size": 19416,
+      "url": "https://api.github.com/repos/maplibre/demotiles/git/blobs/769804b1eba1bd45b9dae665f22fcd9385c4e23c",
+      "asset": "app-ui/src/main/assets/map-glyphs/openfreemap-v1/Noto Sans Regular/43776-44031.pbf",
+      "sha256": "85619b8d3bb18a437720f6f28b1981c9763317bc77be339cac993a8751edb045"
+    },
+    {
+      "path": "font/Noto Sans Regular/512-767.pbf",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "659826ed8ff4f9ed9c8acd2344eb48fd24eadeda",
+      "size": 95728,
+      "url": "https://api.github.com/repos/maplibre/demotiles/git/blobs/659826ed8ff4f9ed9c8acd2344eb48fd24eadeda",
+      "asset": "app-ui/src/main/assets/map-glyphs/openfreemap-v1/Noto Sans Regular/512-767.pbf",
+      "sha256": "a4c5cdf9623cb0bf7e9c6b0e8be4bf38b524bc29819dd2276c8ca63d5e43dd21"
+    },
+    {
+      "path": "font/Noto Sans Regular/768-1023.pbf",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "660c89ea72de3004b904a9c8fd2c72507510093f",
+      "size": 74752,
+      "url": "https://api.github.com/repos/maplibre/demotiles/git/blobs/660c89ea72de3004b904a9c8fd2c72507510093f",
+      "asset": "app-ui/src/main/assets/map-glyphs/openfreemap-v1/Noto Sans Regular/768-1023.pbf",
+      "sha256": "6e27cdd6edce5b11c469a24b333ecefc0d4b082491b71d6924ce0be6eeba71c3"
+    },
+    {
+      "path": "font/Noto Sans Regular/7680-7935.pbf",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7d8763656567049047b96c5c345545df9dcfbb4e",
+      "size": 130591,
+      "url": "https://api.github.com/repos/maplibre/demotiles/git/blobs/7d8763656567049047b96c5c345545df9dcfbb4e",
+      "asset": "app-ui/src/main/assets/map-glyphs/openfreemap-v1/Noto Sans Regular/7680-7935.pbf",
+      "sha256": "21672116227dc22128cb43a58ae19d4bc5ebb5d7d321600317d2df828dced514"
+    },
+    {
+      "path": "font/Noto Sans Regular/8192-8447.pbf",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3bd9adcd6e551b9408f8a7ca1a87e920462f50fa",
+      "size": 34070,
+      "url": "https://api.github.com/repos/maplibre/demotiles/git/blobs/3bd9adcd6e551b9408f8a7ca1a87e920462f50fa",
+      "asset": "app-ui/src/main/assets/map-glyphs/openfreemap-v1/Noto Sans Regular/8192-8447.pbf",
+      "sha256": "f061e5b4e42e5925228534d8822b423a029569263db09f5ce44573600d45295f"
+    },
+    {
+      "path": "font/Noto Sans Regular/8448-8703.pbf",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "fdd8c1e6f59a79cccf160305e80fdd3cb0906c64",
+      "size": 42129,
+      "url": "https://api.github.com/repos/maplibre/demotiles/git/blobs/fdd8c1e6f59a79cccf160305e80fdd3cb0906c64",
+      "asset": "app-ui/src/main/assets/map-glyphs/openfreemap-v1/Noto Sans Regular/8448-8703.pbf",
+      "sha256": "9e333bdeee3c44c429fb7f6911b3c1602a69402d541908832282d5eb3a467003"
+    },
+    {
+      "path": "font/Noto Sans Regular/LICENSE.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "389544364c6819cd2a86afc76b3fb269dcef1d6a",
+      "size": 4300,
+      "url": "https://api.github.com/repos/maplibre/demotiles/git/blobs/389544364c6819cd2a86afc76b3fb269dcef1d6a",
+      "asset": "app-ui/src/main/assets/map-glyphs/openfreemap-v1/Noto Sans Regular/LICENSE.md",
+      "sha256": "9f6ffa4d4ceb839c1d12b830273c1d9f01cb0f5e2535f6143b8f7befdd5650d5"
+    }
+  ]
+}

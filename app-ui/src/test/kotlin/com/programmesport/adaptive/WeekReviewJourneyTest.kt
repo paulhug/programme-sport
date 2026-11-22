@@ -38,8 +38,13 @@ class WeekReviewJourneyTest {
         // The asynchronously populated Today layout can move after scrolling at
         // 200 %. This host journey checks the review and its writes; the native
         // journey separately exercises the actual pointer target.
-        compose.onNodeWithTag("open-week-review").performScrollTo().assertIsDisplayed().assertIsEnabled()
-            .performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick) {assertTrue(it())}
+        // Scroll, check and tap as one gesture, repeated until the moving layout lets it land.
+        compose.awaitOrDump("bouton de la semaine touché") {
+            runCatching {
+                compose.onNodeWithTag("open-week-review").performScrollTo().assertIsDisplayed().assertIsEnabled()
+                    .performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick) {assertTrue(it())}
+            }.isSuccess
+        }
         compose.awaitOrDump("revue actuelle") {compose.onAllNodesWithTag("week-review-current").fetchSemanticsNodes().isNotEmpty()}
     }
     @Test fun sourceAndRecreationRetainReviewAndJournalCorrectionReplacesDisplayedFacts() {
@@ -66,7 +71,7 @@ class WeekReviewJourneyTest {
         compose.onNodeWithTag("assistant-selected-context").assertExists()
         compose.runOnIdle { compose.activity.onBackPressedDispatcher.onBackPressed() }
         compose.awaitOrDump("retour revue depuis copilote") {compose.onAllNodesWithTag("week-review-current").fetchSemanticsNodes().isNotEmpty()}
-        compose.onNodeWithTag("week-review-section-1").assertTextContains("Ce que l’application a appris · ouvert")
+        compose.assertTagShowsText("week-review-section-1", "Ce que l’application a appris · ouvert")
         assertEquals("Fais la revue de ma semaine",vm.assistantDraft)
         compose.onNodeWithText("Fermer").performClick()
         compose.onNodeWithTag("nav-assistant").performClick()

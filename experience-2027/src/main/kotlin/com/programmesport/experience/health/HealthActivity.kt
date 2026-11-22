@@ -84,9 +84,9 @@ class ActivityComposer(private val zone: ZoneId) {
             .map { AxisTick((it.x0 + it.x1) / 2, "S${it.monday.get(IsoFields.WEEK_OF_WEEK_BASED_YEAR)}") }
         val total = own.sumOf { seconds(it) }
         return ActivityScene(sessions, weeks, ticks,
-            if (own.isEmpty()) "Aucune activité reçue dans cette période." else null,
-            if (own.isEmpty()) "Activité : aucune séance reçue." else
-                "Activité : ${own.size} séance${if (own.size > 1) "s" else ""} reçue${if (own.size > 1) "s" else ""}, ${HumanDuration.seconds(total)} au total (somme des durées, calcul). " +
+            if (own.isEmpty()) "Aucune activité enregistrée dans cette période." else null,
+            if (own.isEmpty()) "Activité : aucune séance enregistrée." else
+                "Activité : ${own.size} séance${if (own.size > 1) "s" else ""} enregistrée${if (own.size > 1) "s" else ""}, ${HumanDuration.seconds(total)} au total (somme des durées, calcul). " +
                     (own.count { it.observations > 1 }.takeIf { it > 0 }?.let { "$it vue${if (it > 1) "s" else ""} par plusieurs sources et comptée${if (it > 1) "s" else ""} une fois." } ?: ""))
     }
 
@@ -104,7 +104,7 @@ class ActivityComposer(private val zone: ZoneId) {
             pace, e.calories?.let { "${it.setScale(0, RoundingMode.HALF_UP)} kcal" },
             e.sourcesFr.distinct().joinToString(" · ").ifEmpty { "Source non précisée" },
             when {
-                e.personal -> "Rapprochement confirmé par vous : ${e.observations} observations, une seule séance."
+                e.personal -> "Rapprochement confirmé par toi : ${e.observations} observations, une seule séance."
                 e.observations > 1 -> "Vue par ${e.observations} sources, comptée une fois."
                 else -> null
             }.let { merged ->

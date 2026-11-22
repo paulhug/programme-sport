@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.LoadedWalkProgramsTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:03:10.515Z" hostname="9539f5c5dc39" time="0.106">
+  <properties/>
+  <testcase name="oneVariableBudgetIsCheckedAcrossTheDeclaredCivilIsoWeek" classname="com.programmesport.LoadedWalkProgramsTest" time="0.015"/>
+  <testcase name="heatPainUnknownDeclarationsAndContradictoryHeadsRemainActualRefusals" classname="com.programmesport.LoadedWalkProgramsTest" time="0.007"/>
+  <testcase name="hillyLoadedWalkNeedsTwoRevisionBoundFlatPainFreeDeclarationsAndExistingHealthAuthorization" classname="com.programmesport.LoadedWalkProgramsTest" time="0.013"/>
+  <testcase name="theNextWalkingDateUsesEveryRelevantActualAndPlannedInstantRatherThanToday" classname="com.programmesport.LoadedWalkProgramsTest" time="0.006"/>
+  <testcase name="loadedWalkRespectsBodyweightCap" classname="com.programmesport.LoadedWalkProgramsTest" time="0.007"/>
+  <testcase name="cadenceIncludesPlannedHeadsButNeverCountsAFutureCompletionAsDemonstrated" classname="com.programmesport.LoadedWalkProgramsTest" time="0.006"/>
+  <testcase name="noHistoryFutureCompletionsAndStrengthCarriesNeverFabricateStartingDuration" classname="com.programmesport.LoadedWalkProgramsTest" time="0.01"/>
+  <testcase name="absentZoneUsesThePhoneForHeatAndTheSameCivilWeekWithoutChangingCanonicalSettings" classname="com.programmesport.LoadedWalkProgramsTest" time="0.018"/>
+  <testcase name="loadedWalkChangesOneVariableAtATime" classname="com.programmesport.LoadedWalkProgramsTest" time="0.007"/>
+  <testcase name="inaccessibleHealthWeightStaysUnknownAndNoGrantOrMeasurementIsInvented" classname="com.programmesport.LoadedWalkProgramsTest" time="0.006"/>
+  <testcase name="visibleLimitsUseTheActualCapDurationAndChosenWeekWithoutEngineFieldNames" classname="com.programmesport.LoadedWalkProgramsTest" time="0.011"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

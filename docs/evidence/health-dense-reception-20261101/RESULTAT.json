@@ -1,0 +1,40 @@
+{
+  "base": "43ac57e40d0e695f38b078927448dfa7ee112049",
+  "source": "e877c6c4f19a1c98ebbbd91ddd77330eb74e826f",
+  "sourceBase": "69292b2abf855d94b018e322a4419f9a8e41793b",
+  "receivedFiles": {
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthDashboardReading.kt": "0cbb07196be9f554f8a7c3d40544ed32def5279afc2db20234e8eec8ee66db29",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthReadCache.kt": "0caca90dc5987cd4ed480a1b8e2aa78761078b92a7f6b6ad2904e8d52ba83e02",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthSummaryReading.kt": "8b31fabac00d326c2d5279a035024eef0a76a3376f44fd0e63807782e3a959fd",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthDenseContinuityBenchmarkTest.kt": "568ae291b56f7102705f787496cacef3c635a295d4a334dbc32af7f29b43f1e0",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthDenseContinuityTest.kt": "02bbde6e0015675e320ac61b2b59e9e5869674da9cdd494e632b05bd24bae37a"
+  },
+  "sourceFilesReceivedUnmodified": true,
+  "tests": [
+    {
+      "name": "com.programmesport.adaptive.HealthDenseContinuityTest",
+      "tests": "8",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "com.programmesport.adaptive.HealthHistoryPlatform2027Test",
+      "tests": "11",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "com.programmesport.adaptive.HealthStreamingStamp2027Test",
+      "tests": "3",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    }
+  ],
+  "total": 22,
+  "dependencyVerification": "strict",
+  "physicalExecuted": false,
+  "rejected269Received": false
+}

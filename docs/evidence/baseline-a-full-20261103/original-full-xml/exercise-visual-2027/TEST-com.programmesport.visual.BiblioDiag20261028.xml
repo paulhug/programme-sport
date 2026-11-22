@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.visual.BiblioDiag20261028" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:01:00.614Z" hostname="9539f5c5dc39" time="0.013">
+  <properties/>
+  <testcase name="dump" classname="com.programmesport.visual.BiblioDiag20261028" time="0.013"/>
+  <system-out><![CDATA[ph=0.0 ok=true bone=0.000 contact=0.000 sym=0.000 br=0 ankL=37.0
+ph=0.05 ok=true bone=0.000 contact=0.000 sym=0.000 br=0 ankL=36.5
+ph=0.1 ok=true bone=0.000 contact=0.000 sym=0.000 br=0 ankL=35.2
+ph=0.15 ok=true bone=0.000 contact=0.000 sym=0.000 br=0 ankL=32.9
+ph=0.2 ok=true bone=0.000 contact=0.000 sym=0.000 br=0 ankL=29.4
+ph=0.25 ok=true bone=0.000 contact=0.000 sym=0.000 br=0 ankL=24.1
+ph=0.3 ok=true bone=0.000 contact=0.000 sym=0.000 br=0 ankL=35.0
+ph=0.35 ok=true bone=0.000 contact=0.000 sym=0.000 br=0 ankL=35.0
+ph=0.4 ok=true bone=0.000 contact=0.000 sym=0.000 br=0 ankL=35.0
+ph=0.45 ok=true bone=0.000 contact=0.000 sym=0.000 br=0 ankL=35.0
+ph=0.5 ok=true bone=0.000 contact=0.000 sym=0.000 br=0 ankL=35.0
+ph=0.55 ok=true bone=0.000 contact=0.000 sym=0.000 br=0 ankL=35.0
+ph=0.6 ok=true bone=0.000 contact=0.000 sym=0.000 br=0 ankL=35.0
+ph=0.65 ok=true bone=0.000 contact=0.000 sym=0.000 br=0 ankL=35.0
+ph=0.7 ok=true bone=0.000 contact=0.000 sym=0.000 br=0 ankL=35.0
+ph=0.75 ok=true bone=0.000 contact=0.000 sym=0.000 br=0 ankL=26.0
+ph=0.8 ok=true bone=0.000 contact=0.000 sym=0.000 br=0 ankL=22.1
+ph=0.85 ok=true bone=0.000 contact=0.000 sym=0.000 br=0 ankL=18.0
+ph=0.9 ok=true bone=0.000 contact=0.000 sym=0.000 br=0 ankL=13.8
+ph=0.95 ok=true bone=0.000 contact=0.496 sym=0.000 br=0 ankL=9.9
+ph=1.0 ok=true bone=0.000 contact=0.000 sym=0.000 br=0 ankL=8.3
+farmer ph=0.0 ok=true bone=0.000 contact=0.000 sym=0.000
+farmer ph=0.2 ok=true bone=0.000 contact=0.000 sym=0.000
+farmer ph=0.4 ok=true bone=0.000 contact=0.000 sym=0.000
+farmer ph=0.6 ok=true bone=0.000 contact=0.000 sym=0.000
+farmer ph=0.8 ok=true bone=0.000 contact=0.000 sym=0.000
+farmer ph=1.0 ok=true bone=0.000 contact=0.000 sym=0.000
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

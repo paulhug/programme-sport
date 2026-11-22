@@ -17,6 +17,9 @@ internal fun FirstPullupAssessment(vm: AppModel, state: Snapshot, initiallyOpen:
     var strict by rememberSaveable { mutableStateOf<Boolean?>(null) }
     var centimeters by rememberSaveable { mutableStateOf("") }
     var preview by rememberSaveable { mutableStateOf(false) }
+    // The preview carries its own freshness proof, captured when it is opened (same rule as the programme previews).
+    var previewReview by remember { mutableStateOf<com.programmesport.experience.training.SessionPreviewReview?>(null) }
+    val previewClock = rememberCivilClock(state.settings)
     var error by remember { mutableStateOf<String?>(null) }
     val busy by vm.busy.collectAsState()
     SignatureSurface(SignatureTone.CALM) {
@@ -25,22 +28,22 @@ internal fun FirstPullupAssessment(vm: AppModel, state: Snapshot, initiallyOpen:
         Secondary(if (open) "Fermer la préparation" else "Préparer ma première évaluation") { open = !open }
         if (open) {
             FilterChip(bar, { bar = !bar }, label = { Text("Une barre de traction est disponible ici") })
-            Text("Votre prise")
+            Text("Ta prise")
             FirstAssessment.GripCategory.entries.forEach { category ->
                 FilterChip(gripName == category.name, { gripName = category.name }, label = { Text(category.label) },
                     modifier = Modifier.testTag("first-pullup-grip-${category.name}"))
             }
-            Text("Votre exécution")
+            Text("Ton exécution")
             FilterChip(strict == true, { strict = true; preview = false }, label = { Text("Stricte, sans élan") },
                 modifier = Modifier.testTag("first-pullup-strict"))
             FilterChip(strict == false, { strict = false; preview = false }, label = { Text("Avec de l'élan") },
                 modifier = Modifier.testTag("first-pullup-momentum"))
             Field("Largeur en centimètres · facultatif", centimeters, { centimeters = it; preview = false },
                 keyboardType = androidx.compose.ui.text.input.KeyboardType.Decimal,
-                help = "La catégorie de prise suffit. Indiquez seulement une mesure réellement connue.")
+                help = "La catégorie de prise suffit. Indique seulement une mesure réellement connue.")
             val cm = if (centimeters.isBlank()) null else decimal(centimeters)
             val validCm = centimeters.isBlank() || cm != null && cm.isFinite() && cm > 0
-            if (!validCm) Text("Vérifiez la mesure facultative ou laissez-la vide.", color = MaterialTheme.colorScheme.error)
+            if (!validCm) Text("Vérifie la mesure facultative ou laisse-la vide.", color = MaterialTheme.colorScheme.error)
             val grip = gripName?.let { FirstAssessment.GripWidth(FirstAssessment.GripCategory.valueOf(it), cm) }
             val technique = strict?.let { FirstAssessment.DeclaredTechnique(strict = it, kipping = !it) }
             if (grip != null && bar && technique != null && validCm) {
@@ -52,14 +55,19 @@ internal fun FirstPullupAssessment(vm: AppModel, state: Snapshot, initiallyOpen:
                 val plan = report.plan
                 if (plan != null) {
                     Text("Validez seulement les répétitions faites. La technique prévue ne remplace pas la confirmation de chaque série réalisée.")
-                    Button(enabled = !busy, onClick = { preview = true },
+                    Button(enabled = !busy, onClick = {
+                        previewReview = com.programmesport.experience.training.SessionPreviewAuthority.capture(plan,
+                            vm.previewHeadIds(vm.state.value.entries), previewClock.now, previewClock.zone,
+                            vm.sessionPreviewCatalogueDigest, vm.dataEpoch.value)
+                        preview = true
+                    },
                         modifier = Modifier.testTag("first-pullup-preview")) { Text("Voir la séance") }
                     if (preview) TrainingPreviewHost(vm, plan, busy, error,
                         onStart = {
                             vm.startFirstAssessment(plan, grip, technique, bar,
                                 onError = { error = it }, onSaved = { preview = false; started() })
                         }, onDismiss = { preview = false }, exercise = exercise, route = { },
-                        startLabel = "Commencer la prise de repères")
+                        startLabel = "Commencer la prise de repères", previewReview = previewReview)
                 }
             }
             error?.let { Text(it, color = MaterialTheme.colorScheme.error) }

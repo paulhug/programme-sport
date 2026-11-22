@@ -1,0 +1,68 @@
+{
+  "status": "TECHNICALLY_QUALIFIED_WITH_NATIVE_LIMITS",
+  "base": "43dc1979a08462336fee48e48f55f53d30cd8516",
+  "codeCommit": "6ca47c300641f30eef4f20ecf8b3b29d76ad520d",
+  "components": [
+    {
+      "sourceCommit": "c35583e377a9cff9dc4de4e4e2787e2d54b96dcd",
+      "receivedCommit": "98a3ede3015a30cb8b945fd67670b7f2bec7f07f",
+      "xml": "components/CORE-8-GREEN.xml",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "rerun": false,
+      "sourceFilesUnmodified": true
+    },
+    {
+      "sourceCommit": "a834c76102bd05d5fdc1ce603444453952ff7428",
+      "receivedCommit": "ea252358f9f16b2ef68e2ea404395d113124c2e0",
+      "xml": "components/UI-4-GREEN.xml",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "rerun": false,
+      "sourceFilesUnmodified": true
+    },
+    {
+      "sourceCommit": "a12b5254380a05d0085db8c1dc302d0c09660682",
+      "receivedCommit": "d3b0e7d828ca746efa2d14762593277a19a75ddd",
+      "xml": "components/BACKEND-7-GREEN.xml",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "rerun": false,
+      "sourceFilesUnmodified": true
+    }
+  ],
+  "newApplicationJourney": {
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "xml": "MAIN-ACTIVITY-1-GREEN.xml",
+    "integratedLanguageRerun": true,
+    "distinctMethods": 1
+  },
+  "sdk": {
+    "bytes": 501608,
+    "sha256": "f5d3d83cf00b97d0bb1b1db4da076e861eb1c3e6e704d89a34e68909d2f38654",
+    "officialInputCheck": "official-input-check.txt"
+  },
+  "independentReview": "PEER-REVIEW.md",
+  "sourceFileSha256": {
+    "engine-core/src/main/kotlin/com/programmesport/chemin/c6/PathPlacement.kt": "5a3de50f24a350ba8f4dbe724e41036b87ee8d64f7be368f9090cad673e9b63a",
+    "engine-core/src/test/kotlin/com/programmesport/chemin/c6/PathPlacementTest.kt": "47dc8a3089d08862521d48edef5235c743667deefae209b827ea66469e224c0d",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/AmbitionPlacement2027.kt": "348f11caaf6b2c349c5f919699d6fe3cf7dd61d6690d78a161a27f0b3262ed10",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/AmbitionPlacement2027JourneyTest.kt": "6a9141473e36be2597bb8c985443ccc6d5e1a3c323b1455d08f14787b01130b7",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/AmbitionPlacementController.kt": "2caa5b9f88562b7bfe3f9a4d670a67d5e1821784eda32487c055ce1e268320c9",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/AmbitionPlacementControllerTest.kt": "2895fc09bba321c8d68f734f0c62d0d39f9d61813077cf3ff6b540f3798bb7b1",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt": "a40917a57f76cd5fa20b9b5c40de51bd45cb391a2b6496a8734bb7e502426878",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt": "7b14df9c2817f65da0f39f742032a1e962b64c96783e4d5c4220a35a2f076601",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/AmbitionPlacementApplicationJourneyTest.kt": "c6e71cd929500404c58a4c01eb1af639a18223ce4fcc0f4f94f006f9f3c80ae4"
+  },
+  "scopeLimit": "Second Room connection in the same JVM process; no physical process death, hardware Keystore, S21+/S25+, GPU or Samsung authorization qualified. No main/#277 merge or user APK.",
+  "qualifiedAssemblyCommit": "184048563ebba3f81d4d7b5da5cf58d68eaeac8e",
+  "preservedConvergenceHead": "8bc3dd105f2304fadc28c90a31f6743a5421f4e3",
+  "preservedApprovedLanguageSource": "5b8a09caa462ef0e069b0a177ed0cfa9164c033c",
+  "preservedLanguageReception": "38d8482f9"
+}

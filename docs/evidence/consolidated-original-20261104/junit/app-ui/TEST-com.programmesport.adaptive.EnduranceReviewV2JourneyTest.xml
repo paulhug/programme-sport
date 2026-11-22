@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.EnduranceReviewV2JourneyTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:22:20.892Z" hostname="9539f5c5dc39" time="1.234">
+  <properties/>
+  <testcase name="overviewAndSportDistributionCountAllActivitiesButSeparateReviewedDurationFromMissingDuration" classname="com.programmesport.adaptive.EnduranceReviewV2JourneyTest" time="0.762"/>
+  <testcase name="unresolvedLatestIsVisibleWithoutInventedBenchmarksAndStillOpensItsOriginalSources" classname="com.programmesport.adaptive.EnduranceReviewV2JourneyTest" time="0.258"/>
+  <testcase name="dateOnlyRemainsUnknownAcrossSummaryEnduranceCalendarAndCapacityFacts" classname="com.programmesport.adaptive.EnduranceReviewV2JourneyTest" time="0.211"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

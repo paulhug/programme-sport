@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.PlanningConcurrentEditJourneyTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-11-04T18:47:34.393Z" hostname="9539f5c5dc39" time="5.871">
+  <properties/>
+  <testcase name="unchangedReviewWritesOnceAndKeepsItsReceiptAndUndo" classname="com.programmesport.adaptive.PlanningConcurrentEditJourneyTest" time="4.094"/>
+  <testcase name="aConcurrentEditCannotBeOverwrittenAndExplicitRereadCanThenBeSaved" classname="com.programmesport.adaptive.PlanningConcurrentEditJourneyTest" time="1.752"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

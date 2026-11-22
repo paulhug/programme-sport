@@ -1,0 +1,34 @@
+{
+  "patch": "/tmp/grid-export-window-fix.patch",
+  "sha256": "ffe98594bbaa8f5523b5fd39663effb4cd228377cbca675f674f2933cb9912a7",
+  "sourcePin": "7a434f8f5808093b8e28a5d55e3da5f7b967a6f4",
+  "beforeSha256": "816072242a256f8342d0ace01e3fddaaec321d7d27cee4b2c361da6b76f896fb",
+  "afterSha256": "6ea8f88a688bb4634fa09d198fe19ba81d5c65f48270b6504fc28238270388a2",
+  "originalReadonlyExports": {
+    "/workspace/qualification-opt-in-six/red-evidence/exports/screenshots/grid/grand-01-corps.png": "996422d0dca8c69ef6e1ec8b5d5441d098197899fc2bdce41e7a4e830ceb0e75",
+    "/workspace/qualification-opt-in-six/red-evidence/exports/screenshots/grid/grand-01b-corps-bas.png": "996422d0dca8c69ef6e1ec8b5d5441d098197899fc2bdce41e7a4e830ceb0e75",
+    "/workspace/qualification-opt-in-six/red-evidence/exports/screenshots/grid/grand-01-corps.txt": "8a0b1e9260361c8781679c0a01a6d56f4ef46775ba11f1a24576023622765521",
+    "/workspace/qualification-opt-in-six/red-evidence/exports/screenshots/grid/grand-01b-corps-bas.txt": "8a0b1e9260361c8781679c0a01a6d56f4ef46775ba11f1a24576023622765521",
+    "/workspace/qualification-opt-in-six/red-evidence/exports/screenshots/grid/grand-07-studio.png": "c83aa6c7278a292e87022c440e5e756bee2bf0f571169cf803993100e3d21040",
+    "/workspace/qualification-opt-in-six/red-evidence/exports/screenshots/grid/grand-07-studio.txt": "69165dabc3e0e837022100f0d121568da852ab9553a20740b64af3e28e4f9502"
+  },
+  "cases": [
+    {
+      "defect": "Root swipe startsy680 in dock; body content y120..616; both200% body PNGs byte-identical and scrollrangevalue0 max1556.",
+      "correction": "Pick largest visible vertical scroll container; gesture local to its viewport, require actual scroll value increase if room remains. No swallowed gesture error."
+    },
+    {
+      "defect": "Studio uses real Android Dialog; PNG Activity behind while separate unmerged semantics root described Studio.",
+      "correction": "Wait Studio and laid-out actual Dialog, pin one unmerged root containing Studio, check bounds/window identity and unchanged semantic tree, draw real Dialog decor on Main, refuse missing/changing association."
+    }
+  ],
+  "replay": [
+    "GridFinishTourCaptureTest.light",
+    "GridFinishTourCaptureTest.dark",
+    "GridFinishTourCaptureTest.large"
+  ],
+  "testsExecuted": false,
+  "deviceVisa": false,
+  "scope": "One test file only; no product, asset, security-flag or image edits. Real host decor drawing is not physical Android display proof. Existing red evidence remains unchanged.",
+  "rootMatching": "Studio selector retains isRoot + descendantstudio, plus selectedrootidentity check; does not assume semantics IDs alone are unique across window owners."
+}

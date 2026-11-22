@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.ActiveSessionAndroidTest" tests="26" failures="2" skipped="0" time="17.824">
+<properties><property name="qualification.source" value="3f45889b255f51c0a8bb9a5b5be43a23b8641f45"/><property name="qualification.tree" value="00eb5c2adadc2302b31372390d48c5f2372736a0"/><property name="qualification.runtime" value="Gradle-built Android classes; host JUnit/Robolectric; not a device run"/></properties>
+<testcase classname="com.programmesport.adaptive.ActiveSessionAndroidTest" name="pausedSessionUsesOrdinaryNotificationAndNoLiveService[34]" time="6.693"></testcase>
+<testcase classname="com.programmesport.adaptive.ActiveSessionAndroidTest" name="malformedNotificationCommandCannotCreateAnAction[34]" time="0.168"></testcase>
+<testcase classname="com.programmesport.adaptive.ActiveSessionAndroidTest" name="repeatedStartBeforePausedServiceDestructionRestoresTheResumeNotification[34]" time="0.138"><failure message="expected:&lt;0&gt; but was:&lt;1&gt;" type="java.lang.AssertionError">java.lang.AssertionError: expected:&lt;0&gt; but was:&lt;1&gt;
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:120)
+	at org.junit.Assert.assertEquals(Assert.java:146)
+	at com.programmesport.adaptive.ActiveSessionAndroidTest$repeatedStartBeforePausedServiceDestructionRestoresTheResumeNotification$1.invokeSuspend(ActiveSessionAndroidTest.kt:246)
+	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)
+	at kotlinx.coroutines.EventLoopImplBase.processNextEvent(EventLoop.common.kt:256)
+	at kotlinx.coroutines.BlockingCoroutine.joinBlocking(Builders.kt:54)
+	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlockingImpl(Builders.kt:30)
+	at kotlinx.coroutines.BuildersKt.runBlockingImpl(Unknown Source)
+	at kotlinx.coroutines.BuildersKt__Builders_concurrentKt.runBlockingK(Builders.concurrent.kt:172)
+	at kotlinx.coroutines.BuildersKt.runBlockingK(Unknown Source)
+	at kotlinx.coroutines.BuildersKt__Builders_concurrentKt.runBlockingK$default(Builders.concurrent.kt:157)
+	at kotlinx.coroutines.BuildersKt.runBlockingK$default(Unknown Source)
+	at com.programmesport.adaptive.ActiveSessionAndroidTest.repeatedStartBeforePausedServiceDestructionRestoresTheResumeNotification(ActiveSessionAndroidTest.kt:227)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+	at org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:542)
+	at org.robolectric.internal.SandboxTestRunner.lambda$executeInSandbox$4(SandboxTestRunner.java:429)
+	at org.robolectric.internal.SandboxTestRunner.runInSandbox(SandboxTestRunner.java:455)
+	at org.robolectric.internal.SandboxTestRunner.executeInSandbox(SandboxTestRunner.java:420)
+	at org.robolectric.internal.SandboxTestRunner$5.evaluate(SandboxTestRunner.java:405)
+	at org.junit.runners.BlockJUnit4ClassRunner$1.evaluate(BlockJUnit4ClassRunner.java:100)
+	at org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:366)
+	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:103)
+	at org.robolectric.internal.SandboxTestRunner.access$000(SandboxTestRunner.java:64)
+	at org.robolectric.internal.SandboxTestRunner$4.evaluate(SandboxTestRunner.java:294)
+	at org.robolectric.internal.SandboxTestRunner$2.evaluate(SandboxTestRunner.java:260)
+	at org.robolectric.internal.SandboxTestRunner$3.lambda$evaluate$0(SandboxTestRunner.java:280)
+	at org.robolectric.internal.bytecode.Sandbox.lambda$runOnMainThreadWithClassLoader$1(Sandbox.java:112)
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:317)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+</failure></testcase>
+<testcase classname="com.programmesport.adaptive.ActiveSessionAndroidTest" name="destroyedServiceCannotRewriteNotificationFromLateDeadline[34]" time="0.172"></testcase>
+<testcase classname="com.programmesport.adaptive.ActiveSessionAndroidTest" name="chronoIsDerivedAndDoesNotRunWhilePausedOrUnknown[34]" time="0.074"></testcase>
+<testcase classname="com.programmesport.adaptive.ActiveSessionAndroidTest" name="notificationCommandsBindImmutableRevisionAndDoNotRewriteOldIntent[34]" time="0.066"></testcase>
+<testcase classname="com.programmesport.adaptive.ActiveSessionAndroidTest" name="serviceNotificationFollowsCommittedSetsAndIsRemovedWhenTheSessionCloses[34]" time="0.332"></testcase>
+<testcase classname="com.programmesport.adaptive.ActiveSessionAndroidTest" name="serviceRestoresSessionWithoutActivityAndHasOneDeadlineNotATicker[34]" time="0.129"></testcase>
+<testcase classname="com.programmesport.adaptive.ActiveSessionAndroidTest" name="notificationHasPrivateGenericLockscreenVersionAndNoPersonalContext[34]" time="0.080"></testcase>
+<testcase classname="com.programmesport.adaptive.ActiveSessionAndroidTest" name="repeatedVisibleStartAcknowledgesTheExistingForegroundServiceWithoutDuplicateResources[34]" time="0.144"></testcase>
+<testcase classname="com.programmesport.adaptive.ActiveSessionAndroidTest" name="resumeFromColdPausedNotificationWaitsForDurableSnapshotAndKeepsService[34]" time="0.196"></testcase>
+<testcase classname="com.programmesport.adaptive.ActiveSessionAndroidTest" name="notificationShowsCatalogueExerciseAndRealProgressWithoutPlanName[34]" time="0.093"></testcase>
+<testcase classname="com.programmesport.adaptive.ActiveSessionAndroidTest" name="serviceWithNoSessionStopsInsteadOfInventingOrRestarting[34]" time="0.067"></testcase>
+<testcase classname="com.programmesport.adaptive.ActiveSessionAndroidTest" name="pausedSessionUsesOrdinaryNotificationAndNoLiveService" time="6.310"></testcase>
+<testcase classname="com.programmesport.adaptive.ActiveSessionAndroidTest" name="malformedNotificationCommandCannotCreateAnAction" time="0.161"></testcase>
+<testcase classname="com.programmesport.adaptive.ActiveSessionAndroidTest" name="repeatedStartBeforePausedServiceDestructionRestoresTheResumeNotification" time="0.126"><failure message="expected:&lt;0&gt; but was:&lt;1&gt;" type="java.lang.AssertionError">java.lang.AssertionError: expected:&lt;0&gt; but was:&lt;1&gt;
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:120)
+	at org.junit.Assert.assertEquals(Assert.java:146)
+	at com.programmesport.adaptive.ActiveSessionAndroidTest$repeatedStartBeforePausedServiceDestructionRestoresTheResumeNotification$1.invokeSuspend(ActiveSessionAndroidTest.kt:246)
+	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)
+	at kotlinx.coroutines.EventLoopImplBase.processNextEvent(EventLoop.common.kt:256)
+	at kotlinx.coroutines.BlockingCoroutine.joinBlocking(Builders.kt:54)
+	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlockingImpl(Builders.kt:30)
+	at kotlinx.coroutines.BuildersKt.runBlockingImpl(Unknown Source)
+	at kotlinx.coroutines.BuildersKt__Builders_concurrentKt.runBlockingK(Builders.concurrent.kt:172)
+	at kotlinx.coroutines.BuildersKt.runBlockingK(Unknown Source)
+	at kotlinx.coroutines.BuildersKt__Builders_concurrentKt.runBlockingK$default(Builders.concurrent.kt:157)
+	at kotlinx.coroutines.BuildersKt.runBlockingK$default(Unknown Source)
+	at com.programmesport.adaptive.ActiveSessionAndroidTest.repeatedStartBeforePausedServiceDestructionRestoresTheResumeNotification(ActiveSessionAndroidTest.kt:227)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+	at org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:542)
+	at org.robolectric.internal.SandboxTestRunner.lambda$executeInSandbox$4(SandboxTestRunner.java:429)
+	at org.robolectric.internal.SandboxTestRunner.runInSandbox(SandboxTestRunner.java:455)
+	at org.robolectric.internal.SandboxTestRunner.executeInSandbox(SandboxTestRunner.java:420)
+	at org.robolectric.internal.SandboxTestRunner$5.evaluate(SandboxTestRunner.java:405)
+	at org.junit.runners.BlockJUnit4ClassRunner$1.evaluate(BlockJUnit4ClassRunner.java:100)
+	at org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:366)
+	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:103)
+	at org.robolectric.internal.SandboxTestRunner.access$000(SandboxTestRunner.java:64)
+	at org.robolectric.internal.SandboxTestRunner$4.evaluate(SandboxTestRunner.java:294)
+	at org.robolectric.internal.SandboxTestRunner$2.evaluate(SandboxTestRunner.java:260)
+	at org.robolectric.internal.SandboxTestRunner$3.lambda$evaluate$0(SandboxTestRunner.java:280)
+	at org.robolectric.internal.bytecode.Sandbox.lambda$runOnMainThreadWithClassLoader$1(Sandbox.java:112)
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:317)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+</failure></testcase>
+<testcase classname="com.programmesport.adaptive.ActiveSessionAndroidTest" name="destroyedServiceCannotRewriteNotificationFromLateDeadline" time="0.155"></testcase>
+<testcase classname="com.programmesport.adaptive.ActiveSessionAndroidTest" name="chronoIsDerivedAndDoesNotRunWhilePausedOrUnknown" time="0.060"></testcase>
+<testcase classname="com.programmesport.adaptive.ActiveSessionAndroidTest" name="notificationCommandsBindImmutableRevisionAndDoNotRewriteOldIntent" time="0.064"></testcase>
+<testcase classname="com.programmesport.adaptive.ActiveSessionAndroidTest" name="serviceNotificationFollowsCommittedSetsAndIsRemovedWhenTheSessionCloses" time="0.293"></testcase>
+<testcase classname="com.programmesport.adaptive.ActiveSessionAndroidTest" name="serviceRestoresSessionWithoutActivityAndHasOneDeadlineNotATicker" time="0.122"></testcase>
+<testcase classname="com.programmesport.adaptive.ActiveSessionAndroidTest" name="notificationHasPrivateGenericLockscreenVersionAndNoPersonalContext" time="0.071"></testcase>
+<testcase classname="com.programmesport.adaptive.ActiveSessionAndroidTest" name="repeatedVisibleStartAcknowledgesTheExistingForegroundServiceWithoutDuplicateResources" time="0.146"></testcase>
+<testcase classname="com.programmesport.adaptive.ActiveSessionAndroidTest" name="resumeFromColdPausedNotificationWaitsForDurableSnapshotAndKeepsService" time="0.246"></testcase>
+<testcase classname="com.programmesport.adaptive.ActiveSessionAndroidTest" name="notificationShowsCatalogueExerciseAndRealProgressWithoutPlanName" time="0.076"></testcase>
+<testcase classname="com.programmesport.adaptive.ActiveSessionAndroidTest" name="serviceWithNoSessionStopsInsteadOfInventingOrRestarting" time="0.061"></testcase>
+</testsuite>

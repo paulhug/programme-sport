@@ -1,0 +1,541 @@
+/workspace/reception-guard/app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt:1270: Warning: No need to call super.onCleared; the super method is defined to be empty [EmptySuperCall]
+        super.onCleared()
+              ~~~~~~~~~
+
+   Explanation for issues of type "EmptySuperCall":
+   For methods annotated with @EmptySuper, overriding methods should not also
+   call the super implementation, either because it is empty, or perhaps it
+   contains code not intended to be run when the method is overridden.
+
+/workspace/reception-guard/app-ui/src/main/kotlin/com/programmesport/adaptive/NarrationPolicy.kt:38: Warning: Consider using apply() instead; commit writes its data to persistent storage immediately, whereas apply will handle it in the background [ApplySharedPref]
+        if (stale.isNotEmpty()) prefs.edit().apply { stale.forEach { remove(it) } }.commit()
+                                                                                    ~~~~~~~~
+/workspace/reception-guard/app-ui/src/main/kotlin/com/programmesport/adaptive/NativeInferenceEngine.kt:152: Warning: Consider using apply() instead; commit writes its data to persistent storage immediately, whereas apply will handle it in the background [ApplySharedPref]
+                .commit()
+                 ~~~~~~~~
+/workspace/reception-guard/app-ui/src/main/kotlin/com/programmesport/adaptive/NativeInferenceEngine.kt:161: Warning: Consider using apply() instead; commit writes its data to persistent storage immediately, whereas apply will handle it in the background [ApplySharedPref]
+            prefs.edit().putString("gpu:$modelKey", GPU_ATTEMPTING).commit()
+                                                                    ~~~~~~~~
+/workspace/reception-guard/app-ui/src/main/kotlin/com/programmesport/adaptive/NativeInferenceEngine.kt:172: Warning: Consider using apply() instead; commit writes its data to persistent storage immediately, whereas apply will handle it in the background [ApplySharedPref]
+                prefs.edit().putString("gpu:$modelKey", GPU_OK).remove("gpu_error:$modelKey").commit()
+                                                                                              ~~~~~~~~
+/workspace/reception-guard/app-ui/src/main/kotlin/com/programmesport/adaptive/NativeInferenceEngine.kt:181: Warning: Consider using apply() instead; commit writes its data to persistent storage immediately, whereas apply will handle it in the background [ApplySharedPref]
+                prefs.edit().putString("gpu:$modelKey", GPU_FAILED).putString("gpu_error:$modelKey", why).commit()
+                                                                                                          ~~~~~~~~
+/workspace/reception-guard/app-ui/src/main/kotlin/com/programmesport/adaptive/NativeInferenceEngine.kt:284: Warning: Consider using apply() instead; commit writes its data to persistent storage immediately, whereas apply will handle it in the background [ApplySharedPref]
+            if (onGpu) backendPrefs.edit().putBoolean("gpu_busy:$modelKey", true).commit()
+                                                                                  ~~~~~~~~
+/workspace/reception-guard/app-ui/src/main/kotlin/com/programmesport/adaptive/NativeInferenceEngine.kt:293: Warning: Consider using apply() instead; commit writes its data to persistent storage immediately, whereas apply will handle it in the background [ApplySharedPref]
+                if (onGpu) backendPrefs.edit().putBoolean("gpu_busy:$modelKey", false).commit()
+                                                                                       ~~~~~~~~
+/workspace/reception-guard/app-ui/src/main/kotlin/com/programmesport/adaptive/NativeInferenceEngine.kt:316: Warning: Consider using apply() instead; commit writes its data to persistent storage immediately, whereas apply will handle it in the background [ApplySharedPref]
+        prefs.edit().apply { prefs.all.keys.filter { it.startsWith("gpu") }.forEach { remove(it) } }.commit()
+                                                                                                     ~~~~~~~~
+
+   Explanation for issues of type "ApplySharedPref":
+   Consider using apply() instead of commit on shared preferences. Whereas
+   commit blocks and writes its data to persistent storage immediately, apply
+   will handle it in the background.
+
+/workspace/reception-guard/app-ui/build.gradle.kts:136: Warning: A newer version of com.squareup.okhttp3:okhttp than 4.12.0 is available: 5.5.1 [NewerVersionAvailable]
+ implementation("com.squareup.okhttp3:okhttp:4.12.0")
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/reception-guard/app-ui/build.gradle.kts:137: Warning: A newer version of org.maplibre.gl:android-sdk than 13.6.1 is available: 13.7.1 [NewerVersionAvailable]
+ implementation("org.maplibre.gl:android-sdk:13.6.1")
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "NewerVersionAvailable":
+   This detector checks with a central repository to see if there are newer
+   versions available for the dependencies used by this project. This is
+   similar to the GradleDependency check, which checks for newer versions
+   available in the Android SDK tools and libraries, but this works with any
+   MavenCentral dependency, and connects to the library every time, which
+   makes it more flexible but also much slower.
+
+/workspace/reception-guard/app-ui/src/main/kotlin/com/programmesport/adaptive/Today2027.kt:864: Warning: Using Configuration.screenHeightDp instead of LocalWindowInfo.current.containerSize [ConfigurationScreenWidthHeight from androidx.compose.ui]
+    val textCap = (LocalConfiguration.current.screenHeightDp - 240).coerceAtLeast(160).dp
+                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "ConfigurationScreenWidthHeight":
+   Configuration.screenWidthDp and Configuration.screenHeightDp have different
+   insets behaviour depending on target SDK version, and are rounded to the
+   nearest Dp. This means that using these values in composition to size a
+   layout can result in issues, as these values do not accurately represent
+   the actual available window size. Instead it is recommended to use
+   WindowInfo.containerSize which accurately represents the window size.
+
+   Vendor: Jetpack Compose
+   Identifier: androidx.compose.ui
+   Feedback: https://issuetracker.google.com/issues/new?component=612128
+
+/workspace/reception-guard/app-ui/src/main/kotlin/com/programmesport/adaptive/AmbitionAtelier2027.kt:73: Warning: Modifier parameter should be the first optional parameter [ModifierParameter from androidx.compose.ui]
+    modifier: Modifier = Modifier,
+    ~~~~~~~~
+/workspace/reception-guard/app-ui/src/main/kotlin/com/programmesport/adaptive/AmbitionRevision2027.kt:27: Warning: Modifier parameter should be the first optional parameter [ModifierParameter from androidx.compose.ui]
+    onPrepareReconfirmation: () -> Unit = {}, modifier: Modifier = Modifier) {
+                                              ~~~~~~~~
+/workspace/reception-guard/app-ui/src/main/kotlin/com/programmesport/adaptive/DesignSystem.kt:211: Warning: Modifier parameter should be the first optional parameter [ModifierParameter from androidx.compose.ui]
+    modifier: Modifier = Modifier,
+    ~~~~~~~~
+/workspace/reception-guard/app-ui/src/main/kotlin/com/programmesport/adaptive/DesignSystem.kt:259: Warning: Modifier parameter should be the first optional parameter [ModifierParameter from androidx.compose.ui]
+    modifier: Modifier = Modifier,
+    ~~~~~~~~
+/workspace/reception-guard/app-ui/src/main/kotlin/com/programmesport/adaptive/Health2027.kt:486: Warning: Modifier parameter should be the first optional parameter [ModifierParameter from androidx.compose.ui]
+private fun SanteOverline(text: String, color: Color = santeMuted(), modifier: Modifier = Modifier) {
+                                                                     ~~~~~~~~
+/workspace/reception-guard/app-ui/src/main/kotlin/com/programmesport/adaptive/HealthSourceV2.kt:38: Warning: Modifier parameter should be the first optional parameter [ModifierParameter from androidx.compose.ui]
+    failure: Boolean = false, retry: (() -> Unit)? = null, retryLabel: String = "Réessayer", modifier: Modifier = Modifier) {
+                                                                                             ~~~~~~~~
+/workspace/reception-guard/app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt:302: Warning: Modifier parameter should be the first optional parameter [ModifierParameter from androidx.compose.ui]
+fun WideButton(text: String, enabled: Boolean = true, modifier: Modifier = Modifier, onClick: () -> Unit) {
+                                                      ~~~~~~~~
+/workspace/reception-guard/app-ui/src/main/kotlin/com/programmesport/adaptive/NativeMap.kt:214: Warning: Modifier parameter should be the first optional parameter [ModifierParameter from androidx.compose.ui]
+    modifier: Modifier = Modifier,
+    ~~~~~~~~
+/workspace/reception-guard/app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorLocationControls.kt:172: Warning: Modifier parameter should be the first optional parameter [ModifierParameter from androidx.compose.ui]
+    modifier: Modifier = Modifier,
+    ~~~~~~~~
+/workspace/reception-guard/app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorUniverseKit2027.kt:189: Warning: Modifier parameter should be the first optional parameter [ModifierParameter from androidx.compose.ui]
+internal fun UniverseSection(titleFr: String, countFr: String? = null, modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+                                                                       ~~~~~~~~
+/workspace/reception-guard/app-ui/src/main/kotlin/com/programmesport/adaptive/SignatureV2.kt:103: Warning: Modifier parameter should be the first optional parameter [ModifierParameter from androidx.compose.ui]
+    modifier: Modifier = Modifier,
+    ~~~~~~~~
+
+   Explanation for issues of type "ModifierParameter":
+   The first (or only) Modifier parameter in a Composable function should
+   follow the following rules:
+   - Be named modifier
+   - Have a type of Modifier
+   - Either have no default value, or have a default value of Modifier
+   - If optional, be the first optional parameter in the parameter list
+
+   Vendor: Jetpack Compose
+   Identifier: androidx.compose.ui
+   Feedback: https://issuetracker.google.com/issues/new?component=612128
+
+/workspace/reception-guard/app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantConversationLayout.kt:33: Warning: Unnecessary; SDK_INT is always >= 34 [ObsoleteSdkInt]
+        val previousMode = if (Build.VERSION.SDK_INT >= 30) window?.attributes?.softInputMode else null
+                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/reception-guard/app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorLocationController.kt:134: Warning: Unnecessary; SDK_INT is always >= 34 [ObsoleteSdkInt]
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) add(LocationManager.FUSED_PROVIDER)
+                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/reception-guard/app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorOutingCommands.kt:39: Warning: Unnecessary; SDK_INT is always >= 34 [ObsoleteSdkInt]
+                    if(Build.VERSION.SDK_INT>=33 && context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED) add(Manifest.permission.POST_NOTIFICATIONS)
+                       ~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/reception-guard/app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingPanel.kt:129: Warning: Unnecessary; SDK_INT is always >= 34 [ObsoleteSdkInt]
+            if(Build.VERSION.SDK_INT>=33 && context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED) add(Manifest.permission.POST_NOTIFICATIONS)
+               ~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "ObsoleteSdkInt":
+   This check flags version checks that are not necessary, because the
+   minSdkVersion (or surrounding known API level) is already at least as high
+   as the version checked for.
+
+   Similarly, it also looks for resources in -vNN folders, such as values-v14
+   where the version qualifier is less than or equal to the minSdkVersion,
+   where the contents should be merged into the best folder.
+
+/workspace/reception-guard/app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantScreen.kt:738: Warning: Reading a value annotated with @FrequentlyChangingValue inside composition [FrequentlyChangingValue from androidx.compose.runtime]
+    LaunchedEffect(total, streamed.length / 40, imeBottom, listState.layoutInfo.viewportSize) {
+                                                                     ~~~~~~~~~~
+
+   Explanation for issues of type "FrequentlyChangingValue":
+   Reading a value annotated with @FrequentlyChangingValue inside composition
+   can cause performance issues due to frequent recompositions. To avoid
+   frequent recompositions, instead consider:
+
+   - Using derivedStateOf to filter state changes based on a provided
+   calculation. For example, rather than recomposing on every scroll position
+   change, only recomposing if the scroll position changes from 0 (at the top
+   of the list) to greater than 0 (not at the top of the list), and vice
+   versa.
+   - Using snapshotFlow to create a flow of changes from a provided state.
+   This can then be collected inside a LaunchedEffect, and used to make
+   changes without needing to recompose.
+   - If using Compose UI, read this value inside measure / layout / draw,
+   depending on where it is needed. This will cause invalidation of the
+   corresponding phase, instead of a recomposition. See developer.android.com
+   for more information on Jetpack Compose phases.
+
+   Vendor: Jetpack Compose
+   Identifier: androidx.compose.runtime
+   Feedback: https://issuetracker.google.com/issues/new?component=612128
+
+/workspace/reception-guard/app-ui/src/main/kotlin/com/programmesport/adaptive/AquaticLearningScreen.kt:86: Hint: Prefer mutableIntStateOf instead of mutableStateOf [AutoboxingStateCreation from androidx.compose.runtime]
+    var lessonPage by rememberSaveable { mutableStateOf(0) }
+                                         ~~~~~~~~~~~~~~
+/workspace/reception-guard/app-ui/src/main/kotlin/com/programmesport/adaptive/AquaticLearningScreen.kt:88: Hint: Prefer mutableIntStateOf instead of mutableStateOf [AutoboxingStateCreation from androidx.compose.runtime]
+    var timelineShown by rememberSaveable { mutableStateOf(8) }
+                                            ~~~~~~~~~~~~~~
+/workspace/reception-guard/app-ui/src/main/kotlin/com/programmesport/adaptive/ExerciseDetails.kt:98: Hint: Prefer mutableFloatStateOf instead of mutableStateOf [AutoboxingStateCreation from androidx.compose.runtime]
+    var viewportTop by remember { mutableStateOf(0f) }
+                                  ~~~~~~~~~~~~~~
+/workspace/reception-guard/app-ui/src/main/kotlin/com/programmesport/adaptive/Movement3D2027.kt:153: Hint: Prefer mutableFloatStateOf instead of mutableStateOf [AutoboxingStateCreation from androidx.compose.runtime]
+    var phase by rememberSaveable(motion.exerciseId) { mutableStateOf(phases.maxOf { it.at }) }
+                                                       ~~~~~~~~~~~~~~
+/workspace/reception-guard/app-ui/src/main/kotlin/com/programmesport/adaptive/Movement3D2027.kt:154: Hint: Prefer mutableFloatStateOf instead of mutableStateOf [AutoboxingStateCreation from androidx.compose.runtime]
+    var yaw by rememberSaveable(motion.exerciseId) { mutableStateOf(NamedView.THREE_QUARTER.view.yawDeg) }
+                                                     ~~~~~~~~~~~~~~
+/workspace/reception-guard/app-ui/src/main/kotlin/com/programmesport/adaptive/Movement3D2027.kt:155: Hint: Prefer mutableFloatStateOf instead of mutableStateOf [AutoboxingStateCreation from androidx.compose.runtime]
+    var pitch by rememberSaveable(motion.exerciseId) { mutableStateOf(NamedView.THREE_QUARTER.view.pitchDeg) }
+                                                       ~~~~~~~~~~~~~~
+/workspace/reception-guard/app-ui/src/main/kotlin/com/programmesport/adaptive/NextSportSession2027.kt:42: Hint: Prefer mutableIntStateOf instead of mutableStateOf [AutoboxingStateCreation from androidx.compose.runtime]
+    var selected by rememberSaveable(scene.requestedMinutes) { mutableStateOf(scene.requestedMinutes) }
+                                                               ~~~~~~~~~~~~~~
+/workspace/reception-guard/app-ui/src/main/kotlin/com/programmesport/adaptive/WorkoutStudioLibrary.kt:52: Hint: Prefer mutableIntStateOf instead of mutableStateOf [AutoboxingStateCreation from androidx.compose.runtime]
+    var page by rememberSaveable { mutableStateOf(0) }
+                                   ~~~~~~~~~~~~~~
+
+   Explanation for issues of type "AutoboxingStateCreation":
+   Calling mutableStateOf<T>() when T is either backed by a primitive type on
+   the JVM or is a value class results in a state implementation that requires
+   all state values to be boxed. This usually causes an additional allocation
+   for each state write, and adds some additional work to auto-unbox values
+   when reading the value of the state. Instead, prefer to use a specialized
+   primitive state implementation for Int, Long, Float, and Double when the
+   state does not need to track null values and does not override the default
+   SnapshotMutationPolicy. See mutableIntStateOf(), mutableLongStateOf(),
+   mutableFloatStateOf(), and mutableDoubleStateOf() for more information.
+
+   Vendor: Jetpack Compose
+   Identifier: androidx.compose.runtime
+   Feedback: https://issuetracker.google.com/issues/new?component=612128
+
+/workspace/reception-guard/app-ui/src/main/res/layout/widget_glance_wide.xml:11: Warning: Set android:baselineAligned="false" on this element for better performance [DisableBaselineAlignment]
+    <LinearLayout
+     ~~~~~~~~~~~~
+
+   Explanation for issues of type "DisableBaselineAlignment":
+   When a LinearLayout is used to distribute the space proportionally between
+   nested layouts, the baseline alignment property should be turned off to
+   make the layout computation faster.
+
+/workspace/reception-guard/app-ui/src/main/kotlin/com/programmesport/adaptive/HealthBackupFiles.kt:25: Warning: Consider also using StorageManager#getAllocatableBytes and allocateBytes which will consider clearable cached data [UsableSpace]
+        val root=directory(context);check(root.usableSpace>=64L*1024*1024) { "HEALTH_BACKUP_SPACE" }
+                                               ~~~~~~~~~~~
+/workspace/reception-guard/app-ui/src/main/kotlin/com/programmesport/adaptive/HealthBackupFiles.kt:40: Warning: Consider also using StorageManager#getAllocatableBytes and allocateBytes which will consider clearable cached data [UsableSpace]
+                        check(file.usableSpace>=64L*1024*1024) { "HEALTH_BACKUP_SPACE" };out.write(buffer,0,count)
+                                   ~~~~~~~~~~~
+/workspace/reception-guard/app-ui/src/main/kotlin/com/programmesport/adaptive/LocalAssistantRuntime.kt:369: Warning: Consider also using StorageManager#getAllocatableBytes and allocateBytes which will consider clearable cached data [UsableSpace]
+    fun availableBytes(): Long = directory.usableSpace
+                                           ~~~~~~~~~~~
+/workspace/reception-guard/app-ui/src/main/kotlin/com/programmesport/adaptive/LocalAssistantRuntime.kt:534: Warning: Consider also using StorageManager#getAllocatableBytes and allocateBytes which will consider clearable cached data [UsableSpace]
+            require(directory.usableSpace > ceiling.coerceAtMost(model.approximateBytes) + headroomBytes) {
+                              ~~~~~~~~~~~
+/workspace/reception-guard/app-ui/src/main/kotlin/com/programmesport/adaptive/LocalAssistantRuntime.kt:702: Warning: Consider also using StorageManager#getAllocatableBytes and allocateBytes which will consider clearable cached data [UsableSpace]
+            require(directory.usableSpace > announced - partial.length() + headroomBytes) {
+                              ~~~~~~~~~~~
+/workspace/reception-guard/app-ui/src/main/kotlin/com/programmesport/adaptive/LocalAssistantRuntime.kt:704: Warning: Consider also using StorageManager#getAllocatableBytes and allocateBytes which will consider clearable cached data [UsableSpace]
+                    "${(announced - partial.length() + headroomBytes - directory.usableSpace) / (1024 * 1024)} Mo."
+                                                                                 ~~~~~~~~~~~
+
+   Explanation for issues of type "UsableSpace":
+   When you need to allocate disk space for large files, consider using the
+   new allocateBytes(FileDescriptor, long) API, which will automatically clear
+   cached files belonging to other apps (as needed) to meet your request.
+
+   When deciding if the device has enough disk space to hold your new data,
+   call getAllocatableBytes(UUID) instead of using getUsableSpace(), since the
+   former will consider any cached data that the system is willing to clear on
+   your behalf.
+
+   Note that these methods require API level 26. If your app is running on
+   older devices, you will probably need to use both APIs, conditionally
+   switching on Build.VERSION.SDK_INT. Lint only looks in the same compilation
+   unit to see if you are already using both APIs, so if it warns even though
+   you are already using the new API, consider moving the calls to the same
+   file or suppressing the warning.
+
+/workspace/reception-guard/app-ui/src/main/kotlin/com/programmesport/adaptive/Shell2027.kt:256: Warning: State backed values should use the lambda overload of Modifier.offset [UseOfNonLambdaOffsetOverload from androidx.compose.foundation]
+            Column(Modifier.offset(radius * (kotlin.math.cos(rad).toFloat() * k.value), radius * (kotlin.math.sin(rad).toFloat() * k.value))
+                            ~~~~~~
+
+   Explanation for issues of type "UseOfNonLambdaOffsetOverload":
+   Modifier.offset() is recommended to be used with static arguments only to
+   avoid unnecessary recompositions. Modifier.offset{ } is preferred in the
+   cases where the arguments are backed by a State.
+
+   Vendor: Jetpack Compose
+   Identifier: androidx.compose.foundation
+   Feedback: https://issuetracker.google.com/issues/new?component=612128
+
+/workspace/reception-guard/app-ui/src/main/res/layout/widget_glance_wide.xml:39: Warning: Avoid using sizes smaller than 11sp: 10sp [SmallSp]
+                android:textSize="10sp" />
+                ~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/reception-guard/app-ui/src/main/res/layout/widget_glance_wide.xml:58: Warning: Avoid using sizes smaller than 11sp: 10sp [SmallSp]
+                android:textSize="10sp" />
+                ~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "SmallSp":
+   Avoid using sizes smaller than 11sp.
+
+/workspace/reception-guard/app-ui/src/main/kotlin/com/programmesport/adaptive/AppLock.kt:35: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+            { enabled -> preferences.edit().putBoolean("enabled", enabled).commit().also { HomeWidgets.privacyChanged(application) } },
+                         ~~~~~~~~~~~~~~~~~~
+/workspace/reception-guard/app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt:341: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+        enable = { weatherPrefs.edit().putBoolean("consent", true).apply(); dayWeatherState.value = readDayWeather(); refreshDayWeather(force = true) },
+                   ~~~~~~~~~~~~~~~~~~~
+/workspace/reception-guard/app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt:342: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+        disable = { weatherPrefs.edit().clear().apply(); dayWeatherState.value = readDayWeather() },
+                    ~~~~~~~~~~~~~~~~~~~
+/workspace/reception-guard/app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt:359: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+            weatherPrefs.edit().putString("day", today.toString()).putLong("at", System.currentTimeMillis())
+            ~~~~~~~~~~~~~~~~~~~
+/workspace/reception-guard/app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt:375: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+        fieldGuidePrefs.edit().putStringSet("favorites", next).apply()
+        ~~~~~~~~~~~~~~~~~~~~~~
+/workspace/reception-guard/app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt:406: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+            val counter = narrationPrefs.edit()
+                          ~~~~~~~~~~~~~~~~~~~~~
+/workspace/reception-guard/app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt:428: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+        conversationPreferences.edit().putString("current",it).apply()
+        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/reception-guard/app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt:435: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+        conversationPreferences.edit().putString("current",id).apply()
+        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/reception-guard/app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantViewportStore.kt:26: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+        val editor = preferences.edit().putString(target, Codec.json.encodeToString(kept))
+                     ~~~~~~~~~~~~~~~~~~
+/workspace/reception-guard/app-ui/src/main/kotlin/com/programmesport/adaptive/ChapterShareImage.kt:67: Warning: Use the KTX function createBitmap instead? [UseKtx]
+        val bitmap = Bitmap.createBitmap(WIDTH, HEIGHT, Bitmap.Config.ARGB_8888)
+                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/reception-guard/app-ui/src/main/kotlin/com/programmesport/adaptive/ChapterShareImage.kt:78: Warning: Use the KTX extension function Canvas.withTranslation instead? [UseKtx]
+        canvas.save()
+        ~~~~~~~~~~~~~
+/workspace/reception-guard/app-ui/src/main/kotlin/com/programmesport/adaptive/ChapterShareImage.kt:109: Warning: Use the KTX function createBitmap instead? [UseKtx]
+        val bitmap = Bitmap.createBitmap(WIDTH, HEIGHT, Bitmap.Config.ARGB_8888)
+                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/reception-guard/app-ui/src/main/kotlin/com/programmesport/adaptive/ChapterShareImage.kt:120: Warning: Use the KTX extension function Canvas.withTranslation instead? [UseKtx]
+        canvas.save(); canvas.translate(PAD, top + figH + PAD); layout.draw(canvas); canvas.restore()
+        ~~~~~~~~~~~~~
+/workspace/reception-guard/app-ui/src/main/kotlin/com/programmesport/adaptive/CloudAssistant.kt:107: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+            prefs.edit().putBoolean("enabled", value).apply()
+            ~~~~~~~~~~~~
+/workspace/reception-guard/app-ui/src/main/kotlin/com/programmesport/adaptive/CloudAssistant.kt:117: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+            prefs.edit().putBoolean("health", value).apply()
+            ~~~~~~~~~~~~
+/workspace/reception-guard/app-ui/src/main/kotlin/com/programmesport/adaptive/CloudAssistant.kt:124: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+        set(value) { prefs.edit().putString("forced", value).apply(); changes.value++ }
+                     ~~~~~~~~~~~~
+/workspace/reception-guard/app-ui/src/main/kotlin/com/programmesport/adaptive/CloudAssistant.kt:179: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+        prefs.edit().putBoolean("paused-$provider", value).apply()
+        ~~~~~~~~~~~~
+/workspace/reception-guard/app-ui/src/main/kotlin/com/programmesport/adaptive/EditorialInterimMigration.kt:38: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+            check(prefs.edit().remove("history").remove("favorites").putBoolean(DONE, true).commit()) { "EDITORIAL_INTERIM_CLEANUP_FAILED" }
+                  ~~~~~~~~~~~~
+/workspace/reception-guard/app-ui/src/main/kotlin/com/programmesport/adaptive/EditorialInterimMigration.kt:45: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+            check(preferences(context).edit().remove("history").remove("favorites").putBoolean(DONE, true).commit()) { "EDITORIAL_INTERIM_ERASURE_FAILED" }
+                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/reception-guard/app-ui/src/main/kotlin/com/programmesport/adaptive/FirstUse2027.kt:60: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+    override fun close(id: String) { preferences.edit().putStringSet(KEY, closed() + id).apply() }
+                                     ~~~~~~~~~~~~~~~~~~
+/workspace/reception-guard/app-ui/src/main/kotlin/com/programmesport/adaptive/HealthAutoPreferences.kt:37: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+            check(prefs.edit().putString("state", Codec.json.encodeToString(state)).commit()) {
+                  ~~~~~~~~~~~~
+/workspace/reception-guard/app-ui/src/main/kotlin/com/programmesport/adaptive/HomeWidget2027.kt:81: Warning: Use the KTX function createBitmap instead? [UseKtx]
+        Bitmap.createBitmap(FIGURE_W, FIGURE_H, Bitmap.Config.ARGB_8888).also { ops.draw(android.graphics.Canvas(it), FIGURE_W.toFloat(), FIGURE_H.toFloat()) }
+        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/reception-guard/app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt:154: Warning: Use the KTX extension function Int.toDrawable instead? [UseKtx]
+                window.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(colors.background.toArgb()))
+                                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/reception-guard/app-ui/src/main/kotlin/com/programmesport/adaptive/MapBackgroundPreference.kt:13: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+        set(value) { state.value = value; preferences.edit().putBoolean(KEY, value).apply() }
+                                          ~~~~~~~~~~~~~~~~~~
+/workspace/reception-guard/app-ui/src/main/kotlin/com/programmesport/adaptive/MapLibreRouteRenderer.kt:830: Warning: Use the KTX extension function String.toColorInt instead? [UseKtx]
+        textSize=12*density;color=android.graphics.Color.parseColor(style.color)
+                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/reception-guard/app-ui/src/main/kotlin/com/programmesport/adaptive/MapLibreRouteRenderer.kt:830: Warning: Use the KTX extension function String.toColorInt instead? [UseKtx]
+        textSize=12*density;color=android.graphics.Color.parseColor(style.color)
+                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/reception-guard/app-ui/src/main/kotlin/com/programmesport/adaptive/MapLibreRouteRenderer.kt:837: Warning: Use the KTX function createBitmap instead? [UseKtx]
+    val bitmap=Bitmap.createBitmap(width,height,Bitmap.Config.ARGB_8888).apply {this.density=(density*160).toInt()}
+               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/reception-guard/app-ui/src/main/kotlin/com/programmesport/adaptive/MapLibreRouteRenderer.kt:839: Warning: Use the KTX extension function String.toColorInt instead? [UseKtx]
+    val halo=Paint(text).apply {color=android.graphics.Color.parseColor(style.halo);this.style=Paint.Style.STROKE;strokeWidth=3*density;strokeJoin=Paint.Join.ROUND}
+                                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/reception-guard/app-ui/src/main/kotlin/com/programmesport/adaptive/MapLibreRouteRenderer.kt:839: Warning: Use the KTX extension function String.toColorInt instead? [UseKtx]
+    val halo=Paint(text).apply {color=android.graphics.Color.parseColor(style.halo);this.style=Paint.Style.STROKE;strokeWidth=3*density;strokeJoin=Paint.Join.ROUND}
+                                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/reception-guard/app-ui/src/main/kotlin/com/programmesport/adaptive/NarrationPolicy.kt:38: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+        if (stale.isNotEmpty()) prefs.edit().apply { stale.forEach { remove(it) } }.commit()
+                                ~~~~~~~~~~~~
+/workspace/reception-guard/app-ui/src/main/kotlin/com/programmesport/adaptive/NativeDrawOps.kt:85: Warning: Use the KTX extension function Canvas.withClip instead? [UseKtx]
+                val replay: (Canvas) -> Unit = { c -> if (clip != null) { c.save(); c.clipPath(clip); c.drawPath(p, brush); c.restore() } else c.drawPath(p, brush) }
+                                                                          ~~~~~~~~
+/workspace/reception-guard/app-ui/src/main/kotlin/com/programmesport/adaptive/NativeDrawOps.kt:95: Warning: Use the KTX extension function Canvas.withClip instead? [UseKtx]
+                val replay: (Canvas) -> Unit = { c -> if (clip != null) { c.save(); c.clipPath(clip); c.drawPath(p, brush); c.restore() } else c.drawPath(p, brush) }
+                                                                          ~~~~~~~~
+/workspace/reception-guard/app-ui/src/main/kotlin/com/programmesport/adaptive/NativeInferenceEngine.kt:148: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+            prefs.edit()
+            ~~~~~~~~~~~~
+/workspace/reception-guard/app-ui/src/main/kotlin/com/programmesport/adaptive/NativeInferenceEngine.kt:172: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+                prefs.edit().putString("gpu:$modelKey", GPU_OK).remove("gpu_error:$modelKey").commit()
+                ~~~~~~~~~~~~
+/workspace/reception-guard/app-ui/src/main/kotlin/com/programmesport/adaptive/NativeInferenceEngine.kt:181: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+                prefs.edit().putString("gpu:$modelKey", GPU_FAILED).putString("gpu_error:$modelKey", why).commit()
+                ~~~~~~~~~~~~
+/workspace/reception-guard/app-ui/src/main/kotlin/com/programmesport/adaptive/NativeInferenceEngine.kt:293: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+                if (onGpu) backendPrefs.edit().putBoolean("gpu_busy:$modelKey", false).commit()
+                           ~~~~~~~~~~~~~~~~~~~
+/workspace/reception-guard/app-ui/src/main/kotlin/com/programmesport/adaptive/NativeInferenceEngine.kt:316: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+        prefs.edit().apply { prefs.all.keys.filter { it.startsWith("gpu") }.forEach { remove(it) } }.commit()
+        ~~~~~~~~~~~~
+/workspace/reception-guard/app-ui/src/main/kotlin/com/programmesport/adaptive/OfflineMapFiles.kt:34: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+            context.getSharedPreferences("regional-map-selection",Context.MODE_PRIVATE).edit().clear().apply()
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/reception-guard/app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorLocationControls.kt:109: Warning: Use the KTX extension function String.toUri instead? [UseKtx]
+                    if (app) data = Uri.parse("package:${context.packageName}")
+                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/reception-guard/app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorLocationControls.kt:109: Warning: Use the KTX extension function String.toUri instead? [UseKtx]
+                    if (app) data = Uri.parse("package:${context.packageName}")
+                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/reception-guard/app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorPhotoIntake.kt:38: Warning: Use the KTX extension function Bitmap.scale instead? [UseKtx]
+            image = if (scale < 1f) Bitmap.createScaledBitmap(decoded, (decoded.width * scale).toInt().coerceAtLeast(1), (decoded.height * scale).toInt().coerceAtLeast(1), true) else decoded
+                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/reception-guard/app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorPhotoIntake.kt:64: Warning: Use the KTX extension function Bitmap.scale instead? [UseKtx]
+            image = Bitmap.createScaledBitmap(decoded, (decoded.width * scale).toInt().coerceAtLeast(1), (decoded.height * scale).toInt().coerceAtLeast(1), true)
+                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/reception-guard/app-ui/src/main/kotlin/com/programmesport/adaptive/RecipeCapture.kt:31: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+        context.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit().putBoolean(KEY, value).apply()
+        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/reception-guard/app-ui/src/main/kotlin/com/programmesport/adaptive/RegionalMapController.kt:106: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+        prefs.edit().putBoolean("enabled",enabled).putString("selected",slug).apply()
+        ~~~~~~~~~~~~
+
+   Explanation for issues of type "UseKtx":
+   The Android KTX libraries decorates the Android platform SDK as well as
+   various libraries with more convenient extension functions available from
+   Kotlin, allowing you to use default parameters, named parameters, and
+   more.
+
+   Available options:
+
+   **remove-defaults** (default is true):
+   Whether to skip arguments that match the defaults provided by the extension.
+
+   Extensions often provide default values for some of the parameters. For example:
+   ```kotlin
+   fun Path.readLines(charset: Charset = Charsets.UTF_8): List<String> { return Files.readAllLines(this, charset) }
+   ```
+   This lint check will by default automatically omit parameters that match the default, so if your code was calling
+
+   ```kotlin
+   Files.readAllLines(file, Charset.UTF_8)
+   ```
+   lint would replace this with
+   ```kotlin
+   file.readLines()
+   ```
+   rather than
+
+   ```kotlin
+   file.readLines(Charset.UTF_8
+   ```
+   You can turn this behavior off using this option.
+
+   To configure this option, use a `lint.xml` file with an <option> like this:
+
+   ```xml
+   <lint>
+       <issue id="UseKtx">
+           <option name="remove-defaults" value="true" />
+       </issue>
+   </lint>
+   ```
+
+   **require-present** (default is true):
+   Whether to only offer extensions already available.
+
+   This option lets you only have lint suggest extension replacements if those extensions are already available on the class path (in other words, you're already depending on the library containing the extension method.)
+
+   To configure this option, use a `lint.xml` file with an <option> like this:
+
+   ```xml
+   <lint>
+       <issue id="UseKtx">
+           <option name="require-present" value="true" />
+       </issue>
+   </lint>
+   ```
+
+/workspace/reception-guard/app-ui/src/main/kotlin/com/programmesport/adaptive/NativeMapGestureHost.kt:44: Warning: Custom view NativeMapGestureHost overrides onTouchEvent but not performClick [ClickableViewAccessibility]
+    override fun onTouchEvent(event: MotionEvent): Boolean {
+                 ~~~~~~~~~~~~
+
+   Explanation for issues of type "ClickableViewAccessibility":
+   If a View that overrides onTouchEvent or uses an OnTouchListener does not
+   also implement performClick and call it when clicks are detected, the View
+   may not handle accessibility actions properly. Logic handling the click
+   actions should ideally be placed in View#performClick as some accessibility
+   services invoke performClick when a click action should occur.
+
+/workspace/reception-guard/app-ui/src/main/res/layout/widget_glance_small.xml:19: Warning: Missing contentDescription attribute on image [ContentDescription]
+        <ImageView
+         ~~~~~~~~~
+/workspace/reception-guard/app-ui/src/main/res/layout/widget_glance_wide.xml:25: Warning: Missing contentDescription attribute on image [ContentDescription]
+            <ImageView
+             ~~~~~~~~~
+
+   Explanation for issues of type "ContentDescription":
+   Non-textual widgets like ImageViews and ImageButtons should use the
+   contentDescription attribute to specify a textual description of the widget
+   such that screen readers and other accessibility tools can adequately
+   describe the user interface.
+
+   Note that elements in application screens that are purely decorative and do
+   not provide any content or enable a user action should not have
+   accessibility content descriptions. In this case, set their descriptions to
+   @null. If your app's minSdkVersion is 16 or higher, you can instead set
+   these graphical elements' android:importantForAccessibility attributes to
+   no.
+
+   Note that for text fields, you should not set both the hint and the
+   contentDescription attributes since the hint will never be shown. Just set
+   the hint.
+
+   https://developer.android.com/guide/topics/ui/accessibility/apps#special-cases
+
+/workspace/reception-guard/app-ui/src/main/res/layout/widget_glance_small.xml:8: Warning: Hardcoded string "Programme Sport, coup d'œil", should use @string resource [HardcodedText]
+    android:contentDescription="Programme Sport, coup d'œil"
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/reception-guard/app-ui/src/main/res/layout/widget_glance_small.xml:38: Warning: Hardcoded string "–", should use @string resource [HardcodedText]
+                android:text="–"
+                ~~~~~~~~~~~~~~~~
+/workspace/reception-guard/app-ui/src/main/res/layout/widget_glance_small.xml:47: Warning: Hardcoded string "cettensemaine", should use @string resource [HardcodedText]
+                android:text="cette\nsemaine"
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/reception-guard/app-ui/src/main/res/layout/widget_glance_small.xml:61: Warning: Hardcoded string "Programme Sport", should use @string resource [HardcodedText]
+        android:text="Programme Sport"
+        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/reception-guard/app-ui/src/main/res/layout/widget_glance_wide.xml:8: Warning: Hardcoded string "Programme Sport, coup d'œil", should use @string resource [HardcodedText]
+    android:contentDescription="Programme Sport, coup d'œil"
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/reception-guard/app-ui/src/main/res/layout/widget_glance_wide.xml:37: Warning: Hardcoded string "7 j · estimé", should use @string resource [HardcodedText]
+                android:text="7 j · estimé"
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/reception-guard/app-ui/src/main/res/layout/widget_glance_wide.xml:56: Warning: Hardcoded string "COUP D'ŒIL", should use @string resource [HardcodedText]
+                android:text="COUP D'ŒIL"
+                ~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/reception-guard/app-ui/src/main/res/layout/widget_glance_wide.xml:67: Warning: Hardcoded string "Programme Sport", should use @string resource [HardcodedText]
+                android:text="Programme Sport"
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/reception-guard/app-ui/src/main/res/layout/widget_glance_wide.xml:129: Warning: Hardcoded string "Programme Sport", should use @string resource [HardcodedText]
+        android:text="Programme Sport"
+        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "HardcodedText":
+   Hardcoding text attributes directly in layout files is bad for several
+   reasons:
+
+   * When creating configuration variations (for example for landscape or
+   portrait) you have to repeat the actual text (and keep it up to date when
+   making changes)
+
+   * The application cannot be translated to other languages by just adding
+   new translations for existing string resources.
+
+   There are quickfixes to automatically extract this hardcoded string into a
+   resource lookup.
+
+0 errors, 94 warnings, 8 hints

@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "exerciseId": "adductor_straddle_stretch",
+  "purposeFr": "Explorer l’ouverture des hanches en écart facial assis, sans forcer.",
+  "setup": [
+    "Assieds-toi au sol avec les jambes écartées dans une amplitude confortable.",
+    "Garde les jambes allongées et installe le bassin sans pousser sur les genoux."
+  ],
+  "execution": [
+    "Incline très légèrement le bassin vers l’avant.",
+    "Garde le dos allongé et les jambes immobiles, sans rebond.",
+    "Redresse doucement le buste pour sortir de la position."
+  ],
+  "breathingFr": "Respire librement dans la position ; une expiration n’oblige pas à descendre davantage.",
+  "tempoFr": null,
+  "keyPoints": [
+    "Les genoux ne sont pas poussés vers le sol.",
+    "L’écartement reste supportable et contrôlé."
+  ],
+  "errors": [
+    {
+      "errorFr": "Forcer l’écartement malgré une douleur.",
+      "fixFr": "Rapproche les jambes et arrête si la douleur persiste."
+    },
+    {
+      "errorFr": "Rebondir ou arrondir fortement le dos pour aller plus loin.",
+      "fixFr": "Redresse le buste et réduis l’inclinaison du bassin."
+    }
+  ],
+  "feelFr": "Une tension supportable à l’intérieur des cuisses, sans douleur de hanche ou de genou.",
+  "stopFr": "Arrête en cas de douleur vive ou articulaire, ou si la douleur dépasse 3 sur 10. Ne force jamais l’amplitude.",
+  "easierFr": "Rapproche les jambes et garde le buste plus vertical.",
+  "harderFr": "Conserve le contrôle de la position ; ne cherche pas un écartement supplémentaire sous contrainte.",
+  "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

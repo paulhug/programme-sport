@@ -34,6 +34,7 @@ class BatteryRealHostJourneyTest {
             vm.repo.saveAssessmentBattery(vm.pack, AssessmentBattery("second", "SYNTHETIC seconde", listOf(BatteryItem("two", "plank_120", 1)), createdAt = now))
         }
         compose.openProductDestination("programs")
+        compose.onNodeWithText("Voir les préparations et objectifs existants").performScrollTo().assertIsDisplayed().performClick()
         await("battery-card-second")
         compose.onNodeWithTag("battery-card-second").performScrollTo().performClick()
         await("battery-title")
@@ -96,7 +97,8 @@ class BatteryRealHostJourneyTest {
         compose.onNodeWithTag("battery-interrupt").performScrollTo().performClick()
         await("battery-receipt")
         compose.awaitOrDump("interruption relue", 20_000) { vm.sportState.value?.batteries?.singleOrNull()?.status == AssessmentBattery.Status.PARTIAL }
-        compose.onNodeWithText("Annuler").performScrollTo().performClick()
+        compose.awaitOrDump("annulation disponible après la fin de l’interruption", 20_000) { !vm.busy.value }
+        compose.onNodeWithText("Annuler").performScrollTo().assertIsEnabled().performClick()
         compose.awaitOrDump("annulation relue", 20_000) { vm.sportState.value?.batteries?.singleOrNull()?.status == AssessmentBattery.Status.IN_PROGRESS }
         compose.awaitOrDump("reprise rendue", 20_000) {
             compose.onAllNodes(hasTestTag("battery-state") and hasText("En cours", substring = true), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
@@ -140,7 +142,8 @@ class BatteryRealHostJourneyTest {
         }
         val before = compose.repositoryFixture { vm.repo.sportSnapshot(vm.pack) }
         val resumed = requireNotNull(before.batteryResumedAt["resume-b"])
-        compose.openProductDestination("programs"); await("battery-card-resume-b")
+        compose.openProductDestination("programs")
+        compose.onNodeWithText("Voir les préparations et objectifs existants").performScrollTo().assertIsDisplayed().performClick(); await("battery-card-resume-b")
         compose.onNodeWithTag("battery-card-resume-b").performScrollTo().performClick(); await("battery-notice")
         compose.activityRule.scenario.recreate()
         await("battery-title")

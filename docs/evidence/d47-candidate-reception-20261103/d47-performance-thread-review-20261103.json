@@ -1,0 +1,62 @@
+{
+  "overlay": "/workspace/d47-overlay-792-lifetime",
+  "gitHead": "792d4d0fced927445af0071383cedd4016de0faa",
+  "manifest": {
+    "path": "/workspace/d47-ready-792-lifetime/received-manifest.json",
+    "sha256": "6f5caaabab1a6fa556e94a45f97bf813660a21c0f256fa6fa12896c46617810c"
+  },
+  "method": "Static call-path review only; no Gradle, benchmark, SDK/device timing or network test. No product modification.",
+  "files": {
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/MapLibreRouteRenderer.kt": "083ef9b34b020b52a6f8ae20d3575a38b6068580b4b65abfc8a2d092eb43f693",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/MapLibreRasterCache.kt": "9f1de1278ff558cc727fbb0ffe748328af91f76cae66a381492de5ce4edfbaee",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/MapLibreContentWriter.kt": "146788413db78b18a592cba4624399a5638de0c185f91c6955fe6b8df00a2d6e",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/NativeMap.kt": "396e7745d85afdbd520c743dd05abaeb03c5434597226faa1fa067ed4935dfe5",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/CoachCyclePanels.kt": "9dc1a20b0f68c5b82443a0a7a0c1c00844f7af84602796538cd58b3982e0e465",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/RegionalMapController.kt": "754dbc18c0c6408140f6459415f903ec962109ff131c0cef43178167c56b1e6d",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/MapNavigationPrefetch.kt": "d44b1a41afa1f983614c0028e9e9cf754f6000a1e6b0632f241e882a0766f6fc",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/MapNavigationRequest.kt": "2b05ca7fe5186656da4dc0986fd87e879cfdd5a5d64b7c1b9e9132dd7f4c4e1f"
+  },
+  "paths": [
+    {
+      "operation": "content cache construction",
+      "caller": "GuardedMapResources.initialize Main; renderer remember navigationCache",
+      "execution": "Constructor creates File/normalized path and empty shared in-memory Index only; no filesystem listing/reading/hash/gzip."
+    },
+    {
+      "operation": "first index scan / eviction",
+      "caller": "MapLibreContentWriter.write -> load",
+      "execution": "GuardedTileRequest.executeRequest launches CoroutineScope(Dispatchers.IO); keepFrom -> writer.write executes there."
+    },
+    {
+      "operation": "persistent read and resource validation",
+      "caller": "GuardedTileRequest remembered -> contentCache.read",
+      "execution": "Same Dispatchers.IO coroutine, including payload validation/gzip."
+    },
+    {
+      "operation": "navigation prefetch",
+      "caller": "LaunchedEffect -> Default plan -> MapNavigationPrefetch.run -> mapNavigationRequest -> GuardedTileRequest",
+      "execution": "Request/cache work launches Dispatchers.IO; mapNavigationRequest only assembles callback/request on caller."
+    },
+    {
+      "operation": "regional metadata/style",
+      "caller": "renderer computed -> routeMapStyle -> PmTiles.Archive.metadataJson -> RegionalMapStyle.fragments",
+      "execution": "computed in CoachCyclePanels.kt explicitly runs calculate on Dispatchers.Default."
+    },
+    {
+      "operation": "regional MVT labels",
+      "caller": "NativeMap LaunchedEffect -> delay180 -> withContext Dispatchers.IO -> RegionalLabels.visible",
+      "execution": "IO; checkActive supplied from original coroutine owner."
+    },
+    {
+      "operation": "regional store selection/load",
+      "caller": "RegionalMapController.load",
+      "execution": "store.summaries/open/renderCopy in Dispatchers.IO."
+    }
+  ],
+  "limitations": [
+    "MapLibre.getInstance and OfflineManager.getInstance/setMaximumAmbientCacheSize still invoked on Main as SDK setup; JNI/database internal synchronous cost was not measured.",
+    "Asynchronous SDK callback confirms configured budget only, not startup latency or visible pixels.",
+    "No conclusion that first MapView is below 50ms or that device filesystem behaves like this host.",
+    "No additional performance patch justified without actual SDK timing."
+  ]
+}

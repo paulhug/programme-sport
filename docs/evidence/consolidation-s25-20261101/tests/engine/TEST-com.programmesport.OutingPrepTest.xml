@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.OutingPrepTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-11-01T18:27:11.688Z" hostname="307fb7d058d1" time="0.003">
+  <properties/>
+  <testcase name="theDaylightMarginComparesTheReturnWithSunset" classname="com.programmesport.OutingPrepTest" time="0.001"/>
+  <testcase name="polarDaysHaveNoSunset" classname="com.programmesport.OutingPrepTest" time="0.001"/>
+  <testcase name="theWeatherCoversOnlyTheOutingHours" classname="com.programmesport.OutingPrepTest" time="0.001"/>
+  <testcase name="sunTimesMatchTheAlmanac" classname="com.programmesport.OutingPrepTest" time="0.0"/>
+  <testcase name="waterNearTheRouteIsPlacedByKilometre" classname="com.programmesport.OutingPrepTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

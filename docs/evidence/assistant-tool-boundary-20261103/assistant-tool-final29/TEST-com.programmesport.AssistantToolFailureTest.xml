@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.AssistantToolFailureTest" tests="3" failures="0" skipped="0" time="0.392">
+<properties><property name="qualification.source" value="unknown"/><property name="qualification.tree" value="unknown"/><property name="qualification.runtime" value="Gradle-built Android classes; host JUnit/Robolectric; not a device run"/></properties>
+<testcase classname="com.programmesport.AssistantToolFailureTest" name="fatalConnectorFailureIsNotConvertedToAnOrdinaryToolReply" time="0.113"></testcase>
+<testcase classname="com.programmesport.AssistantToolFailureTest" name="connectorFailureDoesNotBecomePrivateDataInModelContext" time="0.005"></testcase>
+<testcase classname="com.programmesport.AssistantToolFailureTest" name="fatalToolFailureEscapesTheWholeConversationInsteadOfCreatingFallback" time="0.272"></testcase>
+</testsuite>

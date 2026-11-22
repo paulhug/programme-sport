@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.experience.timeline.SyntheticSurfacesTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:09:22.814Z" hostname="9539f5c5dc39" time="0.003">
+  <properties/>
+  <testcase name="twoFuturesDivergeWithTheirReasonsReadFromTheArms" classname="com.programmesport.experience.timeline.SyntheticSurfacesTest" time="0.001"/>
+  <testcase name="aRefusedHypothesisIsNotComputableAndDrawsNothing" classname="com.programmesport.experience.timeline.SyntheticSurfacesTest" time="0.0"/>
+  <testcase name="anActionReadsAsBeforeAfterWithoutRevisionJargon" classname="com.programmesport.experience.timeline.SyntheticSurfacesTest" time="0.001"/>
+  <testcase name="theAtlasRibbonProvesOnlyWhatTheTraceShowsAndTheGhostSpeaksOnlyWhenMeasured" classname="com.programmesport.experience.timeline.SyntheticSurfacesTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

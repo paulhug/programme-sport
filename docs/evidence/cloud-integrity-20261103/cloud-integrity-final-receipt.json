@@ -1,0 +1,47 @@
+{
+  "source": "dabfc711d217c4840ad7b4d13a0b9b71330a61ca",
+  "roundLimitSource": "43e1b573",
+  "runtimeSource": "9df4092461a2496aa23cfeb12f6dea148ebe00b6",
+  "runtimeMode": "Pinned source16 jars with isolated changed-source Kotlin/JVM overlay; not Android or live provider qualification",
+  "tests": 33,
+  "failures": 0,
+  "redCases": {
+    "previousRoundLimit": 2,
+    "confirmedCost": 6,
+    "responseSize": 4
+  },
+  "xml": "assistant-cloud-integrity-final-xml",
+  "provenance": "assistant-cloud-integrity-final-provenance.json",
+  "reviewer": "/root/physical_intake",
+  "scope": [
+    "full confirmed provider receipt charge with no ceiling or schema change",
+    "strict gateway settle preserved",
+    "over-reservation stops current turn before tools and without replay",
+    "above monthly ceiling persists and blocks new reservation after restart",
+    "negative receipt and arithmetic overflow rejected",
+    "CAS failure stops without asserting disk state",
+    "SSE decoded HTTP bytes limited to 4 MiB before line accumulation"
+  ],
+  "limits": [
+    "No real provider generation or physical Android test",
+    "Prices, models, output token caps and monthly ceilings unchanged",
+    "Existing requestChars/3 input estimate is not a proved maximum",
+    "Anthropic existing 20000 web input headroom is not a server-side token cap",
+    "UTF8-byte estimate alone cannot be claimed as a contractual upper bound from reviewed provider docs"
+  ],
+  "references": [
+    "https://platform.claude.com/docs/en/build-with-claude/token-counting",
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/web-search-tool",
+    "https://docs.mistral.ai/resources/cookbooks/concept-deep-dive-tokenization-templates"
+  ],
+  "arbiterSource": "62763521ebd2f269015f54a6d8daabdaa17798e0",
+  "arbiterTests": {
+    "xml": "assistant-arbiter-size-green-xml",
+    "redCases": 2,
+    "newCases": 4,
+    "provenance": "assistant-arbiter-size-green-provenance.json",
+    "tests": 8,
+    "failures": 0
+  },
+  "syntheticReceiptClarification": "Cost counterexamples use deliberately unexpected synthetic token receipts; they do not prove a nominal provider tokenization overrun. Mistral large4 max_tokens actually sent is outputTokens+1000, so outputTokens700 emits cap1700. No live provider or tokenizerLarge4 qualification performed."
+}

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.HealthAutoReaderTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:05:26.549Z" hostname="9539f5c5dc39" time="0.096">
+  <properties/>
+  <testcase name="permissionRemovedDuringReadCannotCommitTheResponse" classname="com.programmesport.HealthAutoReaderTest" time="0.045"/>
+  <testcase name="restoredProviderResumesWithoutWaitingForTheSuccessThrottle" classname="com.programmesport.HealthAutoReaderTest" time="0.024"/>
+  <testcase name="consentChangeDuringReadCannotRestoreOldSettingsOrSaveResponse" classname="com.programmesport.HealthAutoReaderTest" time="0.01"/>
+  <testcase name="offOrStaleWorkNeverReads" classname="com.programmesport.HealthAutoReaderTest" time="0.001"/>
+  <testcase name="failureResumesWithoutDroppingPendingOrMovingCursorAlone" classname="com.programmesport.HealthAutoReaderTest" time="0.003"/>
+  <testcase name="restoredPermissionResumesWithoutWaitingForTheSuccessThrottle" classname="com.programmesport.HealthAutoReaderTest" time="0.005"/>
+  <testcase name="backgroundNeedsBothSeparateConsentsAndEveryChosenCategory" classname="com.programmesport.HealthAutoReaderTest" time="0.001"/>
+  <testcase name="rapidLifecycleTriggersAreThrottledButExplicitRetryWorks" classname="com.programmesport.HealthAutoReaderTest" time="0.002"/>
+  <testcase name="parkedUnselectedCategoryCannotBlockTheNextVisibleReviewForever" classname="com.programmesport.HealthAutoReaderTest" time="0.001"/>
+  <testcase name="foregroundFallbackStagesOnceAndKeepsAnExistingReviewUntouched" classname="com.programmesport.HealthAutoReaderTest" time="0.002"/>
+  <testcase name="busyManualImportCannotBeOverlappedByAutomaticRead" classname="com.programmesport.HealthAutoReaderTest" time="0.0"/>
+  <testcase name="returningToPendingReviewDoesNotInventANewProviderAttempt" classname="com.programmesport.HealthAutoReaderTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

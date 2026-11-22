@@ -95,7 +95,7 @@ class HealthFreshnessCatchUpTest {
             assertEquals(0, db.data.current(day("2026-10-06"), day("2026-10-16")).records.size)
             assertEquals(LocalDate.parse("2026-10-05"), db.data.sourceBounds(HealthImportSource.SAMSUNG_DIRECT)!!.second.atZone(zone).toLocalDate())
             val status = HealthReading2027.readStatus(db.data, today, zone)
-            assertEquals("Samsung direct", status.single().sourceFr)
+            assertEquals("Samsung Health", status.single().sourceFr)
             assertEquals(SourceReadKind.SOURCE_EMPTY, status.single().kind)
         } finally { db.helper.close() }
     }

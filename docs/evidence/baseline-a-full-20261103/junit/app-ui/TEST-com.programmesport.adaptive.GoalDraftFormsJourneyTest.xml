@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.GoalDraftFormsJourneyTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:26:09.204Z" hostname="9539f5c5dc39" time="4.184">
+  <properties/>
+  <testcase name="free distance can return change distance restore and save the retained target once[34]" classname="com.programmesport.adaptive.GoalDraftFormsJourneyTest" time="0.42"/>
+  <testcase name="free distance guard also protects a retained target after distance is cleared[34]" classname="com.programmesport.adaptive.GoalDraftFormsJourneyTest" time="0.246"/>
+  <testcase name="exercise draft and open discard survive restoration without creating an objective[34]" classname="com.programmesport.adaptive.GoalDraftFormsJourneyTest" time="0.4"/>
+  <testcase name="running edit preserves canonical metadata and inheritance until explicit save[34]" classname="com.programmesport.adaptive.GoalDraftFormsJourneyTest" time="0.125"/>
+  <testcase name="free distance can return change distance restore and save the retained target once" classname="com.programmesport.adaptive.GoalDraftFormsJourneyTest" time="1.461"/>
+  <testcase name="free distance guard also protects a retained target after distance is cleared" classname="com.programmesport.adaptive.GoalDraftFormsJourneyTest" time="0.545"/>
+  <testcase name="exercise draft and open discard survive restoration without creating an objective" classname="com.programmesport.adaptive.GoalDraftFormsJourneyTest" time="0.756"/>
+  <testcase name="running edit preserves canonical metadata and inheritance until explicit save" classname="com.programmesport.adaptive.GoalDraftFormsJourneyTest" time="0.221"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+]]></system-err>
+</testsuite>

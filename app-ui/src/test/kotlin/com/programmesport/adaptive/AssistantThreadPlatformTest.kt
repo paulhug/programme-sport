@@ -39,7 +39,7 @@ class AssistantThreadPlatformTest {
         val marker=AssistantViewport("SYNTHETIC-5",0,20,false,System.currentTimeMillis())
         compose.setContent { MaterialTheme { ChatThread(turns(),null,false,"",null,false,false,
             {},{},{_,_->},{},{},{},Modifier.fillMaxSize(),resumeViewport=marker) } }
-        compose.onNodeWithText("Question synthétique 5").assertIsDisplayed()
+        compose.onNodeWithText("Question synthétique 5").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("Question synthétique 19").assertDoesNotExist()
     }
     @Test fun visibleHealthAcquiresPrivacyAndDisposalKeepsOtherWindowOwner() {

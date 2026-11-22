@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.CoachCycleJourneyTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:20:09.970Z" hostname="9539f5c5dc39" time="32.189">
+  <properties/>
+  <testcase name="DraftsRequireExplicitConfirmationSurviveRecreationAndExposeRevisionHistory[34]" classname="com.programmesport.adaptive.CoachCycleJourneyTest" time="4.413"/>
+  <testcase name="CoachHeadingsAndGoalSelectionsExposeAccessibleSemantics[34]" classname="com.programmesport.adaptive.CoachCycleJourneyTest" time="0.495"/>
+  <testcase name="InvalidDraftsCannotPartiallyActivateAndCanBeCorrected[34]" classname="com.programmesport.adaptive.CoachCycleJourneyTest" time="0.528"/>
+  <testcase name="AnalysisSourceChoiceSeparatesManualMeasurementsAndShowsObservedGap[34]" classname="com.programmesport.adaptive.CoachCycleJourneyTest" time="0.692"/>
+  <testcase name="SeveralExerciseAndQualityGoalsCanBeSelectedTogetherAndPersist[34]" classname="com.programmesport.adaptive.CoachCycleJourneyTest" time="0.56"/>
+  <testcase name="TimeBudgetAndQualityPreferencePersistAndMultisportContributionsRemainVisible[34]" classname="com.programmesport.adaptive.CoachCycleJourneyTest" time="5.823"/>
+  <testcase name="DraftsRequireExplicitConfirmationSurviveRecreationAndExposeRevisionHistory" classname="com.programmesport.adaptive.CoachCycleJourneyTest" time="10.535"/>
+  <testcase name="CoachHeadingsAndGoalSelectionsExposeAccessibleSemantics" classname="com.programmesport.adaptive.CoachCycleJourneyTest" time="0.584"/>
+  <testcase name="InvalidDraftsCannotPartiallyActivateAndCanBeCorrected" classname="com.programmesport.adaptive.CoachCycleJourneyTest" time="0.757"/>
+  <testcase name="AnalysisSourceChoiceSeparatesManualMeasurementsAndShowsObservedGap" classname="com.programmesport.adaptive.CoachCycleJourneyTest" time="0.866"/>
+  <testcase name="SeveralExerciseAndQualityGoalsCanBeSelectedTogetherAndPersist" classname="com.programmesport.adaptive.CoachCycleJourneyTest" time="0.736"/>
+  <testcase name="TimeBudgetAndQualityPreferencePersistAndMultisportContributionsRemainVisible" classname="com.programmesport.adaptive.CoachCycleJourneyTest" time="6.124"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

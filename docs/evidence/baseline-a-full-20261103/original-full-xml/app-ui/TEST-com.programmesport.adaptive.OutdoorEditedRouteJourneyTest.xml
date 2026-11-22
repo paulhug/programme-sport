@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.OutdoorEditedRouteJourneyTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:38:21.682Z" hostname="9539f5c5dc39" time="2.756">
+  <properties/>
+  <testcase name="orderedRouteCanBeEditedConfirmedRecalculatedSavedReopenedAndFollowedWithoutRecomputingUntouchedLegs" classname="com.programmesport.adaptive.OutdoorEditedRouteJourneyTest" time="2.369"/>
+  <testcase name="aRetainedRouteKeepsItsOwnActionsAndAFailedReplacementLegCannotBeUsedAsTheCompleteOuting" classname="com.programmesport.adaptive.OutdoorEditedRouteJourneyTest" time="0.384"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

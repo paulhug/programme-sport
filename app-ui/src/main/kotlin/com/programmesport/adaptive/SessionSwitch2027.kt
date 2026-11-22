@@ -186,7 +186,7 @@ private fun ProposalPane(p: SwitchProposal?, onStart: () -> Unit, onDetail: () -
                     p.blocksFr.forEachIndexed { i, b ->
                         Text(b, Modifier.background(MaterialTheme.colorScheme.secondaryContainer, RoundedCornerShape(10.dp)).padding(horizontal = 10.dp, vertical = 5.dp),
                             style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSecondaryContainer)
-                        if (i < p.blocksFr.lastIndex) Text("›", Modifier.align(Alignment.CenterVertically), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        if (i < p.blocksFr.lastIndex) Icon(SportIcons.ChevronForward, null, Modifier.align(Alignment.CenterVertically), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
                 if (p.highlightsFr.isNotEmpty()) Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {

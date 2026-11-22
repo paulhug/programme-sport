@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.HealthProjectionCacheStampTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:31:49.107Z" hostname="9539f5c5dc39" time="0.169">
+  <properties/>
+  <testcase name="realImportAndProviderSourceRevisionStillRefuseTheWarmRead" classname="com.programmesport.adaptive.HealthProjectionCacheStampTest" time="0.032"/>
+  <testcase name="cancellationAndFailureReleaseTheCacheAdmission" classname="com.programmesport.adaptive.HealthProjectionCacheStampTest" time="0.037"/>
+  <testcase name="aNestedStampCannotReleaseTheOuterStampAdmission" classname="com.programmesport.adaptive.HealthProjectionCacheStampTest" time="0.02"/>
+  <testcase name="aRealPersonalCorrectionStillRefusesEvenWithUnchangedOriginalBytes" classname="com.programmesport.adaptive.HealthProjectionCacheStampTest" time="0.016"/>
+  <testcase name="onlyTheThreeDisposableCacheKeysMayUseTheOptionalWritePath" classname="com.programmesport.adaptive.HealthProjectionCacheStampTest" time="0.015"/>
+  <testcase name="consentAndSourceSelectionSettingsAreNeverSkippedOrExempted" classname="com.programmesport.adaptive.HealthProjectionCacheStampTest" time="0.019"/>
+  <testcase name="realCacheProducerCannotInvalidateTheSourceStampAndCanPersistAfterwards" classname="com.programmesport.adaptive.HealthProjectionCacheStampTest" time="0.025"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

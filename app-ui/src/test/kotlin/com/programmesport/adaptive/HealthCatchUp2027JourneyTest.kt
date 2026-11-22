@@ -43,7 +43,7 @@ class HealthCatchUp2027JourneyTest {
         val cursor = BackfillCursor(horizon = LocalDate.parse("2024-01-01"), historyAuthorized = true,
             confirmedFrom = LocalDate.parse("2026-08-21"), confirmedUntilExclusive = LocalDate.parse("2026-10-19"))
         show(HealthSync.catchUp(CatchUpFacts(BackfillChannel.SAMSUNG_DIRECT, plan(cursor, "2024-01-01"), today, zone)))
-        compose.onNodeWithText("Rattrapage de l’historique · Samsung Health direct").assertExists()
+        compose.onNodeWithText("Rattrapage de l’historique · Samsung Health").assertExists()
         compose.onNodeWithTag("catchup-fact-remaining").assertExists()
         compose.onNodeWithTag("catchup-primary").assertHeightIsAtLeast(48.dp).performClick()
         compose.onNodeWithTag("catchup-read-all").assertTextEquals("Lire toute la période restante (du 1 janvier 2024 au 20 août 2026)").performClick()

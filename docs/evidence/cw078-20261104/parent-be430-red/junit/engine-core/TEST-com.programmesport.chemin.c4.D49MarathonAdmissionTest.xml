@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.chemin.c4.D49MarathonAdmissionTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-11-04T10:28:24.142Z" hostname="9539f5c5dc39" time="0.691">
+  <properties/>
+  <testcase name="actualLegacyTwoHourPlanCannotExceedFortyPercentOfTheKnownWeek" classname="com.programmesport.chemin.c4.D49MarathonAdmissionTest" time="0.254"/>
+  <testcase name="earlierLongSuggestionsConsumeLongMarginButNeverSupplyHypotheticalSupport" classname="com.programmesport.chemin.c4.D49MarathonAdmissionTest" time="0.127"/>
+  <testcase name="fortyFiveMinutesCannotBeAddedToAnAlreadyFullFortyFiveMinuteWeek" classname="com.programmesport.chemin.c4.D49MarathonAdmissionTest" time="0.062"/>
+  <testcase name="unknownCanonicalPlannedOrActualVolumeNeverSuppliesAMargin" classname="com.programmesport.chemin.c4.D49MarathonAdmissionTest" time="0.018"/>
+  <testcase name="criticIndependentlyRejectsAnAuthenticDoseMovedIntoAFullWeek" classname="com.programmesport.chemin.c4.D49MarathonAdmissionTest" time="0.039"/>
+  <testcase name="futureEnvelopeNeverPromotesTheCurrentIncompleteWeekToAReference" classname="com.programmesport.chemin.c4.D49MarathonAdmissionTest" time="0.041"/>
+  <testcase name="actualCanonicalThreeRunsKeepEnduranceAndEveryProposedWeekWithinItsRealBudget" classname="com.programmesport.chemin.c4.D49MarathonAdmissionTest" time="0.032"/>
+  <testcase name="canonicalPlacementConsumesMarginAgainAndOtherSuggestionsNeverBecomeKnownSupport" classname="com.programmesport.chemin.c4.D49MarathonAdmissionTest" time="0.012"/>
+  <testcase name="duplicateIdenticalPlannedRowsNeverInflateKnownSupportingVolume" classname="com.programmesport.chemin.c4.D49MarathonAdmissionTest" time="0.018"/>
+  <testcase name="longProgressionNeverExceedsFifteenMinutesEvenWhenTotalWeeklyBudgetIsAvailable" classname="com.programmesport.chemin.c4.D49MarathonAdmissionTest" time="0.045"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

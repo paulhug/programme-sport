@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.experience.body.BodyAmbitionSceneTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-02T12:46:36.104Z" hostname="307fb7d058d1" time="0.123">
+  <properties/>
+  <testcase name="allAndIndividualFiltersPreserveExactC3ReadingsWithoutMergingGoals" classname="com.programmesport.experience.body.BodyAmbitionSceneTest" time="0.121"/>
+  <testcase name="declaredHistoricalDifferentAndUndecidedValidityNeverBecomeDemonstrated" classname="com.programmesport.experience.body.BodyAmbitionSceneTest" time="0.001"/>
+  <testcase name="onlyAuthorizedBroadLocationsAreUsedAndUnknownCapacitiesRemainConsultable" classname="com.programmesport.experience.body.BodyAmbitionSceneTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

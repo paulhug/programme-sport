@@ -1,0 +1,249 @@
+{
+  "frozen": true,
+  "source": "be4301df4da82c552d9736ac4679451c8a176f18",
+  "phase2": {
+    "engine-core": [
+      "com.programmesport.chemin.c4.D49MarathonBaseTest",
+      "com.programmesport.chemin.c4.D42CoverageRoutingTest",
+      "com.programmesport.chemin.c4.PathMethodsTest",
+      "com.programmesport.chemin.c4.D49MarathonAdmissionTest"
+    ],
+    "experience-2027": [
+      "com.programmesport.experience.chapters.ChaptersProjectionTest",
+      "com.programmesport.experience.chapters.ChaptersEquivalenceTest",
+      "com.programmesport.experience.chapters.ChaptersIntegrationEquivalenceTest",
+      "com.programmesport.experience.chapters.ChaptersBenchmarkTest",
+      "com.programmesport.experience.chapters.ChaptersLongJournalTest"
+    ],
+    "app-ui": [
+      "com.programmesport.adaptive.ChaptersJourneyTest",
+      "com.programmesport.adaptive.NativeMapCameraPresentationTest"
+    ]
+  },
+  "extraTasks": [
+    ":app-ui:compileDebugAndroidTestKotlin",
+    ":app-ui:lintDebug"
+  ],
+  "expectedCountsInformational": {
+    "D49CorePendingFinalXml": 30,
+    "C18Experience": 23,
+    "C18Ui": 10,
+    "MapCameraController": 3,
+    "AppSeparateTotal": 13
+  },
+  "reason": "Parent reviewed final guards and supplied clean source SHA; source classes and exact methods read, actual JUnit is authority.",
+  "limits": [
+    "CW078 and D49 host tests plus native collector compilation only; no physical P4 test or APK admission granted.",
+    "D49 design patch is received pending independent root review; old statement that design arbitration is unresolved is superseded.",
+    "C18 native direct Story measurement does not prove Main prewarming; functional MainActivity navigation is covered by ChaptersJourneyTest."
+  ],
+  "sourceFiles": {
+    "com.programmesport.chemin.c4.D49MarathonBaseTest": "engine-core/src/test/kotlin/com/programmesport/chemin/c4/D49MarathonBaseTest.kt",
+    "com.programmesport.chemin.c4.D42CoverageRoutingTest": "engine-core/src/test/kotlin/com/programmesport/chemin/c4/D42CoverageRoutingTest.kt",
+    "com.programmesport.chemin.c4.PathMethodsTest": "engine-core/src/test/kotlin/com/programmesport/chemin/c4/methods/PathMethodsTest.kt",
+    "com.programmesport.chemin.c4.D49MarathonAdmissionTest": "engine-core/src/test/kotlin/com/programmesport/chemin/c4/D49MarathonAdmissionTest.kt",
+    "com.programmesport.experience.chapters.ChaptersProjectionTest": "experience-2027/src/test/kotlin/com/programmesport/experience/chapters/ChaptersProjectionTest.kt",
+    "com.programmesport.experience.chapters.ChaptersEquivalenceTest": "experience-2027/src/test/kotlin/com/programmesport/experience/chapters/ChaptersEquivalenceTest.kt",
+    "com.programmesport.experience.chapters.ChaptersIntegrationEquivalenceTest": "experience-2027/src/test/kotlin/com/programmesport/experience/chapters/ChaptersIntegrationEquivalenceTest.kt",
+    "com.programmesport.experience.chapters.ChaptersBenchmarkTest": "experience-2027/src/test/kotlin/com/programmesport/experience/chapters/ChaptersBenchmarkTest.kt",
+    "com.programmesport.experience.chapters.ChaptersLongJournalTest": "experience-2027/src/test/kotlin/com/programmesport/experience/chapters/ChaptersLongJournalTest.kt",
+    "com.programmesport.adaptive.ChaptersJourneyTest": "app-ui/src/test/kotlin/com/programmesport/adaptive/ChaptersJourneyTest.kt",
+    "com.programmesport.adaptive.NativeMapCameraPresentationTest": "app-ui/src/test/kotlin/com/programmesport/adaptive/NativeMapCameraPresentationTest.kt"
+  },
+  "contracts": [
+    {
+      "module": "engine-core",
+      "class": "com.programmesport.chemin.c4.D49MarathonBaseTest",
+      "sourceFile": "engine-core/src/test/kotlin/com/programmesport/chemin/c4/D49MarathonBaseTest.kt",
+      "sourceSha256": "d2e959af31ccfd8347eee8e626c0cbd8425b38f3c9746f3c9311db57b066995a",
+      "declaredTestMethods": [
+        "exactMarathonChoiceKeepsMeasurementUnknownButOffersOnlyExistingBaseWithRealProvenance",
+        "changesToTenKilometreValueNeverChangeAnyMarathonBaseDoseOrCreateASpecificPace",
+        "explicitUnknownProtocolIsNeverSilentlyReplacedByTheBaseMethod",
+        "baseStillObeysConfirmationRestLivePainAndUnavailableRunningGuards",
+        "missingPastRealizationsDoNotInventProvenanceAndFutureOrHistoricalTestsAreNotCited"
+      ],
+      "sdkVariants": [],
+      "sdkMultiplicity": 1,
+      "expectedCases": 5
+    },
+    {
+      "module": "engine-core",
+      "class": "com.programmesport.chemin.c4.D42CoverageRoutingTest",
+      "sourceFile": "engine-core/src/test/kotlin/com/programmesport/chemin/c4/D42CoverageRoutingTest.kt",
+      "sourceSha256": "0ad0865e71d1e64cc71bc64bfc58dac52710d0e47fc6e37801cfe09f0d8eb54d",
+      "declaredTestMethods": [
+        "officialMarathonUsesAnExactNamedQualifiedProtocolInsteadOfFortyTwoKilometres",
+        "twoMeasuredHipAxesBuildTheSplitWhileSupportingUnknownsStayVisible",
+        "actualAccompaniedApneaGuardIsAResponseEvenWithoutAPrescribingMethod",
+        "fourNamedRoadDistancesRemainExactAndMultipleDistancesDoNotSelectAnArbitraryProtocol",
+        "officialRoadOffersExactlyReuseTheExistingSolverAndNeverAnotherDistanceReference",
+        "historicalProtocolsRemainByteEquivalentAndResolveHistoricalGoalsWithoutMigration",
+        "accompanimentDoesNotBypassRefusalClarificationConfirmationOrAlterAnyFact"
+      ],
+      "sdkVariants": [],
+      "sdkMultiplicity": 1,
+      "expectedCases": 7
+    },
+    {
+      "module": "engine-core",
+      "class": "com.programmesport.chemin.c4.PathMethodsTest",
+      "sourceFile": "engine-core/src/test/kotlin/com/programmesport/chemin/c4/methods/PathMethodsTest.kt",
+      "sourceSha256": "3dca30155b22e71ee1a29a61d126e4a5a8588da0c1203f62ef2262c9633f98a6",
+      "declaredTestMethods": [
+        "flatRunningAllSixProtocolsExactlyMatchDirectSolver",
+        "hangMaxExactlyMatchesDirectSolverWithDeclaredComparableGrip",
+        "wrongOrStaleOrMissingReferencesNeverInventDoses",
+        "scopeVersionTerrainAndRepetitionLimitsAreExplicit",
+        "solverSafetyRestrictionsAndConfirmationRemainEffective",
+        "contradictoryIdsAndSimultaneousReferencesDoNotSelectAnArbitraryDose",
+        "onlyExactAuthorizedDescriptorsAreAdmitted",
+        "realC2HmsTargetKeepsTheDeclaredMarathonTime"
+      ],
+      "sdkVariants": [],
+      "sdkMultiplicity": 1,
+      "expectedCases": 8
+    },
+    {
+      "module": "engine-core",
+      "class": "com.programmesport.chemin.c4.D49MarathonAdmissionTest",
+      "sourceFile": "engine-core/src/test/kotlin/com/programmesport/chemin/c4/D49MarathonAdmissionTest.kt",
+      "sourceSha256": "d44f25b8bd547685bfa751464af67e5854b7a32d40d20a47fc5cea77b2d07200",
+      "declaredTestMethods": [
+        "actualCanonicalThreeRunsKeepEnduranceAndEveryProposedWeekWithinItsRealBudget",
+        "fortyFiveMinutesCannotBeAddedToAnAlreadyFullFortyFiveMinuteWeek",
+        "actualLegacyTwoHourPlanCannotExceedFortyPercentOfTheKnownWeek",
+        "longProgressionNeverExceedsFifteenMinutesEvenWhenTotalWeeklyBudgetIsAvailable",
+        "unknownCanonicalPlannedOrActualVolumeNeverSuppliesAMargin",
+        "canonicalPlacementConsumesMarginAgainAndOtherSuggestionsNeverBecomeKnownSupport",
+        "criticIndependentlyRejectsAnAuthenticDoseMovedIntoAFullWeek",
+        "earlierLongSuggestionsConsumeLongMarginButNeverSupplyHypotheticalSupport",
+        "duplicateIdenticalPlannedRowsNeverInflateKnownSupportingVolume",
+        "futureEnvelopeNeverPromotesTheCurrentIncompleteWeekToAReference"
+      ],
+      "sdkVariants": [],
+      "sdkMultiplicity": 1,
+      "expectedCases": 10
+    },
+    {
+      "module": "experience-2027",
+      "class": "com.programmesport.experience.chapters.ChaptersProjectionTest",
+      "sourceFile": "experience-2027/src/test/kotlin/com/programmesport/experience/chapters/ChaptersProjectionTest.kt",
+      "sourceSha256": "9edaa23ca7d1ba82d568f15493309c7faebe3df6bdbd8ce891c82c00c57a3031",
+      "declaredTestMethods": [
+        "currentYearAndNewestFirstAreRetainedIncludingAnEmptyCurrentMonth",
+        "unchangedHistoricalAggregatesAreReusedButNewFactsAreNotInvented",
+        "historicalCorrectionDeletionAndClockZoneChangesRemainExactlyFresh",
+        "projectionDoesNotLeakBetweenOwnersOrAnatomyAvailability",
+        "tenThousandFactsKeepExactBooksAcrossLiveUpdatesAndReportHostOnlyTimings"
+      ],
+      "sdkVariants": [],
+      "sdkMultiplicity": 1,
+      "expectedCases": 5
+    },
+    {
+      "module": "experience-2027",
+      "class": "com.programmesport.experience.chapters.ChaptersEquivalenceTest",
+      "sourceFile": "experience-2027/src/test/kotlin/com/programmesport/experience/chapters/ChaptersEquivalenceTest.kt",
+      "sourceSha256": "ac6e5d96771c9c862e6537912bc8e6ca94c9e275e82b3c4d07fbc6267f19768f",
+      "declaredTestMethods": [
+        "emptyAndSingletonWorldsStayIdentical",
+        "boundariesMonthYearDstAndLeapStayIdentical",
+        "duplicatesAndSameInstantSessionsKeepTheJournalOrder",
+        "farTimezonesAndMidnightInstantsStayIdentical",
+        "fiveYearsWithAnatomyProduceTheIdenticalBook",
+        "fiveYearsWithoutAnatomyProduceTheIdenticalBook",
+        "publicOverloadsWithUnsortedFactsStayIdentical",
+        "randomizedWorldsStayIdentical"
+      ],
+      "sdkVariants": [],
+      "sdkMultiplicity": 1,
+      "expectedCases": 8
+    },
+    {
+      "module": "experience-2027",
+      "class": "com.programmesport.experience.chapters.ChaptersIntegrationEquivalenceTest",
+      "sourceFile": "experience-2027/src/test/kotlin/com/programmesport/experience/chapters/ChaptersIntegrationEquivalenceTest.kt",
+      "sourceSha256": "b1e66f6bdcfb1f39d74979b08fe441a87558a6d98795b69042aeb00d4c724672",
+      "declaredTestMethods": [
+        "aMidnightRollbackKeepsEveryFactInItsOriginalLocalMonth"
+      ],
+      "sdkVariants": [],
+      "sdkMultiplicity": 1,
+      "expectedCases": 1
+    },
+    {
+      "module": "experience-2027",
+      "class": "com.programmesport.experience.chapters.ChaptersBenchmarkTest",
+      "sourceFile": "experience-2027/src/test/kotlin/com/programmesport/experience/chapters/ChaptersBenchmarkTest.kt",
+      "sourceSha256": "b6c20900e07580ef91ad0e0a419fd01468a4addae5016a292acfbb1702a4492a",
+      "declaredTestMethods": [
+        "comparativeBenchmarkOracleVersusOptimized"
+      ],
+      "sdkVariants": [],
+      "sdkMultiplicity": 1,
+      "expectedCases": 1
+    },
+    {
+      "module": "experience-2027",
+      "class": "com.programmesport.experience.chapters.ChaptersLongJournalTest",
+      "sourceFile": "experience-2027/src/test/kotlin/com/programmesport/experience/chapters/ChaptersLongJournalTest.kt",
+      "sourceSha256": "63af20bfd1028dc3f5a9d001340ec4cd9a3f033279f2b18d8b6b5cf845466897",
+      "declaredTestMethods": [
+        "fiveYearsOfJournalKeepEveryFactInItsExactPeriod",
+        "shareFrNeverCarriesTheBodyOnTheFiveYearBook",
+        "monthYearAndDaylightBoundariesKeepTheLocalDay",
+        "aLongPauseKeepsItsEmptyMonthsAndNamesTheReturn",
+        "unqualifiedDuplicatesStayCountedAndTheOrderStaysStable",
+        "recordsNeedAStrictlyBetterValueAndTheFirstMarkIsNeverBeaten",
+        "changingTheJournalRecomputesWithoutLeakingThePreviousState",
+        "informativeBenchmarkOfBookAndWeeksOnFiveYears"
+      ],
+      "sdkVariants": [],
+      "sdkMultiplicity": 1,
+      "expectedCases": 8
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.ChaptersJourneyTest",
+      "sourceFile": "app-ui/src/test/kotlin/com/programmesport/adaptive/ChaptersJourneyTest.kt",
+      "sourceSha256": "9f1dabb17b829c06d4f70fb62b26fb47b2c5b0899bca45a669477b458b17a6e4",
+      "declaredTestMethods": [
+        "twoYearsBecomeChaptersAndEveryOpeningReturns",
+        "dark",
+        "large",
+        "recordsWallAndBodyVoyageReadTheSameJournal",
+        "recordsAndVoyageDark",
+        "recordsAndVoyageLarge",
+        "anEmptyJournalWritesNothingAndSaysSo",
+        "chapterObjectsExposeOpenAndAskTalkBackActions",
+        "selfKnowledgeReadsTheEmptyCurrentJournal",
+        "reducedMotionKeepsTheBookReadable"
+      ],
+      "sdkVariants": [
+        34
+      ],
+      "sdkMultiplicity": 1,
+      "expectedCases": 10
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.NativeMapCameraPresentationTest",
+      "sourceFile": "app-ui/src/test/kotlin/com/programmesport/adaptive/NativeMapCameraPresentationTest.kt",
+      "sourceSha256": "e2f4b10192aa6c96fa6b63773e336e702d0904dfab1f63cd5000aca6be2b5535",
+      "declaredTestMethods": [
+        "initialTargetAndLayoutFitDoNotAnimateBeforeTheFirstRealCompleteStyledFrame",
+        "reducedMotionAndNewViewLifetimesNeverInheritAnInitialAnimation",
+        "styleRefreshDoesNotTurnALaterUserCameraCommandBackIntoAnInitialJump"
+      ],
+      "sdkVariants": [],
+      "sdkMultiplicity": 1,
+      "expectedCases": 3
+    }
+  ],
+  "actualSourceDeclaredCounts": {
+    "engine-core": 30,
+    "experience-2027": 23,
+    "app-ui": 13
+  }
+}

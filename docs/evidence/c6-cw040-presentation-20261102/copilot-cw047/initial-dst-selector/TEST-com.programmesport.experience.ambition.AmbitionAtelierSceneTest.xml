@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.experience.ambition.AmbitionAtelierSceneTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-11-02T16:00:26.320Z" hostname="307fb7d058d1" time="0.295">
+  <properties/>
+  <testcase name="estimationAndDeclarationKeepTheirNatureInsteadOfBecomingMeasured" classname="com.programmesport.experience.ambition.AmbitionAtelierSceneTest" time="0.263"/>
+  <testcase name="measuredFortySecondsRetainsNatureDateSourceWithoutCallingItReadiness" classname="com.programmesport.experience.ambition.AmbitionAtelierSceneTest" time="0.031"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

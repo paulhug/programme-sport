@@ -7,6 +7,7 @@ import com.programmesport.experience.journal.SportNames
 import com.programmesport.experience.timeline.LifeTimeline
 import com.programmesport.experience.timeline.Nature
 import com.programmesport.experience.timeline.TimelineRef
+import java.time.Instant
 import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
 import java.util.Locale
@@ -119,14 +120,14 @@ object MorningBrief {
 
         // Le prévu et le possible, aujourd'hui.
         w.future.filter { it.day == today && it.nature == Nature.PLANNED }.take(2).forEach { e ->
-            all += BriefItem("planned-${e.id}", BriefNature.PLANNED, e.titleFr, e.detailFr, listOf(Known("${e.titleFr} · ${e.detailFr}", e.sourceFr)),
+            all += BriefItem("planned-${e.id}", BriefNature.PLANNED, com.programmesport.SessionTitlePresentation.title(e.titleFr), sessionTimeFr(e, w), listOf(Known("${e.titleFr} · ${e.detailFr}", e.sourceFr)),
                 null, AskAction.OpenPlanning, "Planning")
         }
         w.future.filter { it.day == today && it.nature == Nature.PROPOSED }.take(1).forEach { e ->
             val ref = e.ref as? TimelineRef.ProposalRef
             val restricted = pains.isNotEmpty()
-            all += BriefItem("possible-${e.id}", BriefNature.POSSIBLE, "Possible aujourd'hui : ${e.titleFr}", e.detailFr,
-                listOf(Known(e.sourceFr.removePrefix("Coach · "), "Coach")) +
+            all += BriefItem("possible-${e.id}", BriefNature.POSSIBLE, com.programmesport.SessionTitlePresentation.title(e.titleFr), sessionTimeFr(e, w),
+                listOf(Known(e.sourceFr.removePrefix("Coach · "), "Coach"), Known(e.detailFr, "Planning")) +
                     pains.map { Known("Douleur active (${it.zone}) prise en compte par le Coach", "Déclaré") },
                 null, ref?.planId?.let { AskAction.PreviewPlan(it) } ?: AskAction.OpenPlanning, if (restricted) "Voir les adaptations" else "Voir la séance")
         }
@@ -158,6 +159,14 @@ object MorningBrief {
             else -> "Voici ce qui a bougé."
         }
         return BriefScene(items, ranked.size - items.size, quiet, lead, lastFact)
+    }
+
+    private fun sessionTimeFr(event: com.programmesport.experience.timeline.TimelineEvent, world: SelfWorld): String {
+        val start = Instant.ofEpochMilli(event.at).atZone(world.zone)
+        fun clock(at: java.time.ZonedDateTime) = "${at.hour} h" + if (at.minute == 0) "" else " ${at.minute.toString().padStart(2, '0')}"
+        val planId = (event.ref as? TimelineRef.ProposalRef)?.planId
+        val seconds = event.seconds?.takeIf { it > 0 } ?: planId?.let { world.plans[it] }?.takeIf { it.steps.isNotEmpty() }?.let { com.programmesport.PlanDurationPresentation.seconds(it).toLong() }?.takeIf { it > 0 }
+        return if (seconds == null) clock(start) else "${clock(start)} – ${clock(start.plusSeconds(seconds))} · ${com.programmesport.HumanDuration.seconds(seconds)}"
     }
 
     /** Une séance guidée achevée se questionne comme séance ; une activité libre comme activité. */

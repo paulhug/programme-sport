@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.visual.SketchRig2027Test" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:09:08.274Z" hostname="9539f5c5dc39" time="0.013">
+  <properties/>
+  <testcase name="groundedFeetStayOnTheFloorAndHandsStayOnTheWall" classname="com.programmesport.visual.SketchRig2027Test" time="0.003"/>
+  <testcase name="bonesKeepTheirCanonicalLength" classname="com.programmesport.visual.SketchRig2027Test" time="0.0"/>
+  <testcase name="aSupineBodyLiesChestUpAboveTheFloor" classname="com.programmesport.visual.SketchRig2027Test" time="0.0"/>
+  <testcase name="upsideDownIsNotConvertedAndOnlyKnownSettingsAre" classname="com.programmesport.visual.SketchRig2027Test" time="0.0"/>
+  <testcase name="theSceneIsTheGuideLanguageWithoutAddedTeaching" classname="com.programmesport.visual.SketchRig2027Test" time="0.01"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

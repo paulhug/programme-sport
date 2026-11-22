@@ -1,0 +1,152 @@
+[
+  {
+    "path": "/workspace/baseline-correction-evidence/patches/restore-backup-owner-fixtures.patch",
+    "sha256": "d514aaa25342bea577b6e5d4984ce58d293adc9dd97bc06f40eec4a268a9d232",
+    "originPath": "/tmp/restore-backup-owner-fixtures.patch"
+  },
+  {
+    "path": "/workspace/baseline-correction-evidence/patches/restore-backup-owner-fixtures-step2.patch",
+    "sha256": "49e94cb62e27ddb6c7163a5c1bf3301bf0c9a80c0c1d5c4736dca210aca38462",
+    "originPath": "/tmp/restore-backup-owner-fixtures-step2.patch"
+  },
+  {
+    "path": "/workspace/baseline-correction-evidence/patches/large-sport-owner.patch",
+    "sha256": "1ca9ea2e5e956b1fe8377307689a75e9736bad9697ad2da7adb20fed75db1816",
+    "originPath": "/tmp/large-sport-owner.patch"
+  },
+  {
+    "path": "/workspace/baseline-correction-evidence/patches/authored-d35-lock-accounting.patch",
+    "sha256": "e2016eb24bf4032347d5eea2302db4a4751b0e4263d1738b2448c577f1f9e47b",
+    "originPath": "/tmp/authored-d35-lock-accounting.patch"
+  },
+  {
+    "path": "/workspace/baseline-correction-evidence/patches/coverage-d35-snapshot-accounting.patch",
+    "sha256": "07010f4fd5b640b3ddcc91f5bf960d6b8df4aa495590c2018644df298ce99e39",
+    "originPath": "/tmp/coverage-d35-snapshot-accounting.patch"
+  },
+  {
+    "path": "/workspace/baseline-correction-evidence/patches/cw-d44-golden-migration.patch",
+    "sha256": "edd01fef82960ea167b2e401a72d76297c78025483670f4911055c602028ea68",
+    "originPath": "/tmp/cw-d44-golden-migration.patch"
+  },
+  {
+    "path": "/workspace/baseline-correction-evidence/patches/session-safety-public-refusal.patch",
+    "sha256": "2e9bb5a4eee16961a917b779c56b653293f3f5666470928cf634b96854c42a0e",
+    "originPath": "/tmp/session-safety-public-refusal.patch"
+  },
+  {
+    "path": "/workspace/baseline-correction-evidence/patches/ambition-revision-clock.patch",
+    "sha256": "cf8ea4349652c0bd3dbf3ef2b753c8d2512579117ad585a0eed7d81c8f1f75a1",
+    "originPath": "/tmp/ambition-revision-clock.patch"
+  },
+  {
+    "path": "/workspace/baseline-correction-evidence/patches/restore-health-consent.patch",
+    "sha256": "7b2d8b17016d98b0321d78c4f95345633c8cd6c79a780c08a5eb5565939ab39d",
+    "originPath": "/tmp/restore-health-consent.patch"
+  },
+  {
+    "path": "/workspace/baseline-correction-evidence/patches/restore-health-public-refusal.patch",
+    "sha256": "85f65cc2424d565b2815bb3a421d702a1a567d07b5bfbb096a5b602758ae56e6",
+    "originPath": "/tmp/restore-health-public-refusal.patch"
+  },
+  {
+    "path": "/workspace/baseline-correction-evidence/patches/restore-cw068-exact-snapshot-tests.patch",
+    "sha256": "97e172c8d15e15d1afffd6940c864cd316501185316669879963b926d8d0d2c0",
+    "originPath": "/tmp/restore-cw068-exact-snapshot-tests.patch"
+  },
+  {
+    "path": "/workspace/baseline-correction-evidence/patches/restore-three-owner-fixtures.patch",
+    "sha256": "20f305c03b47d251cae327945da0fadc4f16fafd163b432f801968994d97bb66",
+    "originPath": "/tmp/restore-three-owner-fixtures.patch"
+  },
+  {
+    "path": "/workspace/baseline-correction-evidence/patches/restore-four-owner-fixtures.patch",
+    "sha256": "e603ca49f8ef43537a1122491d2f5ec315f472b5d18c742c88c57549b883ebec",
+    "originPath": "/tmp/restore-four-owner-fixtures.patch"
+  },
+  {
+    "path": "/workspace/baseline-correction-evidence/patches/sport-campaign-cw068.patch",
+    "sha256": "ef23775d84c63880eb138a0d9f30f226523d916a122d81c1d8abc8118c091764",
+    "originPath": "/tmp/sport-campaign-cw068.patch"
+  },
+  {
+    "path": "/workspace/baseline-correction-evidence/patches/restore-backup-owner-fixtures-step4.patch",
+    "sha256": "1d0391a6cb25dc393a66d382ada99156e600e7317c6bf253224b914c3b391781",
+    "originPath": "/tmp/restore-backup-owner-fixtures-step4.patch"
+  },
+  {
+    "path": "/workspace/baseline-correction-evidence/patches/restore-backup-owner-fixtures-step5.patch",
+    "sha256": "41d18ef5ac7ed0b4b660232942ad3d21a87a38f2f21ddc6314fe841dbb073f80",
+    "originPath": "/tmp/restore-backup-owner-fixtures-step5.patch"
+  },
+  {
+    "path": "/workspace/baseline-correction-evidence/patches/pain-restore-owner.patch",
+    "sha256": "bd0b875754ef827605efeea1dc429f7125a7457ab3f6f4ab1e35cd2e7077c815",
+    "originPath": "/tmp/pain-restore-owner.patch"
+  },
+  {
+    "path": "/workspace/baseline-correction-evidence/patches/editorial-export-owner-and-public-error.patch",
+    "sha256": "d40209b82e0a318fc7dd6e2b638e3adf1d708ccd7561490e4c3a3f53a8282c39",
+    "originPath": "/tmp/editorial-export-owner-and-public-error.patch"
+  },
+  {
+    "path": "/workspace/baseline-correction-evidence/patches/reset-fixture-contracts.patch",
+    "sha256": "8c3dc55ac46844cbb4a4aaf8079d4fa406d35fe324e062188cee8f3fa6c1d601",
+    "originPath": "/tmp/reset-fixture-contracts.patch"
+  },
+  {
+    "path": "/workspace/baseline-correction-evidence/patches/encrypted-backup-export-feedback.patch",
+    "sha256": "be305fd61c00daef759c4510a621a6f8a48de9d8704643a33db372267610a5e1",
+    "originPath": "/tmp/encrypted-backup-export-feedback.patch"
+  },
+  {
+    "path": "/workspace/baseline-correction-evidence/patches/recovery-three-owner.patch",
+    "sha256": "396060b5580370ed12b7b7f1e95560b6b9548d8797c38ca0aaa1a3683d4ed8cf",
+    "originPath": "/tmp/recovery-three-owner.patch"
+  },
+  {
+    "path": "/workspace/baseline-correction-evidence/patches/restore-running-owner-fixtures.patch",
+    "sha256": "9ef9e9efd0c28a2fd1d3cd97e4b33aa14b965128b434838d44471a3d55a5de1f",
+    "originPath": "/tmp/restore-running-owner-fixtures.patch"
+  },
+  {
+    "path": "/workspace/baseline-correction-evidence/patches/recovery-owner-fixture.patch",
+    "sha256": "74587ae95becb75da079b18a3bade4e608625e7fd95265c8da045f229f6e0c32",
+    "originPath": "/tmp/recovery-owner-fixture.patch"
+  },
+  {
+    "path": "/workspace/baseline-correction-evidence/patches/security-owner-fixtures.patch",
+    "sha256": "e8dc72f3b9691344b999ecca8c9cba4b81f2614f2be129bf06f2917eb8f86248",
+    "originPath": "/tmp/security-owner-fixtures.patch"
+  },
+  {
+    "path": "/workspace/baseline-correction-evidence/patches/sport-journal-journey-owner.patch",
+    "sha256": "a824617ccacc36bd1d4746901272d7de057a740cf8ea8f6d4c533ec9583230be",
+    "originPath": "/tmp/sport-journal-journey-owner.patch"
+  },
+  {
+    "path": "/workspace/baseline-correction-evidence/patches/trust-owner-fixture.patch",
+    "sha256": "3b45a5a5e842295457f4cbfbe3e323ac0f5013b6c528651199c2c52d572edbe1",
+    "originPath": "/tmp/trust-owner-fixture.patch"
+  },
+  {
+    "path": "/workspace/baseline-correction-evidence/patches/workout-three-owner.patch",
+    "sha256": "58035340f0b5af921d253bb1696ddb34a7a0325a2f11d813c177fcfcbe9970d7",
+    "originPath": "/tmp/workout-three-owner.patch"
+  },
+  {
+    "path": "/workspace/baseline-correction-evidence/patches/pourquoi-chemin-d44-accompaniment.patch",
+    "sha256": "86e41333cf373ba1db971ba60b7d3ca44af34c0684c421b8c3b65dcbc5d22d44",
+    "originPath": "/tmp/pourquoi-chemin-d44-accompaniment.patch"
+  },
+  {
+    "path": "/workspace/baseline-correction-evidence/patches/planning-preview-public-refusal.patch",
+    "sha256": "48790dc5912f4586f08e6b77ee38afde2744aa2d11a038d3c3b2ed8275f5ab0c",
+    "originPath": "/tmp/planning-preview-public-refusal.patch"
+  },
+  {
+    "path": "/workspace/baseline-correction-evidence/patches/run-studio-oracles.patch",
+    "sha256": "e32266cfa499e954ee088f80a912117cbf4c07bea4d5b0c819014e91cfa55e40",
+    "originPath": "/tmp/run-studio-oracles.patch"
+  }
+]

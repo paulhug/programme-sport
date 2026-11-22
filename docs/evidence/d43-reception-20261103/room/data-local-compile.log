@@ -1,0 +1,24 @@
+experience2027-work-20261103\data-local\src\main\kotlin\com\programmesport\ActiveSessionRuntime.kt:144:54: warning: unnecessary safe call on a non-null receiver of type 'Session'.
+            st.session?.id != a.session || st.session?.actions?.contains(a.id) == true
+                                                     ^^
+experience2027-work-20261103\data-local\src\main\kotlin\com\programmesport\LocalStore.kt:1121:97: warning: unnecessary safe call on a non-null receiver of type 'Activity'.
+                require(Codec.json.decodeFromString<Activity>(row.payload)==activity && activity?.state==ActivityState.PLANNED) { "LÆactivitÚ a changÚ." }
+                                                                                                ^^
+experience2027-work-20261103\data-local\src\main\kotlin\com\programmesport\LocalStore.kt:1520:46: warning: this declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+        objectSearchRevisions(Journal.kinds).mapLatest { withContext(Dispatchers.IO) { sportSnapshot(pack) } }
+                                             ^^^^^^^^^
+experience2027-work-20261103\data-local\src\main\kotlin\com\programmesport\LocalStore.kt:2362:56: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+                previous = dao.byId(previous.supersedes!!) ?: break
+                                                       ^^
+experience2027-work-20261103\data-local\src\main\kotlin\com\programmesport\ProofSourceReader.kt:28:83: warning: this declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+        emitAll(dao.observeEntity(kind, parent).distinctUntilChangedBy { it?.id }.mapLatest {
+                                                                                  ^^^^^^^^^
+experience2027-work-20261103\data-local\src\main\kotlin\com\programmesport\healtharchive\HealthDataStore.kt:459:141: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'JsonObject'.
+                it.provider=="health_connect" && it.type==batch.requestContext?.get("type")?.jsonPrimitive?.content && it.type in hcExpected!!
+                                                                                                                                            ^^
+experience2027-work-20261103\data-local\src\main\kotlin\com\programmesport\healtharchive\HealthPortableStore.kt:190:88: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'HealthImportRun'.
+                if(run!=null) { append(emptyList(),end=true);data.finishPortableRun(run!!.id) }
+                                                                                       ^^
+experience2027-work-20261103\data-local\src\main\kotlin\com\programmesport\healtharchive\HealthPortableStore.kt:201:46: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'Throwable'.
+                    if(primary!=null) primary!!.addSuppressed(cleanup) else throw cleanup
+                                             ^^

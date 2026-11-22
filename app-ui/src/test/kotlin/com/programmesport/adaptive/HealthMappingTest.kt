@@ -151,7 +151,7 @@ class HealthMappingTest {
                 androidx.health.connect.client.permission.HealthPermission.PERMISSION_READ_HEALTH_DATA_HISTORY,
             health,
         )
-        assertEquals(39, health.size) // 37 distinct metric READ permissions + history + optional background.
+        assertEquals(31, health.size) // sport-only Health (owner decision): 29 metric READ permissions + history + optional background.
         assertEquals(setOf("android.permission.ACCESS_FINE_LOCATION", "android.permission.ACCESS_COARSE_LOCATION"),
             info.requestedPermissions.orEmpty().filter { it.startsWith("android.permission.ACCESS_") && it.endsWith("_LOCATION") }.toSet())
         assertFalse(info.requestedPermissions.orEmpty().contains("android.permission.ACCESS_WIFI_STATE"))
@@ -169,6 +169,10 @@ class HealthMappingTest {
         val outdoor = context.packageManager.getServiceInfo(android.content.ComponentName(context, OutdoorRecordingService::class.java), 0)
         assertFalse(outdoor.exported)
         assertEquals(android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION, outdoor.foregroundServiceType)
+        // Tour de l'Assistant en cours (validé le 19/11) : privé, service court uniquement, aucune permission en plus.
+        val turn = context.packageManager.getServiceInfo(android.content.ComponentName(context, AssistantTurnService::class.java), 0)
+        assertFalse(turn.exported)
+        assertEquals(android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_SHORT_SERVICE, turn.foregroundServiceType)
         val rationale =
             Intent(Intent.ACTION_VIEW_PERMISSION_USAGE)
                 .addCategory("android.intent.category.HEALTH_PERMISSIONS")

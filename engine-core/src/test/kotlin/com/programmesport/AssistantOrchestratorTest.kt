@@ -17,6 +17,28 @@ class AssistantOrchestratorTest {
         }
     }
 
+    @Test fun `an explicit refusal before the pause verb cannot become a goal mutation`() {
+        val goal=Goal("grip","Grip",null,"custom_progress",null,"",1.0,null,GoalStatus.ACTIVE,now,now)
+        val plan=AssistantOrchestrator.decode("""{"tools":[{"name":"pause_goal","arguments":{"id":"grip"}}]}""")
+        for(text in listOf("Je ne veux pas mettre Grip en pause", "Je ne souhaite jamais mettre Grip en pause", "Ne mets plus Grip en pause")) {
+            val result=AssistantOrchestrator.bind(text,plan,now,ZoneOffset.UTC,listOf(goal),emptyList(),emptyList(),"fixture")
+            assertTrue(text,result.proposal.intents.isEmpty())
+            assertTrue(text,result.questions.any {it.contains("aucune modification proposée")})
+        }
+        val affirmative=AssistantOrchestrator.bind("Je veux mettre Grip en pause",plan,now,ZoneOffset.UTC,listOf(goal),emptyList(),emptyList(),"fixture")
+        assertTrue(affirmative.proposal.intents.single() is AssistantIntent.GoalIdUpdate)
+    }
+
+    @Test fun `an explicit refusal before the pause verb cannot become a program mutation`() {
+        val program=GoalProgram("p1","Escalade hiver",created=now,modified=now)
+        val plan=AssistantOrchestrator.decode("""{"tools":[{"name":"pause_program","arguments":{"id":"p1"}}]}""")
+        val rejected=AssistantOrchestrator.bind("Je ne veux pas mettre Escalade hiver en pause",plan,now,ZoneOffset.UTC,emptyList(),listOf(program),emptyList(),"fixture")
+        assertTrue(rejected.proposal.intents.isEmpty())
+        assertTrue(rejected.questions.any {it.contains("aucune modification proposée")})
+        val affirmative=AssistantOrchestrator.bind("Je veux mettre Escalade hiver en pause",plan,now,ZoneOffset.UTC,emptyList(),listOf(program),emptyList(),"fixture")
+        assertTrue(affirmative.proposal.intents.single() is AssistantIntent.ProgramIdUpdate)
+    }
+
     @Test fun `multi goal program is a typed proposal with no invented targets`() {
         val plan=AssistantOrchestrator.decode("""{"tools":[{"name":"create_program","arguments":{"title":"Équilibre et adresse","new_goals":["Équilibre sur une jambe","Jonglage"],"existing_goal_ids":[]}}]}""")
         val result=AssistantOrchestrator.bind("Crée Équilibre et adresse avec équilibre sur une jambe et jonglage",plan,now,ZoneOffset.UTC,emptyList(),emptyList(),emptyList(),"fixture")

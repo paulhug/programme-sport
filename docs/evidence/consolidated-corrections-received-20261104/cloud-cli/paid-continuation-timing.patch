@@ -1,0 +1,44 @@
+--- a/app-ui/src/test/kotlin/com/programmesport/adaptive/CloudReceptionContractTest.kt
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/CloudReceptionContractTest.kt
+@@ -19,12 +19,13 @@
+             state=next;return true
+         }
+     }
+-    private class Wire(val status:Int=200,val body:String="",val failure:Throwable?=null,val partial:Boolean=false):HttpURLConnection(URL("https://fixture.invalid")) {
++    private class Wire(val status:Int=200,val body:String="",val failure:Throwable?=null,val partial:Boolean=false,
++        val onResponseCode:()->Unit={}):HttpURLConnection(URL("https://fixture.invalid")) {
+         val bytes=ByteArrayOutputStream()
+         override fun getOutputStream():OutputStream=if(!partial)bytes else object:OutputStream() {
+             override fun write(b:Int) { bytes.write(b);throw IOException("SYNTHETIC partial upload") }
+         }
+-        override fun getResponseCode():Int { failure?.let {throw it};return status }
++        override fun getResponseCode():Int { failure?.let {throw it};onResponseCode();return status }
+         override fun getInputStream()=ByteArrayInputStream(body.toByteArray())
+         override fun connect(){};override fun disconnect(){};override fun usingProxy()=false
+     }
+@@ -189,15 +190,23 @@
+             val store=Store();val ledger=budget(store);var calls=0;var others=0;val tb=toolbox()
+             val partial=if(a) """data: {"type":"content_block_delta","index":999,"delta":{"type":"text_delta","text":"SYNTHETIC partial"}}"""
+                 else """data: {"choices":[{"delta":{"content":"SYNTHETIC partial"}}]}"""
++            var paidBodySeen=false
+             val primary=backend(a,ledger) {
+                 calls++
+-                ledger.setCeiling(cost(a,800,40)+1)
+-                Wire(body=partial+"\n\n"+toolRound(a))
++                lateinit var wire:Wire
++                wire=Wire(body=partial+"\n\n"+toolRound(a),onResponseCode={
++                    // This fixture concerns a paid continuation: the first body must already be transmitted.
++                    assertTrue("Lower the ceiling only after the first upload",wire.bytes.size()>0)
++                    paidBodySeen=true
++                    ledger.setCeiling(cost(a,800,40)+1)
++                })
++                wire
+             }
+             val reply=routed(a,primary,other { others++ }).chat(c.copy(demanding=a,toolbox=tb),"Question") {}
+             assertTrue(reply.text.startsWith("SYNTHETIC partial"))
+             assertTrue(reply.text.endsWith("Je m'arrête ici : la suite pourrait dépasser ton plafond du mois."))
+             assertEquals(1,calls);assertEquals(0,others);assertEquals(1,tb.results.size)
++            assertTrue("The paid first upload must actually be observed",paidBodySeen)
+             assertEquals(cost(a,800,40),store.state.spentMicros);assertTrue(store.state.reservations.isEmpty())
+         }
+     }

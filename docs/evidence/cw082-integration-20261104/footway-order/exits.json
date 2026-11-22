@@ -1,0 +1,14 @@
+{
+  "6ba": {
+    "compile_returncode": 0,
+    "test_returncode": 1
+  },
+  "f840": {
+    "compile_returncode": 0,
+    "test_returncode": 1
+  },
+  "after": {
+    "compile_returncode": 0,
+    "test_returncode": 0
+  }
+}

@@ -1,0 +1,8 @@
+Empty — export transactionnel stable
+Source8955a6b48947c96a704cdb9d249d941b9d85dfd3 ;codeOS0réel,BUILD SUCCESSFUL3m51s.
+DeuxEmpty :2réussis,0échec/erreur/ignoré ;XMLvraiappcentralarchivé.
+3170inputsetSDKinchangés ;seultestEmptydiff987,dontprod/runtime/buildidentiquesà7a.
+17PNG+17arbresfrais pour14scènes cohérentes ;14tentatives,0refus,toutescollectéesaupremieressai.
+Nouveaucomposite :6534identitésPASS/0SKIP/0FAIL ;exact2Emptyremplacés,Grid3sur987etCandidate1sur7aretenus.
+Rougeshistoriquesetimagesincohérentesprécédentesconservés.
+Aucunvisaesthétique/admissionillustration/résultatphysique ;cecinestpasunenouvellequalificationAPK.

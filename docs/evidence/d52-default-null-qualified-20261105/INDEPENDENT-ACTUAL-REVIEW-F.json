@@ -1,0 +1,37 @@
+{
+  "reviewedUtc": "2026-11-05T13:19:58.229279+00:00",
+  "verdict": "FAVORABLE_BOUNDED_ACTUAL_RUN",
+  "source": "2ace2d73acddc0973ddf8460dd81377e87ad8b10",
+  "tree": "78fe119fcd872adf81352966adb108392523495e",
+  "actualExit": {
+    "exitCode": 0,
+    "source": "2ace2d73acddc0973ddf8460dd81377e87ad8b10",
+    "finishedUtc": "2026-11-05T13:15:48.685247+00:00",
+    "capturedBy": "actual subprocess.wait, persisted before any source/XML parsing"
+  },
+  "counts": {
+    "PASS": 1,
+    "FAIL": 0,
+    "ERROR": 0,
+    "SKIP": 0
+  },
+  "checksVerified": 23,
+  "rawXmlFreshRehashed": true,
+  "mainAppAndBuildUnchangedFromFe020": true,
+  "nativeLint": "NOT_SELECTED",
+  "limits": [
+    "Default-null single exact SDK34 method; not two-case composite",
+    "C PASS belongs separately to parent fe020 OS1",
+    "Initial70e/16b/fe020 overall failures remain historical",
+    "Applied snapshot barrier removes unsupported virtual-time assumption; no new product timing defect established",
+    "No native SDK/APP/GL/device or physical performance claim"
+  ],
+  "rawPins": {
+    "SUMMARY.json": "1a3dfb1bbb600fe5093ccbf0ec8533b85b0727f19e9e4f64c1c447b6ff52ee2e",
+    "process-exit.json": "8c8ce3b841e00fabeada58a7d6cc958f5654d17a36de9631162de0587fefee52",
+    "source-before.json": "ec46188478a8f881d23aa00d4896c2ccc3f1feef814c2d4abb09071670767fe1",
+    "source-after.json": "90d1e3ae07661ab20ba91e74924d0f5fcdc41efa6b3db71b62f9a1ac72d33996",
+    "exit.json": "561b3ec4fb047ff871963b922bf36bd65fb55e11f87cf65877d2ff24e9c09740",
+    "gradle.log": "fe71c3915896bf6cc462fe15278102f06dac683c05efd4e6bbbb5d003407a07d"
+  }
+}

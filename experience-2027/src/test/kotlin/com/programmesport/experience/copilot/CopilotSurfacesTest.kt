@@ -97,7 +97,7 @@ class CopilotSurfacesTest {
         val a = act("x", "run", at("2026-10-19T08:00"), null, 8000.0, ReviewState.TO_REVIEW)
         val b = act("y", "run", at("2026-10-12T08:00"), 2700, 9000.0)
         val scene = AskComposer.scene(SelfNode.Activity("x"), world({ it.copy(activities = listOf(a, b)) }))
-        assertTrue(scene.unknown.any { it.contains("jamais comptée comme zéro") })
+        assertTrue(scene.unknown.any { it.contains("Durée non renseignée") })
         assertTrue(scene.unknown.any { it.contains("Import non vérifié") })
         assertEquals(2, (scene.intents[0].card as LiveCard.Comparison).rows.size)
         assertEquals("Vérifier l'import", scene.intents[2].labelFr)

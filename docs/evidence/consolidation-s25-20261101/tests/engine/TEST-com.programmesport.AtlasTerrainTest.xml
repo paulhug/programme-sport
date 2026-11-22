@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.AtlasTerrainTest" tests="17" skipped="0" failures="0" errors="0" timestamp="2026-11-01T18:27:02.150Z" hostname="307fb7d058d1" time="0.015">
+  <properties/>
+  <testcase name="reverseImpreciseAndOffsetTracesAreNotTheSamePath" classname="com.programmesport.AtlasTerrainTest" time="0.0"/>
+  <testcase name="contractIdsDoNotWriteTheJournal" classname="com.programmesport.AtlasTerrainTest" time="0.001"/>
+  <testcase name="walkingDurationStaysTheFirstGenerationEstimate" classname="com.programmesport.AtlasTerrainTest" time="0.0"/>
+  <testcase name="followedTraceMatchesDirectionAndSkipsAPauseGap" classname="com.programmesport.AtlasTerrainTest" time="0.0"/>
+  <testcase name="flatBikeKeepsAnUncertainSpeedMarker" classname="com.programmesport.AtlasTerrainTest" time="0.001"/>
+  <testcase name="runDoesNotInheritTheWalkingClock" classname="com.programmesport.AtlasTerrainTest" time="0.0"/>
+  <testcase name="trailEvidenceWithADifferentClimbIsNotReusable" classname="com.programmesport.AtlasTerrainTest" time="0.0"/>
+  <testcase name="aShortcutDoesNotProveTheDetour" classname="com.programmesport.AtlasTerrainTest" time="0.0"/>
+  <testcase name="ghostStopsOnInterruptPauseAndElevationGap" classname="com.programmesport.AtlasTerrainTest" time="0.0"/>
+  <testcase name="bikeClimbRefusesPowerAndDuration" classname="com.programmesport.AtlasTerrainTest" time="0.0"/>
+  <testcase name="outAndBackFollowedForwardIsNotAReverse" classname="com.programmesport.AtlasTerrainTest" time="0.0"/>
+  <testcase name="steepEnteredRunPaceIsRefused" classname="com.programmesport.AtlasTerrainTest" time="0.0"/>
+  <testcase name="comparablePastRunSuppliesADurationTheFlatFormulaDoesNotInvent" classname="com.programmesport.AtlasTerrainTest" time="0.0"/>
+  <testcase name="repeatedLongSyntheticTraceStaysBounded" classname="com.programmesport.AtlasTerrainTest" time="0.012"/>
+  <testcase name="missingAndContradictoryReliefStayUnknown" classname="com.programmesport.AtlasTerrainTest" time="0.0"/>
+  <testcase name="ghostUsesRecordedTimeOnlyOnTheSameRun" classname="com.programmesport.AtlasTerrainTest" time="0.001"/>
+  <testcase name="portraitsCompareClimbWithoutASingleScore" classname="com.programmesport.AtlasTerrainTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -25,7 +25,9 @@ import org.robolectric.annotation.GraphicsMode
 class TrainingTourCaptureTest {
     @get:Rule val compose = createAndroidComposeRule<MainActivity>()
     private val out = File(System.getProperty("capture.out") ?: System.getenv("TRAINING_TOUR_OUT") ?: "build/screenshots/entrainement")
-    private fun vm() = ViewModelProvider(compose.activity)[AppModel::class.java]
+    // Cached after the first read on Main: repository fixtures call vm() off Main, where the Activity is unreachable.
+    private var vmCached: AppModel? = null
+    private fun vm(): AppModel = vmCached ?: ViewModelProvider(compose.activity)[AppModel::class.java].also { vmCached = it }
     private var n = 0
     private var tempoShot = false
     /** [focus] : étiquette présente dans la fenêtre à capturer (aperçu, bilan, dialogues), sinon la dernière racine. */

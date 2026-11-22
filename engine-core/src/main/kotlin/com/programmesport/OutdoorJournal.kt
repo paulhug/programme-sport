@@ -101,6 +101,7 @@ object OutdoorJournal {
             rpe=if("rpe" in manual) old.rpe else merged.rpe,
             carriedKg=if("carriedKg" in manual) old.carriedKg else merged.carriedKg,
             notes=if("notes" in manual) old.notes else merged.notes,
+            course=if("course" in manual) old.course else merged.course,
             fieldSources=merged.fieldSources+manual,corrected=old.corrected || merged.corrected)
     }
 

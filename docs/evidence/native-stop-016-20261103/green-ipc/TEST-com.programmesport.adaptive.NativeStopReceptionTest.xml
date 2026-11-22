@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.NativeStopReceptionTest" tests="11" failures="0" skipped="0" time="4.679">
+<properties><property name="qualification.source" value="9df4092461a2496aa23cfeb12f6dea148ebe00b6"/><property name="qualification.tree" value="ab084ef53d1b3b9557dc4472f3f158fe0e1dd096"/><property name="qualification.runtime" value="Gradle-built Android classes; host JUnit/Robolectric; not a device run"/></properties>
+<testcase classname="com.programmesport.adaptive.NativeStopReceptionTest" name="stopBeforeBindingAndNativeEntryIsRememberedWithoutInventingText" time="2.744"></testcase>
+<testcase classname="com.programmesport.adaptive.NativeStopReceptionTest" name="nativeFailureDuringAStopRemainsAnError" time="0.171"></testcase>
+<testcase classname="com.programmesport.adaptive.NativeStopReceptionTest" name="stopDoesNotTurnNativeErrorsOrUnrequestedCancellationIntoSuccess" time="0.045"></testcase>
+<testcase classname="com.programmesport.adaptive.NativeStopReceptionTest" name="lifecycleAbandonmentRemainsRememberedUntilNativeStartupReturns" time="0.049"></testcase>
+<testcase classname="com.programmesport.adaptive.NativeStopReceptionTest" name="terminalStreamKeepsPartialTextAndRejectsLateCallbacks" time="0.031"></testcase>
+<testcase classname="com.programmesport.adaptive.NativeStopReceptionTest" name="lifecycleCancellationIsAbandonmentAndNeverAVoluntaryReply" time="0.054"></testcase>
+<testcase classname="com.programmesport.adaptive.NativeStopReceptionTest" name="voluntaryStopReturnsPartialReplyInsteadOfAnAvailabilityError" time="0.067"></testcase>
+<testcase classname="com.programmesport.adaptive.NativeStopReceptionTest" name="serviceDeathIsNotReportedAsAStoppedSuccess" time="0.066"></testcase>
+<testcase classname="com.programmesport.adaptive.NativeStopReceptionTest" name="stopRacingAsyncStartupIsAppliedOnceAfterRegistration" time="0.025"></testcase>
+<testcase classname="com.programmesport.adaptive.NativeStopReceptionTest" name="cancellationApiFailureIsNotMaskedByARequestedStop" time="0.028"></testcase>
+<testcase classname="com.programmesport.adaptive.NativeStopReceptionTest" name="stoppedRequestCannotPublishIntoTheNextRequest" time="0.113"></testcase>
+</testsuite>

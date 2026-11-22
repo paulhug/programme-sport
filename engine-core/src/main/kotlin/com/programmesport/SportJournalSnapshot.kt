@@ -6,6 +6,9 @@ class SportJournalSnapshot private constructor(val entries: List<Entry>, val inp
     val links: List<BatteryResultLink>, val missingResultLinks: List<BatteryResultLink>,
     val benchmarks: List<BenchmarkRun>, val batteryResumedAt: Map<String, Long>) {
     val revision: List<String> = entries.map { it.id }.sorted()
+    /** Calendar reservations are deliberately separate from admissible realized training input. */
+    val plannedActivities: List<Activity> get() = entries.asSequence().filter { !it.deleted && it.kind=="activity" }
+        .map { Codec.json.decodeFromString<Activity>(it.payload) }.filter { it.state==ActivityState.PLANNED }.toList()
 
     fun resultsFor(batteryId: String): List<BatteryResult> {
         val battery = batteries.singleOrNull { it.id == batteryId } ?: return emptyList()
@@ -19,7 +22,7 @@ class SportJournalSnapshot private constructor(val entries: List<Entry>, val inp
     fun overview(pack: Pack, now: Long, request: SessionOnDemandRequest? = null, batteryId: String? = null,
         horizonDays: Int = 14): SportDirector.SportOverview = SportDirector.overview(pack, input, tests, now,
         engagements = engagements, onDemandRequest = request, battery = batteries.singleOrNull { it.id == batteryId },
-        batteryResults = batteryId?.let(::resultsFor).orEmpty(), horizonDays = horizonDays)
+        batteryResults = batteryId?.let(::resultsFor).orEmpty(), horizonDays = horizonDays, plannedActivities=plannedActivities)
 
     companion object {
         /** Les têtes ne portent pas leurs anciennes révisions ; la validation de l'historique appartient au dépôt. */

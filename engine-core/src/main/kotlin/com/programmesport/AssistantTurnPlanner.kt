@@ -25,8 +25,10 @@ data class AssistantWorld(
     val objectReader: AssistantObjectReader? = null,
     val journalRevisions: List<String> = emptyList(),
     val admittedGuideIds: Set<String>? = null,
+    /** RAM-only proof for this exact canonical snapshot; domain input remains original. */
+    val activityProvenance: CanonicalActivityProvenance.Context? = null,
 ) {
-    val sources: AthleteSources get() = AthleteSources(goals, programs, activities, observations, pain, tests, settings, pack.tests, pack.exercises)
+    val sources: AthleteSources get() = AthleteSources(goals, programs, activities, observations, pain, tests, settings, pack.tests, pack.exercises, activityProvenance)
 }
 
 /** Ce que la demande réclame du moteur. Le libellé est celui des Diagnostics bêta. */
@@ -73,6 +75,8 @@ data class AssistantTurnPlan(
     val recalibration: RecalibrationState? = null,
     /** Structured engine result for cards; no model-generated numeric payload. */
     val capability: CapabilityResult? = null,
+    /** Itinéraires calculés par les outils, pour les cartes du fil (mémoire de session). */
+    val routes: List<RouteProposal> = emptyList(),
 )
 
 /** Les cartes possibles sous une réponse. Fermé : l'interface sait exécuter chacune. */
@@ -90,13 +94,23 @@ object AssistantActions {
     /** Envoie [AssistantAction.target] comme message suivant (« Préparer le plan », « Adapter »). */
     const val ASK = "ask"
     const val CONFIGURE = "configure"
+    /** D-25 (IA-4) : ouvre Explorer sur les parcours que l'IA vient de faire calculer par le planificateur. */
+    const val OPEN_ROUTES = "open_routes"
+    /** V1.1 : ouvre l'atelier Ambition sur la phrase donnée en [AssistantAction.target]. */
+    const val OPEN_AMBITION = "open_ambition"
+    /** V1.1 : met la journée au repos (décision réversible, comme « Pas aujourd'hui »). */
+    const val REST_TODAY = "rest_today"
     val savedDestinations = setOf(OPEN_PROGRAM,OPEN_ACTIVITY,OPEN_GOAL,OPEN_OBSERVATION,OPEN_PAIN)
-    val kinds = setOf(OPEN_WEEKLY_BUDGET, REVIEW, OPEN_GOAL, OPEN_COACH, OPEN_ON_DEMAND, OPEN_PROGRAM, OPEN_ACTIVITY, OPEN_OBSERVATION, OPEN_PAIN, ASK, CONFIGURE)
+    val kinds = setOf(OPEN_WEEKLY_BUDGET, REVIEW, OPEN_GOAL, OPEN_COACH, OPEN_ON_DEMAND, OPEN_PROGRAM, OPEN_ACTIVITY, OPEN_OBSERVATION, OPEN_PAIN, ASK, CONFIGURE, OPEN_ROUTES, OPEN_AMBITION, REST_TODAY)
 
     fun review(label: String) = AssistantAction(REVIEW, label)
     fun ask(label: String, message: String) = AssistantAction(ASK, label, message)
     fun openCoach(label: String = "Voir la séance") = AssistantAction(OPEN_COACH, label)
     fun openGoal(goal: Goal) = AssistantAction(OPEN_GOAL, "Voir l'objectif", goal.id)
+    fun openAmbition(phrase: String): AssistantAction {
+        require(phrase.isNotBlank() && phrase.length <= 4000)
+        return AssistantAction(OPEN_AMBITION, "Préparer ce programme", phrase)
+    }
 }
 
 /** Une séance du moteur dite en une ligne : blocs, exercices, allures, charges. */
@@ -162,7 +176,8 @@ object AssistantTurnPlanner {
 
     fun plan(text: String, world: AssistantWorld, previous: List<AssistantTurn> = emptyList()): AssistantTurnPlan {
         require(text.isNotBlank() && text.length <= 4000)
-        val planned = AssistantOnDemand.plan(text, world, previous)
+        val planned = AssistantAmbitionCreation.read(text,world)?.let(AssistantAmbitionCreation::plan)
+            ?: AssistantOnDemand.plan(text, world, previous)
             ?: relevance(decide(text, world, previous), text, world, previous)
         // Un recalibrage en cours survit à un message qui parle d'autre chose : la série suivante
         // reprendra là où elle en était. Un message court qu'on n'a pas su lire est redemandé.
@@ -177,7 +192,7 @@ object AssistantTurnPlanner {
     }
 
     private fun decide(text: String, world: AssistantWorld, previous: List<AssistantTurn>): AssistantTurnPlan {
-        val parsed = AssistantIntake.parse(text, world.now, world.zone, world.goals)
+        val parsed = AssistantIntake.parse(text, world.now, world.zone, world.goals, world.pack)
         val proposal = withoutNothingRecognised(parsed)
         val last = previous.lastOrNull()
 
@@ -291,8 +306,16 @@ object AssistantTurnPlanner {
                     "Rappelle ensuite en une phrase ce dont tu as parlé, et propose " +
                     "de le faire pour l'instant de façon libre (par exemple en fin d'échauffement), sans chiffrer de séries ni de charges.",
             ),
-            emptyList(),
-            "Je ne sais pas encore ajouter ce travail à ton programme : rien n'a été modifié. Tu peux l'intégrer librement en fin d'échauffement en attendant.",
+            // V1.1 : au lieu d'un refus sec, une séance ciblée tout de suite, préparée par le moteur sportif.
+            run {
+                val focus = com.programmesport.programme.CatalogMatch.find(text, world.pack.exercises)
+                    ?.let { com.programmesport.programme.CatalogMatch.shortName(it).lowercase() } ?: "ce travail"
+                // V1.1 : l'ajout durable passe par une ambition liée, validée par la personne dans l'atelier.
+                listOf(AssistantAction(AssistantActions.OPEN_AMBITION, "L'ajouter à mon programme",
+                    "Programme de musculation : ajouter $focus, 2 à 3 fois par semaine, en complément de mon programme actuel"),
+                    AssistantActions.ask("Séance ciblée maintenant", "Fais-moi une séance de renforcement de 15 minutes pour $focus"))
+            },
+            "Je peux l'ajouter à ton programme : ouvre l'atelier, la demande est déjà écrite, tu valides. Ou je te prépare une séance ciblée maintenant.",
         )
 
         // 6 bis. Une reprise annoncée : ni départ de zéro, ni retour au dernier palier.
@@ -301,6 +324,9 @@ object AssistantTurnPlanner {
         // 7. Un plan, pour l'objectif dont on vient de parler.
         if (AssistantSignals.asksForPlan(text)) {
             val target = resolvePlanTarget(world, previous)
+            // V1.1 : un programme qui n'est pas de la course (musculation, perte de poids, cardio) part au Chemin,
+            // au lieu de « quelle distance, en combien de temps ? ».
+            if (target == null) otherProgram(text, world, proposal)?.let { return it }
             return when (target) {
                 null -> AssistantTurnPlan(
                     AssistantTopic.PLAN_REQUEST, proposal,
@@ -321,6 +347,38 @@ object AssistantTurnPlanner {
                 else proposal)
             }
         }
+
+        // 7 ter. V1.1 : malade ou épuisé — le programme s'adapte au lieu de répondre « sans connexion ».
+        val flat = AssistantSignals.flatten(text)
+        // Une douleur dite dans la même phrase garde son triage (étape 9) : la sécurité passe d'abord.
+        if (pains.mentions.isEmpty() && Regex("\\b(malade|fievre|grippe|grippee|covid|rhume|enrhume|enrhumee|angine|gastro|bronchite|sinusite|otite|la creve|je tousse)\\b").containsMatchIn(flat))
+            return AssistantTurnPlan(AssistantTopic.TODAY_ADVICE, proposal,
+                listOf("La personne se dit malade. Règle : pas d'entraînement avec de la fièvre ou une infection ; repos, puis reprise progressive une fois guéri " +
+                    "(première séance plus légère). Propose de mettre la journée au repos ; rien n'est modifié sans son accord."),
+                listOf(AssistantAction(AssistantActions.REST_TODAY, "Repos aujourd'hui")),
+                "Repose-toi : pas d'entraînement avec de la fièvre ou une infection. Je peux mettre aujourd'hui au repos ; à la reprise, la première séance sera plus légère.")
+        if (pains.mentions.isEmpty() && Regex("\\b(je suis|je me sens|suis|me sens)\\s+(\\w+\\s+)?(creve|crevee|epuise|epuisee|lessive|lessivee|fatigue|fatiguee|vide|videe|ko|naze|hs|claque|claquee|a plat|mort|morte|vanne|vannee)\\b|\\b(mal dormi|pas dormi|peu dormi|nuit blanche|pas en forme|sans energie|plus d energie|aucune energie)\\b").containsMatchIn(flat) &&
+            !AssistantSignals.asksForPlan(text))
+            return AssistantTurnPlan(AssistantTopic.TODAY_ADVICE, proposal,
+                listOf("La personne se dit fatiguée ou a mal dormi. Propose soit une séance allégée (mobilité ou endurance facile courte), soit le repos ; " +
+                    "une seule mauvaise nuit ne compromet pas la progression. Rien n'est modifié sans son accord."),
+                listOf(AssistantAction(AssistantActions.REST_TODAY, "Repos aujourd'hui"), AssistantActions.ask("Séance allégée", "Fais-moi une séance de mobilité de 20 minutes")),
+                "Une nuit difficile ne compromet rien. Je te propose une séance allégée de 20 minutes, ou du repos aujourd'hui.")
+        // « Je n'ai que mardi et samedi » : les disponibilités de la semaine, que le programme suit.
+        if (Regex("\\b(je n ai que|seulement|uniquement|dispo|disponible|libre)\\b").containsMatchIn(flat) &&
+            Regex("\\b(lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)\\b").containsMatchIn(flat))
+            return AssistantTurnPlan(AssistantTopic.PLAN_REQUEST, proposal,
+                listOf("La personne indique ses jours disponibles. Le programme suit les disponibilités de la semaine : propose de les régler ; " +
+                    "les séances seront placées sur ces jours."),
+                listOf(AssistantAction(AssistantActions.OPEN_WEEKLY_BUDGET, "Régler mes jours disponibles")),
+                "Noté : règle tes jours disponibles, et ton programme placera ses séances sur ces jours-là.")
+
+        // 7 bis. V1.1 : un objectif chiffré dit sans le mot « programme » (« je veux passer de 5 tractions à 25 »)
+        // est une ambition à préparer, pas une question hors sujet.
+        if (Regex("(?i)\\b(je veux|je voudrais|j'aimerais|objectif|passer de|atteindre|arriver a|arriver à)\\b").containsMatchIn(text) &&
+            com.programmesport.programme.ProgramSheet.parse(text, java.time.Instant.ofEpochMilli(world.now).atZone(world.zone).toLocalDate(), world.pack.exercises)
+                .goals.any { it.targets.isNotEmpty() })
+            otherProgram(text, world, proposal)?.let { return it }
 
         // 8. La séance du jour — ou de demain, quand c'est demain qui est demandé.
         if (AssistantSignals.asksForToday(text)) return today(world, proposal, AssistantSignals.dayOffset(text))
@@ -376,8 +434,12 @@ object AssistantTurnPlanner {
             else listOf("Consigne — question de fond : explique vraiment, à la mesure de la question (définition, mécanismes, repères généraux, " +
                 "erreurs fréquentes ou moyens de progresser selon ce qui est demandé), avec des exemples si c'est utile. Rien n'est à enregistrer ni à planifier."),
             emptyList(),
-            "Pour une question de fond comme celle-ci, il me faut le modèle local, indisponible pour l'instant. " +
-                "Sans lui, je peux calculer une allure, te donner ta séance du jour ou adapter une séance.",
+            // Recette S21+ (D1) : une notion centrale (VMA, seuil…) a sa fiche locale ; le refus ne vaut que pour le reste.
+            SportGlossary.lookup(text)?.let { "${it.titleFr} — ${it.textFr}" }
+                ?: if (AssistantSignals.aboutSport(text)) "Pour une question de fond comme celle-ci, il me faut le modèle local, indisponible pour l'instant. " +
+                "Sans lui, je peux calculer une allure, te donner ta séance du jour ou adapter une séance."
+            // D-24 : une question hors sport n'est pas ramenée à l'entraînement.
+            else "Je ne peux pas répondre à ça sans connexion.",
         )
 
         // 10. Ce que l'analyse déterministe a reconnu d'autre : séance réalisée, mesure, objectif.
@@ -399,8 +461,9 @@ object AssistantTurnPlanner {
             AssistantTopic.SMALL_TALK, proposal, emptyList(), emptyList(), AssistantIntake.greetingResponse(text))
         return AssistantTurnPlan(
             AssistantTopic.OTHER, proposal, emptyList(), emptyList(),
-            "Sans le modèle local, je ne sais pas répondre à ça. Je peux te donner ta séance du jour, " +
-                "adapter une séance, préparer un plan ou calculer une allure.",
+            if (AssistantSignals.aboutSport(text)) "Sans le modèle local, je ne sais pas répondre à ça. Je peux te donner ta séance du jour, " +
+                "adapter une séance, préparer un plan ou calculer une allure."
+            else "Je ne peux pas répondre à ça sans connexion.",
         )
     }
 
@@ -454,7 +517,7 @@ object AssistantTurnPlanner {
         // réellement en jeu. Une conversation, une explication ou une question de capacité ne
         // doit pas se transformer spontanément en bilan santé ou en proposition de programme.
         if (plan.topic in DECISION_TOPICS) {
-            val notices = runCatching { AssistantNotices.detect(world.pack, world.sources, world.now, world.zone) }.getOrDefault(emptyList())
+            val notices = runCatching { AssistantNotices.detect(world.pack, AssistantModelPrivacy.sources(world.sources), world.now, world.zone) }.getOrDefault(emptyList())
             AssistantNotices.select(notices, topics, previous, decision = true)
                 .filterNot { n -> facts.any { it.contains(n.text) } }
                 // Une reprise dit déjà l'interruption, avec ses chiffres.
@@ -470,8 +533,8 @@ object AssistantTurnPlanner {
         "benchmark", "chipper", "jerk", "snatch", "sled", "tare", "cluster", "wod")
 
     /**
-     * Les termes du glossaire nommés dans le message ; s'il est court et n'en nomme aucun
-     * (« quelle différence entre les deux ? »), ceux des deux messages précédents. Au plus trois.
+     * Les termes nommés dans le message ; une relance explicite (« quelle différence entre les
+     * deux ? ») peut reprendre ceux des deux derniers tours du même sujet. Au plus trois.
      */
     internal fun glossary(text: String, pack: Pack, previous: List<AssistantTurn>): List<GlossaryTerm> {
         fun found(t: String): List<GlossaryTerm> {
@@ -481,9 +544,15 @@ object AssistantTurnPlanner {
                     .any { key -> key.length >= 3 && key !in AMBIGUOUS_TERMS && flat.contains(" $key ") }
             }
         }
+        fun refersBack(t: String): Boolean = AssistantBrevity.isContinuation(t) || Regex(
+            """\b(ca|cela|ceci|celui|celle|ceux|celles|les deux|entre eux|l un et l autre)\b|^et\s+(pour|sur|avec|sans|en|si)\b"""
+        ).containsMatchIn(AssistantSignals.flatten(t))
         val here = found(text)
-        val words = text.trim().split(Regex("\\s+")).size
-        val terms = if (here.isNotEmpty() || words > 8) here else previous.takeLast(2).flatMap { found(it.userText) }
+        // A new question has its own notes. Only an explicit follow-up can inherit
+        // definitions, and never across an intervening unrelated topic.
+        val terms = if (here.isNotEmpty() || !refersBack(text)) here else previous.takeLast(2)
+            .takeLastWhile { found(it.userText).isNotEmpty() || AssistantSignals.aboutSport(it.userText) || refersBack(it.userText) }
+            .flatMap { found(it.userText) }
         return terms.distinctBy { it.id }.take(3)
     }
 
@@ -586,13 +655,33 @@ object AssistantTurnPlanner {
     // Réponses à une proposition
     // ------------------------------------------------------------------------------------------
 
+    private fun otherProgram(text: String, world: AssistantWorld, proposal: AssistantProposal): AssistantTurnPlan? {
+        val spec = com.programmesport.chemin.AmbitionUnderstanding.understand(text)
+        val running = spec.archetypes.any { it.startsWith("road_") || it.startsWith("trail") || it.startsWith("ultra") }
+        if (running || spec.archetypes.isEmpty() && spec.capacities.isEmpty()) return null
+        val q = spec.qualification
+        if (!q.proceeds) return AssistantTurnPlan(AssistantTopic.PLAN_REQUEST, proposal,
+            listOf("La garde du Chemin ne construit pas ce programme : ${q.reasonFr} Dis-le simplement, avec ce que la personne peut faire à la place."),
+            emptyList(), q.reasonFr ?: "Je ne peux pas construire ce programme tel quel.")
+        val sheet = com.programmesport.programme.ProgramSheet.parse(text, java.time.Instant.ofEpochMilli(world.now).atZone(world.zone).toLocalDate(), world.pack.exercises)
+        return AssistantTurnPlan(AssistantTopic.PLAN_REQUEST, proposal,
+            listOf("La demande n'est pas un programme de course : l'atelier Ambition (Le Chemin) peut le préparer à partir de la phrase de la personne. " +
+                "Ne demande ni distance ni chrono. Propose d'ouvrir l'atelier ; sans niveau connu, la première séance situe le niveau.") +
+                (if (sheet.goals.isEmpty()) emptyList() else listOf("Fiche lue dans la phrase (reprends-la objectif par objectif, avec l'avis de réalisme, sans inventer d'autre chiffre) :\n" + sheet.summaryFr())) +
+                com.programmesport.programme.ProgramReferences.questions(text, sheet).takeIf { it.isNotEmpty() }?.let { q ->
+                    listOf("Pour personnaliser, pose en une seule fois ces questions courtes (« je ne sais pas » est une bonne réponse : " +
+                        "les premières séances mesureront le niveau) : " + q.joinToString(" ; ") { it.textFr }) }.orEmpty(),
+            listOf(AssistantActions.openAmbition(text)),
+            "Je peux te préparer ce programme : ouvre l'atelier, je pars de ta phrase. Si ton niveau n'est pas encore connu, la première séance servira à le situer.")
+    }
+
     private fun confirm(last: AssistantTurn, proposal: AssistantProposal): AssistantTurnPlan {
         val action = last.actions.first()
         return AssistantTurnPlan(
             AssistantTopic.CONFIRM, proposal,
             listOf("La personne accepte la proposition « ${action.label} ». L'application l'ouvre maintenant ; " +
                 "rien n'est enregistré sans la revue."),
-            emptyList(), "D'accord, je m'en occupe.", accepted = action,
+            emptyList(), "L’action proposée peut être ouverte ; cette réponse n’enregistre aucune modification.", accepted = action,
         )
     }
 
@@ -698,6 +787,7 @@ object AssistantTurnPlanner {
             facts += "Allure moyenne visée : ${RunningGoals.paceLabel(it)}."
         }
         runCatching {
+            AssistantCalculationPrivacy.fact(world)?.let { facts += it }
             val trajectory = Coach.build(pack, input, world.tests, world.now)
             val roadmap = AdaptiveRoadmapEngine.buildForGoal(pack, goal, input, world.tests, world.observations, trajectory, world.now)
             if (roadmap.chapters.isNotEmpty()) facts += "Feuille de route en ${roadmap.chapters.size} étapes : " +
@@ -734,7 +824,10 @@ object AssistantTurnPlanner {
         if (offset > 0) facts += "La personne demande pour $day, pas pour aujourd'hui : réponds pour $day."
         var hasSession = false
         runCatching {
-            val at = world.now + offset * 86_400_000L
+            // V1.1 lot 3 : jour civil, pas « maintenant + 24 h » (faux au changement d'heure). Même heure locale le jour demandé.
+            val at = if (offset == 0) world.now else java.time.Instant.ofEpochMilli(world.now).atZone(world.zone)
+                .plusDays(offset.toLong()).toInstant().toEpochMilli()
+            AssistantCalculationPrivacy.fact(world, at)?.let { facts += it }
             val trajectory = Coach.build(world.pack, world.input, world.tests, at)
             val first = trajectory.sessions.firstOrNull()
             if (first != null) {
@@ -785,6 +878,7 @@ object AssistantTurnPlanner {
         var fallback = "Je n'ai pas trouvé de séance compatible avec ces contraintes : repose-toi aujourd'hui, rien ne sera à rattraper."
         var hasSession = false
         runCatching {
+            AssistantCalculationPrivacy.fact(world)?.let { facts += it }
             val trajectory = Coach.build(world.pack, input, world.tests, world.now)
             val ranked = trajectory.sessions
             val chosen = if (fatigue) ranked.firstOrNull { it.intensity != "Difficile" } else ranked.firstOrNull()

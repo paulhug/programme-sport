@@ -1,0 +1,27 @@
+{
+  "Source": "9df4092461a2496aa23cfeb12f6dea148ebe00b6",
+  "Tree": "ab084ef53d1b3b9557dc4472f3f158fe0e1dd096",
+  "Build": "PASS",
+  "ExistingSigningKeyOnly": true,
+  "NewKeyCreated": false,
+  "AndroidTestsExecuted": 0,
+  "DeviceRuns": 0,
+  "Artifacts": [
+    {
+      "Kind": "D20 app",
+      "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\mandate-source14\\app-ui\\build\\outputs\\apk\\d20\\app-ui-d20.apk",
+      "Bytes": 194946082,
+      "Sha256": "50077D1369A2998BAF578FA63C35FC170841EFD2F816BAA6E9AE745C7866611E"
+    },
+    {
+      "Kind": "D20 AndroidTest",
+      "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\mandate-source14\\app-ui\\build\\outputs\\apk\\androidTest\\d20\\app-ui-d20-androidTest.apk",
+      "Bytes": 4329297,
+      "Sha256": "047E8AB02884A1938D5376019A8C43B5C28A919C4ABC06796B7094F43E89E090"
+    }
+  ],
+  "StartedUtc": "2026-11-03T15:55:26.8660591Z",
+  "CompletedUtc": "2026-11-03T16:03:02.5764932Z",
+  "LibraryRebuilt": false,
+  "PreviousLibraryPhysicalReceiptSource": "3f45889b255f51c0a8bb9a5b5be43a23b8641f45"
+}

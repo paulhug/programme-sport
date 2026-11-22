@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.RouteProgressUiTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:41:00.850Z" hostname="9539f5c5dc39" time="4.714">
+  <properties/>
+  <testcase name="aPartialLoopCanBeKeptAndTheSameSearchRestartedFromTheScreen" classname="com.programmesport.adaptive.RouteProgressUiTest" time="4.427"/>
+  <testcase name="anIncompleteSearchOffersRetryWithoutDiscardingTheAvailableLoop" classname="com.programmesport.adaptive.RouteProgressUiTest" time="0.231"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

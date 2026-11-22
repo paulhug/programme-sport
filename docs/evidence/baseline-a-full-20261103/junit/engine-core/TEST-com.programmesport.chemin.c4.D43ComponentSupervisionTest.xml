@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.chemin.c4.D43ComponentSupervisionTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:04:38.923Z" hostname="9539f5c5dc39" time="0.126">
+  <properties/>
+  <testcase name="anIndependentAccompaniedMethodCeilingIsNeverLoweredAndSchoolAloneIsNotPhysicalPreparation" classname="com.programmesport.chemin.c4.D43ComponentSupervisionTest" time="0.005"/>
+  <testcase name="refusedAmbitionAndPainCannotAcquirePrescriptionsThroughComponentSupervision" classname="com.programmesport.chemin.c4.D43ComponentSupervisionTest" time="0.049"/>
+  <testcase name="explicitlySelectedAdmittedPhysicalMethodsGiveAdaptedWithSchoolComponents" classname="com.programmesport.chemin.c4.D43ComponentSupervisionTest" time="0.03"/>
+  <testcase name="schoolCoversOnlyBalanceAndTechniqueWhileUnselectedPhysicalScopesStayOutside" classname="com.programmesport.chemin.c4.D43ComponentSupervisionTest" time="0.012"/>
+  <testcase name="genericAerobicStaysUsefulWhileTheAdmittedPhysicalMethodsAndSchoolGiveAdapted" classname="com.programmesport.chemin.c4.D43ComponentSupervisionTest" time="0.03"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

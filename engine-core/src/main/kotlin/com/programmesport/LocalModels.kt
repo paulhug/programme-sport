@@ -186,7 +186,7 @@ object LocalModels {
      */
     val GEMMA_E4B = LocalModelCard(
         id = "gemma4-e4b",
-        title = "Gemma 4 E4B",
+        title = "Gemma 4 E4B (pack voyage, facultatif)",
         runtime = LocalRuntimeKind.LITERT_LM,
         trust = ModelTrust.PINNED,
         approximateBytes = 3_659_530_240L,
@@ -209,6 +209,9 @@ object LocalModels {
         // rétrécir en silence ce qui a déjà été livré et essayé sur l'appareil. Si la
         // recette établit une fenêtre réelle plus courte, c'est ici qu'elle s'écrit.
         maxContextTokens = 8192,
+        // D-26 (banc du 31/10) : plus juste que E2B. D-30 : n'est plus poussé ; c'est un pack facultatif « avant de partir »
+        // (sans réseau à l'étranger, zone blanche). Hors ligne, par défaut : le moteur et les fiches terrain ; cible : Gemini Nano (AICore).
+        recommendedFirstTry = true,
     )
 
     /**
@@ -231,7 +234,7 @@ object LocalModels {
      */
     val GEMMA_E2B = LocalModelCard(
         id = "gemma4-e2b",
-        title = "Gemma 4 E2B (recommandé)",
+        title = "Gemma 4 E2B (léger)",
         runtime = LocalRuntimeKind.LITERT_LM,
         trust = ModelTrust.OBSERVED_AT_INSTALL,
         // Taille lue sur le fichier reel (Content-Range, 2 octobre 2026). La valeur precedente,
@@ -260,7 +263,6 @@ object LocalModels {
         suggestedBudgetId = InferenceBudgets.BALANCED.id,
         // Même raison que pour E4B : ne pas rétrécir en silence ce qui existait déjà.
         maxContextTokens = 8192,
-        recommendedFirstTry = true,
     )
 
     /**
@@ -379,6 +381,49 @@ object LocalModels {
     )
 
     /**
+     * Qwen 3 4B Instruct (2507) — candidat du comparatif « appel d'outils » demandé le 19/11. Conversion LiteRT-LM publiée
+     * par litert-community (Apache 2.0, sans compte), lue le 19/11 : `qwen3_4b_instruct_2507_mixed_int4.litertlm`,
+     * 2 659 057 664 octets, empreinte LFS publiée 9e48b165…3ba2fd, révision 9dc4dd56. Installée « observée à l'installation » :
+     * rien n'est activé avant que la personne confirme l'empreinte. Comparatif seulement, jamais le défaut.
+     */
+    val QWEN3_4B = LocalModelCard(
+        id = "qwen3-4b-instruct",
+        title = "Qwen 3 4B Instruct (comparaison · appel d'outils)",
+        runtime = LocalRuntimeKind.LITERT_LM,
+        trust = ModelTrust.OBSERVED_AT_INSTALL,
+        approximateBytes = 2_659_057_664L,
+        repository = "litert-community/Qwen3-4B-Instruct-2507",
+        revision = "9dc4dd564e5c27452a8237d7725a78f228e1486a",
+        filename = "qwen3_4b_instruct_2507_mixed_int4.litertlm",
+        host = "huggingface.co",
+        licence = "Apache 2.0 — téléchargeable sans compte, vérifié le 19/11",
+        androidIntegration = "LiteRT-LM, même moteur — aucune dépendance nouvelle",
+        blocker = "Comparatif : à mesurer sur le téléphone (Réglages · Test brut · Comparer les modèles locaux) avant tout choix.",
+        rationale = "Réputé meilleur en appel de fonctions à taille voisine de Gemma 4 E4B ; publié ≈ 18 jetons/s (variante Thinking, Galaxy S26, GPU).",
+        suggestedBudgetId = InferenceBudgets.BALANCED.id,
+        maxContextTokens = 4096,
+    )
+
+    /** Qwen 3 1.7B — le palier léger du même comparatif (977 184 032 octets, empreinte LFS 2a72330b…1fc5de8, révision c421cc37). */
+    val QWEN3_1_7B = LocalModelCard(
+        id = "qwen3-1-7b",
+        title = "Qwen 3 1.7B (comparaison · léger)",
+        runtime = LocalRuntimeKind.LITERT_LM,
+        trust = ModelTrust.OBSERVED_AT_INSTALL,
+        approximateBytes = 977_184_032L,
+        repository = "litert-community/Qwen3-1.7B",
+        revision = "c421cc3775575372ac2ca4aa1bebc97300ae36b6",
+        filename = "Qwen3-1.7B_dynamic_wi4b32_afp32.litertlm",
+        host = "huggingface.co",
+        licence = "Apache 2.0 — téléchargeable sans compte, vérifié le 19/11",
+        androidIntegration = "LiteRT-LM, même moteur — aucune dépendance nouvelle",
+        blocker = "Comparatif : à mesurer sur le téléphone avant tout choix.",
+        rationale = "Deux fois plus petit que E2B ; sert à savoir si l'appel d'outils tient à petite taille.",
+        suggestedBudgetId = InferenceBudgets.PRUDENT.id,
+        maxContextTokens = 4096,
+    )
+
+    /**
      * Le palier manquant, et pourquoi il manque.
      *
      * Le comparatif gagnerait un Qwen de taille intermédiaire — autour de 1,7 milliard de
@@ -486,7 +531,7 @@ object LocalModels {
      * des comparaisons, dites comme telles.
      */
     val all: List<LocalModelCard> =
-        listOf(GEMMA_E2B, GEMMA_E4B, MINISTRAL_3B, QWEN3_0_6B, GEMMA_3_1B, AICORE)
+        listOf(GEMMA_E2B, GEMMA_E4B, MINISTRAL_3B, QWEN3_0_6B, QWEN3_1_7B, QWEN3_4B, GEMMA_3_1B, AICORE)
 
     /**
      * Celui utilisé quand aucun choix n'a été fait — et il ne change pas.

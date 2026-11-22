@@ -1,0 +1,22 @@
+[
+  {
+    "class": "com.programmesport.adaptive.PlanningPendingWriteJourneyTest",
+    "name": "completingAnOlderSaveCannotDismissTheNewCourseDraftOpenedWhileItWasPending",
+    "status": "PASS"
+  },
+  {
+    "class": "com.programmesport.adaptive.PlanningConcurrentEditJourneyTest",
+    "name": "unchangedReviewWritesOnceAndKeepsItsReceiptAndUndo",
+    "status": "PASS"
+  },
+  {
+    "class": "com.programmesport.adaptive.PlanningConcurrentEditJourneyTest",
+    "name": "aConcurrentEditCannotBeOverwrittenAndExplicitRereadCanThenBeSaved",
+    "status": "PASS"
+  },
+  {
+    "class": "com.programmesport.adaptive.PlanningConcurrentEditJourneyTest",
+    "name": "leavingAStaleEditDoesNotCarryItsRefusalIntoANewCourse",
+    "status": "PASS"
+  }
+]

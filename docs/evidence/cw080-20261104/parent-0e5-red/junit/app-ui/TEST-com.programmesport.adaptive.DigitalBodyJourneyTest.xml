@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.DigitalBodyJourneyTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-11-04T12:47:54.129Z" hostname="9539f5c5dc39" time="11.065">
+  <properties/>
+  <testcase name="twoYearsOfBodyAreTraversedAndEveryOpeningReturnsToTheRegion" classname="com.programmesport.adaptive.DigitalBodyJourneyTest" time="3.638"/>
+  <testcase name="anEmptyJournalLightsNothingAndSaysSo" classname="com.programmesport.adaptive.DigitalBodyJourneyTest" time="0.466"/>
+  <testcase name="regionsAndLayersExposeOpenAndAskTalkBackActions" classname="com.programmesport.adaptive.DigitalBodyJourneyTest" time="1.194"/>
+  <testcase name="dark" classname="com.programmesport.adaptive.DigitalBodyJourneyTest" time="1.96"/>
+  <testcase name="large" classname="com.programmesport.adaptive.DigitalBodyJourneyTest" time="2.132"/>
+  <testcase name="reducedMotionKeepsTheBodyReadable" classname="com.programmesport.adaptive.DigitalBodyJourneyTest" time="1.648"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

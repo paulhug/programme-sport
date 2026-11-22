@@ -122,13 +122,17 @@ object RegionalAtlas {
         )
     }
 
-    fun metadata(card: Card): String {
-        val layers = listOf("roads", "paths", "water", "places").map { id ->
+    fun metadata(card: Card, profile: RegionalStyleProfile.Schema = RegionalStyleProfile.Schema.REGIONAL_LINES_V1): String {
+        require(profile != RegionalStyleProfile.Schema.UNSUPPORTED)
+        val ids = if(profile == RegionalStyleProfile.Schema.OPENMAPTILES) RegionalStyleProfile.openMapTilesLayers.sorted()
+            else listOf("roads", "paths", "water", "places")
+        val layers = ids.map { id ->
             buildJsonObject {
                 put("id", id)
                 put("fields", buildJsonObject {
-                    put("kind", "String")
+                    put(if(profile == RegionalStyleProfile.Schema.OPENMAPTILES) "class" else "kind", "String")
                     put("name", "String")
+                    if(profile == RegionalStyleProfile.Schema.OPENMAPTILES) put("name:fr", "String")
                     if (id == "places") put("drinking", "String")
                 })
             }
@@ -182,6 +186,7 @@ object RegionalAtlas {
 
     /** Carte lue dans l'en-tête et les métadonnées, pas dans le nom de fichier. */
     fun fromArchive(header: PmTiles.Header, metadataJson: String): Card {
+        RegionalStyleProfile.requireLocalReader(metadataJson)
         val obj = Json.parseToJsonElement(metadataJson).jsonObject
         fun text(key: String): String? {
             val value = obj[key] ?: return null

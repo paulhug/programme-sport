@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.chemin.c5.D37PracticeProjectionTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:01:32.247Z" hostname="9539f5c5dc39" time="1.144">
+  <properties/>
+  <testcase name="unreadSleepStaysUnknownAndRevocationOrClockChangeBlocksP4" classname="com.programmesport.chemin.c5.D37PracticeProjectionTest" time="0.159"/>
+  <testcase name="missingExpiredAndRemovedCanonicalDeclarationCannotReplayThePractice" classname="com.programmesport.chemin.c5.D37PracticeProjectionTest" time="0.07"/>
+  <testcase name="oneCanonicalCompositeGoalKeepsItsExistingEasyCandidateThroughActualP4Replay" classname="com.programmesport.chemin.c5.D37PracticeProjectionTest" time="0.393"/>
+  <testcase name="classifiedSleepRequiresAnExistingAuthorizedOriginBeforeAnyValueIsAdmitted" classname="com.programmesport.chemin.c5.D37PracticeProjectionTest" time="0.06"/>
+  <testcase name="aDraftCannotBorrowTheExistingGoalHeadToLookLikeACanonicalDeclaration" classname="com.programmesport.chemin.c5.D37PracticeProjectionTest" time="0.059"/>
+  <testcase name="heldPathRoundTripKeepsPracticeTargetsButDoesNotPersistTheRuntimeContext" classname="com.programmesport.chemin.c5.D37PracticeProjectionTest" time="0.077"/>
+  <testcase name="preP4BindingRejectsAnotherCapacityOrRequirementAndNeverDropsFacets" classname="com.programmesport.chemin.c5.D37PracticeProjectionTest" time="0.087"/>
+  <testcase name="postpassChangesOneOfFiveExistingCandidatesAndCriticRejectsFiveCopies" classname="com.programmesport.chemin.c5.D37PracticeProjectionTest" time="0.104"/>
+  <testcase name="realPreparationClockAndSubsequentMetadataHeadDoNotInvalidateUnchangedConfirmedConditions" classname="com.programmesport.chemin.c5.D37PracticeProjectionTest" time="0.135"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

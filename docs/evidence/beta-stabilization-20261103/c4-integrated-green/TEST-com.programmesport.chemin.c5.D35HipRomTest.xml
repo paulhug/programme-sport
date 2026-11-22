@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.chemin.c5.D35HipRomTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-11-03T00:10:26.552Z" hostname="307fb7d058d1" time="0.223">
+  <properties/>
+  <testcase name="hipRomSplitDoseStaysBounded" classname="com.programmesport.chemin.c5.D35HipRomTest" time="0.064"/>
+  <testcase name="actualAndPlannedExposureCapsAreNeverFilledWithExtraDose" classname="com.programmesport.chemin.c5.D35HipRomTest" time="0.017"/>
+  <testcase name="allSixProtocolsAreRealVersionedManualMeasurementsAndTheCatalogHashMatches" classname="com.programmesport.chemin.c5.D35HipRomTest" time="0.034"/>
+  <testcase name="theRealSplitAmbitionKeepsOtherUnqualifiedRequirementsVisible" classname="com.programmesport.chemin.c5.D35HipRomTest" time="0.065"/>
+  <testcase name="axesSidesDescriptionsAndOnlyCentimetresAreAdmitted" classname="com.programmesport.chemin.c5.D35HipRomTest" time="0.009"/>
+  <testcase name="placementCapsUseTheActuallyChosenFutureDayAndCanonicalPlannedTargets" classname="com.programmesport.chemin.c5.D35HipRomTest" time="0.012"/>
+  <testcase name="activePainRestAndLiveSessionRemainActualStops" classname="com.programmesport.chemin.c5.D35HipRomTest" time="0.009"/>
+  <testcase name="absenceWrongVersionWrongSurfaceAndContradictoryMeasurementsNeverInventAStartingPoint" classname="com.programmesport.chemin.c5.D35HipRomTest" time="0.006"/>
+  <testcase name="progressionRequiresFourWeeksAndEachComparableSideAndNeverExceedsTheCap" classname="com.programmesport.chemin.c5.D35HipRomTest" time="0.007"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

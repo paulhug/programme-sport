@@ -32,7 +32,9 @@ import org.robolectric.annotation.GraphicsMode
 @Config(sdk = [34], qualifiers = "fr-rFR-w360dp-h800dp", application = TestSportApplication::class)
 class DigitalBodyJourneyTest {
     @get:Rule val compose = createAndroidComposeRule<MainActivity>()
-    private fun vm() = ViewModelProvider(compose.activity)[AppModel::class.java]
+    // Cached after the first read on Main: repository fixtures call vm() off Main, where the Activity is unreachable.
+    private var vmCached: AppModel? = null
+    private fun vm(): AppModel = vmCached ?: ViewModelProvider(compose.activity)[AppModel::class.java].also { vmCached = it }
     private var n = 0
     private fun capture(name: String) {
         if (System.getenv("BODY_TOUR") != "1") return
@@ -44,13 +46,33 @@ class DigitalBodyJourneyTest {
             else compose.onAllNodes(isRoot()).onLast().captureToImage().asAndroidBitmap()
         File(out, "%02d-%s.png".format(++n, name)).outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
-    private fun await(tag: String, ms: Long = 30_000) = compose.awaitOrDump(tag, ms) { compose.onAllNodesWithTag(tag, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
+    private fun await(tag: String, ms: Long = 30_000) {
+        compose.revealBodyTag(tag)
+        compose.awaitOrDump(tag, ms) { compose.onAllNodesWithTag(tag, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
+    }
     private fun has(tag: String) = compose.onAllNodesWithTag(tag, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
-    private fun click(tag: String) { await(tag); compose.onAllNodesWithTag(tag, useUnmergedTree = true).onFirst().performSemanticsAction(SemanticsActions.OnClick); compose.waitForIdle() }
+    private fun click(tag: String) {
+        await(tag)
+        compose.onAllNodesWithTag(tag, useUnmergedTree = true).onFirst().performSemanticsAction(SemanticsActions.OnClick)
+        compose.waitForIdle()
+        if (listOf("body-layer-", "body-span-", "body-window-", "body-voyage-").any(tag::startsWith))
+            compose.awaitOrDump("commandes après nouvelle première image") { has("body-details") }
+    }
     private fun firstTag(prefix: String) = compose.onAllNodes(SemanticsMatcher("tag $prefix") { it.config.getOrElseNullable(SemanticsProperties.TestTag) { null }?.startsWith(prefix) == true },
         useUnmergedTree = true).fetchSemanticsNodes().first().config[SemanticsProperties.TestTag]
-    private fun customActions(tag: String) = compose.onAllNodesWithTag(tag, useUnmergedTree = true).fetchSemanticsNodes()
-        .first { SemanticsActions.CustomActions in it.config }.config[SemanticsActions.CustomActions]
+    private fun scrollToRegionTag(prefix: String): String {
+        await("region-exposure")
+        val matcher = SemanticsMatcher("region row $prefix") {
+            it.config.getOrElseNullable(SemanticsProperties.TestTag) { null }?.startsWith(prefix) == true
+        }
+        compose.onNodeWithTag("region-history").performScrollToNode(matcher)
+        return firstTag(prefix)
+    }
+    private fun customActions(tag: String): List<androidx.compose.ui.semantics.CustomAccessibilityAction> {
+        await(tag)
+        return compose.onAllNodesWithTag(tag, useUnmergedTree = true).fetchSemanticsNodes()
+            .first { SemanticsActions.CustomActions in it.config }.config[SemanticsActions.CustomActions]
+    }
     private fun assertTouchableSemantics(tag: String) {
         val node = compose.onAllNodesWithTag(tag, useUnmergedTree = true).fetchSemanticsNodes()
             .first { SemanticsActions.CustomActions in it.config }
@@ -89,41 +111,49 @@ class DigitalBodyJourneyTest {
     private fun journey(prefix: String) {
         seed(years = true, pain = true)
         assertTrue(has("space-tab-digital"))
+        await("body-honesty")
         compose.onNodeWithTag("body-honesty", useUnmergedTree = true).assertTextContains("Pas une fatigue", substring = true)
         capture("$prefix-corps-semaine")
         // Le temps : un mois, comparé au mois d'avant ; puis on remonte d'une période.
         click("body-span-MONTH"); click("body-compare")
+        compose.revealFirstBodyReading()
         compose.awaitOrDump("une évolution est dite", 20_000) { compose.onAllNodes(SemanticsMatcher("change") { it.config.getOrElseNullable(SemanticsProperties.TestTag) { null }?.startsWith("body-region-change-") == true }, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
+        compose.revealBodyTag("body-compare")
         capture("$prefix-corps-mois-compare")
         val label = compose.onNodeWithTag("body-window-label", useUnmergedTree = true).fetchSemanticsNode().config[SemanticsProperties.Text].first().text
         click("body-window-previous")
         assertNotEquals(label, compose.onNodeWithTag("body-window-label", useUnmergedTree = true).fetchSemanticsNode().config[SemanticsProperties.Text].first().text)
         click("body-span-ALL"); compose.onNodeWithTag("body-window-label", useUnmergedTree = true).assertTextEquals("Depuis le début")
-        compose.awaitOrDump("aucune flèche sur « Tout »", 20_000) { compose.onAllNodesWithText("nouveau", substring = true, useUnmergedTree = true).fetchSemanticsNodes().isEmpty() }
+        compose.assertNoBodyNodes(hasText("nouveau", substring = true))
         // Les couches : charges déclarées, mobilité jamais inventée, douleurs déclarées.
         click("body-layer-LOADS"); compose.onNodeWithTag("body-honesty", useUnmergedTree = true).assertTextContains("Pas une force mesurée", substring = true)
+        compose.revealFirstBodyReading()
         compose.awaitOrDump("couche charges", 20_000) { compose.onAllNodesWithText("exercice chargé", substring = true, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
+        compose.revealBodyTag("body-layer-LOADS")
         capture("$prefix-corps-charges")
         click("body-layer-MOBILITY")
-        compose.awaitOrDump("couche mobilité", 20_000) { compose.onAllNodesWithText("aucun test de mobilité", substring = true, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
+        compose.awaitOrDump("couche mobilité", 20_000) { compose.onAllNodesWithText("pas les résultats des tests", substring = true, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
         click("body-layer-PAIN")
+        compose.revealFirstBodyReading()
         compose.awaitOrDump("couche douleurs", 20_000) { compose.onAllNodesWithText("douleur déclarée", substring = true, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
+        compose.revealBodyTag("body-layer-PAIN")
         capture("$prefix-corps-douleurs")
         // Une région → son histoire → une fiche exercice → retour à la région.
         click("body-layer-LOAD")
+        compose.revealFirstBodyReading()
         compose.awaitOrDump("régions de la sollicitation", 20_000) { compose.onAllNodes(SemanticsMatcher("région") { n -> n.config.getOrElseNullable(SemanticsProperties.TestTag) { null }
             ?.let { it.startsWith("body-region-") && !it.startsWith("body-region-change-") } == true }, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
         val region = compose.onAllNodes(SemanticsMatcher("région") { n -> n.config.getOrElseNullable(SemanticsProperties.TestTag) { null }
             ?.let { it.startsWith("body-region-") && !it.startsWith("body-region-change-") } == true }, useUnmergedTree = true)
             .fetchSemanticsNodes().first().config[SemanticsProperties.TestTag]
-        click(region); await("region-sheet"); await("region-title")
+        click(region); await("region-sheet"); await("region-title"); await("region-exposure")
         capture("$prefix-region-histoire")
-        click(firstTag("region-exercise-"))
+        click(scrollToRegionTag("region-exercise-"))
         await("return-from-exercise")
         compose.activity.onBackPressedDispatcher.onBackPressed(); compose.waitForIdle()
         await("region-sheet")
         // Et une séance → son bilan → retour à la région.
-        click(firstTag("region-session-"))
+        click(scrollToRegionTag("region-session-"))
         await("training-recap")
         // Le bilan est une fenêtre de dialogue : on le ferme par son bouton, comme le ferait le retour du système.
         compose.onNodeWithText("Fermer").performScrollTo().performSemanticsAction(SemanticsActions.OnClick); compose.waitForIdle()
@@ -139,7 +169,7 @@ class DigitalBodyJourneyTest {
     @Test fun anEmptyJournalLightsNothingAndSaysSo() {
         seed(years = false)
         await("body-empty")
-        compose.onNodeWithTag("body-empty", useUnmergedTree = true).assertTextContains("rien ne s'allume", substring = true)
+        compose.onNodeWithTag("body-empty", useUnmergedTree = true).assertTextContains("Ton corps s'allumera après ta première séance.", substring = true)
         click("body-layer-PAIN")
         compose.awaitOrDump("couche douleurs", 20_000) { compose.onAllNodesWithText("Aucune douleur déclarée", substring = true, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
         capture("clair-corps-vide")
@@ -150,6 +180,7 @@ class DigitalBodyJourneyTest {
         val layer = "body-layer-MOBILITY"
         assertTrue(customActions(layer).map { it.label }.containsAll(listOf("Ouvrir", "Demander")))
         assertTouchableSemantics(layer)
+        compose.revealFirstBodyReading()
         compose.awaitOrDump("régions calculées") { compose.onAllNodes(SemanticsMatcher("région") { it.config.getOrElseNullable(SemanticsProperties.TestTag) { null }?.startsWith("body-region-") == true }, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
         val region = firstTag("body-region-")
         assertTrue(customActions(region).map { it.label }.containsAll(listOf("Ouvrir", "Demander")))

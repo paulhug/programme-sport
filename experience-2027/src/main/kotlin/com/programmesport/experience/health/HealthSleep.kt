@@ -117,17 +117,17 @@ class SleepComposer(private val zone: ZoneId) {
         val views = sorted.map { night(it) }
         val selected = views.indexOfFirst { it.id == selectedId }.takeIf { it >= 0 } ?: 0
         val limits = buildList {
-            add("La durée fournie est celle de la source ; la fenêtre coucher → réveil inclut les réveils. Ce ne sont pas les mêmes grandeurs.")
-            if (views.any { !it.hasPhases && !it.phasesPending }) add("Certaines nuits n'ont pas de phases reçues : aucune phase n'est dessinée à leur place.")
+            add("La durée de sommeil vient de la source. Le temps entre coucher et réveil inclut les périodes d’éveil ; ces durées restent distinctes.")
+            if (views.any { !it.hasPhases && !it.phasesPending }) add("Seules les phases disponibles sont représentées.")
             if (limited) add("Lecture limitée : des nuits peuvent manquer dans cette période.")
         }
         if (views.isEmpty()) return SleepScene(emptyList(), 0, null, null,
-            "Aucune nuit reçue entre le ${SHORT_MONTH.format(from)} et le ${SHORT_MONTH.format(through)}.", limits,
-            "Sommeil : aucune nuit reçue dans cette période.")
+            "Pas de nuit enregistrée entre le ${SHORT_MONTH.format(from)} et le ${SHORT_MONTH.format(through)}.", limits,
+            "Sommeil : pas de nuit enregistrée sur cette période.")
         val regularity = regularity(sorted, from, through, now)
         val trend = trend(sorted, from, through)
         val description = buildString {
-            append("Sommeil : ${views.size} ${if (views.size == 1) "nuit reçue" else "nuits reçues"} du ${SHORT_MONTH.format(from)} au ${SHORT_MONTH.format(through)}. ")
+            append("Sommeil : ${views.size} ${if (views.size == 1) "nuit enregistrée" else "nuits enregistrées"} du ${SHORT_MONTH.format(from)} au ${SHORT_MONTH.format(through)}. ")
             append(views[selected].descriptionFr)
             regularity.bedSpreadFr?.let { append(" $it") }
         }
@@ -166,19 +166,19 @@ class SleepComposer(private val zone: ZoneId) {
             .map { (stage, sec) -> stageFr(stage) to HumanDuration.seconds(sec) }
         val ticks = hourTicks(n.start, n.end)
         val provided = n.providedSeconds?.let { HumanDuration.seconds(it) }
-        val asleep = o?.asleepSeconds?.let { "${HumanDuration.seconds(it)} dans les phases reçues (calcul)" }
+        val asleep = o?.asleepSeconds?.let { "${HumanDuration.seconds(it)} de sommeil" }
         val description = buildString {
-            append("$title : fenêtre ${TIME.format(s)} → ${TIME.format(e)}, ${HumanDuration.seconds(window)}")
-            provided?.let { append(" ; durée fournie $it") }
-            if (phasePending) append(" ; phases lues à l'ouverture de la nuit") else if (bands.isEmpty()) append(" ; aucune phase reçue") else append(" ; ${bands.size} phases reçues")
+            append("$title : ${TIME.format(s)} → ${TIME.format(e)}, ${HumanDuration.seconds(window)}")
+            provided?.let { append(" ; sommeil $it") }
+            if (phasePending) append(" ; phases lues à l'ouverture de la nuit") else if (bands.isEmpty()) append(" ; phases indisponibles") else append(" ; ${bands.size} phases enregistrées")
             if (partial) append(", chronologie partielle")
             o?.awakenings?.let { append(" ; $it réveil${if (it > 1) "s" else ""}") }
             append(".")
         }
         return NightView(n.id, title, e.toLocalDate(), "${TIME.format(s)} → ${TIME.format(e)}", HumanDuration.seconds(window), provided, asleep,
-            o?.awakeSeconds?.let { "${HumanDuration.seconds(it)} d'éveil dans les phases reçues (calcul)" },
-            o?.awakenings?.let { if (it == 0) "Aucun réveil dans les phases reçues" else "$it réveil${if (it > 1) "s" else ""} dans les phases reçues" },
-            totals, lanes, bands, ticks, n.scoreSamsung?.let { "Score de sommeil Samsung : ${it.stripTrailingZeros().toPlainString()} (calculé par Samsung)" },
+            o?.awakeSeconds?.let { "${HumanDuration.seconds(it)} d’éveil" },
+            o?.awakenings?.let { if (it == 0) "Aucun réveil dans les phases enregistrées" else "$it réveil${if (it > 1) "s" else ""} dans les phases enregistrées" },
+            totals, lanes, bands, ticks, n.scoreSamsung?.let { "Score de sommeil Samsung : ${it.stripTrailingZeros().toPlainString()}" },
             (o?.warnings ?: summary?.facts?.warnings).orEmpty(), n.sourcesFr.distinct().joinToString(" · ").ifEmpty { "Source non précisée" },
             if (n.observations > 1) "Vue par ${n.observations} sources, comptée comme une seule nuit." else null,
             identityNote(n.identity), emptyList(),
@@ -212,7 +212,7 @@ class SleepComposer(private val zone: ZoneId) {
         val slots = generateSequence(first) { it.plusDays(1) }.takeWhile { it <= last }.map { day ->
             // Plusieurs épisodes le même jour (sieste) : la nuit retenue est la plus longue, les autres restent dans la liste des nuits.
             val night = byWake[day]?.maxByOrNull { Duration.between(it.start, it.end) }
-            if (night == null) RegularitySlot(day, null, null, null, null, null, "${wakeFr(day)} : aucune nuit reçue.")
+            if (night == null) RegularitySlot(day, null, null, null, null, null, "${wakeFr(day)} : pas de nuit enregistrée.")
             else {
                 val bed = TIME.format(night.start.atZone(zone)); val up = TIME.format(night.end.atZone(zone))
                 RegularitySlot(day, minutes(night.start, day)?.div(span), minutes(night.end, day)?.div(span), bed, up, night.id,
@@ -228,7 +228,7 @@ class SleepComposer(private val zone: ZoneId) {
         fun spread(xs: List<Float>, word: String): String? {
             if (xs.size < 7) return null
             val q1 = xs[(xs.size - 1) / 4]; val q3 = xs[(3 * (xs.size - 1)) / 4]
-            return "$word entre ${clock(q1)} et ${clock(q3)} pour la moitié centrale de ${xs.size} nuits (calcul)."
+            return "$word entre ${clock(q1)} et ${clock(q3)} pour la moitié centrale de ${xs.size} nuits."
         }
         return Regularity(slots, ticks, spread(beds, "Coucher"), spread(wakes, "Réveil"), slots.count { it.nightId != null })
     }
@@ -243,18 +243,18 @@ class SleepComposer(private val zone: ZoneId) {
         val slots = (0 until days).map { i ->
             val day = from.plusDays(i.toLong()); val n = byWake[day]
             val window = n?.let { BigDecimal(Duration.between(it.start, it.end).seconds) }
-            val readout = if (n == null) "${wakeFr(day)} : aucune nuit reçue." else buildString {
+            val readout = if (n == null) "${wakeFr(day)} : pas de nuit enregistrée." else buildString {
                 append(wakeFr(day))
-                n.providedSeconds?.let { append(" · ${HumanDuration.seconds(it)} fournies${n.providedSourceFr?.let { s -> " par $s" } ?: ""}") }
-                append(" · fenêtre ${TIME.format(n.start.atZone(zone))} → ${TIME.format(n.end.atZone(zone))} (${HumanDuration.seconds(window!!)})")
-                if (n.providedSeconds == null) append(" · aucune durée fournie")
+                n.providedSeconds?.let { append(" · ${HumanDuration.seconds(it)}${n.providedSourceFr?.let { s -> " · $s" } ?: ""}") }
+                append(" · coucher–réveil ${TIME.format(n.start.atZone(zone))} → ${TIME.format(n.end.atZone(zone))} (${HumanDuration.seconds(window!!)})")
+                if (n.providedSeconds == null) append(" · durée de sommeil indisponible")
             }
             NightTrendSlot(day, i.toFloat() / days, (i + 1f) / days, n?.providedSeconds, window, n?.providedSeconds?.let(::y), window?.let(::y), n?.id, readout)
         }
         val provided = slots.mapNotNull { s -> s.providedSeconds?.let { s.wakeDay to it } }
         val unusual = provided.lastOrNull()?.let { (day, v) -> Unusual.of(v, provided.filter { it.first < day }.map { it.second }, spec, "nuits") }
         return NightTrend(slots, axis.ticks,
-            "Barre : durée fournie par la source. Trait : fenêtre coucher → réveil (réveils inclus). Une nuit vide n'a rien reçu.", unusual)
+            "Barre : sommeil. Trait : coucher–réveil, périodes d’éveil comprises. Une date vide n’a pas de nuit enregistrée.", unusual)
     }
 
     companion object {

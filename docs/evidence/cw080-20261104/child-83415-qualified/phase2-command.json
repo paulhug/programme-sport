@@ -1,0 +1,22 @@
+[
+  "bash",
+  "/workspace/qualification-source19/gradle-source19.sh",
+  "-I",
+  "/workspace/qualification-source19/test-home.init.gradle",
+  "--continue",
+  "--dependency-verification=strict",
+  "--no-build-cache",
+  ":app-ui:testDebugUnitTest",
+  "--tests",
+  "com.programmesport.adaptive.DigitalBodyFirstUsefulStateTest",
+  "--tests",
+  "com.programmesport.adaptive.DigitalBodyJourneyTest",
+  "--tests",
+  "com.programmesport.adaptive.DigitalBodyComparisonAccessibilityTest",
+  "--tests",
+  "com.programmesport.adaptive.BodyAmbitionHostJourneyTest",
+  "--tests",
+  "com.programmesport.adaptive.BodyAmbitionHostRevisionTest",
+  ":app-ui:compileDebugAndroidTestKotlin",
+  ":app-ui:lintDebug"
+]

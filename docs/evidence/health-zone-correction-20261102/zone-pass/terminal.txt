@@ -1,0 +1,30 @@
+	receiver#androidx.work.impl.diagnostics.DiagnosticsReceiver was tagged at AndroidManifest.xml:79 to remove other declarations but no other declaration present
+/workspace/health-zone-fix/app-ui/build/intermediates/tmp/manifest/test/debug/tempFile2ProcessTestManifest1948740064744293792.xml:16:5-18:31 Warning:
+	uses-permission#android.permission.ACCESS_BACKGROUND_LOCATION was tagged at tempFile2ProcessTestManifest1948740064744293792.xml:16 to remove other declarations but no other declaration present
+
+> Task :app-ui:processDebugUnitTestManifest
+> Task :app-ui:generateDebugUnitTestConfig
+> Task :app-ui:processDebugJavaRes
+> Task :app-ui:processDebugUnitTestJavaRes
+> Task :connectors:bundleLibRuntimeToJarDebug
+> Task :connectors:processDebugJavaRes
+> Task :data-local:bundleLibRuntimeToJarDebug
+> Task :data-local:processDebugJavaRes
+
+> Task :app-ui:testDebugUnitTest
+
+HealthDenseFirstOpenTest > uncoveredRangeIsReallyScannedAgain STARTED
+
+HealthDenseFirstOpenTest > refusedDashboardFeedsDoorsWithoutRedecodingAndStaysIdentical STARTED
+
+HealthDenseFirstOpenTest > personalCorrectionAfterRescueForcesRealScanAndExactDoors STARTED
+
+HealthDenseFirstOpenTest > newImportAfterRescueForcesRealScanAndNewFacts STARTED
+
+HealthDenseRescueZoneReceptionTest > changingZoneOnSameStoreMustMatchFreshScanBeyondOriginalInstantWindow STARTED
+
+[Incubating] Problems report is available at: file:///workspace/health-zone-fix/build/reports/problems/problems-report.html
+
+BUILD SUCCESSFUL in 3m 13s
+93 actionable tasks: 93 executed
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.6.0/userguide/configuration_cache_enabling.html

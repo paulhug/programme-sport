@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.experience.progress.AmbitionCapacityFactsReceptionCounterTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:09:21.757Z" hostname="9539f5c5dc39" time="0.306">
+  <properties/>
+  <testcase name="continuousRunningPrerequisiteCannotMeasureEccentricTolerance" classname="com.programmesport.experience.progress.AmbitionCapacityFactsReceptionCounterTest" time="0.043"/>
+  <testcase name="sameCapacityAndScopeCannotBorrowTheOtherAmbitionsAdoptedState" classname="com.programmesport.experience.progress.AmbitionCapacityFactsReceptionCounterTest" time="0.049"/>
+  <testcase name="canonicalScoringDistinguishesSplitDistanceGapFromHoldSecondsAndRunningTime" classname="com.programmesport.experience.progress.AmbitionCapacityFactsReceptionCounterTest" time="0.129"/>
+  <testcase name="aFreeContextHangCannotBecomeMeasuredWhenCanonicalC3RejectsIt" classname="com.programmesport.experience.progress.AmbitionCapacityFactsReceptionCounterTest" time="0.053"/>
+  <testcase name="aFutureHangCannotBecomeMeasuredWhenCanonicalC3RejectsIt" classname="com.programmesport.experience.progress.AmbitionCapacityFactsReceptionCounterTest" time="0.032"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

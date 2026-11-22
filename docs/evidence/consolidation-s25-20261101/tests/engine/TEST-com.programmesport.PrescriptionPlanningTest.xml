@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.PrescriptionPlanningTest" tests="17" skipped="0" failures="0" errors="0" timestamp="2026-11-01T18:27:16.696Z" hostname="307fb7d058d1" time="0.056">
+  <properties/>
+  <testcase name="twoSuccessesApplyOneRealIncrementToANewPrescriptionOnly" classname="com.programmesport.PrescriptionPlanningTest" time="0.004"/>
+  <testcase name="timedRecoveryUsesKnownDurationAndDeclaredEffortWithoutDefaultRpe" classname="com.programmesport.PrescriptionPlanningTest" time="0.003"/>
+  <testcase name="anUnknownOldDoseRequiresCalibrationInsteadOfAnInventedPercentage" classname="com.programmesport.PrescriptionPlanningTest" time="0.002"/>
+  <testcase name="adjustmentAuditSurvivesSerializationAndRejectsInvalidBaselines" classname="com.programmesport.PrescriptionPlanningTest" time="0.004"/>
+  <testcase name="correctedEarlierStageReplaysWithoutInventingLaterSuccesses" classname="com.programmesport.PrescriptionPlanningTest" time="0.003"/>
+  <testcase name="afterTwentyEightDaysOldRecordsCannotPrescribeACurrentLoadedSession" classname="com.programmesport.PrescriptionPlanningTest" time="0.002"/>
+  <testcase name="restrictionsAndUnavailableIncrementsStillRejectTheAdaptedCandidate" classname="com.programmesport.PrescriptionPlanningTest" time="0.003"/>
+  <testcase name="shortBreakDoesNotCreateASpecialModeAndFutureEventsCannotEndABreak" classname="com.programmesport.PrescriptionPlanningTest" time="0.003"/>
+  <testcase name="repeatCandidatesUseCurrentActivityFactsAndPreserveClosedAndLiveSessions" classname="com.programmesport.PrescriptionPlanningTest" time="0.003"/>
+  <testcase name="aNewInterruptionStartsFromTheLastConfirmedReducedDose" classname="com.programmesport.PrescriptionPlanningTest" time="0.009"/>
+  <testcase name="partialUnknownMarginPainLightAndDegradedTechniqueCannotAdvanceAStage" classname="com.programmesport.PrescriptionPlanningTest" time="0.003"/>
+  <testcase name="sevenThirteenFourteenAndTwentySevenDaysUseThreeMeasuredExposures" classname="com.programmesport.PrescriptionPlanningTest" time="0.003"/>
+  <testcase name="mixedDosesDoNotSilentlyReduceTwoVariablesAtOnce" classname="com.programmesport.PrescriptionPlanningTest" time="0.003"/>
+  <testcase name="missingTargetsDoNotTurnOldFactsIntoCurrentReferences" classname="com.programmesport.PrescriptionPlanningTest" time="0.002"/>
+  <testcase name="viewingDecliningOrWarmingUpDoesNotAdvanceRecovery" classname="com.programmesport.PrescriptionPlanningTest" time="0.003"/>
+  <testcase name="threeComparableDeclinesOutOfFourLowerOnlyOneConfirmedStep" classname="com.programmesport.PrescriptionPlanningTest" time="0.003"/>
+  <testcase name="swimmingAndAnotherExerciseDoNotEraseTheSpecificInterruption" classname="com.programmesport.PrescriptionPlanningTest" time="0.003"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

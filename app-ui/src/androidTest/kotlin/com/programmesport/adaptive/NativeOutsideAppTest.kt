@@ -40,19 +40,23 @@ class NativeOutsideAppTest {
     private val app get() = instrumentation.targetContext.applicationContext as SportApplication
     private val plan = ContentPack.load().templates.first { it.id == "foundation" }
     private var host: AppWidgetHost? = null
+    private val fixtureAdmission = NativeFixtureAdmission()
 
     @Before fun fixture() {
-        check(InstrumentationRegistry.getArguments().getString("nativePlatformFixture") == "true")
-        check(app.packageName == "com.programmesport.adaptive.debug")
-        val marker = File(app.noBackupFilesDir, "native-durability-disposable")
-        check(marker.takeIf { it.exists() }?.readText() == "fixture-only" || !app.getDatabasePath(EncryptedDatabase.NAME).exists()) { "EXISTING_USER_DATABASE_REFUSED" }
-        marker.writeText("fixture-only")
+        fixtureAdmission.verify {
+            check(InstrumentationRegistry.getArguments().getString("nativePlatformFixture") == "true")
+            requireExistingNativeDebugFixture(app.packageName,
+                android.os.Build.HARDWARE in setOf("ranchu", "goldfish"),
+                app.getSystemService(android.os.UserManager::class.java).isSystemUser,
+                File(app.noBackupFilesDir, "native-durability-disposable"))
+        }
         NativePlatformEvidence.phase(NativePlatformEvidence.Phase.FIXTURE_RESET_REQUESTED)
         runBlocking { app.repo.reset() }
         app.getSharedPreferences("device-lock", 0).edit().clear().commit()
         NativePlatformEvidence.phase(NativePlatformEvidence.Phase.FIXTURE_READY)
     }
     @After fun release() {
+        if (!fixtureAdmission.admitted) return
         host?.let { h -> h.appWidgetIds.forEach(h::deleteAppWidgetId); h.stopListening(); h.deleteHost() }
         app.getSharedPreferences("device-lock", 0).edit().clear().commit()
         HomeWidgets.disarm(app)

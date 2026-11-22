@@ -72,10 +72,14 @@ class OutdoorFollow internal constructor(
             if (sheet.routeKey != OfflineCoverage.geometryKey(route)) return null
             val live = if (guidance == null) LiveGuidance(route, options)
             else LiveGuidance.restore(route, guidance, options) ?: return null
+            // The caller may replace its importer lists after the initial check. Authorise
+            // the roadbook against the geometry actually owned by this live guidance.
+            val capturedKey = live.snapshot().routeKey
+            if (sheet.routeKey != capturedKey) return null
             val spoken = OutdoorGuidanceUse.guidanceCues(live, cues) // produit : OutdoorUse (engine-core) ne peut pas dépendre de ce module
             val follow = RoadbookFollow(sheet)
             if (roadbook != null) follow.restore(roadbook)
-            return OutdoorFollow(OfflineCoverage.geometryKey(route), live, spoken, follow)
+            return OutdoorFollow(capturedKey, live, spoken, follow)
         }
     }
 }

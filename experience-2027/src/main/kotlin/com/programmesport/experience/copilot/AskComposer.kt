@@ -53,8 +53,8 @@ data class SelfWorld(
     val facts: List<Activity> get() = activities.filter(ActivityFacts::isObserved)
     fun day(at: Long): LocalDate = Instant.ofEpochMilli(at).atZone(zone).toLocalDate()
     val today: LocalDate get() = day(now)
-    fun exerciseFr(id: String): String = pack?.exercises?.firstOrNull { it.id == id }?.fr ?: id.replace('_', ' ').replaceFirstChar { it.uppercase() }
-    fun testFr(protocol: String): String = pack?.tests?.firstOrNull { it.id == protocol }?.name ?: protocol
+    fun exerciseFr(id: String): String = pack?.exercises?.firstOrNull { it.id == id }?.fr ?: "Exercice"
+    fun testFr(protocol: String): String = pack?.tests?.firstOrNull { it.id == protocol }?.name ?: "Test"
     fun activePains(): List<Pain> = pains.filter { it.status == "active" && (it.until == null || it.until!! > now) }
 }
 
@@ -107,23 +107,23 @@ object AskComposer {
         val tests = w.tests.filter { it.protocol == g.metric }.sortedBy { it.at }
         val pains = w.activePains()
         val known = buildList {
-            add(Known("Cible : ${target(g)}", "Objectif saisi", n))
-            g.deadline?.let { add(Known("Échéance : ${DAY.format(w.day(it))}", "Objectif saisi", n)) }
-            g.baseline?.let { add(Known("Point de départ : ${num(it)} ${g.unit}", "Objectif saisi", n)) }
-            tests.lastOrNull()?.let { add(Known("Dernier test : ${num(it.value)} le ${DAY.format(w.day(it.at))}", "Test enregistré", SelfNode.Test(it.id))) }
+            add(Known("Cible : ${target(g)}", "Objectif", n))
+            g.deadline?.let { add(Known("Échéance : ${DAY.format(w.day(it))}", "Objectif", n)) }
+            g.baseline?.let { add(Known("Point de départ : ${num(it)} ${g.unit}", "Objectif", n)) }
+            tests.lastOrNull()?.let { add(Known("Dernier test : ${num(it.value)} le ${DAY.format(w.day(it.at))}", "Tests", SelfNode.Test(it.id))) }
             pains.forEach { add(Known("Douleur active déclarée : ${it.zone}" + (it.intensity?.let { i -> " ($i/10)" } ?: ""), "Déclaré", null)) }
         }
         val unknown = buildList {
-            if (tests.isEmpty()) add("Aucun test du journal ne mesure cet objectif : l'écart à la cible n'est pas connu.")
-            if (g.deadline == null) add("Sans échéance, aucun rythme n'est attendu.")
+            if (tests.isEmpty()) add("Aucun test enregistré pour cet objectif.")
+            if (g.deadline == null) add("Échéance non renseignée.")
         }
         val progress: LiveCard = when {
             tests.size >= 2 -> LiveCard.Trend("Tes tests pour cet objectif", g.unit, tests.map { TrendPoint(w.day(it.at), it.value, num(it.value), SelfNode.Test(it.id)) },
-                "Tests enregistrés · ${tests.size}", tests.map { SelfNode.Test(it.id) }, g.target?.let { "Cible : ${num(it)} ${g.unit}" }, g.lowerIsBetter == true)
+                "Tests", tests.map { SelfNode.Test(it.id) }, g.target?.let { "Cible : ${num(it)} ${g.unit}" }, g.lowerIsBetter == true)
             tests.size == 1 -> LiveCard.Figures("Où tu en es", listOfNotNull(Figure(num(tests[0].value), g.unit + " au dernier test"),
                 g.target?.let { Figure(num(it), g.unit + " visés") }, days?.takeIf { it >= 0 }?.let { Figure("$it", "jours restants") }),
-                "Test du ${DAY.format(w.day(tests[0].at))}", listOf(SelfNode.Test(tests[0].id)), "Un seul test : aucune tendance n'est tracée.")
-            else -> LiveCard.Unknown("Où tu en es", "Aucun test enregistré ne mesure cet objectif.", listOf("un test du protocole de l'objectif"),
+                "Tests", listOf(SelfNode.Test(tests[0].id)), "Un seul test : aucune tendance n'est tracée.")
+            else -> LiveCard.Unknown("Où tu en es", "Aucun test enregistré ne mesure cet objectif.", listOf("un test lié à cet objectif"),
                 AskAction.OpenTests, "Passer un test")
         }
         val question = when {
@@ -135,7 +135,7 @@ object AskComposer {
         }
         val explain = if (pains.isNotEmpty()) AskIntent("goal-pain", AskKind.EXPLAIN, "Ma douleur est-elle compatible ?",
             LiveCard.Figures("Ce que le Coach restreint", pains.map { p -> Figure(p.zone, (p.rules.joinToString(", ") { ruleFr(it) }.ifEmpty { "aucune règle déclarée" })) },
-                "Douleurs déclarées · ${pains.size}", emptyList(),
+                "Saisie", emptyList(),
                 "L'application ne juge pas une compatibilité médicale : elle applique les restrictions que tu as déclarées."),
             "J'ai une douleur active (${pains.joinToString { it.zone }}). Comment mon objectif « ${g.name} » en tient-il compte ?")
         else AskIntent("goal-plan", AskKind.EXPLAIN, "Comment le planning le sert-il ?", servingCard(g, w),
@@ -157,7 +157,7 @@ object AskComposer {
         return if (serving.isEmpty()) LiveCard.Unknown("Ce qui le sert", "Aucune séance n'est prévue ni proposée sur l'horizon du planning.",
             remedy = AskAction.OpenPlanning, remedyFr = "Ouvrir le planning")
         else LiveCard.Figures("Les prochaines séances", serving.map { Figure(SHORT.format(it.day), it.titleFr + " · " + it.nature.labelFr.lowercase()) },
-            "Planning · ${serving.size} à venir", noteFr = "Le planning ne dit pas toujours quel objectif chaque séance sert.")
+            "Planning", noteFr = "Le planning ne dit pas toujours quel objectif chaque séance sert.")
     }
 
     // ── Séance achevée ──────────────────────────────────────────────────────────────────────────────────────────
@@ -167,15 +167,15 @@ object AskComposer {
         val planned = s.plan.steps.sumOf { it.sets }
         val previous = w.sessions.filter { it.id != s.id && it.finished != null && it.plan.name == s.plan.name && it.started < s.started }.maxByOrNull { it.started }
         val known = listOfNotNull(
-            Known("${DAY.format(day)} · ${s.actual.size} série${plural(s.actual.size)} sur $planned prévue${plural(planned)}", "Journal de séance", n),
-            s.finished?.let { Known("Durée : ${LifeTimeline.durationFr((it - s.started) / 1000)}", "Horodatage de la séance", n) },
-            previous?.let { Known("Même séance le ${DAY.format(w.day(it.started))}", "Journal de séance", SelfNode.Session(it.id)) },
+            Known("${DAY.format(day)} · ${s.actual.size} série${plural(s.actual.size)} sur $planned prévue${plural(planned)}", "Journal", n),
+            s.finished?.let { Known("Durée : ${LifeTimeline.durationFr((it - s.started) / 1000)}", "Journal", n) },
+            previous?.let { Known("Même séance le ${DAY.format(w.day(it.started))}", "Journal", SelfNode.Session(it.id)) },
         )
         val compare: LiveCard = if (previous == null) LiveCard.Unknown("Comparer avec la dernière fois", "C'est la première fois que cette séance est enregistrée.")
         else {
             val a = s.actual.size; val b = previous.actual.size; val top = maxOf(a, b, 1).toFloat()
             LiveCard.Comparison("Séries réalisées", listOf(Bar("Le ${SHORT.format(w.day(previous.started))}", "$b", b / top, false, SelfNode.Session(previous.id)),
-                Bar("Cette fois", "$a", a / top, true, n)), "Journal de séance · 2 séances", listOf(n, SelfNode.Session(previous.id)),
+                Bar("Cette fois", "$a", a / top, true, n)), "Journal", listOf(n, SelfNode.Session(previous.id)),
                 volumeNote(s, previous))
         }
         val body = bodyCard("Ce que la séance a sollicité", listOf(s), w)
@@ -184,7 +184,7 @@ object AskComposer {
             listOf(
                 AskIntent("session-compare", AskKind.QUESTION, "Comparer avec la dernière fois", compare, "Compare ma séance « ${s.plan.name} » avec la précédente."),
                 AskIntent("session-body", AskKind.EXPLAIN, "Ce qu'elle a fait travailler", body, "Explique-moi ce que la séance « ${s.plan.name} » a fait travailler."),
-                AskIntent("session-redo", AskKind.ACTION, "Refaire cette séance", LiveCard.Prepared("Refaire « ${s.plan.name} »",
+                AskIntent("session-redo", AskKind.ACTION, "Refaire cette séance", LiveCard.Prepared("Refaire « ${com.programmesport.SessionTitlePresentation.title(s.plan.name)} »",
                     listOf("${s.plan.steps.size} étapes, $planned séries"), "Voir l'aperçu", AskAction.PreviewPlan(s.plan.id)), "Puis-je refaire la séance « ${s.plan.name} » bientôt ?"),
             ),
             s.actual.map { it.exercise }.distinct().take(4).map { Neighbour(w.exerciseFr(it), SelfNode.Exercise(it)) } +
@@ -207,25 +207,25 @@ object AskComposer {
         val best = bySession.mapNotNull { (s, sets) -> sets.maxByOrNull { it.load.kg ?: 0.0 }?.let { s to it } }
         val loaded = best.filter { it.second.load.kg != null && it.second.load.kg!! > 0 }
         val known = buildList {
-            if (history.isNotEmpty()) add(Known("${history.size} série${plural(history.size)} sur ${bySession.size} séance${plural(bySession.size)}", "Journal de séance", n))
-            bySession.lastOrNull()?.let { (s, sets) -> add(Known("Dernière fois le ${DAY.format(w.day(s.started))} : ${setFr(sets.last())}", "Journal de séance", SelfNode.Session(s.id))) }
-            w.pack?.exercises?.firstOrNull { it.id == n.id }?.let { e -> add(Known("Famille : ${e.type}", "Catalogue d'exercices", n)) }
+            if (history.isNotEmpty()) add(Known("${history.size} série${plural(history.size)} sur ${bySession.size} séance${plural(bySession.size)}", "Journal", n))
+            bySession.lastOrNull()?.let { (s, sets) -> add(Known("Dernière fois le ${DAY.format(w.day(s.started))} : ${setFr(sets.last())}", "Journal", SelfNode.Session(s.id))) }
+            w.pack?.exercises?.firstOrNull { it.id == n.id }?.let { e -> add(Known("Famille : ${e.type}", "Catalogue", n)) }
         }
         val progress: LiveCard = when {
             loaded.size >= 2 -> LiveCard.Trend("Ta meilleure charge par séance", "kg", loaded.map { (s, r) -> TrendPoint(w.day(s.started), r.load.kg!!, setFr(r), SelfNode.Session(s.id)) },
-                "Journal de séance · ${loaded.size} séances", loaded.map { SelfNode.Session(it.first.id) })
+                "Journal", loaded.map { SelfNode.Session(it.first.id) })
             bySession.isNotEmpty() -> LiveCard.Figures("Ce que le journal contient", listOf(Figure("${bySession.size}", "séance" + plural(bySession.size)),
-                Figure("${history.size}", "série" + plural(history.size))), "Journal de séance",
+                Figure("${history.size}", "série" + plural(history.size))), "Journal",
                 noteFr = if (loaded.size < 2) "Moins de deux séances chargées : aucune courbe n'est tracée." else null)
             else -> LiveCard.Unknown("Ta progression", "Aucune série de cet exercice n'est enregistrée.", listOf("une séance qui le contient"))
         }
         val anatomy = w.anatomy?.get(n.id)
-        val muscles: LiveCard = if (anatomy == null) LiveCard.Unknown("Les muscles travaillés", "Cet exercice n'a pas de fiche anatomique : aucun muscle n'est attribué.")
+        val muscles: LiveCard = if (anatomy == null) LiveCard.Unknown("Les muscles travaillés", "Fiche anatomique indisponible pour cet exercice.")
         else LiveCard.Body("Les muscles travaillés", anatomy.muscles.entries.sortedBy { it.value }.map { (id, role) ->
             BodyRow("${muscleFr(id, w)} · ${role.labelFr.lowercase()}", roleWeight(role), SelfNode.Muscle(id.value)) },
-            "Fiche anatomique de l'exercice", anatomy.muscles.keys.map { SelfNode.Muscle(it.value) }, "Rôles du catalogue, pas une mesure.")
+            "Catalogue", anatomy.muscles.keys.map { SelfNode.Muscle(it.value) }, "Rôles du catalogue, pas une mesure.")
         return AskScene(n, name, "Exercice", bySession.lastOrNull()?.let { "Dernière fois le ${DAY.format(w.day(it.first.started))}" } ?: "Jamais réalisé",
-            known, if (history.isEmpty()) listOf("Aucune série enregistrée : ta charge de travail sur cet exercice est inconnue.") else emptyList(),
+            known, if (history.isEmpty()) listOf("Aucune série enregistrée pour cet exercice.") else emptyList(),
             listOf(
                 AskIntent("exercise-progress", AskKind.QUESTION, if (loaded.size >= 2) "Est-ce que je progresse ?" else "Qu'ai-je déjà fait ?", progress,
                     "Comment évolue mon travail sur l'exercice « $name » ?"),
@@ -259,24 +259,24 @@ object AskComposer {
             else -> "Sollicité ces $days derniers jours"
         }
         val known = buildList {
-            if (total > 0) add(Known("${num(total)} série${if (total > 1) "s" else ""} pondérée${if (total > 1) "s" else ""} en $days jours", "Séries du journal × rôle anatomique", n))
+            if (total > 0) add(Known("${num(total)} série${if (total > 1) "s" else ""} pondérée${if (total > 1) "s" else ""} en $days jours", "Journal", n))
             pains.forEach { add(Known("Douleur active déclarée : ${it.zone}", "Déclaré")) }
         }
         val why: LiveCard = when {
             catalog == null -> LiveCard.Unknown("Pourquoi il est allumé", "Le catalogue anatomique n'est pas chargé.")
             contributions.isEmpty() -> LiveCard.Unknown("Pourquoi il est allumé", "Aucune série de ces $days derniers jours ne le sollicite.")
-            contributions.size == 1 -> LiveCard.Figures("Ce qui l'a sollicité", contributions.map { (e, v) -> Figure(num(v), w.exerciseFr(e)) }, "Séries du journal · $days jours",
+            contributions.size == 1 -> LiveCard.Figures("Ce qui l'a sollicité", contributions.map { (e, v) -> Figure(num(v), w.exerciseFr(e)) }, "Journal",
                 contributions.keys.map { SelfNode.Exercise(it) }, "Principal 1, secondaire ½, stabilisateur ¼ par série.")
             else -> {
                 val top = contributions.values.max().toFloat()
                 LiveCard.Comparison("Ce qui l'a sollicité", contributions.entries.sortedByDescending { it.value }.map { (e, v) ->
                     Bar(w.exerciseFr(e), num(v), (v / top).toFloat(), false, SelfNode.Exercise(e)) },
-                    "Séries du journal · $days jours", contributions.keys.map { SelfNode.Exercise(it) }, "Principal 1, secondaire ½, stabilisateur ¼ par série.")
+                    "Journal", contributions.keys.map { SelfNode.Exercise(it) }, "Principal 1, secondaire ½, stabilisateur ¼ par série.")
             }
         }
         val involving = catalog?.exercisesInvolving(id, setOf(MuscleRole.PRIMARY))?.take(6).orEmpty()
         val exercisesCard: LiveCard = if (involving.isEmpty()) LiveCard.Unknown("Les exercices qui le travaillent", "Aucun exercice du catalogue ne l'a comme muscle principal.")
-        else LiveCard.Figures("Les exercices qui le travaillent", involving.map { Figure(w.exerciseFr(it.first), "muscle principal") }, "Fiches anatomiques du catalogue",
+        else LiveCard.Figures("Les exercices qui le travaillent", involving.map { Figure(w.exerciseFr(it.first), "muscle principal") }, "Catalogue",
             involving.map { SelfNode.Exercise(it.first) })
         return AskScene(n, name, "Muscle", situation, known,
             listOf("C'est une estimation de sollicitation d'après tes séries, pas une mesure de fatigue ni de récupération."),
@@ -291,7 +291,7 @@ object AskComposer {
             contributions.keys.take(4).map { Neighbour(w.exerciseFr(it), SelfNode.Exercise(it)) }, null)
     }
 
-    // ── Série enregistrée ───────────────────────────────────────────────────────────────────────────────────────
+    // ── Journal ───────────────────────────────────────────────────────────────────────────────────────
     private fun set(n: SelfNode.SetRecord, w: SelfWorld): AskScene {
         val s = w.sessions.firstOrNull { it.id == n.sessionId }
         val r = s?.actual?.firstOrNull { it.id == n.setId } ?: return missing(n, "Série", "Cette série n'existe plus dans le journal.")
@@ -307,21 +307,21 @@ object AskComposer {
                 LiveCard.Comparison(if (a > b) "Plus lourd que tout ce qui précède" else "Ta meilleure charge reste antérieure",
                     listOf(Bar("Meilleure avant (${SHORT.format(w.day(bestBefore.second.at))})", setFr(bestBefore.second), (b / top).toFloat(), false, SelfNode.Session(bestBefore.first.id)),
                         Bar("Cette série", setFr(r), (a / top).toFloat(), true, n)),
-                    "Journal de séance · ${others.size + 1} séries", noteFr = "Comparaison de charge déclarée ; les répétitions ne sont pas converties en maximum estimé.")
+                    "Journal", noteFr = "Comparaison de charge déclarée ; les répétitions ne sont pas converties en maximum estimé.")
             }
         }
         val loadCard = LiveCard.Figures("Comment cette charge est comptée", listOf(Figure(loadKindFr(r.load.kind), "type de charge")) +
-            listOfNotNull(r.load.kg?.let { Figure(num(it), "kg déclarés") }, r.rir?.let { Figure("$it", "répétitions en réserve") }), "Série enregistrée",
+            listOfNotNull(r.load.kg?.let { Figure(num(it), "kg déclarés") }, r.rir?.let { Figure("$it", "répétitions en réserve") }), "Journal",
             listOf(n), "La charge est celle que tu as déclarée ; l'application ne la mesure pas.")
         return AskScene(n, "$name · série ${r.ordinal}", "Série", setFr(r),
-            listOf(Known("${setFr(r)} le ${DAY.format(w.day(r.at))}", "Journal de séance", SelfNode.Session(s.id))), emptyList(),
+            listOf(Known("${setFr(r)} le ${DAY.format(w.day(r.at))}", "Journal", SelfNode.Session(s.id))), emptyList(),
             listOf(
                 AskIntent("set-record", AskKind.QUESTION, "Est-ce mon record ?", record, "Ma série de « $name » (${setFr(r)}) est-elle un record ?"),
                 AskIntent("set-load", AskKind.EXPLAIN, "Comment est-elle comptée ?", loadCard, "Comment la charge de ma série de « $name » est-elle comptée ?"),
                 AskIntent("set-fix", AskKind.ACTION, "Corriger cette série", LiveCard.Prepared("Corriger la série", listOf("Charge, répétitions ou temps"),
                     "Ouvrir le bilan", AskAction.Open(SelfNode.Session(s.id))), "Je crois que ma série de « $name » est mal saisie."),
             ),
-            listOf(Neighbour(name, SelfNode.Exercise(r.exercise)), Neighbour(s.plan.name, SelfNode.Session(s.id))), CopilotContext("activity", s.id))
+            listOf(Neighbour(name, SelfNode.Exercise(r.exercise)), Neighbour(com.programmesport.SessionTitlePresentation.title(s.plan.name), SelfNode.Session(s.id))), CopilotContext("activity", s.id))
     }
 
     // ── Activité, sortie ────────────────────────────────────────────────────────────────────────────────────────
@@ -337,7 +337,7 @@ object AskComposer {
             a.distanceM?.takeIf { it > 0 }?.let { add(Known("Distance : ${LifeTimeline.distanceFr(it)}", sourceFr(a), n)) }
         }
         val unknown = buildList {
-            if (secs == null) add("La durée n'est pas renseignée : elle n'est jamais comptée comme zéro.")
+            if (secs == null) add("Durée non renseignée.")
             if (a.reviewState == ReviewState.TO_REVIEW) add("Import non vérifié : ses valeurs peuvent changer après ta vérification.")
             if (a.state == ActivityState.PARTIAL) add("Activité partielle.")
         }
@@ -348,7 +348,7 @@ object AskComposer {
             val top = compareRows.maxOf { metricOf(it)!!.first }.toFloat()
             LiveCard.Comparison(if (a.distanceM != null) "Distance" else "Durée", compareRows.map { x ->
                 Bar(if (x.id == a.id) "Celle-ci" else SHORT.format(w.day(x.at)), metricOf(x)!!.second, (metricOf(x)!!.first / top).toFloat(), x.id == a.id,
-                    SelfNode.Activity(x.id)) }, "Journal · ${compareRows.size} activités « $sport »", compareRows.map { SelfNode.Activity(it.id) })
+                    SelfNode.Activity(x.id)) }, "Journal", compareRows.map { SelfNode.Activity(it.id) })
         }
         val provenance = LiveCard.Figures("D'où vient cette donnée", listOfNotNull(
             src?.let { Figure(originFr(it.origin), it.name.ifBlank { "source non nommée" }) },
@@ -382,11 +382,11 @@ object AskComposer {
             else -> "Plutôt plat"
         }
         val profile: LiveCard = if (elevations.size < 2) LiveCard.Unknown("Le relief", "Aucun profil d'altitude n'est enregistré pour cet itinéraire.",
-            listOf("un relief échantillonné"))
-        else LiveCard.Profile("Le relief", r.distanceM, r.ascentM, elevations, "${r.source} · relief échantillonné", listOf(n),
-            "Le relief est échantillonné ; il n'est pas interpolé entre tronçons.")
+            listOf("des altitudes"))
+        else LiveCard.Profile("Le relief", r.distanceM, r.ascentM, elevations, "${r.source}", listOf(n),
+            "Le relief utilise les altitudes disponibles, sans compléter les passages manquants.")
         val known = listOfNotNull(Known("${LifeTimeline.distanceFr(r.distanceM)}" + (r.ascentM?.let { " · ${num(it)} m D+" } ?: ""), r.source, n),
-            r.durationEstimateSeconds?.let { Known("Durée estimée : ${LifeTimeline.durationFr(it.toLong())}", "Estimation de l'itinéraire", n) })
+            r.durationEstimateSeconds?.let { Known("Durée estimée : ${LifeTimeline.durationFr(it.toLong())}", "Itinéraire", n) })
         val difficulty: LiveCard = if (gainPerKm == null) LiveCard.Unknown("Est-ce difficile ?", "Sans dénivelé connu, l'exigence n'est pas estimée.")
         else LiveCard.Figures("Ce qui le rend exigeant", listOfNotNull(Figure(LifeTimeline.distanceFr(r.distanceM).removeSuffix(" km"), "km"),
             r.ascentM?.let { Figure(num(it), "m D+") }, Figure(num(gainPerKm), "m D+ par km"), r.trailShare?.let { Figure("${(it * 100).toInt()} %", "de sentier") }),
@@ -407,19 +407,19 @@ object AskComposer {
         val same = w.tests.filter { it.protocol == t.protocol }.sortedBy { it.at }
         val unit = w.pack?.tests?.firstOrNull { it.id == t.protocol }?.unit ?: ""
         val trend: LiveCard = if (same.size >= 2) LiveCard.Trend("Tes résultats sur ce test", unit, same.map { TrendPoint(w.day(it.at), it.value, num(it.value), SelfNode.Test(it.id)) },
-            "Tests enregistrés · ${same.size}", same.map { SelfNode.Test(it.id) })
-        else LiveCard.Unknown("Ton évolution", "Un seul résultat pour ce test : aucune évolution n'est tracée.", listOf("un deuxième passage"), AskAction.OpenTests, "Repasser le test")
+            "Tests", same.map { SelfNode.Test(it.id) })
+        else LiveCard.Unknown("Ton évolution", "Un seul résultat enregistré pour ce test.", listOf("un deuxième passage"), AskAction.OpenTests, "Repasser le test")
         val protocol = w.pack?.tests?.firstOrNull { it.id == t.protocol }
-        val explain: LiveCard = if (protocol == null) LiveCard.Unknown("Le protocole", "Ce protocole n'est pas dans le catalogue chargé.")
-        else LiveCard.Figures("Le protocole", listOf(Figure(protocol.metric, "mesure"), Figure(protocol.unit, "unité")), "Catalogue des tests", listOf(n), protocol.instruction)
+        val explain: LiveCard = if (protocol == null) LiveCard.Unknown("Les règles du test", "Les règles de ce test sont indisponibles.")
+        else LiveCard.Figures("Les règles du test", listOf(Figure(protocol.name, "test"), Figure(protocol.unit, "unité")), "Catalogue", listOf(n), protocol.instruction)
         val goals = w.goals.filter { it.metric == t.protocol }
         return AskScene(n, name, "Test", "${num(t.value)} $unit le ${DAY.format(w.day(t.at))}".trim(),
-            listOfNotNull(Known("${num(t.value)} $unit".trim(), "Test enregistré", n),
-                Known(if (t.respected) "Protocole respecté" else "Protocole non respecté", "Déclaré au test", n)),
-            if (!t.respected) listOf("Protocole non respecté : ce résultat se compare mal aux autres.") else emptyList(),
+            listOfNotNull(Known("${num(t.value)} $unit".trim(), "Tests", n),
+                Known(if (t.respected) "Règles du test respectées" else "Règles du test non respectées", "Saisie", n)),
+            if (!t.respected) listOf("Règles du test non respectées : ce résultat se compare mal aux autres.") else emptyList(),
             listOf(AskIntent("test-trend", AskKind.QUESTION, "Est-ce que je progresse ?", trend, "Comment évoluent mes résultats au test « $name » ?"),
                 AskIntent("test-protocol", AskKind.EXPLAIN, "Que mesure ce test ?", explain, "Que mesure exactement le test « $name » ?"),
-                AskIntent("test-redo", AskKind.ACTION, "Le repasser", LiveCard.Prepared("Repasser « $name »", listOf("Même protocole, échauffement compris"), "Ouvrir les tests", AskAction.OpenTests),
+                AskIntent("test-redo", AskKind.ACTION, "Le repasser", LiveCard.Prepared("Repasser « $name »", listOf("Mêmes règles, échauffement compris"), "Ouvrir les tests", AskAction.OpenTests),
                     "Quand devrais-je repasser le test « $name » ?")),
             goals.map { Neighbour(it.name, SelfNode.Goal(it.id)) }, null)
     }
@@ -436,8 +436,8 @@ object AskComposer {
         }
         val obs = w.observations.filter { it.metric == n.metric && it.at >= w.now - 30L * 86_400_000L }.sortedBy { it.at }
         val trend: LiveCard = if (obs.size >= 2) LiveCard.Trend("30 derniers jours", obs.last().unit, obs.map { TrendPoint(w.day(it.at), it.value, num(it.value)) },
-            "${obs.last().source.name} · ${obs.size} mesures")
-        else LiveCard.Unknown("30 derniers jours", if (obs.isEmpty()) "Aucune mesure ces 30 derniers jours." else "Une seule mesure : aucune évolution n'est tracée.")
+            "${obs.last().source.name}")
+        else LiveCard.Unknown("30 derniers jours", if (obs.isEmpty()) "Aucune mesure ces 30 derniers jours." else "Une seule mesure enregistrée.")
         return AskScene(n, n.labelFr, "Mesure de santé", obs.lastOrNull()?.let { "Dernière : ${num(it.value)} ${it.unit}" } ?: "Aucune mesure récente",
             obs.lastOrNull()?.let { listOf(Known("${num(it.value)} ${it.unit} le ${DAY.format(w.day(it.at))}", it.source.name)) }.orEmpty(),
             listOf("Une mesure n'est pas un diagnostic."),
@@ -456,7 +456,7 @@ object AskComposer {
         else LiveCard.Figures("Résumé", listOfNotNull(Figure("${now.size}", "activité" + plural(now.size)),
             known(now).takeIf { it > 0 }?.let { Figure(LifeTimeline.durationFr(it), "connues") },
             now.count { (it.activeDuration ?: it.duration) == null }.takeIf { it > 0 }?.let { Figure("$it", "sans durée") },
-            Figure("${now.map { it.sport }.distinct().size}", "sport" + plural(now.map { it.sport }.distinct().size))), "Journal · ${now.size} activités",
+            Figure("${now.map { it.sport }.distinct().size}", "sport" + plural(now.map { it.sport }.distinct().size))), "Journal",
             now.map { SelfNode.Activity(it.id) })
         val compare: LiveCard = if (now.isEmpty() && before.isEmpty()) LiveCard.Unknown("Avec la période précédente", "Ni cette période ni la précédente ne contiennent d'activité.")
         else {
@@ -464,7 +464,7 @@ object AskComposer {
             if (a == 0.0 && b == 0.0) LiveCard.Unknown("Avec la période précédente", "Aucune durée connue sur ces deux périodes.")
             else { val top = maxOf(a, b).toFloat()
                 LiveCard.Comparison("Durée connue", listOf(Bar("Période précédente", LifeTimeline.durationFr(b.toLong()), (b / top).toFloat(), false),
-                    Bar("Cette période", LifeTimeline.durationFr(a.toLong()), (a / top).toFloat(), true)), "Journal · ${now.size + before.size} activités",
+                    Bar("Cette période", LifeTimeline.durationFr(a.toLong()), (a / top).toFloat(), true)), "Journal",
                     refs = (now + before).map { SelfNode.Activity(it.id) }, noteFr = "Seules les durées connues sont additionnées.") }
         }
         return AskScene(n, label.replaceFirstChar { it.uppercase() }, "Période", if (now.isEmpty()) "Sans activité" else "${now.size} activité${plural(now.size)}",
@@ -487,7 +487,7 @@ object AskComposer {
         sessions.flatMap { it.actual }.forEach { r -> all++; catalog[r.exercise]?.let { a -> mapped++; a.muscles.forEach { (m, role) -> score[m] = (score[m] ?: 0.0) + roleWeight(role) } } }
         if (score.isEmpty()) return LiveCard.Unknown(title, if (all == 0) "Aucune série enregistrée." else "Aucun exercice de la séance n'a de fiche anatomique.")
         return LiveCard.Body(title, score.entries.sortedByDescending { it.value }.take(8).map { (id, v) -> BodyRow(muscleFr(id, w), v, SelfNode.Muscle(id.value)) },
-            "Séries du journal × fiches anatomiques · $mapped/$all séries", score.keys.map { SelfNode.Muscle(it.value) },
+            "Journal", score.keys.map { SelfNode.Muscle(it.value) },
             "Estimation de sollicitation : principal 1, secondaire ½, stabilisateur ¼ par série.")
     }
 
@@ -497,8 +497,8 @@ object AskComposer {
         "no_heavy" -> "sans effort lourd"; "no_overhead" -> "sans bras au-dessus de la tête"; else -> id.replace('_', ' ')
     }
     private fun roleWeight(r: MuscleRole) = when (r) { MuscleRole.PRIMARY -> 1.0; MuscleRole.SECONDARY -> .5; MuscleRole.STABILIZER -> .25 }
-    private fun muscleFr(id: StructureId, w: SelfWorld) = w.anatomy?.taxonomy?.find(id)?.let { it.commonFr ?: it.labelFr } ?: id.value
-    private fun target(g: Goal) = g.target?.let { "${num(it)} ${g.unit}" } ?: g.metric
+    private fun muscleFr(id: StructureId, w: SelfWorld) = w.anatomy?.taxonomy?.find(id)?.let { it.commonFr ?: it.labelFr } ?: "Muscle"
+    private fun target(g: Goal) = g.target?.let { "${num(it)} ${g.unit}" } ?: "Cible non renseignée"
     private fun statusFr(s: GoalStatus) = when (s) {
         GoalStatus.ACTIVE -> "actif"; GoalStatus.MAINTAIN -> "en maintien"; GoalStatus.PAUSED -> "en pause"; GoalStatus.COMPLETE -> "atteint"
         GoalStatus.ABANDONED -> "abandonné"; GoalStatus.ARCHIVED -> "archivé"
@@ -519,5 +519,5 @@ object AskComposer {
         Origin.MEASURED -> "Mesuré"; Origin.MANUAL -> "Saisi"; Origin.ASSISTANT -> "Saisi avec l'Assistant"; Origin.IMPORTED -> "Importé"
         Origin.ESTIMATED -> "Estimé"; Origin.CALCULATED -> "Calculé"; else -> "Enregistré"
     }
-    private fun sourceFr(a: Activity) = a.sources.firstOrNull()?.let { s -> originFr(s.origin) + if (s.name.isBlank()) "" else " · ${s.name}" } ?: "Source non dite"
+    private fun sourceFr(a: Activity) = a.sources.firstOrNull()?.let { s -> s.name.ifBlank { originFr(s.origin) } } ?: "Journal"
 }

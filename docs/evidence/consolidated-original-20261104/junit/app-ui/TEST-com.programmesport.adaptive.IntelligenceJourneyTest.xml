@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.IntelligenceJourneyTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:33:55.448Z" hostname="9539f5c5dc39" time="15.399">
+  <properties/>
+  <testcase name="reducedMotionFreezesTheLensAndTheOrbButKeepsEverythingReadable" classname="com.programmesport.adaptive.IntelligenceJourneyTest" time="7.383"/>
+  <testcase name="anEmptyJournalKeepsTheBriefQuietAndTheOrbCalmWithoutAnyModel" classname="com.programmesport.adaptive.IntelligenceJourneyTest" time="0.943"/>
+  <testcase name="liveSessionExerciseGuideAndReturnKeepTheSameSessionAndSets" classname="com.programmesport.adaptive.IntelligenceJourneyTest" time="1.273"/>
+  <testcase name="aMuscleIsQuestionedInPlaceAndTheCopilotReturnsToIt" classname="com.programmesport.adaptive.IntelligenceJourneyTest" time="1.741"/>
+  <testcase name="aLateGoalWithARestrictionPutsTheDecisionFirstAndTheOrbOpensIt" classname="com.programmesport.adaptive.IntelligenceJourneyTest" time="0.496"/>
+  <testcase name="aTimelineEventIsLongPressedAndTheGraphIsTraversed" classname="com.programmesport.adaptive.IntelligenceJourneyTest" time="0.697"/>
+  <testcase name="largeLens" classname="com.programmesport.adaptive.IntelligenceJourneyTest" time="1.122"/>
+  <testcase name="aLongPauseIsSaidWithoutReproachAndLeadsToTheThread" classname="com.programmesport.adaptive.IntelligenceJourneyTest" time="0.298"/>
+  <testcase name="darkLens" classname="com.programmesport.adaptive.IntelligenceJourneyTest" time="1.349"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+]]></system-err>
+</testsuite>

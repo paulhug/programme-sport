@@ -1,0 +1,14 @@
+{
+  "Source": "9df4092461a2496aa23cfeb12f6dea148ebe00b6",
+  "Tree": "ab084ef53d1b3b9557dc4472f3f158fe0e1dd096",
+  "UnexpectedMissingClasspath": 0,
+  "OfficialSamsungSdkInGeneratedBuildConfig": true,
+  "ActualContentJar": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\mandate-source14\\content\\build\\libs\\content.jar",
+  "ActualContentSha256": "64f5df2a490bab8d3d687149062c01b0d71e7dad4b40d71fc19037434e79b5fb",
+  "PinnedSha256": "64f5df2a490bab8d3d687149062c01b0d71e7dad4b40d71fc19037434e79b5fb",
+  "Match": true,
+  "RuntimeExports": 7,
+  "DataLocalUnitRuntimeExported": true,
+  "ApksBuilt": false,
+  "DeviceTestsExecuted": 0
+}

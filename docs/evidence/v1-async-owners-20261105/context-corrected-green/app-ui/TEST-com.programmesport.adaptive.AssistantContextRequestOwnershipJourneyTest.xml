@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.AssistantContextRequestOwnershipJourneyTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-11-05T16:09:44.899Z" hostname="9539f5c5dc39" time="10.108">
+  <properties/>
+  <testcase name="anOldSendCannotPairTheNewPromptWithThePreviousContextInTheSameThread" classname="com.programmesport.adaptive.AssistantContextRequestOwnershipJourneyTest" time="9.358"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

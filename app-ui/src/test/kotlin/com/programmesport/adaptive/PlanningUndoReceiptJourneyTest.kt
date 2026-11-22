@@ -74,7 +74,7 @@ class PlanningUndoReceiptJourneyTest {
         compose.awaitOrDump("feuille du cours", 10_000) { compose.onAllNodesWithTag("planning-course-sheet").fetchSemanticsNodes().isNotEmpty() }
         compose.expandPlanningSheet(compose)
     }
-    private fun sheetAction(tag: String) { compose.onNodeWithTag(tag).assertIsDisplayed().performClick(); compose.expandPlanningSheet(compose) }
+    private fun sheetAction(tag: String) { compose.onNodeWithTag(tag).performScrollTo().assertIsDisplayed().performClick(); compose.expandPlanningSheet(compose) }
 
     /** Une écriture = une révision de plus du même engagement, et rien d'autre dans le journal sportif. */
     private fun assertOneMoreRevision(before: List<Entry>, after: List<Entry>, id: String) {
@@ -123,9 +123,9 @@ class PlanningUndoReceiptJourneyTest {
         // 3. Déplacer ce jour-là : mercredi 4/11 → jeudi 5/11 à 20:00.
         openRow(key)
         sheetAction("planning-action-move_day")
-        compose.onNodeWithTag("planning-move-date").assertIsDisplayed().performTextReplacement("05/11/2026")
-        compose.onNodeWithTag("planning-move-time").assertIsDisplayed().performTextReplacement("20:00")
-        compose.onNodeWithTag("planning-move-submit").assertIsDisplayed().performClick()
+        compose.onNodeWithTag("planning-move-date").performScrollTo().assertIsDisplayed().performTextReplacement("05/11/2026")
+        compose.onNodeWithTag("planning-move-time").performScrollTo().assertIsDisplayed().performTextReplacement("20:00")
+        compose.onNodeWithTag("planning-move-submit").performScrollTo().assertIsDisplayed().performClick()
         settled(vm, "déplacement écrit")
         val j3 = journal(vm)
         assertOneMoreRevision(j2, j3, id)
@@ -146,6 +146,10 @@ class PlanningUndoReceiptJourneyTest {
 
         openRow(key)
         sheetAction("planning-action-cancel_day")
+        // L'annulation d'un jour se confirme désormais dans la feuille même (« Confirmer l’annulation »).
+        compose.onNodeWithTag("planning-cancel-confirmation").assertExists()
+        assertEquals(j4, journal(vm))
+        compose.onNodeWithTag("planning-cancel-confirm").performScrollTo().assertIsDisplayed().performClick()
         settled(vm, "annulation du jour écrite")
         val j5 = journal(vm)
         assertOneMoreRevision(j4, j5, id)
@@ -213,6 +217,36 @@ class PlanningUndoReceiptJourneyTest {
         assertTrue(stored(vm).input.activities.isEmpty())
     }
 
+    @Test fun unchangedEditClearsUndoAndKeepsTheJournalUnchanged() {
+        val vm = model()
+        val course = SportEngagement("synthetic-noop", "SYNTHETIC inchangé", "swim", SportEngagement.Recurrence.RECURRENT,
+            dayIso = 3, startMinute = 1110, minutes = 60, zoneId = zone.id)
+        compose.repositoryFixture { vm.repo.replaceSportEngagements(emptyList(), listOf(course), zone.id) }
+        settled(vm, "cours initial lu")
+        val key = "course-${course.id}-$wednesday"
+        val initial = journal(vm)
+        openRow(key)
+        sheetAction("planning-action-edit")
+        compose.onNodeWithTag("planning-form-time").performScrollTo().performTextReplacement("19:00")
+        compose.onNodeWithTag("planning-form-submit").performScrollTo().performClick()
+        settled(vm, "modification écrite")
+        assertOneMoreRevision(initial, journal(vm), course.id)
+        assertReceiptAndUndo()
+        val before = journal(vm)
+        val stateBefore = stored(vm)
+
+        // Saving the same declaration must clear the previous undo, not offer a phantom correction.
+        openRow(key)
+        sheetAction("planning-action-edit")
+        compose.onNodeWithTag("planning-form-submit").performScrollTo().performClick()
+        settled(vm, "édition inchangée relue")
+        compose.onNodeWithTag("planning-receipt").performScrollTo().assertTextEquals("Rien n'a été modifié.")
+        assertEquals(before, journal(vm))
+        assertEquals(stateBefore.engagements, stored(vm).engagements)
+        assertEquals(stateBefore.input.activities, stored(vm).input.activities)
+        compose.onAllNodesWithText(undo).assertCountEquals(0)
+    }
+
     @Test fun endingACourseOffersNoUndoAndKeepsItsReceipt() {
         val vm = model()
         val course = SportEngagement("synthetic-end", "SYNTHETIC fin", "swim", SportEngagement.Recurrence.RECURRENT,
@@ -222,10 +256,12 @@ class PlanningUndoReceiptJourneyTest {
         val j0 = journal(vm)
         openRow("course-${course.id}-$wednesday")
         sheetAction("planning-action-end")
-        compose.onNodeWithTag("planning-end-confirm").assertIsDisplayed().performClick()
-        compose.awaitOrDump("confirmation de l'arrêt", 10_000) { compose.onAllNodesWithText("Arrêter").fetchSemanticsNodes().isNotEmpty() }
-        compose.onAllNodesWithText("Arrêter").onLast().performClick()
+        // Une seule confirmation, dans la feuille : l'hôte ne repose plus la question (« Arrêter »).
+        compose.onNodeWithTag("planning-end-confirmation").assertExists()
+        assertEquals(j0, journal(vm))
+        compose.onNodeWithTag("planning-end-confirm").performScrollTo().assertIsDisplayed().performClick()
         settled(vm, "arrêt écrit")
+        compose.onAllNodesWithText("Arrêter").assertCountEquals(0)
         assertOneMoreRevision(j0, journal(vm), course.id)
         assertEquals(SportEngagement.Status.ENDED, stored(vm).engagements.single().status)
         compose.onNodeWithTag("planning-receipt").performScrollTo().assertIsDisplayed()

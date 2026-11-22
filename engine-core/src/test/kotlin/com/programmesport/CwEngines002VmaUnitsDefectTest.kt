@@ -17,8 +17,8 @@ import org.junit.Test
  * 60 % à 105 % de la VMA (RunTrainingZones.ZoneKind).
  *
  * Consolidation canonique : RunTrainingZones suit la politique Android (dernier palier
- * entièrement réussi, aucune zone depuis un Cooper). Les tests Cooper visent désormais
- * l'estimation séparée [CooperEstimate], qui n'est pas branchée sur la prescription.
+ * entièrement réussi). D-44 ajoute une approximation Cooper séparée distance ÷ 200 ;
+ * les tests historiques ci-dessous conservent la formule VO2 de [CooperEstimate].
  */
 class CwEngines002VmaUnitsDefectTest {
     private val S = CwEngines002Scenarios

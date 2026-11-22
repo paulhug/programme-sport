@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.NativeChatStopQuiescenceTest" tests="3" failures="0" skipped="0" time="0.087">
+<properties><property name="qualification.source" value="unknown"/><property name="qualification.tree" value="unknown"/><property name="qualification.runtime" value="Gradle-built Android classes; host JUnit/Robolectric; not a device run"/></properties>
+<testcase classname="com.programmesport.adaptive.NativeChatStopQuiescenceTest" name="abandonmentSharesOneCancellationWithoutClaimingVoluntaryStop" time="0.020"></testcase>
+<testcase classname="com.programmesport.adaptive.NativeChatStopQuiescenceTest" name="cancellationFailureAfterItsTerminalCallbackIsNotReportedAsSuccess" time="0.001"></testcase>
+<testcase classname="com.programmesport.adaptive.NativeChatStopQuiescenceTest" name="terminalCallbackDoesNotReleaseOwnerWhileCancellationIsStillRunning" time="0.055"></testcase>
+</testsuite>

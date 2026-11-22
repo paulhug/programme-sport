@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.Training2027JourneyTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:46:20.707Z" hostname="9539f5c5dc39" time="1.924">
+  <properties/>
+  <testcase name="thePreviewShowsTheWholePrescriptionAndStartsOnlyOnTap" classname="com.programmesport.adaptive.Training2027JourneyTest" time="0.15"/>
+  <testcase name="aSetIsAdjustedWithTheThumbAndValidatedExactlyAsShown" classname="com.programmesport.adaptive.Training2027JourneyTest" time="0.227"/>
+  <testcase name="pauseLeavesOnlyResume" classname="com.programmesport.adaptive.Training2027JourneyTest" time="0.137"/>
+  <testcase name="thePreviewSaysWhyAnAdjustedDoseChangedAndDatesItFromTheJournal" classname="com.programmesport.adaptive.Training2027JourneyTest" time="0.053"/>
+  <testcase name="busyEquipmentWaitsAndComesBackFromTheRail" classname="com.programmesport.adaptive.Training2027JourneyTest" time="0.165"/>
+  <testcase name="stoppingWithoutAnySetSaysTheSessionStaysInTheHistory" classname="com.programmesport.adaptive.Training2027JourneyTest" time="0.056"/>
+  <testcase name="stoppingAfterASetAndAnEquipmentDeferralKeepsThePerformedSetInTheReport" classname="com.programmesport.adaptive.Training2027JourneyTest" time="0.21"/>
+  <testcase name="stoppingEarlySaysWhatWillCountAndTheReportComparesPlannedAndDone" classname="com.programmesport.adaptive.Training2027JourneyTest" time="0.227"/>
+  <testcase name="restNeverAdvancesByItselfAndUndoRemovesTheSet" classname="com.programmesport.adaptive.Training2027JourneyTest" time="0.138"/>
+  <testcase name="minimizingWritesNothingAndSecondaryToolsAreGroupedBehindOneEntry" classname="com.programmesport.adaptive.Training2027JourneyTest" time="0.231"/>
+  <testcase name="theReportEndsWithWhatComesNextAndOpensItsPreview" classname="com.programmesport.adaptive.Training2027JourneyTest" time="0.172"/>
+  <testcase name="aResultPhraseOnlyPreparesTheDraftUntilTheExistingValidation" classname="com.programmesport.adaptive.Training2027JourneyTest" time="0.151"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

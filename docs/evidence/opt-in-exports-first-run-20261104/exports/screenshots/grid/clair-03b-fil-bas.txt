@@ -1,0 +1,404 @@
+Printing with useUnmergedTree = 'true'
+Node #8092 at (l=0.0, t=0.0, r=360.0, b=800.0)px
+ |-Node #8093 at (l=0.0, t=0.0, r=360.0, b=800.0)px
+   IsContainer = 'true'
+   Shape = 'RectangleShape'
+    |-Node #8865 at (l=20.0, t=58.0, r=340.0, b=98.0)px, Tag: 'space-tabs'
+    | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+    | [SelectableGroup]
+    |  |-Node #8866 at (l=20.0, t=58.0, r=124.0, b=98.0)px, Tag: 'space-tab-today'
+    |  | Focused = 'false'
+    |  | Role = 'Tab'
+    |  | Selected = 'false'
+    |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+    |  | Actions = [OnClick, RequestFocus]
+    |  | MergeDescendants = 'true'
+    |  |  |-Node #8867 at (l=31.0, t=69.0, r=114.0, b=87.0)px
+    |  |    Text = '[Aujourd'hui]'
+    |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |-Node #8868 at (l=128.0, t=58.0, r=232.0, b=98.0)px, Tag: 'space-tab-thread'
+    |  | Focused = 'false'
+    |  | Role = 'Tab'
+    |  | Selected = 'true'
+    |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+    |  | Actions = [OnClick, RequestFocus]
+    |  | MergeDescendants = 'true'
+    |  |  |-Node #8869 at (l=161.0, t=69.0, r=199.0, b=87.0)px
+    |  |    Text = '[Le Fil]'
+    |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |-Node #8870 at (l=236.0, t=58.0, r=340.0, b=98.0)px, Tag: 'space-tab-story'
+    |    Focused = 'false'
+    |    Role = 'Tab'
+    |    Selected = 'false'
+    |    Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+    |    Actions = [OnClick, RequestFocus]
+    |    MergeDescendants = 'true'
+    |     |-Node #8871 at (l=254.0, t=69.0, r=322.0, b=87.0)px
+    |       Text = '[Chapitres]'
+    |       Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |-Node #9084 at (l=0.0, t=108.0, r=360.0, b=702.0)px, Tag: 'timeline'
+    | IsTraversalGroup = 'true'
+    | Shape = 'androidx.compose.foundation.VerticalScrollableClipShape@5081ac12'
+    | VerticalScrollAxisRange = 'ScrollAxisRange(value=1312.0, maxValue=1312.0, reverseScrolling=false)'
+    | Actions = [ScrollBy, ScrollByOffset]
+    |  |-Node #9085 at (l=16.0, t=-1204.0, r=344.0, b=-982.0)px, Tag: 'timeline-header'
+    |  | IsContainer = 'true'
+    |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 32.0.dp), topEnd = CornerSize(size = 32.0.dp), bottomEnd = CornerSize(size = 32.0.dp), bottomStart = CornerSize(size = 32.0.dp))'
+    |  | MergeDescendants = 'true'
+    |  |  |-Node #9086 at (l=16.0, t=-1204.0, r=344.0, b=-982.0)px
+    |  |    Shape = 'RectangleShape'
+    |  |     |-Node #9088 at (l=38.0, t=-1182.0, r=140.0, b=-1168.0)px
+    |  |     | Text = '[LE FIL DU TEMPS]'
+    |  |     | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |     |-Node #9090 at (l=38.0, t=-1162.0, r=60.0, b=-1071.0)px
+    |  |     | Text = '[1]'
+    |  |     | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |     |-Node #9091 at (l=70.0, t=-1104.0, r=181.0, b=-1083.0)px
+    |  |     | Text = '[an de pratique]'
+    |  |     | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |     |-Node #9092 at (l=38.0, t=-1065.0, r=322.0, b=-1028.0)px
+    |  |     | Text = '[Depuis le 13 novembre 2024 · 94 activités · 2 familles]'
+    |  |     | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |     |-Node #9094 at (l=38.0, t=-1016.0, r=50.0, b=-1004.0)px
+    |  |     | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+    |  |     |-Node #9095 at (l=56.0, t=-1016.0, r=68.0, b=-1004.0)px
+    |  |       Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+    |  |-Node #9096 at (l=0.0, t=-966.0, r=360.0, b=-918.0)px
+    |  | HorizontalScrollAxisRange = 'ScrollAxisRange(value=0.0, maxValue=20.0, reverseScrolling=false)'
+    |  | IsTraversalGroup = 'true'
+    |  | Shape = 'androidx.compose.foundation.HorizontalScrollableClipShape@5c29c4c9'
+    |  | Actions = [ScrollBy, ScrollByOffset]
+    |  |  |-Node #9097 at (l=16.0, t=-958.0, r=90.0, b=-926.0)px, Tag: 'timeline-scale-DAYS'
+    |  |  | Focused = 'false'
+    |  |  | Role = 'Checkbox'
+    |  |  | Selected = 'false'
+    |  |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 10.0.dp), topEnd = CornerSize(size = 10.0.dp), bottomEnd = CornerSize(size = 10.0.dp), bottomStart = CornerSize(size = 10.0.dp))'
+    |  |  | Actions = [OnClick, RequestFocus]
+    |  |  | MergeDescendants = 'true'
+    |  |  |  |-Node #9100 at (l=32.0, t=-951.0, r=74.0, b=-933.0)px
+    |  |  |    Text = '[Jours]'
+    |  |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |-Node #9101 at (l=98.0, t=-958.0, r=197.0, b=-926.0)px, Tag: 'timeline-scale-WEEKS'
+    |  |  | Focused = 'false'
+    |  |  | Role = 'Checkbox'
+    |  |  | Selected = 'true'
+    |  |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 10.0.dp), topEnd = CornerSize(size = 10.0.dp), bottomEnd = CornerSize(size = 10.0.dp), bottomStart = CornerSize(size = 10.0.dp))'
+    |  |  | Actions = [OnClick, RequestFocus]
+    |  |  | MergeDescendants = 'true'
+    |  |  |  |-Node #9104 at (l=114.0, t=-951.0, r=181.0, b=-933.0)px
+    |  |  |    Text = '[Semaines]'
+    |  |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |-Node #9105 at (l=205.0, t=-958.0, r=271.0, b=-926.0)px, Tag: 'timeline-scale-MONTHS'
+    |  |  | Focused = 'false'
+    |  |  | Role = 'Checkbox'
+    |  |  | Selected = 'false'
+    |  |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 10.0.dp), topEnd = CornerSize(size = 10.0.dp), bottomEnd = CornerSize(size = 10.0.dp), bottomStart = CornerSize(size = 10.0.dp))'
+    |  |  | Actions = [OnClick, RequestFocus]
+    |  |  | MergeDescendants = 'true'
+    |  |  |  |-Node #9108 at (l=221.0, t=-951.0, r=255.0, b=-933.0)px
+    |  |  |    Text = '[Mois]'
+    |  |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |-Node #9109 at (l=279.0, t=-958.0, r=364.0, b=-926.0)px, Tag: 'timeline-scale-YEARS'
+    |  |    Focused = 'false'
+    |  |    Role = 'Checkbox'
+    |  |    Selected = 'false'
+    |  |    Shape = 'RoundedCornerShape(topStart = CornerSize(size = 10.0.dp), topEnd = CornerSize(size = 10.0.dp), bottomEnd = CornerSize(size = 10.0.dp), bottomStart = CornerSize(size = 10.0.dp))'
+    |  |    Actions = [OnClick, RequestFocus]
+    |  |    MergeDescendants = 'true'
+    |  |     |-Node #9112 at (l=295.0, t=-951.0, r=348.0, b=-933.0)px
+    |  |       Text = '[Années]'
+    |  |       Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |-Node #9113 at (l=16.0, t=-902.0, r=344.0, b=-654.0)px, Tag: 'timeline-river'
+    |  | ContentDescription = '[Le fil du temps, échelle semaines. Semaine du 2 nov. au 8 nov. 2026, maintenant, 1 activité, 40 min connues]'
+    |  | CustomActions = '[CustomAccessibilityAction(label=Période précédente, action=com.programmesport.adaptive.Timeline2027Kt$$Lambda/0x00007f6488ff3058@4e4e12b8), CustomAccessibilityAction(label=Période suivante, action=com.programmesport.adaptive.Timeline2027Kt$$Lambda/0x00007f6488ff3280@6cccc761), CustomAccessibilityAction(label=Revenir à maintenant, action=com.programmesport.adaptive.Timeline2027Kt$$Lambda/0x00007f6488ff34a8@2e0e18f2)]'
+    |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 28.0.dp), topEnd = CornerSize(size = 28.0.dp), bottomEnd = CornerSize(size = 28.0.dp), bottomStart = CornerSize(size = 28.0.dp))'
+    |  |-Node #9115 at (l=16.0, t=-638.0, r=344.0, b=-289.0)px, Tag: 'timeline-lens'
+    |  | IsContainer = 'true'
+    |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 28.0.dp), topEnd = CornerSize(size = 28.0.dp), bottomEnd = CornerSize(size = 28.0.dp), bottomStart = CornerSize(size = 28.0.dp))'
+    |  |  |-Node #9118 at (l=36.0, t=-618.0, r=324.0, b=-568.0)px, Tag: 'timeline-lens-title'
+    |  |  | Text = '[Semaine du 2 nov. au 8 nov. 2026]'
+    |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |-Node #9120 at (l=36.0, t=-548.0, r=150.0, b=-516.0)px, Tag: 'timeline-lens-now'
+    |  |  | Role = 'Button'
+    |  |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 10.0.dp), topEnd = CornerSize(size = 10.0.dp), bottomEnd = CornerSize(size = 10.0.dp), bottomStart = CornerSize(size = 10.0.dp))'
+    |  |  | [Disabled]
+    |  |  | Actions = [OnClick]
+    |  |  | MergeDescendants = 'true'
+    |  |  |  |-Node #9123 at (l=52.0, t=-541.0, r=134.0, b=-523.0)px
+    |  |  |    Text = '[Maintenant]'
+    |  |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |-Node #9124 at (l=158.0, t=-552.0, r=254.0, b=-512.0)px, Tag: 'timeline-lens-ask'
+    |  |  | Focused = 'false'
+    |  |  | Role = 'Button'
+    |  |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+    |  |  | Actions = [OnClick, RequestFocus]
+    |  |  | MergeDescendants = 'true'
+    |  |  |  |-Node #9126 at (l=170.0, t=-541.0, r=242.0, b=-523.0)px
+    |  |  |    Text = '[Demander]'
+    |  |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |-Node #9127 at (l=36.0, t=-496.0, r=181.0, b=-441.0)px
+    |  |  | MergeDescendants = 'true'
+    |  |  |  |-Node #9130 at (l=36.0, t=-496.0, r=47.0, b=-455.0)px
+    |  |  |  | Text = '[1]'
+    |  |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |  |-Node #9131 at (l=36.0, t=-455.0, r=80.0, b=-441.0)px
+    |  |  |  | Text = '[activité]'
+    |  |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |  |-Node #9133 at (l=98.0, t=-496.0, r=181.0, b=-455.0)px
+    |  |  |  | Text = '[40 min]'
+    |  |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |  |-Node #9134 at (l=98.0, t=-455.0, r=148.0, b=-441.0)px
+    |  |  |    Text = '[connues]'
+    |  |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |-Node #9136 at (l=36.0, t=-429.0, r=324.0, b=-419.0)px
+    |  |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 5.0.dp), topEnd = CornerSize(size = 5.0.dp), bottomEnd = CornerSize(size = 5.0.dp), bottomStart = CornerSize(size = 5.0.dp))'
+    |  |  |  |-Node #9137 at (l=36.0, t=-429.0, r=324.0, b=-419.0)px
+    |  |  |    Shape = 'RectangleShape'
+    |  |  |-Node #9141 at (l=36.0, t=-410.0, r=44.0, b=-402.0)px
+    |  |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+    |  |  |-Node #9142 at (l=50.0, t=-413.0, r=126.0, b=-399.0)px
+    |  |  | Text = '[Force 40 min]'
+    |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |-Node #9143 at (l=36.0, t=-387.0, r=324.0, b=-309.0)px, Tag: 'timeline-event-act-s0'
+    |  |    CustomActions = '[CustomAccessibilityAction(label=Demander à propos de Musculation, action=com.programmesport.adaptive.Ask2027Kt$$Lambda/0x00007f64891aa450@52901e23)]'
+    |  |    Focused = 'false'
+    |  |    Shape = 'RoundedCornerShape(topStart = CornerSize(size = 20.0.dp), topEnd = CornerSize(size = 20.0.dp), bottomEnd = CornerSize(size = 20.0.dp), bottomStart = CornerSize(size = 20.0.dp))'
+    |  |    Actions = [OnClick, RequestFocus]
+    |  |    MergeDescendants = 'true'
+    |  |     |-Node #9145 at (l=50.0, t=-354.0, r=62.0, b=-342.0)px
+    |  |     | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+    |  |     |-Node #9147 at (l=74.0, t=-373.0, r=161.0, b=-355.0)px
+    |  |     | Text = '[Musculation]'
+    |  |     | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |     |-Node #9148 at (l=74.0, t=-353.0, r=169.0, b=-338.0)px
+    |  |     | Text = '[40 min · 3 séries]'
+    |  |     | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |     |-Node #9149 at (l=74.0, t=-336.0, r=274.0, b=-323.0)px
+    |  |       Text = '[Réalisé · Mesuré · Programme Sport]'
+    |  |       Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |-Node #9150 at (l=16.0, t=-273.0, r=344.0, b=-189.0)px, Tag: 'timeline-health'
+    |  | IsContainer = 'true'
+    |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 26.0.dp), topEnd = CornerSize(size = 26.0.dp), bottomEnd = CornerSize(size = 26.0.dp), bottomStart = CornerSize(size = 26.0.dp))'
+    |  |  |-Node #9152 at (l=32.0, t=-257.0, r=288.0, b=-235.0)px
+    |  |  | Text = '[Santé · 2026-11-02 → 2026-11-08]'
+    |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |-Node #9153 at (l=32.0, t=-229.0, r=239.0, b=-205.0)px
+    |  |    Text = '[Aucune archive Santé locale.]'
+    |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |-Node #9154 at (l=16.0, t=-173.0, r=344.0, b=496.0)px, Tag: 'timeline-futures'
+    |  | IsContainer = 'true'
+    |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 28.0.dp), topEnd = CornerSize(size = 28.0.dp), bottomEnd = CornerSize(size = 28.0.dp), bottomStart = CornerSize(size = 28.0.dp))'
+    |  |  |-Node #9156 at (l=36.0, t=-153.0, r=88.0, b=-139.0)px
+    |  |  | Text = '[AVENIRS]'
+    |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |-Node #9157 at (l=36.0, t=-127.0, r=297.0, b=-106.0)px
+    |  |  | Text = '[Tel qu'il est, jusqu'au 17 novembre]'
+    |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |-Node #9158 at (l=36.0, t=-94.0, r=247.0, b=-44.0)px, Tag: 'timeline-futures-current'
+    |  |  | MergeDescendants = 'true'
+    |  |  |  |-Node #9161 at (l=36.0, t=-94.0, r=51.0, b=-58.0)px
+    |  |  |  | Text = '[0]'
+    |  |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |  |-Node #9162 at (l=36.0, t=-58.0, r=69.0, b=-44.0)px
+    |  |  |  | Text = '[prévu]'
+    |  |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |  |-Node #9164 at (l=87.0, t=-94.0, r=102.0, b=-58.0)px
+    |  |  |  | Text = '[0]'
+    |  |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |  |-Node #9165 at (l=87.0, t=-58.0, r=135.0, b=-44.0)px
+    |  |  |  | Text = '[proposé]'
+    |  |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |  |-Node #9167 at (l=153.0, t=-94.0, r=168.0, b=-58.0)px
+    |  |  |  | Text = '[0]'
+    |  |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |  |-Node #9168 at (l=153.0, t=-58.0, r=247.0, b=-44.0)px
+    |  |  |    Text = '[sous conditions]'
+    |  |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |-Node #9171 at (l=64.0, t=-30.0, r=118.0, b=-16.0)px
+    |  |  | Text = '[accompli]'
+    |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |-Node #9173 at (l=160.0, t=-30.0, r=193.0, b=-16.0)px
+    |  |  | Text = '[prévu]'
+    |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |-Node #9175 at (l=235.0, t=-30.0, r=283.0, b=-16.0)px
+    |  |  | Text = '[proposé]'
+    |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |-Node #9177 at (l=36.0, t=11.0, r=81.0, b=32.0)px
+    |  |  | Text = '[Et si…]'
+    |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |-Node #9178 at (l=36.0, t=44.0, r=324.0, b=354.0)px, Tag: 'simulation-panel'
+    |  |  |  |-Node #9179 at (l=36.0, t=44.0, r=324.0, b=92.0)px, Tag: 'simulation-open'
+    |  |  |  | Focused = 'false'
+    |  |  |  | Role = 'Button'
+    |  |  |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+    |  |  |  | Actions = [OnClick, RequestFocus]
+    |  |  |  | MergeDescendants = 'true'
+    |  |  |  |  |-Node #9181 at (l=159.0, t=59.0, r=202.0, b=77.0)px
+    |  |  |  |    Text = '[Et si…]'
+    |  |  |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |  |-Node #9182 at (l=36.0, t=102.0, r=297.0, b=118.0)px
+    |  |  |  | Text = '[Comparaison sur copie — aucune écriture]'
+    |  |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |  |-Node #9185 at (l=36.0, t=128.0, r=125.0, b=176.0)px, Tag: 'simulation-horizon-14'
+    |  |  |  | Focused = 'false'
+    |  |  |  | Role = 'Checkbox'
+    |  |  |  | Selected = 'false'
+    |  |  |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 10.0.dp), topEnd = CornerSize(size = 10.0.dp), bottomEnd = CornerSize(size = 10.0.dp), bottomStart = CornerSize(size = 10.0.dp))'
+    |  |  |  | Actions = [OnClick, RequestFocus]
+    |  |  |  | MergeDescendants = 'true'
+    |  |  |  |  |-Node #9188 at (l=52.0, t=143.0, r=109.0, b=161.0)px
+    |  |  |  |    Text = '[14 jours]'
+    |  |  |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |  |-Node #9189 at (l=133.0, t=128.0, r=225.0, b=176.0)px, Tag: 'simulation-horizon-90'
+    |  |  |  | Focused = 'false'
+    |  |  |  | Role = 'Checkbox'
+    |  |  |  | Selected = 'false'
+    |  |  |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 10.0.dp), topEnd = CornerSize(size = 10.0.dp), bottomEnd = CornerSize(size = 10.0.dp), bottomStart = CornerSize(size = 10.0.dp))'
+    |  |  |  | Actions = [OnClick, RequestFocus]
+    |  |  |  | MergeDescendants = 'true'
+    |  |  |  |  |-Node #9192 at (l=149.0, t=143.0, r=209.0, b=161.0)px
+    |  |  |  |    Text = '[90 jours]'
+    |  |  |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |  |-Node #9193 at (l=36.0, t=176.0, r=137.0, b=224.0)px, Tag: 'simulation-horizon-400'
+    |  |  |  | Focused = 'false'
+    |  |  |  | Role = 'Checkbox'
+    |  |  |  | Selected = 'true'
+    |  |  |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 10.0.dp), topEnd = CornerSize(size = 10.0.dp), bottomEnd = CornerSize(size = 10.0.dp), bottomStart = CornerSize(size = 10.0.dp))'
+    |  |  |  | Actions = [OnClick, RequestFocus]
+    |  |  |  | MergeDescendants = 'true'
+    |  |  |  |  |-Node #9196 at (l=52.0, t=191.0, r=121.0, b=209.0)px
+    |  |  |  |    Text = '[400 jours]'
+    |  |  |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |  |-Node #9197 at (l=145.0, t=176.0, r=245.0, b=224.0)px, Tag: 'simulation-horizon-730'
+    |  |  |  | Focused = 'false'
+    |  |  |  | Role = 'Checkbox'
+    |  |  |  | Selected = 'false'
+    |  |  |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 10.0.dp), topEnd = CornerSize(size = 10.0.dp), bottomEnd = CornerSize(size = 10.0.dp), bottomStart = CornerSize(size = 10.0.dp))'
+    |  |  |  | Actions = [OnClick, RequestFocus]
+    |  |  |  | MergeDescendants = 'true'
+    |  |  |  |  |-Node #9200 at (l=161.0, t=191.0, r=229.0, b=209.0)px
+    |  |  |  |    Text = '[730 jours]'
+    |  |  |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |  |-Node #9201 at (l=36.0, t=224.0, r=145.0, b=272.0)px, Tag: 'simulation-horizon-2000'
+    |  |  |  | Focused = 'false'
+    |  |  |  | Role = 'Checkbox'
+    |  |  |  | Selected = 'false'
+    |  |  |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 10.0.dp), topEnd = CornerSize(size = 10.0.dp), bottomEnd = CornerSize(size = 10.0.dp), bottomStart = CornerSize(size = 10.0.dp))'
+    |  |  |  | Actions = [OnClick, RequestFocus]
+    |  |  |  | MergeDescendants = 'true'
+    |  |  |  |  |-Node #9204 at (l=52.0, t=239.0, r=129.0, b=257.0)px
+    |  |  |  |    Text = '[2000 jours]'
+    |  |  |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |  |-Node #9205 at (l=36.0, t=282.0, r=324.0, b=354.0)px, Tag: 'simulation-idle'
+    |  |  |    Text = '[Choisis des hypothèses puis lance le calcul. Aucun avenir n'est calculé automatiquement.]'
+    |  |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |-Node #9206 at (l=36.0, t=366.0, r=324.0, b=476.0)px
+    |  |    Text = '[Une hypothèse se lira à côté de la trajectoire actuelle, en fantôme, avec ses écarts expliqués (suspendre un cours, décaler une échéance, restriction temporaire, semaine de voyage, autre budget hebdomadaire). L'adopter passera par une validation.]'
+    |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |-Node #9208 at (l=20.0, t=512.0, r=340.0, b=603.0)px
+    |  | Text = '[Plein : un fait du journal. Contour plein : un engagement prévu. Contour pointillé : une séance proposée par le Coach. Perle blanche : une activité sans durée connue, jamais comptée zéro. Losange or : un test. Point braise : une douleur déclarée. Drapeau : une échéance.]'
+    |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |-Node #9209 at (l=20.0, t=609.0, r=340.0, b=662.0)px
+    |    Text = '[La bande Santé lit les mesures reçues sur la période visée, avec ton autorisation et leurs sources séparées. Un jour sans mesure reste inconnu.]'
+    |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |-Node #8099 at (l=16.0, t=4.0, r=134.0, b=44.0)px, Tag: 'nav-assistant'
+    | ContentDescription = '[Assistant]'
+    | Focused = 'false'
+    | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+    | Actions = [OnClick, RequestFocus]
+    | MergeDescendants = 'true'
+    |  |-Node #8100 at (l=30.0, t=12.0, r=120.0, b=36.0)px
+    |    Shape = 'RectangleShape'
+    |     |-Node #8102 at (l=54.0, t=15.0, r=120.0, b=33.0)px
+    |       Text = '[Assistant]'
+    |       Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |-Node #8104 at (l=212.0, t=4.0, r=252.0, b=44.0)px, Tag: 'top-sync'
+    | Focused = 'false'
+    | Role = 'Button'
+    | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+    | Actions = [OnClick, RequestFocus]
+    | MergeDescendants = 'true'
+    |  |-Node #8105 at (l=221.0, t=13.0, r=243.0, b=35.0)px
+    |    ContentDescription = '[Synchronisation]'
+    |    Role = 'Image'
+    |-Node #8106 at (l=260.0, t=4.0, r=300.0, b=44.0)px, Tag: 'top-settings'
+    | Focused = 'false'
+    | Role = 'Button'
+    | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+    | Actions = [OnClick, RequestFocus]
+    | MergeDescendants = 'true'
+    |  |-Node #8107 at (l=269.0, t=13.0, r=291.0, b=35.0)px
+    |    ContentDescription = '[Paramètres]'
+    |    Role = 'Image'
+    |-Node #8108 at (l=308.0, t=4.0, r=348.0, b=44.0)px, Tag: 'find-feature'
+    | Focused = 'false'
+    | Role = 'Button'
+    | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+    | Actions = [OnClick, RequestFocus]
+    | MergeDescendants = 'true'
+    |  |-Node #8109 at (l=317.0, t=13.0, r=339.0, b=35.0)px
+    |    ContentDescription = '[Rechercher]'
+    |    Role = 'Image'
+    |-Node #8117 at (l=0.0, t=702.0, r=360.0, b=702.0)px, Tag: 'global-receipt-dock'
+    |-Node #8120 at (l=12.0, t=726.0, r=348.0, b=794.0)px, Tag: 'primary-navigation'
+    | IsContainer = 'true'
+    | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 30.0.dp), topEnd = CornerSize(size = 30.0.dp), bottomEnd = CornerSize(size = 30.0.dp), bottomStart = CornerSize(size = 30.0.dp))'
+    |  |-Node #8121 at (l=18.0, t=732.0, r=342.0, b=788.0)px
+    |    [SelectableGroup]
+    |     |-Node #8123 at (l=18.0, t=732.0, r=81.0, b=788.0)px, Tag: 'nav-today'
+    |     | ContentDescription = '[Jour]'
+    |     | Focused = 'false'
+    |     | Role = 'Tab'
+    |     | Selected = 'true'
+    |     | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 22.0.dp), topEnd = CornerSize(size = 22.0.dp), bottomEnd = CornerSize(size = 22.0.dp), bottomStart = CornerSize(size = 22.0.dp))'
+    |     | Actions = [OnClick, RequestFocus]
+    |     | MergeDescendants = 'true'
+    |     |  |-Node #8124 at (l=36.8, t=737.8, r=60.8, b=761.8)px
+    |     |  |-Node #8125 at (l=20.0, t=767.0, r=79.0, b=780.0)px, Tag: 'nav-label-today'
+    |     |    Text = '[Jour]'
+    |     |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |     |-Node #8126 at (l=81.0, t=732.0, r=144.0, b=788.0)px, Tag: 'nav-training'
+    |     | ContentDescription = '[Entraîner]'
+    |     | Focused = 'false'
+    |     | Role = 'Tab'
+    |     | Selected = 'false'
+    |     | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 22.0.dp), topEnd = CornerSize(size = 22.0.dp), bottomEnd = CornerSize(size = 22.0.dp), bottomStart = CornerSize(size = 22.0.dp))'
+    |     | Actions = [OnClick, RequestFocus]
+    |     | MergeDescendants = 'true'
+    |     |  |-Node #8127 at (l=101.0, t=741.0, r=125.0, b=765.0)px
+    |     |  |-Node #8128 at (l=83.0, t=767.0, r=142.0, b=780.0)px, Tag: 'nav-label-training'
+    |     |    Text = '[Entraîner]'
+    |     |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |     |-Node #8130 at (l=216.0, t=732.0, r=279.0, b=788.0)px, Tag: 'nav-map'
+    |     | ContentDescription = '[Explorer]'
+    |     | Focused = 'false'
+    |     | Role = 'Tab'
+    |     | Selected = 'false'
+    |     | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 22.0.dp), topEnd = CornerSize(size = 22.0.dp), bottomEnd = CornerSize(size = 22.0.dp), bottomStart = CornerSize(size = 22.0.dp))'
+    |     | Actions = [OnClick, RequestFocus]
+    |     | MergeDescendants = 'true'
+    |     |  |-Node #8131 at (l=236.0, t=741.0, r=260.0, b=765.0)px
+    |     |  |-Node #8132 at (l=218.0, t=767.0, r=277.0, b=780.0)px, Tag: 'nav-label-map'
+    |     |    Text = '[Explorer]'
+    |     |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |     |-Node #8133 at (l=279.0, t=732.0, r=342.0, b=788.0)px, Tag: 'nav-health'
+    |       ContentDescription = '[Corps]'
+    |       Focused = 'false'
+    |       Role = 'Tab'
+    |       Selected = 'false'
+    |       Shape = 'RoundedCornerShape(topStart = CornerSize(size = 22.0.dp), topEnd = CornerSize(size = 22.0.dp), bottomEnd = CornerSize(size = 22.0.dp), bottomStart = CornerSize(size = 22.0.dp))'
+    |       Actions = [OnClick, RequestFocus]
+    |       MergeDescendants = 'true'
+    |        |-Node #8134 at (l=299.0, t=741.0, r=323.0, b=765.0)px
+    |        |-Node #8135 at (l=281.0, t=767.0, r=340.0, b=780.0)px, Tag: 'nav-label-health'
+    |          Text = '[Corps]'
+    |          Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |-Node #8136 at (l=146.0, t=708.0, r=214.0, b=776.0)px, Tag: 'dock-orb'
+      ContentDescription = '[Lancer la séance du jour]'
+      CustomActions = '[CustomAccessibilityAction(label=Séance du jour, action=com.programmesport.adaptive.Shell2027Kt$$Lambda/0x00007f6488cf2468@1edfc6), CustomAccessibilityAction(label=Activité libre, action=com.programmesport.adaptive.Shell2027Kt$$Lambda/0x00007f6488cf2468@cb508d9), CustomAccessibilityAction(label=Douleur, action=com.programmesport.adaptive.Shell2027Kt$$Lambda/0x00007f6488cf2468@20ea3a5), CustomAccessibilityAction(label=Revue de semaine, action=com.programmesport.adaptive.Shell2027Kt$$Lambda/0x00007f6488cf2468@1a3fb2a1), CustomAccessibilityAction(label=Nouvelle ambition, action=com.programmesport.adaptive.Shell2027Kt$$Lambda/0x00007f6488cf2468@6c29becf), CustomAccessibilityAction(label=Assistant, action=com.programmesport.adaptive.Shell2027Kt$$Lambda/0x00007f6488cf2468@487e9053)]'
+      Focused = 'false'
+      Role = 'Button'
+      Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+      StateDescription = 'Rien n'attend'
+      Actions = [OnClick, OnLongClick, RequestFocus]
+      MergeDescendants = 'true'

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.HealthPageOrderConvergenceTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:30:43.935Z" hostname="9539f5c5dc39" time="0.032">
+  <properties/>
+  <testcase name="aSharedTrailingPageIsDecodedOnceAndPublicRecordOrderRemainsExact" classname="com.programmesport.adaptive.HealthPageOrderConvergenceTest" time="0.029"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

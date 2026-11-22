@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.HealthBackupJourneyTest" tests="4" failures="0" skipped="0" time="2.986">
+<properties><property name="qualification.source" value="9df4092461a2496aa23cfeb12f6dea148ebe00b6"/><property name="qualification.tree" value="ab084ef53d1b3b9557dc4472f3f158fe0e1dd096"/><property name="qualification.runtime" value="Gradle-built Android classes; host JUnit/Robolectric; not a device run"/></properties>
+<testcase classname="com.programmesport.adaptive.HealthBackupJourneyTest" name="restoringUiStateNeverRestoresThePasswordOrSilentlyResumesExport" time="1.098"></testcase>
+<testcase classname="com.programmesport.adaptive.HealthBackupJourneyTest" name="passwordDialogIsScrollableAndAcceptsInputOnASmallPhone" time="0.655"></testcase>
+<testcase classname="com.programmesport.adaptive.HealthBackupJourneyTest" name="replacementPhoneCanOpenBackupWithoutSamsungOrHcPermissionAndScreenIsProtected" time="0.882"></testcase>
+<testcase classname="com.programmesport.adaptive.HealthBackupJourneyTest" name="restoreReviewShowsExistingVersionsPolicyAndRequiresSystemAuthentication" time="0.338"></testcase>
+</testsuite>

@@ -1,0 +1,74 @@
+[
+  {
+    "id": "PRRT_kwDOUgF7rs6ypgOH",
+    "url": "https://github.com/paulhug/programme-sport/pull/307#discussion_r4441935677",
+    "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/ProgressAmbitionCapacities2027.kt",
+    "line": 134,
+    "resolved": false,
+    "author": "copilot-pull-request-reviewer",
+    "body": "`ProgressCharts.scene` defaults to `lowerIsBetter = false`, so a 10 km improvement from 3600 s to 3300 s is drawn downward and the chart's TalkBack summary calls 3600 s the best result. The same inversion affects split-gap measurements. Preserve the canonical direction in the fact/requirement projection, pass it to the chart, and render its axis explanation as the existing progress detail does."
+  },
+  {
+    "id": "PRRT_kwDOUgF7rs6ypgOp",
+    "url": "https://github.com/paulhug/programme-sport/pull/307#discussion_r4441935729",
+    "path": "experience-2027/src/main/kotlin/com/programmesport/experience/progress/AmbitionCapacityFacts.kt",
+    "line": 130,
+    "resolved": false,
+    "author": "copilot-pull-request-reviewer",
+    "body": "Match the complete selection when retrieving the adoption state. Two ambitions such as 5 km and 10 km share the same capacityId and RUN_SCOPE, but have different metrics and protocol conditions. This lookup gives both requirements whichever state appears first, so one ambition displays the other ambition's adoption value (or unknown state). Comparing the complete CapacitySelection preserves the contract boundary."
+  },
+  {
+    "id": "PRRT_kwDOUgF7rs6ypgPC",
+    "url": "https://github.com/paulhug/programme-sport/pull/307#discussion_r4441935769",
+    "path": "experience-2027/src/main/kotlin/com/programmesport/experience/progress/AmbitionCapacityFacts.kt",
+    "line": 172,
+    "resolved": false,
+    "author": "copilot-pull-request-reviewer",
+    "body": "A selected protocol can be a prerequisite rather than a measurement of this capacity. `D35Downhill` deliberately selects `run_continuous_minutes` while its requested metric is `downhill_exposure_seconds`, and explicitly says the running test never measures eccentric tolerance. This loop nevertheless relabels that result with `selection.metric` and makes it the current measured eccentric capacity. Require the test's actual observable to match the requested metric before attaching it as capacity evidence."
+  },
+  {
+    "id": "PRRT_kwDOUgF7rs6ypgPb",
+    "url": "https://github.com/paulhug/programme-sport/pull/307#discussion_r4441935813",
+    "path": "experience-2027/src/main/kotlin/com/programmesport/experience/progress/AmbitionCapacityFacts.kt",
+    "line": 175,
+    "resolved": false,
+    "author": "copilot-pull-request-reviewer",
+    "body": "For contracts without a grip condition, this accepts any nonblank description or even missing conditions: a right-side `side_plank_hold` result can become the current measurement for a confirmed left-side requirement. Surface, terrain and segment conditions are also ignored. Compare all selected conditions against the canonical typed evidence, keeping mismatches or unresolved conditions outside the series with a specific reason."
+  },
+  {
+    "id": "PRRT_kwDOUgF7rs6ypgPx",
+    "url": "https://github.com/paulhug/programme-sport/pull/307#discussion_r4441935852",
+    "path": "experience-2027/src/main/kotlin/com/programmesport/experience/progress/AmbitionCapacityFacts.kt",
+    "line": 177,
+    "resolved": false,
+    "author": "copilot-pull-request-reviewer",
+    "body": "A `hang_max` result with `context = \"free\"`, a future timestamp, or missing/inconsistent `seconds` passes these checks and becomes the current comparable measurement. The canonical `PathMethods` checks reject these results. Require standardized context, valid result data, a nonfuture timestamp and the hang duration invariant before admitting them to the comparable series."
+  },
+  {
+    "id": "PRRT_kwDOUgF7rs6ypgQY",
+    "url": "https://github.com/paulhug/programme-sport/pull/307#discussion_r4441935901",
+    "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/ExerciseProgressScreen.kt",
+    "line": 52,
+    "resolved": false,
+    "author": "copilot-pull-request-reviewer",
+    "body": "The proof action is wired to the activity journal, but `HistoryScreen` lists only `state.activities`. D35 manual measurements are persisted solely as test entries, and observations also have no corresponding activity, so a displayed measured fact can lead to an empty journal with no way to inspect its source. Wire test facts to the existing tests reader and observations to their measurement reader, or provide an explicit unavailability reason; a generic activity-history callback cannot open these proofs."
+  },
+  {
+    "id": "PRRT_kwDOUgF7rs6ypgQ3",
+    "url": "https://github.com/paulhug/programme-sport/pull/307#discussion_r4441935936",
+    "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/ProgressAmbitionCapacities2027.kt",
+    "line": 47,
+    "resolved": false,
+    "author": "copilot-pull-request-reviewer",
+    "body": "These local saveable values do not survive the supplied history navigation. In `MainActivity`, `history = true` replaces `ProgressScreen` with `HistoryScreen` inside the same tab provider, disposing both this view and its inner state holder. Returning creates a new progress screen at `summary`; reopening this section resets the ambition and period. Retain the section and selections in a holder that survives this round trip, and test the actual navigation rather than only setting a callback boolean."
+  },
+  {
+    "id": "PRRT_kwDOUgF7rs6ypgRO",
+    "url": "https://github.com/paulhug/programme-sport/pull/307#discussion_r4441935974",
+    "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/ProgressAmbitionCapacities2027.kt",
+    "line": 135,
+    "resolved": false,
+    "author": "copilot-pull-request-reviewer",
+    "body": "Validate the retained point ID against the new scene before using it. Separately adopted ambitions can have the same requirementId (for example a0/energy.aerobic_base[modality=run]) and the same number of facts, so switching between them preserves selected from the previous chart. If their test IDs differ, currentSelected names no point and both the selected marker and exact readout disappear until another interaction. Fall back to an existing point when the retained ID is absent."
+  }
+]

@@ -1,0 +1,61 @@
+{
+  "source": "35f51ba3d20ee76656c45b367fef1780690ebcdb",
+  "kind": "Compiled full-source jars and downloaded Robolectric Android runtime jars, no overlays",
+  "artifacts": [
+    {
+      "path": "/workspace/experience-source19/app-ui/build/intermediates/compile_app_classes_jar/debug/bundleDebugClassesToCompileJar/classes.jar",
+      "bytes": 40851387,
+      "sha256": "bd0f0b90034812d5696c7bdc4139c49af421cecfe814d557c981d68099f980f3"
+    },
+    {
+      "path": "/workspace/experience-source19/connectors/build/intermediates/compile_library_classes_jar/debug/bundleLibCompileToJarDebug/classes.jar",
+      "bytes": 1248835,
+      "sha256": "25bb49c521bbc8c32c7e0e9d460e338dbc0c7c16b9306f80781bf6963747a883"
+    },
+    {
+      "path": "/workspace/experience-source19/connectors/build/intermediates/runtime_library_classes_jar/debug/bundleLibRuntimeToJarDebug/classes.jar",
+      "bytes": 1248539,
+      "sha256": "2932ddc081c0edacb262902da75d552c3af6f893cb4d8a1ff11f33cb418bc476"
+    },
+    {
+      "path": "/workspace/experience-source19/content/build/libs/content.jar",
+      "bytes": 108079,
+      "sha256": "81bebab3503613099e308a5d0555fec0be0777b5d5c5cd277dda6734e7367c55"
+    },
+    {
+      "path": "/workspace/experience-source19/data-local/build/intermediates/compile_library_classes_jar/debug/bundleLibCompileToJarDebug/classes.jar",
+      "bytes": 2909629,
+      "sha256": "9840cb3ac5bd10ef24bb6d1c23d1080dd393079c55deeb6a370ffc0cd55a9bb4"
+    },
+    {
+      "path": "/workspace/experience-source19/data-local/build/intermediates/runtime_library_classes_jar/debug/bundleLibRuntimeToJarDebug/classes.jar",
+      "bytes": 2909336,
+      "sha256": "d28a60bf0644ef064920fef3fd23168b631363bac132bf75d8cf4cf536e52572"
+    },
+    {
+      "path": "/workspace/experience-source19/domain-model/build/libs/domain-model.jar",
+      "bytes": 1791412,
+      "sha256": "57d33b61be94006f250c8da35021a262273670027920a8b6b5ab86002f2ca35b"
+    },
+    {
+      "path": "/workspace/experience-source19/engine-core/build/libs/engine-core.jar",
+      "bytes": 6461673,
+      "sha256": "68f38f909bc5e77a3cb4ebee4cfa31fef4b41756b86b502f4cf7e607a885db71"
+    },
+    {
+      "path": "/workspace/experience-source19/experience-2027/build/libs/experience-2027.jar",
+      "bytes": 3918331,
+      "sha256": "b0af647c46cae70537c52e894794827dc60da9dd6016005002be96f3bb9248f6"
+    },
+    {
+      "path": "/workspace/qualification-source19/user-home/.m2/repository/org/robolectric/android-all-instrumented/14-robolectric-10818077-i7/android-all-instrumented-14-robolectric-10818077-i7.jar",
+      "bytes": 151142227,
+      "sha256": "3fdac2d463f431c6b8d83b9d0ca739e795de75fffedee648c6761bd4bd864701"
+    },
+    {
+      "path": "/workspace/qualification-source19/user-home/.m2/repository/org/robolectric/android-all-instrumented/16-robolectric-13921718-i7/android-all-instrumented-16-robolectric-13921718-i7.jar",
+      "bytes": 213431622,
+      "sha256": "16f1f751643d1d3d5592008846bbdfc1e57cff15e6ec303d26584de3b6ac25ec"
+    }
+  ]
+}

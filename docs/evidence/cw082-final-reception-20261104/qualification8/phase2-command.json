@@ -1,0 +1,19 @@
+[
+  "bash",
+  "/workspace/qualification-source19/gradle-source19.sh",
+  "-I",
+  "/workspace/qualification-source19/test-home.init.gradle",
+  "--continue",
+  "--dependency-verification=strict",
+  "--no-build-cache",
+  "--console=plain",
+  "-I",
+  "/workspace/qualification-cw082-final-fixes/fresh-reports.init.gradle",
+  ":app-ui:testDebugUnitTest",
+  "--tests",
+  "com.programmesport.adaptive.OutdoorNotificationServiceTest",
+  "--tests",
+  "com.programmesport.adaptive.AmbitionPathFeedLifecycleJourneyTest",
+  ":app-ui:compileDebugAndroidTestKotlin",
+  ":app-ui:lintDebug"
+]

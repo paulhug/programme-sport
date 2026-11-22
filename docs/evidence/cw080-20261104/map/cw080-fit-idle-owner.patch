@@ -1,0 +1,100 @@
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorCameraTarget.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorCameraTarget.kt
+@@ -11,19 +11,30 @@
+     var request by mutableLongStateOf(0L)
+         private set
+     private var recenterPending = false
+-    fun recenter(point: GeoPoint) {
++    private var pendingZoom: Double? = null
++    fun recenter(point: GeoPoint, requestedZoom: Double? = null) {
+         if (!point.valid()) return
+         latitude = point.lat; longitude = point.lon
+         recenterPending = true
++        pendingZoom = requestedZoom?.takeIf { it.isFinite() }
+         request++ // A deliberate action still matters when the coordinates did not change.
+     }
+-    fun freeCamera() { recenterPending = false }
+-    fun rendererIdle(point: GeoPoint, zoom: Double, gpsOwnsTarget: Boolean, acceptZoom: (Double) -> Unit) {
+-        if (gpsOwnsTarget || !point.valid() || !zoom.isFinite()) return
++    /** Initial/explicit fit owns both centre and zoom until the matching native idle. */
++    fun expectViewport(zoom: Double) {
++        if (!zoom.isFinite()) return
++        recenterPending = true
++        pendingZoom = zoom
++    }
++    fun freeCamera() { recenterPending = false; pendingZoom = null }
++    fun rendererIdle(point: GeoPoint, zoom: Double, gpsOwnsTarget: Boolean, acceptZoom: (Double) -> Unit): Boolean {
++        if (gpsOwnsTarget || !point.valid() || !zoom.isFinite()) return false
+         // Cancelling the previous native animation can emit its old idle before the
+         // requested one-shot centre has arrived. A real gesture releases this guard.
+-        if (recenterPending && (kotlin.math.abs(point.lat-latitude)>1e-7 || kotlin.math.abs(point.lon-longitude)>1e-7)) return
++        if (recenterPending && (kotlin.math.abs(point.lat-latitude)>1e-7 || kotlin.math.abs(point.lon-longitude)>1e-7 ||
++                pendingZoom?.let { kotlin.math.abs(zoom-it)>1e-4 }==true)) return false
+         recenterPending = false
++        pendingZoom = null
+         latitude = point.lat; longitude = point.lon; acceptZoom(zoom)
++        return true
+     }
+ }
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/NativeMap.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/NativeMap.kt
+@@ -296,8 +296,9 @@
+     fun freeCamera() { following=false;followChoice=false;firstCenter=false;cameraTarget.freeCamera() }
+     fun recenter() {
+         liveFix?.let { fix ->
+-            cameraTarget.recenter(fix.point)
+-            zoom=zoom.coerceAtLeast(if(location.permission==OutdoorLocationPermission.PRECISE)15.0 else 11.0)
++            val requestedZoom=zoom.coerceAtLeast(if(location.permission==OutdoorLocationPermission.PRECISE)15.0 else 11.0)
++            cameraTarget.recenter(fix.point,requestedZoom)
++            zoom=requestedZoom
+             firstCenter=false
+             feedback()
+         }
+@@ -505,6 +506,7 @@
+                     frameH / ((if(native)512 else 256) * density * spanY.coerceAtLeast(1e-10)),
+                 )
+             zoom = if (max(spanX, spanY) > 0) log2(.78 * fitScale).coerceIn(3.0, 17.0) else 15.0
++            cameraTarget.expectViewport(zoom)
+         }
+     }
+     fun framingPoints(all: Boolean): List<GeoPoint> {
+--- a/app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorCameraTargetTest.kt
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorCameraTargetTest.kt
+@@ -30,4 +30,37 @@
+         target.rendererIdle(explored,13.0,false) {zoom=it}
+         assertEquals(explored.lat,target.latitude,0.0);assertEquals(13.0,zoom,0.0)
+     }
++    @Test fun aLateInitialIdleAtTheSameCentreCannotReplaceTheRequestedFitZoom() {
++        val point=GeoPoint(45.0,6.0)
++        val target=OutdoorCameraTarget(point)
++        var zoom=15.0
++        target.expectViewport(zoom)
++        assertFalse(target.rendererIdle(point,14.0,false) {zoom=it})
++        assertEquals(15.0,zoom,0.0)
++        assertTrue(target.rendererIdle(point,15.0,false) {zoom=it})
++        assertEquals(15.0,zoom,0.0)
++    }
++
++    @Test fun thePersonCanStillFreeTheCameraAndChooseTheOldZoomDeliberately() {
++        val point=GeoPoint(45.0,6.0)
++        val target=OutdoorCameraTarget(point)
++        var zoom=15.0
++        target.expectViewport(zoom)
++        assertFalse(target.rendererIdle(point,14.0,false) {zoom=it})
++        target.freeCamera()
++        assertTrue(target.rendererIdle(point,14.0,false) {zoom=it})
++        assertEquals(14.0,zoom,0.0)
++    }
++
++    @Test fun recenterAcknowledgementOwnsBothTheRequestedCentreAndZoom() {
++        val point=GeoPoint(45.0007,6.0014)
++        val target=OutdoorCameraTarget(GeoPoint(45.0,6.0))
++        var zoom=14.0
++        target.recenter(point,15.0)
++        assertFalse(target.rendererIdle(point,14.0,false) {zoom=it})
++        assertFalse(target.rendererIdle(GeoPoint(45.0,6.0),15.0,false) {zoom=it})
++        assertTrue(target.rendererIdle(point,15.0,false) {zoom=it})
++        assertEquals(15.0,zoom,0.0)
++    }
++
+ }

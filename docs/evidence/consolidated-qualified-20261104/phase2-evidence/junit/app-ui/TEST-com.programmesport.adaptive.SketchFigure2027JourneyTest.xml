@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.SketchFigure2027JourneyTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-04T03:00:46.609Z" hostname="9539f5c5dc39" time="28.023">
+  <properties/>
+  <testcase name="anAdmittedLegacyExerciseKeepsItsOriginalDrawing" classname="com.programmesport.adaptive.SketchFigure2027JourneyTest" time="26.77"/>
+  <testcase name="theFirstLotIsTheReviewedOneAndEveryFigureRenders" classname="com.programmesport.adaptive.SketchFigure2027JourneyTest" time="1.16"/>
+  <testcase name="theSheetShowsThe2027FigureAndKeepsItsSteps" classname="com.programmesport.adaptive.SketchFigure2027JourneyTest" time="0.09"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

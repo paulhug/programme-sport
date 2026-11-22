@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.FinishingPassCaptureTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:24:48.049Z" hostname="9539f5c5dc39" time="2.755">
+  <properties/>
+  <testcase name="musclesDark" classname="com.programmesport.adaptive.FinishingPassCaptureTest" time="0.303"/>
+  <testcase name="musclesLarge" classname="com.programmesport.adaptive.FinishingPassCaptureTest" time="0.245"/>
+  <testcase name="dark" classname="com.programmesport.adaptive.FinishingPassCaptureTest" time="0.692"/>
+  <testcase name="large" classname="com.programmesport.adaptive.FinishingPassCaptureTest" time="0.693"/>
+  <testcase name="light" classname="com.programmesport.adaptive.FinishingPassCaptureTest" time="0.633"/>
+  <testcase name="muscles" classname="com.programmesport.adaptive.FinishingPassCaptureTest" time="0.162"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

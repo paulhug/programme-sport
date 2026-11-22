@@ -3,6 +3,9 @@
 package com.programmesport.adaptive
 
 import androidx.compose.foundation.gestures.scrollBy
+import com.programmesport.experience.assistant.ReadinessAction
+import com.programmesport.experience.assistant.ReadinessPhase
+import com.programmesport.experience.assistant.ReadinessScene
 import androidx.compose.foundation.interaction.collectIsDraggedAsState
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -26,6 +29,12 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -33,7 +42,12 @@ import androidx.compose.ui.unit.dp
 import com.programmesport.*
 import com.programmesport.experience.assistant.AssistantResume
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.encodeToString
+
+private class AssistantWeeklyBudgetReview(val value:com.programmesport.experience.planning.WeeklyBudget2027,
+    val owner:AssistantInputOwnership.Owner,val source:AssistantTurn,val action:AssistantAction)
 
 /**
  * Relais Work C01 : un contexte Assistant sauvegardé (état temporaire) peut être illisible ou devenu
@@ -76,8 +90,9 @@ internal fun AssistantScreenConnected(vm: AppModel, state: Snapshot, dismiss: ()
     initialContext: AssistantContextSelection? = null, contextRequestId: Long = 0,
     onSessionSwitchAction: (com.programmesport.experience.training.OnDemandAction2027) -> Unit,
     origin: AssistantOrigin? = null,
+    receipt: @Composable () -> Unit = {},
     navigate: (AssistantNavigation) -> Unit = {}) =
-    AssistantScreenWithSwitch(vm, state, dismiss, initialPrompt, initialContext, contextRequestId, onSessionSwitchAction, navigate, origin)
+    AssistantScreenWithSwitch(vm, state, dismiss, initialPrompt, initialContext, contextRequestId, onSessionSwitchAction, navigate, origin, receipt)
 
 @Composable
 private fun AssistantScreenWithSwitch(
@@ -90,9 +105,8 @@ private fun AssistantScreenWithSwitch(
     onSessionSwitchAction: (com.programmesport.experience.training.OnDemandAction2027) -> Unit = {},
     navigate: (AssistantNavigation) -> Unit = {},
     origin: AssistantOrigin? = null,
+    receipt: @Composable () -> Unit = {},
 ) {
-    // P1 : ouvert depuis un objet, le Copilote garde l'objet visible et le retour vers lui ; Retour Android y ramène aussi.
-    origin?.let { androidx.activity.compose.BackHandler(onBack = it.back) }
     // Ordinary conversations remain shareable. A deliberately attached metric or a health
     // question acquires the same window privacy owner as the source detail, including retries.
     val scope = rememberCoroutineScope()
@@ -102,6 +116,8 @@ private fun AssistantScreenWithSwitch(
     val onDemandOwner = vm.assistantOnDemandOwner.value
     val onDemandState = vm.assistantOnDemand.value?.takeIf { AssistantOnDemand.sheetOwnedBy(onDemandOwner, conversation) }
     var history by remember(conversation) { mutableStateOf<List<AssistantTurn>>(emptyList()) }
+    val entityReplays=remember(conversation) {mutableMapOf<String,Pair<AssistantTurn,AssistantEntityClarification.Continuation>>()}
+    var entityAwaitingRequest by remember(conversation) {mutableStateOf<AssistantEntityClarification.Continuation?>(null)}
     val savedViewport = remember(conversation) { vm.assistantViewports.load(conversation) }
     // Reprise (règle Claude, AssistantResume) : moins de 30 min ou même journée → la lecture en cours ;
     // nouvelle journée ou plus de 6 h → le bas du fil, avec un repère de jour. La mécanique reste celle de Work.
@@ -167,8 +183,8 @@ private fun AssistantScreenWithSwitch(
     LaunchedEffect(contextJson,selectedContext) { if(contextJson!=null && selectedContext==null) contextJson=null }
     var handledContextRequest by rememberSaveable { mutableLongStateOf(Long.MIN_VALUE) }
     LaunchedEffect(contextRequestId,initialContext) {
-        if(initialContext!=null && handledContextRequest!=contextRequestId) {
-            contextJson=Codec.json.encodeToString(initialContext)
+        if((initialContext!=null || contextRequestId>0) && handledContextRequest!=contextRequestId) {
+            contextJson=initialContext?.let { Codec.json.encodeToString(it) }
             handledContextRequest=contextRequestId
             text=initialPrompt
         }
@@ -178,19 +194,21 @@ private fun AssistantScreenWithSwitch(
     // Le tour en cours appartient au modèle de vue : il survit à la sortie de l'écran.
     val pendingUserText by vm.assistantPending.collectAsState()
     val pendingContext by vm.assistantPendingContext.collectAsState()
-    val streamed by vm.assistantStreamed.collectAsState()
+    // Ralentissements 18/11 : le flux de la réponse n'est lu que dans la bulle qui l'affiche ; chaque fragment ne
+    // recompose plus tout l'écran ni les bulles déjà écrites.
+    val streamedState = vm.assistantStreamed.collectAsState()
     val failedText by vm.assistantFailed.collectAsState()
     val failedContext by vm.assistantFailedContext.collectAsState()
     val generating = pendingUserText != null
     var privateMessageSent by rememberSaveable(conversation) { mutableStateOf(false) }
     fun privateQuestion(question: String) = AssistantPrivacyPolicy.privateQuestion(question)
     LaunchedEffect(generating, history) { if (!generating && history.isNotEmpty()) privateMessageSent = false }
-    val privateContent = selectedContext?.kind == "health_metric" ||
-        initialContext?.kind == "health_metric" && handledContextRequest != contextRequestId ||
+    val privateContent = privateAssistantScreenContext(selectedContext, state) ||
+        privateAssistantScreenContext(initialContext, state) && handledContextRequest != contextRequestId ||
         privateMessageSent || AssistantPrivacyPolicy.visibleHealth(history, visibleTurns) ||
         text.takeIf { it.isNotBlank() }?.let(::privateQuestion) == true ||
-        failedContext?.kind == "health_metric" || failedText?.let(::privateQuestion) == true ||
-        pendingContext?.kind == "health_metric" || pendingUserText?.let(::privateQuestion) == true
+        privateAssistantScreenContext(failedContext, state) || failedText?.let(::privateQuestion) == true ||
+        privateAssistantScreenContext(pendingContext, state) || pendingUserText?.let(::privateQuestion) == true
     val window=LocalContext.current.healthActivity()?.window
     DisposableEffect(window,privateContent) {
         val release=if(privateContent)HealthWindowPrivacy.acquire(window) else ({})
@@ -198,13 +216,30 @@ private fun AssistantScreenWithSwitch(
     }
 
     var showConversations by rememberSaveable { mutableStateOf(false) }
-    var showAlerts by rememberSaveable { mutableStateOf(false) }
-    var whyTurn by remember { mutableStateOf<AssistantTurn?>(null) }
-    var diagnosticTurn by remember { mutableStateOf<AssistantTurn?>(null) }
-    var review by remember { mutableStateOf<Pair<AssistantTurn, AssistantProposal>?>(null) }
-    var completing by remember { mutableStateOf<Activity?>(null) }
-    var weeklyBudgetReview by remember { mutableStateOf<com.programmesport.experience.planning.WeeklyBudget2027?>(null) }
-    val privateDialog = listOfNotNull(whyTurn, diagnosticTurn, review?.first).any(AssistantPrivacyPolicy::privateTurn)
+    var showAlerts by remember(conversation) { mutableStateOf(false) }
+    var alertsOwner by remember(conversation) { mutableStateOf<AssistantInputOwnership.Owner?>(null) }
+    var preparingCompletion by remember(conversation) { mutableStateOf(false) }
+    var whyTurn by remember(conversation) { mutableStateOf<AssistantPanelItem<AssistantTurn>?>(null) }
+    var diagnosticTurn by remember(conversation) { mutableStateOf<AssistantPanelItem<AssistantTurn>?>(null) }
+    var review by remember(conversation) { mutableStateOf<Pair<AssistantTurn, AssistantProposal>?>(null) }
+    var itineraryReview by remember(conversation) { mutableStateOf<AssistantReviewedIntent<AssistantExecutableIntent.Itinerary>?>(null) }
+    var outdoorReview by remember(conversation) { mutableStateOf<AssistantReviewedIntent<AssistantExecutableIntent.Outdoor>?>(null) }
+    val openWeekReview = LocalWeekReview.current
+    var liveBudgetReview by remember(conversation) { mutableStateOf<AssistantReviewedIntent<AssistantExecutableIntent.LiveBudget>?>(null) }
+    var liveAdaptationReview by remember(conversation) { mutableStateOf<AssistantReviewedIntent<AssistantExecutableIntent.LiveAdaptation>?>(null) }
+    var liveReplacementReview by remember(conversation) { mutableStateOf<AssistantReviewedIntent<AssistantExecutableIntent.LiveReplacement>?>(null) }
+    var shortSessionReview by remember(conversation) { mutableStateOf<AssistantReviewedIntent<AssistantExecutableIntent.ShortSession>?>(null) }
+    var nextSessionReview by remember(conversation) { mutableStateOf<AssistantReviewedIntent<AssistantExecutableIntent.NextSession>?>(null) }
+    var actionQueue by remember(conversation) { mutableStateOf<AssistantActionQueue?>(null) }
+    val intentLeases = remember(conversation) { mutableSetOf<AssistantCommitLease>() }
+    DisposableEffect(conversation) {
+        onDispose { intentLeases.forEach(vm.repo::closeAssistantCommit); intentLeases.clear() }
+    }
+    var completing by remember(conversation) { mutableStateOf<AssistantActivityCompletion?>(null) }
+    var readinessOpen by remember { mutableStateOf(false) }
+    var weeklyBudgetReview by remember(conversation) { mutableStateOf<AssistantWeeklyBudgetReview?>(null) }
+    var weeklyBudgetOpening by remember(conversation) { mutableStateOf<Any?>(null) }
+    val privateDialog = listOfNotNull(whyTurn?.value, diagnosticTurn?.value, review?.first).any(AssistantPrivacyPolicy::privateTurn) || showAlerts || completing != null
     DisposableEffect(window, privateDialog) {
         val release = if (privateDialog) HealthWindowPrivacy.acquire(window) else ({})
         onDispose { release() }
@@ -218,30 +253,130 @@ private fun AssistantScreenWithSwitch(
         runtime.backendPreference = settings.assistantBackend
     }
 
-    // Préparer la conversation du modèle pendant que la personne écrit : la préface et les
-    // derniers échanges sont préremplis avant le premier message.
-    LaunchedEffect(conversation, selectedModel.id, usable, settings.assistantBackend, settings.inferenceBudgetId, settings.assistantHealthAccess) {
-        if (!usable) return@LaunchedEffect
-        applyRuntimeSettings()
-        runCatching { assistantConversation(vm.repo, state, vm.pack, conversation, System.currentTimeMillis()) }
-            .getOrNull()?.let(runtime::prepare)
-    }
+    // Opening Assistant observes AICore only. Gemma is never prepared or generated automatically.
+    LaunchedEffect(vm) { vm.nanoAssistant.refresh() }
 
-    // Confirmer l'objectif d'un plan mène à sa feuille de route : demande → confirmation →
-    // objectif → plan, d'un seul geste.
-    var awaitingRoadmapFor by remember { mutableStateOf<RunningGoalRequest?>(null) }
-    LaunchedEffect(awaitingRoadmapFor, state.goals) {
-        val pending = awaitingRoadmapFor ?: return@LaunchedEffect
-        val created = state.goals.lastOrNull { goal -> goal.unit == "s" && goal.target == pending.targetSeconds && Coach.active(goal) }
-        if (created != null) {
-            awaitingRoadmapFor = null
-            navigate(AssistantNavigation("goal", created.id))
+    // Navigate only after the write succeeds and the persisted receipt identifies
+    // its exact goal. A matching target time can belong to another distance or goal.
+    var awaitingGoalReceipt by remember(conversation) { mutableStateOf<String?>(null) }
+    LaunchedEffect(awaitingGoalReceipt, history, state.goals) {
+        val pending = awaitingGoalReceipt ?: return@LaunchedEffect
+        val saved = history.firstOrNull { it.id == pending && it.conversation == conversation && it.confirmed }
+            ?: return@LaunchedEffect
+        val goalId = saved.actions.singleOrNull { it.kind == AssistantActions.OPEN_GOAL }?.target
+        if (goalId.isNullOrBlank()) {
+            // Multiple saved objects keep their own explicit links in the receipt.
+            awaitingGoalReceipt = null
+            return@LaunchedEffect
         }
+        if (state.goals.none { it.id == goalId }) return@LaunchedEffect
+        awaitingGoalReceipt = null
+        navigate(AssistantNavigation("goal", goalId))
     }
 
-    fun openReview(turn: AssistantTurn) {
+    fun openReview(turn: AssistantTurn, action: AssistantAction, reviewLifecycleEpoch: Long,
+        outdoorCurrent: () -> Boolean, isCurrent: () -> Boolean) {
+        if (!isCurrent() || vm.assistantPending.value != null) return
+        // Bind the own committed child synchronously before any P4 can be opened. A later lock
+        // may clear the VM acknowledgement while an already accepted confirmation finishes.
+        val queued = actionQueue
+        val committed = vm.assistantCommittedTurn.value
+        val queuedStep = queued?.steps?.getOrNull(queued.index)
+        if (queued != null && queued.stopped == null && queued.childTurnId == null && queued.requestIdentity != null &&
+            committed != null && committed.first === queued.requestIdentity && committed.second == turn.id && queuedStep != null &&
+            turn.conversation == queued.owner && turn.userText == queued.request(queuedStep) && turn.selectedContext == queued.selector(queuedStep))
+            actionQueue = queued.bindCommittedTurn(committed.first, committed.second)
+        val reviewRequestToken = vm.assistantStopAction
         scope.launch {
-            val selected=CapabilitySelection.deterministic(turn.userText,assistantWorld(state,vm.pack,System.currentTimeMillis()),emptyList())
+            val lease = vm.repo.beginAssistantCommit(turn.conversation, send = false)
+            intentLeases += lease
+            var retained = false
+            try {
+            if (turn.conversation != vm.assistantConversation.value) return@launch
+            val rows = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { vm.repo.current() }
+            val saved = rows.firstOrNull { it.kind == "assistant_turn" && it.entity == turn.id }?.let {
+                runCatching { Codec.json.decodeFromString<AssistantTurn>(it.payload) }.getOrNull()
+            }
+            if (saved == null || saved != turn || saved.conversation != turn.conversation || saved.confirmed || action !in saved.actions ||
+                !vm.repo.assistantCommitCurrent(lease) || turn.conversation != vm.assistantConversation.value ||
+                vm.assistantPending.value != null || reviewRequestToken !== vm.assistantStopAction || !isCurrent()) return@launch
+            val fresh = Snapshot(rows, true)
+            val outdoorSource = rows.single { it.kind == "assistant_turn" && it.entity == turn.id }
+            val outdoorSettings = rows.singleOrNull { it.kind == "settings" && it.entity == "preferences" }
+            val validateOutdoor: suspend () -> Boolean = {
+                assistantOutdoorSourceCurrent(vm.repo, outdoorSource, outdoorSettings, lease, outdoorCurrent)
+            }
+            val world = assistantWorld(fresh, vm.pack, System.currentTimeMillis())
+            val structuredAction = action.takeIf { it.target?.startsWith(AssistantStructuredActions.PREFIX) == true }
+            val payload = AssistantStructuredActions.decode(structuredAction?.target)
+            val correctedAction = action.takeIf { it.target?.startsWith(AssistantProposalCorrections.PREFIX) == true }
+            val correctionPayload = AssistantProposalCorrections.decode(correctedAction?.target)
+            val resolution = if (correctedAction != null) correctionPayload?.let {
+                AssistantProposalCorrections.replay(it, turn, AssistantModelPrivacy.world(world), rows)
+            } else if (payload == null) AssistantIntentOrchestrator.resolve(entityReplays[turn.id]?.takeIf {it.first==saved}?.second?.text
+                // Recette S21+ (D5) : « Plus court » a été compris avec la boucle du tour précédent ; le bouton la rejoue pareil.
+                ?: AssistantOutdoorRequests.followUp(turn.userText, rows.asSequence().filter { it.kind == "assistant_turn" }
+                    .mapNotNull { row -> runCatching { Codec.json.decodeFromString<AssistantTurn>(row.payload) }.getOrNull() }
+                    .filter { it.conversation == turn.conversation && it.at < turn.at }.maxByOrNull { it.at }?.userText)
+                ?: turn.userText,
+                AssistantModelPrivacy.world(world), turn.selectedContext) else AssistantStructuredActions.resolve(payload.arguments,
+                turn.userText, AssistantModelPrivacy.world(world), turn.selectedContext)
+            val bound = action.takeIf { it.target?.startsWith("v11-intent:") == true }
+            if (bound != null && bound.target != resolution?.actionBinding() ||
+                structuredAction != null && (payload == null || payload.binding != resolution?.actionBinding()) ||
+                correctedAction != null && (correctionPayload == null || correctionPayload.binding != resolution?.actionBinding())) {
+                vm.message.value = "Le contexte a changé. Demande une nouvelle proposition avant de la vérifier."
+                return@launch
+            }
+            val executable = resolution?.intent?.takeIf { bound != null || payload != null || correctionPayload != null }
+            when (executable) {
+                is AssistantExecutableIntent.Sequence -> {
+                    actionQueue = AssistantActionQueue(turn.conversation, turn.id, AssistantActionSequences.fingerprint(saved), turn.selectedContext,
+                        contextRequestId, vm.assistantPresentationEpoch, vm.dataEpoch.value, reviewLifecycleEpoch, contextJson, vm.assistantStopAction,
+                        executable.steps, AssistantActionSequences.heads(rows))
+                    return@launch
+                }
+                is AssistantExecutableIntent.Capability -> {
+                    val result = CapabilityUi.invoke(executable.request, fresh, vm.pack)
+                    presentAssistantCapability(executable.request, result, navigate, openWeekReview,
+                        { vm.prepareCapabilityAction(it, turn.id) }, { vm.message.value = it })
+                    return@launch
+                }
+                is AssistantExecutableIntent.Destination -> {
+                    val destination = executable.navigation
+                    navigate(if (destination.kind == "ambition" && destination.id != null)
+                        destination.copy(id = AssistantCreationHandoff.encode(saved, requireNotNull(destination.id))) else destination)
+                    return@launch
+                }
+                is AssistantExecutableIntent.Itinerary -> { itineraryReview = AssistantReviewedIntent(executable, lease, reviewRequestToken, outdoorCurrent, validateOutdoor); retained = true; return@launch }
+                is AssistantExecutableIntent.Outdoor -> { outdoorReview = AssistantReviewedIntent(executable, lease, reviewRequestToken, outdoorCurrent, validateOutdoor); retained = true; return@launch }
+                is AssistantExecutableIntent.LiveBudget -> { liveBudgetReview = AssistantReviewedIntent(executable, lease, reviewRequestToken); retained = true; return@launch }
+                is AssistantExecutableIntent.LiveAdaptation -> { liveAdaptationReview = AssistantReviewedIntent(executable, lease, reviewRequestToken); retained = true; return@launch }
+                is AssistantExecutableIntent.LiveReplacement -> { liveReplacementReview = AssistantReviewedIntent(executable, lease, reviewRequestToken); retained = true; return@launch }
+                is AssistantExecutableIntent.ShortSession -> { shortSessionReview = AssistantReviewedIntent(executable, lease, reviewRequestToken); retained = true; return@launch }
+                is AssistantExecutableIntent.NextSession -> { nextSessionReview = AssistantReviewedIntent(executable, lease, reviewRequestToken); retained = true; return@launch }
+                is AssistantExecutableIntent.ProgramChange -> { vm.prepareAssistantProgramChange(executable.expected, executable.after, turn.id); return@launch }
+                is AssistantExecutableIntent.GoalTarget -> { vm.prepareAssistantGoalTarget(executable.expected, executable.target, turn.id); return@launch }
+                is AssistantExecutableIntent.CompositeTarget -> {
+                    val review = try {
+                        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                            vm.repo.assistantCompositeTargetReview(executable.expected, executable.selection,
+                                executable.target, vm.pack)
+                        }
+                    } catch (rejected: IllegalArgumentException) {
+                        vm.message.value = rejected.message ?: "Relis cette cible dans le programme."
+                        return@launch
+                    }
+                    if (!vm.repo.assistantCommitCurrent(lease) || turn.conversation != vm.assistantConversation.value ||
+                        vm.assistantPending.value != null || reviewRequestToken !== vm.assistantStopAction || !isCurrent()) return@launch
+                    vm.prepareAssistantCompositeTarget(review, turn.id)
+                    return@launch
+                }
+                is AssistantExecutableIntent.ActivityMove -> { vm.prepareAssistantActivityMove(executable.expected, executable.at, executable.zone, turn.id); return@launch }
+                is AssistantExecutableIntent.RestToday -> { vm.prepareAssistantRestToday(turn.id); return@launch }
+                null -> Unit
+            }
+            val selected=CapabilitySelection.deterministic(turn.userText,world,emptyList())
             if(selected?.value is CapabilityValue.WeekPlan) { vm.prepareCapabilityAction(CapabilityRequest.AdoptWeek,turn.id); return@launch }
             (selected?.value as? CapabilityValue.WeeklyBudget)?.let { vm.prepareCapabilityAction(CapabilityRequest.ReplaceWeeklyBudget(it.minutes),turn.id); return@launch }
             val change=selected?.value as? CapabilityValue.GoalChange
@@ -254,17 +389,209 @@ private fun AssistantScreenWithSwitch(
             val pause=(selected?.value as? CapabilityValue.Draft)?.proposal?.intents?.singleOrNull() as? AssistantIntent.GoalIdUpdate
             if(cancellation!=null) { vm.prepareCapabilityAction(CapabilityRequest.CancelPlannedActivity(cancellation.activity.id),turn.id); return@launch }
             if(pause!=null && pause.status==GoalStatus.PAUSED) { vm.prepareCapabilityAction(CapabilityRequest.PauseGoal(pause.id),turn.id); return@launch }
-            val proposal = runCatching { assistantProposalFor(vm.repo, state, vm.pack, turn) }.getOrNull()
+            val proposal = runCatching { assistantProposalFor(vm.repo, fresh, vm.pack, turn) }.getOrNull()
             if (proposal == null || proposal.intents.isEmpty()) vm.message.value = "Rien à enregistrer pour ce message."
             else review = turn to proposal
+            } catch (cancelled: kotlinx.coroutines.CancellationException) { throw cancelled }
+              catch (_: Exception) { vm.message.value = "La proposition ne peut pas être relue pour le moment." }
+            finally { if (!retained) { vm.repo.closeAssistantCommit(lease); intentLeases -= lease } }
         }
     }
 
-    fun send(prompt: String) {
-        if (prompt.isBlank() || generating) return
-        if(selectedContext?.kind=="health_metric" || privateQuestion(prompt))privateMessageSent=true
-        vm.sendToAssistant(prompt, state, conversation, selectedContext)
+    // A system keyboard may finish dictation after this editor has moved to another owner.
+    // Tickets remain in RAM; old InputConnections and queued buttons can neither fill nor send.
+    val inputLifecycle = LocalLifecycleOwner.current.lifecycle
+    val focusManager = LocalFocusManager.current
+    val inputOwnership = remember(vm, inputLifecycle, focusManager) { AssistantInputOwnership() }
+    val inputDataEpoch by vm.dataEpoch.collectAsState()
+    val inputPolicyEpoch by vm.cloudPreferences.changes.collectAsState()
+    var inputLifecycleEpoch by remember(vm, inputLifecycle) { mutableLongStateOf(0L) }
+    val rootInputEnabled = LocalAssistantInputEnabled.current
+    val rootSurfaceActive = LocalAssistantSurfaceActive.current
+    val rootContextRequest = LocalAssistantContextRequest.current
+    val lockControls by rememberUpdatedState(LocalAppLock.current)
+    fun inputSurfaceActive(): Boolean = rootInputEnabled() && lockControls?.state?.locked != true && rootSurfaceActive() && !choosingContext && !showConversations && !showAlerts &&
+        whyTurn == null && diagnosticTurn == null && review == null && itineraryReview == null && outdoorReview == null &&
+        liveBudgetReview == null && liveAdaptationReview == null && liveReplacementReview == null &&
+        shortSessionReview == null && nextSessionReview == null && completing == null && weeklyBudgetReview == null &&
+        !readinessOpen && !(vm.assistantOnDemand.value != null &&
+            AssistantOnDemand.sheetOwnedBy(vm.assistantOnDemandOwner.value, vm.assistantConversation.value))
+    // Message action rows may skip recomposition and keep an old callback; route them to the latest
+    // perform (its own live checks still apply). Input/IME callbacks keep their per-render tickets.
+    val performLatest = remember { arrayOfNulls<(AssistantAction, AssistantTurn) -> Unit>(1) }
+    val stablePerform: (AssistantAction, AssistantTurn) -> Unit = remember { { a, t -> performLatest[0]?.invoke(a, t) } }
+    // A row that skipped recomposition may legitimately keep a callback from the same lifecycle
+    // epoch; it must not outlive a lifecycle event (stop/resume/destroy). Anchoring the emitting
+    // epoch here rejects a queued click replayed after that event, before any consent screen
+    // can be opened by a callback the person can no longer see the origin of.
+    val actionRowPerform: (AssistantAction, AssistantTurn) -> Unit = remember(inputLifecycleEpoch) {
+        val emittedLifecycleEpoch = inputLifecycleEpoch
+        { a, t -> if (inputLifecycleEpoch == emittedLifecycleEpoch) stablePerform(a, t) }
+    }
+    fun currentInputOwner() = AssistantInputOwnership.Owner(vm.assistantConversation.value, vm.assistantPresentationEpoch,
+        vm.dataEpoch.value, rootContextRequest?.invoke() ?: contextRequestId, handledContextRequest, contextJson,
+        inputLifecycleEpoch, vm.assistantStopAction, inputSurfaceActive(), vm.cloudPreferences.changes.value)
+    val renderedInputOwner = AssistantInputOwnership.Owner(conversation, vm.assistantPresentationEpoch, inputDataEpoch,
+        contextRequestId, handledContextRequest, contextJson, inputLifecycleEpoch,
+        vm.assistantStopAction, inputSurfaceActive(), inputPolicyEpoch)
+    val inputTicket = inputOwnership.acquire(renderedInputOwner)
+    val requestStopAction = vm.assistantStopAction
+    val renderedFailedText = failedText
+    val renderedFailedContext = failedContext
+    fun currentInput(): Boolean = inputOwnership.current(inputTicket, currentInputOwner(),
+        rootInputEnabled() && lockControls?.state?.locked != true && inputLifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) &&
+            ((initialContext == null && contextRequestId == 0L) || handledContextRequest == contextRequestId))
+    var entityAwaiting by remember(conversation) { mutableStateOf<Any?>(null) }
+    var entityClarification by remember(conversation) { mutableStateOf<Pair<AssistantEntityClarificationPending,AssistantInputOwnership.Owner>?>(null) }
+    var entityChoosing by remember(conversation) { mutableStateOf<Any?>(null) }
+    val entityCommitted by vm.assistantCommittedTurn.collectAsState()
+    val entityPrivate=entityClarification?.first?.options?.any {option->when(option.kind) {
+        AssistantEntityClarification.Kind.GOAL->state.goals.singleOrNull {it.id==option.id}?.let(AssistantModelPrivacy::goalContainsHealth)==true
+        AssistantEntityClarification.Kind.PROGRAM->state.goalPrograms.singleOrNull {it.id==option.id}?.let {AssistantProgramChanges.privateProgram(it,state.goals)}==true
+    }}==true
+    DisposableEffect(window,entityPrivate) {
+        val release=if(entityPrivate)HealthWindowPrivacy.acquire(window) else ({})
+        onDispose {release()}
+    }
+    fun clarificationOwner() = currentInputOwner().copy(surfaceActive=false,request=null)
+    val renderedClarificationOwner=clarificationOwner()
+    LaunchedEffect(renderedClarificationOwner.presentationEpoch,renderedClarificationOwner.dataEpoch,
+        renderedClarificationOwner.policyEpoch,renderedClarificationOwner.contextRequest,renderedClarificationOwner.context) {
+        entityReplays.clear()
+    }
+    LaunchedEffect(history,entityCommitted,entityAwaiting,renderedClarificationOwner) {
+        entityClarification?.takeIf {it.second!=clarificationOwner()}?.let {entityClarification=null}
+        val ack=entityCommitted ?: return@LaunchedEffect
+        if(entityAwaiting==null || ack.first!==entityAwaiting)return@LaunchedEffect
+        val source=history.lastOrNull()?.takeIf {it.id==ack.second} ?: return@LaunchedEffect
+        entityAwaiting=null
+        val continuation=entityAwaitingRequest
+        continuation?.let {entityReplays[source.id]=source to it}
+        entityAwaitingRequest=null
+        if(currentInput()) {
+            val candidate=AssistantEntityClarificationPending.prepare(source,AssistantModelPrivacy.world(assistantWorld(state,vm.pack,System.currentTimeMillis())),state.entries,continuation)
+            entityClarification=candidate?.let {it to clarificationOwner()}
+        }
+    }
+    fun weeklyBudgetOwnerCurrent(owner:AssistantInputOwnership.Owner)=
+        currentInputOwner().copy(surfaceActive=false)==owner && rootInputEnabled() && rootSurfaceActive() &&
+            lockControls?.state?.locked!=true && inputLifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
+    fun completionOwnerCurrent(owner: AssistantInputOwnership.Owner) =
+        currentInputOwner().copy(surfaceActive = false) == owner && rootInputEnabled() && rootSurfaceActive() &&
+            lockControls?.state?.locked != true && inputLifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
+    // The form keeps its private draft while paused. JournalGestureAuthority owns stale gestures;
+    // its accepted receipt is delivered after RESUMED instead of cancelling a completed write.
+    fun completionFormOwnerCurrent(owner: AssistantInputOwnership.Owner) =
+        currentInputOwner().copy(surfaceActive = false, lifecycleEpoch = 0) == owner.copy(lifecycleEpoch = 0) && rootSurfaceActive()
+    fun openCompletion(expected: Activity) {
+        val owner = alertsOwner ?: return
+        if (!showAlerts || preparingCompletion || !completionOwnerCurrent(owner)) return
+        preparingCompletion = true
+        scope.launch {
+            val lease = vm.repo.beginAssistantCommit(owner.conversation, send = false)
+            var retained = false
+            try {
+                val rows = withContext(Dispatchers.IO) { vm.repo.current() }
+                if (!showAlerts || !completionOwnerCurrent(owner) || !vm.repo.assistantCommitCurrent(lease)) return@launch
+                val fresh = Snapshot(rows, true)
+                val actual = fresh.activities.singleOrNull { it.id == expected.id }
+                require(actual != null && actual == expected && actual.state == ActivityState.PLANNED) {
+                    "Cette activité prévue a changé. Relis sa version actuelle avant de saisir le réalisé."
+                }
+                val zone = fresh.settings.timeZoneId ?: java.time.ZoneId.systemDefault().id
+                val draft = PlannedActivityRealization.prepare(requireNotNull(actual), System.currentTimeMillis(), zone)
+                completing = AssistantActivityCompletion(draft, owner, lease)
+                intentLeases += lease
+                showAlerts = false
+                retained = true
+            } catch (cancelled: kotlinx.coroutines.CancellationException) { throw cancelled }
+            catch (_: Exception) {
+                if (completionOwnerCurrent(owner)) vm.message.value = "Cette activité prévue doit être relue. Aucune réalisation n’a été enregistrée."
+            } finally {
+                preparingCompletion = false
+                if (!retained) vm.repo.closeAssistantCommit(lease)
+            }
+        }
+    }
+    DisposableEffect(inputOwnership, inputLifecycle, focusManager) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (inputOwnership.isOpen() && event in setOf(Lifecycle.Event.ON_PAUSE, Lifecycle.Event.ON_STOP, Lifecycle.Event.ON_DESTROY, Lifecycle.Event.ON_RESUME)) {
+                inputOwnership.invalidate()
+                entityReplays.clear()
+                inputLifecycleEpoch++
+                if (event != Lifecycle.Event.ON_RESUME) focusManager.clearFocus(force = true)
+            }
+        }
+        inputLifecycle.addObserver(observer)
+        onDispose { inputLifecycle.removeObserver(observer); inputOwnership.close() }
+    }
+
+    val guardedOrigin = origin?.copy(back = { if (currentInput()) origin.back() })
+    guardedOrigin?.let { androidx.activity.compose.BackHandler(onBack = it.back) }
+
+    // Bind queued actions to the conversation rendered by this composition.
+    val requestConversation = conversation
+    val requestContextOwner = handledContextRequest
+    val requestContextJson = contextJson
+    fun send(prompt: String, selection: AssistantContextSelection? = selectedContext): Boolean {
+        if (prompt.isBlank() || generating || !currentInput()) return false
+        // The effect or picker can replace the live input before this queued action is delivered.
+        if (handledContextRequest != requestContextOwner || contextJson != requestContextJson ||
+            (initialContext != null || contextRequestId > 0) && handledContextRequest != contextRequestId) return false
+        val clarification=entityClarification
+        if(clarification!=null) {
+            if(entityChoosing!=null)return false
+            val (pending,owner)=clarification
+            if(owner!=clarificationOwner()) {entityClarification=null;return false}
+            val chosen=AssistantEntityClarification.choose(prompt,pending.options,selection)
+            if(chosen!=null) {
+                val choiceDraft=text
+                val choosingToken=Any()
+                entityChoosing=choosingToken
+                scope.launch {
+                    val lease=vm.repo.beginAssistantCommit(requestConversation, send = false)
+                    try {
+                        val rows=withContext(Dispatchers.IO) {vm.repo.current()}
+                        require(entityClarification===clarification && owner==clarificationOwner() && currentInput()) {"Le contexte de ce choix a changé."}
+                        require(AssistantEntityClarificationPending.refusal(vm.repo,pending.source,lease,requestConversation)==null &&
+                            AssistantActionSequences.heads(rows)==pending.heads) {"La demande ou ses sources ont changé ; reformule-la dans leur état actuel."}
+                        val fresh=Snapshot(rows,true)
+                        val resumed=requireNotNull(pending.continuation.resume(pending.request,chosen.id,AssistantActionSequences.heads(rows)))
+                        val world=AssistantModelPrivacy.world(assistantWorld(fresh,vm.pack,System.currentTimeMillis()))
+                        val resolution=AssistantIntentOrchestrator.resolve(resumed.text,world,null)
+                        val next=AssistantEntityClarificationPending.prepare(pending.source,world,rows,resumed)
+                        require(resolution?.intent!=null || next!=null) {resolution?.explanation ?: "Cette demande doit encore être précisée ; aucune action n’est préparée."}
+                        if(entityClarification!==clarification || owner!=clarificationOwner() || !currentInput() || text!=choiceDraft)return@launch
+                        if(vm.sendToAssistant(prompt,fresh,requestConversation,null,clarificationSource=pending.source,clarificationRequest=resumed.text)) {
+                            entityAwaiting=vm.assistantRequestIdentity
+                            entityAwaitingRequest=resumed
+                            entityClarification=null
+                            if(text==prompt)text=""
+                            contextJson=null
+                            inputOwnership.invalidate()
+                        }
+                    } catch(cancelled:kotlinx.coroutines.CancellationException) {throw cancelled}
+                    catch(rejected:IllegalArgumentException) {if(owner==clarificationOwner())vm.message.value=rejected.message}
+                    catch(_:Exception) {if(owner==clarificationOwner())vm.message.value="Le choix ne peut pas être relu. Aucune proposition n’a été reprise."}
+                    finally {vm.repo.closeAssistantCommit(lease);AssistantPanelCallbacks(choosingToken,{entityChoosing}).run {entityChoosing=null}}
+                }
+                return false // preserve the voluntary draft until asynchronous admission succeeds
+            }
+            val freshCommand=Regex("^(?:mets|passe|suspends|pause|termine|prolonge|modifie|change|ajuste|prepare|cree|deplace|annule|ouvre|reprends|renomme)\\b")
+                .containsMatchIn(AssistantRequestModes.commandText(prompt))
+            if(!freshCommand) {
+                vm.message.value="Choisis un numéro ou le nom exact dans la question. Un simple accord ne sélectionne aucune cible."
+                return false
+            }
+            entityClarification=null // a genuinely new instruction does not inherit the old question
+        }
+        if (!vm.sendToAssistant(prompt, state, requestConversation, selection)) return false
+        entityAwaiting=vm.assistantRequestIdentity
+        entityAwaitingRequest=null
+        inputOwnership.invalidate()
+        if(privateAssistantScreenContext(selection, state) || privateQuestion(prompt))privateMessageSent=true
         contextJson=null
+        return true
     }
 
     fun openCatalog(kind:String,id:String?=null) {
@@ -273,21 +600,72 @@ private fun AssistantScreenWithSwitch(
     }
 
     fun perform(action: AssistantAction, turn: AssistantTurn) {
+        // A queued receipt action still belongs to its rendered thread after the VM switches.
+        if (conversation != vm.assistantConversation.value || turn.conversation != conversation) return
         when (action.kind) {
-            AssistantActions.REVIEW -> openReview(turn)
-            AssistantActions.ASK -> send(action.target ?: action.label)
+            AssistantActions.REVIEW -> {
+                val owner = currentInputOwner().copy(surfaceActive = false)
+                openReview(turn, action, inputLifecycleEpoch, outdoorCurrent = {
+                    currentInputOwner().copy(surfaceActive = false) == owner && rootInputEnabled() && rootSurfaceActive() &&
+                        lockControls?.state?.locked != true && inputLifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
+                }, isCurrent = { currentInput() })
+            }
+            AssistantActions.ASK -> {
+                if (action.target?.startsWith(AssistantLiveBudget.CHOICE_PREFIX) != true) send(action.target ?: action.label)
+                else scope.launch {
+                    val lease = vm.repo.beginAssistantCommit(conversation, send = false)
+                    try {
+                        val choice = requireNotNull(AssistantLiveBudget.decodeChoice(action.target)) { "Ce choix de durée n’est plus lisible." }
+                        val fresh = withContext(Dispatchers.IO) { Snapshot(vm.repo.current(), true) }
+                        val stored = fresh.entries.filter { it.kind == "assistant_turn" && it.entity == turn.id }.singleOrNull()?.let {
+                            runCatching { Codec.json.decodeFromString(AssistantTurn.serializer(), it.payload) }.getOrNull()
+                        }
+                        val source = fresh.sessions.singleOrNull { it.id == choice.sessionId && it.finished == null }
+                        require(conversation == vm.assistantConversation.value && vm.repo.assistantCommitCurrent(lease) &&
+                            stored?.conversation == conversation && stored?.actions?.contains(action) == true &&
+                            AssistantLiveBudget.matchesChoice(choice, source)) {
+                            "La séance ou cette demande a changé. Demande à nouveau une réduction de la suite."
+                        }
+                        if (!send(choice.prompt, AssistantContextSelection("session", choice.sessionId)))
+                            vm.message.value = "Le contexte ou la demande en cours a changé. Relis le choix de durée avant de l’envoyer."
+                    } catch (cancelled: kotlinx.coroutines.CancellationException) { throw cancelled }
+                      catch (rejected: IllegalArgumentException) { vm.message.value = rejected.message }
+                      catch (_: Exception) { vm.message.value = "Ce choix ne peut pas être relu. Réessaie depuis la séance actuelle." }
+                    finally { vm.repo.closeAssistantCommit(lease) }
+                }
+            }
             AssistantActions.OPEN_ON_DEMAND -> {
                 val latest = history.lastOrNull { item -> item.actions.any { it.kind == AssistantActions.OPEN_ON_DEMAND } }
-                if (latest?.id != turn.id) vm.message.value = "Cette demande a été remplacée. Ouvrez la proposition la plus récente."
+                if (latest?.id != turn.id) vm.message.value = "Cette demande a été remplacée. Ouvre la proposition la plus récente."
                 else {
                     val decoded = AssistantOnDemand.decode(action.target)
                     if (decoded == null) vm.closeAssistantOnDemand()
                     else vm.openAssistantOnDemand(conversation, decoded)
                 }
             }
-            AssistantActions.OPEN_WEEKLY_BUDGET -> scope.launch {
-                val current=vm.repo.weeklyBudgetState()
-                weeklyBudgetReview=com.programmesport.experience.planning.WeeklyBudget2027(current.minutes.orEmpty())
+            AssistantActions.OPEN_WEEKLY_BUDGET -> {
+                if(!currentInput())return
+                val owner=currentInputOwner().copy(surfaceActive=false)
+                val opening=Any()
+                weeklyBudgetOpening=opening
+                scope.launch {
+                    val lease=vm.repo.beginAssistantCommit(conversation, send = false)
+                    try {
+                        val budget=vm.repo.weeklyBudgetState()
+                        if(weeklyBudgetOpening!==opening || !weeklyBudgetOwnerCurrent(owner))return@launch
+                        val rows=withContext(Dispatchers.IO) {vm.repo.current()}
+                        val saved=rows.singleOrNull {it.kind=="assistant_turn" && it.entity==turn.id && !it.deleted}
+                            ?.let {runCatching {Codec.json.decodeFromString(AssistantTurn.serializer(),it.payload)}.getOrNull()}
+                        if(weeklyBudgetOpening!==opening || !weeklyBudgetOwnerCurrent(owner) || !vm.repo.assistantCommitCurrent(lease) || saved==null || saved!=turn || action !in saved.actions)return@launch
+                        weeklyBudgetReview=AssistantWeeklyBudgetReview(com.programmesport.experience.planning.WeeklyBudget2027(budget.minutes.orEmpty()),owner,turn,action)
+                    } catch(cancelled:kotlinx.coroutines.CancellationException) {throw cancelled}
+                    catch(_:Exception) {
+                        if(weeklyBudgetOpening===opening && weeklyBudgetOwnerCurrent(owner))vm.message.value="Le budget ne peut pas être relu. Aucune proposition préparée."
+                    } finally {
+                        vm.repo.closeAssistantCommit(lease)
+                        AssistantPanelCallbacks(opening,{weeklyBudgetOpening}).run {weeklyBudgetOpening=null}
+                    }
+                }
             }
             AssistantActions.OPEN_COACH -> openCatalog("coach")
             AssistantActions.OPEN_GOAL -> openCatalog("goal",action.target)
@@ -296,6 +674,34 @@ private fun AssistantScreenWithSwitch(
             AssistantActions.OPEN_OBSERVATION -> navigate(AssistantNavigation("observation",action.target))
             AssistantActions.OPEN_PAIN -> navigate(AssistantNavigation("pain",action.target))
             AssistantActions.CONFIGURE -> navigate(AssistantNavigation("assistant-settings"))
+            AssistantActions.OPEN_ROUTES -> {
+                // Une carte d'itinéraire du fil : ouvrir CETTE proposition, pas la dernière liste.
+                action.target?.let { target ->
+                    val known = vm.routeController.state.value.routes.firstOrNull { it.id == target.substringBefore("#") }
+                    if (known != null) vm.routeController.select(known)
+                    else AssistantRouteMemory.byTurn[turn.id]?.let { all ->
+                        // Étapes calculées hors du planificateur (trek) : on montre le trek entier, l'étape touchée sélectionnée.
+                        val shown = all.mapNotNull(AssistantRouteMemory::asRoute)
+                        // Lieux de trouver_lieux (un seul point) : la liste du planificateur, prête à choisir.
+                        val places = all.filter { it.points.size == 1 }.sortedBy { if (it.id == target) 0 else 1 }.map { com.programmesport.PlaceResult(it.titleFr, it.points.first(), kind = it.practiceFr) }
+                        if (shown.isEmpty() && places.isNotEmpty()) vm.routeController.showPlaces(places)
+                        if (shown.isNotEmpty()) {
+                            vm.routeController.showImported(shown)
+                            shown.firstOrNull { it.id == target }?.let(vm.routeController::select)
+                        }
+                    }
+                }
+                navigate(AssistantNavigation("routes"))
+            }
+            AssistantActions.OPEN_AMBITION -> action.target?.let { phrase ->
+                if (currentInput()) navigate(AssistantNavigation("ambition", AssistantCreationHandoff.encode(turn, phrase)))
+            }
+            AssistantActions.REST_TODAY -> {
+                val zone = java.time.ZoneId.of(state.settings.timeZoneId ?: java.time.ZoneId.systemDefault().id)
+                if (java.time.Instant.ofEpochMilli(turn.at).atZone(zone).toLocalDate() != java.time.LocalDate.now(zone))
+                    vm.message.value = "Cette proposition concerne un autre jour. Demande le repos pour aujourd’hui."
+                else vm.prepareAssistantRestToday(turn.id)
+            }
         }
     }
 
@@ -315,24 +721,26 @@ private fun AssistantScreenWithSwitch(
     }
 
     // Disponibilité du modèle (WC-G46-AI-01) : phases distinctes, preuves de cette session seulement.
-    val readiness = assistantReadiness(vm, settings, generating)
-    var readinessOpen by remember { mutableStateOf(false) }
+    val readiness = assistantReadiness(vm, settings, generating, if (usable) selectedModel.title else null)
 
     val conflicts = state.activities.count { it.reviewState == ReviewState.TO_REVIEW } +
         state.activities.count { it.state == ActivityState.PLANNED }
 
     val navigation: @Composable (Boolean) -> Unit = { compact ->
         AssistantTopBar(
-            subtitle = readiness.chipFr,
-            onSubtitle = { readinessOpen = true },
-            dismiss = dismiss,
+            onSubtitle = { if (currentInput()) readinessOpen = true },
+            responderPicker = { AssistantResponderPicker(vm, enabled = !generating) },
+            dismiss = { if (currentInput()) dismiss() },
             onNewConversation = {
-                if (!generating) { vm.newAssistantConversation(); text = ""; vm.assistantFailed.value = null }
+                if (!generating && currentInput()) { vm.newAssistantConversation(); text = ""; vm.assistantFailed.value = null }
             },
-            onOpenConversations = { if (!generating) showConversations = true },
-            onOpenSettings = { navigate(AssistantNavigation("assistant-settings")) },
+            onOpenConversations = { if (!generating && currentInput()) showConversations = true },
+            onOpenSettings = { if (currentInput()) navigate(AssistantNavigation("assistant-settings")) },
             alertCount = conflicts,
-            onOpenAlerts = { showAlerts = true },
+            onOpenAlerts = { if (currentInput()) {
+                alertsOwner = currentInputOwner().copy(surfaceActive = false)
+                showAlerts = true
+            } },
         )
         // Returning to the source is navigation, not conversation content. Keep the
         // existing action available when a long answer disposes the lazy header.
@@ -346,18 +754,23 @@ private fun AssistantScreenWithSwitch(
             history = history,
             pendingUserText = pendingUserText,
             generating = generating,
-            streamed = streamed,
+            streamed = "",
+            streamedText = remember(streamedState) { { streamedState.value } },
             failedText = failedText,
             moreOlderAvailable = moreOlderAvailable,
             diagnostics = settings.developerDiagnosticsEnabled,
             onLoadOlder = { loadedCount += 20 },
-            onRetry = { failedText?.let {
-                if(failedContext?.kind=="health_metric" || privateQuestion(it))privateMessageSent=true
-                vm.sendToAssistant(it,state,conversation,failedContext)
-            } },
-            onAction = ::perform,
-            onWhy = { whyTurn = it },
-            onDiagnostic = { diagnosticTurn = it },
+            onRetry = {
+                if (currentInput() && renderedFailedText != null && vm.assistantFailed.value == renderedFailedText &&
+                    vm.assistantFailedContext.value == renderedFailedContext &&
+                    vm.sendToAssistant(renderedFailedText, state, requestConversation, renderedFailedContext)) {
+                    inputOwnership.invalidate()
+                    if (privateAssistantScreenContext(renderedFailedContext, state) || privateQuestion(renderedFailedText)) privateMessageSent = true
+                }
+            },
+            onAction = actionRowPerform.also { performLatest[0] = ::perform },
+            onWhy = { whyTurn = AssistantPanelItem(it) },
+            onDiagnostic = { diagnosticTurn = AssistantPanelItem(it) },
             onSuggestion = { send(it) },
             modifier = threadModifier,
             header = {
@@ -370,11 +783,11 @@ private fun AssistantScreenWithSwitch(
                         style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 Row(Modifier.fillMaxWidth().padding(horizontal=12.dp),verticalAlignment=Alignment.CenterVertically) {
-                    TextButton({choosingContext=true},enabled=!generating,modifier=Modifier.testTag("assistant-add-context")) { Text(if(selectedContext==null) "+ Contexte" else "Changer") }
+                    TextButton({if(currentInput())choosingContext=true},enabled=!generating,modifier=Modifier.testTag("assistant-add-context")) { Text(if(selectedContext==null) "+ Contexte" else "Changer") }
                     selectedContext?.let { selection->
                         val label=AssistantSelectedContext.resolve(selection,assistantWorld(state,vm.pack,System.currentTimeMillis())).label
                         Text(label,Modifier.weight(1f).testTag("assistant-selected-context"),style=MaterialTheme.typography.labelMedium,maxLines=2)
-                        TextButton({contextJson=null},enabled=!generating) { Text("Retirer") }
+                        TextButton({if(currentInput())contextJson=null},enabled=!generating) { Text("Retirer") }
                     }
                 }
             },
@@ -386,7 +799,7 @@ private fun AssistantScreenWithSwitch(
             onResumePlan = { plan -> activeResumePlan = plan; vm.assistantResumeNote = plan.contextNoteFr },
             onViewport = { vm.assistantViewports.save(conversation, it) },
             onVisibleTurns = { visibleTurns = it },
-            onStop = vm::stopAssistant,
+            onStop = { if (currentInput()) requestStopAction() },
         ) }
     }, composer = { maxInputHeight, compact ->
         BoxWithConstraints(Modifier.fillMaxWidth()) {
@@ -394,65 +807,239 @@ private fun AssistantScreenWithSwitch(
             // Very low viewports retain the compact navigation target and room for a draft.
             val separateReturn = compact && origin != null && maxHeight >= 200.dp
             Column {
-                if (separateReturn) AssistantOriginReturnChip(requireNotNull(origin))
+                if (separateReturn) AssistantOriginReturnChip(requireNotNull(guardedOrigin))
+                // The receipt reserves space above input, inside the existing IME boundary.
+                receipt()
+                entityClarification?.let { (question,owner) ->
+                    val choiceLabels=remember(question,state.entries) {
+                        if(question.heads!=AssistantActionSequences.heads(state.entries))question.options.map {null}
+                        else {
+                            val world=assistantWorld(state,vm.pack,System.currentTimeMillis())
+                            question.options.map {AssistantEntityChoicePresentation.read(it,world,sourceCurrent=true)}
+                        }
+                    }
+                    // Measure the reply editor first. The scrollable choices use only the
+                    // remaining height, including when the keyboard shortens the viewport.
+                    Surface(tonalElevation=2.dp,modifier=Modifier.weight(1f,fill=false).fillMaxWidth().testTag("assistant-entity-clarification")) {
+                        Column(Modifier.heightIn(max=220.dp).verticalScroll(rememberScrollState()).padding(12.dp)) {
+                            Text("Quelle cible pour cette demande ?",style=MaterialTheme.typography.titleSmall)
+                            Text(question.continuation.original)
+                            Text("À préciser : ${question.request.clause}",modifier=Modifier.testTag("assistant-entity-clause"))
+                            Text("Choisis un numéro ou un nom exact. La demande sera relue ; chaque action gardera sa confirmation.")
+                            question.options.forEachIndexed {index,_->
+                                val label=choiceLabels[index]
+                                TextButton(enabled=label!=null && entityChoosing==null && !generating,
+                                    onClick=AssistantPanelCallbacks(question,{entityClarification?.first},{owner==clarificationOwner() && currentInput()}).action {send("${index+1}")},
+                                    modifier=Modifier.fillMaxWidth().heightIn(min=48.dp).testTag("assistant-entity-choice-${index+1}")) {
+                                    Column(Modifier.fillMaxWidth(),horizontalAlignment=Alignment.Start) {
+                                        Text("${index+1}. ${label?.titleFr ?: "Cible à relire"}")
+                                        label?.let {Text(it.detailFr,style=MaterialTheme.typography.bodySmall)}
+                                    }
+                                }
+                            }
+                            TextButton(onClick=AssistantPanelCallbacks(question,{entityClarification?.first},{owner==clarificationOwner() && currentInput()}).action {entityClarification=null},modifier=Modifier.testTag("assistant-entity-choice-cancel")) {Text("Annuler la reprise")}
+                        }
+                    }
+                }
+                actionQueue?.let { shown -> AssistantActionQueueHost(vm, state, shown, { actionQueue },
+                    { expected, replacement -> if (actionQueue === expected) actionQueue = replacement },
+                    { (rootContextRequest?.invoke() ?: contextRequestId) == shown.contextRequest &&
+                        inputLifecycleEpoch == shown.lifecycleEpoch &&
+                        contextJson == shown.screenContext && inputSurfaceActive() &&
+                        inputLifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) }) }
+                val renderedDraft = text
+                key(inputTicket) {
                 Composer(
                     maxInputHeight = maxInputHeight,
                     compact = compact,
                     leadingAction = if (compact && origin != null && !separateReturn) ({
-                        IconButton(origin.back, Modifier.testTag("assistant-origin-back")) {
+                        IconButton(requireNotNull(guardedOrigin).back, Modifier.testTag("assistant-origin-back")) {
                             Icon(SportIcons.Back, contentDescription = "Revenir à ${origin.titleFr}")
                         }
                     }) else null,
                     text = text,
-                    onTextChange = { text = it.take(4000) },
+                    onTextChange = { if (currentInput()) text = it.take(4000) },
                     generating = generating,
-                    onSend = { val toSend = text.trim(); if (toSend.isNotBlank()) { text = ""; send(toSend) } },
-                    onStop = vm::stopAssistant,
+                    onSend = {
+                        if (currentInput() && text == renderedDraft) {
+                            val toSend = renderedDraft.trim()
+                            if (toSend.isNotBlank() && send(toSend)) text = ""
+                        }
+                    },
+                    onStop = { if (currentInput()) requestStopAction() },
                 )
+                }
             }
         }
     })
 
     if(choosingContext) AssistantContextPicker(state,{choosingContext=false}) { contextJson=Codec.json.encodeToString(it);choosingContext=false }
+    val privateDomainFacts = state.pain.any { it.status != "resolved" } || state.activities.any { activity ->
+        ActivityFacts.isTrainingInput(activity) && (AssistantModelPrivacy.containsHealth(activity) ||
+            activity.sets.any { it.context in setOf("pain", "illness") })
+    }
+    outdoorReview?.let { reviewed ->
+        val request = reviewed.intent
+        key(requestConversation, reviewed) {
+            AssistantIntentReviewLease(vm, requestConversation, reviewed.lease, { if (outdoorReview === reviewed) outdoorReview = null }, requestToken = reviewed.requestToken) { isCurrent ->
+                AssistantOutdoorPreparation(request, vm.routeController, { if (outdoorReview === reviewed) outdoorReview = null },
+                    { navigate(AssistantNavigation("routes")) }, { isCurrent() && reviewed.outdoorCurrent?.invoke() != false },
+                    onSelectedRequest = { routeRequest, label -> vm.routePlannerPrivateDraft.offerAssistantRequest(routeRequest, label, vm.routeController) },
+                    validate = reviewed.validateOutdoor ?: { false })
+            }
+        }
+    }
+    itineraryReview?.let { reviewed ->
+        key(requestConversation, reviewed) {
+            AssistantIntentReviewLease(vm, requestConversation, reviewed.lease, { if (itineraryReview === reviewed) itineraryReview = null }, requestToken = reviewed.requestToken) { isCurrent ->
+                AssistantItineraryPreparation(reviewed.intent.request, vm.routeController, { if (itineraryReview === reviewed) itineraryReview = null },
+                    { navigate(AssistantNavigation("routes")) }, { isCurrent() && reviewed.outdoorCurrent?.invoke() != false },
+                    { routeRequest, label -> vm.routePlannerPrivateDraft.offerAssistantRequest(routeRequest, label, vm.routeController) }, validate = reviewed.validateOutdoor ?: { false })
+            }
+        }
+    }
+    liveBudgetReview?.let { reviewed ->
+        val panel=AssistantPanelCallbacks(reviewed,{ liveBudgetReview })
+        val dismissPanel=panel.action { liveBudgetReview=null }
+        val request = reviewed.intent
+        // Freeze the admitted source. The sheet owns CAS and its successful edit changes the live digest
+        // before its saved callback; replacing the source here would mislabel our own commit as stale.
+        val session = remember(requestConversation, reviewed) {
+            state.live?.takeIf { it.id == request.sessionId && AssistantLiveBudget.binding(it) == request.sessionBinding }
+        }
+        if (session != null) key(requestConversation, reviewed) {
+            AssistantIntentReviewLease(vm, requestConversation, reviewed.lease, dismissPanel, privateData = true, requestToken = reviewed.requestToken) { isCurrent ->
+                LiveBudgetAdaptationSheet(vm, session, request.minutes, request.basis,
+                    dismiss = dismissPanel, isCurrent = {panel.isCurrent() && isCurrent()})
+            }
+        } else LaunchedEffect(reviewed) {
+            vm.repo.closeAssistantCommit(reviewed.lease)
+            panel.run { liveBudgetReview=null; vm.message.value="La séance a changé. Demande à nouveau une réduction de la suite." }
+        }
+    }
+    liveAdaptationReview?.let { reviewed ->
+        val panel=AssistantPanelCallbacks(reviewed,{ liveAdaptationReview })
+        val dismissPanel=panel.action { liveAdaptationReview=null }
+        val request = reviewed.intent
+        val session = state.live?.takeIf { it.id == request.sessionId }
+        if (session != null) key(requestConversation, reviewed) {
+            AssistantIntentReviewLease(vm, requestConversation, reviewed.lease, dismissPanel,
+                privateData = privateDomainFacts || session.actual.any { it.context in setOf("pain", "illness") }, requestToken = reviewed.requestToken) { isCurrent ->
+                LiveAdaptationSheet(vm, session, request.signal, dismissPanel, isCurrent = {panel.isCurrent() && isCurrent()})
+            }
+        }
+        else LaunchedEffect(reviewed) {
+            vm.repo.closeAssistantCommit(reviewed.lease)
+            panel.run { liveAdaptationReview=null; vm.message.value="Cette séance n’est plus en cours." }
+        }
+    }
+    liveReplacementReview?.let { reviewed ->
+        val panel=AssistantPanelCallbacks(reviewed,{ liveReplacementReview })
+        val dismissPanel=panel.action { liveReplacementReview=null }
+        val request = reviewed.intent
+        val session = state.live?.takeIf { it.id == request.sessionId }
+        if (session != null) key(requestConversation, reviewed) {
+            AssistantIntentReviewLease(vm, requestConversation, reviewed.lease, dismissPanel,
+                privateData = privateDomainFacts || session.actual.any { it.context in setOf("pain", "illness") }, requestToken = reviewed.requestToken) { isCurrent ->
+                AssistantLiveReplacementSheet(vm, session, request, dismissPanel, {panel.isCurrent() && isCurrent()})
+            }
+        }
+        else LaunchedEffect(reviewed) {
+            vm.repo.closeAssistantCommit(reviewed.lease)
+            panel.run { liveReplacementReview=null; vm.message.value="Cette séance n’est plus en cours." }
+        }
+    }
+    shortSessionReview?.let { reviewed ->
+        val panel=AssistantPanelCallbacks(reviewed,{ shortSessionReview })
+        val dismissPanel=panel.action { shortSessionReview=null }
+        val request = reviewed.intent
+        key(requestConversation, reviewed) {
+            AssistantIntentReviewLease(vm, requestConversation, reviewed.lease, dismissPanel,
+                privateData = privateDomainFacts || state.sessions.any { session -> session.id == request.sourceSessionId &&
+                    session.actual.any { it.context in setOf("pain", "illness") } }, requestToken = reviewed.requestToken) { isCurrent ->
+                AssistantShortSessionSheet(vm, request, dismissPanel, started = {
+                    onSessionSwitchAction(com.programmesport.experience.training.OnDemandAction2027.RESUME_SESSION)
+                }, isCurrent = {panel.isCurrent() && isCurrent()})
+            }
+        }
+    }
+    nextSessionReview?.let { reviewed ->
+        val panel=AssistantPanelCallbacks(reviewed,{ nextSessionReview })
+        val dismissPanel=panel.action { nextSessionReview=null }
+        key(requestConversation, reviewed) {
+            AssistantIntentReviewLease(vm, requestConversation, reviewed.lease, dismissPanel,
+                privateData = privateDomainFacts || state.sessions.any { session -> session.id == reviewed.intent.sourceSessionId &&
+                    session.actual.any { it.context in setOf("pain", "illness") } }, requestToken = reviewed.requestToken) { isCurrent ->
+                AssistantNextSessionSheet(vm, reviewed.intent, dismissPanel, started = {
+                    onSessionSwitchAction(com.programmesport.experience.training.OnDemandAction2027.RESUME_SESSION)
+                }, isCurrent = {panel.isCurrent() && isCurrent()})
+            }
+        }
+    }
     if (showConversations) ConversationListSheet(
         vm = vm,
         current = conversation,
         dismiss = { showConversations = false },
         onOpen = { id -> vm.openAssistantConversation(id); text = ""; vm.assistantFailed.value = null; showConversations = false },
     )
-    weeklyBudgetReview?.let { current ->
-        ModalBottomSheet(onDismissRequest={weeklyBudgetReview=null},sheetState=rememberModalBottomSheetState(skipPartiallyExpanded=true)) {
-            WeeklyBudgetSheet2027(current,onSave={ intent ->
-                weeklyBudgetReview=null
-                vm.prepareCapabilityAction(CapabilityRequest.ReplaceWeeklyBudget(intent.budget.minutesByDay.takeIf {it.isNotEmpty()}))
-            },onCancel={weeklyBudgetReview=null},modifier=Modifier.verticalScroll(rememberScrollState()))
+    weeklyBudgetReview?.let { shown ->
+        val panel=AssistantPanelCallbacks(shown,{weeklyBudgetReview},{weeklyBudgetOwnerCurrent(shown.owner)})
+        val dismissBudget=panel.action {weeklyBudgetReview=null}
+        ModalBottomSheet(onDismissRequest=dismissBudget,sheetState=rememberModalBottomSheetState(skipPartiallyExpanded=true)) {
+            WeeklyBudgetSheet2027(shown.value,onSave={ intent ->
+                if(panel.isCurrent())scope.launch {
+                    val lease=vm.repo.beginAssistantCommit(conversation, send = false)
+                    try {
+                        val rows=withContext(Dispatchers.IO) {vm.repo.current()}
+                        val source=rows.singleOrNull {it.kind=="assistant_turn" && it.entity==shown.source.id && !it.deleted}
+                            ?.let {runCatching {Codec.json.decodeFromString(AssistantTurn.serializer(),it.payload)}.getOrNull()}
+                        if(source==null || source!=shown.source || shown.action !in source.actions || !vm.repo.assistantCommitCurrent(lease))return@launch
+                        panel.run {
+                            weeklyBudgetReview=null
+                            vm.prepareCapabilityAction(CapabilityRequest.ReplaceWeeklyBudget(intent.budget.minutesByDay.takeIf {it.isNotEmpty()}))
+                        }
+                    } catch(cancelled:kotlinx.coroutines.CancellationException) {throw cancelled}
+                    catch(_:Exception) {if(panel.isCurrent())vm.message.value="Les sources du budget ont changé ou sont indisponibles. Rouvre sa revue."}
+                    finally {vm.repo.closeAssistantCommit(lease)}
+                }
+            },onCancel=dismissBudget,modifier=Modifier.verticalScroll(rememberScrollState()))
         }
     }
-    if (showAlerts) AlertsSheet(vm, state, { showAlerts = false }) { completing = it; showAlerts = false }
+
+    if (showAlerts) {
+        val shownOwner = alertsOwner
+        AlertsSheet(vm, state, { if (alertsOwner === shownOwner) { showAlerts = false; alertsOwner = null } },
+            onComplete = ::openCompletion, isCurrent = { showAlerts && shownOwner != null && completionOwnerCurrent(shownOwner) })
+    }
     if (readinessOpen) ReadinessSheet(readiness, { readinessOpen = false; navigate(AssistantNavigation("assistant-settings")) }) { readinessOpen = false }
-    whyTurn?.let { turn -> WhySheet(turn) { whyTurn = null } }
-    diagnosticTurn?.let { turn -> TurnDiagnosticSheet(turn) { diagnosticTurn = null } }
-    completing?.let { activity ->
-        ActivityForm(activity, state.activities, { completing = null }) { confirmed ->
-            vm.saveActivity(confirmed) { completing = null }
+    whyTurn?.let { shown -> WhySheet(shown.value,AssistantPanelCallbacks(shown,{whyTurn}).action {whyTurn=null}) }
+    diagnosticTurn?.let { shown -> TurnDiagnosticSheet(shown.value,AssistantPanelCallbacks(shown,{diagnosticTurn}).action {diagnosticTurn=null}) }
+    completing?.let { request ->
+        key(conversation, request) {
+            AssistantActivityCompletionHost(vm, state, request,
+                isCurrent = { completing === request && completionFormOwnerCurrent(request.owner) },
+                dismiss = { if (completing === request) completing = null },
+                openSaved = { id -> navigate(AssistantNavigation("activity", id)) })
         }
     }
     onDemandState?.let { demand ->
-        ModalBottomSheet(onDismissRequest = { vm.closeAssistantOnDemand() }) {
+        val panel=AssistantPanelCallbacks(demand,{vm.assistantOnDemand.value},{vm.assistantOnDemandOwner.value==conversation && vm.assistantConversation.value==conversation})
+        val closeDemand=panel.action {vm.closeAssistantOnDemand()}
+        ModalBottomSheet(onDismissRequest = closeDemand) {
             SessionSwitchSheetContent(
-                navigate = onSessionSwitchAction, openOutdoor = { navigate(AssistantNavigation("routes")) },
+                navigate = {if(panel.isCurrent())onSessionSwitchAction(it)}, openOutdoor = {if(panel.isCurrent())navigate(AssistantNavigation("routes"))},
                 pack = vm.pack, facts = onDemandFacts(state, false), bodyweightOnly = demand.fullEquipment == false,
                 initialState = demand,
                 retention = vm.assistantSessionSwitchRetention,
-                onClose = { vm.closeAssistantOnDemand() },
+                onClose = closeDemand,
                 onStart = { session, view, done ->
                     val owner = conversation
-                    vm.startOnDemand(session, vm.pack, onDemandFacts(state, false), view,
+                    if(panel.isCurrent())vm.startOnDemand(session, vm.pack, onDemandFacts(state, false), view,
                         view.consultation.proposal.request.bodyweightOnly,
-                        onError = { done(false, it) }, onSaved = {
-                            if (vm.assistantOnDemandOwner.value == owner && vm.assistantOnDemand.value == demand) {
+                        onError = { if(panel.isCurrent())done(false, it) }, onSaved = {
+                            if (vm.assistantOnDemandOwner.value == owner && panel.isCurrent()) {
                                 done(true, null)
-                                vm.closeAssistantOnDemand()
+                                closeDemand()
                                 onSessionSwitchAction(com.programmesport.experience.training.OnDemandAction2027.RESUME_SESSION)
                             }
                         })
@@ -460,56 +1047,70 @@ private fun AssistantScreenWithSwitch(
             )
         }
     }
-    review?.let { (turn, proposal) ->
-        AssistantReviewDialog(proposal, state.goals, { review = null }) { reviewed ->
-            awaitingRoadmapFor = reviewed.intents.filterIsInstance<AssistantIntent.RunningGoal>()
-                .firstOrNull { it.planRequested && it.request.targetSeconds != null }?.request
+    review?.let { shown ->
+        val (turn,proposal)=shown
+        val panel=AssistantPanelCallbacks(shown,{review},{conversation==vm.assistantConversation.value})
+        AssistantReviewDialog(proposal, state.goals, panel.action {review=null}) { reviewed ->
+            if(!panel.isCurrent())return@AssistantReviewDialog
+            val openRoadmap = reviewed.intents.filterIsInstance<AssistantIntent.RunningGoal>()
+                .any { it.planRequested && it.request.targetSeconds != null }
+            val owner = conversation
             vm.confirmAssistant(reviewed, turn.id) {
-                review = null
-                reload++
+                if (vm.assistantConversation.value == owner && panel.isCurrent()) {
+                    review = null
+                    reload++
+                    if (openRoadmap) awaitingGoalReceipt = turn.id
+                }
             }
         }
     }
 }
 
-/**
- * Faits de disponibilité connus sur cette branche : activation, installation, téléchargement, préparation,
- * écriture ; une réponse du modèle **dans ce processus** prouve l'inférence ; le dernier échec du modèle
- * vient de la dernière réponse de repli. À la convergence, `AssistantRuntimeEvidence` (Work) remplit
- * vérification, moteur, modèle chargé et inférence sans changer l'écran (relais CW-ASSISTANT-007).
- */
+/** The installed local model comes first; Nano keeps its own observed fallback status. */
 @Composable
-private fun assistantReadiness(vm: AppModel, settings: Settings, generating: Boolean):
-    com.programmesport.experience.assistant.ReadinessScene {
-    val runtime = vm.localAssistant
-    val preparing by runtime.preparing.collectAsState()
-    val model by runtime.selected.collectAsState()
-    val stage by runtime.downloadStage.collectAsState()
-    val received by runtime.downloadBytes.collectAsState()
-    val target = remember(stage) { runtime.requiredBytes() }
-    val downloading = stage == "downloading" || stage == "verifying" || stage == "resolving"
-    val observed by runtime.runtimeEvidence.collectAsState()
-    val evidence = observed.takeIf { it.modelId == model.id } ?: AssistantRuntimeEvidence(model.id)
-    return com.programmesport.experience.assistant.AssistantReadiness.scene(com.programmesport.experience.assistant.ReadinessFacts(
-        enabled = settings.localAssistantEnabled,
-        modelTitle = model.title,
-        downloadPercent = if (downloading) (if (target > 0) ((received * 100) / target).toInt().coerceIn(0, 100) else 0) else null,
-        awaitingConfirmation = stage == "awaiting-confirmation",
-        filePresent = evidence.filePresent,
-        installationVerified = evidence.installationVerified,
-        engineAvailable = evidence.engineAvailable,
-        modelLoaded = evidence.modelLoaded,
-        preparing = preparing,
-        inferenceOperational = evidence.inferenceOperational,
-        generating = generating,
-        failure = evidence.failure?.name,
-    ))
+private fun assistantReadiness(vm: AppModel, settings: Settings, generating: Boolean, installedModel: String?):
+    ReadinessScene {
+    val availability by vm.nanoAssistant.availability.collectAsState()
+    val preparation by vm.nanoAssistant.preparation.collectAsState()
+    val status = nanoAvailabilityFr(availability, preparation.active)
+    val enabled = settings.localAssistantEnabled
+    val installing = preparation.active || availability == NanoAssistant.Availability.DOWNLOADING
+    val available = installedModel != null || availability == NanoAssistant.Availability.AVAILABLE
+    val label = installedModel?.let { "$it · installé" } ?: "Gemini Nano · $status"
+    val phase = when {
+        !enabled -> ReadinessPhase.DISABLED
+        generating -> ReadinessPhase.WRITING
+        available -> ReadinessPhase.READY_UNPROVEN
+        installing -> ReadinessPhase.INSTALLING
+        availability == NanoAssistant.Availability.DOWNLOADABLE -> ReadinessPhase.NOT_INSTALLED
+        availability == NanoAssistant.Availability.UNKNOWN -> ReadinessPhase.VERIFY
+        else -> ReadinessPhase.FAILED
+    }
+    return ReadinessScene(
+        phase = phase,
+        chipFr = if (!enabled) "IA locale désactivée" else if (generating) "Réponse en cours" else label,
+        headlineFr = if (!enabled) "IA locale désactivée" else if (generating) "Réponse en cours" else label,
+        bodyFr = when {
+            !enabled -> "Aucun modèle du téléphone ne répond tant que l’IA locale est désactivée."
+            generating -> "Ton message est en cours de traitement."
+            installedModel != null -> "Le fichier de $installedModel est installé. Une conversation vérifiera son fonctionnement ; Gemini Nano pourra prendre le relais."
+            installing -> "La préparation est en cours sur ce téléphone."
+            available -> "Le service signale Gemini Nano disponible sur ce téléphone."
+            else -> "Vérifie la disponibilité dans les réglages de l’Assistant. Aucun téléchargement ne démarre sans ton accord."
+        },
+        meanwhileFr = "L’application peut toujours calculer et consulter les fiches terrain sans modèle.",
+        steps = emptyList(),
+        actionFr = if (enabled && (available || installing || generating)) null else "Réglages",
+        action = if (enabled && (available || installing || generating)) ReadinessAction.NONE
+            else ReadinessAction.OPEN_SETTINGS,
+        banner = !enabled || (!available && !generating),
+    )
 }
 
 @Composable
 private fun AssistantTopBar(
-    subtitle: String,
     onSubtitle: () -> Unit = {},
+    responderPicker: @Composable () -> Unit,
     dismiss: () -> Unit,
     onNewConversation: () -> Unit,
     onOpenConversations: () -> Unit,
@@ -522,16 +1123,17 @@ private fun AssistantTopBar(
         Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        TextButton(dismiss, modifier = Modifier.testTag("assistant-back")) { Text("←") }
+        IconButton(dismiss, modifier = Modifier.testTag("assistant-back")) { Icon(SportIcons.Back, "Retour") }
         Column(Modifier.weight(1f)) {
             Text("Assistant", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold, maxLines = 1)
-            Text(subtitle, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1, modifier = Modifier.clickable(onClickLabel = "Où en est le modèle", onClick = onSubtitle).testTag("assistant-status"))
         }
         TextButton(onNewConversation, modifier = Modifier.testTag("assistant-new")) { Text("Nouveau") }
         Box {
-            TextButton({ menu = true }, modifier = Modifier.testTag("assistant-menu")) { Text("⋮") }
+            IconButton({ menu = true }, modifier = Modifier.testTag("assistant-menu")) { Icon(SportIcons.More, "Plus d'options") }
             DropdownMenu(menu, { menu = false }) {
+                responderPicker()
+                DropdownMenuItem(text={Text("Modèle sur ce téléphone")},
+                    onClick={menu=false;onSubtitle()},modifier=Modifier.testTag("assistant-status"))
                 DropdownMenuItem(
                     text = { Text("Fils de discussion") },
                     onClick = { menu = false; onOpenConversations() },
@@ -566,7 +1168,7 @@ private fun SuggestionGroup(title: String, suggestions: List<String>, onSuggesti
                 Row(Modifier.padding(horizontal = 18.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text(suggestion, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
-                    Text("↗", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+                    Icon(SportIcons.ChevronForward, null, tint = MaterialTheme.colorScheme.primary)
                 }
             }
         }
@@ -605,6 +1207,8 @@ internal fun ChatThread(
      * l'attente muette : jamais une bulle vide sans recours pendant que le modèle prépare.
      */
     onStop: (() -> Unit)? = null,
+    /** Lecture paresseuse du texte en cours : seule la bulle de rédaction se recompose à chaque fragment. */
+    streamedText: (() -> String)? = null,
 ) {
     if (history.isEmpty() && !generating && pendingUserText == null && failedText == null) {
         Column(
@@ -619,8 +1223,9 @@ internal fun ChatThread(
                 Text(welcome.introFr, style = MaterialTheme.typography.bodyLarge)
                 Text(welcome.privacyFr, style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("assistant-welcome-privacy"))
             }
-            SuggestionGroup("POUR COMMENCER", welcome.everyday, onSuggestion)
-            welcome.withDataTitleFr?.let { SuggestionGroup(it.uppercase(), welcome.withData, onSuggestion) }
+            SuggestionGroup("Sorties et itinéraires", com.programmesport.experience.assistant.AssistantWelcome.OUTINGS, onSuggestion)
+            SuggestionGroup("Pour commencer", welcome.everyday, onSuggestion)
+            welcome.withDataTitleFr?.let { SuggestionGroup(it, welcome.withData, onSuggestion) }
         }
         return
     }
@@ -706,10 +1311,15 @@ internal fun ChatThread(
         onDispose { checkpoint(); owner.lifecycle.removeObserver(observer) }
     }
     LaunchedEffect(listState) {
-        var userScroll = false; var lastCheckpoint = 0L
+        var observedScroll = false; var lastCheckpoint = 0L
         snapshotFlow { Triple(listState.layoutInfo, listState.isScrollInProgress, currentDragged) }.collect { (info, scrolling, dragging) ->
-            if (dragging) { followLatest = false; userScroll = true }
-            if (userScroll && !scrolling && !dragging) { followLatest = !listState.canScrollForward; userScroll = false }
+            val moving = scrolling || dragging
+            if (dragging) followLatest = false
+            if (moving) observedScroll = true
+            if (observedScroll && !moving) {
+                followLatest = !listState.canScrollForward
+                observedScroll = false
+            }
             if (info.visibleItemsInfo.isNotEmpty()) {
                 reportVisible(info.visibleItemsInfo.mapNotNull { item -> (item.key as? String)?.takeIf { id -> currentHistory.any { it.id == id } } }.toSet())
                 val at = clock()
@@ -718,7 +1328,9 @@ internal fun ChatThread(
         }
     }
     val imeBottom = WindowInsets.ime.getBottom(LocalDensity.current)
-    LaunchedEffect(total, streamed.length / 40, imeBottom, listState.layoutInfo.viewportSize) {
+    val readStreamed: () -> String = streamedText ?: { streamed }
+    val streamedChunk by remember(streamedText, streamed) { derivedStateOf { readStreamed().length / 40 } }
+    LaunchedEffect(total, streamedChunk, imeBottom, listState.layoutInfo.viewportSize) {
         if (positionInitialized && followLatest && !dragged && !listState.isScrollInProgress) latest()
     }
     val lastId = history.lastOrNull()?.id
@@ -762,6 +1374,13 @@ internal fun ChatThread(
                 turn.selectedContext?.let { Text("Contexte joint · ${when(it.kind) { "goal"->"Objectif";"activity"->"Activité";"health_metric"->"Santé";"exercise"->"Exercice";"muscle"->"Muscle";"set"->"Série";"session"->"Séance";"test"->"Test";"route"->"Itinéraire";else->"Période" }}",style=MaterialTheme.typography.labelSmall) }
                 UserBubble(turn.userText)
                 AssistantBubble(turn, diagnostics, onWhy, onDiagnostic)
+                AssistantRouteMemory.byTurn[turn.id]?.let { routes ->
+                    AssistantRouteCards2027(routes) { r -> onAction(AssistantAction(AssistantActions.OPEN_ROUTES, "Ouvrir sur la carte", r.id), turn) }
+                    // Relances en un toucher, seulement sous la dernière réponse.
+                    if (turn.id == lastId && !generating && routes.any { it.points.size >= 2 }) AssistantRouteFollowUps2027(routes.any { it.stage != null }) { label, question ->
+                        onAction(AssistantActions.ask(label, question), turn)
+                    }
+                }
                 if (turn.id == lastId && !generating && turn.actions.isNotEmpty()) ActionRow(turn, onAction)
                 else if(turn.confirmed) {
                     val destinations=turn.actions.filter { it.kind in AssistantActions.savedDestinations }
@@ -770,7 +1389,7 @@ internal fun ChatThread(
             }
         }
         if (pendingUserText != null) item(key = "pending-user") { UserBubble(pendingUserText) }
-        if (generating) item(key = "generating") { StreamingBubble(streamed, onStop) }
+        if (generating) item(key = "generating") { StreamingBubble(readStreamed(), onStop) }
         if (failedText != null) item(key = "failed") {
             Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 UserBubble(failedText)
@@ -823,14 +1442,20 @@ private fun AssistantBubble(
             ) {
                 Column(Modifier.padding(horizontal = 4.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(turn.answer, style = MaterialTheme.typography.bodyLarge)
-                    // D'où vient la réponse quand ce n'est pas le modèle (WC-G46-AI-01) : jamais un repli déguisé en conversation.
-                    com.programmesport.experience.assistant.AssistantReadiness.turnOriginFr(turn.engineReport.engine.name, turn.engineReport.reason.name)?.let { TurnOrigin(it) }
+                    // Lus une fois par tour (pas à chaque recomposition de la conversation).
+                    val responder = remember(turn.id, turn.engineReport) { AssistantResponderChoice.responderFr(turn.engineReport.engine.name, turn.engineReport.modelId, turn.engineReport.backend) }
+                    val sourcesFr = remember(turn.id, turn.engineFacts) { com.programmesport.experience.assistant.AssistantSources.lineFr(turn.engineFacts) }
+                    val explained = remember(turn.id, turn.engineFacts) { turn.engineFacts.any { AssistantHealthAnalysis.VERSION in it || AssistantHealthMetricAnalysis.VERSION in it } }
+                    responder.takeIf {it.isNotBlank()}?.let { label ->
+                            Text(label,style=MaterialTheme.typography.labelSmall,color=MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier=Modifier.testTag("assistant-responder"))
+                        }
                     // Ce que le tour a lu : l'archive Santé n'est jamais lue en silence (AssistantSources).
-                    com.programmesport.experience.assistant.AssistantSources.lineFr(turn.engineFacts)?.let {
+                    sourcesFr?.let {
                         Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.testTag("assistant-sources"))
                     }
-                    if(turn.engineFacts.any { AssistantHealthAnalysis.VERSION in it || AssistantHealthMetricAnalysis.VERSION in it })TextButton(onClick={onWhy(turn)}) { Text("Voir pourquoi") }
+                    if(explained)TextButton(onClick={onWhy(turn)}) { Text("Voir pourquoi") }
                     if (turn.confirmed) Text(turn.receipt.ifBlank { "✓ Enregistré" }, style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.primary)
                 }
@@ -893,7 +1518,9 @@ private fun StreamingBubble(text: String, onStop: (() -> Unit)? = null) {
             if (text.isBlank()) Column(Modifier.padding(horizontal = 16.dp, vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     AssistantOrb2027(Modifier.size(22.dp), thinking = true, description = "Réponse en préparation")
-                    if (prolonged) Text(
+                    val step = AssistantToolProgress.current.collectAsState().value
+                    if (step != null) Text(step, style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("assistant-streaming-step"))
+                    else if (prolonged) Text(
                         "Le modèle local prépare sa réponse (un premier démarrage peut être lent). " +
                             "Tu peux arrêter l'attente et réessayer.",
                         style = MaterialTheme.typography.bodySmall,
@@ -910,12 +1537,15 @@ private fun StreamingBubble(text: String, onStop: (() -> Unit)? = null) {
 internal const val STREAMING_WAIT_BOUND_MS = 20_000L
 
 @Composable
-private fun ErrorBubble(onRetry: () -> Unit) {
+internal fun ErrorBubble(onRetry: () -> Unit) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Start) {
         Surface(color = MaterialTheme.colorScheme.errorContainer, shape = RoundedCornerShape(18.dp, 18.dp, 18.dp, 4.dp),
             modifier = Modifier.widthIn(max = BubbleMax)) {
             Row(Modifier.padding(start = 14.dp, end = 4.dp, top = 2.dp, bottom = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text("Message non traité. Il est conservé.", Modifier.weight(1f, fill = false),
+                Text("Message non traité. Il est conservé.", Modifier.weight(1f, fill = false).semantics {
+                    // Announce the generic failure, without moving focus or reading the private draft.
+                    liveRegion = LiveRegionMode.Polite
+                },
                     color = MaterialTheme.colorScheme.onErrorContainer, style = MaterialTheme.typography.bodyMedium)
                 TextButton(onRetry, modifier = Modifier.testTag("assistant-retry")) { Text("Réessayer") }
             }
@@ -964,7 +1594,9 @@ internal fun Composer(text: String, onTextChange: (String) -> Unit, generating: 
                 minLines = 1,
                 maxLines = 5,
             )
-            if (generating) FilledIconButton(onClick = onStop, modifier = Modifier.testTag("assistant-stop")) { Text("■") }
+            if (generating) FilledIconButton(onClick = onStop, modifier = Modifier.testTag("assistant-stop")) {
+                Text("■", Modifier.clearAndSetSemantics { contentDescription = "Arrêter l'attente" })
+            }
             else FilledIconButton(onClick = onSend, enabled = text.isNotBlank(), modifier = Modifier.size(52.dp).testTag("assistant-send")) {
                 Icon(SportIcons.Resume, contentDescription = "Envoyer le message")
             }
@@ -1053,27 +1685,27 @@ internal fun turnDiagnostic(turn: AssistantTurn): String {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun AlertsSheet(vm: AppModel, state: Snapshot, dismiss: () -> Unit, onComplete: (Activity) -> Unit) {
+private fun AlertsSheet(vm: AppModel, state: Snapshot, dismiss: () -> Unit, onComplete: (Activity) -> Unit, isCurrent: () -> Boolean) {
     ModalBottomSheet(onDismissRequest = dismiss) {
         Column(Modifier.padding(horizontal = 20.dp).padding(bottom = 24.dp).verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            AssistantAlerts(vm, state, onComplete)
+            AssistantAlerts(vm, state, onComplete, isCurrent)
         }
     }
 }
 
 @Composable
-private fun AssistantAlerts(vm: AppModel, state: Snapshot, onComplete: (Activity) -> Unit) {
+private fun AssistantAlerts(vm: AppModel, state: Snapshot, onComplete: (Activity) -> Unit, isCurrent: () -> Boolean) {
     val conflicts = state.activities.filter { it.reviewState == ReviewState.TO_REVIEW }
     if (conflicts.isNotEmpty()) Panel("Conflits à arbitrer") {
-        Empty("Les valeurs ne sont jamais moyennées. Choisissez la mesure à conserver ; les observations brutes et leurs provenances restent enregistrées.")
+        Empty("Choisis la mesure à garder. Aucune moyenne n'est faite, et toutes les mesures d'origine restent enregistrées.")
         conflicts.forEach { activity ->
             Text("${assistantSportLabel(activity.sport)} · ${date(activity.at)}", style = MaterialTheme.typography.titleSmall)
             for ((field, values) in activity.conflicts) {
                 Empty(if (field == "distanceM") "Distances incompatibles" else "Durées incompatibles")
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     values.forEach { value ->
-                        OutlinedButton({ vm.saveActivity(ActivityFusion.resolveConflict(activity, field, value, System.currentTimeMillis())) }, Modifier.weight(1f)) {
+                        OutlinedButton({ if (isCurrent()) vm.saveActivity(activity, ActivityFusion.resolveConflict(activity, field, value, System.currentTimeMillis())) }, Modifier.weight(1f)) {
                             Text(if (field == "distanceM") "${number(value / 1000)} km" else "${number(value / 60)} min")
                         }
                     }
@@ -1085,10 +1717,10 @@ private fun AssistantAlerts(vm: AppModel, state: Snapshot, onComplete: (Activity
     if (planned.isNotEmpty()) Panel("Activités prévues") {
         planned.forEach { activity ->
             Text("${assistantSportLabel(activity.sport)} · ${date(activity.at)}", style = MaterialTheme.typography.titleSmall)
-            Empty("Aucun volume, crédit, fatigue ou progression tant que la réalisation n’est pas confirmée.")
+            Empty("Rien ne compte dans ta progression tant que la séance n’est pas confirmée.")
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton({ vm.prepareCapabilityAction(CapabilityRequest.CancelPlannedActivity(activity.id)) }, Modifier.weight(1f)) { Text("Annuler") }
-                Button({ onComplete(activity.copy(state = ActivityState.COMPLETED, at = System.currentTimeMillis())) }, Modifier.weight(1f)) { Text("Réalisée") }
+                OutlinedButton({ if (isCurrent()) vm.prepareCapabilityAction(CapabilityRequest.CancelPlannedActivity(activity.id)) }, Modifier.weight(1f)) { Text("Annuler") }
+                Button({ if (isCurrent()) onComplete(activity) }, Modifier.weight(1f).testTag("assistant-planned-realize:${activity.id}")) { Text("Réalisée") }
             }
         }
     }
@@ -1184,5 +1816,26 @@ private fun ConversationListSheet(vm: AppModel, current: String, dismiss: () -> 
                 }, Modifier.weight(1f)) { Text("Supprimer") }
             }
         }
+    }
+}
+
+/** Le choix de l'IA qui répond (campagne S25+) et, dessous, ce que la dernière décision a été, en clair. */
+@Composable
+private fun AssistantResponderPicker(vm: AppModel, enabled: Boolean) {
+    val forced by vm.assistantForced.collectAsState()
+    val note by vm.assistantRoutingNote.collectAsState()
+    var open by remember { mutableStateOf(false) }
+    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Box {
+            AssistChip({ if (enabled) open = true }, { Text("IA : " + AssistantResponderChoice.labelFr(forced)) },
+                modifier = Modifier.heightIn(min = 48.dp).testTag("assistant-responder-picker"))
+            DropdownMenu(open, { open = false }) {
+                AssistantResponderChoice.options.forEach { o ->
+                    DropdownMenuItem(text = { Text(o.labelFr + if (o.id == forced) "  ✓" else "") },
+                        onClick = { open = false; vm.forceResponder(o.id) }, modifier = Modifier.testTag("assistant-responder-${o.id}"))
+                }
+            }
+        }
+        note?.let { Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("assistant-routing-note")) }
     }
 }

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.D29CloudBudgetCommitTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:21:10.738Z" hostname="9539f5c5dc39" time="0.151">
+  <properties/>
+  <testcase name="aReturnedCeilingChangeIsReadableOrTheUnconfirmedWriteIsRefused[34]" classname="com.programmesport.adaptive.D29CloudBudgetCommitTest" time="0.029"/>
+  <testcase name="anUnconfirmedBudgetNeverReachesEitherProviderConnection[34]" classname="com.programmesport.adaptive.D29CloudBudgetCommitTest" time="0.039"/>
+  <testcase name="aReturnedReservationIsReadableOrTheUnconfirmedWriteIsRefused[34]" classname="com.programmesport.adaptive.D29CloudBudgetCommitTest" time="0.013"/>
+  <testcase name="aReturnedCeilingChangeIsReadableOrTheUnconfirmedWriteIsRefused" classname="com.programmesport.adaptive.D29CloudBudgetCommitTest" time="0.023"/>
+  <testcase name="anUnconfirmedBudgetNeverReachesEitherProviderConnection" classname="com.programmesport.adaptive.D29CloudBudgetCommitTest" time="0.026"/>
+  <testcase name="aReturnedReservationIsReadableOrTheUnconfirmedWriteIsRefused" classname="com.programmesport.adaptive.D29CloudBudgetCommitTest" time="0.016"/>
+  <system-out><![CDATA[D29_BUDGET_ACK stage=ceiling outcome=confirmed_by_fresh_reader
+D29_BUDGET_ACK stage=reservation outcome=confirmed_by_fresh_reader
+D29_BUDGET_ACK stage=ceiling outcome=confirmed_by_fresh_reader
+D29_BUDGET_ACK stage=reservation outcome=confirmed_by_fresh_reader
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

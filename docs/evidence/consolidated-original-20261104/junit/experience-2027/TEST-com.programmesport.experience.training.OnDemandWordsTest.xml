@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.experience.training.OnDemandWordsTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:09:23.250Z" hostname="9539f5c5dc39" time="0.005">
+  <properties/>
+  <testcase name="aSingleContinuousCardioStepIsDosedInOneGo" classname="com.programmesport.experience.training.OnDemandWordsTest" time="0.0"/>
+  <testcase name="anUnknownSentenceIsShownOnceInSmallAndTheCalculationOnlyInDiagnostics" classname="com.programmesport.experience.training.OnDemandWordsTest" time="0.001"/>
+  <testcase name="anUnknownRefusalInventsNothingAndARedFlagRemovesEveryAction" classname="com.programmesport.experience.training.OnDemandWordsTest" time="0.0"/>
+  <testcase name="aKnownRefusalLeadsToAnAction" classname="com.programmesport.experience.training.OnDemandWordsTest" time="0.001"/>
+  <testcase name="aSessionIsNamedByItsDisciplineAndItsTypeNeverOnDemandNorRuck" classname="com.programmesport.experience.training.OnDemandWordsTest" time="0.002"/>
+  <testcase name="aConfirmationHoldsForThisSessionOnlyAndTheBagIsSaidSafely" classname="com.programmesport.experience.training.OnDemandWordsTest" time="0.001"/>
+  <testcase name="theGapWithTheChosenDurationOnlyWhenItExists" classname="com.programmesport.experience.training.OnDemandWordsTest" time="0.0"/>
+  <testcase name="aStepSaysItsActivityAndItsRoleAndEasyOnlyForAnEasyRun" classname="com.programmesport.experience.training.OnDemandWordsTest" time="0.0"/>
+  <testcase name="theVolumeBasisSaysWhyThisDurationInOneLine" classname="com.programmesport.experience.training.OnDemandWordsTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

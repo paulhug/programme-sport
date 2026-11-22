@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+set -euo pipefail
+available_kib=$(df -Pk /workspace | awk 'NR==2 {print $4}')
+if (( available_kib < 1572864 )); then echo "INFRA_INSUFFICIENT_SPACE_${available_kib}"; exit 70; fi
+export SAMSUNG_SDK_AAR=/workspace/sport-build/private-sdk/samsung-health-data-api-1.1.0.aar
+exec bash /tmp/d39-personal-readers-gradle.sh :engine-core:test --tests com.programmesport.BodyCompositionPersonalReaderTest

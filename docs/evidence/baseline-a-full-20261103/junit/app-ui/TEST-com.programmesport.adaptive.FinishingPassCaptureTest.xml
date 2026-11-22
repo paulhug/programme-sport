@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.FinishingPassCaptureTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:25:12.513Z" hostname="9539f5c5dc39" time="2.291">
+  <properties/>
+  <testcase name="musclesDark" classname="com.programmesport.adaptive.FinishingPassCaptureTest" time="0.173"/>
+  <testcase name="musclesLarge" classname="com.programmesport.adaptive.FinishingPassCaptureTest" time="0.159"/>
+  <testcase name="dark" classname="com.programmesport.adaptive.FinishingPassCaptureTest" time="0.652"/>
+  <testcase name="large" classname="com.programmesport.adaptive.FinishingPassCaptureTest" time="0.581"/>
+  <testcase name="light" classname="com.programmesport.adaptive.FinishingPassCaptureTest" time="0.535"/>
+  <testcase name="muscles" classname="com.programmesport.adaptive.FinishingPassCaptureTest" time="0.186"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

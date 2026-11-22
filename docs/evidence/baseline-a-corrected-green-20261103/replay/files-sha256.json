@@ -1,0 +1,22 @@
+{
+  "phase2-exit.json": "cd822fdff3db9363e97013a10da13a26721abddec7005be0abbc3d1d10f310d3",
+  "phase2-command.json": "a34c8c14325849e086744f4c2ad7dd76d35e102750da181af97fc13156c275d4",
+  "source-after.json": "3419f72741cc675d13f339cb45ee259d23b0aa96ab3f9a9b88f61aa4470b8490",
+  "source-before.json": "67cc54b21dd9502cdb36a299d3ac45338dcaaa29b1b7e8a2d7eeb837e228a477",
+  "targeted-selection.json": "2e8868e6adae965852e7fd4028441c93324ba1d22145a7c6429d38e63abdc45f",
+  "phase2.log": "d55093eab090657ada3e246794c05980a2850511dd8b9e8bd7d8b7f80d179e01",
+  "SUMMARY.json": "fab0746c35270c858c7da2835194c8adef081cde36eea185a8ef177102400ab3",
+  "lint/lint-results-debug.xml": "37c241274ea5b4232cada777ae934971109b51e018c6b98bff146524d1a0b2b2",
+  "lint/lint-results-debug.html": "c15fda2b93327819300e66816b029617c2610e87b249201f19ec796cc65984b6",
+  "lint/lint-results-debug.txt": "66af573f0a96f394b7a5ed23ab18b0d5a4da036ee0c882504e9b1c83917f2dfb",
+  "lint/lint-results-debug.sarif": "2a86addfc37a4b26d1270708f9d8cd16e9358dcf10411499ec3a2b6c4a3f0ed1",
+  "junit/app-ui/TEST-com.programmesport.adaptive.RunSessionSheetJourneyTest.xml": "b09c7ef7ea0fcddd67375a3d1207bc901ab1a7fff046ffd980a889d74dfb142d",
+  "junit/app-ui/TEST-com.programmesport.adaptive.GoalLifecycleJourneyTest.xml": "d735c02cab7da38a485c823a00b63707374f4cd828cf32673374d5da2650ef11",
+  "junit/app-ui/TEST-com.programmesport.adaptive.ExtendedRunningJourneyTest.xml": "44780e2c35e2753ea3d95cf1c561735be0f998217413aa90648689c629a55fc5",
+  "junit/app-ui/TEST-com.programmesport.adaptive.DetailedBodyJourneyTest.xml": "87ce2adbf0f31184e437cee00e2817469a09b7721368e6b6d6ad12489972f15c",
+  "junit/app-ui/TEST-com.programmesport.adaptive.FeatureDiscoveryJourneyTest.xml": "5e8505955c106b893ce32376ee418bff61a811c8c2d85d0c9ff07b89d15b7695",
+  "junit/app-ui/TEST-com.programmesport.adaptive.RunningGoalsJourneyTest.xml": "e8cd7faaf7780180db7628434c135bb93996a5c124a557c408fb11ac1eb5514b",
+  "junit/app-ui/TEST-com.programmesport.adaptive.AuditResetIntegrationTest.xml": "3951bba80019c2da99979517f47e42d87c7c09a4862ef3a53f4b93ccff4b4470",
+  "junit/app-ui/TEST-com.programmesport.adaptive.WorkoutStudioSportJourneysTest.xml": "40a8a83978a66eb35e951a92046888fe6cd8d3b9120f03efe526e00ca8348977",
+  "junit/app-ui/TEST-com.programmesport.adaptive.RunningBenchmarkJourneyTest.xml": "9d73d54d30594e02650688621af2d503b81e2697416ec1a6c1a10bbfbc37d885"
+}

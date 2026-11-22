@@ -72,8 +72,8 @@ internal fun StudioFrame(
                     Column(Modifier.weight(1f)) {
                         // Grand texte : un titre court et l'état sur une ligne, pour laisser la place au contenu.
                         val large = largeText()
-                        FitText(if (large) "Studio" else "Composer une séance", MaterialTheme.typography.titleLarge,
-                            Modifier.semantics { heading(); contentDescription = "Studio · Composer une séance" }, fontWeight = FontWeight.SemiBold)
+                        FitText("Ma séance libre", MaterialTheme.typography.titleLarge,
+                            Modifier.semantics { heading(); contentDescription = "Composer ma séance libre" }, fontWeight = FontWeight.SemiBold)
                         Text(statusFr, maxLines = if (large) 1 else 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                             style = MaterialTheme.typography.labelMedium, color = if (saveFailed) MaterialTheme.colorScheme.error
                             else MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("studio-draft-status")
@@ -100,7 +100,7 @@ internal fun StudioFrame(
 internal fun StudioSummaryCard(summary: StudioSummary2027, nameField: @Composable () -> Unit, intention: @Composable () -> Unit) {
     Surface(shape = RoundedCornerShape(28.dp), color = MaterialTheme.colorScheme.secondaryContainer, modifier = Modifier.fillMaxWidth().testTag("studio-summary")) {
         Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text("TA SÉANCE", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSecondaryContainer, fontWeight = FontWeight.SemiBold)
+            Text("Ta séance", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSecondaryContainer, fontWeight = FontWeight.SemiBold)
             nameField()
             if (summary.empty) Text("Rien n’est encore composé. Ajoute un mouvement du catalogue ou une phase guidée.",
                 style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSecondaryContainer)
@@ -153,8 +153,7 @@ internal fun StudioSection(titleFr: String, detailFr: String? = null, content: @
 /** Une carte calme qui regroupe des champs liés (dose, exécution, charge). */
 @Composable
 internal fun StudioPanel(titleFr: String, icon: ImageVector? = null, tag: String? = null, content: @Composable ColumnScope.() -> Unit) {
-    Surface(shape = RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.surfaceContainerLow,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant), modifier = Modifier.fillMaxWidth().let { if (tag != null) it.testTag(tag) else it }) {
+    Surface(shape = RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.surfaceContainer, modifier = Modifier.fillMaxWidth().let { if (tag != null) it.testTag(tag) else it }) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 icon?.let { Icon(it, null, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.secondary) }

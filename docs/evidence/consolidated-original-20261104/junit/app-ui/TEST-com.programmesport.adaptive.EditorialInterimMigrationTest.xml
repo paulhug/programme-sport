@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.EditorialInterimMigrationTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:22:04.825Z" hostname="9539f5c5dc39" time="0.198">
+  <properties/>
+  <testcase name="committedBeforeCleanupRetryImportsExactlyAndColdRepositoryKeepsTheWinner" classname="com.programmesport.adaptive.EditorialInterimMigrationTest" time="0.085"/>
+  <testcase name="corruptionWrongTypeConflictsAndTombstonesNeverPartiallyImportOrClearTheSource" classname="com.programmesport.adaptive.EditorialInterimMigrationTest" time="0.045"/>
+  <testcase name="aStaleWriterDuringImportIsDetectedAndNeitherVersionIsDiscarded" classname="com.programmesport.adaptive.EditorialInterimMigrationTest" time="0.033"/>
+  <testcase name="ambiguousWeeklyDuplicatesAndFutureVersionsAreRefusedAndErasureDisablesStaleImport" classname="com.programmesport.adaptive.EditorialInterimMigrationTest" time="0.029"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

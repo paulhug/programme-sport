@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.ActionJourneyP4Test" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:11:47.050Z" hostname="9539f5c5dc39" time="6.034">
+  <properties/>
+  <testcase name="confirmationIsOneUseAndRecreatedGatewayCannotConsumeOldPermit" classname="com.programmesport.adaptive.ActionJourneyP4Test" time="5.061"/>
+  <testcase name="activeSessionRefusesPlanningMutationAndKeepsSessionIntact" classname="com.programmesport.adaptive.ActionJourneyP4Test" time="0.139"/>
+  <testcase name="changedGoalAndCancelledActivityRejectOldReviewWithoutWrites" classname="com.programmesport.adaptive.ActionJourneyP4Test" time="0.097"/>
+  <testcase name="cancellationViaCopilotAndUiPreservesDateSourcesAndUndo" classname="com.programmesport.adaptive.ActionJourneyP4Test" time="0.198"/>
+  <testcase name="contradictoryChangePreventsUndoRatherThanClaimingSuccess" classname="com.programmesport.adaptive.ActionJourneyP4Test" time="0.075"/>
+  <testcase name="databaseFailureRollsBackAndConsumesTheConfirmation" classname="com.programmesport.adaptive.ActionJourneyP4Test" time="0.111"/>
+  <testcase name="consentRevocationInvalidatesEvenNonHealthActionAndNoPermitIsNoWrite" classname="com.programmesport.adaptive.ActionJourneyP4Test" time="0.068"/>
+  <testcase name="pauseUiAndCopilotShareDraftAndExactUndo" classname="com.programmesport.adaptive.ActionJourneyP4Test" time="0.12"/>
+  <testcase name="genericCancellationRequiresExactlyOnePlannedActivity" classname="com.programmesport.adaptive.ActionJourneyP4Test" time="0.063"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

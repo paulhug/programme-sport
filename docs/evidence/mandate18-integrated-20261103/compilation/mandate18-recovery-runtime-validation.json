@@ -1,0 +1,14 @@
+{
+  "Source": "d5508548576cb00913c93b6919eb8e530cfc8a35",
+  "Tree": "528d396eae4c7d10b9ca2f5d53329796833b85d1",
+  "UnexpectedMissingClasspath": 0,
+  "OfficialSamsungSdkInGeneratedBuildConfig": true,
+  "ActualContentJar": "C:\\Users\\emman\\AppData\\Local\\Temp\\e27-source18-20261103\\content\\build\\libs\\content.jar",
+  "ActualContentSha256": "64f5df2a490bab8d3d687149062c01b0d71e7dad4b40d71fc19037434e79b5fb",
+  "PinnedSha256": "64f5df2a490bab8d3d687149062c01b0d71e7dad4b40d71fc19037434e79b5fb",
+  "Match": true,
+  "RuntimeExports": 7,
+  "DataLocalUnitRuntimeExported": true,
+  "ApksBuilt": false,
+  "DeviceTestsExecuted": 0
+}

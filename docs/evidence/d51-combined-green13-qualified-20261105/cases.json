@@ -1,0 +1,67 @@
+[
+  {
+    "class": "com.programmesport.adaptive.BenchmarkHealthLabelsTest",
+    "name": "todaysLocalIntervalOmitsSecondsOffsetAndDate",
+    "status": "PASS"
+  },
+  {
+    "class": "com.programmesport.adaptive.BenchmarkHealthLabelsTest",
+    "name": "midnightUsesTheLocalDayAndNamesOnlyTheNonTodayBoundary",
+    "status": "PASS"
+  },
+  {
+    "class": "com.programmesport.adaptive.BenchmarkHealthLabelsTest",
+    "name": "yesterdayKeepsItsDateWithoutChangingTheWindow",
+    "status": "PASS"
+  },
+  {
+    "class": "com.programmesport.adaptive.BenchmarkHealthLabelsTest",
+    "name": "absentHeartRateHasNoLabelAndPresentHeartRateIsSpelledOut",
+    "status": "PASS"
+  },
+  {
+    "class": "com.programmesport.adaptive.BenchmarkHealthLabelsTest",
+    "name": "onlyAnActuallyDeclaredWatchAddsTheWatchMention",
+    "status": "PASS"
+  },
+  {
+    "class": "com.programmesport.adaptive.BenchmarkHealthJourneyTest",
+    "name": "lateMeasuresRequireAnExplicitUseAndNeverReplaceManualOrCorrectedInput",
+    "status": "PASS"
+  },
+  {
+    "class": "com.programmesport.BenchmarkHealthMeasuresTest",
+    "name": "fixedDistanceProtocolDoesNotInventPrescribedDistance",
+    "status": "PASS"
+  },
+  {
+    "class": "com.programmesport.BenchmarkHealthMeasuresTest",
+    "name": "otherSourceGapOverlapAndNonFiniteAreRejected",
+    "status": "PASS"
+  },
+  {
+    "class": "com.programmesport.BenchmarkHealthMeasuresTest",
+    "name": "stopLateStillMeasuresFirstTwelveMinutesAndClockMismatchRefuses",
+    "status": "PASS"
+  },
+  {
+    "class": "com.programmesport.BenchmarkHealthMeasuresTest",
+    "name": "exactPartitionSameSourceProposesAndPreservesZero",
+    "status": "PASS"
+  },
+  {
+    "class": "com.programmesport.BenchmarkHealthMeasuresTest",
+    "name": "associationToleranceNeverExtendsTheMeasuredWindow",
+    "status": "PASS"
+  },
+  {
+    "class": "com.programmesport.BenchmarkHealthMeasuresTest",
+    "name": "longSessionTotalIsNeverProrated",
+    "status": "PASS"
+  },
+  {
+    "class": "com.programmesport.BenchmarkHealthMeasuresTest",
+    "name": "sessionBeforeDistanceIsUnknownRatherThanZero",
+    "status": "PASS"
+  }
+]

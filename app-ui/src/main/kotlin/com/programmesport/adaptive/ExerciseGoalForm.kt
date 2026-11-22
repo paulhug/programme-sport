@@ -5,129 +5,153 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.programmesport.*
-import java.util.UUID
 
 @Composable
-fun ExerciseGoalForm(old:Goal?,pack:Pack,inventory:List<Equipment>,dismiss:()->Unit,save:(Goal)->Unit) =
-    ExerciseGoalForm(old,null,pack,inventory,dismiss,save)
+fun ExerciseGoalForm(old: Goal?, pack: Pack, inventory: List<Equipment>, dismiss: () -> Unit, save: (Goal) -> Unit) =
+    ExerciseGoalForm(old, null, pack, inventory, dismiss, save)
 
-/**
- * [seed] pré-remplit un **nouvel** objectif depuis un protocole de référence (Programmes 2027,
- * « Viser un objectif ») : exercice, mesure et fenêtre identiques à ce que le test mesure, pour que
- * ses résultats alimentent l'objectif. Fermer sans rien changer ne demande pas de confirmation.
- */
+/** The seed is an explicit protocol choice; an unseeded creation never selects an exercise for the user. */
 @Composable
-fun ExerciseGoalForm(old:Goal?,seed:ExerciseGoalSpec?,pack:Pack,inventory:List<Equipment>,dismiss:()->Unit,save:(Goal)->Unit) {
-    val existing=old?.exerciseTarget ?: seed?.takeIf { s -> old==null && pack.exercises.any { it.id==s.exercise } }
-    var query by rememberSaveable { mutableStateOf("") }
-    var exerciseId by rememberSaveable { mutableStateOf(existing?.exercise ?: "pullup") }
-    val exercise=pack.exercises.first { it.id==exerciseId }
-    var name by rememberSaveable { mutableStateOf(old?.name ?: "") }
-    var measure by rememberSaveable { mutableStateOf(existing?.measure?.name ?: "REPS") }
-    var loadKind by rememberSaveable { mutableStateOf(existing?.load?.kind?.name ?: "BODYWEIGHT") }
-    var gear by rememberSaveable { mutableStateOf(existing?.load?.equipment ?: "") }
-    var kg by rememberSaveable { mutableStateOf(existing?.load?.kg?.let(::number) ?: "") }
-    var reps by rememberSaveable { mutableStateOf(existing?.reps?.toString() ?: "") }
-    var window by rememberSaveable { mutableStateOf(existing?.windowSeconds?.toString() ?: "") }
-    var target by rememberSaveable { mutableStateOf(old?.target?.let(::number) ?: "") }
-    var priority by rememberSaveable { mutableStateOf(ProgrammingPriority.from(old?.priority ?: 1.0).weight.toString()) }
-    var due by rememberSaveable { mutableStateOf(old?.deadline?.let(GoalDates::display) ?: "") }
-    var status by rememberSaveable { mutableStateOf(old?.status?.name ?: "ACTIVE") }
-    var error by rememberSaveable { mutableStateOf<String?>(null) }
-    var discard by rememberSaveable { mutableStateOf(false) }
-    val selectedMeasure=GoalMeasure.valueOf(measure)
-    val kind=LoadKind.valueOf(loadKind)
-    val changed=query.isNotBlank() || listOf(exerciseId,name,measure,loadKind,gear,kg,reps,window,target,priority,due,status)!=listOf(
-        existing?.exercise ?: "pullup",old?.name ?: "",existing?.measure?.name ?: "REPS",
-        existing?.load?.kind?.name ?: "BODYWEIGHT",existing?.load?.equipment ?: "",
-        existing?.load?.kg?.let(::number) ?: "",existing?.reps?.toString() ?: "",
-        existing?.windowSeconds?.toString() ?: "",old?.target?.let(::number) ?: "",
-        ProgrammingPriority.from(old?.priority ?: 1.0).weight.toString(),old?.deadline?.let(GoalDates::display) ?: "",
-        old?.status?.name ?: "ACTIVE")
-    val close:()->Unit={if(changed) discard=true else dismiss()}
-    FormDialog(if(old==null) "Objectif par exercice" else "Modifier l’objectif par exercice",close,actions={
-        error?.let { Text(it,color=MaterialTheme.colorScheme.error,modifier=Modifier.testTag("exercise-goal-error")) }
-        Text("${goalLabel(GoalStatus.valueOf(status))} · ${ProgrammingPriority.from(priority.toDouble()).label}"+
-            if(due.isBlank()) " · sans échéance" else " · échéance saisie : $due",
-            style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
-        WideButton("Enregistrer l’objectif") {
-            try {
-                val amount=if(target.isBlank()) null else requireNotNull(decimal(target)) {"Cible numérique attendue."}
-                require(amount==null || amount>0) {"La cible doit être positive."}
-                val material=inventory.find {it.id==gear}
-                val load=if(kind==LoadKind.BODYWEIGHT) Load(kind) else {
-                    require(material!=null && material.kind==kind) {"Choisissez le matériel correspondant à la convention."}
-                    Load(kind,requireNotNull(decimal(kg)) {"Charge numérique attendue."},material.id,material.tare)
-                }
-                val spec=ExerciseGoalSpec(exerciseId,selectedMeasure,load,
-                    if(selectedMeasure==GoalMeasure.LOAD) requireNotNull(reps.toIntOrNull()) {"Nombre de répétitions requis."} else null,
-                    if(window.isBlank()) null else requireNotNull(window.toIntOrNull()) {"Fenêtre entière en secondes attendue."},exercise.unilateral)
-                require(spec.valid() && spec.acceptsTarget(amount)) {"Vérifiez les conditions, la charge et la durée."}
-                val now=System.currentTimeMillis()
-                val quality=exercise.direct.sorted().firstOrNull() ?: exercise.transfers.maxByOrNull {it.value}?.key
-                val base=old ?: Goal(UUID.randomUUID().toString(),exercise.fr,quality,"exercise_${exercise.id}_${measure.lowercase()}",null,selectedMeasure.unit,1.0,null,GoalStatus.ACTIVE,now,now)
-                save(base.copy(name=name.trim().ifBlank {exercise.fr},quality=quality,metric="exercise_${exercise.id}_${measure.lowercase()}",target=amount,unit=selectedMeasure.unit,
-                    priority=priority.toDouble(),deadline=GoalDates.parse(due), inheritProgramPriority=old?.inheritProgramPriority == true && priority.toDouble() == old.priority, inheritProgramDeadline=old?.inheritProgramDeadline == true && GoalDates.parse(due) == old.deadline,status=GoalStatus.valueOf(status),modified=now,exerciseTarget=spec,lowerIsBetter=false))
-            } catch(e:Exception) {error=e.message ?: "Vérifiez l’objectif."}
+fun ExerciseGoalForm(old: Goal?, seed: ExerciseGoalSpec?, pack: Pack, inventory: List<Equipment>, dismiss: () -> Unit, save: (Goal) -> Unit) {
+    key(seed) {
+        GoalEditorContinuityHost(old, old, "exercise-goal", dismiss, { _, value -> save(value) }) { source, close, submit ->
+            val zone = LocalGoalFormZone.current
+            val draft = rememberSaveable { ExerciseGoalDraft(source, seed, pack, zone) }
+            ExerciseGoalEditor(draft, inventory, dismiss = close, save = submit)
+        }
+    }
+}
+
+private val exerciseLoadLabels = linkedMapOf(
+    LoadKind.BODYWEIGHT to "Poids du corps",
+    LoadKind.BODYWEIGHT_PLUS to "Poids du corps avec lest",
+    LoadKind.BAR_TOTAL to "Total barre comprise",
+    LoadKind.PAIR to "Par main",
+    LoadKind.OBJECT to "Par objet",
+    LoadKind.MACHINE to "Charge affichée sur une machine",
+    LoadKind.BAND to "Élastique identifié",
+    LoadKind.ADDED_UNKNOWN_TARE to "Charge ajoutée, poids de la barre inconnu",
+    LoadKind.EQUIPMENT_UNKNOWN to "Matériel identifié, charge inconnue",
+)
+
+@Composable
+private fun ExerciseGoalEditor(draft: ExerciseGoalDraft, inventory: List<Equipment>, dismiss: () -> Unit, save: (Goal) -> Unit) {
+    val exercise = draft.exercise
+    val measure = draft.selectedMeasure
+    val kind = draft.kind
+    val metadata = rememberGoalInheritedMetadata(draft.old)
+    val close: () -> Unit = { if (draft.changed || metadata.changed) draft.discard = true else dismiss() }
+    FormDialog(if (draft.old == null) "Objectif par exercice" else "Modifier l’objectif par exercice", close, actions = {
+        val clearInput = rememberClearInputFocus()
+        draft.error?.let { Text(it, color = MaterialTheme.colorScheme.error,
+            modifier = Modifier.testTag("exercise-goal-error").semantics { liveRegion = LiveRegionMode.Polite }) }
+        Text("Enregistrer garde cet objectif. Cela ne crée ni séance ni performance.", style = MaterialTheme.typography.bodySmall)
+        WideButton("Enregistrer l’objectif", exercise != null && measure != null) {
+            clearInput()
+            try { save(draft.goal(inventory)) }
+            catch (e: IllegalArgumentException) { draft.error = e.message ?: "Vérifie les valeurs de l’objectif." }
+            catch (e: java.time.DateTimeException) { draft.error = "Vérifie l’échéance saisie." }
         }
     }) {
-        SignatureSurface(SignatureTone.CALM,Modifier.testTag("exercise-goal-preview")) {
-            Row(horizontalArrangement=Arrangement.spacedBy(16.dp), verticalAlignment=Alignment.CenterVertically) {
-                ExerciseSketchPreview(exercise.id, Modifier.size(84.dp,104.dp))
-                Column(Modifier.weight(1f), verticalArrangement=Arrangement.spacedBy(7.dp)) {
-                    Overline("Mouvement choisi")
-                    Text(exercise.fr, style=MaterialTheme.typography.titleLarge)
-                    Text(exercise.en, style=MaterialTheme.typography.bodySmall, color=MaterialTheme.colorScheme.onSurfaceVariant)
-                    Text(if(exercise.unilateral) "Performance par côté" else "Performance du mouvement", style=MaterialTheme.typography.labelLarge)
+        Text("Choisis une performance à suivre. Ton niveau actuel vient des séries enregistrées, jamais de la cible.",
+            style = MaterialTheme.typography.bodyLarge)
+        Text("Dates dans le fuseau ${draft.civilTime.zone.id}", style = MaterialTheme.typography.labelMedium)
+        SectionHeader("Le mouvement")
+        Field("Rechercher un exercice", draft.query, { draft.query = it }, "Nom français ou anglais")
+        val matches = draft.pack.exercises.filter {
+            searchText(it.fr + " " + it.en + " " + it.aliases.joinToString()).contains(searchText(draft.query))
+        }.take(30)
+        val options = (listOfNotNull(exercise) + matches).distinctBy { it.id }.associate { it.id to it.fr }.toMutableMap()
+        if (exercise == null && draft.exerciseId.isNotBlank())
+            options[draft.exerciseId] = "Exercice enregistré, absent de ce catalogue"
+        Choose("Exercice", draft.exerciseId, mapOf("" to "Choisir un exercice") + options, draft::selectExercise)
+        if (exercise == null && draft.exerciseId.isNotEmpty()) Text("L’exercice enregistré n’est plus dans ce catalogue. Choisis explicitement son remplacement.")
+        if (exercise != null) {
+            Choose("Performance suivie", draft.measure,
+                mapOf("" to "Choisir la quantité à suivre") + GoalMeasure.entries.associate { it.name to it.label }, draft::selectMeasure)
+            if (exercise.unilateral || draft.existing?.perSide == true) {
+                Choose("Quantité comptée", draft.side, linkedMapOf("" to "Préciser le comptage", "false" to "Pour le mouvement entier", "true" to "Par côté"), draft::selectSide)
+                Text("Le nombre saisi garde son sens. Il n’est jamais doublé ou divisé.")
+            } else Text("La quantité correspond à une série du mouvement entier.", style = MaterialTheme.typography.bodyMedium)
+        }
+        draft.notice?.let { Text(it, Modifier.testTag("exercise-goal-change-notice"), style = MaterialTheme.typography.bodyMedium) }
+        if (exercise != null && measure != null) {
+            val choices = exerciseLoadLabels.filter { (convention, _) -> measure != GoalMeasure.LOAD ||
+                convention in setOf(LoadKind.BODYWEIGHT_PLUS, LoadKind.BAR_TOTAL, LoadKind.PAIR, LoadKind.OBJECT, LoadKind.MACHINE) || convention == kind }
+            Choose("Comment compter la charge", draft.loadKind,
+                mapOf("" to "Choisir les conditions de comparaison") + choices.mapKeys { it.key.name }, draft::selectKind)
+            if (kind != null && kind != LoadKind.BODYWEIGHT) {
+                val available = (inventory + draft.pack.equipment).distinctBy { it.id }.filter {
+                    kind == LoadKind.EQUIPMENT_UNKNOWN && it.kind != LoadKind.BODYWEIGHT || it.kind == kind
+                }.associate { it.id to it.name }.toMutableMap()
+                if (draft.gear.isNotBlank() && draft.gear !in available)
+                    available[draft.gear] = "Matériel enregistré, absent de la liste actuelle"
+                Choose("Matériel de référence", draft.gear, mapOf("" to "Choisir le matériel") + available, draft::selectEquipment)
+                Text("Le matériel sert à comparer les séries. Sa présence dans la liste ne dit pas qu’il est disponible pour une séance.", style = MaterialTheme.typography.bodySmall)
+            }
+            SectionHeader("Ce que tu veux suivre")
+            Choose("But du suivi", if (draft.withoutTarget) "progress" else "target", linkedMapOf(
+                "target" to "Atteindre une valeur", "progress" to "Suivre l’amélioration sans cible chiffrée")) {
+                draft.withoutTarget = it == "progress"; draft.error = null
+            }
+            if (!draft.withoutTarget) Field("Cible · ${measure.unit}", draft.target, draft::updateTarget,
+                keyboardType = if (measure == GoalMeasure.REPS) KeyboardType.Number else KeyboardType.Decimal)
+            if (kind == LoadKind.BAND) Field("Élastique utilisé", draft.band, { draft.band = it }, "Son repère ou sa couleur")
+            if (kind != null && kind !in setOf(LoadKind.BODYWEIGHT, LoadKind.BAND, LoadKind.EQUIPMENT_UNKNOWN) &&
+                (measure != GoalMeasure.LOAD || draft.withoutTarget)) {
+                Field(if (measure == GoalMeasure.LOAD) "Charge de référence · kg" else "Charge fixe des séries · kg",
+                    draft.kg, { draft.kg = it }, keyboardType = KeyboardType.Decimal)
+                Text(if (measure == GoalMeasure.LOAD) "Cette référence identifie les conditions de comparaison. Elle ne déclare aucun niveau actuel."
+                    else "Les séries seront comparées à cette charge, avec le même matériel et le même comptage.", style = MaterialTheme.typography.bodyMedium)
+            }
+            if (measure == GoalMeasure.LOAD) {
+                Field("Répétitions dans la série de référence", draft.reps, { draft.reps = it }, keyboardType = KeyboardType.Number)
+                Text(when (kind) {
+                    LoadKind.PAIR -> "La cible en kg est indiquée par main ; aucun total n’est calculé."
+                    LoadKind.BAR_TOTAL -> "La cible en kg comprend la barre. Le poids de la barre vient du matériel choisi."
+                    LoadKind.BODYWEIGHT_PLUS -> "La cible en kg est le lest ajouté au poids du corps."
+                    LoadKind.MACHINE -> "La cible est la charge affichée par cette machine. Elle n’est pas convertie vers une autre machine."
+                    else -> "La cible ne mesure pas ton niveau actuel et ne prescrit pas une charge de séance."
+                })
+            }
+            if (measure in setOf(GoalMeasure.REPS, GoalMeasure.DENSITY))
+                Field("Fenêtre chronométrée · secondes · facultatif", draft.window, { draft.window = it },
+                    "Vide : aucune fenêtre imposée", KeyboardType.Number)
+            if (measure == GoalMeasure.DENSITY) Text("La cible est en répétitions par minute. Elle n’est pas déduite d’une durée saisie.")
+            draft.old?.baseline?.let { value ->
+                Text("Repère déclaré de l’objectif : ${number(value)} ${draft.old.unit}" +
+                    (draft.old.baselineAt?.let { " · ${date(it)}" } ?: " · date non renseignée"))
+                Text("Si les conditions changent, ce repère ne sera pas converti dans le nouveau suivi.", style = MaterialTheme.typography.bodySmall)
+            }
+            Surface(Modifier.fillMaxWidth().testTag("exercise-goal-preview"), shape = RoundedCornerShape(28.dp),
+                color = MaterialTheme.colorScheme.surfaceContainerLow) {
+                Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(exercise.fr, style = MaterialTheme.typography.titleLarge)
+                    Text(if (draft.withoutTarget) "Suivi sans cible chiffrée" else if (draft.target.isBlank()) "Cible à renseigner"
+                        else "Cible saisie : ${draft.target} ${measure.unit}")
+                    Text(when (draft.side) {
+                        "true" -> "Quantité par côté, sur une série."
+                        "false" -> "Quantité pour le mouvement entier, sur une série."
+                        else -> "Le comptage par côté reste à préciser."
+                    })
                 }
             }
-            Text(if(target.isBlank()) "Cible libre · sans valeur imposée" else "Cible saisie · $target ${selectedMeasure.unit}",
-                style=MaterialTheme.typography.titleMedium)
-            Text("Le suivi compare vos séries réellement enregistrées. Cette cible ne devient pas une charge prescrite.",
-                style=MaterialTheme.typography.bodySmall)
+            SectionHeader("Nom et place dans ton programme")
+            Field("Nom de l’objectif", draft.name, { draft.name = it }, exercise.fr)
+            GoalInheritedMetadataNotice(metadata)
+            Choose("Priorité", metadata.priority, priorityChoices, metadata::choosePriority)
+            Field("Échéance facultative", metadata.deadline, metadata::editDeadline, "JJ/MM/AAAA")
+            Choose("Statut", draft.status, GoalStatus.entries.associate { it.name to goalLabel(it) }) { draft.status = it }
         }
-        SectionHeader("Choisir le mouvement")
-        Field("Rechercher un exercice",query,{query=it},"Ex. : traction, squat, portage")
-        val matches=pack.exercises.filter { searchText(it.fr+" "+it.en+" "+it.aliases.joinToString()).contains(searchText(query)) }.take(30)
-        Choose("Exercice",exerciseId,(listOf(exercise)+matches).distinctBy { it.id }.associate { it.id to it.fr }) {
-            exerciseId=it
-            val selected=pack.exercises.first { e -> e.id==it }
-            val required=selected.equipment.mapNotNull { id -> inventory.find { it.id==id } }.firstOrNull { it.kind!=LoadKind.BODYWEIGHT }
-            gear=required?.id ?: "";loadKind=required?.kind?.name ?: "BODYWEIGHT";kg=""
-        }
-        SignatureSurface(SignatureTone.WARM) {
-            SectionHeader("Votre cible")
-            Field("Nom de l’objectif",name,{name=it},exercise.fr)
-            Choose("Performance suivie",measure,GoalMeasure.entries.associate {it.name to it.label}) {measure=it;window=""}
-            Field("Cible · ${selectedMeasure.unit} · facultatif",target,{target=it},keyboardType=KeyboardType.Decimal)
-        }
-        Surface(Modifier.fillMaxWidth(),shape=RoundedCornerShape(26.dp),color=MaterialTheme.colorScheme.surfaceContainerLowest) {
-            Column(Modifier.padding(20.dp),verticalArrangement=Arrangement.spacedBy(16.dp)) {
-                SectionHeader("Conditions comparables")
-                Choose("Convention de charge",loadKind,linkedMapOf("BODYWEIGHT" to "Poids du corps","BODYWEIGHT_PLUS" to "Poids du corps avec lest","BAR_TOTAL" to "Total barre comprise","PAIR" to "Par main","OBJECT" to "Par objet","MACHINE" to "Machine identifiée")) {loadKind=it;gear="";kg=""}
-                if(kind!=LoadKind.BODYWEIGHT) {
-                    val choices=inventory.filter {it.kind==kind}
-                    Choose("Matériel de référence",gear,mapOf("" to "Choisir le matériel")+choices.associate {it.id to it.name}) {gear=it}
-                    Field(if(selectedMeasure==GoalMeasure.LOAD) "Charge de comparaison · kg" else "Charge fixe de l’objectif · kg",kg,{kg=it},keyboardType=KeyboardType.Decimal)
-                    Empty("Une charge cible peut dépasser le matériel actuel ; elle ne devient jamais une prescription. La convention et le matériel restent distincts.")
-                }
-                if(selectedMeasure==GoalMeasure.LOAD) Field("Nombre de répétitions à cette charge",reps,{reps=it},keyboardType=KeyboardType.Number)
-                if(selectedMeasure in setOf(GoalMeasure.REPS,GoalMeasure.DENSITY)) Field("Fenêtre chronométrée · secondes · facultatif",window,{window=it},"Ex. : 120 pour les pompes en 2 min",KeyboardType.Number)
-                if(exercise.unilateral) Empty("Les quantités sont exprimées par côté ; elles ne sont pas doublées dans l’objectif.")
-            }
-        }
-        SectionHeader("Place dans vos programmes")
-        Choose("Priorité",priority,priorityChoices) {priority=it}
-        Field("Échéance facultative",due,{due=it},"JJ/MM/AAAA")
-        Choose("Statut",status,GoalStatus.entries.associate {it.name to goalLabel(it)}) {status=it}
-        Empty("Le suivi utilise les séries réellement enregistrées avec les mêmes conditions. Un objectif ne mesure pas votre maximum.")
     }
-    if(discard) Confirm("Abandonner les saisies ?","Les saisies de ce formulaire seront abandonnées. Les objectifs déjà enregistrés restent inchangés.",
-        "Abandonner",{discard=false},dismiss)
+    if (draft.discard) Confirm("Abandonner les saisies ?", "Les saisies non enregistrées seront abandonnées. L’objectif enregistré reste inchangé.",
+        "Abandonner", { draft.discard = false }, dismiss)
 }

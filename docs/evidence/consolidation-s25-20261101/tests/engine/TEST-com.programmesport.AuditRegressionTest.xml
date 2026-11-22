@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.AuditRegressionTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-11-01T18:27:02.166Z" hostname="307fb7d058d1" time="0.053">
+  <properties/>
+  <testcase name="largeImportedHistoryKeepsForecastWorkBounded" classname="com.programmesport.AuditRegressionTest" time="0.026"/>
+  <testcase name="nonFiniteDerivedSlopesCannotProduceAFalseOneDayForecast" classname="com.programmesport.AuditRegressionTest" time="0.004"/>
+  <testcase name="aBackupCannotRestoreTwoSimultaneousLiveSessions" classname="com.programmesport.AuditRegressionTest" time="0.012"/>
+  <testcase name="brokenDependenciesCannotEnterAnActiveSessionThroughBackup" classname="com.programmesport.AuditRegressionTest" time="0.005"/>
+  <testcase name="projectionsUseABoundedRecentWindowInsteadOfAllHistoricalPairs" classname="com.programmesport.AuditRegressionTest" time="0.006"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -38,7 +38,8 @@ class OutdoorJournalUiTest {
     private fun atMostTwoLines(text:String) {
         val results=mutableListOf<TextLayoutResult>()
         compose.onNodeWithText(text).performSemanticsAction(SemanticsActions.GetTextLayoutResult) {it(results)}
-        assertTrue("Readable text at 200%",results.single().lineCount<=2 && !results.single().hasVisualOverflow)
+        val layout=results.single()
+        assertTrue("Readable text at 200%: text=$text, lines=${layout.lineCount}, overflow=${layout.hasVisualOverflow}, widthOverflow=${layout.didOverflowWidth}, heightOverflow=${layout.didOverflowHeight}, size=${layout.size}, constraints=${layout.layoutInput.constraints}",layout.lineCount<=2 && !layout.hasVisualOverflow)
     }
     @Test fun confirmationCreatesCanonicalActivityAndReopenedPanelOpensThatSameActivity() {
         val r=app.outdoorRecording
@@ -56,8 +57,11 @@ class OutdoorJournalUiTest {
             if(shown) OutdoorRecordingPanel(deterministic,null,{},onOpenActivity={opened=it})
         }}}
         compose.waitUntil(20_000) {compose.onAllNodesWithTag("recording-journal-add").fetchSemanticsNodes().isNotEmpty()}
-        compose.onNodeWithTag("recording-journal-receipt").performScrollTo()
-        atMostTwoLines("Pas encore dans votre journal sportif.")
+        compose.onNodeWithText("Sortie trop courte pour être mesurée").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("10 s").assertExists()
+        compose.onNodeWithTag("recording-trace-delete").assertExists()
+        compose.onNodeWithTag("recording-journal-add").performScrollTo()
+        atMostTwoLines("Garder quand même")
         capture("01-apres-sortie-non-ajoutee-360dp-200")
         compose.onNodeWithTag("recording-journal-add").performScrollTo().performClick()
         compose.waitForIdle()
@@ -85,9 +89,9 @@ class OutdoorJournalUiTest {
             opened?.distanceM==80.0
         }
         runBlocking {app.repo.deleteWorkout(id)}
-        compose.waitUntil(20_000) {compose.onAllNodesWithText("Retirée du journal sportif. La trace est conservée.").fetchSemanticsNodes().isNotEmpty()}
+        compose.waitUntil(20_000) {compose.onAllNodesWithText("Retirée du journal.").fetchSemanticsNodes().isNotEmpty()}
         compose.onNodeWithTag("recording-journal-receipt").performScrollTo()
-        atMostTwoLines("Retirée du journal sportif. La trace est conservée.")
+        atMostTwoLines("Retirée du journal.")
         capture("03-recu-retiree-360dp-200")
         compose.onNodeWithTag("recording-journal-add").assertDoesNotExist()
         assertNotNull(r.store.metadata(corrected.sources.first {it.recordId?.startsWith("outdoor:")==true}.recordId!!.removePrefix("outdoor:")))
@@ -102,6 +106,39 @@ class OutdoorJournalUiTest {
         compose.onNodeWithTag("recording-journal-open").assertDoesNotExist()
         compose.onNodeWithTag("recording-trace-backup").assertDoesNotExist()
     }
+    @Test fun finishedSummariesUseTheMinuteBoundaryAndKnownDistanceWithoutAddingAnActivity() {
+        var now=Instant.parse("2026-10-19T12:00:00Z")
+        val runtime=OutdoorRecordingRuntime(app.outdoorRecording.store){now}
+        suspend fun record(seconds:Int,moves:Boolean) {
+            runtime.start(OutdoorKind.WALK,"SYNTHETIC résumé",null,null,true,true)
+            val start=now
+            runtime.accept(45.0,6.0,now,4.0,null)
+            for(second in 10..seconds step 10) {
+                now=start.plusSeconds(second.toLong())
+                runtime.accept(45.0+(if(moves)second*0.00001 else 0.0),6.0,now,4.0,null)
+            }
+            now=start.plusSeconds(seconds.toLong());runtime.finish()
+        }
+        compose.repositoryFixture {record(41,true)}
+        compose.setContent {MaterialTheme {Column(Modifier.verticalScroll(rememberScrollState())) {OutdoorRecordingPanel(runtime,null,{})}}}
+        compose.awaitOrDump("short outing summary") {compose.onAllNodesWithText("Garder quand même").fetchSemanticsNodes().isNotEmpty()}
+        compose.onNodeWithText("Sortie trop courte pour être mesurée").assertExists()
+        compose.onNodeWithTag("recording-duration").assertTextEquals("41 s")
+        assertTrue(compose.repositoryFixture {app.repo.current()}.none {it.kind=="activity"})
+        compose.repositoryFixture {now=now.plusSeconds(60);record(60,true)}
+        compose.awaitOrDump("exactly one minute with measured distance is a normal outing") {compose.onAllNodesWithText("Garder dans mon journal").fetchSemanticsNodes().isNotEmpty()}
+        compose.onNodeWithTag("recording-phase").assertTextContains("Marche ·",substring=true)
+        compose.onNodeWithText("Sortie trop courte pour être mesurée").assertDoesNotExist()
+        assertNotNull(outingRecordingInput(runtime.state.value,null,runtime.elapsedNow()).measuredM)
+        assertTrue(compose.repositoryFixture {app.repo.current()}.none {it.kind=="activity"})
+        compose.repositoryFixture {now=now.plusSeconds(60);record(61,false)}
+        compose.awaitOrDump("unmeasurable distance stays short after a minute") {compose.onAllNodesWithText("Garder quand même").fetchSemanticsNodes().isNotEmpty()}
+        compose.onNodeWithText("Sortie trop courte pour être mesurée").assertExists()
+        compose.onNodeWithTag("recording-duration").assertTextEquals("1 min 1 s")
+        assertNull(outingRecordingInput(runtime.state.value,null,runtime.elapsedNow()).measuredM)
+        assertTrue(compose.repositoryFixture {app.repo.current()}.none {it.kind=="activity"})
+    }
+
     @Test fun nearbyHealthActivityHasReadableSourceAndAnExplicitSeparateChoice() {
         var now=Instant.ofEpochMilli(1_800_000_000_000L)
         val runtime=OutdoorRecordingRuntime(app.outdoorRecording.store){now}
@@ -122,7 +159,7 @@ class OutdoorJournalUiTest {
         compose.onNodeWithTag("recording-candidate-card").performScrollTo()
         compose.onNodeWithText("Une activité proche existe déjà").assertExists()
         compose.onNodeWithText("Samsung Santé via Health Connect").assertExists()
-        compose.onNodeWithText("Ajouter comme sortie distincte").assertIsDisplayed()
+        compose.onNodeWithText("Ajouter comme sortie distincte").performScrollTo().assertIsDisplayed()
         val layouts=mutableListOf<TextLayoutResult>()
         compose.onNodeWithTag("recording-candidate").performSemanticsAction(SemanticsActions.GetTextLayoutResult) {it(layouts)}
         assertTrue(layouts.single().lineCount<=2 && !layouts.single().hasVisualOverflow)
@@ -152,7 +189,7 @@ class OutdoorJournalUiTest {
         var removed=false
         compose.setContent {MaterialTheme {ActivityForm(a,listOf(a),dismiss={},openTrace={},traceAvailable=false,remove={removed=true},save={})}}
         compose.onNodeWithText("trace indisponible sur cet appareil").assertExists()
-        compose.onNodeWithText("Consulter la trace source").assertDoesNotExist()
+        compose.onNodeWithText("Voir la trace").assertDoesNotExist()
         compose.onNodeWithText("La trace GPS reste sur l’appareil.").assertDoesNotExist()
         compose.onNodeWithTag("activity-outdoor-remove").performScrollTo().performClick()
         assertFalse(removed)
@@ -164,7 +201,7 @@ class OutdoorJournalUiTest {
         val a=Activity("outdoor-synthetic-source","run",source.at,"UTC",duration=60,distanceM=100.0,sources=listOf(source))
         var trace:String?=null
         compose.setContent {MaterialTheme {ActivityForm(a,listOf(a),dismiss={},openTrace={trace=it},traceAvailable=true,save={})}}
-        compose.onNodeWithText("Consulter la trace source").performScrollTo().performClick()
+        compose.onNodeWithText("Voir la trace").performScrollTo().performClick()
         assertEquals("synthetic-source",trace)
     }
 }

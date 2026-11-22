@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.AppLockControllerTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:15:13.437Z" hostname="9539f5c5dc39" time="0.009">
+  <properties/>
+  <testcase name="DisableRequiresAnotherAuthenticationAndSaveFailureKeepsTheLock" classname="com.programmesport.adaptive.AppLockControllerTest" time="0.007"/>
+  <testcase name="CancellingOrFailingNeverUnlocksAndOldCallbacksAreIgnored" classname="com.programmesport.adaptive.AppLockControllerTest" time="0.001"/>
+  <testcase name="CredentialScreenCanReturnProofButBackgroundNeverShowsContent" classname="com.programmesport.adaptive.AppLockControllerTest" time="0.0"/>
+  <testcase name="DelayedProofAndExpiredChallengeDoNotUnlock" classname="com.programmesport.adaptive.AppLockControllerTest" time="0.0"/>
+  <testcase name="DefaultIsOffAndOnlyNativeSuccessCanEnableIt" classname="com.programmesport.adaptive.AppLockControllerTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

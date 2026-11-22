@@ -1,0 +1,83 @@
+{
+  "observedUtc": "2026-11-05T11:41:45.151279+00:00",
+  "agentStatusSource": "collaboration.list_agents: exactly seven running at snapshot",
+  "gitObservation": "Local read-only branch/head/status; dirty does not imply approved delivery",
+  "publishedCentral": "0712341b4898e371f0f2e7729ffb03492ec0ea6f",
+  "limits": [
+    "Snapshot, no activity guarantee after observation",
+    "No twelve agents, no invented test result",
+    "D52 runtime not yet qualified; no final private/physical/APP visa"
+  ],
+  "rows": [
+    {
+      "slot": "Root",
+      "agent": "/root",
+      "mission": "Intégration et qualification opérateur unique",
+      "branch": "codex/integration-d50-cache-20261104",
+      "observedHead": "0712341b4898e371f0f2e7729ffb03492ec0ea6f",
+      "latestDeliverableOrEvidence": "Publication071234 API F confirmée ; Room31d4 1PASS et native e634 OS0 séparés",
+      "status": "RUNNING ; WT dirty observé, non décrit comme nouveau livrable",
+      "next": "Recevoir les trois lots D52 et les contrats ; décider gel/run unique"
+    },
+    {
+      "slot": "A",
+      "agent": "/root/outdoor_repair",
+      "mission": "Message carte D52 sans retry",
+      "branch": "codex/d52-map-opening-message",
+      "observedHead": "31d4e0dbdd484707dca0e868577a26883b66077b",
+      "latestDeliverableOrEvidence": "HEAD de base ; WIP dirty, pas un SHA de correctif reçu",
+      "status": "RUNNING ; développement non qualifié",
+      "next": "Geler produit et patch pour contre-revue et Root"
+    },
+    {
+      "slot": "B",
+      "agent": "/root/assistant",
+      "mission": "Test présentation visible D52",
+      "branch": "codex/d52-visible-opening-presentation-test-20261105",
+      "observedHead": "2501fb09dce52e6e0b8875acc7a853d1566bbadb",
+      "latestDeliverableOrEvidence": "Commit isolé clean observé ; aucun résultat runtime reçu ici",
+      "status": "RUNNING ; commit test distinct de qualification",
+      "next": "Livrer contrat exact SDK34 et contrôler A"
+    },
+    {
+      "slot": "C",
+      "agent": "/root/health",
+      "mission": "Continuité enregistrement sans carte native",
+      "branch": "codex/d52-recording-without-native-map",
+      "observedHead": "218292beb3e3ef8947d2c2ef4d4897b647ec6753",
+      "latestDeliverableOrEvidence": "Commit isolé clean observé ; aucun résultat runtime reçu ici",
+      "status": "RUNNING ; test non déclaré PASS",
+      "next": "Livrer contrat exact et contre-revue"
+    },
+    {
+      "slot": "D",
+      "agent": "/root/journeys",
+      "mission": "Contre-revue indépendante du lot C",
+      "branch": null,
+      "observedHead": null,
+      "latestDeliverableOrEvidence": "Dernier acquis : contre-réception réelle Room31d4, /workspace/d51-room-actual-independent-review-20261105.json",
+      "status": "RUNNING ; revue C en cours selon réaffectation Root",
+      "next": "Avis borné sur continuité avant gel"
+    },
+    {
+      "slot": "E",
+      "agent": "/root/delivery_intake",
+      "mission": "Préparation helper qualification D52",
+      "branch": null,
+      "observedHead": null,
+      "latestDeliverableOrEvidence": "Archives Room34originaux et native28originaux reçues ; dossier helper annoncé encore absent au read",
+      "status": "RUNNING ; PENDINGCONTRACTS, aucun lancement",
+      "next": "Créer helpers fermés après vrais contrats A/B/C, puis revue F"
+    },
+    {
+      "slot": "F",
+      "agent": "/root/qualification",
+      "mission": "Contre-publication et contrôle helpers/réceptions",
+      "branch": null,
+      "observedHead": null,
+      "latestDeliverableOrEvidence": "Publication071234 : /workspace/v1-publication-071234-independent-20261105/RECEIPT.json ; archive Room Ff251 et native F8e42",
+      "status": "RUNNING ; matrice datée, pas branche Root modifiée",
+      "next": "Contre-revoir les vrais helpers E quand disponibles"
+    }
+  ]
+}

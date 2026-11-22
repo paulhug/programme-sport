@@ -42,7 +42,9 @@ import org.robolectric.annotation.GraphicsMode
 class SourcesCaptureTest {
     @get:Rule val compose = createAndroidComposeRule<MainActivity>()
     private val out = File(System.getProperty("capture.out") ?: "build/screenshots/sources")
-    private fun vm() = ViewModelProvider(compose.activity)[AppModel::class.java]
+    // Cached after the first read on Main: repository fixtures call vm() off Main, where the Activity is unreachable.
+    private var vmCached: AppModel? = null
+    private fun vm(): AppModel = vmCached ?: ViewModelProvider(compose.activity)[AppModel::class.java].also { vmCached = it }
     private fun capture(name: String) {
         compose.waitForIdle(); out.mkdirs()
         File(out, "$name.png").outputStream().use { compose.onAllNodes(isRoot()).onFirst().captureToImage().asAndroidBitmap().compress(Bitmap.CompressFormat.PNG, 100, it) }
@@ -53,6 +55,8 @@ class SourcesCaptureTest {
         compose.repositoryFixture { model.repo.reset() }
         compose.awaitOrDump("journal", 20_000) { vm().state.value.loaded }
         compose.openProductDestination("sync")
+        compose.awaitOrDump("page synchronisation", 20_000) { compose.onAllNodesWithTag("health-sync-advanced").fetchSemanticsNodes().isNotEmpty() || compose.onAllNodesWithTag("sources-state").fetchSemanticsNodes().isNotEmpty() }
+        compose.openSyncAdvanced()
         compose.awaitOrDump("sources", 20_000) { compose.onAllNodesWithTag("sources-state").fetchSemanticsNodes().isNotEmpty() }
         compose.awaitOrDump("bilans locaux lus", 20_000) {
             compose.onAllNodesWithText("Lecture de l’état local…").fetchSemanticsNodes().isEmpty()
@@ -60,6 +64,8 @@ class SourcesCaptureTest {
         capture("$prefix-01-page")
         compose.onNodeWithTag("source-files").performScrollTo()
         capture("$prefix-02-sources")
+        if (compose.onAllNodesWithTag("sync-diagnostics").fetchSemanticsNodes().isEmpty())
+            compose.onNodeWithTag("health-sync-advanced").performScrollTo().performClick()
         compose.onNodeWithTag("sync-diagnostics").performScrollTo()
         capture("$prefix-03-consulter")
         // Le diagnostic est replié : la vérification n'apparaît qu'après un geste.

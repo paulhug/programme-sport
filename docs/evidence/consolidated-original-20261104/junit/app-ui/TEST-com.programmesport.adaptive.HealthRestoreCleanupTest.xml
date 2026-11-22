@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.HealthRestoreCleanupTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:31:19.619Z" hostname="9539f5c5dc39" time="1.694">
+  <properties/>
+  <testcase name="cancellationStaysPrimaryWhenCleanupAlsoFails" classname="com.programmesport.adaptive.HealthRestoreCleanupTest" time="0.018"/>
+  <testcase name="cleanupFailureAfterSuccessfulReadRollsBackReceiptAndDoesNotClaimSuccess" classname="com.programmesport.adaptive.HealthRestoreCleanupTest" time="1.673"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

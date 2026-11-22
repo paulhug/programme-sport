@@ -1,0 +1,22 @@
+{
+  "patch": "/tmp/guide-thumbnail-main-publication.patch",
+  "sha256": "fdaa1ebff5aa1e335d3ec1d87ff73656336ce46e99a434e8ace6a4ab34be0968",
+  "sourcePin": "8f6d13628da50a0b129f45f19571873b9b79cd1a",
+  "beforeSha256": "f2adbfab3948013f4cd88c27948e005370c3d7f32c14e48524c438706d7c6c55",
+  "afterSha256": "2c58c9acfa95c0e1d6e6c88344b9cc2f0d415159f7c9f7c66c397f798d7d834d",
+  "unchangedRegressionTestSha256": "9ef9d3ad7042945836b981b23951d8c68166c3e1428b9dfe87f5dd8dcdc97848",
+  "redLogSha256": "5940317a573d223fa65b41b840c785f492171fe294ab865484ab04fa2345d8e5",
+  "causalPath": "Default dispatcher completion -> caller ContinuationInterceptor sendApplyNotifications -> recompose/apply View.requestLayout on worker. No compose.activity getter involved.",
+  "correction": "Own producer UI continuation/publication with Dispatchers.Main.immediate; expensive GuideThumbnailCache.get stays Dispatchers.Default. Same proven pattern as computed() in CoachCyclePanels.",
+  "preserved": [
+    "key(exerciseId,themeSurface)",
+    "per(exerciseId,dark)cache",
+    "CancellationException rethrown",
+    "fallback for unsupported guides",
+    "all existing identity/theme test assertions and timeouts unchanged"
+  ],
+  "testsExecuted": false,
+  "status": "Existing actual Android/Robolectric regression test rerun pending root after fullsuite; no green claim.",
+  "scope": "One production file plus this receipt; existing regression test unchanged. No new test framework or refactor.",
+  "qualificationLimit": "Failure observed under legacy createComposeRule v1/Unconfined Robolectric continuation interceptor. Normal Android effect is usually Main; this is explicit defensive ownership of the publication boundary, not a reproduced S21 crash."
+}

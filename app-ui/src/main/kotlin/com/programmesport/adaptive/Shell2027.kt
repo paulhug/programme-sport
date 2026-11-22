@@ -5,6 +5,7 @@ import androidx.compose.animation.core.*
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.clickable
@@ -144,12 +145,8 @@ private fun Orb(state: OrbState, motion: Boolean, modifier: Modifier, quick: Lis
     var radial by remember { mutableStateOf(false) }
     // Repos : l'orbe prend la sarcelle de l'univers Corps ; sinon la braise d'Entraîner.
     val u = universe(if (state is OrbState.Start && mood == com.programmesport.experience.copilot.OrbMood.REST) Universe.HEALTH else Universe.TRAINING)
-    val spin = rememberInfiniteTransition(label = "orb")
-    val angle by if (motion) spin.animateFloat(0f, 360f, infiniteRepeatable(tween(9000, easing = LinearEasing)), label = "orb-angle")
-        else remember { mutableFloatStateOf(0f) }
-    // Une décision attend : le halo pulse plus ample (le losange et la description le disent aussi, sans mouvement).
-    val breath by if (motion) spin.animateFloat(if (mood == com.programmesport.experience.copilot.OrbMood.DECISION) .78f else .92f, 1f, infiniteRepeatable(tween(1600, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "orb-breath")
-        else remember { mutableFloatStateOf(1f) }
+    // Recette 18/11 (ralentissements) : plus d'animation infinie sur l'orbe, présent sur tous les écrans. Son humeur se
+    // lit à un anneau plein et fixe (et à sa description), sans halo en dégradé redessiné à chaque image.
     val source = remember { MutableInteractionSource() }
     val pressed by source.collectIsPressedAsState()
     val press by animateFloatAsState(if (pressed) .9f else 1f, if (motion) spring(dampingRatio = .45f, stiffness = 600f) else snap(), label = "orb-press")
@@ -159,22 +156,23 @@ private fun Orb(state: OrbState, motion: Boolean, modifier: Modifier, quick: Lis
         is OrbState.Resume -> "Reprendre la séance en cours, ${state.labelFr}"
     }
     val halo = when (mood) {
-        com.programmesport.experience.copilot.OrbMood.DECISION -> Color(0xFFFF9446)
-        com.programmesport.experience.copilot.OrbMood.RECOMMENDATION -> Color(0xFFFF5A3F)
+        com.programmesport.experience.copilot.OrbMood.DECISION -> Color(0xFF8FB4FF)
+        com.programmesport.experience.copilot.OrbMood.RECOMMENDATION -> Color(0xFF5FD3B5)
         com.programmesport.experience.copilot.OrbMood.REST -> Universes.palette(Universe.HEALTH, true).accent
         com.programmesport.experience.copilot.OrbMood.GENERATING -> Color(0xFF6B5BFF)
         com.programmesport.experience.copilot.OrbMood.PREPARING -> Color.White
         else -> u.hero[1]
     }
-    val haloAlpha = when (mood) { com.programmesport.experience.copilot.OrbMood.QUIET -> .22f; com.programmesport.experience.copilot.OrbMood.PREPARING -> .18f; null, com.programmesport.experience.copilot.OrbMood.LIVE -> .45f; else -> .6f }
+    val primaryOrb = MaterialTheme.colorScheme.primary
+    val haloAlpha = .5f * when (mood) { com.programmesport.experience.copilot.OrbMood.QUIET -> .22f; com.programmesport.experience.copilot.OrbMood.PREPARING -> .18f; null, com.programmesport.experience.copilot.OrbMood.LIVE -> .45f; else -> .6f }
     Box(modifier.size(68.dp).graphicsLayer { scaleX = press; scaleY = press }
         .drawBehind {
-            // Halo : la lumière de la braise, qui respire.
-            drawCircle(Brush.radialGradient(listOf(halo.copy(alpha = haloAlpha), Color.Transparent), radius = size.minDimension * .95f * breath),
-                radius = size.minDimension * .95f * breath)
+            // L'humeur : un anneau plein autour du disque, plus franc quand quelque chose attend.
+            drawCircle(halo.copy(alpha = (haloAlpha * 1.6f).coerceAtMost(1f)), radius = size.minDimension / 2, style = androidx.compose.ui.graphics.drawscope.Stroke(4.dp.toPx()))
         }
         .shadow(10.dp, CircleShape).clip(CircleShape)
-        .drawBehind { rotate(angle) { drawCircle(Brush.sweepGradient(u.hero + u.hero.first())) } }
+        // Peau 2026-11 : un disque plein de la couleur d'action, sans dégradé tournant.
+        .drawBehind { drawCircle(primaryOrb) }
         .combinedClickable(interactionSource = source, indication = null, onLongClickLabel = if (quick.isNotEmpty()) "Actions rapides" else null,
             onLongClick = if (quick.isNotEmpty()) ({ onLong(); radial = true }) else null, onClick = onClick)
         .semantics {
@@ -231,41 +229,48 @@ private fun Orb(state: OrbState, motion: Boolean, modifier: Modifier, quick: Lis
     }
 }
 
-/**
- * Le menu radial de l'orbe : les actions rapides jaillissent en arc au-dessus de l'orbe, l'une après l'autre, sur un
- * ressort ; un halo braise les relie. Toucher une bulle l'exécute, toucher ailleurs referme. Sans animation : en place.
- */
+/** Les actions de l'orbe gardent leur place et leur texte, même avec une grande police. */
 @Composable
-private fun RadialMenu(quick: List<QuickAction2027>, motion: Boolean, pick: (QuickAction2027) -> Unit) {
+internal fun RadialMenu(quick: List<QuickAction2027>, motion: Boolean, pick: (QuickAction2027) -> Unit) {
     val u = universe(Universe.TRAINING)
-    val n = quick.size
-    val radius = 118.dp
     val halo = remember { Animatable(if (motion) 0f else 1f) }
     LaunchedEffect(Unit) { if (motion) halo.animateTo(1f, tween(260)) }
-    Box(Modifier.size(radius * 2 + 96.dp).testTag("orb-radial"), contentAlignment = Alignment.Center) {
+    Box(Modifier.widthIn(max = 400.dp).fillMaxWidth().testTag("orb-radial"), contentAlignment = Alignment.Center) {
         Canvas(Modifier.matchParentSize()) {
             val r = size.minDimension / 2 * halo.value
-            drawCircle(Brush.radialGradient(listOf(u.hero[1].copy(alpha = .38f), u.hero[2].copy(alpha = .12f), Color.Transparent), center, r), r, center)
+            if (r.isFinite() && r > 0f) {
+                drawCircle(Brush.radialGradient(listOf(u.hero[1].copy(alpha = .38f), u.hero[2].copy(alpha = .12f), Color.Transparent), center, r), r, center)
+            }
         }
-        quick.forEachIndexed { i, a ->
-            val k = remember { Animatable(if (motion) 0f else 1f) }
-            LaunchedEffect(Unit) { if (motion) { kotlinx.coroutines.delay(40L * i); k.animateTo(1f, spring(dampingRatio = .55f, stiffness = 380f)) } }
-            // Arc au-dessus de l'orbe : de la gauche (-165°) à la droite (-15°).
-            val deg = if (n == 1) -90.0 else -165.0 + 150.0 * i / (n - 1)
-            val rad = Math.toRadians(deg)
-            Column(Modifier.offset(radius * (kotlin.math.cos(rad).toFloat() * k.value), radius * (kotlin.math.sin(rad).toFloat() * k.value))
-                .graphicsLayer { scaleX = k.value.coerceIn(0f, 1.2f); scaleY = k.value.coerceIn(0f, 1.2f); alpha = k.value.coerceIn(0f, 1f) }
-                .testTag("orb-quick-${a.tag}"),
-                horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Surface(onClick = { pick(a) }, shape = CircleShape, color = Color.Transparent, shadowElevation = 8.dp,
-                    modifier = Modifier.size(58.dp).semantics { contentDescription = a.labelFr }) {
-                    Box(Modifier.background(if (i == 0) u.brush else Brush.linearGradient(listOf(u.tint, u.tint))), contentAlignment = Alignment.Center) {
-                        Icon(a.icon, null, Modifier.size(24.dp), if (i == 0) u.onHero else u.onTint)
+        Column(Modifier.verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            quick.chunked(2).forEachIndexed { rowIndex, row ->
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    row.forEachIndexed { columnIndex, a ->
+                        val i = rowIndex * 2 + columnIndex
+                        val k = remember { Animatable(if (motion) 0f else 1f) }
+                        LaunchedEffect(Unit) {
+                            if (motion) { kotlinx.coroutines.delay(40L * i); k.animateTo(1f, tween(220)) }
+                        }
+                        Surface(onClick = { pick(a) }, shape = RoundedCornerShape(24.dp),
+                            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                            shadowElevation = 8.dp,
+                            modifier = Modifier.weight(1f).graphicsLayer { alpha = k.value.coerceIn(0f, 1f) }
+                                .semantics { contentDescription = a.labelFr }.testTag("orb-quick-${a.tag}")) {
+                            Column(Modifier.padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Box(Modifier.size(58.dp).clip(CircleShape)
+                                    .background(if (i == 0) u.brush else Brush.linearGradient(listOf(u.tint, u.tint))),
+                                    contentAlignment = Alignment.Center) {
+                                    Icon(a.icon, null, Modifier.size(24.dp), if (i == 0) u.onHero else u.onTint)
+                                }
+                                Text(a.labelFr, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold,
+                                    color = MaterialTheme.colorScheme.onSurface, textAlign = TextAlign.Center,
+                                    modifier = Modifier.fillMaxWidth())
+                            }
+                        }
                     }
+                    if (row.size == 1) Spacer(Modifier.weight(1f))
                 }
-                Text(a.labelFr, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.clip(RoundedCornerShape(50)).background(MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = .94f))
-                        .padding(horizontal = 10.dp, vertical = 3.dp))
             }
         }
     }
@@ -274,55 +279,25 @@ private fun RadialMenu(quick: List<QuickAction2027>, motion: Boolean, pick: (Qui
 /** L'étincelle de l'Assistant, en haut de l'écran : une conversation à portée de partout. */
 @Composable
 internal fun AssistantSpark(onClick: () -> Unit) {
-    val u = universe(Universe.ASSISTANT)
-    Surface(onClick = onClick, shape = RoundedCornerShape(50), color = Color.Transparent,
+    // Peau 2026-11 : une pastille sobre, sans dégradé ; l'étincelle garde la couleur d'action.
+    val c = MaterialTheme.colorScheme
+    Surface(onClick = onClick, shape = RoundedCornerShape(50), color = c.surfaceContainerHigh,
         modifier = Modifier.heightIn(min = 40.dp).pressScale().semantics { contentDescription = "Assistant" }.testTag("nav-assistant")) {
-        Row(Modifier.background(u.brush).padding(horizontal = 14.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically,
+        Row(Modifier.padding(horizontal = 14.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Icon(SportIcons.Assistant, null, Modifier.size(18.dp), u.onHero)
-            Text("Assistant", style = MaterialTheme.typography.labelLarge, color = u.onHero, fontWeight = FontWeight.SemiBold)
+            Icon(SportIcons.Assistant, null, Modifier.size(18.dp), c.primary)
+            Text("Assistant", style = MaterialTheme.typography.labelLarge, color = c.onSurface, fontWeight = FontWeight.SemiBold)
         }
     }
 }
 
 /**
- * La lueur ambiante d'un espace : deux nappes de la couleur de l'univers en haut de la page, qui dérivent lentement.
- * Elle passe d'un univers à l'autre en fondu ; immobile quand les animations sont réduites.
+ * Refonte 2026-11 : plus de lueur colorée derrière les pages. Le fond reste celui du thème, uni, comme dans les grandes
+ * applications de santé ; l'espace se reconnaît à sa teinte d'accent. Le point d'appel reste pour ne rien déplacer.
  */
 @Composable
-internal fun AmbientBackdrop(world: Universe, modifier: Modifier = Modifier) {
-    val u = universe(world)
-    val dark = MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue < 1f }
-    val motion = rememberSportMotion()
-    // Jour : la lueur suit le ciel du moment, avec les seules teintes de la bible (aurore, braise d'Entraîner, aurore
-    // sombre). Un réveil par changement de moment, pas de ticker ; ailleurs, la lueur de l'espace.
-    val sky = if (world == Universe.TODAY) rememberSkyMoment() else null
-    val (skyA, skyB) = sky?.let { skyColors(it, dark) } ?: (u.hero[0] to u.hero[2])
-    val a by animateColorAsState(skyA, if (motion) tween(700) else snap(), label = "ambient-a")
-    val b by animateColorAsState(skyB, if (motion) tween(700) else snap(), label = "ambient-b")
-    val drift = rememberInfiniteTransition(label = "ambient")
-    val t by if (motion) drift.animateFloat(0f, 1f, infiniteRepeatable(tween(14000, easing = LinearEasing), RepeatMode.Reverse), label = "ambient-t")
-        else remember { mutableFloatStateOf(.5f) }
-    val alpha = (if (dark) .34f else .20f) * if (sky == com.programmesport.experience.today.SkyMoment.NIGHT) .75f else 1f
-    Canvas(modifier.fillMaxSize()) {
-        val w = size.width
-        val c1 = Offset(w * (.15f + .25f * t), size.height * .02f)
-        val c2 = Offset(w * (.95f - .25f * t), size.height * .12f)
-        val r = w * .95f
-        drawCircle(Brush.radialGradient(listOf(a.copy(alpha = alpha), Color.Transparent), c1, r), r, c1)
-        drawCircle(Brush.radialGradient(listOf(b.copy(alpha = alpha * .9f), Color.Transparent), c2, r * .85f), r * .85f, c2)
-    }
-}
-
-@Composable
-private fun rememberSkyMoment(): com.programmesport.experience.today.SkyMoment {
-    var now by remember { mutableStateOf(java.time.LocalTime.now()) }
-    LaunchedEffect(now) {
-        kotlinx.coroutines.delay(com.programmesport.experience.today.SkyMoment.millisUntilNext(now) + 1_000)
-        now = java.time.LocalTime.now()
-    }
-    return com.programmesport.experience.today.SkyMoment.at(now)
-}
+@Suppress("UNUSED_PARAMETER")
+internal fun AmbientBackdrop(world: Universe, modifier: Modifier = Modifier) = Unit
 
 /** Les deux lueurs du ciel : uniquement des teintes de héros existantes (Jour, Entraîner), claires ou sombres. */
 internal fun skyColors(sky: com.programmesport.experience.today.SkyMoment, dark: Boolean): Pair<Color, Color> {
@@ -335,7 +310,7 @@ internal fun skyColors(sky: com.programmesport.experience.today.SkyMoment, dark:
     }
 }
 
-/** Sous-onglets d'un espace, en haut de la page (Entraîner : Séances · Programmes · Exercices). */
+/** Sous-onglets d'un espace, en haut de la page (Entraîner : Séances · Ambitions · Fiches). */
 @Composable
 internal fun SpaceTabs(world: Universe, items: List<Pair<String, String>>, selected: String, select: (String) -> Unit) {
     val u = universe(world)
@@ -353,13 +328,14 @@ internal fun SpaceTabs(world: Universe, items: List<Pair<String, String>>, selec
         .padding(4.dp).selectableGroup().testTag("space-tabs"),
         horizontalArrangement = Arrangement.spacedBy(4.dp)) {
         items.forEach { (key, label) ->
+            val displayLabel = if (world == Universe.TRAINING && key == "exercises") "Fiches" else label
             val active = key == selected
             val fill by animateColorAsState(if (active) u.accent else Color.Transparent, if (motion) tween(240) else snap(), label = "space-tab")
             val ink by animateColorAsState(if (active) u.onAccent else colors.onSurfaceVariant, if (motion) tween(240) else snap(), label = "space-tab-ink")
             Box((if (large) Modifier else Modifier.weight(1f)).heightIn(min = 40.dp).clip(RoundedCornerShape(50)).background(fill)
                 .selectable(active, role = Role.Tab) { if (!active) select(key) }.testTag("space-tab-$key"),
                 contentAlignment = Alignment.Center) {
-                Text(label, style = MaterialTheme.typography.labelLarge, color = ink, fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
+                Text(displayLabel, style = MaterialTheme.typography.labelLarge, color = ink, fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
                     maxLines = 1, softWrap = false, modifier = Modifier.padding(horizontal = if (large) 16.dp else 6.dp, vertical = 8.dp))
             }
         }

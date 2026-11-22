@@ -31,7 +31,7 @@ class OutdoorCivilDateJourneyTest {
         val vm=ViewModelProvider(compose.activity)[AppModel::class.java]
         val e=Entry("event-zone",a.id,"activity",a.at,a.at,a.zone,Codec.json.encodeToString(Activity.serializer(),a))
         compose.activity.setContent {MaterialTheme {Surface {HistoryScreen(Snapshot(listOf(e),true),vm,{},{},{})}}}
-        compose.onNodeWithTag("activity-history-time-${a.id}").performScrollTo().assertTextContains("19 oct. 2026 · 23:30",substring=true)
+        compose.onNodeWithTag("activity-history-time-${a.id}", useUnmergedTree = true).performScrollTo().assertTextContains("19 oct. 2026 · 23:30",substring=true)
         compose.onNodeWithTag("activity-history-detail-${a.id}").performScrollTo().performClick()
         compose.onNodeWithTag("activity-sheet-date").assertTextContains("19 oct., 23:30",substring=true)
             .assertTextContains("heure de Paris",substring=true)

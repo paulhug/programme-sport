@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.AmbitionDeadlineTransactionTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:13:56.278Z" hostname="9539f5c5dc39" time="0.378">
+  <properties/>
+  <testcase name="missingPermitRecreatedGatewayAndReusedPermitNeverWrite" classname="com.programmesport.adaptive.AmbitionDeadlineTransactionTest" time="0.096"/>
+  <testcase name="anExistingDeadlineCanBeMovedEarlierOrExplicitlyRemovedWithExactUndo" classname="com.programmesport.adaptive.AmbitionDeadlineTransactionTest" time="0.035"/>
+  <testcase name="realAssistantHealthConsentRevocationAndChangedGoalHeadRejectOldReviews" classname="com.programmesport.adaptive.AmbitionDeadlineTransactionTest" time="0.041"/>
+  <testcase name="firstDeadlineKeepsEveryOtherFieldSourceAndHeldSnapshotThenReopensAndUndoes" classname="com.programmesport.adaptive.AmbitionDeadlineTransactionTest" time="0.096"/>
+  <testcase name="aDeadlineThatPassesBeforeConfirmationIsRefusedAndThePermitIsConsumed" classname="com.programmesport.adaptive.AmbitionDeadlineTransactionTest" time="0.046"/>
+  <testcase name="noChangePastDateOrdinaryGoalInactiveGoalAndForgedExpectedFieldsAreReadOnlyRefusals" classname="com.programmesport.adaptive.AmbitionDeadlineTransactionTest" time="0.057"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

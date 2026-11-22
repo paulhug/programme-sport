@@ -28,6 +28,7 @@ object NextAfterSessionBinding {
      * @param session la séance dont on explique la suite.
      * @param exerciseNames le nom lisible d'un exercice (jamais inventé : l'identifiant si absent).
      * @param debrief le débrief P8 de cette séance ; null = aucun constat.
+     * @param sport la suite SPORTIVE (#300) ; null = aucune proposition sportive calculée.
      */
     fun of(
         world: SelfWorld?,
@@ -36,11 +37,12 @@ object NextAfterSessionBinding {
         zone: ZoneId,
         now: Long,
         debrief: SelfReview? = null,
+        sport: NextSportSessionBinding.Scene? = null,
     ): NextAfterSessionScene {
         if (world == null) {
             return NextAfterSession.of(
                 sessionId = session.id, firstSession = false, pending = true, next = null, nextPlan = null,
-                name = exerciseNames, zone = zone, now = now, dates = { null }, debrief = debrief,
+                name = exerciseNames, zone = zone, now = now, dates = { null }, debrief = debrief, sport = sport,
             )
         }
         val upcoming = world.future
@@ -63,7 +65,7 @@ object NextAfterSessionBinding {
         return NextAfterSession.of(
             sessionId = session.id, firstSession = first, pending = false, next = upcoming,
             nextPlan = upcoming?.planId?.let(world.plans::get), name = exerciseNames, zone = zone,
-            now = now, dates = { dates[it] }, debrief = debrief,
+            now = now, dates = { dates[it] }, debrief = debrief, sport = sport,
         )
     }
 }

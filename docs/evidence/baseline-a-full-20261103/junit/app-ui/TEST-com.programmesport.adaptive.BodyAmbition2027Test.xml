@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.BodyAmbition2027Test" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:19:11.002Z" hostname="9539f5c5dc39" time="0.562">
+  <properties/>
+  <testcase name="bothHipAxesHaveDistinctReadableLabels" classname="com.programmesport.adaptive.BodyAmbition2027Test" time="0.123"/>
+  <testcase name="filtersRegionProofAndReturnRemainReadableAt200PercentLight" classname="com.programmesport.adaptive.BodyAmbition2027Test" time="0.207"/>
+  <testcase name="eachRecordedReadingKeepsItsOwnValueSourceAndConditions" classname="com.programmesport.adaptive.BodyAmbition2027Test" time="0.064"/>
+  <testcase name="anUnresolvedMeasurementDoesNotMeanThatNoMeasurementWasRecorded" classname="com.programmesport.adaptive.BodyAmbition2027Test" time="0.049"/>
+  <testcase name="filtersRegionProofAndReturnRemainReadableAt200PercentDark" classname="com.programmesport.adaptive.BodyAmbition2027Test" time="0.113"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -27,7 +27,7 @@ import kotlinx.coroutines.delay
 @Composable
 internal fun AssessmentBatteryScreen(vm: AppModel, back: () -> Unit, protocol: (String, Boolean) -> Unit) {
     AssessmentBatteriesHost(vm, back, prepare = { _, id -> protocol(id, false) },
-        consult = { protocol(it, true) }, navigate = { vm.message.value = "Ouvrez cette rubrique depuis le menu de l'application." })
+        consult = { protocol(it, true) }, navigate = { vm.message.value = "Ouvre cette rubrique depuis le menu de l'application." })
 }
 
 private data class BatteryUndo(val id: String, val revision: String, val restore: AssessmentBattery?)
@@ -155,7 +155,7 @@ internal fun AssessmentBatteriesHost(
                     run.conditions.battery?.batteryId == selected && run.result != null &&
                         current.tests.any { it.id == run.result!!.id } && current.links.none { it.batteryId == selected && it.testId == run.result!!.id }
                 }.forEach { run ->
-                    Text("Un résultat de ce test est conservé dans Progrès, sans association à cette batterie. Consultez les relevés avant de modifier un lien.")
+                    Text("Un résultat de ce test est conservé dans Progrès, sans association à cette batterie. Consulte les relevés avant de modifier un lien.")
                     Secondary("Consulter ce résultat : ${run.protocol.name}") { consult(run.protocol.id) }
                 }
                 // Association volontaire d'un relevé réellement existant ; aucune mesure présélectionnée.
@@ -187,7 +187,7 @@ internal fun AssessmentBatteriesHost(
                             vm.repo.sportSnapshot(vm.pack); undo = null; receipt = "Modification annulée"
                             if (token.restore == null) selected = null
                         }
-                    }, Modifier.heightIn(min = 48.dp)) { Text("Annuler", color = MaterialTheme.colorScheme.inversePrimary) } }
+                    }, Modifier.heightIn(min = 48.dp), enabled = !busy) { Text("Annuler", color = MaterialTheme.colorScheme.inversePrimary) } }
                 }
             }
         }

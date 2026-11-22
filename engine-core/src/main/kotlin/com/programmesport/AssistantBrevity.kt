@@ -31,6 +31,20 @@ object AssistantBrevity {
         DETAIL.containsMatchIn(AssistantSignals.flatten(text).trimEnd('?', '.', '!', ' '))
 
     /** Ce que le modèle lit avant de répondre, selon que le détail est demandé ou non. */
+    /**
+     * D-24 / retour des bêtas (§3.5) : en ligne, la longueur suit la question. Bavarder : quelques phrases ;
+     * expliquer, comparer, analyser : une vraie réponse développée. Le modèle local garde [instruction].
+     */
+    /** Banc du 01/11 : Claude calculait une allure de tête au lieu d'appeler le moteur. */
+    const val TOOLS_INSTRUCTION = "Outils — pour une donnée de la personne ou un calcul (allure, durée, distance), appelle l'outil plutôt que de " +
+        "calculer ou de supposer toi-même. Un outil « preparer_… » ne fait qu'une carte à valider : ne dis jamais que c'est fait."
+
+    fun onlineInstruction(detail: Boolean): String = if (detail)
+        "Longueur — la personne demande le détail : réponds complètement, en paragraphes courts ou en liste.\n" + TOOLS_INSTRUCTION
+    else
+        "Longueur — adapte-la à la question : quelques phrases pour bavarder ou une réponse simple ; jusqu'à 250 mots, " +
+            "en paragraphes courts ou en liste, pour expliquer, comparer ou analyser. Commence par la réponse.\n" + TOOLS_INSTRUCTION
+
     fun instruction(detail: Boolean): String = if (detail)
         "Longueur — la personne demande le détail : réponds complètement, en paragraphes courts ou en liste."
     else
@@ -60,6 +74,14 @@ object AssistantBrevity {
         return kept.joinToString(if (lists) "\n" else " ") { it.text } + (if (lists) "\n" else " ") + MORE_HINT
     }
 
+    /** V1.1 lot 3 : ce que [limit] a retiré de [text], dans l'ordre ; null s'il n'a rien retiré. */
+    fun rest(text: String): String? {
+        val units = units(text.replace(MORE_HINT, ""))
+        if (units.size <= MAX_ITEMS) return null
+        val left = units.drop(MAX_ITEMS)
+        return left.joinToString(if (left.any { it.list }) "\n" else " ") { it.text }
+    }
+
     /** Nombre d'unités de [text] (phrases ou éléments de liste), hors [MORE_HINT]. */
     fun count(text: String): Int = units(text.replace(MORE_HINT, "")).size
 
@@ -78,4 +100,8 @@ object AssistantBrevity {
             if (BULLET.containsMatchIn(line)) listOf(Unit(line, list = true))
             else line.split(SENTENCE_END).map { it.trim() }.filter { it.isNotEmpty() }.map { Unit(it, list = false) }
         }
+
+    /** Une relance courte qui demande la suite de la réponse précédente, sans nouveau sujet. */
+    fun isContinuation(text: String): Boolean = Regex(
+        """(?i)^\s*(d[ée]taille[sz]?|d[ée]veloppe[sz]?|continue[sz]?|vas-y|va ?s-y|la suite|et (puis|ensuite|apr[eè]s)|encore|plus de d[ée]tails?|explique(-moi)?( plus| davantage)?|pr[ée]cise|ok|oui|d'accord)\s*[.!?]*\s*$""").matches(text)
 }

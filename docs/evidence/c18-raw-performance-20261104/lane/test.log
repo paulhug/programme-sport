@@ -1,0 +1,9 @@
+JUnit version 4.13.2
+............Chapters C-18 — benchmark informatif (aucun seuil CI) : activités=1990, séances closes=357, séries=1785, tests=92, objectifs=7 ; JVM=21.0.12.1, Linux/amd64 ; cible documentaire : 250 ms sur S21+, non démontrable ici ; le 60 FPS de la galerie dépend de l'UI.
+Chapters C-18 — lecture froide 24 ms ; lectures répétées 59/18/29/44/25 ms ; weeks sur 56 chapitres mensuels 10 ms ; années=5, moments=193.
+...........CW078 HOST_ONLY facts=10000 initial_projection_ns=72080448 raw_repeat_ns=[87877785, 63632303, 55411513] projection_repeat_ns=[23227424, 14221971, 15687533]; not S21, no250ms acceptance claimed
+
+Time: 2.987
+
+OK (23 tests)
+

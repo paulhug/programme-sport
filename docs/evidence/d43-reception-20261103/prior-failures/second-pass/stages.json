@@ -1,0 +1,23 @@
+[
+  {
+    "Stage": "engine-core",
+    "Files": 310,
+    "ExitCode": 0,
+    "Seconds": 99.3662281,
+    "Log": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\d43-cli-evidence\\engine-core-compile.log"
+  },
+  {
+    "Stage": "d43-tests",
+    "Files": 15,
+    "ExitCode": 0,
+    "Seconds": 27.4942416,
+    "Log": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\d43-cli-evidence\\d43-tests-compile.log"
+  },
+  {
+    "Stage": "JUnitCore",
+    "Classes": 16,
+    "ExitCode": 1,
+    "Seconds": 18.1968072,
+    "Log": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\d43-cli-evidence\\junit.log"
+  }
+]

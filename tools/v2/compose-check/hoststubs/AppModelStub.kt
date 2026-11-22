@@ -28,7 +28,7 @@ data class Snapshot(val entries: List<Entry> = emptyList(), val loaded: Boolean 
     val activities: List<Activity> get() = emptyList()
 }
 @Composable internal fun SessionContextControls(vm: AppModel, session: Session, busy: Boolean) {}
-@Composable fun LiveSessionEditor(vm: AppModel, session: Session, initialKind: PlanEditKind = PlanEditKind.REPLACE, initialTarget: String? = null, dismiss: () -> Unit) {}
+@Composable fun LiveSessionEditor(vm: AppModel, session: Session, initialKind: PlanEditKind = PlanEditKind.REPLACE, initialTarget: String? = null, isCurrent: () -> Boolean = { true }, dismiss: () -> Unit) {}
 data class Computed<T>(val value: T? = null, val error: String? = null)
 @Composable fun <T> computed(vararg keys: Any?, calculate: () -> T): Computed<T> = Computed()
 @Composable fun RunningGoalForm(old: Goal?, protocol: TestProtocol, dismiss: () -> Unit, save: (Goal) -> Unit) {}

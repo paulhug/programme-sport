@@ -1,0 +1,8 @@
+{
+  "minimumStartMiB": 384,
+  "authorizedBy": "Explicit parent/root D48 task authorization",
+  "supersedesEarlierHeuristicMiB": 512,
+  "reason": "Incremental qualification without APK; previous observed build delta about18MiB, received glyph/font assets under4MiB.",
+  "noPeakGuarantee": true,
+  "noCachesOrEvidencePurged": true
+}

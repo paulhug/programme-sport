@@ -31,7 +31,9 @@ import org.robolectric.annotation.GraphicsMode
 @Config(sdk = [34], qualifiers = "fr-rFR-w360dp-h800dp", application = TestSportApplication::class)
 class IntelligenceJourneyTest {
     @get:Rule val compose = createAndroidComposeRule<MainActivity>()
-    private fun vm() = ViewModelProvider(compose.activity)[AppModel::class.java]
+    // Cached after the first read on Main: repository fixtures call vm() off Main, where the Activity is unreachable.
+    private var vmCached: AppModel? = null
+    private fun vm(): AppModel = vmCached ?: ViewModelProvider(compose.activity)[AppModel::class.java].also { vmCached = it }
     private val out = File(System.getenv("INTELLIGENCE_OUT") ?: "build/screenshots/intelligence")
     private var n = 0
     private fun capture(name: String) {
@@ -112,7 +114,13 @@ class IntelligenceJourneyTest {
         compose.onNodeWithTag("assistant-reply").assertTextContains(title,substring=true)
         capture("$prefix-copilote-origine")
         click("assistant-origin-back")
-        await("ask-sheet"); compose.onNodeWithTag("ask-title", useUnmergedTree = true).assertTextEquals(title)
+        // La feuille peut paraître avant son titre (machine chargée) : on attend le titre lui-même, avec le bon texte.
+        await("ask-sheet")
+        compose.awaitOrDump("le titre de la lentille revient : $title", 30_000) {
+            compose.onAllNodesWithTag("ask-title", useUnmergedTree = true).fetchSemanticsNodes()
+                .any { n -> n.config.getOrElseNullable(SemanticsProperties.Text) { null }.orEmpty().any { it.text == title } }
+        }
+        compose.onNodeWithTag("ask-title", useUnmergedTree = true).assertTextEquals(title)
     }
 
     @Test fun aMuscleIsQuestionedInPlaceAndTheCopilotReturnsToIt() = lens("clair")
@@ -150,7 +158,7 @@ class IntelligenceJourneyTest {
         compose.onNodeWithTag("training-exercise").performClick();await("exercise-explorer")
         compose.onNodeWithTag("exercise-explorer-next").performScrollTo().performClick()
         capture("clair-seance-guide")
-        compose.onNodeWithText("← Retour à la séance").assertIsDisplayed().performClick();await("training-live")
+        compose.onNodeWithText("← Retour à la séance").performScrollTo().assertIsDisplayed().performClick();await("training-live")
         val after=compose.repositoryFixture {Snapshot(model.repo.current(),true).live!!}
         assertEquals(before.id,after.id);assertEquals(before.actual,after.actual);assertEquals(before.plan,after.plan)
     }

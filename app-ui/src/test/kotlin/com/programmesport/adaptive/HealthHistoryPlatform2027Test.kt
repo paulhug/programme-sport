@@ -9,7 +9,6 @@ import com.programmesport.experience.health.*
 import com.programmesport.healtharchive.*
 import java.math.BigDecimal
 import java.time.*
-import java.util.UUID
 import java.io.File
 import kotlinx.coroutines.*
 import kotlinx.serialization.json.*
@@ -25,6 +24,10 @@ import org.robolectric.annotation.SQLiteMode
 @Config(sdk=[34],application=TestSportApplication::class)
 @SQLiteMode(SQLiteMode.Mode.NATIVE)
 class HealthHistoryPlatform2027Test {
+    private companion object {
+        // Multiple real databases in one method must stay distinct with short native paths.
+        val databaseIds=java.util.concurrent.atomic.AtomicLong()
+    }
     @Test fun anOpenedEpisodeCannotReturnItsOldOverviewAfterTheArchiveWasCleared()=runBlocking {
         val db=database()
         try {
@@ -46,9 +49,67 @@ class HealthHistoryPlatform2027Test {
         } finally {db.close()}
     }
 
+    @Test fun aPersistedOverviewRequiresAUniqueCompatibleImmutableWitness()=runBlocking {
+        val db=database()
+        try {
+            val data=HealthDataStore(db.writableDatabase)
+            val day=LocalDate.of(2026,10,9)
+            val first=record("SYNTHETIC-first-event",day,"ExerciseSessionRecord",buildJsonObject {put("exerciseType",56)})
+            val a=Instant.parse(first.time.start)
+            val second=first.copy(key=first.key.copy(externalId="SYNTHETIC-second-event"),
+                time=MeasureTime(a.plusSeconds(3600).toString(),a.plusSeconds(3603).toString()))
+            put(data,listOf(first,second))
+            val actual=HealthEpisodes.build(data.current(a,a.plusSeconds(7200)).records,zone=zone).sortedBy {it.start}
+            assertEquals(2,actual.size)
+            val target=actual.first()
+            val known=target.copy(id="SYNTHETIC-persisted-overview",seeds=emptyList(),attachments=emptyList())
+            assertEquals(target.id,HealthDataWorkspace.detail(data,known,zone).id)
+            assertEquals("HEALTH_EVENT_CHANGED",runCatching {
+                HealthDataWorkspace.detail(data,known.copy(kind=HealthEpisodeKind.SLEEP),zone)
+            }.exceptionOrNull()?.message)
+            assertEquals("HEALTH_EVENT_CHANGED",runCatching {
+                HealthDataWorkspace.detail(data,known.copy(start=a.plusSeconds(1800),end=a.plusSeconds(1803)),zone)
+            }.exceptionOrNull()?.message)
+            val ambiguous=known.copy(start=a,end=a.plusSeconds(7200),sourceRevisions=actual.flatMap {it.sourceRevisions})
+            assertEquals("HEALTH_EVENT_CHANGED",runCatching {
+                HealthDataWorkspace.detail(data,ambiguous,zone)
+            }.exceptionOrNull()?.message)
+            // An exact current resolver ID takes precedence over broad fallback evidence.
+            assertEquals(target.id,HealthDataWorkspace.detail(data,ambiguous.copy(id=target.id),zone).id)
+        } finally {db.close()}
+    }
+
+    @Test fun anIncoherentFineClockDoesNotPoisonHealthyWeightFromTheSameSource()=runBlocking {
+        HealthFactDatabase().use {fixture ->
+            val t=HealthFactFixture.t
+            val zone=ZoneId.of("UTC")
+            val day=t.atZone(zone).toLocalDate()
+            val bad=HealthFactFixture.record(id="SYNTHETIC-bad-fine-clock",a=t,b=t.plusSeconds(3600),type="ExerciseType",fields=buildJsonObject {
+                put("EXERCISE_TYPE","TREADMILL")
+                putJsonArray("SESSIONS") {add(buildJsonObject {
+                    put("startTime",t.plusSeconds(7200).toString());put("endTime",t.plusSeconds(10800).toString())
+                    putJsonArray("log") {add(buildJsonObject {
+                        put("timestamp",t.plusSeconds(7300).toString())
+                        put("heartRate",buildJsonObject {put("value",123);put("unit","bpm")})
+                    })}
+                })}
+            })
+            val healthy=HealthFactFixture.record(id="SYNTHETIC-healthy-weight",a=t,b=t,v=70,type="WeightRecord")
+            val source=HealthMetricExplorer.sourceKey(healthy)
+            assertEquals("Both metrics really share the same producer/device scope",source,HealthMetricExplorer.sourceKey(bad))
+            assertTrue(HealthTimeAudit.inspect(bad).issues.contains("SESSION_OUTSIDE_SOURCE_INTERVAL"))
+            HealthFactFixture.put(fixture.data,listOf(bad,healthy))
+            val weight=HealthReading2027.metric(fixture.data,SeriesKey("weight","kg",source),false,HealthPeriod.MONTH,day,null,zone)
+            assertTrue("Healthy weight remains readable",weight is HealthReading2027.MetricRead.Values)
+            assertEquals(listOf("70"),(weight as HealthReading2027.MetricRead.Values).values.filter {it.metric=="weight"}.map {it.value.toPlainString()})
+            assertSame("An incompatible fine clock must stay unknown, never an empty healthy graph",HealthReading2027.MetricRead.Limited,
+                HealthReading2027.metric(fixture.data,SeriesKey("heart_rate","bpm",source),true,HealthPeriod.MONTH,day,null,zone))
+        }
+    }
+
     private val zone=ZoneId.of("Europe/Paris")
     private fun database()=FrameworkSQLiteOpenHelperFactory().create(SupportSQLiteOpenHelper.Configuration
-        .builder(ApplicationProvider.getApplicationContext()).name("SYNTHETIC-history-${UUID.randomUUID()}.db")
+        .builder(ApplicationProvider.getApplicationContext()).name("h-${databaseIds.incrementAndGet()}.db")
         .callback(object:SupportSQLiteOpenHelper.Callback(HealthDataStore.SCHEMA_VERSION) {
             override fun onConfigure(db:SupportSQLiteDatabase)=HealthDataStore.configureDatabase(db)
             override fun onCreate(db:SupportSQLiteDatabase)=HealthDataStore.createSchema(db)

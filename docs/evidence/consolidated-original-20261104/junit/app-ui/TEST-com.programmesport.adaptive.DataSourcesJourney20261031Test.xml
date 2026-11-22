@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.DataSourcesJourney20261031Test" tests="1" skipped="0" failures="1" errors="0" timestamp="2026-11-04T02:21:06.420Z" hostname="9539f5c5dc39" time="20.937">
+  <properties/>
+  <testcase name="from absent source to consulted data provenance coverage and back" classname="com.programmesport.adaptive.DataSourcesJourney20261031Test" time="20.935">
+    <failure message="java.lang.AssertionError: « Poids » affiché : toujours faux après 20000 ms.&#10;— fenêtre 1 sur 1 —&#10;Text = '[Corps]'&#10;Text = '[Santé]'&#10;Text = '[Progrès]'&#10;Text = '[MERCREDI 4 NOVEMBRE]'&#10;Text = '[Aucune donnée de santé reçue depuis le 1 oct..]'&#10;Text = '[Chercher dans ton historique]'&#10;Text = '[Rien n'a encore été reçu]'&#10;Text = '[Rien n'a encore été reçu. Connecte une source (Samsung Health, Health Connect) ou importe un fichier : tes mesures apparaîtront ici, avec leur source.]'&#10;Text = '[Connecter une source]'&#10;Text = '[Toutes mes données, Mesures originales, versions et corrections]'&#10;Text = '[TES SOURCES, TON HISTORIQUE, État de mes données, Un calendrier pour voir ce qui est présent et ce qui reste à vérifier., Couverture, catégories et dernières lectures →]'&#10;Text = '[Sources et imports, Samsung Health, Health Connect, fichiers et sauvegardes]'&#10;Text = '[Santé montre ce que tes sources ont mesuré et transmis. Ce n'est ni un avis médical ni un diagnostic : un écart décrit tes mesures, pas leur cause. En cas de doute sur ta santé, parles-en à un professionnel.]'&#10;Text = '[Assistant]'&#10;Text = '[Jour]'&#10;Text = '[Entraîner]'&#10;Text = '[Explorer]'&#10;Text = '[Corps]'" type="java.lang.AssertionError">java.lang.AssertionError: « Poids » affiché : toujours faux après 20000 ms.
+— fenêtre 1 sur 1 —
+Text = '[Corps]'
+Text = '[Santé]'
+Text = '[Progrès]'
+Text = '[MERCREDI 4 NOVEMBRE]'
+Text = '[Aucune donnée de santé reçue depuis le 1 oct..]'
+Text = '[Chercher dans ton historique]'
+Text = '[Rien n'a encore été reçu]'
+Text = '[Rien n'a encore été reçu. Connecte une source (Samsung Health, Health Connect) ou importe un fichier : tes mesures apparaîtront ici, avec leur source.]'
+Text = '[Connecter une source]'
+Text = '[Toutes mes données, Mesures originales, versions et corrections]'
+Text = '[TES SOURCES, TON HISTORIQUE, État de mes données, Un calendrier pour voir ce qui est présent et ce qui reste à vérifier., Couverture, catégories et dernières lectures →]'
+Text = '[Sources et imports, Samsung Health, Health Connect, fichiers et sauvegardes]'
+Text = '[Santé montre ce que tes sources ont mesuré et transmis. Ce n'est ni un avis médical ni un diagnostic : un écart décrit tes mesures, pas leur cause. En cas de doute sur ta santé, parles-en à un professionnel.]'
+Text = '[Assistant]'
+Text = '[Jour]'
+Text = '[Entraîner]'
+Text = '[Explorer]'
+Text = '[Corps]'
+	at com.programmesport.adaptive.JourneySupportKt.awaitOrDump(JourneySupport.kt:46)
+	at com.programmesport.adaptive.DataSourcesJourney20261031Test.awaitText(DataSourcesJourney20261031Test.kt:43)
+	at com.programmesport.adaptive.DataSourcesJourney20261031Test.from absent source to consulted data provenance coverage and back(DataSourcesJourney20261031Test.kt:80)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$testWithDisposal$1.evaluate(AndroidComposeTestRule.android.kt:426)
+	at org.junit.rules.ExternalResource$1.evaluate(ExternalResource.java:54)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1$evaluate$1.invokeSuspend(AndroidComposeTestRule.android.kt:448)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1$evaluate$1.invoke(AndroidComposeTestRule.android.kt)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1$evaluate$1.invoke(AndroidComposeTestRule.android.kt)
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1$1.invokeSuspend(ComposeUiTest.android.kt:689)
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1$1.invoke(ComposeUiTest.android.kt)
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1$1.invoke(ComposeUiTest.android.kt)
+	at androidx.compose.ui.test.IdlingStrategy.withStrategy$suspendImpl(IdlingStrategy.android.kt:55)
+	at androidx.compose.ui.test.IdlingStrategy.withStrategy(IdlingStrategy.android.kt)
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1.invokeSuspend(ComposeUiTest.android.kt:686)
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1.invoke(ComposeUiTest.android.kt)
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1.invoke(ComposeUiTest.android.kt)
+	at kotlinx.coroutines.test.TestBuildersKt__TestBuildersKt$runTest$2$1$1.invokeSuspend(TestBuilders.kt:317)
+	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)
+	at kotlinx.coroutines.test.TestDispatcher.processEvent$kotlinx_coroutines_test(TestDispatcher.kt:24)
+	at kotlinx.coroutines.test.TestCoroutineScheduler.tryRunNextTaskUnless$kotlinx_coroutines_test(TestCoroutineScheduler.kt:98)
+	at kotlinx.coroutines.test.TestBuildersKt__TestBuildersKt$runTest$2$1$workRunner$1.invokeSuspend(TestBuilders.kt:326)
+	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)
+	at kotlinx.coroutines.EventLoopImplBase.processNextEvent(EventLoop.common.kt:256)
+	at kotlinx.coroutines.BlockingCoroutine.joinBlocking(Builders.kt:54)
+	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlockingImpl(Builders.kt:30)
+	at kotlinx.coroutines.BuildersKt.runBlockingImpl(Unknown Source)
+	at kotlinx.coroutines.BuildersKt__Builders_concurrentKt.runBlockingK(Builders.concurrent.kt:172)
+	at kotlinx.coroutines.BuildersKt.runBlockingK(Unknown Source)
+	at kotlinx.coroutines.BuildersKt__Builders_concurrentKt.runBlockingK$default(Builders.concurrent.kt:157)
+	at kotlinx.coroutines.BuildersKt.runBlockingK$default(Unknown Source)
+	at kotlinx.coroutines.test.TestBuildersJvmKt.createTestResult(TestBuildersJvm.kt:10)
+	at kotlinx.coroutines.test.TestBuildersKt__TestBuildersKt.runTest-8Mi8wO0(TestBuilders.kt:309)
+	at kotlinx.coroutines.test.TestBuildersKt.runTest-8Mi8wO0(TestBuilders.kt:1)
+	at kotlinx.coroutines.test.TestBuildersKt__TestBuildersKt.runTest-8Mi8wO0(TestBuilders.kt:167)
+	at kotlinx.coroutines.test.TestBuildersKt.runTest-8Mi8wO0(TestBuilders.kt:1)
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.runTest(ComposeUiTest.android.kt:665)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1.evaluate(AndroidComposeTestRule.android.kt:447)
+	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+	at org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:542)
+	at org.robolectric.internal.SandboxTestRunner.lambda$executeInSandbox$4(SandboxTestRunner.java:429)
+	at org.robolectric.internal.SandboxTestRunner.runInSandbox(SandboxTestRunner.java:455)
+	at org.robolectric.internal.SandboxTestRunner.executeInSandbox(SandboxTestRunner.java:420)
+	at org.robolectric.internal.SandboxTestRunner$5.evaluate(SandboxTestRunner.java:405)
+	at org.junit.runners.BlockJUnit4ClassRunner$1.evaluate(BlockJUnit4ClassRunner.java:100)
+	at org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:366)
+	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:103)
+	at org.robolectric.internal.SandboxTestRunner.access$000(SandboxTestRunner.java:64)
+	at org.robolectric.internal.SandboxTestRunner$4.evaluate(SandboxTestRunner.java:294)
+	at org.robolectric.internal.SandboxTestRunner$2.evaluate(SandboxTestRunner.java:260)
+	at org.robolectric.internal.SandboxTestRunner$3.lambda$evaluate$0(SandboxTestRunner.java:280)
+	at org.robolectric.internal.bytecode.Sandbox.lambda$runOnMainThreadWithClassLoader$1(Sandbox.java:112)
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:317)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Caused by: androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 20000 ms
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:901)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:500)
+	at com.programmesport.adaptive.JourneySupportKt.awaitOrDump(JourneySupport.kt:41)
+	... 62 more
+</failure>
+  </testcase>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

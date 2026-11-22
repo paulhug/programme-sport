@@ -74,7 +74,7 @@ class Lcl36JourneyTest {
                         .performScrollTo().assertIsDisplayed()
                 }
                 compose.onNodeWithTag("return-from-exercise").performClick()
-                compose.onNodeWithText("Catalogue retrouvé").assertIsDisplayed()
+                compose.onNodeWithText("Catalogue retrouvé").performScrollTo().assertIsDisplayed()
                 assertFalse(ExplorerGuides.has(id))
             }
         }

@@ -1,0 +1,29 @@
+{
+  "source": "5067cd95987d2e77a43d2ac5f103d8493246bdfb",
+  "actualExit": {
+    "exitCode": 1,
+    "source": "5067cd95987d2e77a43d2ac5f103d8493246bdfb",
+    "finishedUtc": "2026-11-05T05:23:43.232620+00:00",
+    "capturedBy": "actual subprocess.wait, persisted before any source/XML parsing"
+  },
+  "counts": {
+    "PASS": 0,
+    "FAIL": 1,
+    "ERROR": 0,
+    "SKIP": 0
+  },
+  "causalFailuresAuthenticated": true,
+  "coachDraftLossCausal": true,
+  "expectedReps": 9,
+  "actualCanonicalReps": 8,
+  "failureAssertionLine": 52,
+  "pauseResumeCanonicalAndActualSingleSetPreconditionsPassed": true,
+  "xml": "/tmp/qualification-coach-pause-red-20261105/junit/app-ui/TEST-com.programmesport.adaptive.CoachPauseDraftContinuityTest.xml",
+  "xmlSha256": "eaf58e83360aacd39cfee55608627f4e000e6addcd2d75e967037a00a8865f7b",
+  "summarySha256": "cfed0546775cd7a21e2a47b25a32041c18a846eabda53c49f6eb285eb4a29d5f",
+  "nativeCompileLint": "NOT_SELECTED",
+  "noAssistantHealthReplay": true,
+  "limits": [
+    "Recap assertions after line52 did not execute in this RED; required in GREEN."
+  ]
+}

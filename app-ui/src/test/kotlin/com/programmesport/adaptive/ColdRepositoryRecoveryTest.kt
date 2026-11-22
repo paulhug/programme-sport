@@ -20,7 +20,7 @@ class ColdRepositoryRecoveryTest {
     private val context get()=ApplicationProvider.getApplicationContext<Context>()
     private fun open(name:String)=Room.databaseBuilder(context,LocalDatabase::class.java,name).build()
     @Test fun assistantRecoversCommittedHistoryAndViewportButNeverPromotesAnUncommittedStream()=runBlocking {
-        val name="SYNTHETIC-cold-chat-${UUID.randomUUID()}.db";var db=open(name)
+        val name=ShortFixtureDatabaseNames.next(androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>());var db=open(name)
         try {
             val repo=Repository(db);val old=AssistantTurn("synthetic-turn","synthetic-thread",1000,"SYNTHETIC question","SYNTHETIC réponse","fixture")
             repo.put("assistant_turn",old.id,Codec.json.encodeToString(old),old.at)
@@ -54,7 +54,7 @@ class ColdRepositoryRecoveryTest {
         } finally {db.close();context.deleteDatabase(name)}
     }
     @Test fun voluntaryStreamingStopCommitsItsActualResultAndRebuildsTheRuntimeFromThatResult()=runBlocking {
-        val name="SYNTHETIC-stopped-chat-${UUID.randomUUID()}.db";var db=open(name)
+        val name=ShortFixtureDatabaseNames.next(androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>());var db=open(name)
         try {
             val repo=Repository(db);repo.put("settings","preferences",Codec.json.encodeToString(Settings(localAssistantEnabled=true)))
             val backend=object:LocalChatBackend {
@@ -72,7 +72,7 @@ class ColdRepositoryRecoveryTest {
         } finally {db.close();context.deleteDatabase(name)}
     }
     @Test fun confirmedOutdoorWaypointsSurviveColdReopenAndTemporaryUndoCannotAuthorizeOldGeometry()=runBlocking {
-        val name="SYNTHETIC-cold-route-${UUID.randomUUID()}.db";var db=open(name)
+        val name=ShortFixtureDatabaseNames.next(androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>());var db=open(name)
         val scope=CoroutineScope(SupervisorJob()+Dispatchers.Unconfined)
         try {
             val xml="""<gpx version="1.1" xmlns="http://www.topografix.com/GPX/1/1"><trk><name>SYNTHETIC route</name><trkseg><trkpt lat="44.66" lon="6.77"/><trkpt lat="44.67" lon="6.77"/><trkpt lat="44.68" lon="6.78"/></trkseg></trk></gpx>"""

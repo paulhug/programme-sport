@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.Health2027JourneyTest" tests="21" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:27:22.618Z" hostname="9539f5c5dc39" time="5.282">
+  <properties/>
+  <testcase name="fineHeartRateOpensItsDayAndEachRealExtremeLeadsToItsOriginalRecord" classname="com.programmesport.adaptive.Health2027JourneyTest" time="0.532"/>
+  <testcase name="theChartCanBeExploredWithoutTouchThroughAccessibilityActions" classname="com.programmesport.adaptive.Health2027JourneyTest" time="0.146"/>
+  <testcase name="nothingBeforeTheArchiveBeginsCanBeBrowsedAsIfItWereAbsent" classname="com.programmesport.adaptive.Health2027JourneyTest" time="0.114"/>
+  <testcase name="anEmptyHomeInventsNothingAndOffersNoFamily" classname="com.programmesport.adaptive.Health2027JourneyTest" time="0.061"/>
+  <testcase name="healthConnectSleepWindowsSpanThreeMonthsWithoutInventingASleepDuration" classname="com.programmesport.adaptive.Health2027JourneyTest" time="0.208"/>
+  <testcase name="aMonthOfCalculatedDaysOpensTheOriginalMeasuresOfADay" classname="com.programmesport.adaptive.Health2027JourneyTest" time="0.265"/>
+  <testcase name="samsungScoresAndSuppliedSkinExtremaStayOpenableAsReceived" classname="com.programmesport.adaptive.Health2027JourneyTest" time="0.267"/>
+  <testcase name="aMetricOpenedFromTodayReopensOnEachRequestButNotOnRecreation" classname="com.programmesport.adaptive.Health2027JourneyTest" time="0.15"/>
+  <testcase name="allHistoryHasNeitherPreviousWindowNorComparison" classname="com.programmesport.adaptive.Health2027JourneyTest" time="0.212"/>
+  <testcase name="revisionExclusionOriginalAndExplicitAssistantContextShareTheIntegratedFacts" classname="com.programmesport.adaptive.Health2027JourneyTest" time="0.218"/>
+  <testcase name="longHistorySwitchesSourceThenOpensItsOriginalAndReturnsToTheSameMonth" classname="com.programmesport.adaptive.Health2027JourneyTest" time="0.758"/>
+  <testcase name="chartScrubPeriodAndBackRemainInsideTheRealScrollableHealthPage" classname="com.programmesport.adaptive.Health2027JourneyTest" time="0.215"/>
+  <testcase name="aNightChosenOnTheDurationsChartReadsExactlyAndOpens" classname="com.programmesport.adaptive.Health2027JourneyTest" time="0.233"/>
+  <testcase name="aPinnedMetricStaysOnTheHomeAcrossReopening" classname="com.programmesport.adaptive.Health2027JourneyTest" time="0.154"/>
+  <testcase name="theRealHomeDatesItsSilenceNamesEachSourceOnceAndStopsTheCurveAtItsLastWeighIn" classname="com.programmesport.adaptive.Health2027JourneyTest" time="0.16"/>
+  <testcase name="nightsFollowEachOtherByWakeDayAndAMissingNightIsNotANightWithoutSleep" classname="com.programmesport.adaptive.Health2027JourneyTest" time="0.241"/>
+  <testcase name="theHomeHoldsAt320dpAndTwiceTheFontSize" classname="com.programmesport.adaptive.Health2027JourneyTest" time="0.108"/>
+  <testcase name="searchFindsAnOldFineMetricAcrossTheWholeHistoryAndKeepsTheQuery" classname="com.programmesport.adaptive.Health2027JourneyTest" time="0.396"/>
+  <testcase name="aSessionOpensOnItsOwnPageWithTheHeartMeasuredDuringIt" classname="com.programmesport.adaptive.Health2027JourneyTest" time="0.181"/>
+  <testcase name="aDayWithoutMeasuresSaysSoAndNeverDrawsAZero" classname="com.programmesport.adaptive.Health2027JourneyTest" time="0.137"/>
+  <testcase name="providedSleepDurationsAndAMarch2024BikeRideAreFoundWithTheirSourceDates" classname="com.programmesport.adaptive.Health2027JourneyTest" time="0.51"/>
+  <system-out><![CDATA[CONVERGENCE_ROBOLECTRIC health_ready_tag=health-home-fine-heart elapsed_ms=93
+CONVERGENCE_ROBOLECTRIC health_ready_tag=health-metric-chart elapsed_ms=142
+CONVERGENCE_ROBOLECTRIC health_ready_tag=health-home-fine-heart elapsed_ms=31
+CONVERGENCE_ROBOLECTRIC health_ready_tag=health-metric-chart elapsed_ms=52
+CONVERGENCE_ROBOLECTRIC health_ready_tag=health-home-fine-heart elapsed_ms=16
+CONVERGENCE_ROBOLECTRIC health_ready_tag=health-metric-chart elapsed_ms=31
+CONVERGENCE_ROBOLECTRIC health_ready_tag=health-home-headline elapsed_ms=0
+CONVERGENCE_ROBOLECTRIC health_ready_tag=health-family-SLEEP elapsed_ms=59
+CONVERGENCE_ROBOLECTRIC health_ready_tag=health-family-title elapsed_ms=25
+CONVERGENCE_ROBOLECTRIC health_ready_tag=health-home-fine-heart elapsed_ms=28
+CONVERGENCE_ROBOLECTRIC health_ready_tag=health-metric-chart elapsed_ms=24
+CONVERGENCE_ROBOLECTRIC health_ready_tag=health-metric-chart elapsed_ms=48
+CONVERGENCE_ROBOLECTRIC health_ready_tag=health-family-RECOVERY elapsed_ms=30
+CONVERGENCE_ROBOLECTRIC health_ready_tag=health-section-energy_score elapsed_ms=44
+CONVERGENCE_ROBOLECTRIC health_ready_tag=health-section-skin_temperature_min_source elapsed_ms=0
+CONVERGENCE_ROBOLECTRIC health_ready_tag=health-metric-chart elapsed_ms=38
+CONVERGENCE_ROBOLECTRIC health_ready_tag=health-fine-skin_temperature elapsed_ms=28
+CONVERGENCE_ROBOLECTRIC health_ready_tag=health-metric-chart elapsed_ms=41
+CONVERGENCE_ROBOLECTRIC health_ready_tag=health-metric-title elapsed_ms=12
+CONVERGENCE_ROBOLECTRIC health_ready_tag=health-home-headline elapsed_ms=11
+CONVERGENCE_ROBOLECTRIC health_ready_tag=health-metric-title elapsed_ms=9
+CONVERGENCE_ROBOLECTRIC health_ready_tag=health-home-headline elapsed_ms=30
+CONVERGENCE_ROBOLECTRIC health_ready_tag=health-home-headline elapsed_ms=9
+CONVERGENCE_ROBOLECTRIC health_ready_tag=health-home-fine-heart elapsed_ms=26
+CONVERGENCE_ROBOLECTRIC health_ready_tag=health-metric-chart elapsed_ms=32
+CONVERGENCE_ROBOLECTRIC health_ready_tag=health-metric-chart elapsed_ms=57
+CONVERGENCE_ROBOLECTRIC health_ready_tag=health-home-fine-heart elapsed_ms=16
+CONVERGENCE_ROBOLECTRIC health_ready_tag=health-metric-chart elapsed_ms=46
+CONVERGENCE_ROBOLECTRIC health_ready_tag=health-metric-chart elapsed_ms=5
+CONVERGENCE_ROBOLECTRIC health_ready_tag=health-metric-chart elapsed_ms=38
+CONVERGENCE_ROBOLECTRIC health_ready_tag=health-history-chart elapsed_ms=236
+CONVERGENCE_ROBOLECTRIC health_ready_tag=health-history-chart elapsed_ms=34
+CONVERGENCE_ROBOLECTRIC health_ready_tag=health-history-chart elapsed_ms=17
+CONVERGENCE_ROBOLECTRIC health_ready_tag=health-metric-chart elapsed_ms=125
+CONVERGENCE_ROBOLECTRIC health_ready_tag=health-metric-chart elapsed_ms=3
+CONVERGENCE_ROBOLECTRIC health_ready_tag=health-history-chart elapsed_ms=25
+CONVERGENCE_ROBOLECTRIC health_ready_tag=health-home-fine-heart elapsed_ms=37
+CONVERGENCE_ROBOLECTRIC health_ready_tag=health-metric-chart elapsed_ms=32
+CONVERGENCE_ROBOLECTRIC health_ready_tag=health-metric-chart elapsed_ms=35
+CONVERGENCE_ROBOLECTRIC health_ready_tag=health-readout elapsed_ms=2
+CONVERGENCE_ROBOLECTRIC health_ready_tag=health-home-fine-heart elapsed_ms=13
+CONVERGENCE_ROBOLECTRIC health_ready_tag=health-family-SLEEP elapsed_ms=27
+CONVERGENCE_ROBOLECTRIC health_ready_tag=health-sleep-trend elapsed_ms=38
+CONVERGENCE_ROBOLECTRIC health_ready_tag=health-sleep-trend-readout elapsed_ms=1
+CONVERGENCE_ROBOLECTRIC health_ready_tag=health-sleep-trend-readout elapsed_ms=0
+CONVERGENCE_ROBOLECTRIC health_ready_tag=health-sleep-regularity-readout elapsed_ms=0
+CONVERGENCE_ROBOLECTRIC health_ready_tag=health-night-title elapsed_ms=40
+CONVERGENCE_ROBOLECTRIC health_ready_tag=health-home-fine-heart elapsed_ms=25
+CONVERGENCE_ROBOLECTRIC health_ready_tag=health-metric-chart elapsed_ms=43
+CONVERGENCE_ROBOLECTRIC health_ready_tag=health-pinned elapsed_ms=12
+CONVERGENCE_ROBOLECTRIC health_ready_tag=health-home-headline elapsed_ms=0
+CONVERGENCE_ROBOLECTRIC health_ready_tag=health-home-trend-BODY elapsed_ms=0
+CONVERGENCE_ROBOLECTRIC health_ready_tag=health-metric-title elapsed_ms=25
+CONVERGENCE_ROBOLECTRIC health_ready_tag=health-metric-source elapsed_ms=0
+CONVERGENCE_ROBOLECTRIC health_ready_tag=health-family-BODY elapsed_ms=20
+CONVERGENCE_ROBOLECTRIC health_ready_tag=health-family-title elapsed_ms=17
+CONVERGENCE_ROBOLECTRIC health_ready_tag=health-family-SLEEP elapsed_ms=32
+CONVERGENCE_ROBOLECTRIC health_ready_tag=health-night-title elapsed_ms=35
+CONVERGENCE_ROBOLECTRIC health_ready_tag=health-night-title elapsed_ms=39
+CONVERGENCE_ROBOLECTRIC health_ready_tag=health-family-title elapsed_ms=15
+CONVERGENCE_ROBOLECTRIC health_ready_tag=health-home-headline elapsed_ms=0
+CONVERGENCE_ROBOLECTRIC health_ready_tag=health-home-headline elapsed_ms=0
+CONVERGENCE_ROBOLECTRIC health_ready_tag=health-search-fine elapsed_ms=250
+CONVERGENCE_ROBOLECTRIC health_ready_tag=health-metric-chart elapsed_ms=38
+CONVERGENCE_ROBOLECTRIC health_ready_tag=health-global-search elapsed_ms=11
+CONVERGENCE_ROBOLECTRIC health_ready_tag=health-family-ACTIVITY elapsed_ms=27
+CONVERGENCE_ROBOLECTRIC health_ready_tag=health-session elapsed_ms=25
+CONVERGENCE_ROBOLECTRIC health_ready_tag=health-session-title elapsed_ms=26
+CONVERGENCE_ROBOLECTRIC health_ready_tag=health-family-title elapsed_ms=14
+CONVERGENCE_ROBOLECTRIC health_ready_tag=health-home-fine-heart elapsed_ms=15
+CONVERGENCE_ROBOLECTRIC health_ready_tag=health-metric-chart elapsed_ms=31
+CONVERGENCE_ROBOLECTRIC health_ready_tag=health-family-SLEEP elapsed_ms=38
+CONVERGENCE_ROBOLECTRIC health_ready_tag=health-family-title elapsed_ms=11
+CONVERGENCE_ROBOLECTRIC health_ready_tag=health-global-search elapsed_ms=15
+CONVERGENCE_ROBOLECTRIC health_ready_tag=health-search-episode elapsed_ms=243
+CONVERGENCE_ROBOLECTRIC health_ready_tag=health-session-title elapsed_ms=12
+CONVERGENCE_ROBOLECTRIC health_ready_tag=health-search-episode elapsed_ms=11
+]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

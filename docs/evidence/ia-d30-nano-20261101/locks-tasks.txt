@@ -1,0 +1,2 @@
+> Task :prepareDependencyLocks
+BUILD SUCCESSFUL in 18s

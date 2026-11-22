@@ -1,0 +1,444 @@
+Printing with useUnmergedTree = 'true'
+Node #10635 at (l=0.0, t=0.0, r=360.0, b=800.0)px
+ |-Node #10636 at (l=0.0, t=0.0, r=360.0, b=800.0)px
+   [IsDialog]
+    |-Node #10637 at (l=0.0, t=0.0, r=360.0, b=800.0)px, Tag: 'studio'
+      IsContainer = 'true'
+      Shape = 'RectangleShape'
+       |-Node #10847 at (l=20.0, t=15.0, r=224.0, b=40.0)px
+       | ContentDescription = '[Studio · Composer une séance]'
+       | Text = '[Composer une séance]'
+       | [Heading]
+       | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+       |-Node #10642 at (l=20.0, t=40.0, r=221.0, b=54.0)px, Tag: 'studio-draft-status'
+       | LiveRegion = 'Polite'
+       | Text = '[Brouillon conservé sur cet appareil]'
+       | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+       |-Node #10643 at (l=278.0, t=10.0, r=352.0, b=58.0)px, Tag: 'studio-close'
+       | Focused = 'false'
+       | Role = 'Button'
+       | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+       | Actions = [OnClick, RequestFocus]
+       | MergeDescendants = 'true'
+       |  |-Node #10645 at (l=290.0, t=25.0, r=340.0, b=43.0)px
+       |    Text = '[Fermer]'
+       |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+       |-Node #10646 at (l=0.0, t=62.0, r=360.0, b=682.0)px
+       | IsTraversalGroup = 'true'
+       | Shape = 'androidx.compose.foundation.VerticalScrollableClipShape@5081ac12'
+       | VerticalScrollAxisRange = 'ScrollAxisRange(value=0.0, maxValue=1907.0, reverseScrolling=false)'
+       | Actions = [ScrollBy, ScrollByOffset]
+       |  |-Node #10647 at (l=20.0, t=74.0, r=340.0, b=268.0)px, Tag: 'studio-summary'
+       |  | IsContainer = 'true'
+       |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 28.0.dp), topEnd = CornerSize(size = 28.0.dp), bottomEnd = CornerSize(size = 28.0.dp), bottomStart = CornerSize(size = 28.0.dp))'
+       |  |  |-Node #10649 at (l=38.0, t=92.0, r=106.0, b=106.0)px
+       |  |  | Text = '[TA SÉANCE]'
+       |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+       |  |  |-Node #10650 at (l=38.0, t=116.0, r=322.0, b=182.0)px
+       |  |  | ContentDataType = 'AndroidContentDataType(androidAutofillType=1)'
+       |  |  | EditableText = 'Ma séance'
+       |  |  | FillableData = 'androidx.compose.ui.autofill.AndroidFillableData@625e2489'
+       |  |  | Focused = 'true'
+       |  |  | ImeAction = 'Default'
+       |  |  | InputText = 'Ma séance'
+       |  |  | IsEditable = 'true'
+       |  |  | TextSelectionRange = 'TextRange(0, 0)'
+       |  |  | Actions = [GetTextLayoutResult, InsertTextAtCursor, OnClick, OnFillData, OnLongClick, PasteText, PerformImeAction, RequestFocus, SetSelection, SetText]
+       |  |  | MergeDescendants = 'true'
+       |  |  |  |-Node #10654 at (l=38.0, t=126.0, r=322.0, b=182.0)px
+       |  |  |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 18.0.dp), topEnd = CornerSize(size = 18.0.dp), bottomEnd = CornerSize(size = 18.0.dp), bottomStart = CornerSize(size = 18.0.dp))'
+       |  |  |  |-Node #10659 at (l=54.0, t=117.0, r=159.0, b=136.0)px
+       |  |  |  | Text = '[Nom de la séance]'
+       |  |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+       |  |  |  |-Node #10656 at (l=54.0, t=142.0, r=306.0, b=166.0)px
+       |  |  |    Shape = 'RectangleShape'
+       |  |  |-Node #10660 at (l=38.0, t=192.0, r=322.0, b=250.0)px
+       |  |    Text = '[Rien n’est encore composé. Ajoute un mouvement du catalogue ou une phase guidée.]'
+       |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+       |  |-Node #10661 at (l=24.0, t=288.0, r=336.0, b=336.0)px
+       |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 18.0.dp), topEnd = CornerSize(size = 18.0.dp), bottomEnd = CornerSize(size = 18.0.dp), bottomStart = CornerSize(size = 18.0.dp))'
+       |  | [SelectableGroup]
+       |  |  |-Node #10662 at (l=24.0, t=288.0, r=126.0, b=336.0)px, Tag: 'studio-tab-SESSION'
+       |  |  | Focused = 'false'
+       |  |  | Role = 'Tab'
+       |  |  | Selected = 'false'
+       |  |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 14.0.dp), topEnd = CornerSize(size = 14.0.dp), bottomEnd = CornerSize(size = 14.0.dp), bottomStart = CornerSize(size = 14.0.dp))'
+       |  |  | Actions = [OnClick, RequestFocus]
+       |  |  | MergeDescendants = 'true'
+       |  |  |  |-Node #10663 at (l=49.0, t=303.0, r=101.0, b=321.0)px
+       |  |  |    Text = '[Séance]'
+       |  |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+       |  |  |-Node #10664 at (l=128.0, t=288.0, r=231.0, b=336.0)px, Tag: 'studio-tab-COMPOSE'
+       |  |  | Focused = 'false'
+       |  |  | Role = 'Tab'
+       |  |  | Selected = 'true'
+       |  |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 14.0.dp), topEnd = CornerSize(size = 14.0.dp), bottomEnd = CornerSize(size = 14.0.dp), bottomStart = CornerSize(size = 14.0.dp))'
+       |  |  | Actions = [OnClick, RequestFocus]
+       |  |  | MergeDescendants = 'true'
+       |  |  |  |-Node #10665 at (l=153.0, t=303.0, r=207.0, b=321.0)px
+       |  |  |    Text = '[Ajouter]'
+       |  |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+       |  |  |-Node #10666 at (l=233.0, t=288.0, r=336.0, b=336.0)px, Tag: 'studio-tab-MODELS'
+       |  |    Focused = 'false'
+       |  |    Role = 'Tab'
+       |  |    Selected = 'false'
+       |  |    Shape = 'RoundedCornerShape(topStart = CornerSize(size = 14.0.dp), topEnd = CornerSize(size = 14.0.dp), bottomEnd = CornerSize(size = 14.0.dp), bottomStart = CornerSize(size = 14.0.dp))'
+       |  |    Actions = [OnClick, RequestFocus]
+       |  |    MergeDescendants = 'true'
+       |  |     |-Node #10667 at (l=244.0, t=303.0, r=325.0, b=321.0)px
+       |  |       Text = '[Modèles · 0]'
+       |  |       Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+       |  |-Node #10670 at (l=20.0, t=356.0, r=183.0, b=404.0)px, Tag: 'studio-add-MOVEMENT'
+       |  | Focused = 'false'
+       |  | Role = 'RadioButton'
+       |  | Selected = 'true'
+       |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 16.0.dp), topEnd = CornerSize(size = 16.0.dp), bottomEnd = CornerSize(size = 16.0.dp), bottomStart = CornerSize(size = 16.0.dp))'
+       |  | Actions = [OnClick, RequestFocus]
+       |  | MergeDescendants = 'true'
+       |  |  |-Node #10672 at (l=62.0, t=371.0, r=169.0, b=389.0)px
+       |  |    Text = '[Un mouvement]'
+       |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+       |  |-Node #10673 at (l=20.0, t=412.0, r=203.0, b=460.0)px, Tag: 'studio-add-GUIDED'
+       |  | Focused = 'false'
+       |  | Role = 'RadioButton'
+       |  | Selected = 'false'
+       |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 16.0.dp), topEnd = CornerSize(size = 16.0.dp), bottomEnd = CornerSize(size = 16.0.dp), bottomStart = CornerSize(size = 16.0.dp))'
+       |  | Actions = [OnClick, RequestFocus]
+       |  | MergeDescendants = 'true'
+       |  |  |-Node #10675 at (l=62.0, t=427.0, r=189.0, b=445.0)px
+       |  |    Text = '[Une phase guidée]'
+       |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+       |  |-Node #10677 at (l=20.0, t=476.0, r=192.0, b=497.0)px
+       |  | Text = '[Choisir un mouvement]'
+       |  | [Heading]
+       |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+       |  |-Node #10678 at (l=20.0, t=507.0, r=340.0, b=560.0)px
+       |  | Text = '[Les mouvements utilisent les fiches du catalogue. Aucun geste inconnu ne reçoit une technique ou une prescription inventée.]'
+       |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+       |  |-Node #10679 at (l=20.0, t=570.0, r=340.0, b=636.0)px
+       |  | ContentDataType = 'AndroidContentDataType(androidAutofillType=1)'
+       |  | EditableText = ''
+       |  | FillableData = 'androidx.compose.ui.autofill.AndroidFillableData@4139c9c4'
+       |  | Focused = 'false'
+       |  | ImeAction = 'Default'
+       |  | InputText = ''
+       |  | IsEditable = 'true'
+       |  | TextSelectionRange = 'TextRange(0, 0)'
+       |  | Actions = [GetTextLayoutResult, InsertTextAtCursor, OnClick, OnFillData, OnLongClick, PasteText, PerformImeAction, RequestFocus, SetSelection, SetText]
+       |  | MergeDescendants = 'true'
+       |  |  |-Node #10683 at (l=20.0, t=580.0, r=340.0, b=636.0)px
+       |  |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 18.0.dp), topEnd = CornerSize(size = 18.0.dp), bottomEnd = CornerSize(size = 18.0.dp), bottomStart = CornerSize(size = 18.0.dp))'
+       |  |  |-Node #10688 at (l=36.0, t=596.0, r=184.0, b=620.0)px
+       |  |  | Text = '[Chercher un exercice]'
+       |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+       |  |  |-Node #10685 at (l=36.0, t=596.0, r=324.0, b=620.0)px
+       |  |    Shape = 'RectangleShape'
+       |  |-Node #10689 at (l=20.0, t=652.0, r=340.0, b=749.0)px
+       |  | Focused = 'false'
+       |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 22.0.dp), topEnd = CornerSize(size = 22.0.dp), bottomEnd = CornerSize(size = 22.0.dp), bottomStart = CornerSize(size = 22.0.dp))'
+       |  | Actions = [OnClick, RequestFocus]
+       |  | MergeDescendants = 'true'
+       |  |  |-Node #10692 at (l=38.0, t=670.0, r=154.0, b=691.0)px
+       |  |  | Text = '[Course et tests]'
+       |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+       |  |  |-Node #10693 at (l=38.0, t=697.0, r=290.0, b=731.0)px
+       |  |    Text = '[Luc Léger, Cooper et distances : ouvrir la préparation guidée]'
+       |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+       |  |-Node #10696 at (l=20.0, t=765.0, r=80.0, b=783.0)px
+       |  | Text = '[Exercice]'
+       |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+       |  |-Node #10697 at (l=20.0, t=791.0, r=340.0, b=847.0)px, Tag: 'choice-Exercice'
+       |  | Focused = 'false'
+       |  | Role = 'Button'
+       |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 18.0.dp), topEnd = CornerSize(size = 18.0.dp), bottomEnd = CornerSize(size = 18.0.dp), bottomStart = CornerSize(size = 18.0.dp))'
+       |  | Actions = [OnClick, RequestFocus]
+       |  | MergeDescendants = 'true'
+       |  |  |-Node #10699 at (l=44.0, t=810.0, r=296.0, b=828.0)px
+       |  |    Text = '[Squat au poids du corps]'
+       |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+       |  |-Node #10701 at (l=20.0, t=863.0, r=340.0, b=1047.0)px
+       |  | IsContainer = 'true'
+       |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 26.0.dp), topEnd = CornerSize(size = 26.0.dp), bottomEnd = CornerSize(size = 26.0.dp), bottomStart = CornerSize(size = 26.0.dp))'
+       |  |  |-Node #10703 at (l=38.0, t=899.0, r=126.0, b=1011.0)px
+       |  |  | ContentDescription = '[Illustration du geste, vue de profil. Muscles principaux : Quadriceps, Grand fessier. Illustration synthétique rédigée en angles articulaires et relue visuellement ; elle n'est pas validée par un professionnel.]'
+       |  |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 24.0%), topEnd = CornerSize(size = 24.0%), bottomEnd = CornerSize(size = 24.0%), bottomStart = CornerSize(size = 24.0%))'
+       |  |  |-Node #10705 at (l=142.0, t=881.0, r=262.0, b=895.0)px
+       |  |  | Text = '[MOUVEMENT CHOISI]'
+       |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+       |  |  |-Node #10706 at (l=142.0, t=901.0, r=322.0, b=951.0)px
+       |  |  | Text = '[Squat au poids du corps]'
+       |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+       |  |  |-Node #10707 at (l=142.0, t=957.0, r=322.0, b=1029.0)px
+       |  |    Text = '[Une descente et un retour debout = une répétition. Un banc stable peut servir de repère de profondeur.]'
+       |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+       |  |-Node #10709 at (l=20.0, t=1063.0, r=340.0, b=1563.0)px, Tag: 'studio-dose'
+       |  | IsContainer = 'true'
+       |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 24.0.dp), topEnd = CornerSize(size = 24.0.dp), bottomEnd = CornerSize(size = 24.0.dp), bottomStart = CornerSize(size = 24.0.dp))'
+       |  |  |-Node #10713 at (l=66.0, t=1080.0, r=101.0, b=1098.0)px
+       |  |  | Text = '[Dose]'
+       |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+       |  |  |-Node #10715 at (l=36.0, t=1111.0, r=68.0, b=1129.0)px
+       |  |  | Text = '[Bloc]'
+       |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+       |  |  |-Node #10716 at (l=36.0, t=1137.0, r=324.0, b=1193.0)px, Tag: 'choice-Bloc'
+       |  |  | Focused = 'false'
+       |  |  | Role = 'Button'
+       |  |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 18.0.dp), topEnd = CornerSize(size = 18.0.dp), bottomEnd = CornerSize(size = 18.0.dp), bottomStart = CornerSize(size = 18.0.dp))'
+       |  |  | Actions = [OnClick, RequestFocus]
+       |  |  | MergeDescendants = 'true'
+       |  |  |  |-Node #10718 at (l=60.0, t=1156.0, r=280.0, b=1174.0)px
+       |  |  |    Text = '[Travail]'
+       |  |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+       |  |  |-Node #10720 at (l=36.0, t=1205.0, r=324.0, b=1271.0)px
+       |  |  | ContentDataType = 'AndroidContentDataType(androidAutofillType=1)'
+       |  |  | EditableText = '2'
+       |  |  | FillableData = 'androidx.compose.ui.autofill.AndroidFillableData@3ebedbb5'
+       |  |  | Focused = 'false'
+       |  |  | ImeAction = 'Default'
+       |  |  | InputText = '2'
+       |  |  | IsEditable = 'true'
+       |  |  | TextSelectionRange = 'TextRange(0, 0)'
+       |  |  | Actions = [GetTextLayoutResult, InsertTextAtCursor, OnClick, OnFillData, OnLongClick, PasteText, PerformImeAction, RequestFocus, SetSelection, SetText]
+       |  |  | MergeDescendants = 'true'
+       |  |  |  |-Node #10724 at (l=36.0, t=1215.0, r=324.0, b=1271.0)px
+       |  |  |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 18.0.dp), topEnd = CornerSize(size = 18.0.dp), bottomEnd = CornerSize(size = 18.0.dp), bottomStart = CornerSize(size = 18.0.dp))'
+       |  |  |  |-Node #10729 at (l=52.0, t=1206.0, r=155.0, b=1225.0)px
+       |  |  |  | Text = '[Nombre de séries]'
+       |  |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+       |  |  |  |-Node #10726 at (l=52.0, t=1231.0, r=308.0, b=1255.0)px
+       |  |  |    Shape = 'RectangleShape'
+       |  |  |-Node #10730 at (l=36.0, t=1283.0, r=324.0, b=1349.0)px
+       |  |  | ContentDataType = 'AndroidContentDataType(androidAutofillType=1)'
+       |  |  | EditableText = '8'
+       |  |  | FillableData = 'androidx.compose.ui.autofill.AndroidFillableData@615c6cd6'
+       |  |  | Focused = 'false'
+       |  |  | ImeAction = 'Default'
+       |  |  | InputText = '8'
+       |  |  | IsEditable = 'true'
+       |  |  | TextSelectionRange = 'TextRange(0, 0)'
+       |  |  | Actions = [GetTextLayoutResult, InsertTextAtCursor, OnClick, OnFillData, OnLongClick, PasteText, PerformImeAction, RequestFocus, SetSelection, SetText]
+       |  |  | MergeDescendants = 'true'
+       |  |  |  |-Node #10734 at (l=36.0, t=1293.0, r=324.0, b=1349.0)px
+       |  |  |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 18.0.dp), topEnd = CornerSize(size = 18.0.dp), bottomEnd = CornerSize(size = 18.0.dp), bottomStart = CornerSize(size = 18.0.dp))'
+       |  |  |  |-Node #10739 at (l=52.0, t=1284.0, r=119.0, b=1303.0)px
+       |  |  |  | Text = '[Répétitions]'
+       |  |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+       |  |  |  |-Node #10736 at (l=52.0, t=1309.0, r=308.0, b=1333.0)px
+       |  |  |    Shape = 'RectangleShape'
+       |  |  |-Node #10740 at (l=36.0, t=1361.0, r=324.0, b=1469.0)px
+       |  |  | ContentDataType = 'AndroidContentDataType(androidAutofillType=1)'
+       |  |  | EditableText = ''
+       |  |  | FillableData = 'androidx.compose.ui.autofill.AndroidFillableData@72b57618'
+       |  |  | Focused = 'false'
+       |  |  | ImeAction = 'Default'
+       |  |  | InputText = ''
+       |  |  | IsEditable = 'true'
+       |  |  | TextSelectionRange = 'TextRange(0, 0)'
+       |  |  | Actions = [GetTextLayoutResult, InsertTextAtCursor, OnClick, OnFillData, OnLongClick, PasteText, PerformImeAction, RequestFocus, SetSelection, SetText]
+       |  |  | MergeDescendants = 'true'
+       |  |  |  |-Node #10744 at (l=36.0, t=1371.0, r=324.0, b=1427.0)px
+       |  |  |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 18.0.dp), topEnd = CornerSize(size = 18.0.dp), bottomEnd = CornerSize(size = 18.0.dp), bottomStart = CornerSize(size = 18.0.dp))'
+       |  |  |  |-Node #10749 at (l=52.0, t=1387.0, r=210.0, b=1411.0)px
+       |  |  |  | Text = '[Ou durée en secondes]'
+       |  |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+       |  |  |  |-Node #10746 at (l=52.0, t=1387.0, r=308.0, b=1411.0)px
+       |  |  |  | Shape = 'RectangleShape'
+       |  |  |  |-Node #10751 at (l=52.0, t=1431.0, r=308.0, b=1469.0)px
+       |  |  |    Text = '[Une seule dose : des répétitions ou une durée.]'
+       |  |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+       |  |  |-Node #10752 at (l=36.0, t=1481.0, r=324.0, b=1547.0)px
+       |  |    ContentDataType = 'AndroidContentDataType(androidAutofillType=1)'
+       |  |    EditableText = '60'
+       |  |    FillableData = 'androidx.compose.ui.autofill.AndroidFillableData@7d4df663'
+       |  |    Focused = 'false'
+       |  |    ImeAction = 'Default'
+       |  |    InputText = '60'
+       |  |    IsEditable = 'true'
+       |  |    TextSelectionRange = 'TextRange(0, 0)'
+       |  |    Actions = [GetTextLayoutResult, InsertTextAtCursor, OnClick, OnFillData, OnLongClick, PasteText, PerformImeAction, RequestFocus, SetSelection, SetText]
+       |  |    MergeDescendants = 'true'
+       |  |     |-Node #10756 at (l=36.0, t=1491.0, r=324.0, b=1547.0)px
+       |  |     | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 18.0.dp), topEnd = CornerSize(size = 18.0.dp), bottomEnd = CornerSize(size = 18.0.dp), bottomStart = CornerSize(size = 18.0.dp))'
+       |  |     |-Node #10761 at (l=52.0, t=1482.0, r=238.0, b=1501.0)px
+       |  |     | Text = '[Repos entre séries en secondes]'
+       |  |     | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+       |  |     |-Node #10758 at (l=52.0, t=1507.0, r=308.0, b=1531.0)px
+       |  |       Shape = 'RectangleShape'
+       |  |-Node #10762 at (l=20.0, t=1579.0, r=340.0, b=2283.0)px
+       |  | IsContainer = 'true'
+       |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 24.0.dp), topEnd = CornerSize(size = 24.0.dp), bottomEnd = CornerSize(size = 24.0.dp), bottomStart = CornerSize(size = 24.0.dp))'
+       |  |  |-Node #10766 at (l=66.0, t=1596.0, r=137.0, b=1614.0)px
+       |  |  | Text = '[Exécution]'
+       |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+       |  |  |-Node #10767 at (l=36.0, t=1627.0, r=281.0, b=1648.0)px
+       |  |  | Text = '[Tempo · rythme d’une répétition]'
+       |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+       |  |  |-Node #10770 at (l=36.0, t=1666.0, r=125.0, b=1703.0)px, Tag: 'tempo-phase-0'
+       |  |  | Focused = 'false'
+       |  |  | Role = 'Checkbox'
+       |  |  | Selected = 'true'
+       |  |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 10.0.dp), topEnd = CornerSize(size = 10.0.dp), bottomEnd = CornerSize(size = 10.0.dp), bottomStart = CornerSize(size = 10.0.dp))'
+       |  |  | Actions = [OnClick, RequestFocus]
+       |  |  | MergeDescendants = 'true'
+       |  |  |  |-Node #10774 at (l=52.0, t=1666.0, r=109.0, b=1680.0)px
+       |  |  |  | Text = '[1 · Retour]'
+       |  |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+       |  |  |  |-Node #10775 at (l=52.0, t=1682.0, r=74.0, b=1703.0)px
+       |  |  |    Text = '[2 s]'
+       |  |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+       |  |  |-Node #10776 at (l=133.0, t=1666.0, r=220.0, b=1703.0)px, Tag: 'tempo-phase-1'
+       |  |  | Focused = 'false'
+       |  |  | Role = 'Checkbox'
+       |  |  | Selected = 'false'
+       |  |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 10.0.dp), topEnd = CornerSize(size = 10.0.dp), bottomEnd = CornerSize(size = 10.0.dp), bottomStart = CornerSize(size = 10.0.dp))'
+       |  |  | Actions = [OnClick, RequestFocus]
+       |  |  | MergeDescendants = 'true'
+       |  |  |  |-Node #10780 at (l=149.0, t=1666.0, r=204.0, b=1680.0)px
+       |  |  |  | Text = '[2 · Pause]'
+       |  |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+       |  |  |  |-Node #10781 at (l=149.0, t=1682.0, r=168.0, b=1703.0)px
+       |  |  |    Text = '[1 s]'
+       |  |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+       |  |  |-Node #10782 at (l=228.0, t=1666.0, r=312.0, b=1703.0)px, Tag: 'tempo-phase-2'
+       |  |  | Focused = 'false'
+       |  |  | Role = 'Checkbox'
+       |  |  | Selected = 'false'
+       |  |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 10.0.dp), topEnd = CornerSize(size = 10.0.dp), bottomEnd = CornerSize(size = 10.0.dp), bottomStart = CornerSize(size = 10.0.dp))'
+       |  |  | Actions = [OnClick, RequestFocus]
+       |  |  | MergeDescendants = 'true'
+       |  |  |  |-Node #10786 at (l=244.0, t=1666.0, r=296.0, b=1680.0)px
+       |  |  |  | Text = '[3 · Effort]'
+       |  |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+       |  |  |  |-Node #10787 at (l=244.0, t=1682.0, r=266.0, b=1703.0)px
+       |  |  |    Text = '[2 s]'
+       |  |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+       |  |  |-Node #10788 at (l=36.0, t=1720.0, r=324.0, b=1860.0)px
+       |  |  | IsContainer = 'true'
+       |  |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 20.0.dp), topEnd = CornerSize(size = 20.0.dp), bottomEnd = CornerSize(size = 20.0.dp), bottomStart = CornerSize(size = 20.0.dp))'
+       |  |  |  |-Node #10790 at (l=52.0, t=1736.0, r=308.0, b=1802.0)px
+       |  |  |  | ContentDataType = 'AndroidContentDataType(androidAutofillType=1)'
+       |  |  |  | EditableText = '2'
+       |  |  |  | FillableData = 'androidx.compose.ui.autofill.AndroidFillableData@3566e90c'
+       |  |  |  | Focused = 'false'
+       |  |  |  | ImeAction = 'Default'
+       |  |  |  | InputText = '2'
+       |  |  |  | IsEditable = 'true'
+       |  |  |  | TextSelectionRange = 'TextRange(0, 0)'
+       |  |  |  | Actions = [GetTextLayoutResult, InsertTextAtCursor, OnClick, OnFillData, OnLongClick, PasteText, PerformImeAction, RequestFocus, SetSelection, SetText]
+       |  |  |  | MergeDescendants = 'true'
+       |  |  |  |  |-Node #10794 at (l=52.0, t=1746.0, r=308.0, b=1802.0)px
+       |  |  |  |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 18.0.dp), topEnd = CornerSize(size = 18.0.dp), bottomEnd = CornerSize(size = 18.0.dp), bottomStart = CornerSize(size = 18.0.dp))'
+       |  |  |  |  |-Node #10799 at (l=68.0, t=1737.0, r=223.0, b=1756.0)px
+       |  |  |  |  | Text = '[Retour contrôlé · secondes]'
+       |  |  |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+       |  |  |  |  |-Node #10796 at (l=68.0, t=1762.0, r=292.0, b=1786.0)px
+       |  |  |  |    Shape = 'RectangleShape'
+       |  |  |  |-Node #10800 at (l=52.0, t=1810.0, r=308.0, b=1844.0)px
+       |  |  |    Text = '[Touchez une phase pour la modifier. Les autres valeurs restent conservées.]'
+       |  |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+       |  |  |-Node #10801 at (l=36.0, t=1872.0, r=324.0, b=1930.0)px
+       |  |  | Text = '[Renseignez les secondes de chaque phase. 0 = aucune pause. Ces durées ne sont pas le repos entre les séries.]'
+       |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+       |  |  |-Node #10802 at (l=36.0, t=1942.0, r=324.0, b=1990.0)px
+       |  |  | Focused = 'false'
+       |  |  | Role = 'Button'
+       |  |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+       |  |  | Actions = [OnClick, RequestFocus]
+       |  |  | MergeDescendants = 'true'
+       |  |  |  |-Node #10804 at (l=66.0, t=1957.0, r=294.0, b=1975.0)px
+       |  |  |    Text = '[Utiliser une consigne de rythme]'
+       |  |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+       |  |  |-Node #10805 at (l=36.0, t=2006.0, r=236.0, b=2046.0)px
+       |  |  | Focused = 'false'
+       |  |  | Role = 'Button'
+       |  |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+       |  |  | Actions = [OnClick, RequestFocus]
+       |  |  | MergeDescendants = 'true'
+       |  |  |  |-Node #10807 at (l=48.0, t=2017.0, r=224.0, b=2035.0)px
+       |  |  |    Text = '[Comment lire ce tempo ?]'
+       |  |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+       |  |  |-Node #10808 at (l=36.0, t=2062.0, r=149.0, b=2083.0)px
+       |  |  | Text = '[La marge visée]'
+       |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+       |  |  |-Node #10809 at (l=36.0, t=2095.0, r=324.0, b=2161.0)px
+       |  |  | ContentDataType = 'AndroidContentDataType(androidAutofillType=1)'
+       |  |  | EditableText = '4'
+       |  |  | FillableData = 'androidx.compose.ui.autofill.AndroidFillableData@37de09aa'
+       |  |  | Focused = 'false'
+       |  |  | ImeAction = 'Default'
+       |  |  | InputText = '4'
+       |  |  | IsEditable = 'true'
+       |  |  | TextSelectionRange = 'TextRange(0, 0)'
+       |  |  | Actions = [GetTextLayoutResult, InsertTextAtCursor, OnClick, OnFillData, OnLongClick, PasteText, PerformImeAction, RequestFocus, SetSelection, SetText]
+       |  |  | MergeDescendants = 'true'
+       |  |  |  |-Node #10813 at (l=36.0, t=2105.0, r=324.0, b=2161.0)px
+       |  |  |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 18.0.dp), topEnd = CornerSize(size = 18.0.dp), bottomEnd = CornerSize(size = 18.0.dp), bottomStart = CornerSize(size = 18.0.dp))'
+       |  |  |  |-Node #10818 at (l=52.0, t=2096.0, r=167.0, b=2115.0)px
+       |  |  |  | Text = '[RIR cible · facultatif]'
+       |  |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+       |  |  |  |-Node #10815 at (l=52.0, t=2121.0, r=308.0, b=2145.0)px
+       |  |  |    Shape = 'RectangleShape'
+       |  |  |-Node #10819 at (l=36.0, t=2173.0, r=324.0, b=2207.0)px
+       |  |  | Text = '[Une cible avant la série. Le ressenti réel est saisi après.]'
+       |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+       |  |  |-Node #10820 at (l=36.0, t=2223.0, r=282.0, b=2263.0)px, Tag: 'rir-target-help'
+       |  |    Focused = 'false'
+       |  |    Role = 'Button'
+       |  |    Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+       |  |    Actions = [OnClick, RequestFocus]
+       |  |    MergeDescendants = 'true'
+       |  |     |-Node #10822 at (l=48.0, t=2234.0, r=270.0, b=2252.0)px
+       |  |       Text = '[Que signifie cette marge (RIR) ?]'
+       |  |       Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+       |  |-Node #10823 at (l=20.0, t=2299.0, r=340.0, b=2445.0)px
+       |  | IsContainer = 'true'
+       |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 24.0.dp), topEnd = CornerSize(size = 24.0.dp), bottomEnd = CornerSize(size = 24.0.dp), bottomStart = CornerSize(size = 24.0.dp))'
+       |  |  |-Node #10827 at (l=66.0, t=2316.0, r=194.0, b=2334.0)px
+       |  |  | Text = '[Matériel et charge]'
+       |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+       |  |  |-Node #10829 at (l=36.0, t=2347.0, r=194.0, b=2365.0)px
+       |  |  | Text = '[Convention de charge]'
+       |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+       |  |  |-Node #10830 at (l=36.0, t=2373.0, r=324.0, b=2429.0)px, Tag: 'choice-Convention de charge'
+       |  |    Focused = 'false'
+       |  |    Role = 'Button'
+       |  |    Shape = 'RoundedCornerShape(topStart = CornerSize(size = 18.0.dp), topEnd = CornerSize(size = 18.0.dp), bottomEnd = CornerSize(size = 18.0.dp), bottomStart = CornerSize(size = 18.0.dp))'
+       |  |    Actions = [OnClick, RequestFocus]
+       |  |    MergeDescendants = 'true'
+       |  |     |-Node #10832 at (l=60.0, t=2392.0, r=280.0, b=2410.0)px
+       |  |       Text = '[Poids du corps]'
+       |  |       Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+       |  |-Node #10834 at (l=20.0, t=2461.0, r=340.0, b=2509.0)px
+       |  | Focused = 'false'
+       |  | Role = 'Button'
+       |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+       |  | Actions = [OnClick, RequestFocus]
+       |  | MergeDescendants = 'true'
+       |  |  |-Node #10836 at (l=109.0, t=2476.0, r=252.0, b=2494.0)px
+       |  |    Text = '[Ajouter cet exercice]'
+       |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+       |  |-Node #10837 at (l=20.0, t=2525.0, r=340.0, b=2577.0)px
+       |    Focused = 'false'
+       |    Role = 'Button'
+       |    Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+       |    Actions = [OnClick, RequestFocus]
+       |    MergeDescendants = 'true'
+       |     |-Node #10839 at (l=44.0, t=2533.0, r=316.0, b=2569.0)px
+       |       Text = '[Mon parcours aquatique · préparer et faire le bilan]'
+       |       Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+       |-Node #10840 at (l=0.0, t=682.0, r=360.0, b=800.0)px
+         IsContainer = 'true'
+         Shape = 'RectangleShape'
+          |-Node #10842 at (l=20.0, t=694.0, r=340.0, b=728.0)px, Tag: 'studio-waiting'
+          | LiveRegion = 'Polite'
+          | Text = '[Ajoute un mouvement ou une phase guidée pour vérifier la séance.]'
+          | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+          |-Node #10843 at (l=20.0, t=736.0, r=340.0, b=788.0)px, Tag: 'studio-verify'
+            Role = 'Button'
+            Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+            [Disabled]
+            Actions = [OnClick]
+            MergeDescendants = 'true'
+             |-Node #10845 at (l=84.0, t=753.0, r=276.0, b=771.0)px
+               Text = '[Vérifier la séance complète]'
+               Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]

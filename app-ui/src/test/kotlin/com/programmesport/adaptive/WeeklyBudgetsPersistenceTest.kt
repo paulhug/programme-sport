@@ -8,7 +8,6 @@ import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
 import java.time.ZonedDateTime
-import java.util.UUID
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.encodeToString
 import org.junit.Assert.assertEquals
@@ -26,6 +25,7 @@ import org.robolectric.annotation.SQLiteMode
 @Config(sdk = [34], application = TestSportApplication::class)
 @SQLiteMode(SQLiteMode.Mode.NATIVE)
 class WeeklyBudgetsPersistenceTest {
+    @get:org.junit.Rule(order=0) val restoreOwner=RestoreBackupOwnerRule()
     private val context get() = ApplicationProvider.getApplicationContext<Context>()
     private val pack = ContentPack.load()
     private val paris = ZoneId.of("Europe/Paris")
@@ -51,7 +51,7 @@ class WeeklyBudgetsPersistenceTest {
     }
 
     @Test fun legacySettingsSurviveReopenRestoreAndRejectedWrites() = runBlocking {
-        val name = "weekly-budgets-${UUID.randomUUID()}.db"
+        val name = ShortFixtureDatabaseNames.next(context)
         var db = open(name)
         try {
             var repo = Repository(db)
@@ -80,7 +80,12 @@ class WeeklyBudgetsPersistenceTest {
             val rewritten = Codec.json.decodeFromString<Settings>(Codec.json.encodeToString(repo.sportSnapshot(pack).input.settings))
             assertEquals(legacy(), rewritten)
             repo.reset()
-            repo.restore(before)
+            restoreOwner.attach(db)
+            val receipt=repo.restore(before)
+            assertEquals(0,receipt.automaticBackup.entryCount)
+            restoreOwner.assertPrivateArchive(db,receipt.automaticBackup)
+            assertEquals(listOf(receipt.automaticBackup),repo.automaticJournalBackups())
+            assertEquals(before.entries,repo.backup().entries)
             assertEquals(legacy(), repo.sportSnapshot(pack).input.settings)
             assertEquals(course, repo.sportSnapshot(pack).engagements.single())
             assertTrue(repo.sportSnapshot(pack).input.activities.isEmpty())
@@ -91,7 +96,7 @@ class WeeklyBudgetsPersistenceTest {
     }
 
     @Test fun recordingAndClearingBudgetsRecalculatesWithoutTouchingEngagementsOrActivities() = runBlocking {
-        val name = "weekly-budgets-plan-${UUID.randomUUID()}.db"
+        val name = ShortFixtureDatabaseNames.next(context)
         var db = open(name)
         try {
             var repo = Repository(db)
@@ -128,7 +133,12 @@ class WeeklyBudgetsPersistenceTest {
             assertEquals(60, moved.declaredDayBudgetMinutes)
             val backup = repo.backup()
             repo.reset()
-            repo.restore(backup)
+            restoreOwner.attach(db)
+            val receipt=repo.restore(backup)
+            assertEquals(0,receipt.automaticBackup.entryCount)
+            restoreOwner.assertPrivateArchive(db,receipt.automaticBackup)
+            assertEquals(listOf(receipt.automaticBackup),repo.automaticJournalBackups())
+            assertEquals(backup.entries,repo.backup().entries)
             assertEquals(thursday.after, repo.sportSnapshot(pack).input.settings.weeklyMinutes)
             db.close()
             db = open(name)

@@ -93,7 +93,7 @@ object WeeklyBudgets {
     val PRESETS = listOf(20, 30, 45, 60, 90, 120)
 
     const val TITLE_FR = "Temps disponible pour mes séances"
-    const val EXPLAIN_FR = "Pour chaque jour, le temps que vous pouvez donner à une séance proposée par le Coach. " +
+    const val EXPLAIN_FR = "Pour chaque jour, le temps que tu peux donner à une séance proposée par le Coach. " +
         "« Non renseigné » ne veut dire ni libre ni indisponible : le Coach ne suppose rien ce jour-là."
     const val SCOPE_FR = "Ce temps borne seulement la séance complémentaire proposée. Il ne change aucun cours déjà enregistré."
     const val UNSET_FR = "Non renseigné"
@@ -144,10 +144,10 @@ object WeeklyBudgets {
     /** La saisie libre : un nombre entier de minutes, entre 10 et 180. Jamais 0 (ce serait une absence inventée). */
     fun parse(text: String): BudgetEntry {
         val t = text.trim().removeSuffix("min").trim()
-        if (t.isEmpty()) return BudgetEntry.Invalid("Indiquez une durée en minutes, ou choisissez « Non renseigné ».")
-        val n = t.toIntOrNull() ?: return BudgetEntry.Invalid("Indiquez un nombre entier de minutes.")
+        if (t.isEmpty()) return BudgetEntry.Invalid("Indique une durée en minutes, ou choisis « Non renseigné ».")
+        val n = t.toIntOrNull() ?: return BudgetEntry.Invalid("Indique un nombre entier de minutes.")
         return when {
-            n < MIN_MINUTES -> BudgetEntry.Invalid("Au moins $MIN_MINUTES minutes. Pour ne rien dire de ce jour, choisissez « Non renseigné ».")
+            n < MIN_MINUTES -> BudgetEntry.Invalid("Au moins $MIN_MINUTES minutes. Pour ne rien dire de ce jour, choisis « Non renseigné ».")
             n > MAX_MINUTES -> BudgetEntry.Invalid("Au plus $MAX_MINUTES minutes (3 h).")
             else -> BudgetEntry.Valid(n)
         }
@@ -180,9 +180,9 @@ object WeeklyBudgets {
     /** Le refus du modèle de Planning1 à l'enregistrement : ses mots, rien n'est écrit. */
     fun refusedFr(reason: String): String = "Temps disponible non enregistré : ${reason.trim().removeSuffix(".")}. Rien n'a été modifié."
 
-    /** Sur une séance proposée : « Tient dans vos 45 min du mardi ». */
+    /** Sur une séance proposée : « Tient dans tes 45 min du mardi ». */
     fun fitsFr(declared: Int?, slotStartAt: Long, zone: ZoneId): String? =
-        declared?.let { "Tient dans vos ${minutesFr(it)} du ${PlanningWords.weekday(PlanningWords.localDate(slotStartAt, zone))}" }
+        declared?.let { "Tient dans tes ${minutesFr(it)} du ${PlanningWords.weekday(PlanningWords.localDate(slotStartAt, zone))}" }
 }
 
 /** Miroir de `SportPlanner.ContradictoryOccurrence` (PR #116) : une même date porte des changements contradictoires. */

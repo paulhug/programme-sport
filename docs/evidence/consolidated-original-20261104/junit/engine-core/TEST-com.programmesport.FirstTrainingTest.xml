@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.FirstTrainingTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-11-04T01:59:58.383Z" hostname="9539f5c5dc39" time="0.057">
+  <properties/>
+  <testcase name="strict standardized test stays gated behind a real submaximal reference without circular deadlock" classname="com.programmesport.FirstTrainingTest" time="0.004"/>
+  <testcase name="gym composition is honest for short intermediate and long durations" classname="com.programmesport.FirstTrainingTest" time="0.006"/>
+  <testcase name="first markers respect pain and missing bar with named blockers" classname="com.programmesport.FirstTrainingTest" time="0.006"/>
+  <testcase name="gym setup without history adds moderate machine work with unknown typed loads" classname="com.programmesport.FirstTrainingTest" time="0.004"/>
+  <testcase name="first strength session without history is offered immediately and prudently" classname="com.programmesport.FirstTrainingTest" time="0.018"/>
+  <testcase name="unknown load never blocks a session and never pretends to be measured" classname="com.programmesport.FirstTrainingTest" time="0.005"/>
+  <testcase name="first pullup markers build without any history and accept simple grip categories" classname="com.programmesport.FirstTrainingTest" time="0.006"/>
+  <testcase name="rich history keeps demonstrated loads and gym setup composes on real exposures" classname="com.programmesport.FirstTrainingTest" time="0.007"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

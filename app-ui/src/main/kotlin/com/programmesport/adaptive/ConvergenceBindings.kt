@@ -7,7 +7,7 @@ import com.programmesport.experience.timeline.*
 internal object TrajectoryBinding {
     fun facts(snapshot:SportJournalSnapshot):UserTrajectoryFacts = UserTrajectoryFacts(
         snapshot.input.copy(settings=snapshot.input.settings.copy(timeZoneId=snapshot.input.settings.timeZoneId ?: java.time.ZoneId.systemDefault().id)),
-        snapshot.tests,snapshot.engagements)
+        snapshot.tests,snapshot.engagements,plannedActivities=snapshot.plannedActivities)
 
     fun simulate(pack:Pack,snapshot:SportJournalSnapshot,now:Long,hypotheses:List<TrajectoryHypothesis>,horizonDays:Int=14):SimulationReport =
         TrajectorySimulator.simulate(pack,SimulationRequest(facts(snapshot),hypotheses,now,horizonDays))

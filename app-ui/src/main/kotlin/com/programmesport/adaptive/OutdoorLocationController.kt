@@ -176,13 +176,15 @@ class OutdoorLocationController internal constructor(
                     )
                     val old = mutableState.value.fix
                     val receivedAt = nowNanos()
-                    val accepted = OutdoorProgress.acceptedFix(old, incoming, receivedAt)
+                    val beforeAcquisition=incoming.elapsedRealtimeNanos<startedAtNanos
+                    val accepted = if(beforeAcquisition)old else OutdoorProgress.acceptedFix(old, incoming, receivedAt)
                     val changed = accepted != null && accepted != old
                     val reason = when {
                         changed -> OutdoorFixSelectionReason.ACCEPTED
                         !incoming.valid() -> OutdoorFixSelectionReason.INVALID
                         incoming.ageMillis(receivedAt) == null -> OutdoorFixSelectionReason.FUTURE
                         !incoming.fresh(receivedAt) -> OutdoorFixSelectionReason.STALE
+                        beforeAcquisition -> OutdoorFixSelectionReason.OLDER
                         incoming == old -> OutdoorFixSelectionReason.DUPLICATE
                         old != null && incoming.elapsedRealtimeNanos < old.elapsedRealtimeNanos -> OutdoorFixSelectionReason.OLDER
                         old != null && incoming.elapsedRealtimeNanos == old.elapsedRealtimeNanos -> OutdoorFixSelectionReason.SAME_TIME_NOT_MORE_PRECISE

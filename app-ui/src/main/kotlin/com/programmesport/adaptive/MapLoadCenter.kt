@@ -21,7 +21,7 @@ internal enum class MapTileBlock {
  * on the device. Otherwise the style's neutral ground is the first paint and does not wait
  * for a tile. Counters are the current attempt; [retry] starts another one.
  */
-internal enum class TileProvider(val label: String) { OSM("OpenStreetMap"), IGN("IGN") }
+internal enum class TileProvider(val label: String) { OSM("OpenStreetMap"), IGN("IGN"), OPEN_FREE_MAP("OpenFreeMap"), TERRAIN("Relief Terrarium"), OVERLAY("Surcouches CyclOSM · Waymarked Trails") }
 
 /** Bounded, memory-only observations. No URL, tile coordinate, location or exception message. */
 internal data class TileObservation(val provider: TileProvider, val httpStatus: Int?, val effectiveStatus: Int?,
@@ -82,9 +82,15 @@ internal object MapLoadCenter {
 
     fun expect(attempt: Int = retryFlow.value) = mutable.update { if (it.retries == attempt) it.copy(expected = it.expected + 1) else it }
 
-    fun observe(row: TileObservation, attempt: Int = retryFlow.value) = mutable.update {
-        if (it.retries != attempt) return@update it
-        it.copy(completed = it.completed + 1, observations = (it.observations + row).takeLast(8))
+    fun observe(row: TileObservation, attempt: Int = retryFlow.value) {
+        var accepted = false
+        mutable.update {
+            accepted = it.retries == attempt
+            if (!accepted) it else it.copy(completed = it.completed + 1,
+                observations = (it.observations + row).takeLast(8))
+        }
+        // StateFlow.update may retry its lambda. Count only once, after its accepted CAS.
+        if (accepted) NativeMapLoadWitness.observe(row)
     }
 
     fun noteRequest(attempt: Int = retryFlow.value) = mutable.update { if (it.retries == attempt) it.copy(requested = it.requested + 1) else it }
@@ -110,9 +116,12 @@ internal object MapLoadCenter {
                     reason = if (reachable) null else it.reason,
                 )
             }
-            429 -> it.copy(refused = it.refused + 1, block = MapTileBlock.TROP_DE_DEMANDES, reason = "429")
-            408, in 500..599 -> it.copy(refused = it.refused + 1, block = MapTileBlock.SERVICE, reason = status.toString())
-            in 400..499 -> it.copy(refused = it.refused + 1, block = MapTileBlock.REFUS_CLIENT, reason = status.toString())
+            // Recette 19/11 : une tuile absente (hors couverture IGN, mer, zoom non publié) n'est pas un refus du serveur.
+            204, 400, 404, 410 -> it.copy(refused = it.refused + 1)
+            // Une carte déjà servie ne devient pas « indisponible » pour quelques refus isolés.
+            429 -> if (it.received > 0) it.copy(refused = it.refused + 1) else it.copy(refused = it.refused + 1, block = MapTileBlock.TROP_DE_DEMANDES, reason = "429")
+            408, in 500..599 -> if (it.received > 0) it.copy(refused = it.refused + 1) else it.copy(refused = it.refused + 1, block = MapTileBlock.SERVICE, reason = status.toString())
+            in 400..499 -> if (it.received > 0) it.copy(refused = it.refused + 1) else it.copy(refused = it.refused + 1, block = MapTileBlock.REFUS_CLIENT, reason = status.toString())
             else -> it
         }
     }

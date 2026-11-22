@@ -37,6 +37,15 @@ data class Highlight(
 data class ShapePaint(val shapeId: String, val role: HighlightRole, val intensity: Float, val via: StructureId?)
 
 class AnatomyHighlighter(private val taxonomy: AnatomyTaxonomy, private val geometry: AnatomyGeometry) {
+    // Only immutable atlas geometry is indexed, never journal readings or highlight choices.
+    // A region selection must not scan both figures once for every highlighted structure.
+    private val indexes = geometry.figures.mapValues { (_, figure) -> lazy { ShapeIndex(figure) } }
+
+    private inner class ShapeIndex(figure: BodyFigure) {
+        val direct = figure.shapes.groupBy { it.site.structure }
+        val fine = figure.shapes.groupBy { taxonomy.fineRegionOf(it.site.structure) }
+        val broad = figure.shapes.groupBy { taxonomy.broadRegionOf(it.site.structure) }
+    }
 
     fun paint(view: BodyView, highlights: List<Highlight>): List<ShapePaint> {
         val figure = geometry[view]
@@ -57,15 +66,17 @@ class AnatomyHighlighter(private val taxonomy: AnatomyTaxonomy, private val geom
      * (un groupe) ; sinon, pour une structure profonde ou une articulation, celles de sa région.
      */
     fun shapesFor(figure: BodyFigure, structure: StructureId): Pair<List<AnatomyShape>, StructureId?> {
-        figure.shapesOf(structure).takeIf { it.isNotEmpty() }?.let { return it to null }
-        val parts = taxonomy.parts(structure).flatMap { figure.shapesOf(it.id) }
+        // Public callers can supply another immutable figure: never reuse an index by view alone.
+        val index = if (geometry.figures[figure.view] === figure) indexes.getValue(figure.view).value else ShapeIndex(figure)
+        index.direct[structure]?.let { return it to null }
+        val parts = taxonomy.parts(structure).flatMap { index.direct[it.id].orEmpty() }
         if (parts.isNotEmpty()) return parts to null
         val s = taxonomy[structure]
         val region = if (s.kind == StructureKind.REGION) s.id else s.region
-        val regionShapes = figure.shapes.filter { taxonomy.fineRegionOf(it.site.structure) == region }
+        val regionShapes = index.fine[region].orEmpty()
         if (regionShapes.isNotEmpty()) return regionShapes to structure.takeIf { s.kind != StructureKind.REGION }
         // Région large : toutes ses sous-régions.
-        val broad = figure.shapes.filter { taxonomy.broadRegionOf(it.site.structure) == taxonomy.broadRegionOf(region) }
+        val broad = index.broad[taxonomy.broadRegionOf(region)].orEmpty()
         return broad to structure.takeIf { s.kind != StructureKind.REGION }
     }
 

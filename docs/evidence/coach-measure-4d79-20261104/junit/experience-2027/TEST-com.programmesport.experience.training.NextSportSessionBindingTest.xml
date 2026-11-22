@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.experience.training.NextSportSessionBindingTest" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-11-04T19:20:48.852Z" hostname="9539f5c5dc39" time="2.129">
+  <properties/>
+  <testcase name="lesTroisDureesSontOffertesEtChacuneAfficineSaDureeReelle" classname="com.programmesport.experience.training.NextSportSessionBindingTest" time="0.937"/>
+  <testcase name="unJournalVideNeProduitNiChangementNiFaitInvent" classname="com.programmesport.experience.training.NextSportSessionBindingTest" time="0.1"/>
+  <testcase name="leContenuReprendLesChargesEtLesAlluresDuMoteur" classname="com.programmesport.experience.training.NextSportSessionBindingTest" time="0.167"/>
+  <testcase name="uneChargeRepriseDUneExpositionReelleGardeSaConvention" classname="com.programmesport.experience.training.NextSportSessionBindingTest" time="0.116"/>
+  <testcase name="leRealiseEstDitSansInventerNiReserveNiEffort" classname="com.programmesport.experience.training.NextSportSessionBindingTest" time="0.114"/>
+  <testcase name="leResumeNeDitPasQueLEffortEstAbsentQuandIlEstDeclare" classname="com.programmesport.experience.training.NextSportSessionBindingTest" time="0.152"/>
+  <testcase name="laDisciplineSuivanteSuitLaSeanceQuiVient" classname="com.programmesport.experience.training.NextSportSessionBindingTest" time="0.049"/>
+  <testcase name="laSeanceObserveeResteInconnueSansHorlogeProuvee" classname="com.programmesport.experience.training.NextSportSessionBindingTest" time="0.093"/>
+  <testcase name="laCourseSansReferenceNePresentePasDAllureInventee" classname="com.programmesport.experience.training.NextSportSessionBindingTest" time="0.077"/>
+  <testcase name="chaqueDureePorteSaPropreProposition" classname="com.programmesport.experience.training.NextSportSessionBindingTest" time="0.071"/>
+  <testcase name="laCourseAvecAllureDeclareeReprendLeChiffreDeclare" classname="com.programmesport.experience.training.NextSportSessionBindingTest" time="0.051"/>
+  <testcase name="typedPreviewIdsKeepEveryEngineFieldAndAllThreeBudgetsDistinct" classname="com.programmesport.experience.training.NextSportSessionBindingTest" time="0.137"/>
+  <testcase name="lEcartEstDitEtNEstJamaisComble" classname="com.programmesport.experience.training.NextSportSessionBindingTest" time="0.056"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,10 @@
+{
+  "exitCode": 1,
+  "source": "7a434f8f5808093b8e28a5d55e3da5f7b967a6f4",
+  "inputsUnchanged": true,
+  "sdkUnchanged": true,
+  "finishedUtc": "2026-11-04T03:18:23.538814+00:00",
+  "capturedBy": "parent subprocess.wait, persisted independently of tool session",
+  "illustrationAdmission": false,
+  "physicalObservation": false
+}

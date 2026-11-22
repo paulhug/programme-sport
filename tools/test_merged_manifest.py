@@ -30,7 +30,9 @@ class MergedManifestPolicyTest(unittest.TestCase):
                 self.node.remove(child)
         ET.SubElement(self.node, 'uses-sdk', {A+'minSdkVersion': '34', A+'targetSdkVersion': '37'})
         own = package + '.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'
-        for permission in ['android.permission.ACCESS_NETWORK_STATE', 'android.permission.WAKE_LOCK', 'android.permission.RECEIVE_BOOT_COMPLETED', own]:
+        for permission in ['android.permission.ACCESS_NETWORK_STATE', 'android.permission.WAKE_LOCK', 'android.permission.RECEIVE_BOOT_COMPLETED',
+                           # com.google.mlkit:genai-prompt:1.0.0-beta5/AndroidManifest.xml (existing Nano client).
+                           'com.google.android.apps.aicore.service.BIND_SERVICE', own]:
             ET.SubElement(self.node, 'uses-permission', {A+'name': permission})
         ET.SubElement(self.node, 'permission', {A+'name': own, A+'protectionLevel': 'signature'})
         app = self.node.find('application')
@@ -64,13 +66,67 @@ class MergedManifestPolicyTest(unittest.TestCase):
 
     def test_unexpected_transitive_permission_and_export_fail(self):
         original = copy.deepcopy(self.node)
-        ET.SubElement(self.node, 'uses-permission', {A+'name': 'android.permission.ACCESS_BACKGROUND_LOCATION'})
-        self.assertFalse(self.check()['passed'])
+        for permission in ['android.permission.ACCESS_BACKGROUND_LOCATION',
+                           'com.google.android.apps.aicore.service.BIND_SERVICE_EXTRA',
+                           'com.google.android.apps.aicore.service.UNREVIEWED_SERVICE',
+                           'synthetic.permission.UNKNOWN']:
+            with self.subTest(permission=permission):
+                self.node = copy.deepcopy(original)
+                ET.SubElement(self.node, 'uses-permission', {A+'name': permission})
+                report = self.check()
+                self.assertFalse(report['passed'])
+                self.assertFalse(next(c['passed'] for c in report['checks'] if c['check'] == 'permissions_allowlist'))
         self.node = original
         ET.SubElement(self.node.find('application'), 'provider', {A+'name': 'synthetic.Provider', A+'exported': 'true'})
         self.assertFalse(self.check()['passed'])
         self.node.find('application')[-1].attrib.pop(A+'exported')
         self.assertFalse(self.check()['passed'])
+
+    def test_reviewed_widgets_cannot_change_name_type_permission_or_export(self):
+        original = copy.deepcopy(self.node)
+        for name in ['GlanceSmallWidget', 'GlanceWideWidget']:
+            for attr, value in [('name', 'synthetic.OtherWidget'), ('permission', 'android.permission.DUMP'),
+                                ('exported', 'false'), ('tag', 'service')]:
+                with self.subTest(widget=name, mutation=attr):
+                    self.node = copy.deepcopy(original)
+                    widget = next(n for n in self.node.find('application')
+                                  if n.get(A+'name') == 'com.programmesport.adaptive.' + name)
+                    if attr == 'tag':
+                        widget.tag = value
+                    else:
+                        widget.set(A+attr, value)
+                    self.assertFalse(self.check()['passed'])
+        self.node = copy.deepcopy(original)
+        ET.SubElement(self.node.find('application'), 'receiver',
+                      {A+'name': 'com.programmesport.adaptive.GlanceThirdWidget', A+'exported': 'true'})
+        self.assertFalse(self.check()['passed'])
+
+    def test_widget_update_filters_cannot_admit_other_actions_categories_or_deep_links(self):
+        original = copy.deepcopy(self.node)
+        for name in ['GlanceSmallWidget', 'GlanceWideWidget']:
+            for mutation in ['action', 'extra-action', 'category', 'deep-link', 'extra-filter', 'missing-filter']:
+                with self.subTest(widget=name, mutation=mutation):
+                    self.node = copy.deepcopy(original)
+                    widget = next(n for n in self.node.find('application')
+                                  if n.get(A+'name') == 'com.programmesport.adaptive.' + name)
+                    intent = widget.find('intent-filter')
+                    if mutation == 'action':
+                        intent.find('action').set(A+'name', 'synthetic.OPEN')
+                    elif mutation == 'extra-action':
+                        ET.SubElement(intent, 'action', {A+'name': 'synthetic.OPEN'})
+                    elif mutation == 'category':
+                        ET.SubElement(intent, 'category', {A+'name': 'android.intent.category.DEFAULT'})
+                    elif mutation == 'deep-link':
+                        ET.SubElement(intent, 'data', {A+'scheme': 'https'})
+                    elif mutation == 'extra-filter':
+                        widget.append(copy.deepcopy(intent))
+                    else:
+                        widget.remove(intent)
+                    report = self.check()
+                    self.assertFalse(report['passed'])
+                    widget_check = next(c for c in report['checks']
+                                        if c['check'] == 'glance_widgets_exact_update_intent_only')
+                    self.assertFalse(widget_check['passed'])
 
     def test_active_service_type_and_subtype_cannot_be_generalized(self):
         original = copy.deepcopy(self.node)
@@ -107,6 +163,16 @@ class MergedManifestPolicyTest(unittest.TestCase):
         self.assertFalse(self.check()['passed'])
         self.node = original
 
+    def test_assistant_turn_service_is_private_short_service_only(self):
+        turn = next(n for n in self.node.find('application') if n.get(A+'name') == 'com.programmesport.adaptive.AssistantTurnService')
+        for attr, value in [('exported', 'true'), ('foregroundServiceType', 'dataSync'), ('stopWithTask', 'false')]:
+            old = turn.get(A+attr)
+            turn.set(A+attr, value)
+            self.assertFalse(self.check()['passed'])
+            if old is None: del turn.attrib[A+attr]
+            else: turn.set(A+attr, old)
+        self.assertTrue(self.check()['passed'])
+
     def test_backup_cleartext_and_deep_link_are_not_silently_accepted(self):
         app = self.node.find('application')
         for name in ['allowBackup', 'usesCleartextTraffic', 'fullBackupContent']:
@@ -117,6 +183,21 @@ class MergedManifestPolicyTest(unittest.TestCase):
         intent = ET.SubElement(app.find('activity'), 'intent-filter')
         ET.SubElement(intent, 'data', {A+'scheme': 'file'})
         self.assertFalse(self.check()['passed'])
+
+    def test_gpx_share_is_the_only_admitted_file_entry(self):
+        main = self.node.find('application').find('activity')
+        self.assertTrue(main.get(A+'name').endswith('.MainActivity'))
+        names = {c['check']: c['passed'] for c in manifest_checks(tree(self.node))}
+        self.assertTrue(names['gpx_share_filter_exact'] and names['no_deep_link_or_file_intent_entry'])
+        share = [f for f in main.findall('intent-filter') if f.find('action').get(A+'name') == 'android.intent.action.SEND'][0]
+        for attrs in [{A+'mimeType': 'image/*'}, {A+'mimeType': 'application/gpx+xml', A+'scheme': 'file'}]:
+            with self.subTest(attrs=attrs):
+                extra = ET.SubElement(share, 'data', attrs)
+                self.assertFalse({c['check']: c['passed'] for c in manifest_checks(tree(self.node))}['no_deep_link_or_file_intent_entry'])
+                share.remove(extra)
+        view = ET.SubElement(share, 'action', {A+'name': 'android.intent.action.VIEW'})
+        self.assertFalse({c['check']: c['passed'] for c in manifest_checks(tree(self.node))}['no_deep_link_or_file_intent_entry'])
+        share.remove(view)
 
     def test_user_ca_and_device_transfer_include_fail(self):
         p = self.xml / 'network_security_config.xml'

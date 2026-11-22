@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.SessionEquipmentSelectionTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-11-01T18:28:11.876Z" hostname="307fb7d058d1" time="0.04">
+  <properties/>
+  <testcase name="session equipment never reintroduces a painful exercise" classname="com.programmesport.SessionEquipmentSelectionTest" time="0.004"/>
+  <testcase name="upper body with dumbbells uses dumbbells for real and contains no leg work" classname="com.programmesport.SessionEquipmentSelectionTest" time="0.006"/>
+  <testcase name="full body with dumbbells actually uses at least one dumbbell exercise" classname="com.programmesport.SessionEquipmentSelectionTest" time="0.003"/>
+  <testcase name="lower body with machines uses exercises compatible with those machines" classname="com.programmesport.SessionEquipmentSelectionTest" time="0.003"/>
+  <testcase name="no new choice keeps the exact cp46 behaviour" classname="com.programmesport.SessionEquipmentSelectionTest" time="0.004"/>
+  <testcase name="no history means typed unknown load never zero" classname="com.programmesport.SessionEquipmentSelectionTest" time="0.003"/>
+  <testcase name="unavailable equipment yields honest answer never a silent substitute" classname="com.programmesport.SessionEquipmentSelectionTest" time="0.003"/>
+  <testcase name="explicit bodyweight request contains no loaded exercise" classname="com.programmesport.SessionEquipmentSelectionTest" time="0.004"/>
+  <testcase name="session only equipment is used without any permanent profile write" classname="com.programmesport.SessionEquipmentSelectionTest" time="0.005"/>
+  <testcase name="history reuses only demonstrated loads on confirmed equipment" classname="com.programmesport.SessionEquipmentSelectionTest" time="0.005"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

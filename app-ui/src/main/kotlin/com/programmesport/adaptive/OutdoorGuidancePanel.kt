@@ -4,8 +4,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -26,13 +24,7 @@ import java.util.UUID
 internal fun OutdoorGuidancePanel(guidance: OutdoorGuidanceRuntime, route: RunningRoute, kind: OutdoorKind, here: com.programmesport.OutdoorLocationFix?,
     vibration: Boolean = true, onVibration: ((Boolean) -> Unit)? = null) {
     val view by guidance.state.collectAsStateWithLifecycle()
-    val app = LocalContext.current.applicationContext as? SportApplication
-    val hostView = LocalView.current
-    DisposableEffect(hostView, view.active) {
-        val out = guidance.output as? AndroidGuidanceOutput
-        if (view.active) { out?.attach(hostView); if (view.announcing) out?.warmUp() }
-        onDispose { out?.attach(null) }
-    }
+    OutdoorGuidanceOutputHost(guidance)
     Column(Modifier.fillMaxWidth().testTag("guidance-panel"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text("Guidage", style = MaterialTheme.typography.titleMedium)
         if (!view.active) {
@@ -58,8 +50,10 @@ internal fun OutdoorGuidancePanel(guidance: OutdoorGuidanceRuntime, route: Runni
         val voice = (guidance.output as? AndroidGuidanceOutput)?.voice?.collectAsStateWithLifecycle()?.value
         Text(when {
             !view.announcing -> "Annonces coupées · guidage visuel seul"
+            !view.voiceEnabled -> "Voix désactivée · les vibrations gardent leur propre réglage"
             voice == AndroidGuidanceOutput.Voice.UNAVAILABLE -> "Voix française indisponible sur cet appareil : annonces affichées seulement"
             voice == AndroidGuidanceOutput.Voice.STARTING -> "Préparation de la voix…"
+            voice == AndroidGuidanceOutput.Voice.NOT_STARTED -> "Voix autorisée · préparation à la prochaine consigne"
             else -> "Annonces vocales actives"
         }, style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("guidance-voice"))
         // Préférence du guidage, persistée dans les réglages chiffrés existants ; indépendante de la voix.
@@ -119,12 +113,12 @@ internal fun RoadbookSection(guidance: OutdoorGuidanceRuntime, view: OutdoorGuid
 
 internal fun headline(u: LiveGuidance.Update?): String = when {
     u == null -> "En attente d’une position sur le tracé…"
-    u.state == LiveGuidance.State.WAITING_START -> "Rejoignez le départ du tracé"
+    u.state == LiveGuidance.State.WAITING_START -> "Rejoins le départ du tracé"
     u.state == LiveGuidance.State.OFF_ROUTE -> "Hors du tracé" + (u.offsetM?.let { " · écart ${OutdoorPresentation.distance(it)}" } ?: "")
     u.state == LiveGuidance.State.PAUSED -> "Guidage en pause"
     u.state == LiveGuidance.State.FINISHED -> "Arrivée"
     u.next != null && u.toNextM != null -> "${maneuver(u.next!!.kind)} dans ${OutdoorPresentation.distance(u.toNextM!!)}"
-    else -> "Continuez sur le tracé"
+    else -> "Continue sur le tracé"
 }
 
 internal fun maneuver(k: LiveGuidance.ManeuverKind): String = when (k) {

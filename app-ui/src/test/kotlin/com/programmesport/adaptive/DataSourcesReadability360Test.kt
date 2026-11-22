@@ -12,6 +12,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -68,16 +69,23 @@ class DataSourcesReadability360Test {
         for (shade in listOf(false, true)) {
             compose.runOnIdle { dark = shade }
             compose.awaitOrDump("titre de la carte (sombre=$shade)") {
-                compose.onAllNodesWithText("12 éléments attendent ta confirmation.", substring = true).fetchSemanticsNodes().isNotEmpty()
+                compose.onAllNodesWithTag("health-sync-glance-title", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
             }
+            compose.onNodeWithTag("health-sync-glance-title", useUnmergedTree = true)
+                .assertTextEquals(scene.glance.result?.cardLines?.first() ?: scene.glance.titleFr)
+            if (compose.onAllNodesWithText("Ta confirmation", substring = true).fetchSemanticsNodes().isEmpty()) compose.openSyncReadDetails()
             compose.awaitOrDump("étape confirmation visible (sombre=$shade)") {
                 compose.onAllNodesWithText("Ta confirmation", substring = true).fetchSemanticsNodes().isNotEmpty()
             }
-            // La garantie, la plus longue phrase convertie, reste entière et visible.
+            // La garantie, la plus longue phrase convertie, reste entière et visible (sous « Comment c’est calculé »).
+            if (compose.onAllNodesWithText("Rien n’entre dans ton journal sans ton accord", substring = true).fetchSemanticsNodes().isEmpty())
+                compose.onNodeWithTag("health-sync-technical").performScrollTo().performClick()
             compose.awaitOrDump("garantie visible (sombre=$shade)") {
                 compose.onAllNodesWithText("Rien n’entre dans ton journal sans ton accord", substring = true).fetchSemanticsNodes().isNotEmpty()
             }
             // L'arrêt « Déconnecter » expose les conséquences réelles, converties elles aussi.
+            if (compose.onAllNodesWithTag("health-sync-stop-disconnect").fetchSemanticsNodes().isEmpty())
+                compose.onNodeWithTag("health-sync-stop-open").performScrollTo().performClick()
             compose.awaitOrDump("arrêt Déconnecter proposé (sombre=$shade)") {
                 compose.onAllNodesWithTag("health-sync-stop-disconnect").fetchSemanticsNodes().isNotEmpty()
             }

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.chemin.c4.D44UltraSupervisionTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:01:30.155Z" hostname="9539f5c5dc39" time="0.081">
+  <properties/>
+  <testcase name="wholeAccompanimentNeverBypassesConfirmationOrAnInventedMagnitudeRefusal" classname="com.programmesport.chemin.c4.D44UltraSupervisionTest" time="0.01"/>
+  <testcase name="broadTrekArchetypesAndUltraWordPrefixesDoNotInventAnUltraRace" classname="com.programmesport.chemin.c4.D44UltraSupervisionTest" time="0.004"/>
+  <testcase name="categoryAndKnownRaceRecognitionImposeWholeSupervisionWithoutInventingQuantities" classname="com.programmesport.chemin.c4.D44UltraSupervisionTest" time="0.005"/>
+  <testcase name="unchangedDemonstrationPhraseIsAccompaniedWithEveryUnknownD41ConditionStillUnknown" classname="com.programmesport.chemin.c4.D44UltraSupervisionTest" time="0.007"/>
+  <testcase name="theSameUnknownUltraDocumentRemainsStableWithoutAnyNewFact" classname="com.programmesport.chemin.c4.D44UltraSupervisionTest" time="0.05"/>
+  <testcase name="distancesAlreadyRecognizedByC2KeepExactlyTheirExpressedMagnitudes" classname="com.programmesport.chemin.c4.D44UltraSupervisionTest" time="0.005"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

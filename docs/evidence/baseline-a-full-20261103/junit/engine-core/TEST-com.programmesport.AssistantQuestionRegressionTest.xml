@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.AssistantQuestionRegressionTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:02:52.548Z" hostname="9539f5c5dc39" time="0.385">
+  <properties/>
+  <testcase name="shortenedListsSayHowManyRemainAndDetailShowsThem" classname="com.programmesport.AssistantQuestionRegressionTest" time="0.005"/>
+  <testcase name="brevityCountsListsAndSentences" classname="com.programmesport.AssistantQuestionRegressionTest" time="0.001"/>
+  <testcase name="healthReadsNeverAppearWithoutConsent" classname="com.programmesport.AssistantQuestionRegressionTest" time="0.012"/>
+  <testcase name="modelAnswersAreThreeSentencesUnlessDetailIsAsked" classname="com.programmesport.AssistantQuestionRegressionTest" time="0.011"/>
+  <testcase name="everyTypicalQuestionIsShortGroundedAndReadOnly" classname="com.programmesport.AssistantQuestionRegressionTest" time="0.341"/>
+  <testcase name="readersLeaveStatementsPainAndCreationToTheirOwnPaths" classname="com.programmesport.AssistantQuestionRegressionTest" time="0.003"/>
+  <testcase name="painAnswersAreNeverShortened" classname="com.programmesport.AssistantQuestionRegressionTest" time="0.012"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

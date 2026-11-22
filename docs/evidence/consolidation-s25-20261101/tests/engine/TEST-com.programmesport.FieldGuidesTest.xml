@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.FieldGuidesTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-11-01T18:27:08.249Z" hostname="307fb7d058d1" time="0.001">
+  <properties/>
+  <testcase name="everyGuideIsSourcedAndPointsToEmergencies" classname="com.programmesport.FieldGuidesTest" time="0.0"/>
+  <testcase name="questionsFindTheRightGuide" classname="com.programmesport.FieldGuidesTest" time="0.001"/>
+  <testcase name="safetyFactsStayExact" classname="com.programmesport.FieldGuidesTest" time="0.0"/>
+  <testcase name="commonWordsCallNoGuide" classname="com.programmesport.FieldGuidesTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

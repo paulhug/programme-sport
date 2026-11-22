@@ -56,6 +56,10 @@ internal class AppLockController(
 
     private var challenge: Challenge? = null
 
+    internal val authorizationGeneration: Long get() = serial
+    internal fun ownsChallenge(id: Long): Boolean =
+        challenge?.let { it.id == id && now() - it.at in 0..120_000 } == true
+
     fun visible() {
         visible = true
         val request = challenge
@@ -109,7 +113,7 @@ internal class AppLockController(
                 else -> state.value.enabled
             }
         if (request.action != LockAction.UNLOCK && !save(enabled)) {
-            error(request.id, "Le réglage n’a pas pu être enregistré. Réessayez.")
+            error(request.id, "Le réglage n’a pas été enregistré. Réessaie.")
             return
         }
         challenge = null
@@ -147,25 +151,26 @@ internal fun AppLockSettingsPanel() {
         Icon(SportIcons.Protection, null, Modifier.size(32.dp), MaterialTheme.colorScheme.primary)
         Text("Verrouillage de l’application", style = MaterialTheme.typography.titleLarge)
         Text(if (controls.state.enabled) "Activé sur cet appareil" else "Désactivé", style = MaterialTheme.typography.headlineSmall)
-        Text("À chaque retour, utilisez la biométrie compatible ou le code de votre téléphone. Vos saisies et minuteurs sont conservés.", style = MaterialTheme.typography.bodyMedium)
-        Text("Programme Sport ne reçoit ni votre code ni votre empreinte. Le réglage reste propre à cet appareil.", style = MaterialTheme.typography.bodySmall)
-        Text("Lorsque ce verrou est activé, les captures d’écran et l’aperçu des applications récentes sont masqués.", style = MaterialTheme.typography.bodySmall)
+        Text("À chaque retour, utilise la biométrie ou le code de ton téléphone.", style = MaterialTheme.typography.bodyMedium)
         Secondary(
             if (controls.state.enabled) "Désactiver le verrouillage" else "Activer le verrouillage"
         ) {
             controls.request(if (controls.state.enabled) LockAction.DISABLE else LockAction.ENABLE)
         }
         controls.state.message?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
+        Disclosure("Comment c’est calculé", "app-lock-information") {
+            Text("Programme Sport ne connaît ni ton code ni tes données biométriques. Ce réglage reste sur cet appareil.")
+            Text("Tes saisies et tes minuteurs sont conservés. Quand le verrouillage est actif, les captures et les applications récentes masquent ton contenu.")
+        }
     }
 }
 
 @Composable
 internal fun LockedAppScreen(controls: LockControls) {
-    Page("Programme Sport verrouillé", "Déverrouillez avec la protection de votre téléphone.") {
+    Page("Programme Sport verrouillé", "Déverrouille avec la protection de ton téléphone.") {
         SignatureSurface(SignatureTone.AURORA) {
             Icon(SportIcons.Protection, null, Modifier.size(56.dp), MaterialTheme.colorScheme.primary)
-            Text("Votre espace personnel", style = MaterialTheme.typography.headlineLarge)
-            Text("Votre séance et vos minuteurs sont conservés.", style = MaterialTheme.typography.bodyLarge)
+            Text("Ton espace personnel", style = MaterialTheme.typography.headlineLarge)
             controls.state.message?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
             WideButton("Déverrouiller", !controls.state.busy) { controls.request(LockAction.UNLOCK) }
             if (controls.state.busy) {
@@ -173,6 +178,9 @@ internal fun LockedAppScreen(controls: LockControls) {
                 Secondary("Annuler la vérification", controls.cancel)
             }
         }
-        Text("Le verrou n’arrête pas les lectures de santé que vous avez autorisées séparément.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Disclosure("Comment c’est calculé", "locked-app-information") {
+            Text("Ta séance et tes minuteurs sont conservés.")
+            Text("Le verrou ne suspend pas les lectures Santé que tu as autorisées.")
+        }
     }
 }

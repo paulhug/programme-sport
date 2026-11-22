@@ -37,7 +37,6 @@ import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -176,7 +175,7 @@ internal fun UniverseTopBar(backFr: String, backDescriptionFr: String, onBack: (
 @Composable
 internal fun UniverseHeader(overlineFr: String?, titleFr: String, titleTag: String? = null, content: @Composable ColumnScope.() -> Unit = {}) {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        overlineFr?.let { Text(it.uppercase(), style = MaterialTheme.typography.labelMedium, color = OutdoorTone.planned, fontWeight = FontWeight.SemiBold) }
+        overlineFr?.let { Text(it, style = MaterialTheme.typography.labelMedium, color = OutdoorTone.planned, fontWeight = FontWeight.SemiBold) }
         var m = Modifier.semantics { heading() }
         if (titleTag != null) m = m.testTag(titleTag)
         FitText(titleFr, MaterialTheme.typography.headlineMedium, m, fontWeight = FontWeight.SemiBold)

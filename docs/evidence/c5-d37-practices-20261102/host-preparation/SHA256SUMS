@@ -1,0 +1,6 @@
+f7afda32d2cdca94e07335ecdaaeb6b4c5667333ffe4a2cd7bae4078a1985f0b  app-ui/src/main/kotlin/com/programmesport/adaptive/D37PracticeController.kt
+f8070a556c2943c96be5b27d4a216a23901e13a46b0a40be9ff8c90bc6392fad  app-ui/src/main/kotlin/com/programmesport/adaptive/D37Practice2027.kt
+db123df258b4ae8715c6270ce803b8f1a2507e5b5a0fa0fcd9b74b6432ae08fd  data-local/src/main/kotlin/com/programmesport/HeldPathActions.kt
+a70572dafa999e5421d45cb581b1ea0744ec4743b1c91a855be6c5b8b75f6ca8  data-local/src/main/kotlin/com/programmesport/LocalStore.kt
+d4266120c90cd75b94dae517c0ec2651b002fb8f3eebed8a4009e2211808f51f  engine-core/src/main/kotlin/com/programmesport/chemin/c6/AmbitionProtocols.kt
+aa0c8748ab29a2d193d3e1c151d9f231b4de9a275c4434c79741612fde2f9135  engine-core/src/main/kotlin/com/programmesport/chemin/c7/HeldPathPlacement.kt

@@ -1,0 +1,30 @@
+{
+  "checkedUtc": "2026-11-05T11:24:37.119654+00:00",
+  "verdict": "FAVORABLE_STATIC_ROOT_PREPARED_ROOM_ONECASE",
+  "reviewedHelperPins": {
+    "run.py": "f40f360a9c062808898226c19c44e75d7591e70ebe9f90eca698a755145beb3c",
+    "collect.py": "18e6f2b8a6b4435b268a74944ac429f1ed8ae1a878a2233fe9f17637fd304063",
+    "fresh.init.gradle": "6de810bacfe56248f82ac1b55d25de03b3f5d090b918d1dbd667582b649b7a1e",
+    "expected-selection.json": "b6d097ef9b7f30e906b94a6c9df1cb26c275fc5663e55f9ea6e6930dc6a8bf1a",
+    "prepare-source.py": "e972cb726cc6da9931731eb1c08fab559646cafa8fe55a4d838fc7f91ef521e0",
+    "disk-policy.json": "0a35170227710ec6be9a1edc7ed1707c105078d0ecbbe3e4bd585bd13dccfe9e",
+    "test-contract.json": "21202604004dae09bab71a4b53fe06633cfd6bc3a21595c0a2cd7aa1aa222cdd"
+  },
+  "reviewedHelperPinsSha256": "3ab0a3062c0ac4f30c384b9d080a83e0d47142d5310599d82ecadda0278a3135",
+  "checks": [
+    "Rootownedexistinghelper, no duplicatecreated",
+    "Parent e634closedNULtrackedset/hashparity exceptsolenewRoomtest; docs/evidence/HANDOFFKNOWNexplicitnonAPK exclusions",
+    "FinalcleanupCtestfullSHA81ea/fullGite134 exact enforced",
+    "OneBenchmarkHealthPersistenceJourneyTest methodSDK34 selected; no callbackonlytest substituted",
+    "D51GREEN13+Grid1 actualsource/gateTRUE/OS0/counts prerequisitespinnedplus externalGradlewrapper/testhome hashes",
+    "Runrechecks prerequisitepinsstart/end; actualOSpersistedbeforeparsing",
+    "FreshXML/closedobserver/sourceSDKhelpers/trackedset guarded",
+    "NativecompileLintNOT_SELECTED, distincte634nativecampaign notassumedhere",
+    "ASTsyntaxonlyPASS"
+  ],
+  "limits": [
+    "No prepare/freeze/GO/Gradle/ADB/run",
+    "TruefileRoomclose/newinstance/reread isfutureassertion, notqualifiedyet",
+    "Scriptedprovider/softwarekey/syntheticclock notphysicalHC/Keystore/processdeath/TalkBackproof"
+  ]
+}

@@ -47,18 +47,27 @@ object EnduranceProgress {
      */
     fun build(activities: List<Activity>, sport: String, now: Long): EnduranceReview {
         require(sport in setOf("run", "ruck"))
-        val rows =
+        val observed =
             activities
                 .asSequence()
                 .filter { ActivityFacts.setsAreFacts(it) && it.sport == sport && it.at <= now }
                 .sortedWith(compareBy<Activity> { it.at }.thenBy { it.id })
                 .distinctBy { it.id }
-                .map(::point)
                 .toList()
+        val rows = observed.map(::point)
+        // Partial work remains visible as volume; it cannot validate a record or trend.
+        val completedIds = observed.filter(ActivityFacts::isCompleted).mapTo(hashSetOf()) { it.id }
+        // An elapsed average and an active average are distinct source conventions.
+        // For running, continuous effort and effort volume retain the existing verdict distinction.
+        val durationBases = observed.associate { activity ->
+            val verdict = ActiveDuration.verdict(activity)
+            activity.id to ((verdict.activeSeconds != null) to
+                (sport == "run" && verdict.continuousEffortDemonstrated))
+        }
         val latest = rows.lastOrNull()
-        val complete = rows.filter { it.paceSecondsPerKm != null }
+        val complete = rows.filter { it.activity in completedIds && it.paceSecondsPerKm != null }
         val longest =
-            rows.filter { it.distanceM != null }.maxWithOrNull(
+            rows.filter { it.activity in completedIds && it.distanceM != null }.maxWithOrNull(
                 compareBy<EndurancePoint> { it.distanceM!! }
                     .thenBy { it.at }
                     .thenBy { it.activity }
@@ -66,7 +75,8 @@ object EnduranceProgress {
         val profile = latest?.takeIf { eligibleProfile(it, sport) }
         val comparableRows =
             profile?.let { reference ->
-                complete.filter { comparable(it, reference, sport) }
+                complete.filter { comparable(it, reference, sport) &&
+                    durationBases[it.activity] == durationBases[reference.activity] }
             } ?: emptyList()
         val fastestHistorical = fastest(comparableRows)
         val recentFrom = now - RECENT_DAYS * DAY

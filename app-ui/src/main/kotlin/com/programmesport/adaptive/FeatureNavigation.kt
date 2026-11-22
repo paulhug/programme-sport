@@ -85,7 +85,7 @@ fun BodyOverview(state: Snapshot, dismiss: () -> Unit, signal: (BodyLocation.Spo
             Overline("Carte corporelle")
             Text("Localiser. Comprendre. Suivre.", style = MaterialTheme.typography.headlineMedium)
             Text("${state.pain.size} signalements enregistrés", style = MaterialTheme.typography.titleMedium)
-            Text("Sélectionnez une zone pour consulter vos signalements. Cette carte ne mesure pas la fatigue musculaire.",
+            Text("Choisis une zone pour consulter tes signalements. Cette carte ne mesure pas la fatigue musculaire.",
                 style = MaterialTheme.typography.bodySmall)
         }
         BodyMap(zone, side, view, formFields = false) { zone = it.zone; side = it.side; view = it.view }
@@ -93,8 +93,8 @@ fun BodyOverview(state: Snapshot, dismiss: () -> Unit, signal: (BodyLocation.Spo
             signal(view?.let { v -> BodyLocation.spots(v).find { it.zone == zone && it.side == side } })
         }
         val pains = state.pain.filter { zone.isBlank() || it.zone == zone && (it.side == side || it.side == "bilateral") }
-        Text(if (zone.isBlank()) "Vos signalements" else "Signalements de cette zone", style = MaterialTheme.typography.titleMedium)
-        if (pains.isEmpty()) EmptyState(SportIcons.Body, "Aucun signalement dans cette zone", "Les signalements décrivent ce que vous avez déclaré. Leur absence ne constitue pas une évaluation de votre état physique.")
+        Text(if (zone.isBlank()) "Tes signalements" else "Signalements de cette zone", style = MaterialTheme.typography.titleMedium)
+        if (pains.isEmpty()) EmptyState(SportIcons.Body, "Aucun signalement dans cette zone", "Les signalements décrivent ce que tu as déclaré. Leur absence ne permet pas d’évaluer ton état physique.")
         pains.sortedByDescending { it.at }.forEach { pain ->
             FeatureTile(BodyLocation.label(pain), "${pain.intensity?.let { "$it/10" } ?: "Intensité inconnue"} · ${if (pain.status == "resolved") "résolue" else "à suivre"} · ${date(pain.at)}") { edit(pain) }
         }

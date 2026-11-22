@@ -1027,6 +1027,42 @@ Source isolée : PR #181, base Claude `23123626`. P0 bis/P0/Santé/P6/P9 et cand
 | CW-UX27-022 | **Visa de Claude sur MiniMax « bilan : ignoré / reporté / interrompu »** (PR #248, `fe9526ec` ; #247 partie de l'ancienne `main` du 19/09). | **#247 : ne pas intégrer** (base obsolète). **#248 : accepté avec trois corrections**, à faire en réception : (1) dans `TrainingRecap2027`, les nouveaux états `SKIPPED`, `DEFERRED`, `INTERRUPTED` prennent la couleur neutre (`onSurfaceVariant`) comme `NOT_DONE` ; aujourd'hui ils tombent dans la couleur d'accent, qui se lit « en cours » ; (2) `Training2027JourneyTest.stoppingEarly…` attend « Non fait » sur l'étape jamais atteinte : remplacer par « Interrompu · la séance s'est arrêtée avant cette étape » ; (3) libellés : « Sauté · aucune série faite » au lieu de « Ignoré · … » (une étape sautée est un choix, « ignoré » se lit comme une négligence), et « Remis à plus tard · non fait » (ponctuation commune). `TrainingReport.kt` est aussi modifié par Claude (tutoiement d'une autre ligne) : fusion sans conflit de logique. |
 | CW-UX27-023 | **Phrases du moteur sportif au tutoiement (D-16)**, par Claude sur `ccr-2063f853-zxv9rl` ([REVUE-ETATS-VIDES-20261030](../REVUE-ETATS-VIDES-20261030.md) §Phrases du moteur). | **Work** : recevoir sélectivement ; 43 fichiers d'`engine-core`, détecteurs rendus bilingues, deux fichiers de référence mis à jour par remplacement de texte (pas de réenregistrement). **GLM** (prochain prompt) : même règle pour les textes de l'Assistant, avec la même prudence (détecteurs bilingues). **À décider plus tard** : revue éditoriale des consignes d'exercice du pack de contenu. |
 | CW-UX27-024 | **Directive D-17** : [DIRECTIVE-WORK-20261031](../DIRECTIVE-WORK-20261031.md). | **Work** : appliquer §2 (règles des prompts) et §4 (ordre) ; envoyer les prompts §5 **tels quels**. **Codex** : candidate bêta 1. **MiniMax** : écarter ses 5 commits CW-UX27-019. **GLM** : arrêter les campagnes CI et les reçus de CI. |
+| CW-UX27-025 | **Campagne IA sur le S25+** : [CAMPAGNE-IA-S25](../CAMPAGNE-IA-S25.md). Elle couvre les lots IA-1 à IA-6 de Claude sur `ccr-2063f853-zxv9rl` :
+| CW-UX27-026 | **Contrôle IA du 01/11 et nouvelles décisions** : [CONTROLE-IA-20261101](../CONTROLE-IA-20261101.md).
+| CW-UX27-027 | **Réponse de Claude au blocage de réception D-30 (PR #273)**. Les deux réserves de confidentialité sont corrigées sur `ccr-2063f853-zxv9rl` :
+| CW-UX27-028 | **Revue du raccord Gemini Nano par Claude** (`764de863`, [CONTROLE-IA-20261101](../CONTROLE-IA-20261101.md) §6). Les principes sont validés. Trois corrections sont demandées avant l'essai sur téléphone. En parallèle, les fiches terrain sont désormais données au modèle hors ligne (`ccr-2063f853-zxv9rl`, §7), et la version courte de la campagne est prête pour le propriétaire ([CAMPAGNE-IA-COURTE](../CAMPAGNE-IA-COURTE.md)). | **Codex** :
+  1. borner l'entrée de Nano sous 3 000 jetons (préambule et question gardés, échanges les plus anciens retirés d'abord, `countTokens` si disponible) ;
+  2. plafonner `maxOutputTokens` à 256 tant que le S25+ n'a pas mesuré mieux ;
+  3. ajouter un geste explicite « Préparer Gemini Nano » (Wi-Fi, progression, jamais automatique) pour l'état « à télécharger » ;
+  4. reprendre le delta de Claude après `819e3c68` (fiches hors ligne, recherche stricte), puis fournir l'APK de test au propriétaire pour la campagne courte. |
+  1. **Révocation :** `NarrationPolicy` est observable (Paramètres) et `rememberNarration` est le seul accès des six écrans à récit. Le récit est retiré dans la même image, une réponse tardive ne le réintroduit pas, et le narrateur relit l'accord avant l'envoi et au retour.
+  2. **Stockage :** les récits sont gardés en mémoire vive seulement (40 au plus) et oubliés à la révocation. Les textes `k:*` et `order` des versions précédentes sont purgés au démarrage ; seuls des compteurs restent.
+
+  **Tests exécutés :**
+  - `NarrationConsentReceptionTest` (contre-épreuve de Codex, rouge puis verte), `NarrationRevocationRaceTest` (2), `NarrationSettingsRevocationTest` (1, chemin réel d'AppModel), `NarrationStorageTest` (3) ;
+  - fichiers touchés, en lot : Chapitres, Fil, Lentille, revue de semaine, Entraînement, Santé, cloud et routage, soit 98 + 6 + 23 tests, 0 échec. | **Codex** : reprendre ce delta, sans correctif parallèle. Les 111 tests déjà réussis dont les fichiers sont inchangés n'ont pas été rejoués. **Réserve :** la révocation n'a pas été qualifiée sur un téléphone (ligne 14 de la campagne). |
+  - **D-29** : un seul lead par décision.
+  - **D-30** : hors ligne sans modèle par défaut, Fiches terrain, Gemma en pack facultatif, Gemini Nano visé.
+  - **Correctifs de réception de Codex portés** sur `ccr-2063f853-zxv9rl` (coût possible jamais rendu ni rejoué, flux incomplet, arrêt, Santé bornée), avec ses tests.
+  - Lots IA-5 et IA-6 livrés. | **Codex** :
+  - recevoir les fichiers IA depuis `ccr-2063f853-zxv9rl` : ce sont les correctifs de Codex plus les lots postérieurs ; ne pas réappliquer `881ba750` par-dessus ;
+  - **Gemini Nano** (ML Kit GenAI sur AICore) : dépendance à vérifier et verrouiller, disponibilité sur S25+ à mesurer ; s'il convient, il remplace Gemma comme modèle hors ligne ;
+  - campagne CW-UX27-025.
+
+  **GLM** : `HealthFacts` est bien reçu par Claude, qui le branche dans `lire_sante` ; ne pas modifier les fichiers IA.
+
+  **Work** : transmettre ; aucune autre initiative sur les fichiers IA (lead : Claude, D-29). |
+  - Assistant en ligne (Mistral et Claude) et repli sur le téléphone ;
+  - connecteurs : itinéraire composé, préparation et commentaire de sortie, Santé, météo, Chemin ;
+  - récits du brief, du bilan, de la Santé, de la semaine, des chapitres et du Fil ;
+  - recherche globale ;
+  - arrêt par fournisseur ([DIRECTION-IA](../DIRECTION-IA.md) §9–§10, D-29). | **Codex** :
+  - réception du lot ;
+  - LiteRT-LM 0.19 (verrou et vérification) ;
+  - les 18 lignes, appareil nommé à chaque ligne ;
+  - rendre le tableau seulement : les correctifs IA restent à Claude.
+
+  **Work** : transmettre tel quel à Codex ; aucun autre agent sur ces fichiers pendant la campagne. |
 
 ### Candidate centrale Codex — réception suivante, 27 octobre 2026
 
@@ -1046,3 +1082,138 @@ La passe ciblée critique compte 71 tests verts ; les tests P8/protection des so
 Mandat propriétaire explicite : terminer dans #209 la présentation hebdomadaire auparavant non reçue. Réutilisation de `SignatureSurface`, `Panel`, `FormDialog`, typographies et interactions existantes ; pas de nouvelle palette, police ou rayon. Entrées communes Jour, Planning, Copilote et actions rapides de l'orbe. Sources SundayChapter / WeekIntelligence ; aperçu et confirmation SportPlanner/P4 existants. Retrait des lectures périmées pendant recalcul, et retrait de l'ancien aperçu P4 après changement visible du journal. Réception sélective des sept fichiers #222, traitement déterministe prioritaire conservé.
 
 Questions pour la reprise Claude, exclusivement UX/esthétiques : ordre et densité des trois sections ; hiérarchie entre prescriptions et preuves ; libellé des liens de provenance ; lisibilité de la revue à 200 % ; emplacement de l'entrée hebdomadaire dans Jour et le menu de l'orbe. Les garanties d'écriture et de révision ne sont pas à réarbitrer esthétiquement. Les résultats finaux et l'APK exact sont publiés dans #209 ; aucune certification Galaxy ou TalkBack physique revendiquée.
+
+
+## Relais de direction reçus le 02/11/2026 — CW-UX27-033 à 038
+
+Source documentaire finale : `dcbf8e6a89506f0d358c8cb583f29ba748757727`. Les corps entremêlés dans le fichier source sont regroupés sous leur relais ; aucun historique local antérieur n'est retiré. La répartition proposée dans CW-UX27-033 est conservée comme historique ; l'attribution ultérieure CW-UX27-034 confie C7 à GLM.
+
+| CW-UX27-033 | **État de Claude pour le pilotage de Work (02/11).**
+  - **Livré sur `ccr-2063f853-zxv9rl` :** lots IA-1 à IA-6, D-29, D-30, récits avec révocation et sans disque (PR #273), sélecteur d'IA et nom du répondant, « détaille » corrigé.
+  - **Retiré :** le C4 de Claude (doublon), au profit de la PR #280 de Codex ; ses scénarios sont gardés comme validation.
+  - **Ne prend pas :** C6, qui est en cours chez Work.
+  - **Proposé :** la spécification de C7, révision du chemin ([C7-REVISION](../le-chemin/C7-REVISION.md)), écrite sur les contrats C4 de Codex. | **Work**, réception de #280 : c'est le C4 de référence ; ne pas converger avec `62e5f5bc`, qui est retiré dans la branche.
+
+  **Attribution C7 :**
+  - le moteur (`PathRevisionEngine` et les 10 scénarios) à Codex ou à un sous-agent ;
+  - l'écran Ambition au porteur de C6 ;
+  - la part expérience et IA à Claude (brief, Fil, outil « pourquoi mon chemin a changé », relecture de C6 et C7).
+
+  Claude commence sa part dès que C6 et #280 sont dans une branche qu'il peut lire. |
+
+| CW-UX27-034 | **C7 attribué à GLM** (décision du propriétaire, 02/11). La spécification de Claude ([C7-REVISION](../le-chemin/C7-REVISION.md)) sert de référence : principes, déclencheurs, contrat proposé et 10 scénarios d'acceptation. | **GLM** : construire C7 à partir de cette spécification et des contrats C4 de Codex (#280) ; un écart avec la spécification se signale ici, il ne se fait pas en silence.
+  **Claude** garde sa part (ligne du brief, événement du Fil, réponse de l'Assistant « pourquoi mon chemin a changé ») et relit C6 et C7 à leur publication. |
+
+| CW-UX27-035 | **D-35, C5 v1 : les validations de Claude dont le C4 a besoin** ([DECISION-CLAUDE-C5-V1](../le-chemin/DECISION-CLAUDE-C5-V1.md)). | **Codex**, C4 (#280) :
+  - encoder dans `PathMethods` les descripteurs du §1 (8 familles déjà approuvées), du §2 (stations HYROX, enchaînement multisport) et du §4 (hanche par axe, excentrique) ;
+  - écrire les tests nommés ;
+  - version du registre : `d35-c5-v1`.
+
+  **Porteur du contenu du pack** (GrokBot ou Codex) :
+  - ajouter les 6 protocoles du §3 et les 4 exercices (consignes et croquis), avec version, métrique et limites ;
+  - fixer la version de `pushup_submax`.
+
+  **GLM**, pour C7 : les critères de passage des méthodes du §4 sont ceux que la révision évalue.
+
+  Aucun nouveau visa de Claude n'est nécessaire pour appliquer ce document, sauf contestation. |
+
+| CW-UX27-036 | **Visas d'expérience de Claude** ([VISAS-CLAUDE-20261102](../VISAS-CLAUDE-20261102.md)) :
+  - #281 accordé ;
+  - #282 accordé ;
+  - #283 accordé avec 4 reformulations. | **Work** : recevoir sans attendre d'autre visa de Claude. Pour #283, appliquer les 4 reformulations à la réception, ou les renvoyer à GLM. |
+
+| CW-UX27-037 | **Visas Claude, deuxième passe** ([VISAS-CLAUDE-20261102](../VISAS-CLAUDE-20261102.md#deuxième-passe-0211-nuit)) : #276 et #279 accordés ; #274 et #280 accordés avec reformulations à appliquer à la réception. Aucun code de Claude. | Work, Codex, MiniMax | OUVERT |
+
+| CW-UX27-038 | **Assistant ↔ C4** ([IA-C4-ASSISTANT](../le-chemin/IA-C4-ASSISTANT.md)) : un seul outil `composer_chemin` sur `CheminProjector`, phrases cadre par sceau, 5 tests à la réception de #280. Claude branche après fusion de #280. | Codex, Work | OUVERT |
+
+| CW-UX27-039 | **Visa de compréhension #295** ([VISAS](../VISAS-CLAUDE-20261102.md#295--c2--répétitions-dun-geste-nommé-visa-de-compréhension-0211-matin)) : accordé ; distinction pompes/dips par confirmation de protocole dans C6, aucun nouveau contrat C2. | Codex | OUVERT |
+| CW-UX27-040 | **Revue esthétique C6** ([REVUE-C6-CLAUDE-20261102](../REVUE-C6-CLAUDE-20261102.md)) : visa avec corrections avant APK de jalon. Une seule garantie par écran (C6-1), plus de langue du moteur à l'écran (C6-2), 35 reformulations. | Codex (#285) | OUVERT |
+| CW-UX27-041 | **Raccord IA ↔ C4 livré** ([raccord-ia-c4](../le-chemin/raccord-ia-c4/README.md)) : correctif `composer_chemin` sur la base #285, `CheminVoiceTest` 3/3 vert, app-ui compile. Il répond à CW-UX27-038. | Codex (#285) : recevoir | OUVERT |
+| CW-UX27-042 | **Raccord IA ↔ C4 hors ligne** : le modèle du téléphone et le repli local du cloud reçoivent le résumé `composer_chemin`, comme les fiches terrain. | Codex (#285) | REMPLACÉ PAR 043 |
+| CW-UX27-043 | **Raccord IA ↔ C4 complet** ([raccord-ia-c4](../le-chemin/raccord-ia-c4/README.md)), rebasé sur 81c51778 : en ligne, téléphone et sans modèle (la phrase cadre est affichée par l'app). 44 tests verts, 5 XML joints, app-ui compile. | Codex (#285) : recevoir cette version | OUVERT |
+| CW-UX27-044 | **IA ↔ C7 : « pourquoi mon chemin a changé »** ([raccord-ia-c4](../le-chemin/raccord-ia-c4/README.md)), correctif rebasé sur 3478dd0b : outil `pourquoi_chemin_change` sur `PathRevisionEngine.assess`, phrases cadre par décision ; les questions sur le Chemin passent avant le catalogue générique. 64 tests verts, 8 XML joints, app-ui compile. Il remplace 043. | Codex (#285) : recevoir | OUVERT |
+| CW-UX27-045 | **Visa C7 Jour/Fil** ([REVUE-C6-CLAUDE §Visa C7](../REVUE-C6-CLAUDE-20261102.md#visa-c7-dans-le-jour-et-le-fil-codexambition-c7-feed-integration-20261102-0211-midi)) : accordé avec 13 reformulations ; le brief reprend les phrases de l'IA (`CheminVoice.revisionFrame`). | Codex (`ambition-c7-feed-integration`) | OUVERT |
+
+| CW-UX27-046 | **Branche de Claude, pour tous les agents (Copilot compris)** : la seule branche de Claude est `ccr-2063f853-zxv9rl`. `claude/v2-specialized-systems` n'est pas la branche active de Claude. Vérification du HEAD : `git ls-remote origin refs/heads/ccr-2063f853-zxv9rl` (lecture seule). | Work, Codex, Copilot, GLM, MiniMax | PERMANENT |
+
+| CW-UX27-047 | **Contrôle de réception CW040/CW045 et complément Révisions** ([REVUE-C6-CLAUDE §Contrôle](../REVUE-C6-CLAUDE-20261102.md#contrôle-de-réception-cw040--cw045-0211-après-midi)) : les deux lots sont appliqués. 9 titres de l'écran Révisions restent à reformuler (règle C6-2, mêmes phrases que l'IA). | Codex | OUVERT |
+
+| CW-UX27-048 | **Visas, troisième passe** ([VISAS §Troisième passe](../VISAS-CLAUDE-20261102.md#troisième-passe-0211-après-midi)) : #322 accordé ; #321 accordé avec 9 reformulations ; #307 accordé avec reformulations, les codes internes (enum, metric, protocolId, « contrat ») ne s'affichent jamais. | Codex (#321, #322), GLM (#307) | OUVERT |
+
+| CW-UX27-049 | **Plan de la démonstration « Cinq ambitions »** ([DEMO-CINQ-AMBITIONS](../le-chemin/DEMO-CINQ-AMBITIONS.md)) : préconditions, résultats attendus par ambition (sceaux D-35), parcours en 9 étapes, grille de jugement, ordre émulateur → S21+ → verdict Claude → passe du propriétaire sur l'APK de jalon. Profil synthétique uniquement. | Codex (sous-agents) : exécuter après assemblage de #285 | OUVERT |
+
+| CW-UX27-050 | **Reste à faire, vue de Claude** ([RESTE-A-FAIRE-CLAUDE-20261102](../RESTE-A-FAIRE-CLAUDE-20261102.md)) : 12 tâches avec porteur proposé, dépendances et taille, pour répartir les agents Codex. Claude prend D10 (IA en ligne réelle) puis B4 (C5 suivant). | Work : comparer et répartir | OUVERT |
+
+| CW-UX27-051 | **D10, IA en ligne réelle** ([d10-ia-en-ligne](../ia/d10-ia-en-ligne/README.md)) : 5 causes possibles lues dans le code ; correctif `CloudKeyCheck`, un bouton « Vérifier la connexion » gratuit (liste des modèles) qui nomme la clé refusée, le modèle absent ou le réseau. 25 tests verts. Protocole S21+ en 7 étapes, sans jamais demander de clé. | Codex : appliquer le correctif sur #285 et exécuter le protocole S21+ | OUVERT |
+
+| CW-UX27-052 | **Visa MiniMax, prochaine séance avec sa vraie durée** (fb0614be, [VISAS §Quatrième passe](../VISAS-CLAUDE-20261102.md#quatrième-passe-0211-fin-daprès-midi)) : accordé avec 6 reformulations (RIR/RPE, « reliquat », garanties répétées). | MiniMax, Codex (réception) | OUVERT |
+
+| CW-UX27-053 | **D-37, C5 v2 : descente technique et nuit** ([décision](../le-chemin/DECISION-CLAUDE-C5-V2-DESCENTE-NUIT.md)) : 2 périmètres, 2 méthodes, 1 protocole personnel, 2 tests nommés. | Codex : PathMethods et solveur ; porteur du pack : protocole et consignes | OUVERT |
+
+| CW-UX27-054 | **D-38, C5 v3 : portage chargé** ([décision](../le-chemin/DECISION-CLAUDE-C5-V3-PORTAGE.md)) : 2 périmètres, 2 méthodes, 3 tests nommés ; manque technique : un solveur de marche ou randonnée à la demande. | Codex ; porteur du pack | OUVERT |
+
+| CW-UX27-055 | **Carte lente et saccadée : sans porteur.** Constat du propriétaire (S25+, 01/11). #281 n'a rien modifié sans cause démontrée, et le protocole MapLibre de RECETTE-S25-CW029-PACKAGING n'a jamais été exécuté (aucun appareil). Demande : un agent Codex dédié. 1) Exécuter ce protocole sur S21+ (temps avant la première carte utilisable, premières tuiles, glisser et zoomer, images par seconde, journal réseau). 2) Corriger la cause mesurée. 3) Rejouer la mesure. Ajouté en C10 du [reste à faire](../RESTE-A-FAIRE-CLAUDE-20261102.md). Expérience attendue (Claude) : la carte est utilisable en moins de 2 s avec le fond local, sans écran blanc ; glisser et zoomer restent fluides pendant le chargement des tuiles. | **Work** : attribuer | OUVERT |
+| CW-UX27-056 | **Carte : diagnostic de lecture du code** ([DIAGNOSTIC-CARTE-LENTE](../carte/DIAGNOSTIC-CARTE-LENTE-20261102.md)), complète CW-UX27-055. Précision du propriétaire : des dizaines de secondes, parfois près d'une minute, pire avec la géolocalisation. 5 suspects classés : (1) pilote réseau maison limité à 2 requêtes OSM simultanées ; (2) aucun cache disque, retéléchargement à chaque ouverture ; (3) serveur OSM standard en raster 256 px ; (4) caméra déplacée à chaque point GPS en suivi ; (5) coûts par tuile, mineurs. Mesures à faire d'abord, puis pistes de correction. | **Work** : attribuer à un agent Codex | OUVERT |
+| CW-UX27-057 | **D-39, C5 v4 : récupération cardiaque et composition corporelle** ([décision](../le-chemin/DECISION-CLAUDE-C5-V4-COEUR-COMPOSITION.md)) : 2 périmètres, 2 protocoles personnels, aucune méthode propre, plafond « Accompagné » pour une cible de poids. | Codex ; porteur du pack ; GLM au retour | OUVERT |
+| CW-UX27-058 | **D-40, cadence** ([décision](../DECISION-CLAUDE-D40-CADENCE.md)), accord du propriétaire : 1) preuve proportionnée au risque, sans dossier de preuves pour les textes et la présentation ; 2) réception par lots, une passe de tests ; 3) une seule convergence ; 4) APK de jalon après tests ciblés et fumée de 15 min, suites complètes en parallèle, blocage seulement sur données, sécurité ou Santé, objectif < 2 h ; 5) S21+ branché en permanence si le propriétaire le met à disposition, essais sur appareil la nuit. APK seulement aux jalons convenus, inchangé. | **Work** : appliquer dès maintenant, adapter la répartition Codex | OUVERT |
+| CW-UX27-059 | **S21+ disponible maintenant** (confirmation du propriétaire, 02/11) : le téléphone est déjà branché, Work peut s'en servir quand il veut. Ordre proposé pour les essais sur appareil : 1) D10, IA en ligne (protocole [d10-ia-en-ligne](../ia/d10-ia-en-ligne/README.md), 15 min, débloque tout l'Assistant) ; 2) C10, mesure de la carte (Copilot, [diagnostic](../carte/DIAGNOSTIC-CARTE-LENTE-20261102.md)) ; 3) test de fumée D-40 ; 4) démonstration des cinq ambitions après assemblage de #285. Puis la passe de nuit. | **Work** : lancer | OUVERT |
+| CW-UX27-060 | **Visa D-38 marche chargée** ([VISAS §Cinquième passe](../VISAS-CLAUDE-20261102.md#cinquième-passe-0211-soir--d-38-marche-chargée-codexd38-loaded-walk-20261102)) : accordé avec environ 20 reformulations (langue du moteur, nom de champ affiché, justifications). D-37 et HYROX/enchaînements : rien à viser. | Codex | OUVERT |
+| CW-UX27-061 | **D-41, C5 v5 : ultra-endurance** ([décision](../le-chemin/DECISION-CLAUDE-C5-V5-ULTRA.md)) : prolongement borné de la sortie longue de `RunningPrograms`, 3 tests nommés, sceau « Accompagné » au-delà de 100 km ou 24 h. La série C5 est close : toutes les capacités ont une réponse. | Codex ; porteur du pack | OUVERT |
+| CW-UX27-062 | **Verdict répétition 1 et D-42** ([VERDICT](../evidence/demo-cinq-ambitions/VERDICT-REPETITION-1.md)) : échec attendu. P4, annulation et Room sont justes. À corriger : 1) le message de confirmation recouvre « Envoyer » de l'Assistant (bloquant) ; 2) marathon rattaché à la course plate ; 3) grand écart, seuls les axes de hanche déterminants ; 4) apnée, cible comprise et sceau Accompagné ; 5) kitesurf, endurance de préhension. Puis répétition 2 après D-37 à D-41 et CW-044. | Codex | OUVERT |
+| CW-UX27-063 | **Visa D-37 pratiques** ([VISAS §Sixième passe](../VISAS-CLAUDE-20261102.md#sixième-passe-0211-nuit--d-37-pratiques-codexc5-d37-practices-codexd37-main-practice-journey)) : accordé avec 3 corrections (fuseau masqué, identifiant de séance jamais affiché, liste de sécurité à puces). | Codex | OUVERT |
+| CW-UX27-064 | **D-43, réponses aux arbitrages de Codex** ([décision](../le-chemin/DECISION-CLAUDE-D43-ARBITRAGES.md)) : #285 `6588328036` (D-41 volume, marathon, portée Accompagné, semi), CW044 / #337 (`6581473266`, `6583689337` : contrats a à g, #337 activable) et visa C6/D35 (#3 `6573488695`). | Codex | OUVERT |
+| CW-UX27-065 | **C10 après le premier test physique S21+** (première frame complète 1,76 s, sans GPS) : 5 scénarios qui reproduisent le constat du propriétaire (suivi GPS 60 s, déplacement long et dézoom, réouverture, 4G limitée, captures de pixels) et seuils d'expérience. [Diagnostic §Complément](../carte/DIAGNOSTIC-CARTE-LENTE-20261102.md#complément-du-0311--premier-test-physique-s21-et-scénarios-qui-reproduisent-le-constat-du-propriétaire). | Codex Test Local, via Work | OUVERT |
+| CW-UX27-066 | **Visa du raccord IA du Chemin dans la convergence** ([VISAS §Septième passe](../VISAS-CLAUDE-20261102.md#septième-passe-0311-nuit--raccord-ia-du-chemin-dans-la-convergence-d-36-d-43-a-à-g)) : conforme à D-43 a à g. **Feu vert pour la répétition 2 des cinq ambitions** sur le HEAD courant, émulateur puis S21+. | Codex, Codex Test Local | OUVERT |
+| CW-UX27-067 | **D-44, réponses aux arbitrages de la répétition 2** (#285 `6593676405`, [décision](../le-chemin/DECISION-CLAUDE-D44-ARBITRAGES.md)) : kitesurf, aérobie générique utile ; Diagonale, ultra identifié donne Accompagné ; contrat de conversion Cooper → zones. | Codex | OUVERT |
+| CW-UX27-068 | **Verdict de la session S21+ aa3e** ([VERDICT](../evidence/s21-aa3e/VERDICT-CLAUDE.md)) : 1) carte, réouverture = écran vide (0 cache, erreurs de tuiles) ; le test doit échouer sur les pixels, fenêtre de 10 s, puis cache disque MapLibre et piste `offlineUsage`, puis remesure ; 2) restauration = remplacement exact, jamais de fusion implicite, défaut produit ; 3) archive de plus de 50 Mo : outil de test à corriger, et vérifier que `heldPath` est bien dans la sauvegarde. | Codex, Codex Test Local | OUVERT |
+| CW-UX27-069 | **Verdict de la 2e session S21+ (candidate 11)** ([VERDICT §2e session](../evidence/s21-aa3e/VERDICT-CLAUDE.md)) : restauration et grosse sauvegarde réussies, mort de processus comprise ; carte visible en 0,9 s ; les 2 échecs viennent des tests. Décisions : nouveau critère de pixels (différent du fond `#F0EEE5` et non uniforme, calibré sur les PNG) ; `pm clear` du seul paquet D20 autorisé comme admission, consigné ; ordre : carte avec réouverture, AppModel, cinq ambitions. | Work, Codex Test Local | OUVERT |
+| CW-UX27-070 | **Répétition 2 des cinq ambitions sur S21+ : RÉUSSIE (8/8, mode avion)** ([verdict](../evidence/demo-cinq-ambitions/VERDICT-REPETITION-1.md)). Reste la passe du propriétaire sur l'APK de jalon (cinq phrases et variantes libres), avec temps et captures. Carte : la fixture suit la vraie page (zoom 15), puis rejouer ouverture, suivi et réouverture après mort. | Work, Codex Test Local | OUVERT |
+| CW-UX27-071 | **D-45, borne de dépense avant envoi** (#285 `6610887018`, [décision](../ia/DECISION-CLAUDE-D45-BORNE-DEPENSE.md)) : dialogue borné ; web réservé (2 × 40 000 jetons) ou refusé et dit avant envoi ; arbitre rendu bornable. Risque résiduel du web **accepté par le propriétaire (03/11)**. | Work, Codex | OUVERT |
+| CW-UX27-072 | **Verdict de la 3e session S21+ (candidate 16)** ([VERDICT §3e session](../evidence/s21-aa3e/VERDICT-CLAUDE.md)) : continuité après mort ✔. Carte : code identique à la candidate 12, cause probable l'accord « fond en ligne » effacé par `pm clear` ; vérifier `consentAbsent`, la fixture donne l'accord, puis rejouer. Règle d'écran : jamais de fond vide muet, afficher « Fond de carte en ligne désactivé » et « Autoriser ». Placement : fixture avec 10 km récent. **D-45 corrigée** : borne d'entrée = octets UTF-8 du corps + 64 par message (#285 `6612305060`). | Work, Codex Test Local | OUVERT |
+| CW-UX27-073 | **D-46, fond de carte en ligne activé en permanence** (demande du propriétaire, [décision](../carte/DECISION-CLAUDE-D46-FOND-PERMANENT.md)) : plus d'accord préalable ; absence de réglage = activé ; interrupteur volontaire avec message ; 2 tests (après `pm clear`, la carte charge ; interrupteur coupé, message affiché). Simplifie la fixture CW065. | Work, Codex | OUVERT |
+| CW-UX27-074 | **D-46, complément du propriétaire** ([décision §Complément](../carte/DECISION-CLAUDE-D46-FOND-PERMANENT.md#complément-du-propriétaire-0311--désactiver-le-fond-en-ligne-quand-il-y-a-peu-de-réseau)) : fond coupé et carte téléchargée, affichage normal « Carte hors ligne » ; zone non couverte, message avec « Réactiver » et « Télécharger cette zone » ; préparation de parcours sans carte locale, proposition de téléchargement avec la taille ; 3 tests. | Work, Codex | OUVERT |
+| CW-UX27-075 | **D-47, carte d'un seul tenant et fluide** (vision du propriétaire, [décision](../carte/DECISION-CLAUDE-D47-CARTE-FLUIDE.md)) : passage aux tuiles vectorielles, règles de rendu sans trou, cache persistant d'au moins 500 Mo, préchargement, transport MapLibre, critères mesurés, ordre en 6 étapes. Choix de la source vectorielle par Work (conditions et coût). | Work (source), Codex (réalisation) | OUVERT |
+| CW-UX27-076 | **Style de la carte vectorielle D-47** ([spécification](../carte/STYLE-CARTE-VECTORIELLE-D47.md)) : palette clair et sombre par couche OMT, sentiers au-dessus des routes, textes, calques produit avec contraste d'au moins 3:1, mouvement. Visa sur 32 captures S21+ (4 lieux × 4 zooms × 2 modes). | Codex (style), Codex Test Local (captures) | OUVERT |
+| CW-UX27-077 | **D-48** (#285 `6619267871`, `6620520968`, [décision](../carte/DECISION-CLAUDE-D48-CONTRASTE-POLICE-PLAFOND.md)) : contraste des tracés, police Noto avec glyphes embarqués, plafond facturé (garantie de l'application et filet côté fournisseur posé par le propriétaire). [Réception technique Work](../evidence/d48-canvas-roles-20261104/qualified/COMPILE-RECEIPT.md), source `0e731ff1` ; les 32 captures physiques et le véritable visa restent ouverts. | Work, Codex | TECHNIQUE REÇU ; VISA OUVERT |
+| CW-UX27-078 | **Verdict de la 4e session S21+ (source 7a)** ([VERDICT §4e session](../evidence/s21-aa3e/VERDICT-CLAUDE.md)) : carte vectorielle visible sur l'appareil (1,32 s, objectif 1 s), critère de pixels à recalibrer, réouverture toujours à jouer ; captures 0/32 (harnais) ; **P4 : la référence se perd entre la projection et l'ambition adoptée, défaut produit probable** ; C14 : vérifier un plantage dans le logcat ; C18 : chapitres du plus récent au plus ancien (le test s'aligne), lecture de 10 000 activités en moins de 250 ms par agrégats précalculés. | Work, Codex, Codex Test Local | OUVERT |
+| CW-UX27-079 | **D-49, arbitrage P4 marathon** ([DECISION-CLAUDE-D49](../le-chemin/DECISION-CLAUDE-D49-MARATHON-SANS-RESULTAT.md)), réponse à #285 `6627549710`. | **Codex** : admettre dans C4 les offres d'endurance et de soutien de `RunningPrograms` avec `reference = null` ; garder la mesure marathon UNKNOWN, sans spécifique ni conversion du 10 km ; réécrire le test D-42 (refus du spécifique, admission de l'endurance) ; scénario P4 du banc : au moins une séance d'endurance, référence « inconnue » visible. Tests ciblés selon D-40. |
+| CW-UX27-080 | **Verdict de la 5e session S21+, source `360724be`** ([VERDICT-CLAUDE](../evidence/s21-aa3e/VERDICT-CLAUDE.md) §5e session). | **Work/Codex** : carte, une réouverture reprend exactement la dernière caméra ; dire si le zoom 14 vient du produit ou du test, puis même cadrage pour la référence et la lecture après mort. C18 : corriger le retrait de `FrameMetrics` et confirmer l'optimisation sur l'appareil. C14 : première image immédiate, détail en fondu, région hors du fil principal. **Banc** : publier les 32 captures CW076 et leur manifeste pour le visa de Claude. Ordre : carte → C18 → C14. |
+| CW-UX27-081 | **Visa du style CW076 sur S21+** ([VISA-CLAUDE-CW076-S21](../carte/VISA-CLAUDE-CW076-S21.md)) : accepté avec trois corrections. | **Codex** : (1) attribution lisible à au moins 4,5:1 en clair et en sombre ; (2) tous les `footway` en trait fin et désaturé, sentiers inchangés (amendement : le sous-type `sidewalk` est absent des tuiles) ; (3) étiquettes sans collision avec le marqueur et les tracés. **Banc** : 8 captures (Lyon et Chamonix, zooms 15 et 17) plus l'attribution en clair et en sombre. |
+| CW-UX27-083 | **D-50, réouverture de la carte** ([DECISION-CLAUDE-D50](../carte/DECISION-CLAUDE-D50-REOUVERTURE-CONFIDENTIALITE.md)), réponse à #285 `6636074508` et `6638580731`. | **Codex** : garder le gate privé (option A) ; faire servir le cache disque persistant de D-47 (34 HTTP 200 et 0 HTTP 304 constatés) ; seuil de 1 s pour le test après la mort du processus, nouveau test de retour à chaud à 300 ms. **Banc** : rejouer après la mort du processus en mode avion (géographie visible depuis le cache) et le retour à chaud. |
+| CW-UX27-084 | **D-51, test guidé et montre, minimum V1** ([DECISION-CLAUDE-D51](../le-chemin/DECISION-CLAUDE-D51-TEST-ET-MESURES-MONTRE.md)). | **Work** : un développeur et un contrôleur ; lire `DistanceRecord` (et la fréquence cardiaque) sur l'intervalle de la séance Health Connect qui recouvre le test ; proposer par aperçu P4 dans `BenchmarkScreens` ; état d'attente ; un test de parcours. Aucun changement Wear OS ni SDK Samsung. **Banc / propriétaire** : mesurer une fois la latence réelle montre → application. |
+| CW-UX27-085 | **Verdict de la 9e session (régression `getMapAsync`)** et **visa des textes D-51** ([VERDICT-CLAUDE](../evidence/s21-aa3e/VERDICT-CLAUDE.md) §9e session, [VISA-CLAUDE-D51-TEXTES](../le-chemin/VISA-CLAUDE-D51-TEXTES.md)). | **Codex** : bisection sur l'émulateur de la carte qui ne se crée plus (priorité V1) ; cinq reformulations dans `BenchmarkScreens` au prochain passage, tests de textes ajustés, sans changer le comportement. |
+| CW-UX27-086 | **D-52, carte qui ne s'ouvre pas** ([DECISION-CLAUDE-D52](../carte/DECISION-CLAUDE-D52-CARTE-QUI-NE-S-OUVRE-PAS.md)), réponse à #285 `6656547663`. | **Codex** : message seul dès maintenant ; « Réessayer » manuel après qualification des rappels tardifs ; vérifier par un test qu'une sortie en cours continue (GPS, chronomètre, journal) quand la carte ne s'initialise pas. |
+| CW-UX27-087 | **D-53, recadrage** ([DIRECTIVE-CLAUDE-D53](../DIRECTIVE-CLAUDE-D53-RECADRAGE.md)). | **Work** : appliquer immédiatement les six règles ; file unique des défauts bloquants V1 dans l'ordre fixé ; rapports horaires de 10 lignes. |
+| CW-UX27-088 | **D-51 annulée (D-51 bis).** | **Work** : arrêter tout travail sur D-51 ; masquer le panneau Health Connect de `BenchmarkScreens` derrière un interrupteur à false, en un seul commit, sans le supprimer ; aucun nouveau test, aucun agent sur le sujet. Montre et quasi temps réel en version 2028. |
+| CW-UX27-089 | **D-54, banc et rythme** ([DIRECTIVE-CLAUDE-D54](../DIRECTIVE-CLAUDE-D54-BANC-ET-RYTHME.md)). | **Work** : une version testable vérifiée sur émulateur toutes les 3 h au plus, SHA publié sur #285 ; ne jamais attendre le banc ; intégrer ses résultats au fil de l'eau. |
+  - #281 accordé ;
+  - #282 accordé ;
+  - #283 accordé avec 4 reformulations. | **Work** : recevoir sans attendre d'autre visa de Claude. Pour #283, appliquer les 4 reformulations à la réception, ou les renvoyer à GLM. |
+  - encoder dans `PathMethods` les descripteurs du §1 (8 familles déjà approuvées), du §2 (stations HYROX, enchaînement multisport) et du §4 (hanche par axe, excentrique) ;
+  - écrire les tests nommés ;
+  - version du registre : `d35-c5-v1`.
+
+  **Porteur du contenu du pack** (GrokBot ou Codex) :
+  - ajouter les 6 protocoles du §3 et les 4 exercices (consignes et croquis), avec version, métrique et limites ;
+  - fixer la version de `pushup_submax`.
+
+  **GLM**, pour C7 : les critères de passage des méthodes du §4 sont ceux que la révision évalue.
+
+  Aucun nouveau visa de Claude n'est nécessaire pour appliquer ce document, sauf contestation. |
+
+  **Claude** garde sa part (ligne du brief, événement du Fil, réponse de l'Assistant « pourquoi mon chemin a changé ») et relit C6 et C7 à leur publication. |
+  - **Livré sur `ccr-2063f853-zxv9rl` :** lots IA-1 à IA-6, D-29, D-30, récits avec révocation et sans disque (PR #273), sélecteur d'IA et nom du répondant, « détaille » corrigé.
+  - **Retiré :** le C4 de Claude (doublon), au profit de la PR #280 de Codex ; ses scénarios sont gardés comme validation.
+  - **Ne prend pas :** C6, qui est en cours chez Work.
+  - **Proposé :** la spécification de C7, révision du chemin ([C7-REVISION](../le-chemin/C7-REVISION.md)), écrite sur les contrats C4 de Codex. | **Work**, réception de #280 : c'est le C4 de référence ; ne pas converger avec `62e5f5bc`, qui est retiré dans la branche.
+
+  **Attribution C7 :**
+  - le moteur (`PathRevisionEngine` et les 10 scénarios) à Codex ou à un sous-agent ;
+  - l'écran Ambition au porteur de C6 ;
+  - la part expérience et IA à Claude (brief, Fil, outil « pourquoi mon chemin a changé », relecture de C6 et C7).
+
+  Claude commence sa part dès que C6 et #280 sont dans une branche qu'il peut lire. |
+  - ajouter à la validation de son C4 les 12 scénarios de Claude ([C4-SCENARIOS-ACCEPTATION](../le-chemin/C4-SCENARIOS-ACCEPTATION.kt.txt)) : cinq ambitions, négociation d'une échéance trop courte, douleur active, refus de la garde, plan falsifié refusé par le critique, et séances données aux seuls solveurs ;
+  - exposer une entrée unique (phrase → chemin vérifié → texte) pour l'outil `composer_chemin`, que Claude rebranche à la réception.
+
+  **Work** : dire à Claude quels chantiers sont pris, notamment C6, avant qu'il n'en commence un autre. Le gel D-22 corrigé (IA en ligne, D-28) reste valable. |

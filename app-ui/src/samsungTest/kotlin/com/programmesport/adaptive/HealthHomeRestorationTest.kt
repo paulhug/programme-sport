@@ -58,6 +58,16 @@ class HealthHomeRestorationTest {
         val data = database.data
         data.confirm(EpisodeFixtures.put(data, listOf(heart(99, today, 62, 84, 70))).id, true)
         val restore = StateRestorationTester(compose)
+        fun openHeart() {
+            waitTag("health-family-CARDIO")
+            compose.onNodeWithTag("health-family-CARDIO").performScrollTo().performClick()
+            waitTag("health-fine-heart_rate")
+            compose.onNodeWithTag("health-fine-heart_rate").performScrollTo().performClick()
+        }
+        fun returnHome() {
+            pressBack();waitTag("health-family-title")
+            pressBack();waitTag("health-home-headline")
+        }
         try {
             restore.setContent {
                 var tab by rememberSaveable { mutableIntStateOf(6) }
@@ -73,41 +83,36 @@ class HealthHomeRestorationTest {
                     }
                 }
             }
-            waitTag("health-home-fine-heart")
-            compose.onNodeWithTag("health-home-fine-heart").performScrollTo().performClick()
+            openHeart()
             waitTag("health-metric-title")
             compose.onNodeWithTag("health-back").assertIsDisplayed()
-            pressBack()
-            waitTag("health-home-headline")
+            returnHome()
             compose.onNodeWithTag("health-metric-title").assertDoesNotExist()
 
-            compose.onNodeWithTag("health-home-fine-heart").performScrollTo().performClick()
+            openHeart()
             waitTag("health-metric-title")
             compose.onNodeWithTag("fixture-today").performClick()
             compose.onNodeWithTag("fixture-today-page").assertIsDisplayed()
             compose.onNodeWithTag("fixture-health").performClick()
             waitTag("health-metric-title")
             compose.onNodeWithTag("health-back").performScrollTo().assertIsDisplayed()
-            pressBack()
-            waitTag("health-home-headline")
+            returnHome()
 
-            compose.onNodeWithTag("health-home-fine-heart").performScrollTo().performClick()
+            openHeart()
             waitTag("health-metric-title")
             restore.emulateSavedInstanceStateRestore()
             waitTag("health-metric-title")
-            pressBack()
-            waitTag("health-home-headline")
+            returnHome()
             compose.onNodeWithTag("health-metric-title").assertDoesNotExist()
 
-            compose.onNodeWithTag("health-home-fine-heart").performScrollTo().performClick()
+            openHeart()
             waitTag("health-metric-title")
             compose.onNodeWithTag("fixture-today").performClick()
             restore.emulateSavedInstanceStateRestore()
             compose.onNodeWithTag("fixture-today-page").assertIsDisplayed()
             compose.onNodeWithTag("fixture-health").performClick()
             waitTag("health-metric-title")
-            pressBack()
-            waitTag("health-home-headline")
+            returnHome()
         } finally { database.helper.close() }
     }
 

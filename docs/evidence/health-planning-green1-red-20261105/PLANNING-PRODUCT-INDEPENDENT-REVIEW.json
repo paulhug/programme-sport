@@ -1,0 +1,37 @@
+{
+  "kind": "INDEPENDENT_PRODUCTION_FIX_REVIEW",
+  "verdict": "FAVORABLE_STATIC_BOUNDED_GREEN_PENDING",
+  "reviewedFile": "/workspace/mission-f-chapters/app-ui/src/main/kotlin/com/programmesport/adaptive/SportPlanningScreen.kt",
+  "reviewedProductionSha256": "af712e1c14ee6aed1a65674961beab74116e6a3e8dc05a4f9461a22e95fa5d2c",
+  "redSource": "8d3d5b98bff9e708934f78e60b6f0fe96bce0834",
+  "baselineProductionSha256": "6727e6da577b5a10d8e1aef88d7236ec328158efa3231a7888f5400dc5a25246",
+  "testCommit": "953c6efb56802ec60fd23b96931b0544cc9b97fd",
+  "testSha256": "7af29af73ddb8f335e55b584a7a3f24d87ea2b6209fe6506144abe4ef754dfca",
+  "actualRedProof": "/workspace/qualification-health-planning-red-20261105/gradle.log:1286",
+  "actualRedReception": "/workspace/planning-pending-write-independent-review/REAL-RED-RECEPTION.json",
+  "checked": [
+    "formOwner remembered before projection early returns, retained across reloading",
+    "request captures identity epoch and draft before vm.run",
+    "edit/reread/add/close advance epoch, preventing close->new form ABA even if draft values coincide",
+    "displayedOwner bound to callback rejects old delayed dismissal",
+    "canonical replaceSportEngagements, fresh snapshot, saved receipt and undo remain unconditional and unchanged",
+    "only closing/reset of reviewed UI and Edit error publication require same owner and draft",
+    "initialDraft owner0 remains valid; independent screen compositions retain independent state delegates"
+  ],
+  "notChangedByReviewer": [
+    "production",
+    "tests",
+    "central source"
+  ],
+  "notExecutedByReviewer": [
+    "Gradle",
+    "Robolectric",
+    "ADB"
+  ],
+  "limits": [
+    "Static review does not anticipate GREEN24; root must run the actual classes on final source",
+    "Guard is scoped to form ownership, not a claim that all other overlay lifecycle variants were tested",
+    "Canonical transaction already succeeded in real RED; fix must preserve that transaction rather than cancel or roll it back"
+  ],
+  "legacyReviewPreserved": "/workspace/planning-pending-write-independent-review/review.json"
+}

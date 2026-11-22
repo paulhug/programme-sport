@@ -1,0 +1,30 @@
+[
+  {
+    "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\mandate-continuity\\tools\\native-durability\\shared\\NativeFiveContinuityNamespace.kt",
+    "Hash": "1B7FFFC28D97515655959D8BE2614927C797E4BE33B7F371F29DBA401807E9C4"
+  },
+  {
+    "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\mandate-continuity\\tools\\native-durability\\shared\\NativeFiveContinuityPolicy.kt",
+    "Hash": "9E309720BAFEC68E49ED03ABF37F1B187B9794280C27D69EA87A9F5908B0F576"
+  },
+  {
+    "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\mandate-continuity\\tools\\native-durability\\shared\\NativeFixtureAdmission.kt",
+    "Hash": "2761C249B51EBE276EB51418F8B0A09B0412AAB1233279F35E00D8586A6F8940"
+  },
+  {
+    "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\mandate-continuity\\tools\\native-durability\\shared\\D20FixturePolicy.kt",
+    "Hash": "D3FAC65FA318C882418689FA17A925B655A31AF5F34C01D05B9EA92E3BB42864"
+  },
+  {
+    "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\mandate-continuity\\app-ui\\src\\test\\kotlin\\com\\programmesport\\adaptive\\NativeFiveContinuityNamespaceTest.kt",
+    "Hash": "27B2EE220668CAC43022FF12DD26F9245A332E5E2D06EE7703EDB8B307E2C2E2"
+  },
+  {
+    "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\mandate-continuity\\app-ui\\src\\test\\kotlin\\com\\programmesport\\adaptive\\NativeFiveContinuityAdmissionTest.kt",
+    "Hash": "0EF97C558BEA51B224B49C5E38F524728769DA4E3A09D772E5897FB6E1D31C19"
+  },
+  {
+    "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\mandate-continuity\\app-ui\\src\\test\\kotlin\\com\\programmesport\\adaptive\\NativeFiveContinuityPolicyTest.kt",
+    "Hash": "8D1090906C787FDA3AD78970581D05B501B6D460A7EDA4E7A9801BF362C40BEA"
+  }
+]

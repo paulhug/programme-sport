@@ -26,10 +26,22 @@ class Rig3DTest {
             val f = m.frame(ph)
             val r = Invariants3.check(f.pose, f.contacts, m.mirrored)
             assertTrue("${m.exerciseId} $ph : os ${r.boneErrorMm} mm", r.boneErrorMm < 0.05f)
-            assertTrue("${m.exerciseId} $ph : contact ${r.contactErrorMm} mm (${f.contacts.maxBy { it.errorMm }.labelFr})", r.contactErrorMm < 1f)
+            assertTrue("${m.exerciseId} $ph : contact ${r.contactErrorMm} mm (${f.contacts.maxByOrNull { it.errorMm }?.labelFr})", r.contactErrorMm < 1f)
             assertTrue("${m.exerciseId} $ph : symétrie ${r.symmetryErrorMm} mm", r.symmetryErrorMm < 0.5f)
             assertTrue("${m.exerciseId} $ph : ${r.breaches}", r.breaches.isEmpty())
-            assertTrue(f.contacts.isNotEmpty())
+            // Les deux sauts admis comprennent un vol explicite, sans appui fictif.
+            val flight = when (m.exerciseId) {
+                "burpee" -> ph > 0.90f
+                "box_jump" -> ph > 0.4f && ph < 0.72f
+                else -> false
+            }
+            if (f.contacts.isEmpty()) {
+                assertTrue("${m.exerciseId} $ph : absence de contact hors vol", flight)
+                val floor = requireNotNull(m.motion.floorY)
+                assertTrue("${m.exerciseId} $ph : pieds au-dessus du sol en vol", Side.entries.all { side ->
+                    f.pose.leg(side).let { leg -> listOf(leg.heel, leg.ball, leg.toe).all { it.y < floor } }
+                })
+            } else assertTrue(f.contacts.isNotEmpty())
         }
         // Les postures fautives gardent os, contacts (sauf ceux que la faute rompt par définition : talons levés,
         // pieds instables) et symétrie. Une borne de plausibilité franchie est la faute elle-même : elle est dite.

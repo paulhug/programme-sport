@@ -44,7 +44,7 @@ class MapNativeLifetimeTest {
         val oldJob=CompletableDeferred<Job>()
         val secondCancelled=CompletableDeferred<Unit>();val calls=AtomicInteger()
         val successes=AtomicInteger();val denials=AtomicInteger()
-        val request=GuardedTileRequest {
+        val request=GuardedTileRequest(fetch={_,_,_->
             if(calls.incrementAndGet()==1) {
                 firstStarted.complete(Unit)
                 oldJob.complete(currentCoroutineContext()[Job]!!)
@@ -53,7 +53,7 @@ class MapNativeLifetimeTest {
                 secondStarted.complete(Unit)
                 try {awaitCancellation()} finally {secondCancelled.complete(Unit)}
             }
-        }
+        })
         val responder=object:HttpResponder {
             override fun onResponse(code:Int,etag:String,lastModified:String,cacheControl:String,expires:String,retryAfter:String,rateLimit:String,body:ByteArray) {successes.incrementAndGet()}
             override fun handleFailure(type:Int,message:String) {denials.incrementAndGet()}

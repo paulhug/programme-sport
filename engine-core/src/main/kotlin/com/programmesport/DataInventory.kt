@@ -81,12 +81,12 @@ object DataInventory {
         ),
         Category(
             "routes", "Parcours et matériel",
-            "Vos itinéraires enregistrés et votre matériel déclaré, avec leurs charges.",
+            "Tes itinéraires enregistrés et ton matériel déclaré, avec leurs charges.",
             setOf("route", "equipment"),
         ),
         Category(
             "editorial", "Historique et favoris éditoriaux",
-            "Les phrases déjà affichées et vos favoris. Le corpus éditorial embarqué est conservé.",
+            "Les phrases déjà affichées et tes favoris. Les textes fournis avec l’appli sont conservés.",
             setOf("editorial_shown", "editorial_favorite"),
         ),
     )

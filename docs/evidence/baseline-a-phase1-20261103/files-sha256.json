@@ -1,0 +1,23 @@
+{
+  "source-after.json": "5987d8a2b80822390dfd3e7204d4e6af68d22c1d26aeb250178cb3a0a7ad2ccb",
+  "targeted-selection.json": "e77ef84dfed1200f4734b9f97a1f110a23410238d3dcbd2d4c6fc13627e21690",
+  "phase1.log": "c8edcc896a905a07b245e71290d297ace6e4c1289dbd206d7fd158960b56cdea",
+  "SUMMARY.json": "8fd8eda69eea2e3f233d45f45b41aa26926efe657615f29fc2de7d976ab83af6",
+  "phase1-command.json": "23c8850fa635b459c552e647c4911bcbcfc0d04e5804ac9bfad01638f9faa192",
+  "phase1-exit.json": "07e1fa066cb84134bb732c8de4e12f7e11bf29a0de2ccaed450996dd5a59c4f3",
+  "lint/lint-results-debug.xml": "37c241274ea5b4232cada777ae934971109b51e018c6b98bff146524d1a0b2b2",
+  "lint/lint-results-debug.html": "35ce116bb8c98abe389f634d6d159e97d54a31958cf43caad2fc95852053e2a0",
+  "lint/lint-results-debug.txt": "66af573f0a96f394b7a5ed23ab18b0d5a4da036ee0c882504e9b1c83917f2dfb",
+  "lint/lint-results-debug.sarif": "2a86addfc37a4b26d1270708f9d8cd16e9358dcf10411499ec3a2b6c4a3f0ed1",
+  "junit/engine-core/TEST-com.programmesport.WeeklyCapabilityTest.xml": "ca2d8341b8d21a2e37e63f32c1dcf5a15a5bf38a1ac60ade281557e9e3860303",
+  "junit/engine-core/TEST-com.programmesport.CwEngines002GoldenTest.xml": "d5138ec12a0611591d82e63b2e1d925b308804249d1de0ecf6041eb4cc2436c8",
+  "junit/engine-core/TEST-com.programmesport.SessionActionSafetyRefusalTest.xml": "58fe34746409ce66ec8db020362efc14f14da56abc80ad414c33dcf5e365af46",
+  "junit/app-ui/TEST-com.programmesport.adaptive.BackupConvergenceSafetyTest.xml": "2de64110c6edf7b8c2f013a472631ccbd5653721f7d8c58652cf3e5fd2b44cd2",
+  "junit/app-ui/TEST-com.programmesport.adaptive.AmbitionRevisionControllerTest.xml": "5cc36818b7a03e31800e9f98fba71fdaa683acfebce188c39bae3126a4a3347f",
+  "junit/app-ui/TEST-com.programmesport.adaptive.AmbitionPlannedSessionSafetyTest.xml": "fd80e05097da04e31aefb45e1871f690c1b91219aadbeb75f88b0f1b6020066f",
+  "junit/app-ui/TEST-com.programmesport.adaptive.ActivityCourseBindingTest.xml": "667d4460e87e20103f90bb55fe1112d6838685e0c71e529257418f2e4d2c0c05",
+  "junit/app-ui/TEST-com.programmesport.adaptive.AmbitionAdoptionTest.xml": "0b5fde4bc587656bc95a1a247fe86ac8550106457adc21ce81cf166c441e0861",
+  "junit/app-ui/TEST-com.programmesport.adaptive.EncryptedBackupIntegrationTest.xml": "e1559812248f064fb3daea93c505225f858036853c221164623deb450da6d6db",
+  "junit/app-ui/TEST-com.programmesport.adaptive.RestoreHealthConsentSafetyTest.xml": "89c6e8695317f72555bc87ad79002f3c9d9656d8a8f78198db6eaae8471c020a",
+  "junit/app-ui/TEST-com.programmesport.adaptive.AppModelJournalRecoveryTest.xml": "28465e72b770279c723695f7933d39c86cc1960f35a4455afd592fedcec490ed"
+}

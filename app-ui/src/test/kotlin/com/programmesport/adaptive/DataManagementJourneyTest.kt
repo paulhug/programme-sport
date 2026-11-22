@@ -35,7 +35,7 @@ class DataManagementJourneyTest {
     @Test fun legacyProfileSearchOpensUnifiedSettingsWithItsOriginalCapabilities() {
         ready()
         compose.onNodeWithTag("find-feature").performClick()
-        compose.onNodeWithText("Que cherchez-vous ?").performTextInput("profil")
+        compose.onNodeWithText("Que cherches-tu ?").performTextInput("profil")
         compose.awaitOrDump("ancienne destination profil") {
             compose.onAllNodesWithTag("global-search-hit-feature-profile").fetchSemanticsNodes().isNotEmpty()
         }
@@ -46,7 +46,7 @@ class DataManagementJourneyTest {
         for (tag in listOf("settings-new-pain", "settings-import-tcx", "settings-knowledge", "profile-restore-trace")) {
             compose.onNodeWithTag(tag).performScrollTo().assertIsDisplayed().assertHasClickAction()
         }
-        compose.onNodeWithText("Ouvrir la gestion des données").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Gestion des données").performScrollTo().assertIsDisplayed()
     }
 
     private fun openDataManagement() {
@@ -58,7 +58,7 @@ class DataManagementJourneyTest {
             compose.onAllNodesWithText("Ton application, tes repères, tes données.", substring = true)
                 .fetchSemanticsNodes().isNotEmpty()
         }
-        compose.onNodeWithText("Ouvrir la gestion des données").performScrollTo().performClick()
+        compose.onNodeWithText("Gestion des données").performScrollTo().performClick()
         compose.awaitOrDump("l'écran Gestion des données ouvert") {
             compose.onAllNodesWithText("Effacer par catégorie").fetchSemanticsNodes().isNotEmpty()
         }

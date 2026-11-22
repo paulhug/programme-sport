@@ -2,7 +2,8 @@ package com.programmesport
 
 /** Descriptive goal tracking only. Never creates a score, a session, a forecast or a completion. */
 object RunningGoals {
-    private val ids = listOf("cooper_720", "leger_20m", "run_5k", "run_10k", "run_15k", "run_21k", "run_30k", "run_42k")
+    private val ids = listOf("cooper_720", "leger_20m", "run_5k", "run_10k", "run_15k", "run_21k", "run_30k", "run_42k",
+        "run_half_marathon_21097p5", "run_marathon_42195")
     fun protocols(pack: Pack): List<TestProtocol> = ids.mapNotNull { id -> pack.tests.find { it.id == id && it.guided?.mode?.isRun == true } }
     fun unit(p: TestProtocol): String = when (p.guided!!.mode) {
         BenchmarkMode.RUN_TIME -> "s"
@@ -111,7 +112,7 @@ object RunningGoals {
             else -> false
         }
     }
-    data class Review(val latest: TestResult?, val best: TestResult?, val remaining: Double?, val comparableCount: Int)
+    data class Review(val latest: TestResult?, val best: TestResult?, val remaining: Double?, val comparableCount: Int, val unavailableFr: String? = null)
     /**
      * BOUCLE RÉELLE DE PROGRESSION (objectifs de course libres).
      *
@@ -136,7 +137,9 @@ object RunningGoals {
      */
 
     /** BOUCLE REELLE : une course reellement effectuee et mesuree, sur EXACTEMENT la distance de l objectif, devient une OBSERVATION DE REALISATION (duree ADMISSIBLE en secondes) - jamais un test standardise (exclusion eligible CONSERVEE). Regles communes a toutes les distances : activites COMPLETEES du sport course, distance EXACTE (jamais d arrondi), duree = verdict ActiveDuration (une sortie rejetee ne produit JAMAIS de faux record), provenance conservee. */
-    fun realizedObservations(pack: Pack, activities: List<Activity>, goal: Goal, now: Long): List<Observation> {
+    @JvmOverloads
+    fun realizedObservations(pack: Pack, activities: List<Activity>, goal: Goal, now: Long,
+        onSource: ((Observation,Activity)->Unit)? = null): List<Observation> {
         val protocol = protocol(pack, goal) ?: return emptyList()
         val targetDistance = protocol.guided?.distanceM ?: return emptyList()
         return activities.asSequence()
@@ -146,7 +149,7 @@ object RunningGoals {
             .mapNotNull { a ->
                 val seconds = ActiveDuration.admissibleSeconds(a) ?: return@mapNotNull null
                 if (seconds <= 0) return@mapNotNull null
-                Observation(
+                val observation=Observation(
                     id = "realized-" + a.id,
                     metric = goal.metric,
                     value = seconds.toDouble(),
@@ -156,6 +159,8 @@ object RunningGoals {
                     source = a.sources.firstOrNull() ?: Source(Origin.MANUAL, "journal", a.id, at = a.at),
                     context = "realized",
                 )
+                onSource?.invoke(observation,a)
+                observation
             }
             .distinctBy { it.id }
             .sortedBy { it.at }
@@ -164,6 +169,8 @@ object RunningGoals {
 
     fun review(pack: Pack, goal: Goal, results: List<TestResult>, now: Long): Review {
         val p = protocol(pack, goal) ?: return Review(null, null, null, 0)
+        if (results.groupBy { it.id }.values.any { rows -> rows.any { it.protocol == p.id } && rows.distinct().size > 1 })
+            return Review(null,null,null,0,"Résultats contradictoires du même identifiant : résoudre les sources avant toute allure ou comparaison.")
         val eligible = results.filter { eligible(p, it, now) }.distinctBy { it.id }
         val latest = eligible.maxWithOrNull(compareBy<TestResult> { it.at }.thenBy { it.id }) ?: return Review(null, null, null, 0)
         val comparison = BenchmarkReview.compare(eligible, latest.id, now)

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.AppModelJournalRecoveryTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:15:31.665Z" hostname="9539f5c5dc39" time="5.431">
+  <properties/>
+  <testcase name="loadingWithoutANativeOwnerOnlyReportsTheFailureAndNeverRestores" classname="com.programmesport.adaptive.AppModelJournalRecoveryTest" time="4.38"/>
+  <testcase name="fullResetAlsoClosesThePreviewAndClearsTheRecoveryPresentation" classname="com.programmesport.adaptive.AppModelJournalRecoveryTest" time="0.289"/>
+  <testcase name="authenticationForAnOldPreviewCannotRestoreTheNewlyPublishedPreview" classname="com.programmesport.adaptive.AppModelJournalRecoveryTest" time="0.108"/>
+  <testcase name="revokedHealthAgreementHasAPublicRefusalWithoutChangingJournalOrPreview" classname="com.programmesport.adaptive.AppModelJournalRecoveryTest" time="0.181"/>
+  <testcase name="aPrivateCloseFailureStillRemovesThePreviewBeforeReportingAPublicWarning" classname="com.programmesport.adaptive.AppModelJournalRecoveryTest" time="0.118"/>
+  <testcase name="inspectingWithoutAnOwnerClosesTheOldPreviewAndDoesNotPublishAnother" classname="com.programmesport.adaptive.AppModelJournalRecoveryTest" time="0.121"/>
+  <testcase name="conversationErasureInvalidatesInventoryAndThePreparedImportCannotBeConfirmedLater" classname="com.programmesport.adaptive.AppModelJournalRecoveryTest" time="0.161"/>
+  <system-out><![CDATA[APP_MODEL_RECOVERY owner_absent=true inventory_refused=true restored=false prior_preview_retained=true
+APP_MODEL_RECOVERY reset=true inventory_invalidated=true preview_closed=true native_crypto_qualified=false
+APP_MODEL_RECOVERY old_auth_preview_refused=true current_preview_retained_open=true epoch_unchanged=true restored=false owner_access_not_required=true
+APP_MODEL_RECOVERY close_failed=true preview_removed_first=true private_diagnostic_exposed=false public_warning=true
+APP_MODEL_RECOVERY inspect_refused=true old_preview_closed=true prepared_absent=true restored=false
+APP_MODEL_RECOVERY erased=true inventory_invalidated=true preview_closed=true stale_restore_refused=true
+]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

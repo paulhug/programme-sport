@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.chemin.c5.D35HipRomTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:01:31.429Z" hostname="9539f5c5dc39" time="0.082">
+  <properties/>
+  <testcase name="hipRomSplitDoseStaysBounded" classname="com.programmesport.chemin.c5.D35HipRomTest" time="0.008"/>
+  <testcase name="actualAndPlannedExposureCapsAreNeverFilledWithExtraDose" classname="com.programmesport.chemin.c5.D35HipRomTest" time="0.005"/>
+  <testcase name="allSixProtocolsAreRealVersionedManualMeasurementsAndTheCatalogHashMatches" classname="com.programmesport.chemin.c5.D35HipRomTest" time="0.009"/>
+  <testcase name="theRealSplitAmbitionKeepsOtherUnqualifiedRequirementsVisible" classname="com.programmesport.chemin.c5.D35HipRomTest" time="0.01"/>
+  <testcase name="axesSidesDescriptionsAndOnlyCentimetresAreAdmitted" classname="com.programmesport.chemin.c5.D35HipRomTest" time="0.006"/>
+  <testcase name="missingComparableHipMeasuresHaveTypedProtocolsButStopsAndReadyMeasuresDoNot" classname="com.programmesport.chemin.c5.D35HipRomTest" time="0.014"/>
+  <testcase name="placementCapsUseTheActuallyChosenFutureDayAndCanonicalPlannedTargets" classname="com.programmesport.chemin.c5.D35HipRomTest" time="0.01"/>
+  <testcase name="activePainRestAndLiveSessionRemainActualStops" classname="com.programmesport.chemin.c5.D35HipRomTest" time="0.006"/>
+  <testcase name="absenceWrongVersionWrongSurfaceAndContradictoryMeasurementsNeverInventAStartingPoint" classname="com.programmesport.chemin.c5.D35HipRomTest" time="0.007"/>
+  <testcase name="progressionRequiresFourWeeksAndEachComparableSideAndNeverExceedsTheCap" classname="com.programmesport.chemin.c5.D35HipRomTest" time="0.006"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

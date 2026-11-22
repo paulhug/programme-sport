@@ -48,10 +48,11 @@ internal fun LiveSessionBar(badge: LiveBadge, restRemainingSeconds: () -> Long?,
         if (badge.restTimer == null) { rest = null; return@LaunchedEffect }
         while (true) { rest = restRemainingSeconds(); delay(500) }
     }
-    val pulse = if (motion && badge.idle == LiveIdle.ACTIVE) {
+    // Perf : la pulsation est lue au dessin seulement ; la barre ne se recompose pas à chaque image.
+    val pulse: androidx.compose.runtime.State<Float> = if (motion && badge.idle == LiveIdle.ACTIVE) {
         val t = rememberInfiniteTransition(label = "live-pulse")
-        t.animateFloat(.35f, 1f, infiniteRepeatable(tween(1100), RepeatMode.Reverse), label = "live-pulse-alpha").value
-    } else 1f
+        t.animateFloat(.35f, 1f, infiniteRepeatable(tween(1100), RepeatMode.Reverse), label = "live-pulse-alpha")
+    } else remember { androidx.compose.runtime.mutableFloatStateOf(1f) }
     val container = if (leftOpen) colors.tertiaryContainer else colors.primaryContainer
     val ink = if (leftOpen) colors.onTertiaryContainer else colors.onPrimaryContainer
     val accent = if (leftOpen) colors.tertiary else colors.primary
@@ -73,7 +74,7 @@ internal fun LiveSessionBar(badge: LiveBadge, restRemainingSeconds: () -> Long?,
                 drawArc(track, -90f, 360f, false, Offset(inset, inset), arc, style = Stroke(stroke))
                 if (badge.progress > 0f) drawArc(accent, -90f, 360f * badge.progress, false, Offset(inset, inset), arc,
                     style = Stroke(stroke, cap = StrokeCap.Round))
-                drawCircle(accent.copy(alpha = pulse), 4.5.dp.toPx())
+                drawCircle(accent.copy(alpha = pulse.value), 4.5.dp.toPx())
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
                 // « Restée ouverte » est un état à dire, même en grand ; « En cours · commencée … » peut céder.
@@ -114,10 +115,10 @@ internal fun LiveOutingBar(badge: OutingBadge2027, open: () -> Unit, modifier: M
     val container = when { interrupted -> colors.tertiaryContainer; live -> colors.primaryContainer; else -> colors.secondaryContainer }
     val ink = when { interrupted -> colors.onTertiaryContainer; live -> colors.onPrimaryContainer; else -> colors.onSecondaryContainer }
     val accent = when { interrupted -> colors.tertiary; live -> colors.primary; else -> colors.secondary }
-    val pulse = if (rememberForegroundMotion() && live) {
+    val pulse: androidx.compose.runtime.State<Float> = if (rememberForegroundMotion() && live) {
         val t = rememberInfiniteTransition(label = "outing-pulse")
-        t.animateFloat(.35f, 1f, infiniteRepeatable(tween(1100), RepeatMode.Reverse), label = "outing-pulse-alpha").value
-    } else 1f
+        t.animateFloat(.35f, 1f, infiniteRepeatable(tween(1100), RepeatMode.Reverse), label = "outing-pulse-alpha")
+    } else remember { androidx.compose.runtime.mutableFloatStateOf(1f) }
     val large = largeText()
     Surface(onClick = open, shape = RoundedCornerShape(24.dp), color = container, shadowElevation = 6.dp,
         modifier = modifier.fillMaxWidth().padding(horizontal = 12.dp).padding(top = 6.dp)
@@ -132,7 +133,7 @@ internal fun LiveOutingBar(badge: OutingBadge2027, open: () -> Unit, modifier: M
                 Canvas(Modifier.matchParentSize()) {
                     val stroke = 4.dp.toPx()
                     drawCircle(track, radius = size.minDimension / 2 - stroke / 2, style = Stroke(stroke))
-                    if (live) drawCircle(accent.copy(alpha = pulse), 6.dp.toPx())
+                    if (live) drawCircle(accent.copy(alpha = pulse.value), 6.dp.toPx())
                 }
                 if (!live) Icon(SportIcons.Pause, null, Modifier.size(18.dp), accent)
             }

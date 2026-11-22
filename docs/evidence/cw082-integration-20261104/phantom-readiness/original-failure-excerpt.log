@@ -1,0 +1,29 @@
+
+PerformanceReviewJourneyTest > readyProgressWithoutARunGroupHasNoCourseControl PASSED
+CI_TEST_EVENT {"kind":"start","test":"com.programmesport.adaptive.PhantomSessionJourneyTest#todayProposalPreviewStartMinimizeAndAbandonKeepOneHonestJournalIdentity","task":":app-ui:testDebugUnitTest","time":1793806069898}
+
+PhantomSessionJourneyTest > todayProposalPreviewStartMinimizeAndAbandonKeepOneHonestJournalIdentity STARTED
+CI_TEST_EVENT {"kind":"end","test":"com.programmesport.adaptive.PhantomSessionJourneyTest#todayProposalPreviewStartMinimizeAndAbandonKeepOneHonestJournalIdentity","result":"FAILURE","exceptions":["java.lang.AssertionError"],"task":":app-ui:testDebugUnitTest","time":1793806071068}
+
+PhantomSessionJourneyTest > todayProposalPreviewStartMinimizeAndAbandonKeepOneHonestJournalIdentity FAILED
+    java.lang.AssertionError: Assert failed: The component with TestTag = 'today-open-session' is not displayed!
+        at androidx.compose.ui.test.AssertionsKt.assertIsDisplayed(Assertions.kt:34)
+        at com.programmesport.adaptive.PhantomSessionJourneyTest.tapToday(PhantomSessionJourneyTest.kt:60)
+        at com.programmesport.adaptive.PhantomSessionJourneyTest.todayProposalPreviewStartMinimizeAndAbandonKeepOneHonestJournalIdentity(PhantomSessionJourneyTest.kt:83)
+CI_TEST_EVENT {"kind":"start","test":"com.programmesport.adaptive.PlanningCivilCorrectionJourneyTest#existingAmbiguousCourseCanBeCorrectedWithoutChoosingAnOffsetOrCreatingAnActivity","task":":app-ui:testDebugUnitTest","time":1793806071089}
+
+PlanningCivilCorrectionJourneyTest > existingAmbiguousCourseCanBeCorrectedWithoutChoosingAnOffsetOrCreatingAnActivity STARTED
+CI_TEST_EVENT {"kind":"end","test":"com.programmesport.adaptive.PlanningCivilCorrectionJourneyTest#existingAmbiguousCourseCanBeCorrectedWithoutChoosingAnOffsetOrCreatingAnActivity","result":"SUCCESS","exceptions":[],"task":":app-ui:testDebugUnitTest","time":1793806072023}
+
+PlanningCivilCorrectionJourneyTest > existingAmbiguousCourseCanBeCorrectedWithoutChoosingAnOffsetOrCreatingAnActivity PASSED
+CI_TEST_EVENT {"kind":"start","test":"com.programmesport.adaptive.PlanningDstBoundaryTest#ambiguousAndNonexistentHoursStayUnplacedWithTheirRealCauses","task":":app-ui:testDebugUnitTest","time":1793806072031}
+
+PlanningDstBoundaryTest > ambiguousAndNonexistentHoursStayUnplacedWithTheirRealCauses STARTED
+CI_TEST_EVENT {"kind":"end","test":"com.programmesport.adaptive.PlanningDstBoundaryTest#ambiguousAndNonexistentHoursStayUnplacedWithTheirRealCauses","result":"SUCCESS","exceptions":[],"task":":app-ui:testDebugUnitTest","time":1793806072123}
+
+PlanningDstBoundaryTest > ambiguousAndNonexistentHoursStayUnplacedWithTheirRealCauses PASSED
+CI_TEST_EVENT {"kind":"start","test":"com.programmesport.adaptive.PlanningDstBoundaryTest#exact18hRemains18hOnBoth23And25HourDays","task":":app-ui:testDebugUnitTest","time":1793806072124}
+
+PlanningDstBoundaryTest > exact18hRemains18hOnBoth23And25HourDays STARTED
+CI_TEST_EVENT {"kind":"end","test":"com.programmesport.adaptive.PlanningDstBoundaryTest#exact18hRemains18hOnBoth23And25HourDays","result":"SUCCESS","exceptions":[],"task":":app-ui:testDebugUnitTest","time":1793806072133}
+

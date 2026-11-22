@@ -1,0 +1,7 @@
+[
+  {
+    "class": "com.programmesport.adaptive.AssistantStopActionTest",
+    "name": "pendingReplyHasANamedImmediateStopWithoutConsumingTheNextDraft[34]",
+    "status": "FAIL"
+  }
+]

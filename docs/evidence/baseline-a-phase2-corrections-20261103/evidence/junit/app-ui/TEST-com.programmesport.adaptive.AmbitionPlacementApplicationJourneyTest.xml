@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.AmbitionPlacementApplicationJourneyTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-11-03T23:12:15.060Z" hostname="9539f5c5dc39" time="7.432">
+  <properties/>
+  <testcase name="realApplicationPlacesOneChosenPrescriptionThroughP4ReopensItAndUndoesIt" classname="com.programmesport.adaptive.AmbitionPlacementApplicationJourneyTest" time="7.406"/>
+  <system-out><![CDATA[PLACEMENT_JOURNEY selected_future day=2026-11-04 zone=UTC time=10:17
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

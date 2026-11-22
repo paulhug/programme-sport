@@ -9,6 +9,9 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.RoundedCornerShape
 import com.programmesport.experience.journal.ActivitySheetScene2027
 import com.programmesport.experience.journal.JournalStatusKind2027
 import com.programmesport.experience.journal.SheetIntent2027
@@ -33,6 +36,13 @@ internal fun ActivitySheet2027(scene: ActivitySheetScene2027, onIntent: (SheetIn
             Text(scene.dateFr, style = MaterialTheme.typography.titleMedium, modifier = Modifier.testTag("activity-sheet-date"))
             scene.correctedFr?.let { Text(it, style = MaterialTheme.typography.labelLarge, color = c.onSurfaceVariant, modifier = Modifier.testTag("activity-sheet-corrected")) }
         }
+        // Les chiffres clés d'abord, en tuiles (distance, durée, durée active), comme une fiche de séance Samsung Health.
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Fact2027(scene.distanceLabelFr, scene.distanceFr, null, "activity-sheet-distance")
+            val d = scene.durations
+            Fact2027(d.totalLabelFr, d.totalFr ?: "", d.totalNoteFr, "activity-sheet-total")
+            d.activeFr?.let { Fact2027("Durée active", it, d.activeNoteFr, "activity-sheet-active") }
+        }
         scene.status.labelFr?.let { label ->
             // Une sortie non retenue n'est jamais une alerte : même ton neutre qu'une puce ; seul « À relire » prend la couleur d'action.
             val conflict = scene.status.kind == JournalStatusKind2027.TO_REVIEW
@@ -52,10 +62,6 @@ internal fun ActivitySheet2027(scene: ActivitySheetScene2027, onIntent: (SheetIn
                 }
             }
         }
-        Fact2027(scene.distanceLabelFr, scene.distanceFr, null, "activity-sheet-distance")
-        val d = scene.durations
-        Fact2027(d.totalLabelFr, d.totalFr ?: "", d.totalNoteFr, "activity-sheet-total")
-        d.activeFr?.let { Fact2027("Durée active", it, d.activeNoteFr, "activity-sheet-active") }
         scene.trace?.let { t ->
             Column(Modifier.testTag("activity-sheet-trace"), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 val intent = t.intent
@@ -89,9 +95,12 @@ internal fun ActivitySheet2027(scene: ActivitySheetScene2027, onIntent: (SheetIn
 
 @Composable
 private fun Fact2027(label: String, value: String, note: String?, tag: String) {
-    Column(Modifier.testTag(tag), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+    // Une tuile calme : la valeur en grand (chiffres en Barlow quand elle est courte), son libellé dessous, la note éventuelle.
+    val numeric = value.length <= 12 && value.any { it.isDigit() }
+    Column(Modifier.widthIn(min = 104.dp, max = 220.dp).background(MaterialTheme.colorScheme.surfaceContainerLow, RoundedCornerShape(18.dp))
+        .padding(horizontal = 14.dp, vertical = 12.dp).testTag(tag), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Text(value, style = if (numeric) SportType.metric.copy(fontSize = 24.sp, lineHeight = 26.sp) else MaterialTheme.typography.bodyLarge)
         Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(value, style = MaterialTheme.typography.bodyLarge)
         note?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
     }
 }

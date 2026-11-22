@@ -1,0 +1,153 @@
+{
+  "frozen": true,
+  "source": "2a12625c38ee47d4a8b5d99f898229cbd49ad4a5",
+  "phase2": {
+    "experience-2027": [
+      "com.programmesport.experience.chapters.LaneBookEquivalenceTest",
+      "com.programmesport.experience.chapters.ChaptersEquivalenceTest",
+      "com.programmesport.experience.chapters.ChaptersIntegrationEquivalenceTest",
+      "com.programmesport.experience.chapters.ChaptersLongJournalTest",
+      "com.programmesport.experience.chapters.ChaptersProjectionTest",
+      "com.programmesport.experience.chapters.ChaptersBenchmarkTest",
+      "com.programmesport.experience.body.DigitalBodyTest"
+    ]
+  },
+  "extraTasks": [
+    ":app-ui:compileDebugAndroidTestKotlin",
+    ":app-ui:lintDebug"
+  ],
+  "expectedCountsInformational": {
+    "Lane": 1,
+    "Equivalence": 8,
+    "Integration": 1,
+    "LongJournal": 8,
+    "Projection": 5,
+    "Benchmark": 1,
+    "DigitalBody": 4,
+    "total": 28
+  },
+  "reason": "Parent reviewed two pure-cache patches; source namespaces/methods inspected exactly, no app/core tests selected.",
+  "limits": [
+    "Author8040-body-scene equivalence and Lane allocation/timing benchmarks remain separate host evidence, not JUnit cases or device performance.",
+    "No new physical P4, APK or global test admission."
+  ],
+  "sourceFiles": {
+    "com.programmesport.experience.chapters.LaneBookEquivalenceTest": "experience-2027/src/test/kotlin/com/programmesport/experience/chapters/LaneBookEquivalenceTest.kt",
+    "com.programmesport.experience.chapters.ChaptersEquivalenceTest": "experience-2027/src/test/kotlin/com/programmesport/experience/chapters/ChaptersEquivalenceTest.kt",
+    "com.programmesport.experience.chapters.ChaptersIntegrationEquivalenceTest": "experience-2027/src/test/kotlin/com/programmesport/experience/chapters/ChaptersIntegrationEquivalenceTest.kt",
+    "com.programmesport.experience.chapters.ChaptersLongJournalTest": "experience-2027/src/test/kotlin/com/programmesport/experience/chapters/ChaptersLongJournalTest.kt",
+    "com.programmesport.experience.chapters.ChaptersProjectionTest": "experience-2027/src/test/kotlin/com/programmesport/experience/chapters/ChaptersProjectionTest.kt",
+    "com.programmesport.experience.chapters.ChaptersBenchmarkTest": "experience-2027/src/test/kotlin/com/programmesport/experience/chapters/ChaptersBenchmarkTest.kt",
+    "com.programmesport.experience.body.DigitalBodyTest": "experience-2027/src/test/kotlin/com/programmesport/experience/body/DigitalBodyTest.kt"
+  },
+  "contracts": [
+    {
+      "module": "experience-2027",
+      "class": "com.programmesport.experience.chapters.LaneBookEquivalenceTest",
+      "sourceFile": "experience-2027/src/test/kotlin/com/programmesport/experience/chapters/LaneBookEquivalenceTest.kt",
+      "sourceSha256": "4ddcaed7034f02f7f414d197bcbacf7ad9f5aac83a6bdd57d64d6baa37317bba",
+      "declaredTestMethods": [
+        "repeatedRawAndTrimmedUnknownSportsKeepEveryFigureMomentAndUnknownExactly"
+      ],
+      "sdkVariants": [],
+      "sdkMultiplicity": 1,
+      "expectedCases": 1
+    },
+    {
+      "module": "experience-2027",
+      "class": "com.programmesport.experience.chapters.ChaptersEquivalenceTest",
+      "sourceFile": "experience-2027/src/test/kotlin/com/programmesport/experience/chapters/ChaptersEquivalenceTest.kt",
+      "sourceSha256": "ac6e5d96771c9c862e6537912bc8e6ca94c9e275e82b3c4d07fbc6267f19768f",
+      "declaredTestMethods": [
+        "emptyAndSingletonWorldsStayIdentical",
+        "boundariesMonthYearDstAndLeapStayIdentical",
+        "duplicatesAndSameInstantSessionsKeepTheJournalOrder",
+        "farTimezonesAndMidnightInstantsStayIdentical",
+        "fiveYearsWithAnatomyProduceTheIdenticalBook",
+        "fiveYearsWithoutAnatomyProduceTheIdenticalBook",
+        "publicOverloadsWithUnsortedFactsStayIdentical",
+        "randomizedWorldsStayIdentical"
+      ],
+      "sdkVariants": [],
+      "sdkMultiplicity": 1,
+      "expectedCases": 8
+    },
+    {
+      "module": "experience-2027",
+      "class": "com.programmesport.experience.chapters.ChaptersIntegrationEquivalenceTest",
+      "sourceFile": "experience-2027/src/test/kotlin/com/programmesport/experience/chapters/ChaptersIntegrationEquivalenceTest.kt",
+      "sourceSha256": "b1e66f6bdcfb1f39d74979b08fe441a87558a6d98795b69042aeb00d4c724672",
+      "declaredTestMethods": [
+        "aMidnightRollbackKeepsEveryFactInItsOriginalLocalMonth"
+      ],
+      "sdkVariants": [],
+      "sdkMultiplicity": 1,
+      "expectedCases": 1
+    },
+    {
+      "module": "experience-2027",
+      "class": "com.programmesport.experience.chapters.ChaptersLongJournalTest",
+      "sourceFile": "experience-2027/src/test/kotlin/com/programmesport/experience/chapters/ChaptersLongJournalTest.kt",
+      "sourceSha256": "63af20bfd1028dc3f5a9d001340ec4cd9a3f033279f2b18d8b6b5cf845466897",
+      "declaredTestMethods": [
+        "fiveYearsOfJournalKeepEveryFactInItsExactPeriod",
+        "shareFrNeverCarriesTheBodyOnTheFiveYearBook",
+        "monthYearAndDaylightBoundariesKeepTheLocalDay",
+        "aLongPauseKeepsItsEmptyMonthsAndNamesTheReturn",
+        "unqualifiedDuplicatesStayCountedAndTheOrderStaysStable",
+        "recordsNeedAStrictlyBetterValueAndTheFirstMarkIsNeverBeaten",
+        "changingTheJournalRecomputesWithoutLeakingThePreviousState",
+        "informativeBenchmarkOfBookAndWeeksOnFiveYears"
+      ],
+      "sdkVariants": [],
+      "sdkMultiplicity": 1,
+      "expectedCases": 8
+    },
+    {
+      "module": "experience-2027",
+      "class": "com.programmesport.experience.chapters.ChaptersProjectionTest",
+      "sourceFile": "experience-2027/src/test/kotlin/com/programmesport/experience/chapters/ChaptersProjectionTest.kt",
+      "sourceSha256": "9edaa23ca7d1ba82d568f15493309c7faebe3df6bdbd8ce891c82c00c57a3031",
+      "declaredTestMethods": [
+        "currentYearAndNewestFirstAreRetainedIncludingAnEmptyCurrentMonth",
+        "unchangedHistoricalAggregatesAreReusedButNewFactsAreNotInvented",
+        "historicalCorrectionDeletionAndClockZoneChangesRemainExactlyFresh",
+        "projectionDoesNotLeakBetweenOwnersOrAnatomyAvailability",
+        "tenThousandFactsKeepExactBooksAcrossLiveUpdatesAndReportHostOnlyTimings"
+      ],
+      "sdkVariants": [],
+      "sdkMultiplicity": 1,
+      "expectedCases": 5
+    },
+    {
+      "module": "experience-2027",
+      "class": "com.programmesport.experience.chapters.ChaptersBenchmarkTest",
+      "sourceFile": "experience-2027/src/test/kotlin/com/programmesport/experience/chapters/ChaptersBenchmarkTest.kt",
+      "sourceSha256": "b6c20900e07580ef91ad0e0a419fd01468a4addae5016a292acfbb1702a4492a",
+      "declaredTestMethods": [
+        "comparativeBenchmarkOracleVersusOptimized"
+      ],
+      "sdkVariants": [],
+      "sdkMultiplicity": 1,
+      "expectedCases": 1
+    },
+    {
+      "module": "experience-2027",
+      "class": "com.programmesport.experience.body.DigitalBodyTest",
+      "sourceFile": "experience-2027/src/test/kotlin/com/programmesport/experience/body/DigitalBodyTest.kt",
+      "sourceSha256": "23b2ac304326b144b17e5de3a44b43c725c9e9ac10a0e993562d421f5192399a",
+      "declaredTestMethods": [
+        "theLoadLayerIsAnEstimateThatComparesWithThePreviousWindow",
+        "declaredLoadsAreNotStrengthAndMobilityIsNeverInvented",
+        "declaredPainsLandOnTheirRegionWithHumanRestrictions",
+        "aRegionTellsItsStoryFromTheJournalTheCatalogAndThePlanning"
+      ],
+      "sdkVariants": [],
+      "sdkMultiplicity": 1,
+      "expectedCases": 4
+    }
+  ],
+  "actualSourceDeclaredCounts": {
+    "experience-2027": 28
+  }
+}

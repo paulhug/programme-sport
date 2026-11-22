@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.Movement3D2027JourneyTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:36:15.865Z" hostname="9539f5c5dc39" time="7.491">
+  <properties/>
+  <testcase name="musclesShowOnTheirSideAndTheGuideSaysTheirRole" classname="com.programmesport.adaptive.Movement3D2027JourneyTest" time="4.959"/>
+  <testcase name="aSlowPreparationNeverStarvesTheOrbitNorShowsAnotherFigure" classname="com.programmesport.adaptive.Movement3D2027JourneyTest" time="0.398"/>
+  <testcase name="aProfileFaultIsExplainedAtItsMomentAndABoundCrossedIsSaid" classname="com.programmesport.adaptive.Movement3D2027JourneyTest" time="0.279"/>
+  <testcase name="talkBackReachesEveryViewWithoutGestures" classname="com.programmesport.adaptive.Movement3D2027JourneyTest" time="0.261"/>
+  <testcase name="closedByDefaultThenViewsReadingsAndFault" classname="com.programmesport.adaptive.Movement3D2027JourneyTest" time="0.407"/>
+  <testcase name="aReadingFollowsTheWholeRepetitionAndTheFaultSitsBesideIt" classname="com.programmesport.adaptive.Movement3D2027JourneyTest" time="0.261"/>
+  <testcase name="reducedMotionOffersNoPlaybackButEveryPhase" classname="com.programmesport.adaptive.Movement3D2027JourneyTest" time="0.127"/>
+  <testcase name="horizontalDragOrbitsAndVerticalDragIsLeftToThePage" classname="com.programmesport.adaptive.Movement3D2027JourneyTest" time="0.706"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

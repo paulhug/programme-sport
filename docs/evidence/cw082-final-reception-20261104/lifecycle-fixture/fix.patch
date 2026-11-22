@@ -1,0 +1,26 @@
+--- a/app-ui/src/test/kotlin/com/programmesport/adaptive/AmbitionPathFeedLifecycleJourneyTest.kt
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/AmbitionPathFeedLifecycleJourneyTest.kt
+@@ -25,8 +25,14 @@
+ 
+     @Test fun aRestrictionExpiresInTheForegroundAndIsRereadOnResumeWithoutAnyJournalWrite() {
+         val vm = ViewModelProvider(compose.activity)[AppModel::class.java]
++        compose.repositoryFixture { vm.repo.reset() }
++        // Today commits its daily/weekly references asynchronously. Its rendered title
++        // acknowledges both commits; dashboard.loaded alone excludes those metadata heads.
++        compose.awaitOrDump("Main loaded and editorial references committed", 20_000) {
++            vm.state.value.loaded && compose.onAllNodesWithTag("nav-today").fetchSemanticsNodes().isNotEmpty() &&
++                compose.onAllNodesWithTag("today-week-title").fetchSemanticsNodes().isNotEmpty()
++        }
+         val goal = compose.repositoryFixture {
+-            vm.repo.reset()
+             val now = System.currentTimeMillis()
+             vm.repo.put("settings", "preferences", Codec.json.encodeToString(Settings(easyPace = 390, timeZoneId = "UTC",
+                 weeklyMinutes = (1..7).associateWith { 180 }, windows = listOf("00:00", "23:59"))), now)
+@@ -45,7 +51,6 @@
+             val receipt = vm.repo.confirmAmbition(review, gateway, gateway.approveReviewed(review.request, false), vm.pack)
+             vm.repo.readAmbitionPath(receipt.entity, vm.pack).goal
+         }
+-        compose.awaitOrDump("Main loaded", 20_000) { vm.state.value.loaded && compose.onAllNodesWithTag("nav-today").fetchSemanticsNodes().isNotEmpty() }
+         compose.onNodeWithTag("nav-today").performClick()
+         compose.onNodeWithTag("space-tab-today").performClick()
+         fun suspended() = vm.ambitionPathFeedRead.value.let { !it.loading && it.scene.notices.any { notice -> notice.goalId == goal.id && notice.safetyHold } }

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.experience.chapters.ChaptersLongJournalTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:09:16.173Z" hostname="9539f5c5dc39" time="0.215">
+  <properties/>
+  <testcase name="recordsNeedAStrictlyBetterValueAndTheFirstMarkIsNeverBeaten" classname="com.programmesport.experience.chapters.ChaptersLongJournalTest" time="0.001"/>
+  <testcase name="informativeBenchmarkOfBookAndWeeksOnFiveYears" classname="com.programmesport.experience.chapters.ChaptersLongJournalTest" time="0.122"/>
+  <testcase name="aLongPauseKeepsItsEmptyMonthsAndNamesTheReturn" classname="com.programmesport.experience.chapters.ChaptersLongJournalTest" time="0.001"/>
+  <testcase name="unqualifiedDuplicatesStayCountedAndTheOrderStaysStable" classname="com.programmesport.experience.chapters.ChaptersLongJournalTest" time="0.0"/>
+  <testcase name="shareFrNeverCarriesTheBodyOnTheFiveYearBook" classname="com.programmesport.experience.chapters.ChaptersLongJournalTest" time="0.022"/>
+  <testcase name="changingTheJournalRecomputesWithoutLeakingThePreviousState" classname="com.programmesport.experience.chapters.ChaptersLongJournalTest" time="0.001"/>
+  <testcase name="monthYearAndDaylightBoundariesKeepTheLocalDay" classname="com.programmesport.experience.chapters.ChaptersLongJournalTest" time="0.001"/>
+  <testcase name="fiveYearsOfJournalKeepEveryFactInItsExactPeriod" classname="com.programmesport.experience.chapters.ChaptersLongJournalTest" time="0.067"/>
+  <system-out><![CDATA[Chapters C-18 — benchmark informatif (aucun seuil CI) : activités=1990, séances closes=357, séries=1785, tests=92, objectifs=7 ; JVM=17.0.20.1, Linux/amd64 ; cible documentaire : 250 ms sur S21+, non démontrable ici ; le 60 FPS de la galerie dépend de l'UI.
+Chapters C-18 — lecture froide 11 ms ; lectures répétées 13/11/10/11/14 ms ; weeks sur 56 chapitres mensuels 19 ms ; années=5, moments=193.
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

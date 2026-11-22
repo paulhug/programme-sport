@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "exerciseId": "downhill_walk",
+  "purposeFr": "Marcher sur une descente régulière en gardant le contrôle de chaque pas.",
+  "setup": [
+    "Choisis une descente connue, régulière et non technique, avec une pente de 10 % maximum.",
+    "Vérifie que tu peux t’arrêter et que tes appuis restent stables."
+  ],
+  "execution": [
+    "Descends en marchant facilement, par petits pas contrôlés.",
+    "Garde un rythme qui te permet de contrôler les appuis sans accélérer.",
+    "Arrête-toi si le terrain ou les appuis ne te permettent plus de garder le contrôle."
+  ],
+  "breathingFr": "Respire librement au rythme des pas ; ralentis si la respiration ne reste plus confortable.",
+  "tempoFr": null,
+  "keyPoints": [
+    "Chaque pas reste contrôlé.",
+    "Tu peux ralentir et t’arrêter sans te laisser entraîner par la pente."
+  ],
+  "errors": [
+    {
+      "errorFr": "Se laisser entraîner et accélérer dans la pente.",
+      "fixFr": "Ralentis et raccourcis les pas ; arrête-toi si tu ne contrôles plus la descente."
+    },
+    {
+      "errorFr": "Choisir un terrain technique pour rendre la marche plus difficile.",
+      "fixFr": "Reviens à une descente régulière, connue et sans obstacle technique."
+    }
+  ],
+  "feelFr": "Un travail des jambes pour contrôler la descente, jamais une douleur articulaire à traverser.",
+  "stopFr": "Arrête en cas de douleur articulaire, de douleur au genou ou de perte de contrôle. Note tes courbatures à J+2.",
+  "easierFr": "Choisis une pente moins marquée et arrête si tu ne peux pas marcher confortablement.",
+  "harderFr": "Conserve une marche contrôlée ; ne transforme pas cet exercice en descente rapide ou technique.",
+  "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

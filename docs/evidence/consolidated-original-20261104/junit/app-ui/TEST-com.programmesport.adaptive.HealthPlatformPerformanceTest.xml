@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.HealthPlatformPerformanceTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:30:45.396Z" hostname="9539f5c5dc39" time="0.771">
+  <properties/>
+  <testcase name="importsAndRevisionsAfterWarmPreparationRemainVisible" classname="com.programmesport.adaptive.HealthPlatformPerformanceTest" time="0.03"/>
+  <testcase name="fiveSyntheticYearsEqualExactRun57ReaderWithoutReadingEmptyDays" classname="com.programmesport.adaptive.HealthPlatformPerformanceTest" time="0.522"/>
+  <testcase name="sparseFineAggregatesKeepOriginalPrecisionSourcesAndCorrections" classname="com.programmesport.adaptive.HealthPlatformPerformanceTest" time="0.081"/>
+  <testcase name="occupiedSourceIntervalsCoverDstWithoutInventedReceiptDays" classname="com.programmesport.adaptive.HealthPlatformPerformanceTest" time="0.019"/>
+  <testcase name="denseSeriesNeverCountsItsScalarSummaryAsAnOriginalPoint" classname="com.programmesport.adaptive.HealthPlatformPerformanceTest" time="0.115"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

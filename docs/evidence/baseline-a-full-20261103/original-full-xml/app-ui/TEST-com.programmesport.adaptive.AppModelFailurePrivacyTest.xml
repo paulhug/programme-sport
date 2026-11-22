@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.AppModelFailurePrivacyTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:15:42.264Z" hostname="9539f5c5dc39" time="1.224">
+  <properties/>
+  <testcase name="aSecurityFailureDoesNotPublishItsPrivateDiagnosticToEitherPublicChannel" classname="com.programmesport.adaptive.AppModelFailurePrivacyTest" time="0.325"/>
+  <testcase name="anIoFailureDoesNotPublishItsPrivateDiagnosticToEitherPublicChannel" classname="com.programmesport.adaptive.AppModelFailurePrivacyTest" time="0.145"/>
+  <testcase name="anIoFailureAfterOneExplicitObservationKeepsItWithoutClaimingTheJournalWasUnchanged" classname="com.programmesport.adaptive.AppModelFailurePrivacyTest" time="0.251"/>
+  <testcase name="cancellationRemainsCancellationWithoutPublishingAnErrorOrWritingAReceipt" classname="com.programmesport.adaptive.AppModelFailurePrivacyTest" time="0.307"/>
+  <testcase name="aSqliteOpenFailureDoesNotPublishItsPrivateDiagnosticToEitherPublicChannel" classname="com.programmesport.adaptive.AppModelFailurePrivacyTest" time="0.164"/>
+  <system-out><![CDATA[APP_MODEL_FAILURE type=SecurityException channels=2 raw_matches=0 busy=false journal_unchanged=true receipts_absent=true
+APP_MODEL_FAILURE type=IOException channels=2 raw_matches=0 busy=false journal_unchanged=true receipts_absent=true
+APP_MODEL_PARTIAL_FAILURE explicit_observations=1 write_retained=true busy=false receipts_absent=true private_channels=0 no_false_unchanged_claim=true
+APP_MODEL_CANCELLATION cancelled=true same_cause=true callbacks=0 busy=false journal_unchanged=true receipts_absent=true
+APP_MODEL_FAILURE type=SQLiteCantOpenDatabaseException channels=2 raw_matches=0 busy=false journal_unchanged=true receipts_absent=true
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -40,6 +40,20 @@ import com.programmesport.StepPrescriptions.WorkType
  */
 object RunSessionsOnDemand {
 
+    /** D37 only transforms the explicitly supplied outing; no builder or automatic adoption is invoked. */
+    fun technicalDescent(existing: com.programmesport.chemin.c5.D37ExistingEasyOuting, journal: SelfJournal, now: Long,
+        request: com.programmesport.chemin.c5.TechnicalDescent.Request): com.programmesport.chemin.c5.D37PracticeReport =
+        com.programmesport.chemin.c5.TechnicalDescent.apply(existing, journal, now, request)
+
+    fun nightRehearsal(existing: com.programmesport.chemin.c5.D37ExistingEasyOuting, journal: SelfJournal, now: Long,
+        request: com.programmesport.chemin.c5.NightRehearsal.Request): com.programmesport.chemin.c5.D37PracticeReport =
+        com.programmesport.chemin.c5.NightRehearsal.apply(existing, journal, now, request)
+
+    /** D35 bounded segment inside the existing EASY outing; no additional volume. */
+    fun downhillExposure(pack: Pack, journal: SelfJournal, now: Long,
+        request: com.programmesport.chemin.c5.D35Downhill.Request): com.programmesport.chemin.c5.D35Downhill.Report =
+        com.programmesport.chemin.c5.D35Downhill.build(pack, journal, now, request)
+
     /** Fenêtre de validité de la référence VMA — celle de RunTrainingZones (28 j). */
     private const val DAY = 86_400_000L
 
@@ -202,31 +216,46 @@ object RunSessionsOnDemand {
         val easyBasis = if (easyDefault) StepPrescriptions.PaceBasis.DEFAULT_PRUDENT_PACE else StepPrescriptions.PaceBasis.DECLARED_EASY_PACE
 
         // Référence VMA : uniquement pour les types VMA-dépendants. Jamais inventée :
-        // Luc Léger (mesure, km/h converti en m/s, dernier palier entièrement réussi) ; un Cooper
-        // reste un résultat de test mais ne dérive aucune zone (politique produit, voir CooperEstimate).
+        // Léger measured stage and D-44 Cooper approximation keep their own fractions.
+        // The more recent admissible source wins; an exact timed 10 km is not relabelled.
         val vmaDependent = kind in setOf(Kind.TEMPO, Kind.THRESHOLD, Kind.SHORT_INTERVALS, Kind.LONG_INTERVALS, Kind.VMA)
         var vmaRef: RunTrainingZones.VmaReference? = null
         if (vmaDependent) {
-            val (ref, why) = RunTrainingZones.applicable(pack, tests, now)
+            val selection = RunTrainingZones.select(pack, tests, now)
+            val ref = selection.reference
+            val why = selection.reason
             vmaRef = ref
+            if (ref?.estimated == true && activePain.isNotEmpty())
+                return done(null, listOf(reason(SportReasons.Code.PAIN_ZONE_BLOCKS_DISCIPLINE,
+                    "Une douleur est active : aucune allure estimée depuis le Cooper n'est proposée.",
+                    SportReasons.Facts(sport = "run", runKind = kind, painIds = activePain.map { it.id },
+                        reference = SportReasons.Reference(SportReasons.ReferenceKind.COOPER_ESTIMATE,
+                            id = selection.test?.id, at = ref.at)))), emptyList())
             if (ref == null) {
                 // Un test Léger/Cooper peut exister sans être applicable (périmé, incomplet,
                 // non standardisé). La phrase historique est la même ; le fait `reference`
                 // distingue « aucun test » (null) de « test présent mais inutilisable ».
-                val related = relatedButNotApplicable(pack, tests)
+                val related = selection.preferredTenKm?.let { SportReasons.Reference(SportReasons.ReferenceKind.TEN_KM_TEST, it.id, it.at) }
+                    ?: relatedButNotApplicable(pack, tests)
                 val testAlt = SportReasons.Alternative(SportReasons.Action.TAKE_RUN_TEST)
                 blockers.add(reason(SportReasons.Code.RUN_REFERENCE_MISSING, why ?: "Aucune référence de vitesse maximale valide : aucune allure spécifique ne peut être prescrite sans invention.",
-                    SportReasons.Facts(runKind = kind, maxAgeDays = RunTrainingZones.WINDOW_DAYS, reference = related), testAlt))
-                blockers.add(reason(SportReasons.Code.GUIDANCE_TAKE_RUN_TEST, "Voie réellement disponible : passe un test Luc Léger complet depuis la section Tests ; la conversion Cooper en zones n’est pas qualifiée — c'est la seule façon d'obtenir des allures tempo/seuil/VMA chiffrées et comparables.",
-                    SportReasons.Facts(runKind = kind, reference = related), testAlt))
+                    SportReasons.Facts(runKind = kind, maxAgeDays = if (related?.kind == SportReasons.ReferenceKind.COOPER_ESTIMATE)
+                        RunTrainingZones.COOPER_WINDOW_DAYS else RunTrainingZones.WINDOW_DAYS, reference = related),
+                    if (selection.preferredTenKm == null) testAlt else null))
+                if (selection.preferredTenKm == null)
+                    blockers.add(reason(SportReasons.Code.GUIDANCE_TAKE_RUN_TEST,
+                        "Voie réellement disponible : passe un test Luc Léger complet ou un Cooper de 12 min mesuré sur terrain plat depuis Tests ; un 10 km chronométré fournit une référence plus directe.",
+                        SportReasons.Facts(runKind = kind, reference = related), testAlt))
                 return done(null, blockers.distinct(), emptyList())
             }
             val refFacts = SportReasons.Facts(
                 runKind = kind, vmaMetersPerSecond = ref.vmaMs,
-                reference = SportReasons.Reference(if (ref.estimated) SportReasons.ReferenceKind.COOPER_ESTIMATE else SportReasons.ReferenceKind.LEGER_TEST, at = ref.at),
+                reference = SportReasons.Reference(if (ref.estimated) SportReasons.ReferenceKind.COOPER_ESTIMATE else SportReasons.ReferenceKind.LEGER_TEST,
+                    id = selection.test?.id, at = ref.at),
             )
             notices.add(if (ref.estimated)
-                reason(SportReasons.Code.RUN_ZONES_FROM_COOPER_ESTIMATE, "VMA estimée depuis le test Cooper (${ref.basis}) ; zones indicatives, à confirmer par un Luc Léger complet.", refFacts)
+                reason(SportReasons.Code.RUN_ZONES_FROM_COOPER_ESTIMATE,
+                    "VMA estimée depuis le test Cooper (${ref.basis}) ; approximation prudente. Un 10 km chronométré rendra les allures plus justes.", refFacts)
             else
                 reason(SportReasons.Code.RUN_ZONES_FROM_LEGER, "Zones issues du test Luc Léger (${ref.basis}).", refFacts))
         }
@@ -268,7 +297,7 @@ object RunSessionsOnDemand {
                     "Fractionné court en zone VMA sourcée ; à la VMA, pas à fond.")
             }
             Kind.LONG_INTERVALS -> {
-                val w = RunTrainingZones.paceWindow(vmaRef, RunTrainingZones.ZoneKind.SEUIL)!!
+                val w = RunTrainingZones.paceWindow(vmaRef, if (vmaRef?.estimated == true) RunTrainingZones.ZoneKind.VMA else RunTrainingZones.ZoneKind.SEUIL)!!
                 vmaMain("$id-main", 4, 240, 120, w,
                     "4 × 4 min ${w.labelFr()} ; récupération 2 min en marchant.",
                     "Fractionné long au seuil, fenêtre issue du test ; séries complètes ou réduction annoncée.")
@@ -288,7 +317,8 @@ object RunSessionsOnDemand {
             Kind.TEMPO -> Triple(Effort.SUSTAINED, WorkType.TEMPO, RunTrainingZones.ZoneKind.TEMPO)
             Kind.THRESHOLD -> Triple(Effort.HARD, WorkType.THRESHOLD, RunTrainingZones.ZoneKind.SEUIL)
             Kind.SHORT_INTERVALS -> Triple(Effort.HARD, WorkType.SHORT_INTERVALS, RunTrainingZones.ZoneKind.VMA)
-            Kind.LONG_INTERVALS -> Triple(Effort.HARD, WorkType.LONG_INTERVALS, RunTrainingZones.ZoneKind.SEUIL)
+            Kind.LONG_INTERVALS -> Triple(Effort.HARD, WorkType.LONG_INTERVALS,
+                if (vmaRef?.estimated == true) RunTrainingZones.ZoneKind.VMA else RunTrainingZones.ZoneKind.SEUIL)
             Kind.VMA -> Triple(Effort.HARD, WorkType.VMA, RunTrainingZones.ZoneKind.VMA)
             Kind.LONG_RUN -> Triple(Effort.EASY, WorkType.LONG_RUN, null)
         }

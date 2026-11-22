@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.experience.outdoor.OutdoorPlanningBindingTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:09:18.171Z" hostname="9539f5c5dc39" time="0.005">
+  <properties/>
+  <testcase name="placeHitsUseTheReceivedLabelAndDoNotInventAnArea" classname="com.programmesport.experience.outdoor.OutdoorPlanningBindingTest" time="0.002"/>
+  <testcase name="aSavedZoneKeepsItsBytesAndAStaleCurrentPackageIsSaid" classname="com.programmesport.experience.outdoor.OutdoorPlanningBindingTest" time="0.001"/>
+  <testcase name="plannedStopsStayUnmeasuredUntilALegExists" classname="com.programmesport.experience.outdoor.OutdoorPlanningBindingTest" time="0.001"/>
+  <testcase name="aLegStillRunningHasNoInventedDistance" classname="com.programmesport.experience.outdoor.OutdoorPlanningBindingTest" time="0.001"/>
+  <testcase name="countedLegDistanceIsNotMultiplied" classname="com.programmesport.experience.outdoor.OutdoorPlanningBindingTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

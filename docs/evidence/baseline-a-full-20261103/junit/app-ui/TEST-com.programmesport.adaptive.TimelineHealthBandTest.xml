@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.TimelineHealthBandTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:46:11.166Z" hostname="9539f5c5dc39" time="0.698">
+  <properties/>
+  <testcase name="emptyWindowNeverInventsDailyZeros" classname="com.programmesport.adaptive.TimelineHealthBandTest" time="0.174"/>
+  <testcase name="boundedDailyReadKeepsSourcesHolesIntervalsAndCanonicalRevisions" classname="com.programmesport.adaptive.TimelineHealthBandTest" time="0.329"/>
+  <testcase name="archiveRevisionZoneAndCivilDstDayRemainImmediateInvalidations" classname="com.programmesport.adaptive.TimelineHealthBandTest" time="0.032"/>
+  <testcase name="deniedReadNeverOpensArchiveQueries" classname="com.programmesport.adaptive.TimelineHealthBandTest" time="0.031"/>
+  <testcase name="passiveReaderDoesNotCreateAnArchiveOrKey" classname="com.programmesport.adaptive.TimelineHealthBandTest" time="0.021"/>
+  <testcase name="bandKeyFollowsTheCivilDayNotTheMinute" classname="com.programmesport.adaptive.TimelineHealthBandTest" time="0.016"/>
+  <testcase name="readsWithinTheSameCivilDayAreIdentical" classname="com.programmesport.adaptive.TimelineHealthBandTest" time="0.087"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

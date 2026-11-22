@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.LocalModelBenchmarkTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:03:10.815Z" hostname="9539f5c5dc39" time="0.005">
+  <properties/>
+  <testcase name="a table with no successful run reports no median rather than zero" classname="com.programmesport.LocalModelBenchmarkTest" time="0.003"/>
+  <testcase name="rows are ordered by how often the model actually answered" classname="com.programmesport.LocalModelBenchmarkTest" time="0.0"/>
+  <testcase name="the report names candidates that cannot be installed and why" classname="com.programmesport.LocalModelBenchmarkTest" time="0.001"/>
+  <testcase name="conversational excerpts are normalised and capped, never the whole answer" classname="com.programmesport.LocalModelBenchmarkTest" time="0.0"/>
+  <testcase name="runs are grouped by model and by memory profile, never merged" classname="com.programmesport.LocalModelBenchmarkTest" time="0.0"/>
+  <testcase name="medians ignore failed runs instead of averaging them in" classname="com.programmesport.LocalModelBenchmarkTest" time="0.0"/>
+  <testcase name="the worst thermal status observed is the one reported" classname="com.programmesport.LocalModelBenchmarkTest" time="0.001"/>
+  <testcase name="an empty comparison asks for a measurement instead of inventing one" classname="com.programmesport.LocalModelBenchmarkTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

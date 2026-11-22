@@ -62,6 +62,7 @@ object SportDirector {
          * sinon null (appel historique). Le jour civil reste celui de [Settings.timeZoneId].
          */
         weeklyAvailability: StructuredAvailability.WeeklyAvailability? = null,
+        plannedActivities: List<Activity> = emptyList(),
     ): SportOverview {
         val notes = mutableListOf<String>()
         val declared = weeklyAvailability ?: WeeklyBudgets.availability(input.settings)
@@ -72,9 +73,9 @@ object SportDirector {
 
         // 2. Planning adaptatif : seulement si des engagements existent (sinon
         //    aucune occurrence à calculer — la trajectoire suffit).
-        val planning = if (engagements.isNotEmpty()) {
+        val planning = if (engagements.isNotEmpty() || plannedActivities.any { it.state==ActivityState.PLANNED }) {
             try {
-                SportPlanner.plan(pack, input, engagements, now, horizonDays, declared)
+                SportPlanner.plan(pack, input, engagements, now, horizonDays, declared, plannedActivities=plannedActivities)
             } catch (e: IllegalArgumentException) {
                 notes += "Planning non calculé : ${e.message}"
                 null
@@ -82,7 +83,7 @@ object SportDirector {
         } else {
             null
         }
-        if (engagements.isEmpty()) notes += "Aucun engagement déclaré : le planning adaptatif n'est pas calculé (la trajectoire du Coach couvre les propositions)."
+        if (engagements.isEmpty() && plannedActivities.none { it.state==ActivityState.PLANNED }) notes += "Aucun engagement déclaré : le planning adaptatif n'est pas calculé (la trajectoire du Coach couvre les propositions)."
 
         // 3. Séance à la demande : la requête explicite de l'UI, calculée par le
         //    moteur unique déjà publié (aucune recomposition).

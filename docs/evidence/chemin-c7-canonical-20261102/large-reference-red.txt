@@ -1,0 +1,2 @@
+heads=5000 canonicalPayloadBytes=2332780 legacyGoalReadable=true
+DURABLE_CAPTURE=REFUSED: Ce chemin dépasse le format durable pris en charge. Aucun chemin n’a été adopté.

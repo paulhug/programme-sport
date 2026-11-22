@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.healtharchive.ArchiveIngestionTest" tests="18" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:09:39.847Z" hostname="9539f5c5dc39" time="0.023">
+  <properties/>
+  <testcase name="mixedUpsertAndDeletionOfSameKeyMustBeSplit" classname="com.programmesport.healtharchive.ArchiveIngestionTest" time="0.006"/>
+  <testcase name="backfillCannotResurrectTombstone" classname="com.programmesport.healtharchive.ArchiveIngestionTest" time="0.0"/>
+  <testcase name="repeatedCursorRejected" classname="com.programmesport.healtharchive.ArchiveIngestionTest" time="0.002"/>
+  <testcase name="unmodifiedReplayIsIdempotent" classname="com.programmesport.healtharchive.ArchiveIngestionTest" time="0.0"/>
+  <testcase name="similarSessionsNeverAutomaticallyMerge" classname="com.programmesport.healtharchive.ArchiveIngestionTest" time="0.0"/>
+  <testcase name="boundedSliceYieldsAndResumes" classname="com.programmesport.healtharchive.ArchiveIngestionTest" time="0.001"/>
+  <testcase name="interruptionResumesAtLastCommittedPage" classname="com.programmesport.healtharchive.ArchiveIngestionTest" time="0.001"/>
+  <testcase name="diskFailureDoesNotAdvanceCursor" classname="com.programmesport.healtharchive.ArchiveIngestionTest" time="0.0"/>
+  <testcase name="revocationDoesNotPersistResponse" classname="com.programmesport.healtharchive.ArchiveIngestionTest" time="0.001"/>
+  <testcase name="sourceChangeMustBeStrictlyNewerThanSourceTombstone" classname="com.programmesport.healtharchive.ArchiveIngestionTest" time="0.001"/>
+  <testcase name="timestampCollisionIsAConflictNotLastWriterWins" classname="com.programmesport.healtharchive.ArchiveIngestionTest" time="0.0"/>
+  <testcase name="oldHistoryIsPartitionedWithoutTruncation" classname="com.programmesport.healtharchive.ArchiveIngestionTest" time="0.005"/>
+  <testcase name="staleRevisionCannotReplaceRawHead" classname="com.programmesport.healtharchive.ArchiveIngestionTest" time="0.0"/>
+  <testcase name="missingHistoryPermissionIsNotAnEmptyResult" classname="com.programmesport.healtharchive.ArchiveIngestionTest" time="0.0"/>
+  <testcase name="namespacePreventsProviderCollisions" classname="com.programmesport.healtharchive.ArchiveIngestionTest" time="0.0"/>
+  <testcase name="noPermissionDoesNotRead" classname="com.programmesport.healtharchive.ArchiveIngestionTest" time="0.001"/>
+  <testcase name="transportOrderWithoutSourceTimeCannotResurrectDeletedRecord" classname="com.programmesport.healtharchive.ArchiveIngestionTest" time="0.0"/>
+  <testcase name="unknownMetricsAreKeptInRawRecord" classname="com.programmesport.healtharchive.ArchiveIngestionTest" time="0.003"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

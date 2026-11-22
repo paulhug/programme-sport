@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.experience.progress.AmbitionCapacityFactsTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:05:12.634Z" hostname="9539f5c5dc39" time="0.219">
+  <properties/>
+  <testcase name="observationsStayUnattachedUnlessTheContractNamesTheirMetric" classname="com.programmesport.experience.progress.AmbitionCapacityFactsTest" time="0.045"/>
+  <testcase name="factsSeparateComparableFromVersionConditionsAndRespect" classname="com.programmesport.experience.progress.AmbitionCapacityFactsTest" time="0.04"/>
+  <testcase name="nonAmbitionGoalsAndUnreadablePathsNeverAppear" classname="com.programmesport.experience.progress.AmbitionCapacityFactsTest" time="0.034"/>
+  <testcase name="twoAmbitionsKeepTheirOwnRequirementsWithoutCrossAttribution" classname="com.programmesport.experience.progress.AmbitionCapacityFactsTest" time="0.055"/>
+  <testcase name="correctionReplacesAndWithdrawalRemovesWithoutGhostProgress" classname="com.programmesport.experience.progress.AmbitionCapacityFactsTest" time="0.043"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

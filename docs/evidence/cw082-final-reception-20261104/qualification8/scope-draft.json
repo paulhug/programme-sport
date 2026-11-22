@@ -1,0 +1,44 @@
+{
+  "frozen": false,
+  "contracts": [
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.OutdoorNotificationServiceTest",
+      "declaredTestMethods": [
+        "recordingShowsMeasuredDistancePauseAndOpenButNeverThePlaceOrThePlanOrFinish",
+        "thirtySecondsIsNotAHoleAndSixtyOneVibratesOnceUntilTheSignalReturns",
+        "silentModeDoesNotVibrateAndLowAccuracyIsNotALoss",
+        "revokedPermissionAndProcessDeathDoNotLookLikeAGpsHoleAndDoNotStartAgain",
+        "androidStoppingTheServiceKeepsOneOutingAndDoesNotResumeGps",
+        "refusedNotificationsKeepTheRecording",
+        "missingConsentDoesNotBecomeARevokedPermissionOrCreateAnOuting"
+      ],
+      "sdkMultiplicity": 1,
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorNotificationServiceTest.kt"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.AmbitionPathFeedLifecycleJourneyTest",
+      "declaredTestMethods": [
+        "aRestrictionExpiresInTheForegroundAndIsRereadOnResumeWithoutAnyJournalWrite"
+      ],
+      "sdkMultiplicity": 1,
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/AmbitionPathFeedLifecycleJourneyTest.kt"
+    }
+  ],
+  "pending": [],
+  "expectedHostCounts": {
+    "app-ui": 8,
+    "total": 8
+  },
+  "extraTasks": [
+    ":app-ui:compileDebugAndroidTestKotlin",
+    ":app-ui:lintDebug"
+  ],
+  "limits": [
+    "Whole NotificationService7SDK34 +Lifecycle1SDK36",
+    "Service production changes; no claim all main unchanged",
+    "No negative experiment or old Lifecycle-only runner reused"
+  ],
+  "confirmedSource": "7ea36f63436ccc5e84d1dc1f86722dd4f4334ece"
+}

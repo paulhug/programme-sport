@@ -1,0 +1,134 @@
+{
+  "classification": "INDEPENDENT_MANUAL_RAW_DEX_REVIEW_ONLY",
+  "created_utc": "2026-11-04T03:16:23.028868+00:00",
+  "expected_source_claim": "7a434f8f5808093b8e28a5d55e3da5f7b967a6f4",
+  "material_receipt_sha256": "4915a48b3a1ac347013c8980085925762e952eeefc85e688217a19b0036c8242",
+  "raw_inputs_rehashed": 353,
+  "all_353_raw_input_bytes_match_material_receipt": true,
+  "disassemblies": [
+    {
+      "path": "dex-000-annotations-and-code.txt",
+      "sha256": "505a44bdb40547f29a2eb782b7d582b39a7d13a59aa80da15f0c36503091db7c"
+    },
+    {
+      "path": "dex-001-annotations-and-code.txt",
+      "sha256": "bb836ebf25bcb2825e16149ef01092daadc0cd4e5b70167901b0704442ce1bf9"
+    },
+    {
+      "path": "dex-002-annotations-and-code.txt",
+      "sha256": "e981ae7b8ff5b8f0cf39367dd7632cbc8db6d0b3f90208617b0d940ce14c0941"
+    },
+    {
+      "path": "dex-003-annotations-and-code.txt",
+      "sha256": "101259925a3cd62942b66ea687507ebc6f01299af95ab45fa30a16334ccdbdc2"
+    },
+    {
+      "path": "dex-004-annotations-and-code.txt",
+      "sha256": "bd040cf785e5cfda6f38d2dd7e403a02b02929a34ac76a79578104f736926840"
+    },
+    {
+      "path": "dex-005-annotations-and-code.txt",
+      "sha256": "8285f627dd04f69dfc13bd1991786c05603b7f0a5e93ac506356a6f5fadc9df3"
+    },
+    {
+      "path": "dex-006-annotations-and-code.txt",
+      "sha256": "0efd6ea49e3aff7e89b28d156778b878388b64d149092f036d739e4094c7fc24"
+    }
+  ],
+  "observations": [
+    {
+      "selector": "com.programmesport.adaptive.NativeKeystoreSecurityDeviceTest#reportsExistingFactoryKeySecurityWithoutCreatingOrExportingKeys",
+      "dump": "dex-003-annotations-and-code.txt",
+      "public_method_line": 349,
+      "test_annotation_lines": [
+        107,
+        108
+      ],
+      "before_annotation": false,
+      "rule_annotation_lines": [
+        104,
+        106
+      ],
+      "observed": [
+        "exactSelection$lambda$0 reads Description class/method and assigns selectedClass/selectedMethod (189–198).",
+        "Test invokes NativeKeystoreSecurityPolicy.admits at relative offset002f, branches to explicit refusal on false0033, invokes requireNativeD20Fixture$default0038.",
+        "Policy admits in dex006 lines247–290 checks exact suite/method/selector, existing-production-keyinfo-v2 opt-in, 40hex source shape, UUIDv4 run shape. These shapes do not authenticate source.",
+        "Test checks existing journal/database/key wrapper/alias before observe; observe dex003 lines222–256 calls getKey, AES AndroidKeyStore getKeySpec(KeyInfo), compares alias, calls KeyInfo.getSecurityLevel and securityDetail.",
+        "Test constructs contract existing-production-keyinfo-v2/source/run/levels/details and sends native_keystore_security status at0142 (lines482–523). No key generation/export invocation observed in inspected owner methods."
+      ],
+      "helper_dumps": [
+        "dex-004-annotations-and-code.txt",
+        "dex-005-annotations-and-code.txt",
+        "dex-006-annotations-and-code.txt"
+      ]
+    },
+    {
+      "selector": "com.programmesport.adaptive.NativeDigitalBodyC14DeviceTest#syntheticBodySceneLayerAndRegionMonotonicReceipt",
+      "dump": "dex-002-annotations-and-code.txt",
+      "public_method_line": 2777,
+      "test_annotation_lines": [
+        1273,
+        1274
+      ],
+      "before_annotation": false,
+      "observed": [
+        "Test body compares exact class#method selector0048, synthetic-memory-body-c14-v1 fixture005d, rejects false0066, validates nativeBodyC14RunId regex007f and invokes requireNativeD20Fixture$default0088 (lines2817–2858).",
+        "nativeBodyC14Receipt key is loaded at0002; source, runId, synthetic, completed, cleanupComplete, metrics and devicePerformanceVisa receipt fields occur in this same body.",
+        "Instrumentation.sendStatus appears in this method at0770,082f,09b8,0a64,0b0e (lines3754,3855,4060,4148,4236), including alternative/error receipt paths; these are not five executed receipts."
+      ]
+    },
+    {
+      "selector": "com.programmesport.adaptive.NativeChaptersPerformanceDeviceTest#collectFiveYearBookAndThreeHundredSignatureGalleryWithoutClaimingQualification",
+      "dump": "dex-000-annotations-and-code.txt",
+      "public_method_line": 3144,
+      "test_annotation_lines": [
+        888,
+        889
+      ],
+      "before_annotation_lines": [
+        886,
+        887
+      ],
+      "observed": [
+        "Public @Before admitOnlyTheExplicitD20Collection (3086) invokes requireNativeD20Fixture$default0003, checks nativeChaptersPerformanceFixture==c18-v1, validates nativeChaptersPerformanceRun with [a-z0-9][a-z0-9-]{7,39}, explicit throwing alternatives (3098–3129).",
+        "Test body constructs c18-native-collection-v1 contract/source/run (3172–3183); performance_qualified false is initialized at0065 (3203–3204), collection_complete false at006b.",
+        "Test emits native_chapters_c18 through Instrumentation.sendStatus at0b86 and0d08 (4682/4894); normal and alternative paths are statically present, not executed qualification."
+      ]
+    },
+    {
+      "selector": "com.programmesport.adaptive.NativeCw076StyleCaptureDeviceTest#collectThirtyTwoPublicSiteZoomAndThemeFramesForClaudeReview",
+      "dump": "dex-001-annotations-and-code.txt",
+      "public_method_line": 6685,
+      "test_annotation_lines": [
+        2010,
+        2011
+      ],
+      "before_annotation_lines": [
+        2015,
+        2016
+      ],
+      "observed": [
+        "Public @Before requireExplicitReadOnlyCollection (7913) passes true to requireNativeD20Fixture0001, checks nativeCw076Capture==cw076-v1, validates nativeCw076Run with [a-z0-9][a-z0-9-]{7,39}, throws on mismatch (7922–7954).",
+        "Test obtains nativeSourceSha (6705–6708), creates cw076-v1/run directory, constructs cw076-native-style-captures-v1 contract/source/run/network_opt_in receipt fields in same test body (6765–6804).",
+        "Test invokes private collect(File,String,Site,double,boolean,JSONObject) at024f (6998), rather than merely containing capture strings.",
+        "native_cw076_collection/native_cw076_manifest keys loaded at0006/000a (6697/6699); Instrumentation.sendStatus in this body at0587/0653 (7436/7546). Presence is not proof that32 captures exist or Claude approved style."
+      ]
+    }
+  ],
+  "finding": "No mismatch found in the inspected four public JUnit methods, annotations and listed direct guard/receipt call sites. C14/KeyInfo have inline guards rather than @Before; C18/CW076 have @Before.",
+  "scope_limits": [
+    "Actual SDK dexdump text reviewed; no reconstructed smali, no ART execution or new Gradle invocation.",
+    "No whole-control-flow dominance proof, transitive side-effect proof, exception-path completeness or JUnit runner ordering proof is claimed.",
+    "D20 helper implementation itself is not among these seven dumps; calls to its exact descriptor are observed, not a full transitive audit.",
+    "Source SHA in arguments/receipts is a claim; raw intermediate DEX is not authenticated source lineage or a complete packaged output set.",
+    "No APK, certificate/signature, installation, device observation, benchmark qualification or Claude style visa.",
+    "Rehashed353 DEX files against supplied manifest; did not independently repeat SDK checksum/tool provenance or class uniqueness enumeration already supplied."
+  ],
+  "apk_admission": false,
+  "source_authenticated": false,
+  "certificate_verified": false,
+  "physical_observation_acquired": false,
+  "performance_qualified": false,
+  "claude_style_visa": false,
+  "dominance_verified": false
+}

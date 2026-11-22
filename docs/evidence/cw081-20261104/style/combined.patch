@@ -1,0 +1,206 @@
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/MapLabelImages.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/MapLabelImages.kt
+@@ -9,3 +9,9 @@
+     val images = mutableListOf<Bitmap>()
+     try { work(images) } finally { images.forEach { it.recycle() } }
+ }
++
++/** Preserve logical collision dimensions regardless of the device density; every pixel stays transparent. */
++internal fun mapLabelClearanceImage(): Bitmap = Bitmap.createBitmap(
++    com.programmesport.map.MapLabelClearance.ICON_SIDE_PIXELS,
++    com.programmesport.map.MapLabelClearance.ICON_SIDE_PIXELS, Bitmap.Config.ARGB_8888
++).apply { density = android.util.DisplayMetrics.DENSITY_DEFAULT }
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/MapLibreRouteRenderer.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/MapLibreRouteRenderer.kt
+@@ -685,6 +685,21 @@
+             setTransition={ style,details -> style.setTransition(details) },
+             onReady={loaded = true;positionProbe?.renderer?.ready(epoch)})
+     }
++    // Transparent pixels still carry an icon collision box; opacity zero could skip placement.
++    // This image belongs to the admitted style and is never painted over the position marker.
++    LaunchedEffect(map, loaded) {
++        val style = map?.style.takeIf { loaded } ?: return@LaunchedEffect
++        withMapLabelImages { images ->
++            val image = withContext(Dispatchers.Default) {
++                mapLabelClearanceImage().also { images.add(it) }
++            }
++            withContext(Dispatchers.Main.immediate) {
++                ensureActive()
++                if (lifetime.alive && map?.style === style)
++                    style.addImage(com.programmesport.map.MapLabelClearance.ICON_ID, image)
++            }
++        }
++    }
+     // A new local viewport updates data in place. Reloading the entire style at every pan
+     // would flash the map and rebuild route/label layers needlessly.
+     LaunchedEffect(map,loaded,local,offlineView,route,density,regionalLabels,regionalTypedLabels,regionalMode,darkBasemap) {
+@@ -1024,6 +1039,9 @@
+         "circle-color" to literal("#267BC4"),"circle-opacity" to JsonPrimitive(.18f)))
+     layer("live-position-dot","circle","live-position",paint("circle-radius" to JsonPrimitive(6),
+         "circle-color" to literal("#267BC4"),"circle-stroke-width" to JsonPrimitive(2.5),"circle-stroke-color" to literal("#FFFFFF")))
++    // SDK places symbol layers from last to first: reserve these real geometries before labels.
++    rendered.addAll(com.programmesport.map.MapLabelClearance.layers("route",
++        com.programmesport.outing.MeasuredTrace.MAP_SOURCE, "live-position"))
+     (coverageAreas.ifEmpty { listOfNotNull(bounds) }).takeIf { it.isNotEmpty() }?.let { areas ->
+         val rings=areas.map { area->listOf(GeoPoint(area.south,area.west),GeoPoint(area.north,area.west),GeoPoint(area.north,area.east),GeoPoint(area.south,area.east),GeoPoint(area.south,area.west)) }
+         sources["coverage"]=JsonObject(mapOf("type" to literal("geojson"),"data" to JsonObject(mapOf("type" to literal("Feature"),"properties" to JsonObject(emptyMap()),
+--- a/app-ui/src/test/kotlin/com/programmesport/adaptive/MapLabelImagesTest.kt
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/MapLabelImagesTest.kt
+@@ -11,6 +11,15 @@
+ @RunWith(RobolectricTestRunner::class)
+ @Config(sdk=[34],application=TestSportApplication::class)
+ class MapLabelImagesTest {
++    @Test fun collisionReservationImageHasRealExtentButNeverPaintsOverGeography() {
++        val image=mapLabelClearanceImage()
++        try {
++            assertEquals(16,image.width);assertEquals(16,image.height)
++            assertEquals(android.util.DisplayMetrics.DENSITY_DEFAULT,image.density)
++            for(y in 0 until image.height) for(x in 0 until image.width) assertEquals(0,image.getPixel(x,y))
++        } finally { image.recycle() }
++    }
++
+     @Test fun temporaryImagesAreReleasedAfterCopyOrFailedStyleApplication()=runBlocking {
+         for(failure in listOf(false,true)) {
+             val image=Bitmap.createBitmap(32,32,Bitmap.Config.ARGB_8888)
+--- a/app-ui/src/test/kotlin/com/programmesport/adaptive/MapLibreStyleTest.kt
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/MapLibreStyleTest.kt
+@@ -13,6 +13,25 @@
+     private val d=GeoPoint(44.81,6.91,1650.0)
+     private val route=RunningRoute("SYNTHETIC-separated","SYNTHETIC",a,listOf(a,b,c,d),2800.0,null,null,
+         mode=RunMode.TRAIL,computedAt=1,closed=false,segments=listOf(listOf(a,b),listOf(c,d)))
++
++    @Test fun labelsYieldToTheActualPositionRouteAndMeasuredSourcesWithoutChangingTheirPaint() {
++        for(dark in listOf(false,true)) {
++            val doc=Codec.json.parseToJsonElement(routeMapStyle(listOf(MapLayer.OSM),route,emptyList(),a,null,
++                emptyList(),null,false,dark=dark)).jsonObject
++            val layers=doc.getValue("layers").jsonArray.map {it.jsonObject}
++            val symbols=layers.filter {it.getValue("type").jsonPrimitive.content=="symbol"}
++            assertEquals(listOf("route-label-clearance","measured-label-clearance","position-label-clearance"),
++                symbols.takeLast(3).map {it.getValue("id").jsonPrimitive.content})
++            assertEquals(listOf("route",com.programmesport.outing.MeasuredTrace.MAP_SOURCE,"live-position"),
++                symbols.takeLast(3).map {it.getValue("source").jsonPrimitive.content})
++            for(l in symbols.takeLast(3)) assertTrue(doc.getValue("sources").jsonObject.containsKey(l.getValue("source").jsonPrimitive.content))
++            fun paint(id:String)=layers.single {it.getValue("id").jsonPrimitive.content==id}.getValue("paint").jsonObject
++            val colours=com.programmesport.map.RouteOverlayStyle.palette(dark)
++            assertEquals(colours.route,paint("route-line").getValue("line-color").jsonPrimitive.content)
++            assertEquals(colours.measured,paint("measured-line").getValue("line-color").jsonPrimitive.content)
++            assertEquals("#267BC4",paint("live-position-dot").getValue("circle-color").jsonPrimitive.content)
++        }
++    }
+ 
+     @Test fun incomingRasterDetailsUseAShortFadeInsteadOfAbruptReplacement() {
+         val style=Codec.json.parseToJsonElement(routeMapStyle(listOf(MapLayer.IGN,MapLayer.RELIEF),null,
+--- /dev/null
++++ b/engine-core/src/main/kotlin/com/programmesport/map/MapLabelClearance.kt
+@@ -0,0 +1,27 @@
++package com.programmesport.map
++
++import kotlinx.serialization.json.*
++
++/** CW081: invisible SDK collision reservations, using the real route/trace/position sources.
++ * Pixel alpha is zero in the registered image. Keep paint opacity at one so placement stays active.
++ * These layers go after labels: MapLibre 13.6.1 places the last symbol layer first.
++ */
++object MapLabelClearance {
++    const val ICON_ID = "experience-label-clearance"
++    const val ICON_SIDE_PIXELS = 16
++    fun layers(routeSource: String, measuredSource: String, positionSource: String): JsonArray = buildJsonArray {
++        fun reserve(id: String, source: String, line: Boolean) = buildJsonObject {
++            put("id", id); put("type", "symbol"); put("source", source)
++            put("layout", buildJsonObject {
++                put("icon-image", ICON_ID)
++                put("icon-size", if (line) 1.0 else 1.75) // Position halo radius 11px + 3px clearance.
++                put("icon-allow-overlap", true); put("icon-ignore-placement", false)
++                put("icon-padding", 0)
++                if (line) { put("symbol-placement", "line"); put("symbol-spacing", 12) }
++            })
++        }
++        add(reserve("route-label-clearance", routeSource, true))
++        add(reserve("measured-label-clearance", measuredSource, true))
++        add(reserve("position-label-clearance", positionSource, false))
++    }
++}
+--- a/engine-core/src/main/kotlin/com/programmesport/map/VectorBasemapStyle.kt
++++ b/engine-core/src/main/kotlin/com/programmesport/map/VectorBasemapStyle.kt
+@@ -33,8 +33,12 @@
+         val motorway = classes("motorway")
+         val cycle = eitherField("cycleway")
+         val tracks = expression("all", eitherField("track"), expression("!", cycle))
+-        val paths = expression("all", eitherField("path", "footway", "pedestrian", "steps", "bridleway"), expression("!", cycle))
+-        val allPaths = expression("any", tracks, paths, cycle)
++        // OMT exports highway=footway as class=path/subclass=footway. It does NOT export
++        // the OSM footway=sidewalk/crossing tag, so never pretend those can be distinguished.
++        val footways = expression("all", eitherField("footway"), expression("!", cycle))
++        val paths = expression("all", eitherField("path", "pedestrian", "steps", "bridleway"),
++            expression("!", cycle), expression("!", footways))
++        val allPaths = expression("any", tracks, paths, footways, cycle)
+         val outdoors = eitherField("alpine_hut", "wilderness_hut", "shelter", "drinking_water", "water_point", "spring")
+         val layers = buildJsonArray {
+             add(layer("ground", "background", paint = obj("background-color" to value(p.ground))))
+@@ -62,6 +66,7 @@
+             // Trails are drawn after every road: they cannot disappear under a secondary road.
+             add(line("tracks", "transportation", p.path, 1.6, tracks, 12, expression(4, 2)))
+             add(line("paths", "transportation", p.path, 1.6, paths, 12, expression(4, 2)))
++            add(line("footways", "transportation", p.rail, .8, footways, 12))
+             add(line("cycleways", "transportation", p.cycle, 1.6, cycle, 12, expression(4, 2)))
+             add(label("place-labels", "place", p.text, p, VectorBasemapSource.FONT_BOLD,
+                 classes("city", "town", "village", "hamlet", "suburb", "neighbourhood"), 4))
+--- /dev/null
++++ b/engine-core/src/test/kotlin/com/programmesport/map/Cw081MapStyleTest.kt
+@@ -0,0 +1,56 @@
++package com.programmesport.map
++
++import kotlinx.serialization.json.*
++import org.junit.Assert.*
++import org.junit.Test
++
++class Cw081MapStyleTest {
++    @Test fun footwaysHaveTheirOwnThinMutedLineWhileTrailsKeepTheirAdoptedOrangeDash() {
++        for (dark in listOf(false,true)) {
++            val layers=VectorBasemapStyle.fragments(dark).layers.map {it.jsonObject}.associateBy {it.getValue("id").jsonPrimitive.content}
++            fun paint(id:String)=layers.getValue("basemap-$id").getValue("paint").jsonObject
++            val foot=paint("footways")
++            assertEquals(VectorBasemapStyle.palette(dark).rail,foot.getValue("line-color").jsonPrimitive.content)
++            assertFalse(foot.containsKey("line-dasharray"))
++            assertEquals(.8,foot.getValue("line-width").jsonArray[6].jsonPrimitive.double,0.0)
++            for(id in listOf("paths","tracks")) {
++                assertEquals(VectorBasemapStyle.palette(dark).path,paint(id).getValue("line-color").jsonPrimitive.content)
++                assertEquals(listOf(4.0,2.0),paint(id).getValue("line-dasharray").jsonArray.map {it.jsonPrimitive.double})
++                assertEquals(1.6,paint(id).getValue("line-width").jsonArray[6].jsonPrimitive.double,0.0)
++            }
++            val filter=layers.getValue("basemap-footways").getValue("filter").toString()
++            assertTrue(filter.contains("class") && filter.contains("subclass") && filter.contains("footway"))
++            assertFalse(filter.contains("sidewalk") || filter.contains("crossing")) // Absent OMT tag must not become a no-op promise.
++        }
++    }
++    @Test fun clearanceUsesOnlyExistingGeometryAndReservesPlacementWithoutHidingTheMarker() {
++        val layers=MapLabelClearance.layers("route","measured-real","live-position").map {it.jsonObject}
++        assertEquals(listOf("route","measured-real","live-position"),layers.map {it.getValue("source").jsonPrimitive.content})
++        assertEquals(3,layers.size)
++        for((index,layer) in layers.withIndex()) {
++            assertEquals("symbol",layer.getValue("type").jsonPrimitive.content)
++            val layout=layer.getValue("layout").jsonObject
++            assertEquals(MapLabelClearance.ICON_ID,layout.getValue("icon-image").jsonPrimitive.content)
++            assertTrue(layout.getValue("icon-allow-overlap").jsonPrimitive.boolean)
++            assertFalse(layout.getValue("icon-ignore-placement").jsonPrimitive.boolean)
++            assertFalse(layer.containsKey("filter"));assertFalse(layer.containsKey("paint"))
++            if(index<2) {assertEquals("line",layout.getValue("symbol-placement").jsonPrimitive.content);assertEquals(12,layout.getValue("symbol-spacing").jsonPrimitive.int)}
++            else assertEquals(28.0,layout.getValue("icon-size").jsonPrimitive.double*MapLabelClearance.ICON_SIDE_PIXELS,0.0)
++        }
++    }
++    @Test fun regionalOpenMapTilesInheritsTheFootwaySplitWithoutRemoteTextOrRoadReclassification() {
++        val card=com.programmesport.regional.RegionalAtlas.Card("cw081-test","Synthetic",0.0,0.0,1.0,1.0,
++            "ODbL-1.0","Synthetic attribution","2026-11-04","Synthetic")
++        val metadata=com.programmesport.regional.RegionalAtlas.metadata(card,com.programmesport.regional.RegionalStyleProfile.Schema.OPENMAPTILES)
++        for(dark in listOf(false,true)) {
++            val f=com.programmesport.regional.RegionalMapStyle.fragments("/tmp/synthetic.pmtiles",metadata,card.attribution,dark)
++            val layers=f.layers.map {it.jsonObject}.associateBy {it.getValue("id").jsonPrimitive.content}
++            assertTrue(layers.containsKey("regional-footways"))
++            assertEquals(VectorBasemapStyle.palette(dark).rail,layers.getValue("regional-footways").getValue("paint").jsonObject.getValue("line-color").jsonPrimitive.content)
++            assertEquals(VectorBasemapStyle.palette(dark).path,layers.getValue("regional-paths").getValue("paint").jsonObject.getValue("line-color").jsonPrimitive.content)
++            assertTrue(layers.values.none {it.getValue("type").jsonPrimitive.content=="symbol"})
++            assertFalse(f.sources.toString().contains("https://"))
++        }
++    }
++
++}

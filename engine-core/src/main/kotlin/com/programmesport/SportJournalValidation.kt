@@ -54,23 +54,31 @@ object SportJournalValidation {
     /** Références vérifiées avant restauration, sans imposer au validateur d'append un historique entier. */
     fun referenceIssues(entries: List<Entry>): List<String> {
         val current = Journal.visible(entries)
-        val batteries = current.filter { it.kind == "assessment_battery" }
-            .associate { it.entity to Codec.json.decodeFromString<AssessmentBattery>(it.payload) }
-        val tests = current.filter { it.kind == "test" }
-            .associate { it.entity to Codec.json.decodeFromString<TestResult>(it.payload) }
-        val associations = current.filter { it.kind == "battery_result_link" }
-        val duplicateMeasures = associations.map { Codec.json.decodeFromString<BatteryResultLink>(it.payload) }
-            .groupBy { it.batteryId to it.testId }.values.any { it.size > 1 }
-        val issues = if (duplicateMeasures) listOf("Une mesure remplit plusieurs épreuves d'une batterie.") else emptyList()
-        return issues + associations.mapNotNull { entry ->
-            val link = Codec.json.decodeFromString<BatteryResultLink>(entry.payload)
-            val battery = batteries[link.batteryId]
-            val item = battery?.items?.singleOrNull { it.id == link.itemId }
-            val test = tests[link.testId]
-            // Une suppression de test laisse une référence manquante lisible, jamais une mesure de remplacement.
-            if (battery == null || item == null || (test == null && entries.none { it.kind == "test" && it.entity == link.testId }) ||
-                (test != null && test.protocol != item.protocolId))
-                "Association batterie incompatible : ${entry.entity}" else null
+        val byKind = HashMap<String, MutableMap<String, Int>>()
+        current.forEachIndexed { index, entry ->
+            byKind.getOrPut(entry.kind) { HashMap() }[entry.entity] = index
         }
+        val historicalTests = entries.asSequence().filter { it.kind == "test" }.map { it.entity }.toHashSet()
+        val seenMeasures = HashSet<Pair<String, String>>()
+        var duplicate = false
+        val issues = mutableListOf<String>()
+        byKind["battery_result_link"].orEmpty().values.forEach { index ->
+            val entry = current[index]
+            val link = Codec.json.decodeFromString<BatteryResultLink>(entry.payload)
+            if (!seenMeasures.add(link.batteryId to link.testId)) duplicate = true
+            val battery = byKind["assessment_battery"]?.get(link.batteryId)?.let {
+                Codec.json.decodeFromString<AssessmentBattery>(current[it].payload)
+            }
+            val item = battery?.items?.singleOrNull { it.id == link.itemId }
+            val test = byKind["test"]?.get(link.testId)?.let {
+                Codec.json.decodeFromString<TestResult>(current[it].payload)
+            }
+            // A deleted test remains a missing reference, never a replacement measurement.
+            if (battery == null || item == null || (test == null && link.testId !in historicalTests) ||
+                (test != null && test.protocol != item.protocolId))
+                issues += "Association batterie incompatible : ${entry.entity}"
+        }
+        if (duplicate) issues.add(0, "Une mesure remplit plusieurs épreuves d'une batterie.")
+        return issues
     }
 }

@@ -1,0 +1,9 @@
+{
+  "patch_sha256": "64e75cb17ccffa1bc5bb8e8c94e7a61ba8d8dcb842af4bfd482d4e6a86ea1eb9",
+  "file": "app-ui/src/test/kotlin/com/programmesport/adaptive/ChaptersJourneyTest.kt",
+  "test": "chapterObjectsExposeOpenAndAskTalkBackActions",
+  "original_xml_sha256": "17b03946ff6f1717d8a137c9e1eddb4706485a6dc3e8eca3fa3eb52e8cebd588",
+  "cause": "Prepared book branch displays months while StoryData is null. Clicking month sets openId, intentionally shows story-loading until real details computed on Default. click waits Compose idle only; this does not join Default work. Existing scroll executed before chapter-page exists.",
+  "fix": "Use existing await helper before scroll. No changed timeout, oracle, gesture, production or semantic action assertions.",
+  "replay_executed": false
+}

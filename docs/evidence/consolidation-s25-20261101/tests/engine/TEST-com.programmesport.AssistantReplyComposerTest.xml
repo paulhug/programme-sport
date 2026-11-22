@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.AssistantReplyComposerTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-11-01T18:26:59.626Z" hostname="307fb7d058d1" time="0.001">
+  <properties/>
+  <testcase name="an unmet requirement is explained in the answer instead of leaving a blank" classname="com.programmesport.AssistantReplyComposerTest" time="0.001"/>
+  <testcase name="confirming swaps the awaiting-confirmation clause, not the whole answer" classname="com.programmesport.AssistantReplyComposerTest" time="0.0"/>
+  <testcase name="nothing understood still produces a usable sentence" classname="com.programmesport.AssistantReplyComposerTest" time="0.0"/>
+  <testcase name="a greeting is emitted once and is not repeated by the composer" classname="com.programmesport.AssistantReplyComposerTest" time="0.0"/>
+  <testcase name="a fallback notice is never used as the answer" classname="com.programmesport.AssistantReplyComposerTest" time="0.0"/>
+  <testcase name="the reply is a sentence, never the technical counter" classname="com.programmesport.AssistantReplyComposerTest" time="0.0"/>
+  <testcase name="model prose is preferred when it is a real sentence" classname="com.programmesport.AssistantReplyComposerTest" time="0.0"/>
+  <testcase name="the receipt keeps the technical wording, separately" classname="com.programmesport.AssistantReplyComposerTest" time="0.0"/>
+  <testcase name="confirming an answer with no awaiting clause leaves it untouched" classname="com.programmesport.AssistantReplyComposerTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

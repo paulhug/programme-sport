@@ -1,0 +1,268 @@
+diff --git a/app-ui/src/test/kotlin/com/programmesport/adaptive/RestoreBackupOwnerRule.kt b/app-ui/src/test/kotlin/com/programmesport/adaptive/RestoreBackupOwnerRule.kt
+index adf7fc35..6f2170a8 100644
+--- a/app-ui/src/test/kotlin/com/programmesport/adaptive/RestoreBackupOwnerRule.kt
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/RestoreBackupOwnerRule.kt
+@@ -25,6 +25,7 @@ class RestoreBackupOwnerRule:ExternalResource() {
+     private lateinit var root:File
+     private val owners=java.util.IdentityHashMap<LocalDatabase,Context>()
+     private var installed:FixtureProvider?=null
++    private var directorySync:RestoreFixtureDirectorySync.Registration?=null
+ 
+     class FixtureProvider:Provider(PROVIDER,1.0,"Ephemeral software Keystore fixture, never hardware evidence") {
+         val wrappingKey:SecretKey=KeyGenerator.getInstance("AES").apply {init(256)}.generateKey()
+@@ -54,6 +55,7 @@ class RestoreBackupOwnerRule:ExternalResource() {
+         check(Security.getProvider(PROVIDER)==null) {"Another fixture owns this provider"}
+         root=Files.createTempDirectory("SYNTHETIC-restore-owner-").toFile()
+         try {
++            directorySync=RestoreFixtureDirectorySync.register(root)
+             val provider=FixtureProvider()
+             check(Security.insertProviderAt(provider,1)==1)
+             installed=provider
+@@ -95,11 +97,15 @@ class RestoreBackupOwnerRule:ExternalResource() {
+         val archive=File(namespace,"journal-restore-backups-v1/${backup.id}.psbackup")
+         check(archive.isFile && !Files.isSymbolicLink(archive.toPath()) && archive.length()>0)
+         check(archive.canonicalFile.parentFile.parentFile==namespace)
++        check(requireNotNull(directorySync).forcedDirectories.get()>0) {"No real host directory force recorded"}
+     }
+ 
+     override fun after() {
+         try {
+-            if(::root.isInitialized)check(root.deleteRecursively()) {"Fixture namespace cleanup failed"}
++            try {directorySync?.close()} finally {
++                directorySync=null
++                if(::root.isInitialized)check(root.deleteRecursively()) {"Fixture namespace cleanup failed"}
++            }
+         } finally {
+             owners.clear()
+             val provider=installed
+diff --git a/app-ui/src/test/kotlin/com/programmesport/adaptive/RestoreFixtureDirectorySyncTest.kt b/app-ui/src/test/kotlin/com/programmesport/adaptive/RestoreFixtureDirectorySyncTest.kt
+new file mode 100644
+index 00000000..313b0a10
+--- /dev/null
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/RestoreFixtureDirectorySyncTest.kt
+@@ -0,0 +1,94 @@
++package com.programmesport.adaptive
++
++import android.system.ErrnoException
++import android.system.Os
++import android.system.OsConstants
++import java.io.File
++import java.nio.channels.ClosedChannelException
++import java.nio.file.Files
++import org.junit.Assert.*
++import org.junit.Test
++import org.junit.runner.RunWith
++import org.robolectric.RobolectricTestRunner
++import org.robolectric.annotation.Config
++
++/** Package robolectric.properties must install the shadow; no explicit per-test override.
++ * Real host directory fsync only, not Android/SQLCipher/physical power-loss evidence. */
++@RunWith(RobolectricTestRunner::class)
++@Config(sdk=[34,36],application=TestSportApplication::class)
++class RestoreFixtureDirectorySyncTest {
++    private fun root()=Files.createTempDirectory("SYNTHETIC-restore-owner-sync-").toFile()
++
++    @Test fun registeredDirectoryUsesActualHostForceAndClosesItsChannel() {
++        val root=root()
++        val owner=RestoreFixtureDirectorySync.register(root)
++        try {
++            val directory=File(root,"owner-0").apply {check(mkdir())}
++            val file=File(directory,"synthetic.txt").apply {writeText("SYNTHETIC durable fixture")}
++            val fd=Os.open(directory.path,OsConstants.O_RDONLY,0)
++            val host=RestoreFixtureDirectorySync.channelForTest(fd)
++            try {
++                assertTrue(host.isOpen)
++                assertEquals(1,owner.openHandles)
++                Os.fsync(fd)
++                assertEquals(1,owner.forcedDirectories.get())
++            } finally {Os.close(fd)}
++            assertFalse(host.isOpen)
++            assertEquals(0,owner.openHandles)
++            assertEquals("SYNTHETIC durable fixture",file.readText())
++        } finally {owner.close();root.deleteRecursively()}
++    }
++
++    @Test fun actualHostForceFailurePropagatesAndFinallyClosesTheDescriptor() {
++        val root=root();val owner=RestoreFixtureDirectorySync.register(root)
++        try {
++            val fd=Os.open(root.path,OsConstants.O_RDONLY,0)
++            val host=RestoreFixtureDirectorySync.channelForTest(fd)
++            host.close() // Real ClosedChannelException, not an injected successful fsync.
++            try {
++                val failed=assertThrows(ErrnoException::class.java) {Os.fsync(fd)}
++                assertEquals(OsConstants.EIO,failed.errno)
++                assertTrue(failed.cause is ClosedChannelException)
++                assertEquals(0,owner.forcedDirectories.get())
++            } finally {Os.close(fd)}
++            assertFalse(host.isOpen)
++            assertEquals(0,owner.openHandles)
++        } finally {owner.close();root.deleteRecursively()}
++    }
++
++    @Test fun unregisteredDirectoriesStillUseTheOriginalFailingRobolectricLinux() {
++        val root=root();val outside=Files.createTempDirectory("unregistered-sync-").toFile()
++        val owner=RestoreFixtureDirectorySync.register(root)
++        try {
++            val failed=assertThrows(ErrnoException::class.java) {Os.open(outside.path,OsConstants.O_RDONLY,0)}
++            assertEquals(OsConstants.EIO,failed.errno)
++            assertEquals(0,owner.forcedDirectories.get())
++            assertEquals(0,owner.openHandles)
++        } finally {owner.close();root.deleteRecursively();outside.deleteRecursively()}
++    }
++
++    @Test fun aSymlinkCannotEscapeTheRegisteredNamespace() {
++        val root=root();val outside=Files.createTempDirectory("outside-sync-").toFile()
++        val owner=RestoreFixtureDirectorySync.register(root)
++        try {
++            val link=File(root,"escape")
++            Files.createSymbolicLink(link.toPath(),outside.toPath())
++            val failed=assertThrows(ErrnoException::class.java) {Os.open(link.path,OsConstants.O_RDONLY,0)}
++            assertEquals(OsConstants.ELOOP,failed.errno)
++            assertEquals(0,owner.openHandles)
++            assertEquals(0,owner.forcedDirectories.get())
++        } finally {owner.close();root.deleteRecursively();outside.deleteRecursively()}
++    }
++
++    @Test fun forgottenCloseIsReportedAndTheRealHostChannelIsStillClosedOnCleanup() {
++        val root=root();val owner=RestoreFixtureDirectorySync.register(root)
++        try {
++            val fd=Os.open(root.path,OsConstants.O_RDONLY,0)
++            val host=RestoreFixtureDirectorySync.channelForTest(fd)
++            assertThrows(IllegalStateException::class.java) {owner.close()}
++            assertFalse(host.isOpen)
++            assertEquals(0,owner.openHandles)
++            assertNull(RestoreFixtureDirectorySync.open(root.path,OsConstants.O_RDONLY))
++        } finally {owner.close();root.deleteRecursively()}
++    }
++}
+diff --git a/app-ui/src/test/kotlin/com/programmesport/adaptive/ShadowRestoreFixtureOs.kt b/app-ui/src/test/kotlin/com/programmesport/adaptive/ShadowRestoreFixtureOs.kt
+new file mode 100644
+index 00000000..6470a108
+--- /dev/null
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/ShadowRestoreFixtureOs.kt
+@@ -0,0 +1,116 @@
++package com.programmesport.adaptive
++
++import android.system.ErrnoException
++import android.system.Os
++import android.system.OsConstants
++import java.io.Closeable
++import java.io.File
++import java.io.FileDescriptor
++import java.io.IOException
++import java.nio.channels.FileChannel
++import java.nio.file.Files
++import java.nio.file.LinkOption.NOFOLLOW_LINKS
++import java.nio.file.Path
++import java.nio.file.StandardOpenOption.READ
++import java.util.IdentityHashMap
++import java.util.concurrent.atomic.AtomicInteger
++import org.robolectric.annotation.Implementation
++import org.robolectric.annotation.Implements
++import org.robolectric.shadow.api.Shadow
++import org.robolectric.util.ReflectionHelpers.ClassParameter.from
++
++/** Robolectric's ShadowLinux.open uses RandomAccessFile, which cannot open a directory.
++ * Only registered private owner-fixture directories use a real host directory channel.
++ * Android production Os.open/fsync/close and every unregistered call remain unchanged. */
++internal object RestoreFixtureDirectorySync {
++    private val gate=Any()
++    private val roots=mutableSetOf<Registration>()
++    private data class Handle(val owner:Registration,val channel:FileChannel)
++    private val handles=IdentityHashMap<FileDescriptor,Handle>()
++
++    class Registration internal constructor(internal val root:Path):Closeable {
++        val forcedDirectories=AtomicInteger()
++        val openHandles:Int get()=synchronized(gate) {handles.values.count {it.owner===this}}
++        override fun close() {
++            val leaked=synchronized(gate) {
++                roots.remove(this)
++                handles.entries.filter {it.value.owner===this}.map {it.key to it.value}.also {rows->
++                    rows.forEach {handles.remove(it.first)}
++                }
++            }
++            var failure:Throwable?=null
++            for((_,handle) in leaked)try {handle.channel.close()}
++                catch(error:Throwable) {if(failure==null)failure=error else failure.addSuppressed(error)}
++            if(leaked.isNotEmpty())throw IllegalStateException("Directory descriptor leaked by fixture operation").also {
++                failure?.let(it::addSuppressed)
++            }
++            failure?.let {throw it}
++        }
++    }
++
++    fun register(root:File):Registration {
++        val path=root.toPath().toAbsolutePath().normalize()
++        require(root.name.startsWith("SYNTHETIC-restore-owner-") && Files.isDirectory(path,NOFOLLOW_LINKS))
++        require(!Files.isSymbolicLink(path) && path.toRealPath()==path)
++        return synchronized(gate) {
++            check(roots.none {it.root==path})
++            Registration(path).also {roots+=it}
++        }
++    }
++
++    fun open(path:String,flags:Int):FileDescriptor?=synchronized(gate) {
++        val requested=File(path).toPath().toAbsolutePath().normalize()
++        val owner=roots.firstOrNull {requested.startsWith(it.root)} ?: return@synchronized null
++        var cursor:Path?=requested
++        while(cursor!=null && cursor.startsWith(owner.root)) {
++            if(Files.isSymbolicLink(cursor))throw ErrnoException("open",OsConstants.ELOOP)
++            cursor=cursor.parent
++        }
++        if(!Files.isDirectory(requested,NOFOLLOW_LINKS))return@synchronized null
++        if(flags!=OsConstants.O_RDONLY)throw ErrnoException("open",OsConstants.EACCES)
++        try {
++            val channel=FileChannel.open(requested,READ)
++            FileDescriptor().also {handles[it]=Handle(owner,channel)}
++        } catch(failure:IOException) {throw ErrnoException("open",OsConstants.EIO,failure)}
++    }
++
++    fun fsync(fd:FileDescriptor):Boolean=synchronized(gate) {
++        val handle=handles[fd] ?: return@synchronized false
++        try {
++            handle.channel.force(true)
++            handle.owner.forcedDirectories.incrementAndGet()
++            true
++        } catch(failure:IOException) {throw ErrnoException("fsync",OsConstants.EIO,failure)}
++    }
++
++    fun close(fd:FileDescriptor):Boolean {
++        val handle=synchronized(gate) {handles.remove(fd)} ?: return false
++        try {handle.channel.close();return true}
++        catch(failure:IOException) {throw ErrnoException("close",OsConstants.EIO,failure)}
++    }
++
++    internal fun channelForTest(fd:FileDescriptor):FileChannel =
++        synchronized(gate) {requireNotNull(handles[fd]).channel}
++}
++
++@Implements(value=Os::class,callThroughByDefault=true)
++class ShadowRestoreFixtureOs {
++    companion object {
++        @JvmStatic @Implementation
++        fun open(path:String?,flags:Int,mode:Int):FileDescriptor =
++            path?.let {RestoreFixtureDirectorySync.open(it,flags)} ?: Shadow.directlyOn<FileDescriptor,Os>(Os::class.java,"open",
++                from(String::class.java,path),from(Int::class.javaPrimitiveType!!,flags),from(Int::class.javaPrimitiveType!!,mode))
++
++        @JvmStatic @Implementation
++        fun fsync(fd:FileDescriptor?) {
++            if(fd==null || !RestoreFixtureDirectorySync.fsync(fd))
++                Shadow.directlyOn<Any?,Os>(Os::class.java,"fsync",from(FileDescriptor::class.java,fd))
++        }
++
++        @JvmStatic @Implementation
++        fun close(fd:FileDescriptor?) {
++            if(fd==null || !RestoreFixtureDirectorySync.close(fd))
++                Shadow.directlyOn<Any?,Os>(Os::class.java,"close",from(FileDescriptor::class.java,fd))
++        }
++    }
++}
+diff --git a/app-ui/src/test/resources/com/programmesport/adaptive/robolectric.properties b/app-ui/src/test/resources/com/programmesport/adaptive/robolectric.properties
+new file mode 100644
+index 00000000..d510efa3
+--- /dev/null
++++ b/app-ui/src/test/resources/com/programmesport/adaptive/robolectric.properties
+@@ -0,0 +1,3 @@
++# Only registered SYNTHETIC restore-owner directories use real host FileChannel.force(true).
++# All other Os calls delegate to the original Robolectric Android implementation.
++shadows=com.programmesport.adaptive.ShadowRestoreFixtureOs

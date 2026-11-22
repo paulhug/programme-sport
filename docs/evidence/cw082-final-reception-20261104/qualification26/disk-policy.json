@@ -1,0 +1,9 @@
+{
+  "minimumStartBytes": 402653184,
+  "authorizedBy": "Root incremental qualification threshold; unchanged from parent",
+  "appliesTo": "workspace start only; no automatic mid-run termination",
+  "temporaryTransformRelocation": "Root-managed verified move to /tmp with original-path symlink, no deletion; not performed by this runner",
+  "reporting": "Dedicated new run-root junit/html/binary; prior full XML untouched and excluded",
+  "temporaryPath": "/tmp/qualification-cw081-order-final-temp",
+  "temporaryPolicy": "Fresh dedicated directory only; no deletion/relocation by this runner; start capacity recorded, no peak guarantee"
+}

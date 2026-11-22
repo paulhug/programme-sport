@@ -1,0 +1,128 @@
+{
+  "physicalSource": "360724beba80846e8218faf033e9fc95668f2eac",
+  "publication": "52374b0e8e1062ffe9088432d3b5ab98ebf08486",
+  "manifestPath": "docs/evidence/cw076-s21-source360/manifest.json",
+  "meaning": "MapLibre camera zoom17 is actually rendered with the maxzoom14 source; source maxzoom is not a camera clamp. These prior physical captures are read, not rerun, and are not a new performance/style visa.",
+  "captures": [
+    {
+      "site": "chamonix",
+      "theme": "light",
+      "collected": true,
+      "beforeZoom": 17,
+      "afterZoom": 17,
+      "features": 83,
+      "image": {
+        "file": "chamonix-z17-light.png",
+        "sha256": "931fb534f02b5cfea2e44d20183514c3a65283a26bebe9e9b7ae96a00cd8a1b7",
+        "bytes": 597491,
+        "width_px": 1080,
+        "height_px": 2400
+      }
+    },
+    {
+      "site": "chamonix",
+      "theme": "dark",
+      "collected": true,
+      "beforeZoom": 17,
+      "afterZoom": 17,
+      "features": 74,
+      "image": {
+        "file": "chamonix-z17-dark.png",
+        "sha256": "7f43dbc2a7d30efe45c57e8f6690b77b3f8d250d12d12c99e54e1883acd57b3c",
+        "bytes": 552857,
+        "width_px": 1080,
+        "height_px": 2400
+      }
+    },
+    {
+      "site": "calanques",
+      "theme": "light",
+      "collected": true,
+      "beforeZoom": 17,
+      "afterZoom": 17,
+      "features": 6,
+      "image": {
+        "file": "calanques-z17-light.png",
+        "sha256": "6822a25702704988022907922fbabb53c6797becd3d4973a4bbd6849bd8bcba8",
+        "bytes": 119557,
+        "width_px": 1080,
+        "height_px": 2400
+      }
+    },
+    {
+      "site": "calanques",
+      "theme": "dark",
+      "collected": true,
+      "beforeZoom": 17,
+      "afterZoom": 17,
+      "features": 6,
+      "image": {
+        "file": "calanques-z17-dark.png",
+        "sha256": "08504da332b2a1fe9ef92da3dc32b16c9be3f9ae88cad979f95d71a6e323e39c",
+        "bytes": 115431,
+        "width_px": 1080,
+        "height_px": 2400
+      }
+    },
+    {
+      "site": "lyon",
+      "theme": "light",
+      "collected": true,
+      "beforeZoom": 17,
+      "afterZoom": 17,
+      "features": 85,
+      "image": {
+        "file": "lyon-z17-light.png",
+        "sha256": "8ee6db027b9498de3e217430b54b74a3e2dec042b8295b66301573f41122e572",
+        "bytes": 534143,
+        "width_px": 1080,
+        "height_px": 2400
+      }
+    },
+    {
+      "site": "lyon",
+      "theme": "dark",
+      "collected": true,
+      "beforeZoom": 17,
+      "afterZoom": 17,
+      "features": 69,
+      "image": {
+        "file": "lyon-z17-dark.png",
+        "sha256": "9de41d45f786f3c040aff9ddd02837cc810437c748acdb7c75738066a3207880",
+        "bytes": 510595,
+        "width_px": 1080,
+        "height_px": 2400
+      }
+    },
+    {
+      "site": "fontainebleau",
+      "theme": "light",
+      "collected": true,
+      "beforeZoom": 17,
+      "afterZoom": 17,
+      "features": 89,
+      "image": {
+        "file": "fontainebleau-z17-light.png",
+        "sha256": "220a21756b15531ef9be9b4a56d322739628dcf34aa7f0578d6a6ec6d25c4f7b",
+        "bytes": 584965,
+        "width_px": 1080,
+        "height_px": 2400
+      }
+    },
+    {
+      "site": "fontainebleau",
+      "theme": "dark",
+      "collected": true,
+      "beforeZoom": 17,
+      "afterZoom": 17,
+      "features": 62,
+      "image": {
+        "file": "fontainebleau-z17-dark.png",
+        "sha256": "038d8e338b9532bced6e3c5ebfff7ba27bfcd3bcd0eff0fd42b498a766bd86ce",
+        "bytes": 474227,
+        "width_px": 1080,
+        "height_px": 2400
+      }
+    }
+  ]
+}

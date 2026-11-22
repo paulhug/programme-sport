@@ -1,0 +1,11 @@
+{
+  "Source": "d5508548576cb00913c93b6919eb8e530cfc8a35",
+  "Tree": "528d396eae4c7d10b9ca2f5d53329796833b85d1",
+  "RuntimeSha256": "6D507758D3E63AF5A9BA375B67FACE82D885AFEAEA2FFF8FEDFF1258BF65BBC1",
+  "Sources": [
+    {
+      "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\mandate-journeys\\app-ui\\src\\test\\kotlin\\com\\programmesport\\adaptive\\AmbitionProtocolApplicationJourneyTest.kt",
+      "Hash": "1C51155667807A9B2B6AA9BA014D471DC233C724BC50BFA7BC598525171C1DC8"
+    }
+  ]
+}

@@ -52,7 +52,7 @@ class GlobalSearch2027JourneyTest {
         }
     }
 
-    private fun type(text: String) = compose.onNodeWithText("Que cherchez-vous ?").performTextReplacement(text)
+    private fun type(text: String) = compose.onNodeWithText("Que cherches-tu ?").performTextReplacement(text)
 
     @Test fun tractionFindsAndOpensTheRealExercise() {
         val opened = mutableListOf<SearchHit>()

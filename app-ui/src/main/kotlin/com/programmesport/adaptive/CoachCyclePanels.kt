@@ -13,14 +13,14 @@ import kotlinx.coroutines.*
 /** Each key owns its result: a cancelled computation cannot publish into a newer view. */
 data class Computed<T>(val value:T?=null,val error:String?=null)
 @Composable
-fun <T> computed(vararg keys:Any?, calculate:()->T):Computed<T> {
+fun <T> computed(vararg keys:Any?, calculate:suspend ()->T):Computed<T> {
     var result by remember(*keys) {mutableStateOf(Computed<T>())}
     LaunchedEffect(*keys) {
         // Own the UI continuation explicitly, including when hosted by a test dispatcher.
         withContext(Dispatchers.Main.immediate) {
             try { result=Computed(withContext(Dispatchers.Default) {calculate()}) }
             catch(e:CancellationException) {throw e}
-            catch(e:Exception) {result=Computed(error="Calcul indisponible. Vos données sont conservées ; revenez dans cette vue pour réessayer.")}
+            catch(e:Exception) {result=Computed(error="Calcul indisponible. Tes données sont conservées ; reviens dans cette vue pour réessayer.")}
         }
     }
     return result
@@ -33,8 +33,8 @@ fun GoalDraftDialog(vm:AppModel,dismiss:()->Unit) {
     var stamp by rememberSaveable {mutableLongStateOf(0L)}
     val drafts=remember(reviewed,stamp) {reviewed?.let {GoalDrafts.parse(vm.pack,it,stamp)}.orEmpty()}
     FormDialog("Décrire mes objectifs",dismiss) {
-        Empty("Assistant local à formulations limitées. Relisez les propositions avant de les enregistrer. Aucune donnée n’est envoyée et aucune capacité actuelle n’est déduite de vos cibles.")
-        Empty("Exemples : 5 km en 18:00 avant le 01/04/2027 ; 15 tractions ; 70 pompes en 2 min ; améliorer mon grip. Séparez les objectifs par un point-virgule. Pour d’autres précisions, utilisez les formulaires.")
+        Empty("Assistant local à formulations limitées. Relis les propositions avant de les enregistrer. Aucune donnée n’est envoyée et aucune capacité actuelle n’est déduite de tes cibles.")
+        Empty("Exemples : 5 km en 18:00 avant le 01/04/2027 ; 15 tractions ; 70 pompes en 2 min ; améliorer mon grip. Sépare les objectifs par un point-virgule. Pour d’autres précisions, utilise les formulaires.")
         Field("Mes objectifs en une phrase",text,{text=it.take(4000);reviewed=null})
         WideButton("Préparer les propositions",text.isNotBlank()) {stamp=System.currentTimeMillis();reviewed=text}
         if (drafts.isNotEmpty()) SectionHeader("${drafts.size} propositions à relire")
@@ -53,7 +53,7 @@ fun GoalDraftDialog(vm:AppModel,dismiss:()->Unit) {
             }
         } }
         if(drafts.isNotEmpty()) {
-            if(drafts.any {it.goal==null}) Empty("Corrigez toutes les formulations avant confirmation ; aucun objectif de ce lot n’a été enregistré.")
+            if(drafts.any {it.goal==null}) Empty("Corrige toutes les formulations avant confirmation ; aucun objectif de ce lot n’a été enregistré.")
             WideButton("Confirmer ces objectifs",drafts.all {it.goal!=null} && !vm.busy.collectAsState().value) {
                 vm.confirmGoalDrafts(drafts.mapNotNull {it.goal},dismiss)
             }
@@ -85,7 +85,7 @@ fun GoalHistoryDialog(vm:AppModel,goal:Goal,entries:List<Entry>,dismiss:()->Unit
     FormDialog("Historique de ${goal.name}",dismiss) {
         Empty("Historique chargé par pages de 20. Les dates ci-dessous sont les dates d’enregistrement, distinctes des dates des mesures.")
         when {
-            error -> EmptyState(SportIcons.Archive, "Historique indisponible", "Aucune modification n’a été effectuée. Vous pouvez relancer la lecture de vos révisions.", "Réessayer", { error=false; history=null; retry++ })
+            error -> EmptyState(SportIcons.Archive, "Historique indisponible", "Aucune modification n’a été effectuée. Tu peux relancer la lecture de tes révisions.", "Réessayer", { error=false; history=null; retry++ })
             history==null -> CoachCalculationState("Lecture de l’historique…", null) {}
             history!!.isEmpty() -> EmptyState(SportIcons.Archive, "Aucune révision disponible", "Les modifications de cet objectif apparaîtront ici avec leur date d’enregistrement.")
             else -> history!!.forEachIndexed { index, r ->
@@ -136,7 +136,7 @@ fun CoachQualityDialog(vm:AppModel,state:Snapshot,id:String,now:Long,dismiss:()-
                 Text("Couverture du stimulus : ${number(r.state.coverage)} · fatigue du modèle : ${number(r.state.fatigue)}")
                 Text("Dernier stimulus direct : ${r.state.directAt?.let(::date) ?: "non établi"}", style=MaterialTheme.typography.bodyLarge)
             }
-            Empty("Indices sans unité physiologique, calculés depuis les activités déclarées. Ils ne mesurent ni votre capacité ni votre récupération réelle.")
+            Empty("Indices sans unité physiologique, calculés depuis les activités déclarées. Ils ne mesurent ni ta capacité ni ta récupération réelle.")
             Text("Dernier stimulus direct : ${r.state.directAt?.let(::date) ?: "non établi"}")
             if(r.events.isEmpty()) Empty("Aucune contribution enregistrée pour cette qualité.")
             r.events.takeLast(limit).asReversed().forEach {e -> Panel("${date(e.activity.at)} · ${sports[e.activity.sport] ?: e.activity.sport}") {
@@ -158,7 +158,7 @@ private fun CoachCalculationState(label: String, error: String?, retry: () -> Un
         Column(Modifier.padding(20.dp), verticalArrangement=Arrangement.spacedBy(14.dp)) {
             Text(label, style=MaterialTheme.typography.titleMedium)
             LinearProgressIndicator(Modifier.fillMaxWidth())
-            Empty("Vos données sont conservées pendant la lecture.")
+            Empty("Tes données sont conservées pendant la lecture.")
         }
     }
 }

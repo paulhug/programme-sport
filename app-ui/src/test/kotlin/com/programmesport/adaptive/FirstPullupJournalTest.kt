@@ -20,7 +20,7 @@ import org.robolectric.annotation.SQLiteMode
 class FirstPullupJournalTest {
     @Test fun ordinaryJournalReopensWithoutInventingThenRetainsTheActuallyCompletedReference() = runBlocking {
         val context = ApplicationProvider.getApplicationContext<Context>()
-        val name = "synthetic-first-pullup-${UUID.randomUUID()}.db"
+        val name = ShortFixtureDatabaseNames.next(androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>())
         val pack = ContentPack.load()
         var at = 1_800_000_000_000L
         val input = SessionOnDemandBridge.input(pack, OnDemandLocalFacts(sessionEquipmentIds = setOf("pullbar")))

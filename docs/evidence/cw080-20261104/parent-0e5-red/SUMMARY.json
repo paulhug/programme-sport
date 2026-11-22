@@ -1,0 +1,271 @@
+{
+  "source": "0e5b6ea68474076d40d156518834329dc35525ae",
+  "phase": "phase2",
+  "selectionFromActualCommand": {
+    "engine-core": [
+      "com.programmesport.chemin.c4.CheminProjectorJourneyTest",
+      "com.programmesport.chemin.c4.D42OfficialRoadEvidenceTest"
+    ],
+    "app-ui": [
+      "com.programmesport.adaptive.DigitalBodyFirstUsefulStateTest",
+      "com.programmesport.adaptive.DigitalBodyJourneyTest",
+      "com.programmesport.adaptive.DigitalBodyComparisonAccessibilityTest",
+      "com.programmesport.adaptive.BodyAmbitionHostJourneyTest",
+      "com.programmesport.adaptive.BodyAmbitionHostRevisionTest",
+      "com.programmesport.adaptive.OutdoorCameraTargetTest",
+      "com.programmesport.adaptive.OutdoorCameraEncryptedStoreTest",
+      "com.programmesport.adaptive.OutdoorCameraOwnerTest",
+      "com.programmesport.adaptive.OutdoorCameraRestorationJourneyTest",
+      "com.programmesport.adaptive.NativeMapOpeningCameraTest"
+    ],
+    "experience-2027": [
+      "com.programmesport.experience.outdoor.OutdoorCameraStoreTest",
+      "com.programmesport.experience.outdoor.AtomicOutdoorRecoveryTest"
+    ]
+  },
+  "exitCode": 1,
+  "exitProvenance": "persistent-runner-record",
+  "terminalOutcome": "FAILED",
+  "gatePassed": false,
+  "checks": {
+    "actualExitZero": false,
+    "terminalSuccess": false,
+    "sourceUnchanged": true,
+    "allExpectedClassesPassing": false,
+    "extraTasksComplete": true,
+    "lintZeroErrors": true,
+    "sourceMethodContractsMatchActualJUnit": true
+  },
+  "uniqueHostCases": {
+    "tests": 43,
+    "failures": 2,
+    "errors": 0,
+    "skipped": 0
+  },
+  "modules": [
+    {
+      "module": "engine-core",
+      "task": ":engine-core:test",
+      "taskOutcome": "EXECUTED",
+      "expectedClasses": [
+        "com.programmesport.chemin.c4.CheminProjectorJourneyTest",
+        "com.programmesport.chemin.c4.D42OfficialRoadEvidenceTest"
+      ],
+      "observed": [
+        {
+          "class": "com.programmesport.chemin.c4.CheminProjectorJourneyTest",
+          "xml": "junit/engine-core/TEST-com.programmesport.chemin.c4.CheminProjectorJourneyTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 6,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.chemin.c4.D42OfficialRoadEvidenceTest",
+          "xml": "junit/engine-core/TEST-com.programmesport.chemin.c4.D42OfficialRoadEvidenceTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "missingClasses": [],
+      "staleExcluded": [],
+      "unexpectedFreshClasses": [],
+      "passing": true
+    },
+    {
+      "module": "app-ui",
+      "task": ":app-ui:testDebugUnitTest",
+      "taskOutcome": "FAILED",
+      "expectedClasses": [
+        "com.programmesport.adaptive.DigitalBodyFirstUsefulStateTest",
+        "com.programmesport.adaptive.DigitalBodyJourneyTest",
+        "com.programmesport.adaptive.DigitalBodyComparisonAccessibilityTest",
+        "com.programmesport.adaptive.BodyAmbitionHostJourneyTest",
+        "com.programmesport.adaptive.BodyAmbitionHostRevisionTest",
+        "com.programmesport.adaptive.OutdoorCameraTargetTest",
+        "com.programmesport.adaptive.OutdoorCameraEncryptedStoreTest",
+        "com.programmesport.adaptive.OutdoorCameraOwnerTest",
+        "com.programmesport.adaptive.OutdoorCameraRestorationJourneyTest",
+        "com.programmesport.adaptive.NativeMapOpeningCameraTest"
+      ],
+      "observed": [
+        {
+          "class": "com.programmesport.adaptive.BodyAmbitionHostJourneyTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.BodyAmbitionHostJourneyTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.adaptive.BodyAmbitionHostRevisionTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.BodyAmbitionHostRevisionTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.adaptive.DigitalBodyComparisonAccessibilityTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.DigitalBodyComparisonAccessibilityTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.adaptive.DigitalBodyFirstUsefulStateTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.DigitalBodyFirstUsefulStateTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 2,
+          "failures": 2,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.adaptive.DigitalBodyJourneyTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.DigitalBodyJourneyTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 6,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.adaptive.NativeMapOpeningCameraTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.NativeMapOpeningCameraTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.adaptive.OutdoorCameraEncryptedStoreTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.OutdoorCameraEncryptedStoreTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.adaptive.OutdoorCameraOwnerTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.OutdoorCameraOwnerTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.adaptive.OutdoorCameraRestorationJourneyTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.OutdoorCameraRestorationJourneyTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.adaptive.OutdoorCameraTargetTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.OutdoorCameraTargetTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "missingClasses": [],
+      "staleExcluded": [],
+      "unexpectedFreshClasses": [],
+      "passing": false
+    },
+    {
+      "module": "experience-2027",
+      "task": ":experience-2027:test",
+      "taskOutcome": "EXECUTED",
+      "expectedClasses": [
+        "com.programmesport.experience.outdoor.OutdoorCameraStoreTest",
+        "com.programmesport.experience.outdoor.AtomicOutdoorRecoveryTest"
+      ],
+      "observed": [
+        {
+          "class": "com.programmesport.experience.outdoor.AtomicOutdoorRecoveryTest",
+          "xml": "junit/experience-2027/TEST-com.programmesport.experience.outdoor.AtomicOutdoorRecoveryTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.experience.outdoor.OutdoorCameraStoreTest",
+          "xml": "junit/experience-2027/TEST-com.programmesport.experience.outdoor.OutdoorCameraStoreTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 8,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "missingClasses": [],
+      "staleExcluded": [],
+      "unexpectedFreshClasses": [],
+      "passing": true
+    }
+  ],
+  "failures": [
+    {
+      "class": "com.programmesport.adaptive.DigitalBodyFirstUsefulStateTest",
+      "case": "regionOpensWithCanonicalNameAndCachesExactHistoryOnlyForItsSnapshot",
+      "type": "androidx.compose.ui.test.ComposeTimeoutException",
+      "message": "androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 10000 ms"
+    },
+    {
+      "class": "com.programmesport.adaptive.DigitalBodyFirstUsefulStateTest",
+      "case": "exactJournalAbsenceIsReadableWhileNativeFigurePreparationIsStillBlockedOffMain",
+      "type": "java.lang.AssertionError",
+      "message": "java.lang.AssertionError: Assert failed: The component with TestTag = 'body-empty' is not displayed!"
+    }
+  ],
+  "skips": [],
+  "extraTasks": {
+    ":app-ui:compileDebugAndroidTestKotlin": "EXECUTED",
+    ":app-ui:lintDebug": "EXECUTED"
+  },
+  "lint": {
+    "levels": {
+      "warning": 105
+    }
+  },
+  "deviceTestsExecuted": 0,
+  "globalP4AdmissionGranted": false,
+  "caseContractProblems": [],
+  "nativeCollectorExecuted": false,
+  "scope": "CW080 targeted body/map host cases and native typecheck only",
+  "sourceInputCount": 3307,
+  "collectedAtUtc": "2026-11-04T12:54:20.449440+00:00"
+}

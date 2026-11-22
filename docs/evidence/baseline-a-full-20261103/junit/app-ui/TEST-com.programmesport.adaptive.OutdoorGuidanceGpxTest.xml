@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.OutdoorGuidanceGpxTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:38:26.534Z" hostname="9539f5c5dc39" time="0.122">
+  <properties/>
+  <testcase name="anImportedTrackIsFollowedWithTheSameEngineAndNoCoordinatesInTheSnapshot" classname="com.programmesport.adaptive.OutdoorGuidanceGpxTest" time="0.115"/>
+  <testcase name="aTrackWithTwoSegmentsIsNeverSilentlyJoined" classname="com.programmesport.adaptive.OutdoorGuidanceGpxTest" time="0.007"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+]]></system-err>
+</testsuite>

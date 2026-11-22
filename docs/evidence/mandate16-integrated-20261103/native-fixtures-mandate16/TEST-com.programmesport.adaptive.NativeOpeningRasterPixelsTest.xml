@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.NativeOpeningRasterPixelsTest" tests="14" failures="0" skipped="0" time="1.311">
+<properties><property name="qualification.source" value="9df4092461a2496aa23cfeb12f6dea148ebe00b6"/><property name="qualification.tree" value="ab084ef53d1b3b9557dc4472f3f158fe0e1dd096"/><property name="qualification.runtime" value="Gradle-built Android classes; host JUnit/Robolectric; not a device run"/></properties>
+<testcase classname="com.programmesport.adaptive.NativeOpeningRasterPixelsTest" name="exactCoverageNeedsSixtyPercentOfEveryQuarterAndCountsEveryRoiPixel" time="0.047"></testcase>
+<testcase classname="com.programmesport.adaptive.NativeOpeningRasterPixelsTest" name="actualObservedWindowAndPixelCallbackBoundControlTheTwoStrictDeadlines" time="0.009"></testcase>
+<testcase classname="com.programmesport.adaptive.NativeOpeningRasterPixelsTest" name="aFastFirstFrameAndElapsedTimeAloneCannotCertifyTenSecondsOfObservation" time="0.002"></testcase>
+<testcase classname="com.programmesport.adaptive.NativeOpeningRasterPixelsTest" name="neutralRendererAndSparseMarkerCannotCertifyRaster" time="0.004"></testcase>
+<testcase classname="com.programmesport.adaptive.NativeOpeningRasterPixelsTest" name="reversedPixelTimestampsAreRejected" time="0.002"></testcase>
+<testcase classname="com.programmesport.adaptive.NativeOpeningRasterPixelsTest" name="undersizedGeometryCannotBecomePixelEvidence" time="0.001"></testcase>
+<testcase classname="com.programmesport.adaptive.NativeOpeningRasterPixelsTest" name="replayOfOriginalTimestampsFindsDetailedRasterAtNineHundredMsWithoutRewritingTheNativeFailure" time="0.582"></testcase>
+<testcase classname="com.programmesport.adaptive.NativeOpeningRasterPixelsTest" name="aDetailedRasterOutsideTheCalibratedFixtureCannotSatisfyEitherDeadline" time="0.002"></testcase>
+<testcase classname="com.programmesport.adaptive.NativeOpeningRasterPixelsTest" name="missingQuarterAndTransparentPixelsRemainUnavailable" time="0.021"></testcase>
+<testcase classname="com.programmesport.adaptive.NativeOpeningRasterPixelsTest" name="allFiftyOriginalCapturesMatchTheirReviewedRasterState" time="0.304"></testcase>
+<testcase classname="com.programmesport.adaptive.NativeOpeningRasterPixelsTest" name="neutralToleranceIsInclusiveThreePerChannelAndDoesNotInventTexture" time="0.002"></testcase>
+<testcase classname="com.programmesport.adaptive.NativeOpeningRasterPixelsTest" name="uniformSource8BeigeAndOtherSolidColoursAreNoLongerRasterWitnesses" time="0.003"></testcase>
+<testcase classname="com.programmesport.adaptive.NativeOpeningRasterPixelsTest" name="openingViewportMatchesTheRealSingleOriginFitAndRejectsOtherViews" time="0.000"></testcase>
+<testcase classname="com.programmesport.adaptive.NativeOpeningRasterPixelsTest" name="source8ShortNeutralReopenCannotBeAdmittedAsACompleteWindow" time="0.329"></testcase>
+</testsuite>

@@ -34,7 +34,9 @@ object AssistantHealthRequests {
         if(safetyQuestion(text))return null
         val need=when {
             Regex("(compare|comparaison)").containsMatchIn(n) && Regex("5\\s*(km|kilometre)").containsMatchIn(n)->AssistantHealthNeed.COMPARE_5K
-            ("fc" in n || "frequence cardiaque" in n || "cardio" in n) && "repos" in n && Regex("(evol|tendance|montre|quelle|comment)").containsMatchIn(n)->AssistantHealthNeed.RESTING_TREND
+            // V1.1 lot 4 : « mon rythme cardiaque », « mon pouls », « ma FC » suffisent, sans le mot « repos ».
+            (Regex("\\bfc\\b|frequence cardiaque|rythme cardiaque|\\bpouls\\b|battements").containsMatchIn(n) || "cardio" in n && "repos" in n) &&
+                Regex("(evol|tendance|montre|quel|comment|moyen|habituel|combien|niveau)").containsMatchIn(n)->AssistantHealthNeed.RESTING_TREND
             Regex("(pourquoi|explique)").containsMatchIn(n) && Regex("(diffic|dur[ei]|fatig)").containsMatchIn(n) && Regex("(seance|sortie|course|effort)").containsMatchIn(n)->AssistantHealthNeed.SESSION_DIFFICULTY
             Regex("(velo|cyclisme|vtt)").containsMatchIn(n) && Regex("(dernier|recent|montre|liste)").containsMatchIn(n)->AssistantHealthNeed.RECENT_BIKE
             Regex("(couru|course|courir)").containsMatchIn(n) && Regex("(combien|distance|bilan|total)").containsMatchIn(n)->AssistantHealthNeed.RUN_DISTANCE

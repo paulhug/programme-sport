@@ -279,4 +279,31 @@ class HealthImportTest {
         assertEquals(end, w.until)
         assertThrows(IllegalArgumentException::class.java) { HealthWindow.recent(30, end, "UTC") }
     }
+
+    @Test
+    fun aWatchSessionAutoStartedTenMinutesLateIsAPossibleDuplicateOfTheAppOuting() {
+        // L'appli enregistre 28 min ; Samsung Health démarre seul 10 min plus tard et s'arrête 7 min après l'appli.
+        val app = HealthImport.activity("record/app", "walk", now, "UTC", 28 * 60, "app", now, "elapsed")
+        val watch = HealthImport.activity("record/watch", "walk", now + 10 * 60000, "UTC", 25 * 60, "watch", now, "elapsed")
+        assertEquals(HealthImportStatus.POSSIBLE_DUPLICATE, status(watch, listOf(entry(app, "manual"))))
+        // Un autre sport, ou deux séances qui ne font que se toucher, restent distincts.
+        val ride = HealthImport.activity("record/ride", "bike", now + 10 * 60000, "UTC", 25 * 60, "watch", now, "elapsed")
+        assertEquals(HealthImportStatus.NEW, status(ride, listOf(entry(app, "manual"))))
+        val later = HealthImport.activity("record/later", "walk", now + 25 * 60000, "UTC", 30 * 60, "watch", now, "elapsed")
+        assertEquals(HealthImportStatus.NEW, status(later, listOf(entry(app, "manual"))))
+    }
+
+    @Test
+    fun aLongAppOutingSplitByTheWatchIntoSeveralAutoSessionsFlagsEachPieceAndImportsNoneByDefault() {
+        // Propriétaire, 21/11 : 90 min enregistrées par l'appli ; Samsung Health, lancé seul, s'arrête après 3 min d'arrêt
+        // et redémarre : trois morceaux. Aucun ne doit devenir une deuxième, troisième ou quatrième sortie.
+        val app = HealthImport.activity("record/app90", "run", now, "UTC", 90 * 60, "app", now, "elapsed")
+        val pieces = listOf(0 to 30, 34 to 25, 63 to 27).mapIndexed { i, (start, minutes) ->
+            HealthImport.activity("record/piece$i", "run", now + start * 60000L, "UTC", minutes * 60L, "watch", now, "elapsed")
+        }
+        val review = HealthImport.review(pieces, listOf(entry(app, "manual")))
+        assertTrue(review.items.joinToString { it.status.name }, review.items.all { it.status == HealthImportStatus.POSSIBLE_DUPLICATE })
+        val defaults = HealthImport.defaults(review)
+        assertTrue(defaults.toString(), pieces.all { defaults[it.entity]?.action != HealthImportAction.IMPORT })
+    }
 }

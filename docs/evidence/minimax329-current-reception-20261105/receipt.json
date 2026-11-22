@@ -1,0 +1,121 @@
+{
+  "checkedUtc": "2026-11-05T02:08:29.557719+00:00",
+  "currentSource": "dcda1dbe39ae403a36d64e292456471ab5f55248",
+  "workingTreeClean": true,
+  "remoteRefresh": "GitHub connector get_pr_info after gh GraphQL Forbidden; exact structured metadata archived",
+  "priorReceipt": "docs/evidence/minimax329-selective-reception-20261104/README.md",
+  "pr329HeadUnchanged": true,
+  "newCommitsToReview": 0,
+  "newCodeToIntegrate": false,
+  "matrix": [
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/NextSportSession2027.kt",
+      "pr329Blob": "dfc419d6be45eb70550d5184573e0d45adbd4017",
+      "priorReceivedBlob": "da686aefff4c753e3c2576511d4ffbe8ceb49596",
+      "currentBlob": "da686aefff4c753e3c2576511d4ffbe8ceb49596",
+      "unchangedSincePrior": true,
+      "status": "RECEIVED_ADAPTED"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/Training2027Host.kt",
+      "pr329Blob": "7006c5d7e66c3e26508ed6163bbe229b346c36ae",
+      "priorReceivedBlob": "d5fcfffd7b3742a4965883217532ffb7dac934f0",
+      "currentBlob": "d5fcfffd7b3742a4965883217532ffb7dac934f0",
+      "unchangedSincePrior": true,
+      "status": "RECEIVED_ADAPTED"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/TrainingPages2027.kt",
+      "pr329Blob": "261e018d5a5f5501e2541616b5200f8d996d55d3",
+      "priorReceivedBlob": "de914a9468401e544addb0e57ca0a11ae843353a",
+      "currentBlob": "de914a9468401e544addb0e57ca0a11ae843353a",
+      "unchangedSincePrior": true,
+      "status": "RECEIVED_ADAPTED"
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/NextSportSessionJourneyTest.kt",
+      "pr329Blob": "d9fc52c81b26c82a4bec4a439a7ac0c6292ab1b3",
+      "priorReceivedBlob": "0c7e7059b0a79f23a6a5e541d571d7b12e221710",
+      "currentBlob": "0c7e7059b0a79f23a6a5e541d571d7b12e221710",
+      "unchangedSincePrior": true,
+      "status": "RECEIVED_ADAPTED"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/NextSportSession.kt",
+      "pr329Blob": "14661bfe79686bbc7d86132c7f74beb29305c172",
+      "priorReceivedBlob": "785e921ea4f27738359a107ace24af522d4fc9a1",
+      "currentBlob": "785e921ea4f27738359a107ace24af522d4fc9a1",
+      "unchangedSincePrior": true,
+      "status": "RECEIVED_ADAPTED"
+    },
+    {
+      "path": "engine-core/src/test/kotlin/com/programmesport/NextSportSessionTest.kt",
+      "pr329Blob": "d4eb085926ce5a0d95c17ebb2a490411bf2970fb",
+      "priorReceivedBlob": "62393d9b7a9df178abf559341e458cbda4f1d12b",
+      "currentBlob": "62393d9b7a9df178abf559341e458cbda4f1d12b",
+      "unchangedSincePrior": true,
+      "status": "RECEIVED_ADAPTED"
+    },
+    {
+      "path": "experience-2027/src/main/kotlin/com/programmesport/experience/training/NextAfterSession.kt",
+      "pr329Blob": "35843cb9e685d051bb35463fdf85fc87900a0773",
+      "priorReceivedBlob": "35843cb9e685d051bb35463fdf85fc87900a0773",
+      "currentBlob": "35843cb9e685d051bb35463fdf85fc87900a0773",
+      "unchangedSincePrior": true,
+      "status": "RECEIVED_EXACT"
+    },
+    {
+      "path": "experience-2027/src/main/kotlin/com/programmesport/experience/training/NextAfterSessionBinding.kt",
+      "pr329Blob": "d7e019436ada0da49bb742fc42136d7904baaf90",
+      "priorReceivedBlob": "d7e019436ada0da49bb742fc42136d7904baaf90",
+      "currentBlob": "d7e019436ada0da49bb742fc42136d7904baaf90",
+      "unchangedSincePrior": true,
+      "status": "RECEIVED_EXACT"
+    },
+    {
+      "path": "experience-2027/src/main/kotlin/com/programmesport/experience/training/NextSportSessionBinding.kt",
+      "pr329Blob": "9b06b6a73b4728b6cd72ca66cf8fe462827bf023",
+      "priorReceivedBlob": "26184eeae6777b33bb5a1a557a489dfc8cffa55c",
+      "currentBlob": "26184eeae6777b33bb5a1a557a489dfc8cffa55c",
+      "unchangedSincePrior": true,
+      "status": "RECEIVED_ADAPTED"
+    },
+    {
+      "path": "experience-2027/src/test/kotlin/com/programmesport/experience/training/NextSportSessionBindingTest.kt",
+      "pr329Blob": "bd9cb4fd6041abacf91484926bb0fba5c281c408",
+      "priorReceivedBlob": "043a3a48b3873009df1592b4e7e4a1b9bdf8c1f3",
+      "currentBlob": "043a3a48b3873009df1592b4e7e4a1b9bdf8c1f3",
+      "unchangedSincePrior": true,
+      "status": "RECEIVED_ADAPTED"
+    }
+  ],
+  "bodyAndPlanningPins": [
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/Forms.kt",
+      "currentBlob": "366614025dcfedb5aa24c536011b63506c5e5fab",
+      "status": "CURRENT_INTEGRATION_OUTSIDE_PR329_SCOPE"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/ObservationFormValues.kt",
+      "currentBlob": "8955714dd2ebfcc9e61d45e47baf37f66d7782a9",
+      "status": "CURRENT_INTEGRATION_OUTSIDE_PR329_SCOPE"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/SportPlanningScreen.kt",
+      "currentBlob": "e74aa51622d14b68b0605d9871de944bd95e8aef",
+      "status": "CURRENT_INTEGRATION_OUTSIDE_PR329_SCOPE"
+    }
+  ],
+  "deferred": [
+    "Physical/native UX and final private visa remain separate; no new execution claimed."
+  ],
+  "refused": [
+    "Blind merge/reimport of old PR329 HEAD would replace received adaptations; no such merge performed.",
+    "PR307 historical red is not replayed or counted; refreshed state closed, merged=false only."
+  ],
+  "testsExecuted": false,
+  "limits": [
+    "No Gradle/ADB, source mutation, external message or new qualification.",
+    "Prior qualified E07 XML remain historical evidence; current Green24 progress is not assumed successful."
+  ]
+}

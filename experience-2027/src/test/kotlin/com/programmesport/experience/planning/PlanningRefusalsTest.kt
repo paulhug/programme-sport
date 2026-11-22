@@ -51,7 +51,7 @@ class PlanningRefusalsTest {
         val i = input.copy(refusals = listOf(skipped))
         val e = PlanningRefusals.explain(i).single { it.goalId == "g-10k" }
         assertEquals(1, e.placedFor); assertNull(e.whyNoneFr)
-        assertEquals(listOf("Le mar. 20 oct., vos 20 min déclarées ne suffisaient pas pour une séance de 45 min. Le Coach a cherché un autre jour."), e.skippedFr)
+        assertEquals(listOf("Le mar. 20 oct., tes 20 min déclarées ne suffisaient pas pour une séance de 45 min. Le Coach a cherché un autre jour."), e.skippedFr)
         assertEquals("1 jour écarté", PlanningAgenda.scene(i).unplaced!!.countFr)
         val sheet = PlanningGoals.sheet("g-10k", PlanningAgenda.scene(i), i)!!
         assertNull(sheet.whyFr)
@@ -69,7 +69,7 @@ class PlanningRefusalsTest {
         assertEquals("Aucun créneau utilisable sur la période.", say(Code.NO_USABLE_SLOT))
         assertEquals("Plusieurs raisons, sans cause unique : 2 départs passés, 1 départ pendant un cours.",
             say(Code.OTHER, Facts(pastSlotStarts = 2, occupiedSlotStarts = 1)))
-        assertEquals("La séance n'a pas pu être composée le mar. 20 oct. Le moteur indique : « Budget trop court. »",
+        assertEquals("La séance n'a pas pu être composée le mar. 20 oct. Le Coach précise : « Budget trop court. »",
             say(Code.SESSION_ON_DEMAND_REFUSED, Facts(slotDay = date(10, 20), sessionOnDemandBlockers = listOf("Budget trop court."))))
     }
 

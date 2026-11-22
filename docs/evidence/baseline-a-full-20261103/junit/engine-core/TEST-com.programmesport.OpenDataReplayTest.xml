@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.OpenDataReplayTest" tests="15" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:03:13.847Z" hostname="9539f5c5dc39" time="0.28">
+  <properties/>
+  <testcase name="placesReplayAndorraFujiCanyonAndTheLaterAorakiReply" classname="com.programmesport.OpenDataReplayTest" time="0.005"/>
+  <testcase name="terrariumFallbackAtCourmayeurIsNotLabeledCopernicus" classname="com.programmesport.OpenDataReplayTest" time="0.019"/>
+  <testcase name="scenarioCReplaysFujiAndTheGrandCanyon" classname="com.programmesport.OpenDataReplayTest" time="0.046"/>
+  <testcase name="providerSwitchLeavesTheNamedForeignPointsOutsideFrance" classname="com.programmesport.OpenDataReplayTest" time="0.0"/>
+  <testcase name="abroadOnFootUsesOneHikingProbeAndFranceKeepsTheIgnUrl" classname="com.programmesport.OpenDataReplayTest" time="0.001"/>
+  <testcase name="holesAndOutOfRangeValuesStayEmpty" classname="com.programmesport.OpenDataReplayTest" time="0.001"/>
+  <testcase name="scenarioAKeepsIgnOnTheFrenchCellAndCopernicusAbroad" classname="com.programmesport.OpenDataReplayTest" time="0.032"/>
+  <testcase name="scenarioCAndGReplayAorakiInTheSouthernHemisphere" classname="com.programmesport.OpenDataReplayTest" time="0.027"/>
+  <testcase name="aSeventhDegreeTileIsLeftAsAHole" classname="com.programmesport.OpenDataReplayTest" time="0.0"/>
+  <testcase name="hikingBetaReplaysTheShortLegsAndRejectsTheDisconnectedAorakiEnd" classname="com.programmesport.OpenDataReplayTest" time="0.006"/>
+  <testcase name="placesReplayCourmayeurAndTorlaAndKeepTheAorakiFailure" classname="com.programmesport.OpenDataReplayTest" time="0.001"/>
+  <testcase name="aSmallAbroadBoxIsQueryableAndTheAntimeridianIsRefused" classname="com.programmesport.OpenDataReplayTest" time="0.001"/>
+  <testcase name="scenarioGReplaysEachSideOfTheAntimeridianSeparately" classname="com.programmesport.OpenDataReplayTest" time="0.057"/>
+  <testcase name="scenarioAReplaysCourmayeurAndZermattWithoutCallingIgn" classname="com.programmesport.OpenDataReplayTest" time="0.023"/>
+  <testcase name="scenarioBReplaysTorlaAndAndorra" classname="com.programmesport.OpenDataReplayTest" time="0.059"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.SourcesCaptureTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:45:16.048Z" hostname="9539f5c5dc39" time="5.432">
+  <properties/>
+  <testcase name="statesDark" classname="com.programmesport.adaptive.SourcesCaptureTest" time="1.369"/>
+  <testcase name="dark" classname="com.programmesport.adaptive.SourcesCaptureTest" time="1.824"/>
+  <testcase name="large" classname="com.programmesport.adaptive.SourcesCaptureTest" time="0.911"/>
+  <testcase name="light" classname="com.programmesport.adaptive.SourcesCaptureTest" time="0.677"/>
+  <testcase name="statesLarge" classname="com.programmesport.adaptive.SourcesCaptureTest" time="0.312"/>
+  <testcase name="statesLight" classname="com.programmesport.adaptive.SourcesCaptureTest" time="0.325"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

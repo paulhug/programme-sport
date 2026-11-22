@@ -1,0 +1,839 @@
+{
+  "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+  "phase": "phase2",
+  "selectionFromActualCommand": {
+    "app-ui": [
+      "com.programmesport.adaptive.AmbitionConfigurationTest",
+      "com.programmesport.adaptive.AmbitionDeclarationSourceRepositoryTest",
+      "com.programmesport.adaptive.AmbitionPlacementApplicationJourneyTest",
+      "com.programmesport.adaptive.AmbitionRecreationJourneyTest",
+      "com.programmesport.adaptive.AquaticLearningPersistenceTest",
+      "com.programmesport.adaptive.AssistantMemoryIntegrationTest",
+      "com.programmesport.adaptive.AssistantPurgeRaceTest",
+      "com.programmesport.adaptive.AuditResetIntegrationTest",
+      "com.programmesport.adaptive.BatteryCanonicalJourneyTest",
+      "com.programmesport.adaptive.BenchmarkIntegrationTest",
+      "com.programmesport.adaptive.CalibrationIntegrationTest",
+      "com.programmesport.adaptive.CoachCycleIntegrationTest",
+      "com.programmesport.adaptive.CoachJourneyTest",
+      "com.programmesport.adaptive.CorrectionIntegrationTest",
+      "com.programmesport.adaptive.D37MainPracticeJourneyTest",
+      "com.programmesport.adaptive.DetailedBodyJourneyTest",
+      "com.programmesport.adaptive.EditorialExportRelayTest",
+      "com.programmesport.adaptive.EditorialPersistenceTest",
+      "com.programmesport.adaptive.EquipmentRangeIntegrationTest",
+      "com.programmesport.adaptive.ExtendedRunningJourneyTest",
+      "com.programmesport.adaptive.FeatureDiscoveryJourneyTest",
+      "com.programmesport.adaptive.FunctionalConvergenceRepositoryTest",
+      "com.programmesport.adaptive.GoalLifecycleJourneyTest",
+      "com.programmesport.adaptive.HealthIntegrationTest",
+      "com.programmesport.adaptive.HealthSyncIntegrationTest",
+      "com.programmesport.adaptive.HeldPathRepositoryTest",
+      "com.programmesport.adaptive.HeldPathTwelveWeekJourneyTest",
+      "com.programmesport.adaptive.LargeSportBackupRestoreTest",
+      "com.programmesport.adaptive.LiveEditIntegrationTest",
+      "com.programmesport.adaptive.LocalIntegrationTest",
+      "com.programmesport.adaptive.OutdoorLocalDataResetTest",
+      "com.programmesport.adaptive.PainFollowupIntegrationTest",
+      "com.programmesport.adaptive.PlanningJourneyTest",
+      "com.programmesport.adaptive.PlatformDurableRecoveryTest",
+      "com.programmesport.adaptive.PourquoiCheminToolContractTest",
+      "com.programmesport.adaptive.RecoveryIntegrationTest",
+      "com.programmesport.adaptive.RepositoryRestoreSafetyTest",
+      "com.programmesport.adaptive.RestoreSafetyAuditTest",
+      "com.programmesport.adaptive.RunSessionSheetJourneyTest",
+      "com.programmesport.adaptive.RunningBenchmarkJourneyTest",
+      "com.programmesport.adaptive.RunningGoalsJourneyTest",
+      "com.programmesport.adaptive.RunningOpponentJourneyTest",
+      "com.programmesport.adaptive.SecurityAudit027IntegrationTest",
+      "com.programmesport.adaptive.SecurityIntegrationTest",
+      "com.programmesport.adaptive.SportJournalBackupReliabilityCampaignTest",
+      "com.programmesport.adaptive.SportJournalJourneyTest",
+      "com.programmesport.adaptive.TrustJourneyTest",
+      "com.programmesport.adaptive.WeeklyBudgetsPersistenceTest",
+      "com.programmesport.adaptive.WorkoutStudioAdvancedJourneyTest",
+      "com.programmesport.adaptive.WorkoutStudioPersistenceTest",
+      "com.programmesport.adaptive.WorkoutStudioSportJourneysTest",
+      "com.programmesport.adaptive.EncryptedBackupIntegrationTest"
+    ],
+    "exercise-visual-2027": [
+      "com.programmesport.visual.AuthoredRenderLock2027Test",
+      "com.programmesport.visual.D35B6AdmissionTest",
+      "com.programmesport.visual.IllustrationCoverage2027Test"
+    ]
+  },
+  "exitCode": 1,
+  "exitProvenance": "persistent-runner-record",
+  "terminalOutcome": "FAILED",
+  "gatePassed": false,
+  "checks": {
+    "actualExitZero": false,
+    "terminalSuccess": false,
+    "sourceUnchanged": true,
+    "allExpectedClassesPassing": false,
+    "extraTasksComplete": true,
+    "lintZeroErrors": true
+  },
+  "uniqueHostCases": {
+    "tests": 270,
+    "failures": 18,
+    "errors": 0,
+    "skipped": 0
+  },
+  "modules": [
+    {
+      "module": "app-ui",
+      "task": ":app-ui:testDebugUnitTest",
+      "taskOutcome": "FAILED",
+      "expectedClasses": [
+        "com.programmesport.adaptive.AmbitionConfigurationTest",
+        "com.programmesport.adaptive.AmbitionDeclarationSourceRepositoryTest",
+        "com.programmesport.adaptive.AmbitionPlacementApplicationJourneyTest",
+        "com.programmesport.adaptive.AmbitionRecreationJourneyTest",
+        "com.programmesport.adaptive.AquaticLearningPersistenceTest",
+        "com.programmesport.adaptive.AssistantMemoryIntegrationTest",
+        "com.programmesport.adaptive.AssistantPurgeRaceTest",
+        "com.programmesport.adaptive.AuditResetIntegrationTest",
+        "com.programmesport.adaptive.BatteryCanonicalJourneyTest",
+        "com.programmesport.adaptive.BenchmarkIntegrationTest",
+        "com.programmesport.adaptive.CalibrationIntegrationTest",
+        "com.programmesport.adaptive.CoachCycleIntegrationTest",
+        "com.programmesport.adaptive.CoachJourneyTest",
+        "com.programmesport.adaptive.CorrectionIntegrationTest",
+        "com.programmesport.adaptive.D37MainPracticeJourneyTest",
+        "com.programmesport.adaptive.DetailedBodyJourneyTest",
+        "com.programmesport.adaptive.EditorialExportRelayTest",
+        "com.programmesport.adaptive.EditorialPersistenceTest",
+        "com.programmesport.adaptive.EquipmentRangeIntegrationTest",
+        "com.programmesport.adaptive.ExtendedRunningJourneyTest",
+        "com.programmesport.adaptive.FeatureDiscoveryJourneyTest",
+        "com.programmesport.adaptive.FunctionalConvergenceRepositoryTest",
+        "com.programmesport.adaptive.GoalLifecycleJourneyTest",
+        "com.programmesport.adaptive.HealthIntegrationTest",
+        "com.programmesport.adaptive.HealthSyncIntegrationTest",
+        "com.programmesport.adaptive.HeldPathRepositoryTest",
+        "com.programmesport.adaptive.HeldPathTwelveWeekJourneyTest",
+        "com.programmesport.adaptive.LargeSportBackupRestoreTest",
+        "com.programmesport.adaptive.LiveEditIntegrationTest",
+        "com.programmesport.adaptive.LocalIntegrationTest",
+        "com.programmesport.adaptive.OutdoorLocalDataResetTest",
+        "com.programmesport.adaptive.PainFollowupIntegrationTest",
+        "com.programmesport.adaptive.PlanningJourneyTest",
+        "com.programmesport.adaptive.PlatformDurableRecoveryTest",
+        "com.programmesport.adaptive.PourquoiCheminToolContractTest",
+        "com.programmesport.adaptive.RecoveryIntegrationTest",
+        "com.programmesport.adaptive.RepositoryRestoreSafetyTest",
+        "com.programmesport.adaptive.RestoreSafetyAuditTest",
+        "com.programmesport.adaptive.RunSessionSheetJourneyTest",
+        "com.programmesport.adaptive.RunningBenchmarkJourneyTest",
+        "com.programmesport.adaptive.RunningGoalsJourneyTest",
+        "com.programmesport.adaptive.RunningOpponentJourneyTest",
+        "com.programmesport.adaptive.SecurityAudit027IntegrationTest",
+        "com.programmesport.adaptive.SecurityIntegrationTest",
+        "com.programmesport.adaptive.SportJournalBackupReliabilityCampaignTest",
+        "com.programmesport.adaptive.SportJournalJourneyTest",
+        "com.programmesport.adaptive.TrustJourneyTest",
+        "com.programmesport.adaptive.WeeklyBudgetsPersistenceTest",
+        "com.programmesport.adaptive.WorkoutStudioAdvancedJourneyTest",
+        "com.programmesport.adaptive.WorkoutStudioPersistenceTest",
+        "com.programmesport.adaptive.WorkoutStudioSportJourneysTest",
+        "com.programmesport.adaptive.EncryptedBackupIntegrationTest"
+      ],
+      "observed": [
+        {
+          "class": "com.programmesport.adaptive.AmbitionConfigurationTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.AmbitionConfigurationTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 6,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.adaptive.AmbitionDeclarationSourceRepositoryTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.AmbitionDeclarationSourceRepositoryTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.adaptive.AmbitionPlacementApplicationJourneyTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.AmbitionPlacementApplicationJourneyTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.adaptive.AmbitionRecreationJourneyTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.AmbitionRecreationJourneyTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.adaptive.AquaticLearningPersistenceTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.AquaticLearningPersistenceTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.adaptive.AssistantMemoryIntegrationTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.AssistantMemoryIntegrationTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 10,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.adaptive.AssistantPurgeRaceTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.AssistantPurgeRaceTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 14,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.adaptive.AuditResetIntegrationTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.AuditResetIntegrationTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 2,
+          "failures": 1,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.adaptive.BatteryCanonicalJourneyTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.BatteryCanonicalJourneyTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 10,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.adaptive.BenchmarkIntegrationTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.BenchmarkIntegrationTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 9,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.adaptive.CalibrationIntegrationTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.CalibrationIntegrationTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.adaptive.CoachCycleIntegrationTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.CoachCycleIntegrationTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.adaptive.CoachJourneyTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.CoachJourneyTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 8,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.adaptive.CorrectionIntegrationTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.CorrectionIntegrationTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.adaptive.D37MainPracticeJourneyTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.D37MainPracticeJourneyTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.adaptive.DetailedBodyJourneyTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.DetailedBodyJourneyTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 2,
+          "failures": 2,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.adaptive.EditorialExportRelayTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.EditorialExportRelayTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.adaptive.EditorialPersistenceTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.EditorialPersistenceTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.adaptive.EncryptedBackupIntegrationTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.EncryptedBackupIntegrationTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 10,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.adaptive.EquipmentRangeIntegrationTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.EquipmentRangeIntegrationTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.adaptive.ExtendedRunningJourneyTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.ExtendedRunningJourneyTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 6,
+          "failures": 4,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.adaptive.FeatureDiscoveryJourneyTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.FeatureDiscoveryJourneyTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 8,
+          "failures": 2,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.adaptive.FunctionalConvergenceRepositoryTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.FunctionalConvergenceRepositoryTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.adaptive.GoalLifecycleJourneyTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.GoalLifecycleJourneyTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 2,
+          "failures": 2,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.adaptive.HealthIntegrationTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.HealthIntegrationTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 9,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.adaptive.HealthSyncIntegrationTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.HealthSyncIntegrationTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 6,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.adaptive.HeldPathRepositoryTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.HeldPathRepositoryTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 10,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.adaptive.HeldPathTwelveWeekJourneyTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.HeldPathTwelveWeekJourneyTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.adaptive.LargeSportBackupRestoreTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.LargeSportBackupRestoreTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.adaptive.LiveEditIntegrationTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.LiveEditIntegrationTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 6,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.adaptive.LocalIntegrationTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.LocalIntegrationTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 21,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.adaptive.OutdoorLocalDataResetTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.OutdoorLocalDataResetTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 9,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.adaptive.PainFollowupIntegrationTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.PainFollowupIntegrationTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.adaptive.PlanningJourneyTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.PlanningJourneyTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.adaptive.PlatformDurableRecoveryTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.PlatformDurableRecoveryTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 6,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.adaptive.PourquoiCheminToolContractTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.PourquoiCheminToolContractTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.adaptive.RecoveryIntegrationTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.RecoveryIntegrationTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.adaptive.RepositoryRestoreSafetyTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.RepositoryRestoreSafetyTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 8,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.adaptive.RestoreSafetyAuditTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.RestoreSafetyAuditTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 6,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.adaptive.RunSessionSheetJourneyTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.RunSessionSheetJourneyTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 1,
+          "failures": 1,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.adaptive.RunningBenchmarkJourneyTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.RunningBenchmarkJourneyTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 4,
+          "failures": 2,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.adaptive.RunningGoalsJourneyTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.RunningGoalsJourneyTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 2,
+          "failures": 2,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.adaptive.RunningOpponentJourneyTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.RunningOpponentJourneyTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.adaptive.SecurityAudit027IntegrationTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.SecurityAudit027IntegrationTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 8,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.adaptive.SecurityIntegrationTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.SecurityIntegrationTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.adaptive.SportJournalBackupReliabilityCampaignTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.SportJournalBackupReliabilityCampaignTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.adaptive.SportJournalJourneyTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.SportJournalJourneyTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 6,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.adaptive.TrustJourneyTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.TrustJourneyTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.adaptive.WeeklyBudgetsPersistenceTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.WeeklyBudgetsPersistenceTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.adaptive.WorkoutStudioAdvancedJourneyTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.WorkoutStudioAdvancedJourneyTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.adaptive.WorkoutStudioPersistenceTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.WorkoutStudioPersistenceTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 6,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.adaptive.WorkoutStudioSportJourneysTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.WorkoutStudioSportJourneysTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 3,
+          "failures": 2,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "missingClasses": [],
+      "staleExcluded": [],
+      "unexpectedFreshClasses": [],
+      "passing": false
+    },
+    {
+      "module": "exercise-visual-2027",
+      "task": ":exercise-visual-2027:test",
+      "taskOutcome": "EXECUTED",
+      "expectedClasses": [
+        "com.programmesport.visual.AuthoredRenderLock2027Test",
+        "com.programmesport.visual.D35B6AdmissionTest",
+        "com.programmesport.visual.IllustrationCoverage2027Test"
+      ],
+      "observed": [
+        {
+          "class": "com.programmesport.visual.AuthoredRenderLock2027Test",
+          "xml": "junit/exercise-visual-2027/TEST-com.programmesport.visual.AuthoredRenderLock2027Test.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.visual.D35B6AdmissionTest",
+          "xml": "junit/exercise-visual-2027/TEST-com.programmesport.visual.D35B6AdmissionTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.visual.IllustrationCoverage2027Test",
+          "xml": "junit/exercise-visual-2027/TEST-com.programmesport.visual.IllustrationCoverage2027Test.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "missingClasses": [],
+      "staleExcluded": [],
+      "unexpectedFreshClasses": [],
+      "passing": true
+    }
+  ],
+  "failures": [
+    {
+      "class": "com.programmesport.adaptive.AuditResetIntegrationTest",
+      "case": "erasingTheJournalAlsoClosesAndDiscardsAnUnvalidatedHealthForm",
+      "type": "java.lang.AssertionError",
+      "message": "java.lang.AssertionError: Failed: assertExists.\nReason: Expected exactly '1' node but could not find any node that satisfies: (Text + InputText + EditableText contains 'Donn\u00e9es locales effac\u00e9es. Le nettoyage du fond de carte reste incomplet ; ferme la carte puis r\u00e9essaie la r\u00e9initialisation.' (ignoreCase: false))\n"
+    },
+    {
+      "class": "com.programmesport.adaptive.DetailedBodyJourneyTest",
+      "case": "AdductorThenThighCanBeSelectedFromTheOverviewAndRestoredWithoutChangingTheSide[34]",
+      "type": "java.lang.IllegalStateException",
+      "message": "java.lang.IllegalStateException: Main looper can only be controlled from its thread in PAUSED mode"
+    },
+    {
+      "class": "com.programmesport.adaptive.DetailedBodyJourneyTest",
+      "case": "AdductorThenThighCanBeSelectedFromTheOverviewAndRestoredWithoutChangingTheSide",
+      "type": "java.lang.IllegalStateException",
+      "message": "java.lang.IllegalStateException: Main looper can only be controlled from its thread in PAUSED mode"
+    },
+    {
+      "class": "com.programmesport.adaptive.ExtendedRunningJourneyTest",
+      "case": "ShuttleScoreRequiresObservedStageAndShuttleThenKeepsALateAudioFaultAcrossRestore[34]",
+      "type": "java.lang.IllegalStateException",
+      "message": "java.lang.IllegalStateException: Main looper can only be controlled from its thread in PAUSED mode"
+    },
+    {
+      "class": "com.programmesport.adaptive.ExtendedRunningJourneyTest",
+      "case": "FortyTwoKmAcceptsClockNotationAndRestoresOneExactActivity[34]",
+      "type": "java.lang.IllegalStateException",
+      "message": "java.lang.IllegalStateException: Main looper can only be controlled from its thread in PAUSED mode"
+    },
+    {
+      "class": "com.programmesport.adaptive.ExtendedRunningJourneyTest",
+      "case": "ShuttleScoreRequiresObservedStageAndShuttleThenKeepsALateAudioFaultAcrossRestore",
+      "type": "java.lang.IllegalStateException",
+      "message": "java.lang.IllegalStateException: Main looper can only be controlled from its thread in PAUSED mode"
+    },
+    {
+      "class": "com.programmesport.adaptive.ExtendedRunningJourneyTest",
+      "case": "FortyTwoKmAcceptsClockNotationAndRestoresOneExactActivity",
+      "type": "java.lang.IllegalStateException",
+      "message": "java.lang.IllegalStateException: Main looper can only be controlled from its thread in PAUSED mode"
+    },
+    {
+      "class": "com.programmesport.adaptive.FeatureDiscoveryJourneyTest",
+      "case": "WeightSearchConvertsAnExplicitPairListToBoundsAndSurvivesBackupRestore[34]",
+      "type": "java.lang.IllegalStateException",
+      "message": "java.lang.IllegalStateException: Main looper can only be controlled from its thread in PAUSED mode"
+    },
+    {
+      "class": "com.programmesport.adaptive.FeatureDiscoveryJourneyTest",
+      "case": "WeightSearchConvertsAnExplicitPairListToBoundsAndSurvivesBackupRestore",
+      "type": "java.lang.IllegalStateException",
+      "message": "java.lang.IllegalStateException: Main looper can only be controlled from its thread in PAUSED mode"
+    },
+    {
+      "class": "com.programmesport.adaptive.GoalLifecycleJourneyTest",
+      "case": "DirectGoalCreationFrenchDeadlineFreeDistancePauseDeleteAndRestore[34]",
+      "type": "java.lang.IllegalStateException",
+      "message": "java.lang.IllegalStateException: Main looper can only be controlled from its thread in PAUSED mode"
+    },
+    {
+      "class": "com.programmesport.adaptive.GoalLifecycleJourneyTest",
+      "case": "DirectGoalCreationFrenchDeadlineFreeDistancePauseDeleteAndRestore",
+      "type": "java.lang.IllegalStateException",
+      "message": "java.lang.IllegalStateException: Main looper can only be controlled from its thread in PAUSED mode"
+    },
+    {
+      "class": "com.programmesport.adaptive.RunSessionSheetJourneyTest",
+      "case": "changingRunTypeInvalidatesAnEasyProposalAndMissingReferenceRefusesIntervals",
+      "type": "java.lang.AssertionError",
+      "message": "java.lang.AssertionError: Failed to assert the following: (Text + EditableText = [Aucun L\u00e9ger valide dans les 28 derniers jours ni Cooper complet, plat et valide dans les 56 derniers jours : aucune allure sp\u00e9cifique ne peut \u00eatre prescrite.\n\nVoie r\u00e9ellement disponible : passe un test Luc L\u00e9ger complet ou un Cooper de 12 min mesur\u00e9 sur terrain plat depuis Tests ; un 10 km chronom\u00e9tr\u00e9 fournit une r\u00e9f\u00e9rence plus directe.])\nSemantics of the node:\nNode #22882 at (l=20.0, t=1236.0, r=380.0, b=1548.0)px, Tag: 'session-change-blockers'\nText = '[Aucun L\u00e9ger valide dans les 28 derniers jours ni Cooper complet, plat et valide dans les 56 derniers jours : aucune allure sp\u00e9cifique ne peut \u00eatre prescrite.\n\nVoie r\u00e9ellement disponible : passe un test Luc L\u00e9ger complet ou un Cooper de 12 min mesur\u00e9 sur terrain plat depuis Tests ; un 10 km chronom\u00e9tr\u00e9 fournit une r\u00e9f\u00e9rence plus directe.\n\nLa course facile reste disponible : elle est toujours proposable prudemment, sans r\u00e9f\u00e9rence.]'\nActions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]\nHas 44 siblings\nSelector used: (TestTag = 'session-change-blockers')\n"
+    },
+    {
+      "class": "com.programmesport.adaptive.RunningBenchmarkJourneyTest",
+      "case": "FiveKmDistanceMustBeEnteredAndCorrectionUpdatesExactlyOneActivity[34]",
+      "type": "java.lang.IllegalStateException",
+      "message": "java.lang.IllegalStateException: Main looper can only be controlled from its thread in PAUSED mode"
+    },
+    {
+      "class": "com.programmesport.adaptive.RunningBenchmarkJourneyTest",
+      "case": "FiveKmDistanceMustBeEnteredAndCorrectionUpdatesExactlyOneActivity",
+      "type": "java.lang.IllegalStateException",
+      "message": "java.lang.IllegalStateException: Main looper can only be controlled from its thread in PAUSED mode"
+    },
+    {
+      "class": "com.programmesport.adaptive.RunningGoalsJourneyTest",
+      "case": "EightGoalsAreReachableAndLongTargetsSurviveRecreationEditAndBackupWithoutCreatingPerformance[34]",
+      "type": "java.lang.IllegalStateException",
+      "message": "java.lang.IllegalStateException: Main looper can only be controlled from its thread in PAUSED mode"
+    },
+    {
+      "class": "com.programmesport.adaptive.RunningGoalsJourneyTest",
+      "case": "EightGoalsAreReachableAndLongTargetsSurviveRecreationEditAndBackupWithoutCreatingPerformance",
+      "type": "java.lang.IllegalStateException",
+      "message": "java.lang.IllegalStateException: Main looper can only be controlled from its thread in PAUSED mode"
+    },
+    {
+      "class": "com.programmesport.adaptive.WorkoutStudioSportJourneysTest",
+      "case": "personalCombatRoundsUseTheSameLiveScreenTimersAndJournal",
+      "type": "java.lang.IllegalStateException",
+      "message": "java.lang.IllegalStateException: Main looper can only be controlled from its thread in PAUSED mode"
+    },
+    {
+      "class": "com.programmesport.adaptive.WorkoutStudioSportJourneysTest",
+      "case": "supervisedSchoolProducesOnlyTheThreePerformedTechnicalPassages",
+      "type": "java.lang.IllegalStateException",
+      "message": "java.lang.IllegalStateException: Main looper can only be controlled from its thread in PAUSED mode"
+    }
+  ],
+  "skips": [],
+  "extraTasks": {
+    ":app-ui:compileDebugAndroidTestKotlin": "EXECUTED",
+    ":app-ui:lintDebug": "EXECUTED"
+  },
+  "lint": {
+    "levels": {
+      "warning": 97
+    }
+  },
+  "deviceTestsExecuted": 0,
+  "sourceInputCount": 3131,
+  "collectedAtUtc": "2026-11-03T23:21:58.377563+00:00"
+}

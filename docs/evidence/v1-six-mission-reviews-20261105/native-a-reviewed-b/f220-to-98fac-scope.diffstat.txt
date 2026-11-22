@@ -1,0 +1,5 @@
+ .../adaptive/MapLibreRouteRenderer.kt              | 44 ++++++++++++---
+ .../com/programmesport/adaptive/NativeMap.kt       |  3 +-
+ .../adaptive/NativeMapCreationProbe.kt             | 63 ++++++++++++++++++++++
+ .../programmesport/adaptive/NativeMapLifecycle.kt  | 22 ++++++--
+ 4 files changed, 120 insertions(+), 12 deletions(-)

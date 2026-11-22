@@ -15,6 +15,7 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34, 35, 36], application = TestSportApplication::class)
 class LiveEditIntegrationTest {
+    @get:org.junit.Rule val restoreOwner=RestoreBackupOwnerRule()
     @Test
     fun replacementRoundTripKeepsAllRawVersionsActualAndFrozenRest() = runBlocking {
         val db =
@@ -105,7 +106,9 @@ class LiveEditIntegrationTest {
             assertEquals(2, beforeReplay.entries.count { it.kind == "session" })
             val inspected = Journal.inspect(Codec.json.encodeToString(beforeReplay))
             repo.reset()
-            repo.restore(inspected)
+            restoreOwner.attach(db)
+            val restoreReceipt=repo.restore(inspected)
+            assertAuthenticatedRestore(repo,restoreReceipt,inspected.entries,emptyList())
             assertEquals(live, Snapshot(repo.current(), true).live)
             repo.act(
                 Action("undo", "s", ActionKind.UNDO_PLAN_EDIT, 4000, 4000, "boot"),

@@ -10,20 +10,20 @@ class TraceDeletionReceptionTest {
         val s = TraceDeletion.of(JournalLink2027.NOT_IN_JOURNAL)
         assertEquals("Supprimer la sortie", s.buttonFr)
         assertTrue(s.bodyFr.contains("distance, durée et trace GPS"))
-        assertTrue(s.bodyFr.contains("pas dans votre journal"))
+        assertTrue(s.bodyFr.contains("pas dans ton journal"))
         assertEquals("Ajouter d'abord au journal sportif", s.addFirstFr)
         assertEquals("Annuler", s.cancelFr)
     }
     @Test fun aLinkedActivityStaysInTheJournalWhenItsTraceIsDeleted() {
         val s = TraceDeletion.of(JournalLink2027.IN_JOURNAL)
         assertEquals("Supprimer la trace GPS", s.buttonFr)
-        assertTrue(s.bodyFr.contains("Votre activité reste au journal"))
+        assertTrue(s.bodyFr.contains("Ton activité reste au journal"))
         assertTrue(s.bodyFr.contains("Trace GPS absente de cet appareil"))
         assertEquals(null, s.addFirstFr)
     }
     @Test fun anAlreadyRemovedActivityIsNeverSilentlyAddedBackOrPromisedPermanentDeletion() {
         val s = TraceDeletion.of(JournalLink2027.REMOVED)
-        assertTrue(s.bodyFr.contains("n'est plus dans votre journal"))
+        assertTrue(s.bodyFr.contains("n'est plus dans ton journal"))
         assertEquals(null, s.addFirstFr)
         JournalLink2027.entries.forEach {
             val scene = TraceDeletion.of(it)

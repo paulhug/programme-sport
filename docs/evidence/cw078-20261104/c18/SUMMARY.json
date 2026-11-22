@@ -1,0 +1,98 @@
+{
+  "base": "92d675cde63757bddeafac23be6945515065e56d",
+  "claude": "196cb13 (CW078, comments6624898653/6626884976)",
+  "patch_sha256": "c99cc3de12591c5b46d801725d57f79b23e9ee451e78a2badb3821edfc30cf3e",
+  "files": [
+    {
+      "path": "app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeChaptersPerformanceDeviceTest.kt",
+      "before_sha256": "8d2f71c983cfbfa190d2b9f7272c0c0efeb00a63ae65f9b49a4eb22e2ce2f229",
+      "after_sha256": "72d7ab1e7ddbdd67528b0680cfad69f24a0f44daa8df8523dd08e9908adbe62b"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/Chapters2027.kt",
+      "before_sha256": "af49285dbc408ba5bf130016b05bd671b054c6cf7cb23e3afe97eb7820e8b12c",
+      "after_sha256": "c48eb3d2e4120c2a1f63f4818a8c056ded88f12d06c11bf9ca6b0898278a9e9f"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt",
+      "before_sha256": "93c02185bba78f317018d25bca60ac8d3045e16fa635f9202baef8fa91796d4d",
+      "after_sha256": "e96649b2b7850b68399db7dab796f96a5e111f4feab12fcd5a4c32e480e1ef0d"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/SelfHost2027.kt",
+      "before_sha256": "3978cc7aeb1bb0a4f3b9d0267941e5e51be64da938c95bae0f7217ea10602f08",
+      "after_sha256": "de25fe32a176ec21a47b9d40fd6c2c81dab65dede1688e5dad20fcc8c8d68218"
+    },
+    {
+      "path": "experience-2027/src/main/kotlin/com/programmesport/experience/chapters/Chapters.kt",
+      "before_sha256": "f8b7b58c1b8b66350311c6db9c4906bbcfe74e747876d054e7a7aa056c8fde0e",
+      "after_sha256": "7af1ae4458340d33bc26d336eabf76e1e94e9652b33e65097ff3d20c76b8f3a5"
+    },
+    {
+      "path": "experience-2027/src/test/kotlin/com/programmesport/experience/chapters/ChaptersProjectionTest.kt",
+      "before_sha256": null,
+      "after_sha256": "9edaa23ca7d1ba82d568f15493309c7faebe3df6bdbd8ce891c82c00c57a3031"
+    },
+    {
+      "path": "tools/native-durability/c14_c18_receipt.py",
+      "before_sha256": "0037a581fa24eeb4c8e503e3e1ff236f0df220ca4c3d55163bce0a6e561d1366",
+      "after_sha256": "524abab391d82c23680d4696367c04793325122c34989a180456a18ea2f1e2ce"
+    },
+    {
+      "path": "tools/native-durability/test_c14_c18_receipt.py",
+      "before_sha256": "273001af9bb89c6b03d35d785d9cac6d7c09c082b0ab5d959af4e52f8a98351f",
+      "after_sha256": "84d46d84a8f0eaff5758e142a4c7be1c9ebfe4c5ffd3638267b25b2ce978f72a"
+    }
+  ],
+  "cli": {
+    "compile_returncode": 0,
+    "test_returncode": 0,
+    "tests": 23,
+    "classes": [
+      "ChaptersProjectionTest",
+      "ChaptersEquivalenceTest",
+      "ChaptersIntegrationEquivalenceTest",
+      "ChaptersBenchmarkTest",
+      "ChaptersLongJournalTest"
+    ],
+    "real_production_compiled": "Chapters.kt complete, against actual module jars",
+    "pinned_inputs_unchanged": true,
+    "scope": "Only CORE compiled. Two later UI-only edits add bookPreparedByHost duplicate-read guard; UI/native compilation NOT executed."
+  },
+  "python": {
+    "tests": 10,
+    "failures": 0,
+    "scope": "C14/C18 receipt validator; exact current-year gallery6years61months, former5/60 rejected"
+  },
+  "host_only_ns": {
+    "initial_projection": 156994936,
+    "raw_repeats": [
+      61831511,
+      63962000,
+      40500577
+    ],
+    "projection_repeats": [
+      29788689,
+      28302406,
+      12551943
+    ]
+  },
+  "physical": {
+    "first_10k_source7a_ms": 622,
+    "repeat_source7a_ms": "583.6–605.2",
+    "goal_ms": 250,
+    "new_s21_measurement": false,
+    "goal_acquired": false
+  },
+  "pending": [
+    "Root compile app+AndroidTest, ChaptersJourneyTest, Lint proportionate batch",
+    "Next physical C18: all original raw readings plus separately named projection timings; gallery gestures/FPS remain physical pending"
+  ],
+  "limits": [
+    "No persistent aggregate/schema18/backup change",
+    "Projection performs full global moments/day preparation, reuses exact unchanged period aggregates; not an O(1) incremental journal index",
+    "First-ever cold 10k computation remains; early opening depends on host projection completed before navigation",
+    "No cached old-world details presented as fresh; changed world resets Story detail state",
+    "Python/CORE source tests are qualified; app/native source changes remain uncompiled by this agent"
+  ]
+}

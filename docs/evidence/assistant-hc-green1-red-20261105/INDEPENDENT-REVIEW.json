@@ -1,0 +1,23 @@
+{
+  "checkedUtc": "2026-11-05T05:04:04.818650+00:00",
+  "verdict": "FAVORABLE_ORIGINAL_FAILED_GREEN_ARCHIVE",
+  "archiveSha256": "2f11bc40187bfb38567a5cb820628b6eb0f4c9eb79893ba021e9ef9ec600cbb4",
+  "source": "ef7c94c50e6d14c6e36a0a09f562e5910410d63d",
+  "membersVerifiedAgainstOrigins": 28,
+  "actualXmlCases": 3,
+  "counts": {
+    "PASS": 1,
+    "FAIL": 2,
+    "ERROR": 0,
+    "SKIP": 0
+  },
+  "gatePassed": false,
+  "nativeCompileLint": "EXECUTED,fresh,0errors98warnings8hints",
+  "failureBoundary": "TwoAssistantcases failpostclickline43; requiredaccessibleContentDescription/Role/OnClick present/reached, notcompletejourneyPASS",
+  "hcBoundary": "OneactualHCcasePASS",
+  "limits": [
+    "Manualclockcause remains hypothesispendingmixedruntime; no newproductcauseclaimed",
+    "Originalgatefalse andcausalprerequisites unchanged, no compositeglobalqualification",
+    "No newrun/poll/Gradle/ADB/rootedit"
+  ]
+}

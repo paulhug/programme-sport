@@ -1,0 +1,227 @@
+{
+  "derivative": true,
+  "originalArtifactApiDigest": "sha256:44776d6f7e5ca2499d478699e47028d984c5f3c4e8223e1bae340dece25d07ac",
+  "originalArtifactId": 13388647859,
+  "originalRun": 41964683975,
+  "originalOutsideGit": true,
+  "mapping": "only programme-sport/programme-sport/build/reports/ -> reports/; _temp/ unchanged",
+  "payloads": [
+    {
+      "originalPath": "programme-sport/programme-sport/build/reports/native-compose-api35-ci/00-02a9f791-0/checkout.json",
+      "derivedPath": "reports/native-compose-api35-ci/00-02a9f791-0/checkout.json",
+      "bytes": 53771,
+      "sha256": "b256609d606e5befc24c574e06b183500e360ca2c84df204384e0c7921942abc"
+    },
+    {
+      "originalPath": "programme-sport/programme-sport/build/reports/native-compose-api35-ci/00-02a9f791-0/commands.log",
+      "derivedPath": "reports/native-compose-api35-ci/00-02a9f791-0/commands.log",
+      "bytes": 124943,
+      "sha256": "aacccf64c1207a439888224ef06162fec3220bb61578c0f82e03611e92c06104"
+    },
+    {
+      "originalPath": "programme-sport/programme-sport/build/reports/native-compose-api35-ci/00-02a9f791-0/emulator-features.txt",
+      "derivedPath": "reports/native-compose-api35-ci/00-02a9f791-0/emulator-features.txt",
+      "bytes": 4047,
+      "sha256": "50a26f79b2e52c2e63c750ad4e382ea668f0a6d7ad1d348cc0ff8a457788061f"
+    },
+    {
+      "originalPath": "programme-sport/programme-sport/build/reports/native-compose-api35-ci/00-02a9f791-0/emulator.log",
+      "derivedPath": "reports/native-compose-api35-ci/00-02a9f791-0/emulator.log",
+      "bytes": 9600,
+      "sha256": "96dde7cc3b60318abba39b93c00406686de0406dbe2a3bd29700f85290e94987"
+    },
+    {
+      "originalPath": "programme-sport/programme-sport/build/reports/native-compose-api35-ci/00-02a9f791-0/history.json",
+      "derivedPath": "reports/native-compose-api35-ci/00-02a9f791-0/history.json",
+      "bytes": 415,
+      "sha256": "08ed95abada762f26a5f5bf42f97aa737725430baaba2ad8f166958148ee0bdb"
+    },
+    {
+      "originalPath": "programme-sport/programme-sport/build/reports/native-compose-api35-ci/00-02a9f791-0/instrumentation.txt",
+      "derivedPath": "reports/native-compose-api35-ci/00-02a9f791-0/instrumentation.txt",
+      "bytes": 1432,
+      "sha256": "68702a44ab8c18adab646c22988ac12b1eba28da2351b037fc0f6688783c94d7"
+    },
+    {
+      "originalPath": "programme-sport/programme-sport/build/reports/native-compose-api35-ci/00-02a9f791-0/logcat.txt",
+      "derivedPath": "reports/native-compose-api35-ci/00-02a9f791-0/logcat.txt",
+      "bytes": 203738,
+      "sha256": "e333fc49015d0343793658b88c841f4baf7c7b4d7e7ecd7457eaf1b6da14fccd"
+    },
+    {
+      "originalPath": "programme-sport/programme-sport/build/reports/native-compose-api35-ci/00-02a9f791-0/post-build-disk.json",
+      "derivedPath": "reports/native-compose-api35-ci/00-02a9f791-0/post-build-disk.json",
+      "bytes": 434,
+      "sha256": "4b9a2d481fcaa301953a753416de3105cb1e67736c6074d057f533477fbff80e"
+    },
+    {
+      "originalPath": "programme-sport/programme-sport/build/reports/native-compose-api35-ci/00-02a9f791-0/pre-boot-kvm.json",
+      "derivedPath": "reports/native-compose-api35-ci/00-02a9f791-0/pre-boot-kvm.json",
+      "bytes": 1275,
+      "sha256": "921ab4b64783d3f435a62e1969f8f17f6dba5f51dc3086ac5f8dea6495618f81"
+    },
+    {
+      "originalPath": "programme-sport/programme-sport/build/reports/native-compose-api35-ci/01-02a9f791-1/commands.log",
+      "derivedPath": "reports/native-compose-api35-ci/01-02a9f791-1/commands.log",
+      "bytes": 1208,
+      "sha256": "6ab4c290b1f27565c04f39a1cdea42c52471be3c90ad938aee0f839d83607d25"
+    },
+    {
+      "originalPath": "programme-sport/programme-sport/build/reports/native-compose-api35-ci/01-02a9f791-1/emulator-features.txt",
+      "derivedPath": "reports/native-compose-api35-ci/01-02a9f791-1/emulator-features.txt",
+      "bytes": 4047,
+      "sha256": "50a26f79b2e52c2e63c750ad4e382ea668f0a6d7ad1d348cc0ff8a457788061f"
+    },
+    {
+      "originalPath": "programme-sport/programme-sport/build/reports/native-compose-api35-ci/01-02a9f791-1/emulator.log",
+      "derivedPath": "reports/native-compose-api35-ci/01-02a9f791-1/emulator.log",
+      "bytes": 9243,
+      "sha256": "82355deca0f6fd2ca2010d8cfa8b7093e310b4c61bea77542064ef0d0ad50fa9"
+    },
+    {
+      "originalPath": "programme-sport/programme-sport/build/reports/native-compose-api35-ci/01-02a9f791-1/instrumentation.txt",
+      "derivedPath": "reports/native-compose-api35-ci/01-02a9f791-1/instrumentation.txt",
+      "bytes": 1432,
+      "sha256": "32c760b42d1b634860fb98860e95b524e7d79d25a9fb76ba5579959f2ec93f11"
+    },
+    {
+      "originalPath": "programme-sport/programme-sport/build/reports/native-compose-api35-ci/01-02a9f791-1/logcat.txt",
+      "derivedPath": "reports/native-compose-api35-ci/01-02a9f791-1/logcat.txt",
+      "bytes": 174654,
+      "sha256": "ff9e658c2f07894831d74c8441cd3083fda9d1956b41571b77cde8bfcb7ccbfb"
+    },
+    {
+      "originalPath": "programme-sport/programme-sport/build/reports/native-compose-api35-ci/01-02a9f791-1/post-build-disk.json",
+      "derivedPath": "reports/native-compose-api35-ci/01-02a9f791-1/post-build-disk.json",
+      "bytes": 434,
+      "sha256": "6579517a152a69c5c941fdb23459a369dea0d32651ab1c1297837e722bd8c896"
+    },
+    {
+      "originalPath": "programme-sport/programme-sport/build/reports/native-compose-api35-ci/01-02a9f791-1/pre-boot-kvm.json",
+      "derivedPath": "reports/native-compose-api35-ci/01-02a9f791-1/pre-boot-kvm.json",
+      "bytes": 1194,
+      "sha256": "839df59d5626883af39b6c949ff8cbe6f2281ee81707c6fd701b638756da67d0"
+    },
+    {
+      "originalPath": "programme-sport/programme-sport/build/reports/native-compose-api35-ci/02-f220864f-0/checkout.json",
+      "derivedPath": "reports/native-compose-api35-ci/02-f220864f-0/checkout.json",
+      "bytes": 53771,
+      "sha256": "15721dbffcb680e15bb08d0b6fb08942a3284eada393d65fb3bb380b299b6cb2"
+    },
+    {
+      "originalPath": "programme-sport/programme-sport/build/reports/native-compose-api35-ci/02-f220864f-0/commands.log",
+      "derivedPath": "reports/native-compose-api35-ci/02-f220864f-0/commands.log",
+      "bytes": 124084,
+      "sha256": "5c40c727962e53f7dfb58c67a133d7c33271829bcdc3ffc99225d76f8bb7b9b4"
+    },
+    {
+      "originalPath": "programme-sport/programme-sport/build/reports/native-compose-api35-ci/02-f220864f-0/emulator-features.txt",
+      "derivedPath": "reports/native-compose-api35-ci/02-f220864f-0/emulator-features.txt",
+      "bytes": 4047,
+      "sha256": "50a26f79b2e52c2e63c750ad4e382ea668f0a6d7ad1d348cc0ff8a457788061f"
+    },
+    {
+      "originalPath": "programme-sport/programme-sport/build/reports/native-compose-api35-ci/02-f220864f-0/emulator.log",
+      "derivedPath": "reports/native-compose-api35-ci/02-f220864f-0/emulator.log",
+      "bytes": 9245,
+      "sha256": "228cb6078418052330efcba7ee615c4e164767230ce16be2aff1df31ae3fbc8e"
+    },
+    {
+      "originalPath": "programme-sport/programme-sport/build/reports/native-compose-api35-ci/02-f220864f-0/history.json",
+      "derivedPath": "reports/native-compose-api35-ci/02-f220864f-0/history.json",
+      "bytes": 415,
+      "sha256": "08ed95abada762f26a5f5bf42f97aa737725430baaba2ad8f166958148ee0bdb"
+    },
+    {
+      "originalPath": "programme-sport/programme-sport/build/reports/native-compose-api35-ci/02-f220864f-0/instrumentation.txt",
+      "derivedPath": "reports/native-compose-api35-ci/02-f220864f-0/instrumentation.txt",
+      "bytes": 1432,
+      "sha256": "100e193888242ee7d212a43c10f95b0f342524cb6e462a1f35cb068e7f61a1d0"
+    },
+    {
+      "originalPath": "programme-sport/programme-sport/build/reports/native-compose-api35-ci/02-f220864f-0/logcat.txt",
+      "derivedPath": "reports/native-compose-api35-ci/02-f220864f-0/logcat.txt",
+      "bytes": 212465,
+      "sha256": "2a22ac2ce190bd03bae5f26c6e758abd8d9b17f100974af7d58b7aac03a00b6c"
+    },
+    {
+      "originalPath": "programme-sport/programme-sport/build/reports/native-compose-api35-ci/02-f220864f-0/post-build-disk.json",
+      "derivedPath": "reports/native-compose-api35-ci/02-f220864f-0/post-build-disk.json",
+      "bytes": 434,
+      "sha256": "9cbe0078a930ed2c444e0d6d8ed99cfa80e861bc33c8b637d8e1bf537b7b0651"
+    },
+    {
+      "originalPath": "programme-sport/programme-sport/build/reports/native-compose-api35-ci/02-f220864f-0/pre-boot-kvm.json",
+      "derivedPath": "reports/native-compose-api35-ci/02-f220864f-0/pre-boot-kvm.json",
+      "bytes": 1194,
+      "sha256": "839df59d5626883af39b6c949ff8cbe6f2281ee81707c6fd701b638756da67d0"
+    },
+    {
+      "originalPath": "programme-sport/programme-sport/build/reports/native-compose-api35-ci/03-f220864f-1/commands.log",
+      "derivedPath": "reports/native-compose-api35-ci/03-f220864f-1/commands.log",
+      "bytes": 1208,
+      "sha256": "5471033e8b8e9b5de2f14b9436cf3062e700be90d9ce1b71fa085f227c71d7ae"
+    },
+    {
+      "originalPath": "programme-sport/programme-sport/build/reports/native-compose-api35-ci/03-f220864f-1/emulator-features.txt",
+      "derivedPath": "reports/native-compose-api35-ci/03-f220864f-1/emulator-features.txt",
+      "bytes": 4047,
+      "sha256": "50a26f79b2e52c2e63c750ad4e382ea668f0a6d7ad1d348cc0ff8a457788061f"
+    },
+    {
+      "originalPath": "programme-sport/programme-sport/build/reports/native-compose-api35-ci/03-f220864f-1/emulator.log",
+      "derivedPath": "reports/native-compose-api35-ci/03-f220864f-1/emulator.log",
+      "bytes": 9245,
+      "sha256": "cf3d48800303b75bb5f78b09e885100fb6ff80a87846201f0cc6e079a7e37dbf"
+    },
+    {
+      "originalPath": "programme-sport/programme-sport/build/reports/native-compose-api35-ci/03-f220864f-1/instrumentation.txt",
+      "derivedPath": "reports/native-compose-api35-ci/03-f220864f-1/instrumentation.txt",
+      "bytes": 1432,
+      "sha256": "0905397be7e742d10dea0bc0676f1028b3eee0c574ab7e05215aeb88817a3aea"
+    },
+    {
+      "originalPath": "programme-sport/programme-sport/build/reports/native-compose-api35-ci/03-f220864f-1/logcat.txt",
+      "derivedPath": "reports/native-compose-api35-ci/03-f220864f-1/logcat.txt",
+      "bytes": 176936,
+      "sha256": "e33aa31f4bc45357e9ff4ab5f7c54d1f1d59ced2b0e2a3391faffd2a3b87ef2b"
+    },
+    {
+      "originalPath": "programme-sport/programme-sport/build/reports/native-compose-api35-ci/03-f220864f-1/post-build-disk.json",
+      "derivedPath": "reports/native-compose-api35-ci/03-f220864f-1/post-build-disk.json",
+      "bytes": 434,
+      "sha256": "af6a9e20347781f2119ed5d8b529d2a2c620580bf180d30282463aef3c0f1961"
+    },
+    {
+      "originalPath": "programme-sport/programme-sport/build/reports/native-compose-api35-ci/03-f220864f-1/pre-boot-kvm.json",
+      "derivedPath": "reports/native-compose-api35-ci/03-f220864f-1/pre-boot-kvm.json",
+      "bytes": 1194,
+      "sha256": "839df59d5626883af39b6c949ff8cbe6f2281ee81707c6fd701b638756da67d0"
+    },
+    {
+      "originalPath": "programme-sport/programme-sport/build/reports/native-compose-api35-ci/summary.json",
+      "derivedPath": "reports/native-compose-api35-ci/summary.json",
+      "bytes": 9565,
+      "sha256": "9347f55d62300a699ec6642bbc90f94316fad2a0e5a5992557270c560ef21dbe"
+    },
+    {
+      "originalPath": "_temp/native-compose-api35-checkout.json",
+      "derivedPath": "_temp/native-compose-api35-checkout.json",
+      "bytes": 53771,
+      "sha256": "bff735802d10810b46deafc44251969f9f0cb06c872da7464198c39d9437f929"
+    },
+    {
+      "originalPath": "_temp/native-compose-api35-history.json",
+      "derivedPath": "_temp/native-compose-api35-history.json",
+      "bytes": 415,
+      "sha256": "08ed95abada762f26a5f5bf42f97aa737725430baaba2ad8f166958148ee0bdb"
+    },
+    {
+      "originalPath": "_temp/native-compose-api35-space-before-build.json",
+      "derivedPath": "_temp/native-compose-api35-space-before-build.json",
+      "bytes": 886,
+      "sha256": "f24b525a16efc76096ea94c798731c9ff06f066f7f74f1e8d7706071e81a3ea8"
+    }
+  ],
+  "derivedZipSha256": "27c8e0f50326472ebb5cbec83546ac42402fa29fb29ad6d78181191b3f4645dd"
+}

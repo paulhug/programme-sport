@@ -1,0 +1,51 @@
+--- a/exercise-visual-2027/src/test/kotlin/com/programmesport/visual/AuthoredRenderLock2027Test.kt
++++ b/exercise-visual-2027/src/test/kotlin/com/programmesport/visual/AuthoredRenderLock2027Test.kt
+@@ -4,6 +4,8 @@
+ import com.programmesport.anatomy.AnatomySvg2027
+ import com.programmesport.anatomy.AnatomyTheme
+ import com.programmesport.anatomy.AnatomyV2
++import kotlinx.serialization.json.Json
++import kotlinx.serialization.json.jsonObject
+ import org.junit.Assert.assertEquals
+ import org.junit.Assert.assertTrue
+ import org.junit.Test
+@@ -37,6 +39,18 @@
+         val lotLcl38 = AuthoredRenderLock2027.read("authored-render-lock-lcl38.json")
+         assertEquals(9, lotLcl36.size)
+         assertEquals(7, lotLcl38.size)
++        // D35 uses its separately reviewed exact SVG hashes, checked by D35B6AdmissionTest.
++        // Include that existing lock in exhaustive admission accounting without regenerating either format.
++        val d35Lock = javaClass.getResourceAsStream("/d35-b6-render-lock.json")!!.bufferedReader().use {
++            Json.parseToJsonElement(it.readText()).jsonObject
++        }
++        val d35Ids = setOf("hamstring_stretch", "adductor_straddle_stretch", "couch_stretch", "downhill_walk")
++        val expectedD35Keys = d35Ids.flatMap { id ->
++            listOf("light", "dark").flatMap { theme ->
++                listOf("step-0", "step-1", "step-2", "step-3", "thumb").map { frame -> "$id/$theme/$frame.svg" }
++            }
++        }.toSet()
++        assertEquals("all D35 reviewed phases and thumbnails are locked", expectedD35Keys, d35Lock.keys)
+         val additional = lcl25 + lotC + lot2 + lotD1 + lotD2
+         val now = AuthoredRenderLock2027.compute()
+         assertEquals(80, historical.size)
+@@ -46,9 +60,9 @@
+         assertEquals(8, lotD1.size)
+         assertEquals(16, lotD2.size)
+         assertEquals(2, lotLcl34.size)
+-        val lots = listOf(historical.keys, lcl25.keys, lotC.keys, lot2.keys, lotD1.keys, lotD2.keys, lotLcl34.keys, lotLcl36.keys, lotLcl38.keys)
++        val lots = listOf(historical.keys, lcl25.keys, lotC.keys, lot2.keys, lotD1.keys, lotD2.keys, lotLcl34.keys, lotLcl36.keys, lotLcl38.keys, d35Ids)
+         assertEquals("aucune posture dans deux verrous", lots.sumOf { it.size }, lots.flatten().toSet().size)
+-        assertEquals(historical.keys + additional.keys + lotLcl34.keys + lotLcl36.keys + lotLcl38.keys, now.keys)
++        assertEquals(historical.keys + additional.keys + lotLcl34.keys + lotLcl36.keys + lotLcl38.keys + d35Ids, now.keys)
+         (lotLcl34 + lotLcl36 + lotLcl38).forEach { (id, steps) ->
+             assertEquals(id, steps.keys, now.getValue(id).keys)
+             steps.forEach { (step, signature) ->
+@@ -57,7 +71,7 @@
+         }
+         val admitted = IllustrationReview2027.postureEntries.filterValues { it.show == IllustrationShow.AUTHORED }.keys
+         // Reception is complete: every shipped pose must be admitted and locked.
+-        assertEquals(historical.keys + additional.keys + lotLcl34.keys + lotLcl36.keys + lotLcl38.keys, admitted)
++        assertEquals(historical.keys + additional.keys + lotLcl34.keys + lotLcl36.keys + lotLcl38.keys + d35Ids, admitted)
+         additional.forEach { (id, steps) ->
+             assertEquals(id, steps.keys, now.getValue(id).keys)
+             steps.forEach { (step, signature) -> assertTrue("$id/$step a changé depuis sa revue", AuthoredRenderLock2027.same(signature, now.getValue(id).getValue(step))) }

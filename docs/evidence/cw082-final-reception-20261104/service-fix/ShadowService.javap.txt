@@ -1,0 +1,244 @@
+Compiled from "ShadowService.java"
+public class org.robolectric.shadows.ShadowService extends org.robolectric.shadows.ShadowContextWrapper {
+  android.app.Service realService;
+
+  private int lastForegroundNotificationId;
+
+  private android.app.Notification lastForegroundNotification;
+
+  private boolean lastForegroundNotificationAttached;
+
+  private boolean selfStopped;
+
+  private boolean foregroundStopped;
+
+  private boolean notificationShouldRemoved;
+
+  private java.lang.Exception exceptionForStartForeground;
+
+  private int stopSelfId;
+
+  private int stopSelfResultId;
+
+  private int foregroundServiceType;
+
+  public org.robolectric.shadows.ShadowService();
+    Code:
+       0: aload_0
+       1: invokespecial #1                  // Method org/robolectric/shadows/ShadowContextWrapper."<init>":()V
+       4: aload_0
+       5: iconst_0
+       6: putfield      #7                  // Field lastForegroundNotificationAttached:Z
+       9: aload_0
+      10: iconst_0
+      11: putfield      #13                 // Field selfStopped:Z
+      14: aload_0
+      15: aconst_null
+      16: putfield      #16                 // Field exceptionForStartForeground:Ljava/lang/Exception;
+      19: return
+
+  protected void onDestroy();
+    Code:
+       0: aload_0
+       1: getfield      #7                  // Field lastForegroundNotificationAttached:Z
+       4: ifeq          16
+       7: aload_0
+       8: iconst_0
+       9: putfield      #7                  // Field lastForegroundNotificationAttached:Z
+      12: aload_0
+      13: invokevirtual #20                 // Method removeForegroundNotification:()V
+      16: return
+
+  protected void stopSelf();
+    Code:
+       0: aload_0
+       1: iconst_1
+       2: putfield      #13                 // Field selfStopped:Z
+       5: return
+
+  protected void stopSelf(int);
+    Code:
+       0: aload_0
+       1: iconst_1
+       2: putfield      #13                 // Field selfStopped:Z
+       5: aload_0
+       6: iload_1
+       7: putfield      #23                 // Field stopSelfId:I
+      10: return
+
+  protected boolean stopSelfResult(int);
+    Code:
+       0: aload_0
+       1: iconst_1
+       2: putfield      #13                 // Field selfStopped:Z
+       5: aload_0
+       6: iload_1
+       7: putfield      #27                 // Field stopSelfResultId:I
+      10: iconst_1
+      11: ireturn
+
+  protected void startForeground(int, android.app.Notification) throws java.lang.Exception;
+    Code:
+       0: aload_0
+       1: getfield      #16                 // Field exceptionForStartForeground:Ljava/lang/Exception;
+       4: ifnull        12
+       7: aload_0
+       8: getfield      #16                 // Field exceptionForStartForeground:Ljava/lang/Exception;
+      11: athrow
+      12: aload_0
+      13: iconst_0
+      14: putfield      #30                 // Field foregroundStopped:Z
+      17: aload_0
+      18: iload_1
+      19: putfield      #33                 // Field lastForegroundNotificationId:I
+      22: aload_0
+      23: aload_2
+      24: putfield      #36                 // Field lastForegroundNotification:Landroid/app/Notification;
+      27: aload_0
+      28: iconst_1
+      29: putfield      #7                  // Field lastForegroundNotificationAttached:Z
+      32: aload_2
+      33: dup
+      34: getfield      #40                 // Field android/app/Notification.flags:I
+      37: bipush        64
+      39: ior
+      40: putfield      #40                 // Field android/app/Notification.flags:I
+      43: invokestatic  #45                 // Method org/robolectric/RuntimeEnvironment.getApplication:()Landroid/app/Application;
+      46: ldc           #53                 // String notification
+      48: invokevirtual #55                 // Method android/app/Application.getSystemService:(Ljava/lang/String;)Ljava/lang/Object;
+      51: checkcast     #61                 // class android/app/NotificationManager
+      54: astore_3
+      55: aload_3
+      56: iload_1
+      57: aload_2
+      58: invokevirtual #63                 // Method android/app/NotificationManager.notify:(ILandroid/app/Notification;)V
+      61: aload_0
+      62: iconst_0
+      63: putfield      #67                 // Field foregroundServiceType:I
+      66: return
+
+  protected void startForeground(int, android.app.Notification, int) throws java.lang.Exception;
+    Code:
+       0: aload_0
+       1: iload_1
+       2: aload_2
+       3: invokevirtual #70                 // Method startForeground:(ILandroid/app/Notification;)V
+       6: aload_0
+       7: iload_3
+       8: putfield      #67                 // Field foregroundServiceType:I
+      11: return
+
+  protected void stopForeground(boolean);
+    Code:
+       0: aload_0
+       1: iconst_1
+       2: putfield      #30                 // Field foregroundStopped:Z
+       5: aload_0
+       6: iload_1
+       7: putfield      #73                 // Field notificationShouldRemoved:Z
+      10: iload_1
+      11: ifeq          18
+      14: aload_0
+      15: invokevirtual #20                 // Method removeForegroundNotification:()V
+      18: return
+
+  protected int getForegroundServiceType();
+    Code:
+       0: aload_0
+       1: getfield      #67                 // Field foregroundServiceType:I
+       4: ireturn
+
+  protected void stopForeground(int);
+    Code:
+       0: iload_1
+       1: iconst_2
+       2: iand
+       3: ifeq          11
+       6: aload_0
+       7: iconst_0
+       8: putfield      #7                  // Field lastForegroundNotificationAttached:Z
+      11: aload_0
+      12: iload_1
+      13: iconst_1
+      14: iand
+      15: ifeq          22
+      18: iconst_1
+      19: goto          23
+      22: iconst_0
+      23: invokevirtual #78                 // Method stopForeground:(Z)V
+      26: return
+
+  private void removeForegroundNotification();
+    Code:
+       0: invokestatic  #45                 // Method org/robolectric/RuntimeEnvironment.getApplication:()Landroid/app/Application;
+       3: ldc           #53                 // String notification
+       5: invokevirtual #55                 // Method android/app/Application.getSystemService:(Ljava/lang/String;)Ljava/lang/Object;
+       8: checkcast     #61                 // class android/app/NotificationManager
+      11: astore_1
+      12: aload_1
+      13: aload_0
+      14: getfield      #33                 // Field lastForegroundNotificationId:I
+      17: invokevirtual #82                 // Method android/app/NotificationManager.cancel:(I)V
+      20: aload_0
+      21: aconst_null
+      22: putfield      #36                 // Field lastForegroundNotification:Landroid/app/Notification;
+      25: aload_0
+      26: iconst_0
+      27: putfield      #7                  // Field lastForegroundNotificationAttached:Z
+      30: return
+
+  public int getLastForegroundNotificationId();
+    Code:
+       0: aload_0
+       1: getfield      #33                 // Field lastForegroundNotificationId:I
+       4: ireturn
+
+  public android.app.Notification getLastForegroundNotification();
+    Code:
+       0: aload_0
+       1: getfield      #36                 // Field lastForegroundNotification:Landroid/app/Notification;
+       4: areturn
+
+  public boolean isLastForegroundNotificationAttached();
+    Code:
+       0: aload_0
+       1: getfield      #7                  // Field lastForegroundNotificationAttached:Z
+       4: ireturn
+
+  public boolean isStoppedBySelf();
+    Code:
+       0: aload_0
+       1: getfield      #13                 // Field selfStopped:Z
+       4: ireturn
+
+  public boolean isForegroundStopped();
+    Code:
+       0: aload_0
+       1: getfield      #30                 // Field foregroundStopped:Z
+       4: ireturn
+
+  public boolean getNotificationShouldRemoved();
+    Code:
+       0: aload_0
+       1: getfield      #73                 // Field notificationShouldRemoved:Z
+       4: ireturn
+
+  public int getStopSelfId();
+    Code:
+       0: aload_0
+       1: getfield      #23                 // Field stopSelfId:I
+       4: ireturn
+
+  public int getStopSelfResultId();
+    Code:
+       0: aload_0
+       1: getfield      #27                 // Field stopSelfResultId:I
+       4: ireturn
+
+  public void setThrowInStartForeground(java.lang.Exception);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: putfield      #16                 // Field exceptionForStartForeground:Ljava/lang/Exception;
+       5: return
+}

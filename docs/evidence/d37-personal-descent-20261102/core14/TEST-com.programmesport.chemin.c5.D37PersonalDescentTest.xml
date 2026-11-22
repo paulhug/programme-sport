@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.chemin.c5.D37PersonalDescentTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-11-02T16:42:07.150Z" hostname="307fb7d058d1" time="0.218">
+  <properties/>
+  <testcase name="differentSegmentDirectionWeatherOrPolesAndEveryUnknownAreNotComparable" classname="com.programmesport.chemin.c5.D37PersonalDescentTest" time="0.09"/>
+  <testcase name="sameExactPersonalTupleComparesOnlyObservedTimesWithoutCreatingTrainingFacts" classname="com.programmesport.chemin.c5.D37PersonalDescentTest" time="0.013"/>
+  <testcase name="onlyExactVersionMetricUnitAndHonestFiniteStandardizedTimesQualify" classname="com.programmesport.chemin.c5.D37PersonalDescentTest" time="0.028"/>
+  <testcase name="contradictoryVersionsOfTheSameResultAreNotComparedAsIndependentMeasurements" classname="com.programmesport.chemin.c5.D37PersonalDescentTest" time="0.012"/>
+  <testcase name="proseNeverSuppliesTheMissingTypedConditionsAndOtherManualFieldsAreRejected" classname="com.programmesport.chemin.c5.D37PersonalDescentTest" time="0.009"/>
+  <testcase name="personalTimingNeverBecomesACapacityLevelOrAnActivatedPracticeMethod" classname="com.programmesport.chemin.c5.D37PersonalDescentTest" time="0.057"/>
+  <testcase name="oldD35TypedMeasurementsRemainAdmissibleWithoutNewPersonalFields" classname="com.programmesport.chemin.c5.D37PersonalDescentTest" time="0.008"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

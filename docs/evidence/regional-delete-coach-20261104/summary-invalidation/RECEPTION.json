@@ -1,0 +1,9 @@
+{
+  "patchSha256": "607bcef2c8770b6a677e3e5f077eddbc63376d86923ee8123ab546f629e834c4",
+  "beforeSha256": "361be48ec4e3829b4227d27c9a2ec77196fdb85913c7a9f7ccbd957cd0553ba3",
+  "afterSha256": "b1b03a9876bde015186fd1dbda3b466aca3df3608bffcc3b6a29191d46df0212",
+  "cause": "load() catches a failed store.summaries/open operation but retains existing regions rows. After partial delete this can leave previously READY summaries despite opened being cleared.",
+  "change": "Invalidate regions and opened together before revalidation, so a failed revalidation cannot retain an old READY list. Successful revalidation still repopulates actual summaries.",
+  "scope": "One production line, no schema/filesystem/permissions/API changes. Supplemental to received delete busy+I/O patches.",
+  "execution": "No Gradle/ADB. Test coordinated with health; root qualification required."
+}

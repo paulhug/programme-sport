@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.chemin.c7.EditorialShownPlacementFingerprintTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:04:55.324Z" hostname="9539f5c5dc39" time="0.199">
+  <properties/>
+  <testcase name="onlyTheExactDisplayReceiptKindIsExcluded" classname="com.programmesport.chemin.c7.EditorialShownPlacementFingerprintTest" time="0.021"/>
+  <testcase name="displayReceiptsKeepSportingCandidatesWhileEveryRawP4RevisionStillChanges" classname="com.programmesport.chemin.c7.EditorialShownPlacementFingerprintTest" time="0.057"/>
+  <testcase name="activityTestPainConfigurationBudgetEquipmentAndControlsStillInvalidatePlacement" classname="com.programmesport.chemin.c7.EditorialShownPlacementFingerprintTest" time="0.096"/>
+  <testcase name="displayReceiptsNeverAuthorizeAnOldP4SnapshotOrAnIncompleteHeadList" classname="com.programmesport.chemin.c7.EditorialShownPlacementFingerprintTest" time="0.024"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

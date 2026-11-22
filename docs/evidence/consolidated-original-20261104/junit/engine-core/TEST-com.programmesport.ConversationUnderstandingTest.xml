@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.ConversationUnderstandingTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-11-04T01:59:49.016Z" hostname="9539f5c5dc39" time="0.099">
+  <properties/>
+  <testcase name="selectionInvalideNExecuteRien" classname="com.programmesport.ConversationUnderstandingTest" time="0.0"/>
+  <testcase name="multitourTravailStagnationPreuvesEtSources" classname="com.programmesport.ConversationUnderstandingTest" time="0.026"/>
+  <testcase name="allureEnSecondesNestPasUneInvention" classname="com.programmesport.ConversationUnderstandingTest" time="0.001"/>
+  <testcase name="analyseEtHistoriqueRestentDesLectures" classname="com.programmesport.ConversationUnderstandingTest" time="0.023"/>
+  <testcase name="uneRevueCiteLeMoteurSansDireLeProgrammeModifie" classname="com.programmesport.ConversationUnderstandingTest" time="0.02"/>
+  <testcase name="leSavoirEtLaSaisonRestentAuPlanificateur" classname="com.programmesport.ConversationUnderstandingTest" time="0.008"/>
+  <testcase name="unContextePerimeNePrepareRien" classname="com.programmesport.ConversationUnderstandingTest" time="0.001"/>
+  <testcase name="programmationNeConfirmePasUneEcriture" classname="com.programmesport.ConversationUnderstandingTest" time="0.015"/>
+  <testcase name="contexteNeDevinePasEtNEcritPas" classname="com.programmesport.ConversationUnderstandingTest" time="0.005"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

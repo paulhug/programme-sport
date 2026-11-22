@@ -1,0 +1,87 @@
+--- a/app-ui/src/test/kotlin/com/programmesport/adaptive/LargeSportBackupRestoreTest.kt
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/LargeSportBackupRestoreTest.kt
+@@ -38,6 +38,7 @@
+ @Config(sdk = [34], application = TestSportApplication::class)
+ @SQLiteMode(SQLiteMode.Mode.NATIVE)
+ class LargeSportBackupRestoreTest {
++    @get:org.junit.Rule val restoreOwner=RestoreBackupOwnerRule()
+     private fun encryptFixture(plain: File, target: File, password: CharArray) {
+         LargeSportArchive416.encrypt(plain, target, password)
+     }
+@@ -102,7 +103,7 @@
+             val encryptedSha = encrypted.sha256()
+             println("SYNTHETIC_LARGE_RESTORE plainBytes=${plain.length()} encryptedBytes=${encrypted.length()} events=416 expectedHeads=4 plainSha256=$plainSha encryptedSha256=$encryptedSha")
+             source.close(); source = null
+-            target = open(targetName)
++            target = open(targetName).also(restoreOwner::attach)
+             var repo = Repository(checkNotNull(target), clock)
+             // Restore into a nonempty journal, as in the original native fixture.
+             repo.restore(small)
+@@ -115,7 +116,7 @@
+                     phase("canonical-large-restore")
+                     repo.restore(prepared)
+                     phase("close-and-second-room")
+-                    target!!.close(); target = open(targetName)
++                    target!!.close(); target = open(targetName).also(restoreOwner::attach)
+                     repo = Repository(checkNotNull(target), clock)
+                     phase("idempotent-retry-after-reopen")
+                     repo.restore(prepared)
+@@ -174,7 +175,7 @@
+         val context = ApplicationProvider.getApplicationContext<Context>()
+         val name = ShortFixtureDatabaseNames.next(androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>())
+         val directory = File(context.cacheDir, "synthetic-large-${UUID.randomUUID()}").apply { mkdirs() }
+-        var db = Room.databaseBuilder(context, LocalDatabase::class.java, name).build()
++        var db = Room.databaseBuilder(context, LocalDatabase::class.java, name).build().also(restoreOwner::attach)
+         val fixture = File(directory, "synthetic.json")
+         val encrypted = File(directory, "synthetic.psbackup")
+         val password = CharArray(24) { ('a'.code + it % 20).toChar() }
+@@ -208,7 +209,7 @@
+                 (prepared.entries as StagedEntries).use {
+                     val repo = Repository(db)
+                     repo.restore(prepared)
+-                    db.close(); db = Room.databaseBuilder(context, LocalDatabase::class.java, name).build()
++                    db.close(); db = Room.databaseBuilder(context, LocalDatabase::class.java, name).build().also(restoreOwner::attach)
+                     Repository(db).restore(prepared)
+                     db.openHelper.readableDatabase.query("SELECT id,payload,supersedes,deleted FROM journal ORDER BY recorded,id").use { cursor ->
+                         var count = 0
+@@ -233,7 +234,7 @@
+     @Test fun failureDuringCanonicalInsertRollsBackEverything() = runBlocking {
+         val context = ApplicationProvider.getApplicationContext<Context>()
+         val name = ShortFixtureDatabaseNames.next(androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>())
+-        val db = Room.databaseBuilder(context, LocalDatabase::class.java, name).build()
++        val db = Room.databaseBuilder(context, LocalDatabase::class.java, name).build().also(restoreOwner::attach)
+         val dir = File(context.cacheDir, "synthetic-rollback-${UUID.randomUUID()}").apply { mkdirs() }
+         try {
+             val repo = Repository(db)
+@@ -245,9 +246,13 @@
+             db.openHelper.writableDatabase.execSQL("CREATE TRIGGER synthetic_failure BEFORE INSERT ON journal WHEN NEW.id='synthetic-fail' BEGIN SELECT RAISE(ABORT,'synthetic insert failure'); END")
+             val staged = StreamingBackup.inspect(Codec.json.encodeToString(incoming).byteInputStream(), dir)
+             (staged.entries as StagedEntries).use {
+-                try { repo.restore(staged); fail("Expected rollback") } catch (expected: android.database.sqlite.SQLiteException) { }
++                try { repo.restore(staged); fail("Expected rollback") } catch (expected: android.database.sqlite.SQLiteException) {
++                    assertTrue("Must reach the injected canonical insert failure",
++                        generateSequence<Throwable>(expected) { it.cause }.any { it.message.orEmpty().contains("synthetic insert failure") })
++                }
+             }
+             assertEquals(before.entries, repo.backup().entries)
++            assertEquals(listOf(before.entries.size),repo.automaticJournalBackups().map { it.entryCount })
+             db.openHelper.readableDatabase.query("SELECT COUNT(*) FROM heads").use { cursor -> assertTrue(cursor.moveToFirst()); assertEquals(1, cursor.getInt(0)) }
+             assertEquals(0, dir.list()!!.size)
+         } finally { db.close(); context.deleteDatabase(name); dir.deleteRecursively() }
+@@ -263,7 +268,7 @@
+                     sql.contains("`journal`")) {
+                     if (inserts.incrementAndGet() == 2) active.get()!!.cancel()
+                 }
+-            }, java.util.concurrent.Executor { it.run() }).build()
++            }, java.util.concurrent.Executor { it.run() }).build().also(restoreOwner::attach)
+         try {
+             val repo = Repository(db)
+             fun activity(id: String) = Activity(id, "walk", 1_450_000_000_000L, "UTC", duration = 60, sources = emptyList())
+@@ -276,6 +281,7 @@
+             assertTrue("Cancellation must happen during canonical inserts", inserts.get() >= 2)
+             assertTrue(job.isCancelled)
+             assertEquals(before.entries, repo.backup().entries)
++            assertEquals(listOf(before.entries.size),repo.automaticJournalBackups().map { it.entryCount })
+             val stagingFiles = File(context.cacheDir, "sport-backup-import").listFiles().orEmpty()
+                 .filter { it.name.startsWith("sport-restore-") }
+             assertTrue(stagingFiles.isEmpty())

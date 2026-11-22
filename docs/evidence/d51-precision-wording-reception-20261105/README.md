@@ -1,0 +1,1 @@
+Vrai rouge UI2699 : après utilisation explicite de2640.123456, le champ contient2640,12 ; assertion79 échoue avant le SAVE final. Correctif : quatre préremplissages utilisent le formatter exact déjà existant. Cinq seuls textes Claude0c927 reçus, P4/origine/manuel/prorata inchangés. Qualification combinée UI1+formats5+mesures7 préparée ; aucune réussite anticipée.

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.HumanDurationTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-03T20:53:36.151Z" hostname="9539f5c5dc39" time="0.011">
+  <properties/>
+  <testcase name="humanExamplesAndSportContext" classname="com.programmesport.HumanDurationTest" time="0.009"/>
+  <testcase name="exactLocaleAbsenceAndLargeDurations" classname="com.programmesport.HumanDurationTest" time="0.001"/>
+  <testcase name="invalidDoesNotBecomeRealZero" classname="com.programmesport.HumanDurationTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

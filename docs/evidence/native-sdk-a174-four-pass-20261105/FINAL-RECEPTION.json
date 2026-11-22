@@ -1,0 +1,26 @@
+{
+  "status": "ORIGINAL_FOUR_SDK_PASSES_RECEIVED_AND_INDEPENDENTLY_REVIEWED",
+  "cReceipt": "/workspace/native-ci-status-run41951104823/RECEPTION-C.json",
+  "cReceiptSha256": "917c33717f7112fad4ba1c974dbaac11f7bd92e644e7f669ca22b5bbf3d09a2a",
+  "fReview": "/workspace/native-sdk-run41951104823-independent/FINAL-REVIEW.json",
+  "fReviewSha256": "2ce62880f710ac07a9d36886e9afa703d565c493d4745f9c1274eef00d79bc0f",
+  "source": "a174154f77d4eb5589938fce24b4aeda2547cc5b",
+  "run": 41951104823,
+  "artifactId": 13382953702,
+  "artifactSha256": "f14e2176f81a05c56cf54737a20f8cb4a270ba41995524dab90dbf45de5c2f18",
+  "summarySha256": "9218da48502db0a7432c241460b3b1a6e1a32b983b01eb8d28309572315912af",
+  "verdict": "NON_REPRODUCTION_NO_CULPRIT",
+  "receivableSdkPrerequisiteOnly": true,
+  "rootMustExplicitlyReceiveAndPin": true,
+  "notAdmitted": [
+    "Compose",
+    "real writer",
+    "first pixels",
+    "cacheD50",
+    "offline reader",
+    "S21",
+    "final delivery"
+  ],
+  "originalAndOlderInfrafailuresUnmodified": true,
+  "nativeReplayOrWorkflowMutationByCOrF": false
+}

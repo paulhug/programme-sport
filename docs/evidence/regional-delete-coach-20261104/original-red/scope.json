@@ -1,0 +1,10 @@
+{
+  "frozen": true,
+  "source": "741c022ada1d808bdb050b444fb93a08153a861f",
+  "phase2": {
+    "app-ui": [
+      "com.programmesport.adaptive.RegionalMapDeletionControllerTest"
+    ]
+  },
+  "reason": "Await frozen test-only patch and root red source commit."
+}

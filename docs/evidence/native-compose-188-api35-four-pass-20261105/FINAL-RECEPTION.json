@@ -1,0 +1,12 @@
+{
+  "runId": 41964683975,
+  "source": "188e54a134feae600f8f62a5d4db307dad67e633",
+  "verdict": "NON_REPRODUCTION_NO_CULPRIT",
+  "fourApi35ComposePassesAuthenticatedCAndF": true,
+  "cReceiptSha256": "5c1468f04426ec9895c0c8cc2cf44abce45dc10d5e42a405dabdf376aa3684a9",
+  "fReceiptPath": "/workspace/native-compose-api35-run41964683975-independent/FINAL-REVIEW.json",
+  "fReceiptSha256": "3eb08c52316edb06c4cb38cdedf33c60588e61f9a6f3eb626f0ce3d17fb36732",
+  "rootAdmissionRequiredForSurface": true,
+  "surfaceActivatedByC": false,
+  "s21PixelsRealWriterCacheAdmission": false
+}

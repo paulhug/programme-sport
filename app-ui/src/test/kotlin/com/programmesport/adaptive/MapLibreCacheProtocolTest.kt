@@ -27,8 +27,18 @@ class MapLibreCacheProtocolTest {
         val response=MapTileResponse(304,ByteArray(0),etag="current",cacheControl="max-age=60, must-revalidate")
         val received=request(response,etag="previous")!!
         assertEquals(304,received.status);assertEquals("current",received.etag)
-        assertEquals("max-age=60, must-revalidate",received.cacheControl)
+        val delivered=received.cacheControl.split(',').map {it.trim()}
+        assertEquals(listOf("must-revalidate"),delivered.filterNot {it.startsWith("max-age=")})
+        // The existing five-second callback deadline bounds this fake transport's residence.
+        // Metadata must remain positive here and may consume that wait; it cannot exceed the original 60.
+        val maximum=delivered.single {it.startsWith("max-age=")}.substringAfter('=').toLong()
+        assertTrue("Remaining provider lifetime after the bounded callback wait",maximum in 55L..60L)
         assertNull(request(response)) // unsolicited 304 never becomes a cached image
+    }
+    @Test fun aBare304NeverInventsFreshnessMetadata() {
+        val received=request(MapTileResponse(304,ByteArray(0),etag="current"),etag="previous")!!
+        assertEquals(304,received.status);assertEquals("current",received.etag)
+        assertEquals("",received.cacheControl);assertEquals("",received.expires)
     }
     @Test fun nativeSdkReceives429AndRetryAfterWithoutClientRetryStorm() {
         val received=request(MapTileResponse(429,ByteArray(0),retryAfter="120"))!!

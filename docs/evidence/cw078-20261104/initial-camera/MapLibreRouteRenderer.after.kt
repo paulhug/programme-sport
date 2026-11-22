@@ -1,0 +1,1053 @@
+package com.programmesport.adaptive
+
+import android.content.Context
+import android.content.ComponentCallbacks2
+import android.content.res.Configuration
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Paint
+import com.programmesport.regional.RegionalLabels
+import org.maplibre.android.style.layers.TransitionOptions
+import android.os.Build
+import android.os.Bundle
+import androidx.compose.runtime.*
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.*
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.repeatOnLifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.programmesport.*
+import kotlinx.coroutines.*
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.serialization.json.*
+import org.maplibre.android.MapLibre
+import org.maplibre.android.ModuleProvider
+import org.maplibre.android.ModuleProviderImpl
+import org.maplibre.android.camera.CameraPosition
+import org.maplibre.android.camera.CameraUpdateFactory
+import org.maplibre.android.geometry.LatLng
+import org.maplibre.android.http.HttpRequest
+import org.maplibre.android.http.HttpResponder
+import org.maplibre.android.log.Logger
+import org.maplibre.android.maps.MapLibreMap
+import org.maplibre.android.maps.MapLibreMapOptions
+import org.maplibre.android.maps.MapView
+import org.maplibre.android.maps.Style
+import org.maplibre.android.style.sources.GeoJsonSource
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.Dispatchers
+import java.io.File
+import java.net.URI
+import java.net.URLDecoder
+import java.util.concurrent.atomic.AtomicBoolean
+import kotlin.math.abs
+import kotlin.math.*
+
+/** Per-view admission remains explicit; the official MapLibre HTTP implementation owns
+ * scheduling, HTTP/2 and cancellation. Guards retain exact hosts, bounded bodies and no
+ * redirects; native offline bulk downloads remain disabled on public OSM. */
+internal object GuardedMapResources {
+    /** Aggregate for local diagnostics only; it never authorises a request. */
+    val online = AtomicBoolean(false)
+    val failures=MutableStateFlow(0)
+    private val gate=Any()
+    private val views=mutableMapOf<String,Boolean>()
+    private val purgeState=MutableStateFlow(false)
+    internal val cachePurge=purgeState.asStateFlow()
+    internal class Permit private constructor(val view:String,val cacheOnly:Boolean) {
+        internal constructor(view:String):this(view,false)
+        val active=AtomicBoolean(true)
+        companion object {fun cached(view:String)=Permit(view,true)}
+    }
+    private val requests=mutableMapOf<GuardedTileRequest,Permit>()
+    /** Opaque routing metadata, removed before allowlist validation and every network call. */
+    private const val OWNER="__ps_map_view="
+    internal var httpAttempt: (() -> Unit)? = null
+    class View internal constructor(internal val key:String):AutoCloseable {
+        fun setOnline(enabled:Boolean)=update(key,enabled,false)
+        fun tileUrl(url:String)=url+(if('?' in url) "&" else "?")+OWNER+key
+        override fun close()=update(key,false,true)
+    }
+    fun openView():View = synchronized(gate) {
+        val key=java.util.UUID.randomUUID().toString().replace("-","")
+        views[key]=false;View(key)
+    }
+    private fun update(key:String,enabled:Boolean,remove:Boolean) {
+        val retired=synchronized(gate) {
+            if(key !in views)return
+            if(remove)views.remove(key) else views[key]=enabled
+            online.set(views.values.any {it})
+            if(!enabled)requests.filterValues {it.view==key && (remove || !it.cacheOnly)}.map { (request,permit)->
+                permit.active.set(false);request to permit
+            } else emptyList()
+        }
+        // Never enter a responder/JNI lock while holding the resource registry lock.
+        retired.forEach {(request,permit)->request.revokeConsent(permit)}
+    }
+    fun permitted(permit:Permit?):Boolean=synchronized(gate) {
+        !purgeState.value && permit!=null && !permit.cacheOnly && permit.active.get() && views[permit.view]==true
+    }
+    /** Existing view ownership admits local content; it never grants a new network request. */
+    internal fun ownsView(key:String?):Boolean=synchronized(gate) {key!=null && key in views}
+    internal fun readable(permit:Permit?):Boolean=synchronized(gate) {
+        permit!=null && permit.active.get() && permit.view in views
+    }
+    internal fun registerCached(request:GuardedTileRequest,key:String?):Permit?=synchronized(gate) {
+        if(purgeState.value || key==null || key !in views)null else Permit.cached(key).also {requests[request]=it}
+    }
+    fun register(request:GuardedTileRequest,key:String?):Permit?=synchronized(gate) {
+        if(purgeState.value || key==null || views[key]!=true)null else Permit(key).also {requests[request]=it}
+    }
+    internal fun hasViews():Boolean=synchronized(gate) {views.isNotEmpty()}
+    internal fun remember(permit:Permit?,url:String,response:MapTileResponse):Boolean=synchronized(gate) {
+        if(!permitted(permit))false else {SeenTiles.keep(url,response);true}
+    }
+    internal fun beginCachePurge():AutoCloseable {
+        val retired=synchronized(gate) {
+            check(!purgeState.value)
+            purgeState.value=true
+            views.clear();online.set(false)
+            SeenTiles.clear()
+            requests.map {(request,permit)->permit.active.set(false);request to permit}
+        }
+        retired.forEach {(request,permit)->request.revokeConsent(permit)}
+        val open=AtomicBoolean(true)
+        return AutoCloseable {if(open.compareAndSet(true,false))synchronized(gate) {purgeState.value=false}}
+    }
+    fun unregister(request:GuardedTileRequest) {
+        synchronized(gate) {requests.remove(request)?.active?.set(false)}
+    }
+    internal val activeRequests get()=synchronized(gate) {requests.size}
+    internal val activeViews get()=synchronized(gate) {views.values.count {it}}
+    internal fun resource(value:String):Pair<String,String>? {
+        val match=Regex("([?&])"+OWNER+"([0-9a-f]{32})$").find(value) ?: return null
+        return match.groupValues[2] to value.substring(0,match.range.first)
+    }
+    /** Isolated fixture cleanup only; normal disposal retires exactly its own view. */
+    internal fun revokeAll() {
+        val retired=synchronized(gate) {views.keys.toList()}
+        retired.forEach {update(it,false,true)}
+    }
+    private var installed = false
+    @Synchronized fun initialize(context: Context): Boolean {
+        if (Build.FINGERPRINT.contains("robolectric", ignoreCase = true)) return false
+        return runCatching {
+            if (!installed) {
+                val standard = ModuleProviderImpl()
+                val contentCache=MapLibreRasterCaching.contentCache(context.applicationContext)
+                val bundledGlyphs=BundledMapGlyphs(context.applicationContext.assets::open)
+                MapLibre.setModuleProvider(object : ModuleProvider by standard {
+                    override fun createHttpRequest(): HttpRequest = GuardedTileRequest().usingContentCache(contentCache).usingBundledGlyphs(bundledGlyphs)
+                })
+                // SDK resource errors may contain tile URLs (and therefore map coordinates).
+                // The product's generic status remains available without a native URL log.
+                Logger.setVerbosity(Logger.NONE)
+                MapLibre.getInstance(context.applicationContext)
+                MapLibreSdkTileTransport.install()
+                // SDK13.6.1 requires this before a MapView loads its first style.
+                MapLibreRasterCaching.configureSdk(context.applicationContext)
+                installed = true
+            }
+            true
+        }.getOrDefault(false)
+    }
+}
+
+/** Session memory only. A style reload must not download the same visible grid again.
+ * Nothing is written to disk and the address is not logged. The key is the tile URL
+ * after the per-view owner token has been removed. */
+internal object SeenTiles {
+    private val bodies = MapTileMemory()
+    fun read(url: String): MapTileResponse? = bodies.read(url)
+    fun keep(url: String, response: MapTileResponse) = bodies.keep(url, response)
+    fun clear() = bodies.clear()
+}
+
+internal class GuardedTileRequest(
+    private val fetch:suspend (String,String,String)->MapTileResponse={url,etag,modified->MapLibreSdkTileTransport().response(url,etag,modified)},
+    private val load:(suspend (String)->ByteArray?)?=null,
+    private val visibleLoad:Boolean=true,
+) : HttpRequest {
+    private val gate = Any()
+    private var job: Job? = null
+    private var completion: HttpResponder? = null
+    private var permit:GuardedMapResources.Permit?=null
+    private var contentCache:MapLibreRasterContentCache?=null
+    private var bundledGlyphs:BundledMapGlyphs?=null
+    internal fun usingBundledGlyphs(glyphs:BundledMapGlyphs):GuardedTileRequest=apply {
+        synchronized(gate) {check(job==null && completion==null);bundledGlyphs=glyphs}
+    }
+    internal fun usingContentCache(cache:MapLibreRasterContentCache):GuardedTileRequest=apply {
+        synchronized(gate) {check(job==null && completion==null);contentCache=cache}
+    }
+    override fun executeRequest(responder: HttpResponder, nativePtr: Long, resourceUrl: String,
+        dataRange: String, etag: String, modified: String, offlineUsage: Boolean) {
+        GuardedMapResources.httpAttempt?.invoke()
+        synchronized(gate) {
+            job?.cancel()
+            GuardedMapResources.unregister(this)
+            completion = responder
+            val resource=GuardedMapResources.resource(resourceUrl)
+            val owner=resource?.first
+            var admitted=GuardedMapResources.register(this,owner)
+            permit=admitted
+            val cacheTicket=contentCache?.ticket()
+            job = CoroutineScope(Dispatchers.IO).launch {
+                // Font delivery is not a geographic tile success/refusal. In particular a
+                // bundled glyph must never clear a failed basemap request's diagnostic.
+                val visibleLoad = this@GuardedTileRequest.visibleLoad &&
+                    (com.programmesport.map.VectorBasemapSource.resource(resource?.second.orEmpty())?.kind !=
+                        com.programmesport.map.VectorBasemapSource.Kind.GLYPH)
+                val attempt = MapLoadCenter.retries.value
+                var queued = 0L
+                var observation: TileObservation? = null
+                var started = 0L
+                var queueMs = 0L
+                var provider = TileProvider.IGN
+                try {
+                    // Bulk native offline packs remain closed. A cache hit is a local read,
+                    // but it must still belong to this live view and pass the exact allowlist.
+                    if (!GuardedMapResources.ownsView(owner) || offlineUsage)
+                        throw IllegalStateException("Fond distant désactivé")
+                    // Reject style/fonts/sprites, redirects and unapproved hosts before I/O.
+                    val url=requireNotNull(resource).second
+                    require(nativeTileRequestAllowed(url)) { "Ressource cartographique non autorisée" }
+                    require(dataRange.isEmpty()) {"Ressource raster partielle non prise en charge"}
+                    provider = when {
+                        com.programmesport.map.VectorBasemapSource.resource(url) != null -> TileProvider.OPEN_FREE_MAP
+                        url.startsWith("https://tile.openstreetmap.org/") -> TileProvider.OSM
+                        else -> TileProvider.IGN
+                    }
+                    if(admitted==null) {
+                        // Register local reads too: close() must retire their responder exactly once.
+                        val ongoing=currentCoroutineContext()
+                        synchronized(gate) {
+                            if(ongoing.isActive && job===ongoing[Job] && completion===responder) {
+                                admitted=GuardedMapResources.registerCached(this@GuardedTileRequest,owner)
+                                permit=admitted
+                            }
+                        }
+                        require(admitted!=null) {"Fond distant désactivé"}
+                    }
+                    currentCoroutineContext().ensureActive()
+                    if(visibleLoad)MapLoadCenter.expect(attempt)
+                    queued = System.nanoTime()
+                    suspend fun network(): MapTileResponse {
+                        queueMs = (System.nanoTime() - queued) / 1_000_000
+                        if(visibleLoad)MapLoadCenter.noteRequest(attempt)
+                        started = System.nanoTime()
+                        val result = if (load != null) MapTileResponse(200, requireNotNull(load.invoke(url))) else fetch(url, etag, modified)
+                        // A transport can finish after cancellation. No stale body, failure or
+                        // diagnostic is allowed to mutate the replacement attempt or session cache.
+                        currentCoroutineContext().ensureActive()
+                        observation = TileObservation(provider, result.httpStatus, result.status, result.downloadedBytes,
+                            (System.nanoTime() - started) / 1_000_000, queueMs)
+                        return result
+                    }
+                    var diskReuse=false
+                    fun remembered():MapTileResponse? {
+                        // Only after exact resource admission and a live owner. Bundled Latin names
+                        // remain available offline; they grant no remote request or sibling consent.
+                        bundledGlyphs?.read(url)?.let {return it}
+                        if(etag.isNotEmpty() || modified.isNotEmpty())return null
+                        SeenTiles.read(url)?.let {return it}
+                        return try {contentCache?.read(url)?.also {diskReuse=true}} catch(_:Exception) {null}
+                    }
+                    val remembered=remembered()
+                    currentCoroutineContext().ensureActive()
+                    // Another view's network permission is never a fallback for a cache miss.
+                    if(remembered==null && !GuardedMapResources.permitted(admitted)) {
+                        if(visibleLoad)MapLoadCenter.consentAbsent()
+                        throw IllegalStateException("Fond distant désactivé")
+                    }
+                    val response = when {
+                        remembered != null -> remembered
+                        load != null -> network()
+                        else -> network()
+                    }
+                    val reused=observation==null
+                    if(reused) {
+                        if(diskReuse)MapLibreRasterCaching.diskHit() else MapLibreRasterCaching.memoryHit()
+                        observation=TileObservation(provider,null,response.status,response.body.size,0,
+                            (System.nanoTime()-queued)/1_000_000,memory=!diskReuse)
+                    }
+                    if(visibleLoad)MapLoadCenter.observe(observation!!, attempt)
+                    if (response.status == 200) {
+                        if (!MapResourcePayload.cacheable(url,response.body)) {
+                            if(visibleLoad)MapLoadCenter.unreadableTile(attempt)
+                            throw IllegalArgumentException("Tuile illisible")
+                        }
+                    }
+                    // Conditional 200/304 and refusals can change the server policy too.
+                    // Never leave an older secondary copy alive after no-store/revalidation.
+                    // Memory hits retain their original deadline instead of refreshing it.
+                    if(!reused) {
+                        currentCoroutineContext().ensureActive()
+                        if(!GuardedMapResources.permitted(admitted))throw CancellationException("Map request retired")
+                        if(!GuardedMapResources.remember(admitted,url,response))throw CancellationException("Map request retired")
+                        // A failed disposable cache write cannot hide a valid admitted response.
+                        val ongoing=currentCoroutineContext()
+                        try {cacheTicket?.let {contentCache?.keepFrom(it,url,response) {ongoing.isActive && GuardedMapResources.permitted(admitted)}}} catch(_:Exception) { }
+                    }
+                    if (response.status == 304 && etag.isEmpty() && modified.isEmpty()) throw IllegalArgumentException("Tuile en cache absente")
+                    if(visibleLoad)MapLoadCenter.noteStatus(response.status, attempt)
+                    require(response.status == 200 || response.status == 304 || response.status in 400..599)
+                    require(response.status!=304 || etag.isNotEmpty() || modified.isNotEmpty()) {"Tuile en cache absente"}
+                    // Reused content is not a new HTTP exchange, even though JNI needs a response.
+                    observation?.httpStatus?.let {NativeTileDiagnostics.response(it,observation!!.bytes)}
+                    if(visibleLoad && response.status>=400)GuardedMapResources.failures.update {it+1}
+                    currentCoroutineContext().ensureActive()
+                    synchronized(gate) {
+                        if (isActive && GuardedMapResources.readable(admitted) &&
+                            (reused || GuardedMapResources.permitted(admitted)) && completion === responder) {
+                            completion = null
+                            responder.onResponse(response.status,response.etag,response.lastModified,response.cacheControlForDelivery(),
+                                response.expires,response.retryAfter,response.rateLimitReset,response.body)
+                        }
+                    }
+                } catch (e: CancellationException) {
+                    if (visibleLoad && queued != 0L && observation == null) MapLoadCenter.observe(TileObservation(provider, null, null, 0, 0,
+                        (System.nanoTime() - queued) / 1_000_000, cancelled = true), attempt)
+                    throw e
+                } catch (e: Exception) {
+                    if (visibleLoad && started != 0L && observation == null) MapLoadCenter.observe(TileObservation(provider, null, null, 0,
+                        (System.nanoTime() - started) / 1_000_000, queueMs), attempt)
+                    if (visibleLoad && GuardedMapResources.permitted(admitted) && e is java.io.IOException) MapLoadCenter.network(attempt)
+                    if(GuardedMapResources.permitted(admitted)) {if(visibleLoad)GuardedMapResources.failures.update {it+1};NativeTileDiagnostics.failure()}
+                    synchronized(gate) {
+                        if (isActive && completion === responder) {
+                            completion = null
+                            responder.handleFailure(1, "Fond cartographique indisponible")
+                        }
+                    }
+                } finally {
+                    val completed=currentCoroutineContext()[Job]
+                    synchronized(gate) {
+                        // An old cancelled coroutine must not unregister its replacement.
+                        if(job===completed) {job=null;completion=null;GuardedMapResources.unregister(this@GuardedTileRequest)}
+                    }
+                }
+            }
+        }
+    }
+    // SDK cancellation owns native request destruction: never answer that callback.
+    override fun cancelRequest() = synchronized(gate) {
+        job?.cancel(); job = null; completion = null; permit=null; GuardedMapResources.unregister(this)
+    }
+    // Product revocation is different: the SDK still owns a pending resource. Finish it
+    // with a generic denial before returning; cancelling only IO can leave that resource
+    // pending across an identical style reload, preventing its authorized retry.
+    internal fun revokeConsent(expected:GuardedMapResources.Permit?=null) {
+        val pending = synchronized(gate) {
+            if(expected!=null && permit!==expected)return
+            val owned = completion
+            completion = null
+            permit=null
+            job?.cancel(); job = null; GuardedMapResources.unregister(this)
+            owned
+        }
+        // The SDK's responder lock/native-pointer check owns the callback lifetime.
+        // Do not hold our transport gate while entering that independent lock/JNI.
+        pending?.handleFailure(1, "Fond distant désactivé")
+    }
+}
+
+/** Restrict the specialized engine to the exact published layers and visible raster tile URLs. */
+internal fun nativeTileRequestAllowed(value:String):Boolean =
+    com.programmesport.map.VectorBasemapSource.resource(value) != null || runCatching {
+    MapNetworkPolicy.url(value,tile=true)
+    val uri=URI(value)
+    if(uri.host=="tile.openstreetmap.org") {
+        val match=Regex("/([0-9]{1,2})/([0-9]{1,6})/([0-9]{1,6})\\.png").matchEntire(uri.path) ?: return@runCatching false
+        val (zText,xText,yText)=match.destructured
+        val z=zText.toInt();val x=xText.toInt();val y=yText.toInt()
+        z in 0..19 && x in 0 until (1 shl z) && y in 0 until (1 shl z) && value==MapLayer.OSM.url(x,y,z)
+    } else {
+        val query=uri.rawQuery.orEmpty().split('&').associate { pair->
+            val parts=pair.split('=',limit=2);parts[0] to URLDecoder.decode(parts.getOrElse(1){""},"UTF-8")
+        }
+        val layer=MapLayer.entries.firstOrNull {it!=MapLayer.OSM && it.layer==query["LAYER"]} ?: return@runCatching false
+        val z=query["TILEMATRIX"]?.toIntOrNull() ?: return@runCatching false
+        val x=query["TILECOL"]?.toIntOrNull() ?: return@runCatching false
+        val y=query["TILEROW"]?.toIntOrNull() ?: return@runCatching false
+        z in layer.minZoom..layer.maxZoom && x in 0 until (1 shl z) && y in 0 until (1 shl z) &&
+            layer.covers(x,y,z) && value==layer.url(x,y,z)
+    }
+}.getOrDefault(false)
+
+internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources.initialize(context)
+
+@Composable internal fun MapLibreRouteRenderer(
+    center: GeoPoint, zoom: Double, layers: List<MapLayer>, online: Boolean,
+    route: RunningRoute?, alternatives: List<RunningRoute>, showAll: Boolean,
+    origin: GeoPoint?, venue: GeoPoint?, local: Boolean, offlineView: OfflineMapViewport?,
+    offlineManifest: OfflineMapManifest?, inspected: GeoPoint?,
+    onCamera: (GeoPoint, Double) -> Unit, onViewport: (MapBounds) -> Unit,
+    onPick: ((GeoPoint) -> Unit)?, onInspect: (GeoPoint) -> Unit, modifier: Modifier = Modifier,
+    liveFix: OutdoorLocationFix? = null, locationEnabled: Boolean = false,
+    following: Boolean = false, onUserGesture: () -> Unit = {},
+    positionProbe:OutdoorPositionProbe?=null,
+    cameraPadding: MapContentInset = MapContentInset(),
+    externalChrome: Boolean = false,
+    northReset: Int = 0,
+    onBearing: (Float) -> Unit = {},
+    measured: List<List<GeoPoint>> = emptyList(),
+    measuredAnchors: List<GeoPoint> = emptyList(),
+    regionalMode: Boolean = false,
+    regionalFile: File? = null,
+    regionalAttribution: String? = null,
+    regionalLabels: List<Pair<GeoPoint, String>> = emptyList(),
+    cameraRequest: Long = 0L,
+    retryRequest: Int = 0,
+    onLoading: (Boolean) -> Unit = {},
+    pickTarget: String = "point",
+    editableWaypoints: List<RouteWaypoint> = emptyList(),
+    onMoveWaypoint: ((String, GeoPoint) -> Unit)? = null,
+    regionalTypedLabels: List<RegionalLabels.Label> = emptyList(),
+) {
+    // SDK ambient clearing owns the renderer admission until its real callback.
+    val cachePurging by GuardedMapResources.cachePurge.collectAsState()
+    if(cachePurging) {
+        androidx.compose.foundation.layout.Box(modifier,contentAlignment=androidx.compose.ui.Alignment.Center) {
+            androidx.compose.material3.Text("Effacement du cache cartographique en cours\u2026",
+                modifier=Modifier.testTag("route-map-cache-purge"))
+        }
+        return
+    }
+    val context = LocalContext.current
+    val owner = LocalLifecycleOwner.current
+    val density = LocalDensity.current.density
+    val motion = rememberSportMotion()
+    val pick = rememberUpdatedState(onPick)
+    val target = rememberUpdatedState(pickTarget)
+    val editable = rememberUpdatedState(editableWaypoints)
+    val moveWaypoint = rememberUpdatedState(onMoveWaypoint)
+    val inspect = rememberUpdatedState(onInspect)
+    val loadingCallback = rememberUpdatedState(onLoading)
+    val camera = rememberUpdatedState(onCamera)
+    val bearingCallback = rememberUpdatedState(onBearing)
+    val viewport = rememberUpdatedState(onViewport)
+    val isLocal = rememberUpdatedState(local)
+    val gesture = rememberUpdatedState(onUserGesture)
+    val styleEpoch=remember(context,owner) {NativeMapStyleEpoch()}
+    val lifetime=remember(context,owner) {NativeMapLifecycle()}
+    val cameraPresentation=remember(lifetime) {NativeMapCameraPresentation()}
+    val resources=remember(lifetime) {GuardedMapResources.openView()}
+    val rasterOnline=online && !local && !regionalMode
+    val currentRasterOnline=rememberUpdatedState(rasterOnline)
+    var rasterResume by remember(lifetime) {mutableIntStateOf(0)}
+    var map by remember(lifetime) { mutableStateOf<MapLibreMap?>(null) }
+    var loaded by remember(lifetime) { mutableStateOf(false) }
+    var navigationReadiness by remember(lifetime) {mutableStateOf(MapNavigationReadiness())}
+    var renderedPosition by remember(lifetime) {mutableStateOf<GeoPoint?>(null)}
+    var pointDraft by remember(lifetime) { mutableStateOf<GeoPoint?>(null) }
+    var draftOwner by remember(lifetime) { mutableStateOf<MapPointOwner?>(null) }
+    fun available(draft: MapPointOwner?): Boolean = draft?.available(target.value, pick.value != null, editable.value, moveWaypoint.value != null) == true
+    var confirmPoint by remember(lifetime) { mutableStateOf(false) }
+    val gestureHost = remember(context,owner) { NativeMapGestureHost(context) }
+    val renderWitness = remember(lifetime,positionProbe) {
+        MapView.OnDidFinishRenderingFrameListener { complete, _, _ ->
+            if(lifetime.alive)cameraPresentation.frame(loaded,complete)
+            if(lifetime.alive && loaded)navigationReadiness=navigationReadiness.frame(complete)
+            if(lifetime.alive && complete)loadingCallback.value(false)
+            if(lifetime.alive)positionProbe?.renderer?.frame(complete)
+        }
+    }
+    val tileWitness = remember(lifetime,positionProbe) {
+        MapView.OnTileActionListener { operation, _, _, _, _, _, _ ->
+            // Only the SDK operation survives; never retain source IDs or tile coordinates.
+            if(lifetime.alive)positionProbe?.renderer?.tile(NativeTileOperation.valueOf(operation.name))
+        }
+    }
+    val view = remember(context,owner) {
+        MapView(context, MapLibreMapOptions()
+            .camera(CameraPosition.Builder().target(LatLng(center.lat,center.lon)).zoom(zoom).bearing(0.0).tilt(0.0).build())
+            .textureMode(true).logoEnabled(false).attributionEnabled(false)
+            .compassEnabled(!externalChrome).zoomGesturesEnabled(true).scrollGesturesEnabled(true).rotateGesturesEnabled(true).tiltGesturesEnabled(false)
+            .setPrefetchesTiles(true).setPrefetchZoomDelta(1).actionJournalEnabled(false)).apply {
+            onCreate(Bundle())
+            positionProbe?.renderer?.attach()
+            addOnDidFinishRenderingFrameListener(renderWitness)
+            addOnTileActionListener(tileWitness)
+            addOnDidFailLoadingMapListener {
+                // Native error text can contain a tile URL. Only count the event locally.
+                if(lifetime.alive) { positionProbe?.renderer?.failure(); GuardedMapResources.failures.update { it+1 }; loadingCallback.value(false) }
+            }
+            NativeMapDiagnostics.created.incrementAndGet()
+            lifetime.bind(::onStart,::onResume,::onPause,::onStop,
+                { onDestroy(); NativeMapDiagnostics.destroyed.incrementAndGet() },::onLowMemory)
+            getMapAsync { ready ->
+                if(!lifetime.alive)return@getMapAsync
+                map = ready
+                ready.setMinZoomPreference(3.0)
+                ready.setMaxZoomPreference(18.0)
+                ready.setPrefetchesTiles(true)
+                ready.setPrefetchZoomDelta(1)
+                ready.addOnCameraMoveStartedListener { reason ->
+                    if(!lifetime.alive)return@addOnCameraMoveStartedListener
+                    navigationReadiness=navigationReadiness.move()
+                    if (reason == MapLibreMap.OnCameraMoveStartedListener.REASON_API_GESTURE)
+                        gesture.value()
+                }
+                ready.addOnCameraMoveListener {
+                    if (lifetime.alive) bearingCallback.value(ready.cameraPosition.bearing.toFloat())
+                }
+                ready.addOnCameraIdleListener {
+                    if(!lifetime.alive)return@addOnCameraIdleListener
+                    navigationReadiness=navigationReadiness.idle()
+                    val at = ready.cameraPosition
+                    at.target?.let { camera.value(GeoPoint(it.latitude, it.longitude), at.zoom) }
+                    if (isLocal.value) {
+                        val bounds = ready.projection.visibleRegion.latLngBounds
+                        val area = MapBounds(bounds.longitudeWest, bounds.latitudeSouth,
+                            bounds.longitudeEast, bounds.latitudeNorth)
+                        if (area.valid()) viewport.value(area)
+                    }
+                }
+                ready.addOnMapClickListener { at ->
+                    if(!lifetime.alive)return@addOnMapClickListener true
+                    if (!gestureHost.tapAllowed) return@addOnMapClickListener true
+                    val point = GeoPoint(at.latitude, at.longitude)
+                    val action = pick.value
+                    if (action != null && !confirmPoint && owner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
+                        draftOwner = MapPointOwner(target.value); pointDraft = point; confirmPoint = true
+                    } else inspect.value(point)
+                    true
+                }
+                ready.addOnMapLongClickListener { at ->
+                    val pixel = ready.projection.toScreenLocation(at)
+                    val hits = if (pick.value == null && moveWaypoint.value != null) editable.value.map {
+                        val marker = ready.projection.toScreenLocation(LatLng(it.point.lat, it.point.lon))
+                        it to hypot((marker.x - pixel.x).toDouble(), (marker.y - pixel.y).toDouble())
+                    }.filter { it.second <= 24 * density }.sortedBy { it.second } else emptyList()
+                    // Overlapping markers require an explicit choice in the existing step editor.
+                    val waypoint = hits.firstOrNull()?.takeIf { first ->
+                        hits.getOrNull(1)?.let { it.second - first.second > 8 * density } != false
+                    }?.first
+                    if (!lifetime.alive || !owner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) ||
+                        (pick.value == null && waypoint == null) || confirmPoint || !gestureHost.beginSelection()) false
+                    else {
+                        draftOwner = MapPointOwner(target.value, waypoint)
+                        pointDraft = GeoPoint(at.latitude, at.longitude).takeIf { it.valid() }
+                        gesture.value()
+                        true
+                    }
+                }
+            }
+        }
+    }
+    SideEffect {
+        // Draft coordinates are private view state. No planner callback until confirmation.
+        // Logical target and canonical waypoint snapshot survive callback recomposition.
+        if (draftOwner != null && !available(draftOwner)) {
+            gestureHost.cancelSelection(); pointDraft = null; draftOwner = null; confirmPoint = false
+        }
+        gestureHost.onSelectionMove = { x, y ->
+            if (lifetime.alive && available(draftOwner)) {
+                map?.projection?.fromScreenLocation(android.graphics.PointF(x, y))?.let { at ->
+                    pointDraft = GeoPoint(at.latitude, at.longitude).takeIf { it.valid() }
+                }
+            }
+        }
+        gestureHost.onSelectionEnd = { cancelled ->
+            if (cancelled || !lifetime.alive || !available(draftOwner)) {
+                pointDraft = null; draftOwner = null; confirmPoint = false
+            } else confirmPoint = pointDraft != null
+        }
+        positionProbe?.capture={fix->
+            val current=map
+            if(current==null || !lifetime.alive || !loaded)null else {
+                val pixel=current.projection.toScreenLocation(LatLng(fix.point.lat,fix.point.lon))
+                val back=current.projection.fromScreenLocation(pixel)
+                val camera=current.cameraPosition
+                NativePositionProjection(renderedPosition,camera.target?.let {GeoPoint(it.latitude,it.longitude)},
+                    pixel.x.toDouble(),pixel.y.toDouble(),GeoPoint(back.latitude,back.longitude),camera.bearing,camera.zoom)
+            }
+        }
+        resources.setOnline(rasterOnline && lifetime.alive && owner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED))
+        if (!online) MapLoadCenter.consentAbsent() else MapLoadCenter.clearConsentBlock()
+        map?.uiSettings?.setAllVelocityAnimationsEnabled(motion)
+    }
+    DisposableEffect(view, owner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_PAUSE || event == Lifecycle.Event.ON_STOP) {
+                gestureHost.cancelSelection(); pointDraft = null; draftOwner = null; confirmPoint = false
+            }
+            val allowed=lifetime.alive && currentRasterOnline.value && owner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
+            // Set this view's gate before onResume can synchronously request a tile.
+            resources.setOnline(allowed)
+            lifetime.event(event)
+            // A paused raster request was explicitly retired. Retry it on visible resume;
+            // local/regional styles do not need to be reinstalled on every lifecycle event.
+            if(event==Lifecycle.Event.ON_RESUME && allowed)rasterResume++
+        }
+        val memory=object:ComponentCallbacks2 {
+            override fun onConfigurationChanged(configuration:Configuration) = Unit
+            override fun onLowMemory() {lifetime.lowMemory()}
+            override fun onTrimMemory(level:Int) {if(level>=ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW)lifetime.lowMemory()}
+        }
+        context.applicationContext.registerComponentCallbacks(memory)
+        // LifecycleRegistry replays the current lifecycle to a newly added observer.
+        owner.lifecycle.addObserver(observer)
+        onDispose {
+            gestureHost.cancelSelection()
+            gestureHost.onSelectionMove = null; gestureHost.onSelectionEnd = null
+            resources.close()
+            owner.lifecycle.removeObserver(observer)
+            context.applicationContext.unregisterComponentCallbacks(memory)
+            positionProbe?.capture=null
+            positionProbe?.renderer?.detach()
+            view.removeOnDidFinishRenderingFrameListener(renderWitness)
+            view.removeOnTileActionListener(tileWitness)
+            lifetime.destroy()
+        }
+    }
+    // SDK already prefetches its parent zoom. This bounded working set anticipates only
+    // neighbouring vector tiles and a prepared route, using the same visible owner.
+    var navigationWifi by remember(lifetime) {mutableStateOf(false)}
+    val navigationBudget=remember(lifetime) {MapNavigationPrefetch.Budget()}
+    val navigationCache=remember(context,lifetime) {MapLibreRasterCaching.contentCache(context.applicationContext)}
+    LaunchedEffect(owner,lifetime) {
+        owner.lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            try {mapNavigationWifi(context.applicationContext).collect {navigationWifi=it}}
+            finally {navigationWifi=false}
+        }
+    }
+    val navigationAnchor=liveFix?.point ?: center
+    val navigationCell=remember(navigationAnchor,zoom) {
+        MapNavigationPrefetch.plan(navigationAnchor,zoom,emptyList()).tiles.firstOrNull()
+    }
+    LaunchedEffect(lifetime,loaded,navigationReadiness,navigationWifi,rasterOnline,layers,navigationCell,route) {
+        if(!loaded || !navigationReadiness.ready || !navigationWifi || !rasterOnline || MapLayer.OSM !in layers)return@LaunchedEffect
+        // Plan off Main. A route change cancels the old executor before using its replacement.
+        val plan=withContext(Dispatchers.Default) {
+            MapNavigationPrefetch.plan(navigationAnchor,zoom,route?.segments?.takeIf {it.isNotEmpty()}
+                ?: listOfNotNull(route?.points))
+        }
+        MapNavigationPrefetch.run(plan,navigationBudget,
+            allowed={navigationWifi && navigationReadiness.ready && currentRasterOnline.value && lifetime.alive &&
+                owner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)}) {tile->
+            mapNavigationRequest(resources.tileUrl(tile.url),navigationCache)
+        }
+    }
+    // The kit measured 20k-point JSON preparation at 124 ms on the JVM. Keep it off Main.
+    val rasterTile = rasterStyleTileSize(density)
+    val darkBasemap = MaterialTheme.colorScheme.background.luminance() < .2f
+    val fundRetry by MapLoadCenter.retries.collectAsState()
+    val styleCalc = computed(layers, route, alternatives, showAll, origin, venue, local, offlineManifest, rasterTile, regionalMode, regionalFile?.path, regionalAttribution, resources, darkBasemap, motion) {
+        routeMapStyle(layers, route, if (showAll) alternatives else emptyList(), origin, venue,
+            emptyList(),
+            if (local) offlineManifest?.bounds else null, local, rasterTile, if(local)offlineManifest?.let(OfflineMapGeometry::coverage).orEmpty() else emptyList(),
+            measured, measuredAnchors, if (regionalMode) regionalFile?.absolutePath else null, if (regionalMode) regionalAttribution else null,
+            emptyList(),regionalMode,resources::tileUrl,darkBasemap, motion=motion)
+    }
+    val styleJson = styleCalc.value
+    val latestStyle by rememberUpdatedState(styleJson)
+    LaunchedEffect(regionalMode, regionalFile, local) {
+        // Regional archive or offline pack: the ground is already on the device.
+        // Otherwise the style background is the neutral fund; tiles arrive afterwards.
+        MapLoadCenter.noteFund(local = local || (regionalMode && regionalFile != null))
+    }
+    // Turning the authorized background on must retry visible tiles immediately. Without
+    // reinstalling the style the SDK may keep the earlier denial until its retry backoff.
+    LaunchedEffect(map, styleJson, rasterOnline, rasterResume, retryRequest, fundRetry) {
+        loadingCallback.value(rasterOnline)
+        GuardedMapResources.failures.value=0
+        loaded = false
+        navigationReadiness=navigationReadiness.reset()
+        renderedPosition=null
+        val epoch=styleEpoch.next()
+        positionProbe?.renderer?.requested(epoch)
+        val json = styleJson ?: return@LaunchedEffect
+        // Install the new palette immediately. Only subsequent symbol placement fades;
+        // there is no interpolation from the previous theme's paint colors.
+        installMapStyleAppearance<Style>(motion,
+            install={ initial,ready -> map?.setStyle(Style.Builder().fromJson(json).withTransition(initial)) {ready(it)} },
+            isCurrent={lifetime.alive && latestStyle == json && styleEpoch.current(epoch)},
+            setTransition={ style,details -> style.setTransition(details) },
+            onReady={loaded = true;positionProbe?.renderer?.ready(epoch)})
+    }
+    // A new local viewport updates data in place. Reloading the entire style at every pan
+    // would flash the map and rebuild route/label layers needlessly.
+    LaunchedEffect(map,loaded,local,offlineView,route,density,regionalLabels,regionalTypedLabels,regionalMode,darkBasemap) {
+        val style = map?.style.takeIf { loaded } ?: return@LaunchedEffect
+        // Large offline GeoJSON and label bitmaps are CPU work. Keep only MapLibre mutations
+        // on the UI thread; cancellation/style identity prevents a late viewport publication.
+        withMapLabelImages { images ->
+            val prepared = withContext(Dispatchers.Default) {
+                val features=if(local)offlineView?.features.orEmpty() else emptyList()
+                val base=mapLabels(route,features) + if(regionalMode) regionalLabels else emptyList()
+                val typed=if(regionalMode)regionalTypedLabels else emptyList()
+                val labels=base + typed.map {it.point to it.text}
+                // D48: actual bundled Noto faces, including a real italic; no glyph/network request.
+                val fonts=NotoMapTypefaces.load(context)
+                labels.forEachIndexed { index,label ->
+                    ensureActive()
+                    val role=if(index<base.size)RegionalLabels.Role.SETTLEMENT else typed[index-base.size].role
+                    images.add(localLabelBitmap(label.second,density,darkBasemap,role,fonts))
+                }
+                (if(local)offlineFeatureJson(features).toString() else null) to mapLabelJson(labels).toString()
+            }
+            // The host's continuation interceptor need not dispatch back to Android Main.
+            // Own the native thread explicitly after the CPU preparation has suspended.
+            withContext(Dispatchers.Main.immediate) {
+                ensureActive()
+                if(!lifetime.alive || map?.style !== style) return@withContext
+                prepared.first?.let { style.getSourceAs<GeoJsonSource>("offline")?.setGeoJson(it) }
+                images.forEachIndexed {index,bitmap->style.addImage("local-label-$index",bitmap)}
+                style.getSourceAs<GeoJsonSource>("labels")?.setGeoJson(prepared.second)
+            }
+        }
+    }
+    LaunchedEffect(map, externalChrome) { map?.uiSettings?.isCompassEnabled = !externalChrome }
+    LaunchedEffect(map, northReset) {
+        if (northReset > 0) map?.let { current ->
+            val update = CameraUpdateFactory.newCameraPosition(CameraPosition.Builder(current.cameraPosition).bearing(0.0).build())
+            if (motion) current.easeCamera(update, 280) else current.moveCamera(update)
+        }
+    }
+    LaunchedEffect(map, center, zoom, motion, cameraRequest) {
+        val current = map ?: return@LaunchedEffect
+        // A repeated recenter is a command even if Compose already holds the same
+        // target. Stop native inertia/animation before deciding that it is at rest.
+        if (cameraRequest > 0L) current.cancelTransitions()
+        val at = current.cameraPosition
+        val target = at.target
+        if (target != null && abs(target.latitude-center.lat)<1e-7 &&
+            abs(target.longitude-center.lon)<1e-7 && abs(at.zoom-zoom)<1e-4) return@LaunchedEffect
+        val update = CameraUpdateFactory.newCameraPosition(CameraPosition.Builder()
+            .target(LatLng(center.lat, center.lon)).zoom(zoom).bearing(at.bearing).tilt(at.tilt).build())
+        if (cameraPresentation.animate(motion)) current.easeCamera(update, 280) else current.moveCamera(update)
+    }
+    // Zero padding must not call the SDK: a padding array of zeros is not the same as an
+    // omitted one. Non-zero padding only shifts the focal point of the same target and zoom.
+    var paddingApplied by remember { mutableStateOf(false) }
+    LaunchedEffect(map, cameraPadding) {
+        val current = map ?: return@LaunchedEffect
+        if (cameraPadding.isZero && !paddingApplied) return@LaunchedEffect
+        current.moveCamera(CameraUpdateFactory.paddingTo(
+            cameraPadding.left.toDouble(), cameraPadding.top.toDouble(),
+            cameraPadding.right.toDouble(), cameraPadding.bottom.toDouble()))
+        paddingApplied = !cameraPadding.isZero
+    }
+    LaunchedEffect(map, loaded, editableWaypoints) {
+        if (loaded && onMoveWaypoint != null) map?.style?.getSourceAs<GeoJsonSource>("waypoints")?.setGeoJson(mapPointsJson(editableWaypoints.map { it.point }))
+    }
+    LaunchedEffect(map, loaded, inspected, pointDraft) {
+        if (loaded) map?.style?.getSourceAs<GeoJsonSource>("inspection")?.setGeoJson(mapPointsJson(listOfNotNull(pointDraft ?: inspected)))
+    }
+    // Même géométrie que le canevas de secours : MeasuredTrace.geoJson / anchorJson. Aucune soudure.
+    LaunchedEffect(map, loaded, measured, measuredAnchors) {
+        val style = map?.style.takeIf { loaded } ?: return@LaunchedEffect
+        val prepared = withContext(Dispatchers.Default) {
+            com.programmesport.outing.MeasuredTrace.geoJson(measured) to
+                com.programmesport.outing.MeasuredTrace.anchorJson(measuredAnchors)
+        }
+        withContext(Dispatchers.Main.immediate) {
+            ensureActive()
+            if (!lifetime.alive || map?.style !== style) return@withContext
+            style.getSourceAs<GeoJsonSource>(com.programmesport.outing.MeasuredTrace.MAP_SOURCE)
+                ?.setGeoJson(prepared.first)
+            style.getSourceAs<GeoJsonSource>(com.programmesport.outing.MeasuredTrace.ANCHOR_SOURCE)
+                ?.setGeoJson(prepared.second)
+        }
+    }
+    // Android fixes stay in inline GeoJSON. No MapLibre location engine, network endpoint,
+    // style reload or history journal is involved in a live update.
+    LaunchedEffect(map, loaded, liveFix) {
+        if (loaded) map?.style?.let { style ->
+            val source=style.getSourceAs<GeoJsonSource>("live-position")
+            source?.setGeoJson(mapPointsJson(listOfNotNull(liveFix?.point)))
+            renderedPosition=if(source!=null)liveFix?.point else null
+            style.getSourceAs<GeoJsonSource>("live-accuracy")?.setGeoJson(mapLocationAccuracyJson(liveFix))
+        }
+    }
+    key(lifetime) {AndroidView(factory = { gestureHost.apply { addView(view, android.widget.FrameLayout.LayoutParams(-1, -1)) } }, modifier = modifier.testTag("map-gestures").semantics {
+        contentDescription = "Carte Outdoor. ${route?.name ?: "Choisissez un point de départ"}. ${if(showAll && alternatives.isNotEmpty()) alternatives.size else if(route!=null)1 else 0} parcours affichés." +
+            (if (measured.any { it.size >= 2 }) " Trace mesurée." else "") +
+            (if (onPick != null || onMoveWaypoint != null) " Maintiens un point puis déplace-le ; confirme ou annule avant de l’utiliser." else "")
+        customActions = (if (onPick != null) listOf(CustomAccessibilityAction("Choisir le centre de la carte") {
+                val at = map?.cameraPosition?.target
+                val point = at?.let { GeoPoint(it.latitude, it.longitude) }?.takeIf { it.valid() }
+                if (!lifetime.alive || !owner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) ||
+                    point == null || pick.value == null) false else {
+                    pointDraft = point; draftOwner = MapPointOwner(target.value); confirmPoint = true; true
+                }
+            }) else emptyList()) + if (onPick == null && onMoveWaypoint != null) editableWaypoints.map { stop ->
+                CustomAccessibilityAction("Déplacer ${stop.label} au centre de la carte") {
+                    val at = map?.cameraPosition?.target
+                    val point = at?.let { GeoPoint(it.latitude, it.longitude) }?.takeIf { it.valid() }
+                    if (!lifetime.alive || !owner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) || point == null) false
+                    else { draftOwner = MapPointOwner(target.value, stop); pointDraft = point; confirmPoint = true; true }
+                }
+            } else emptyList()
+        stateDescription = "Zoom %.2f".format(java.util.Locale.ROOT, zoom) +
+            if (locationEnabled) " · ${if(liveFix==null) "Position indisponible" else if(loaded && renderedPosition==liveFix.point) "Position transmise à la carte" else "Position reçue · repère en attente"} · ${if(following) "Caméra en suivi" else "Carte libre"}" else " · Localisation inactive"
+    })}
+    if (confirmPoint && pointDraft != null) NativeMapPointConfirmation(
+        { pointDraft = null; draftOwner = null; confirmPoint = false },
+        label = draftOwner?.waypoint?.let { "${editableWaypoints.indexOf(it) + 1}. ${it.label}" }) {
+        val point = pointDraft
+        val held = draftOwner
+        val allowed = available(held)
+        pointDraft = null; draftOwner = null; confirmPoint = false
+        if (lifetime.alive && owner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) &&
+            point != null && point.valid() && allowed) {
+            if (held?.waypoint != null) moveWaypoint.value?.invoke(held.waypoint.id, point)
+            else pick.value?.invoke(point)
+        }
+    }
+}
+
+private fun mapLabels(route:RunningRoute?,features:List<OfflineMapFeature>):List<Pair<GeoPoint,String>> {
+    val waypoints=route?.waypoints.orEmpty().mapIndexed {index,w->w.point to "${index+1}. ${w.label.take(30)}"}
+    val places=features.filter {it.layer in offlinePoiLayers && !it.name.isNullOrBlank()}
+        .distinctBy {it.name}.take(16).map {feature->
+            val at=if(feature.geometry.contains("Point"))feature.paths.first().first() else
+                GeoPoint((feature.bounds.north+feature.bounds.south)/2,(feature.bounds.west+feature.bounds.east)/2)
+            at to feature.name!!.take(32)
+        }
+    return waypoints+places
+}
+
+private fun mapLabelJson(labels:List<Pair<GeoPoint,String>>)=JsonObject(mapOf("type" to JsonPrimitive("FeatureCollection"),
+    "features" to JsonArray(labels.mapIndexed {index,label->JsonObject(mapOf("type" to JsonPrimitive("Feature"),
+        "properties" to JsonObject(mapOf("image" to JsonPrimitive("local-label-$index"))),
+        "geometry" to JsonObject(mapOf("type" to JsonPrimitive("Point"),"coordinates" to
+            JsonArray(listOf(JsonPrimitive(label.first.lon),JsonPrimitive(label.first.lat))))))) })))
+
+/** Font shaping stays on the device. Native symbols use these local bitmaps, no font endpoint. */
+internal data class LocalMapLabelStyle(val color:String,val halo:String,val italic:Boolean,val demiBold:Boolean)
+internal fun localMapLabelStyle(role:RegionalLabels.Role,dark:Boolean):LocalMapLabelStyle {
+    val palette=com.programmesport.map.VectorBasemapStyle.palette(dark)
+    return LocalMapLabelStyle(when(role) {
+        RegionalLabels.Role.WATER -> palette.waterText
+        RegionalLabels.Role.PATH -> palette.pathText
+        else -> palette.text
+    },palette.halo,role==RegionalLabels.Role.PEAK || role==RegionalLabels.Role.WATER,role==RegionalLabels.Role.SETTLEMENT)
+}
+
+private fun localLabelBitmap(label:String,density:Float,dark:Boolean,role:RegionalLabels.Role,
+    fonts:NotoMapTypefaces.Faces):Bitmap {
+    val style=localMapLabelStyle(role,dark)
+    val text=Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        textSize=12*density;color=android.graphics.Color.parseColor(style.color)
+        typeface=fonts.select(italic=style.italic,bold=style.demiBold)
+    }
+    val padding=4*density
+    val metrics=text.fontMetrics
+    val width=kotlin.math.ceil(text.measureText(label)+2*padding).toInt().coerceAtLeast(1)
+    val height=kotlin.math.ceil(metrics.descent-metrics.ascent+2*padding).toInt().coerceAtLeast(1)
+    val bitmap=Bitmap.createBitmap(width,height,Bitmap.Config.ARGB_8888).apply {this.density=(density*160).toInt()}
+    val canvas=Canvas(bitmap)
+    val halo=Paint(text).apply {color=android.graphics.Color.parseColor(style.halo);this.style=Paint.Style.STROKE;strokeWidth=3*density;strokeJoin=Paint.Join.ROUND}
+    val baseline=padding-metrics.ascent
+    canvas.drawText(label,padding,baseline,halo)
+    canvas.drawText(label,padding,baseline,text)
+    return bitmap
+}
+
+private fun jsonArrayOf(values: List<GeoPoint>) = JsonArray(values.map { JsonArray(listOf(JsonPrimitive(it.lon), JsonPrimitive(it.lat))) })
+internal fun mapPointsJson(points: List<GeoPoint>): String = JsonObject(mapOf("type" to JsonPrimitive("FeatureCollection"),
+    "features" to JsonArray(points.filter { it.valid() }.map { point -> JsonObject(mapOf("type" to JsonPrimitive("Feature"),
+        "properties" to JsonObject(emptyMap()), "geometry" to JsonObject(mapOf("type" to JsonPrimitive("Point"),
+            "coordinates" to JsonArray(listOf(JsonPrimitive(point.lon),JsonPrimitive(point.lat))))))) }))).toString()
+
+/** Geodesic uncertainty disk, not a path or a measured geographical feature. Unknown
+ * accuracy stays absent. Longitudes are unwrapped around the fix to preserve a small disk
+ * at the date line; they are rendering coordinates only, never routing vertices. */
+internal fun mapLocationAccuracyJson(fix: OutdoorLocationFix?): String {
+    val radius = fix?.accuracyM?.takeIf { it.isFinite() && it > 0 && fix.valid() }
+        ?: return mapPointsJson(emptyList())
+    val latitude = Math.toRadians(fix.point.lat)
+    val longitude = Math.toRadians(fix.point.lon)
+    val angular = radius / 6371000.0
+    val ring = (0..64).map { i ->
+        val bearing = 2 * PI * i / 64
+        val lat = asin((sin(latitude)*cos(angular) + cos(latitude)*sin(angular)*cos(bearing)).coerceIn(-1.0,1.0))
+        val lon = longitude + atan2(sin(bearing)*sin(angular)*cos(latitude), cos(angular)-sin(latitude)*sin(lat))
+        JsonArray(listOf(JsonPrimitive(Math.toDegrees(lon)),JsonPrimitive(Math.toDegrees(lat))))
+    }
+    return JsonObject(mapOf("type" to JsonPrimitive("FeatureCollection"),"features" to JsonArray(listOf(
+        JsonObject(mapOf("type" to JsonPrimitive("Feature"),"properties" to JsonObject(emptyMap()),
+            "geometry" to JsonObject(mapOf("type" to JsonPrimitive("Polygon"),"coordinates" to JsonArray(listOf(JsonArray(ring)))))))
+    )))).toString()
+}
+
+/** Every LineString is an existing connected source segment. No flatten/reconnect operation. */
+internal fun mapRouteJson(routes: List<RunningRoute>): String = JsonObject(mapOf("type" to JsonPrimitive("FeatureCollection"),
+    "features" to JsonArray(routes.flatMap { route -> RouteMath.segments(route).filter { it.size>1 }.map { segment ->
+        JsonObject(mapOf("type" to JsonPrimitive("Feature"), "properties" to JsonObject(emptyMap()),
+            "geometry" to JsonObject(mapOf("type" to JsonPrimitive("LineString"), "coordinates" to jsonArrayOf(segment)))))
+    } }))).toString()
+
+/** Rebuild polygon nesting from retained rings for rendering only. This preserves holes and
+ * disconnected areas; it never changes source geometry or creates routing connections. */
+private fun polygonCoordinates(paths:List<List<GeoPoint>>):JsonArray {
+    val rings=paths.filter {it.size>=3}.map { if(it.first()==it.last())it else it+it.first() }
+    fun inside(p:GeoPoint,ring:List<GeoPoint>):Boolean {
+        var result=false
+        ring.zipWithNext().forEach { (a,b)->
+            if((a.lat>p.lat)!=(b.lat>p.lat) && p.lon<(b.lon-a.lon)*(p.lat-a.lat)/(b.lat-a.lat)+a.lon)result=!result
+        }
+        return result
+    }
+    val containers=rings.indices.associateWith {index->rings.indices.filter {it!=index && inside(rings[index].first(),rings[it])} }
+    return JsonArray(rings.indices.filter {containers.getValue(it).size%2==0}.map {outer->
+        val holes=rings.indices.filter {index->containers.getValue(index).size==containers.getValue(outer).size+1 && outer in containers.getValue(index)}
+        JsonArray(listOf(jsonArrayOf(rings[outer]))+holes.map {jsonArrayOf(rings[it])})
+    })
+}
+
+internal fun offlineFeatureJson(features: List<OfflineMapFeature>): JsonObject = JsonObject(mapOf("type" to JsonPrimitive("FeatureCollection"),
+    "features" to JsonArray(features.flatMap { feature ->
+        val polygon=feature.geometry.contains("Polygon")
+        val point=feature.geometry.contains("Point")
+        val kind=if(polygon)"MultiPolygon" else if(point)"Point" else "LineString"
+        val geometries=if(polygon)listOf(polygonCoordinates(feature.paths)) else feature.paths.filter {it.isNotEmpty()}.map {path->
+            if(point)JsonArray(listOf(JsonPrimitive(path.first().lon),JsonPrimitive(path.first().lat))) else jsonArrayOf(path)
+        }
+        geometries.map {coordinates->JsonObject(mapOf("type" to JsonPrimitive("Feature"), "properties" to JsonObject(mapOf(
+                "layer" to JsonPrimitive(feature.layer.name),"name" to JsonPrimitive(feature.name.orEmpty()),
+                "kind" to JsonPrimitive(kind))), "geometry" to JsonObject(mapOf("type" to JsonPrimitive(kind),"coordinates" to coordinates)))) }
+    })))
+
+internal fun routeMapStyle(layers: List<MapLayer>, route: RunningRoute?, alternatives: List<RunningRoute>,
+    origin: GeoPoint?, venue: GeoPoint?, features: List<OfflineMapFeature>, bounds: MapBounds?, local: Boolean,
+    tileSize: Int = 256, coverageAreas: List<MapBounds> = emptyList(),
+    measured: List<List<GeoPoint>> = emptyList(), measuredAnchors: List<GeoPoint> = emptyList(),
+    regionalPath: String? = null, regionalAttribution: String? = null,
+    regionalLabelPoints: List<Pair<GeoPoint, String>> = emptyList(),regionalMode:Boolean=false,
+    tileResource:(String)->String={it},dark:Boolean=false,regionalMetadataJson:String?=null,motion:Boolean=true): String {
+    val sources = linkedMapOf<String, JsonElement>()
+    val rendered = mutableListOf<JsonElement>()
+    var glyphs:String?=null
+    fun layer(id:String,type:String,source:String?=null,paint:JsonObject,filter:JsonElement?=null,minzoom:Int?=null,sourceLayer:String?=null) {
+        rendered += JsonObject(buildMap {
+            put("id",JsonPrimitive(id));put("type",JsonPrimitive(type));source?.let {put("source",JsonPrimitive(it))}
+            sourceLayer?.let { put("source-layer", JsonPrimitive(it)) }
+            put("paint",paint);filter?.let {put("filter",it)};minzoom?.let {put("minzoom",JsonPrimitive(it))}
+            if(type=="line")put("layout",JsonObject(mapOf("line-cap" to JsonPrimitive("round"),"line-join" to JsonPrimitive("round"))))
+        })
+    }
+    fun paint(vararg pairs:Pair<String,JsonElement>)=JsonObject(mapOf(*pairs))
+    fun literal(value:String)=JsonPrimitive(value)
+    fun data(id:String,json:String) {sources[id]=JsonObject(mapOf("type" to literal("geojson"),"data" to Codec.json.parseToJsonElement(json)))}
+    fun line(id:String,source:String,color:String,width:Float,opacity:Float=1f) { layer(id,"line",source,paint(
+        "line-color" to literal(color),"line-width" to JsonPrimitive(width),"line-opacity" to JsonPrimitive(opacity))) }
+    layer("warm-ground","background",paint=paint("background-color" to literal(com.programmesport.map.VectorBasemapStyle.palette(dark).ground)))
+    if (!local && !regionalMode && regionalPath == null) {
+        if(MapLayer.OSM in layers) {
+            val vector=com.programmesport.map.VectorBasemapStyle.fragments(dark,tileResource)
+            sources.putAll(vector.sources);rendered.addAll(vector.layers);glyphs=vector.glyphs
+        }
+        layers.filter {it!=MapLayer.OSM}.distinct().forEach { choice ->
+        val id="tiles-${choice.name}"
+        val template=choice.url(17001,17002,17).replace("TILEMATRIX=17","TILEMATRIX={z}").replace("TILEROW=17002","TILEROW={y}").replace("TILECOL=17001","TILECOL={x}")
+        sources[id]=JsonObject(mapOf("type" to literal("raster"),"tiles" to JsonArray(listOf(literal(tileResource(template)))),
+            "tileSize" to JsonPrimitive(tileSize.coerceIn(64, 512)),"minzoom" to JsonPrimitive(choice.minZoom),"maxzoom" to JsonPrimitive(choice.maxZoom)))
+        layer(id,"raster",id,paint("raster-opacity" to JsonPrimitive(if(choice==MapLayer.RELIEF).32f else 1f),
+            "raster-saturation" to JsonPrimitive(if(choice==MapLayer.IGN)-.12f else 0f),
+            "raster-contrast" to JsonPrimitive(if(choice==MapLayer.IGN)-.06f else 0f),"raster-fade-duration" to JsonPrimitive(if(motion)150 else 0)))
+        }
+    }
+    if (local) {
+        sources["offline"]=JsonObject(mapOf("type" to literal("geojson"),"data" to offlineFeatureJson(features)))
+        val colors=linkedMapOf(OfflineMapLayer.VEGETATION to "#CDDCC8",OfflineMapLayer.WATER to "#8DBDCF",
+            OfflineMapLayer.BUILDINGS to "#C9BFB2",OfflineMapLayer.CONTOURS to "#C2AD89",
+            OfflineMapLayer.STREAMS to "#79AFC5",OfflineMapLayer.ROADS to "#8A7D6C")
+        colors.forEach { (kind,color) ->
+            val filter=JsonArray(listOf(literal("=="),literal("layer"),literal(kind.name)))
+            val type=if(kind in setOf(OfflineMapLayer.VEGETATION,OfflineMapLayer.WATER,OfflineMapLayer.BUILDINGS))"fill" else "line"
+            layer("local-${kind.name}",type,"offline",if(type=="fill")paint("fill-color" to literal(color),"fill-opacity" to JsonPrimitive(.9f))
+                else paint("line-color" to literal(color),"line-width" to JsonPrimitive(if(kind==OfflineMapLayer.CONTOURS).65f else 1.8f)),filter)
+        }
+        val pointFilter=JsonArray(listOf(literal("=="),literal("kind"),literal("Point")))
+        layer("local-poi","circle","offline",paint("circle-radius" to JsonPrimitive(3),"circle-color" to literal("#527364"),
+            "circle-stroke-color" to literal("#FFFDF7"),"circle-stroke-width" to JsonPrimitive(1.5)),pointFilter,minzoom=12)
+    }
+    if (regionalPath != null) {
+        // The product caller calculates this style off Main. Read the same bounded,
+        // immutable archive metadata that the store admitted, rather than guessing
+        // that every PMTiles source uses the old regional roads/paths schema.
+        val metadata = regionalMetadataJson ?: com.programmesport.regional.PmTiles.Archive(File(regionalPath)).metadataJson()
+        val regional = com.programmesport.regional.RegionalMapStyle.fragments(
+            regionalPath, metadata, regionalAttribution.orEmpty(), dark)
+        sources.putAll(regional.sources)
+        rendered.addAll(regional.layers)
+    }
+    data("alternatives",mapRouteJson(alternatives.filter {it.id!=route?.id}));line("alternative-halo","alternatives","#FFFDF7",5f,.85f);line("alternative-lines","alternatives","#8C8198",2.5f,.72f)
+    val tracePalette = com.programmesport.map.RouteOverlayStyle.palette(dark)
+    data("route",mapRouteJson(listOfNotNull(route)))
+    line("route-halo","route",tracePalette.contour,com.programmesport.map.RouteOverlayStyle.haloWidth(4f))
+    line("route-line","route",tracePalette.route,4f)
+    data(com.programmesport.outing.MeasuredTrace.MAP_SOURCE, com.programmesport.outing.MeasuredTrace.geoJson(measured))
+    line("measured-halo", com.programmesport.outing.MeasuredTrace.MAP_SOURCE, tracePalette.contour, com.programmesport.map.RouteOverlayStyle.haloWidth(4.5f))
+    line("measured-line", com.programmesport.outing.MeasuredTrace.MAP_SOURCE, tracePalette.measured, 4.5f)
+    data(com.programmesport.outing.MeasuredTrace.ANCHOR_SOURCE, com.programmesport.outing.MeasuredTrace.anchorJson(measuredAnchors))
+    layer("measured-anchor","circle",com.programmesport.outing.MeasuredTrace.ANCHOR_SOURCE,paint("circle-radius" to JsonPrimitive(6),"circle-color" to literal("#7051CA"),
+        "circle-stroke-width" to JsonPrimitive(2.5),"circle-stroke-color" to literal("#FFFDF7")))
+    data("waypoints",mapPointsJson(route?.waypoints?.map {it.point}.orEmpty()))
+    data("origin",mapPointsJson(listOfNotNull(origin)));data("venue",mapPointsJson(listOfNotNull(venue)));data("inspection",mapPointsJson(emptyList()))
+    listOf("waypoints" to "#FFFDF7","origin" to "#237E73","venue" to "#C06D45","inspection" to "#7051CA").forEach { (id,color)->
+        layer("$id-marker","circle",id,paint("circle-radius" to JsonPrimitive(if(id=="inspection")7 else if(id=="origin")9 else 5),"circle-color" to literal(color),
+            "circle-stroke-width" to JsonPrimitive(2.5),"circle-stroke-color" to literal("#FFFDF7")))
+    }
+    val labels=mapLabels(route,features) + if(regionalPath!=null) regionalLabelPoints else emptyList()
+    sources["labels"]=JsonObject(mapOf("type" to literal("geojson"),"data" to mapLabelJson(labels)))
+    rendered+=JsonObject(mapOf("id" to literal("place-labels"),"type" to literal("symbol"),"source" to literal("labels"),"minzoom" to JsonPrimitive(12.5),
+        "layout" to JsonObject(mapOf("icon-image" to JsonArray(listOf(literal("get"),literal("image"))),"icon-anchor" to literal("left"),
+            "icon-offset" to JsonArray(listOf(JsonPrimitive(8),JsonPrimitive(-8))),"icon-allow-overlap" to JsonPrimitive(false),"icon-padding" to JsonPrimitive(4)))))
+    data("live-accuracy",mapPointsJson(emptyList()))
+    layer("live-accuracy-disk","fill","live-accuracy",paint("fill-color" to literal("#267BC4"),
+        "fill-opacity" to JsonPrimitive(.18f),"fill-outline-color" to literal("#267BC4")))
+    data("live-position",mapPointsJson(emptyList()))
+    layer("live-position-halo","circle","live-position",paint("circle-radius" to JsonPrimitive(11),
+        "circle-color" to literal("#267BC4"),"circle-opacity" to JsonPrimitive(.18f)))
+    layer("live-position-dot","circle","live-position",paint("circle-radius" to JsonPrimitive(6),
+        "circle-color" to literal("#267BC4"),"circle-stroke-width" to JsonPrimitive(2.5),"circle-stroke-color" to literal("#FFFFFF")))
+    (coverageAreas.ifEmpty { listOfNotNull(bounds) }).takeIf { it.isNotEmpty() }?.let { areas ->
+        val rings=areas.map { area->listOf(GeoPoint(area.south,area.west),GeoPoint(area.north,area.west),GeoPoint(area.north,area.east),GeoPoint(area.south,area.east),GeoPoint(area.south,area.west)) }
+        sources["coverage"]=JsonObject(mapOf("type" to literal("geojson"),"data" to JsonObject(mapOf("type" to literal("Feature"),"properties" to JsonObject(emptyMap()),
+            "geometry" to JsonObject(mapOf("type" to literal("MultiLineString"),"coordinates" to JsonArray(rings.map { jsonArrayOf(it) })))))))
+        line("coverage-border","coverage","#9483A6",1.5f,.75f)
+    }
+    val document=linkedMapOf<String,JsonElement>("version" to JsonPrimitive(8),"name" to literal("Programme Sport · Outdoor"),
+        "sources" to JsonObject(sources),"layers" to JsonArray(rendered),
+        "transition" to JsonObject(mapOf("duration" to JsonPrimitive(0),"delay" to JsonPrimitive(0))))
+    glyphs?.let {document["glyphs"]=literal(it)}
+    regionalAttribution?.let { document["metadata"]=JsonObject(mapOf("attribution" to literal(it))) }
+    return JsonObject(document).toString()
+}
+
+/** Same confirmation component as the planner; the renderer never commits on gesture release. */
+@Composable
+internal fun NativeMapPointConfirmation(dismiss: () -> Unit, label: String? = null, confirm: () -> Unit) =
+    Confirm(label?.let { "Déplacer $it ?" } ?: "Choisir ce point ?", "Le parcours reste inchangé si tu annules.", "Confirmer", dismiss, confirm)
+
+/** Logical destination of a private map preview; never a callback identity. */
+internal data class MapPointOwner(val selection: String, val waypoint: RouteWaypoint? = null) {
+    fun available(target: String, canPick: Boolean, waypoints: List<RouteWaypoint>, canMove: Boolean): Boolean =
+        selection == target && if (waypoint == null) canPick else !canPick && canMove && waypoint in waypoints
+}
+
+/** Initial palette installation precedes detail fades; a retired style callback has no effect. */
+internal fun <T> installMapStyleAppearance(motion:Boolean,
+    install:(TransitionOptions,(T)->Unit)->Unit,isCurrent:()->Boolean,
+    setTransition:(T,TransitionOptions)->Unit,onReady:()->Unit) {
+    install(TransitionOptions(0,0,false)) { style ->
+        if(isCurrent()) {
+            setTransition(style,TransitionOptions(if(motion)150 else 0,0,motion))
+            onReady()
+        }
+    }
+}

@@ -1,0 +1,46 @@
+{
+  "source": "4c141a410df8c176c0b6b70511b799c6d15ac7a6",
+  "tree": "e8ca7c7e517b13665d7932d7924a74c6fe370443",
+  "verdict": "accepted bounded real ROOT qualification",
+  "actualExit": {
+    "exitCode": 0,
+    "source": "4c141a410df8c176c0b6b70511b799c6d15ac7a6",
+    "finishedUtc": "2026-11-05T10:32:10.939700+00:00",
+    "capturedBy": "actual subprocess.wait, persisted before any source/XML parsing"
+  },
+  "countsFromOriginalXml": {
+    "com.programmesport.adaptive.BenchmarkHealthLabelsTest": 5,
+    "com.programmesport.adaptive.BenchmarkHealthJourneyTest": 1,
+    "com.programmesport.BenchmarkHealthMeasuresTest": 7
+  },
+  "xmlSha256": {
+    "/tmp/qualification-d51-combined-green-20261105/junit/app-ui/TEST-com.programmesport.adaptive.BenchmarkHealthLabelsTest.xml": "55c472cd55d8b37e1471da17fd9c0c298c0361f9a2ea803154dae22f08feee1e",
+    "/tmp/qualification-d51-combined-green-20261105/junit/app-ui/TEST-com.programmesport.adaptive.BenchmarkHealthJourneyTest.xml": "2d69e925cd81ad93c15f1ecc33352c687d936f57853927a4b2693e1a53a6f73b",
+    "/tmp/qualification-d51-combined-green-20261105/junit/engine-core/TEST-com.programmesport.BenchmarkHealthMeasuresTest.xml": "699b96f9602306d4a995992ae2e1829dfe88d78b46011e182480659c3c578997"
+  },
+  "summarySha256": "c7de922d21c55c876385c2087f9e657e1b8be3e70baa6fc3f3be4e2cb0e478ad",
+  "sameUiTestAsCausalRedSha256": "581298c871ec6a14f117ead6bf193abb18aa0498f5c5bb8f97e8cb1505e7ab69",
+  "causalComparison": {
+    "redSource": "2699f44c7dadb89c751d154691ffb38a3f0f6886",
+    "redActualField": "2640,12",
+    "greenExpectedField": "2640,123456",
+    "finalExactSaveCallback": 2640.123456,
+    "existingManualRefusalAndSuspendedConfirmationGuardsPreserved": true
+  },
+  "labels": {
+    "fiveVisaTextsReviewedAgainstClaude0c927": true,
+    "fiveOriginalXmlPass": true
+  },
+  "measures": {
+    "sevenOriginalXmlPass": true,
+    "exactPartitionSameOriginNoProrataPreserved": true
+  },
+  "nativeCompileLint": "fresh EXECUTED; errors0/warnings98/hints8, verified collector checks",
+  "sdkAndHelpersUnchanged": true,
+  "limits": [
+    "Targeted qualification13cases, not full app suite",
+    "UI save callback exact, no Room reopen claim",
+    "No real Health Connect provider/Watch/S21/GL execution"
+  ],
+  "noRerunByReviewer": true
+}

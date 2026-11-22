@@ -1,0 +1,18 @@
+diff --git a/app-ui/src/test/kotlin/com/programmesport/adaptive/AmbitionPathFeedReviewFixesTest.kt b/app-ui/src/test/kotlin/com/programmesport/adaptive/AmbitionPathFeedReviewFixesTest.kt
+index d3f5ccf85..6ffd57774 100644
+--- a/app-ui/src/test/kotlin/com/programmesport/adaptive/AmbitionPathFeedReviewFixesTest.kt
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/AmbitionPathFeedReviewFixesTest.kt
+@@ -66,10 +66,11 @@ class AmbitionPathFeedReviewFixesTest {
+                 val event = scene.events.single()
+                 val phone = ZoneId.systemDefault()
+                 assertEquals(LocalDate.of(2022, 11, 5), event.day)
+-                assertEquals(old, event.at)
++                val canonicalDecision = repo.readAmbitionPath(goal.id, pack).history.single()
++                assertEquals(canonicalDecision.recordedAt, event.at)
+                 val input = TimelineInput(emptyList(), nowAt = now, zone = phone)
+                 assertTrue(AmbitionPathTimeline.scene(input, TimeScale.DAYS, scene.events).bucketOf(event.day) >= 0)
+-                assertEquals(repo.readAmbitionPath(goal.id, pack).history.single().eventId, event.eventRevision)
++                assertEquals(canonicalDecision.eventId, event.eventRevision)
+             }
+         } finally { TimeZone.setDefault(originalZone) }
+     }

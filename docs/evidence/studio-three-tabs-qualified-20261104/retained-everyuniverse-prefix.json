@@ -1,0 +1,9 @@
+{
+  "retainedSource": "8955a6b48947c96a704cdb9d249d941b9d85dfd3",
+  "beforeTestSha256": "d4e2dc4c85134f8989b083ea85eb7c55eafc65b130800cd348b695bd1ec9ad39",
+  "afterTestSha256": "f57505ba388d6e51efe9c536adf67da6793c87ab8e8a1237f8ce7879b43fe05b",
+  "wholePrefixBeforeStudioSha256": "4ec18ace13e647d62cbd9a7cb67cccb25ae3f776181c7b3e8a4a73881558b555",
+  "prefixBytes": 8199,
+  "helpersAndEveryUniverseByteIdentical": true,
+  "StudioMethodAtFileEnd": true
+}

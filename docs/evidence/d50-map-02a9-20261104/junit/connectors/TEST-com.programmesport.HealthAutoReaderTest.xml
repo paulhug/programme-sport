@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.HealthAutoReaderTest" tests="18" skipped="0" failures="0" errors="0" timestamp="2026-11-04T18:58:44.866Z" hostname="9539f5c5dc39" time="0.621">
+  <properties/>
+  <testcase name="permissionRemovedDuringReadCannotCommitTheResponse" classname="com.programmesport.HealthAutoReaderTest" time="0.464"/>
+  <testcase name="restoredProviderResumesWithoutWaitingForTheSuccessThrottle" classname="com.programmesport.HealthAutoReaderTest" time="0.01"/>
+  <testcase name="consentChangeDuringReadCannotRestoreOldSettingsOrSaveResponse" classname="com.programmesport.HealthAutoReaderTest" time="0.007"/>
+  <testcase name="offOrStaleWorkNeverReads" classname="com.programmesport.HealthAutoReaderTest" time="0.009"/>
+  <testcase name="failureResumesWithoutDroppingPendingOrMovingCursorAlone" classname="com.programmesport.HealthAutoReaderTest" time="0.003"/>
+  <testcase name="restoredPermissionResumesWithoutWaitingForTheSuccessThrottle" classname="com.programmesport.HealthAutoReaderTest" time="0.013"/>
+  <testcase name="backgroundNeedsBothSeparateConsentsAndEveryChosenCategory" classname="com.programmesport.HealthAutoReaderTest" time="0.027"/>
+  <testcase name="rapidLifecycleTriggersAreThrottledButExplicitRetryWorks" classname="com.programmesport.HealthAutoReaderTest" time="0.006"/>
+  <testcase name="parkedUnselectedCategoryCannotBlockTheNextVisibleReviewForever" classname="com.programmesport.HealthAutoReaderTest" time="0.005"/>
+  <testcase name="failedPermissionRecheckKeepsCheckpointAndReleasesTheReaderForRecovery" classname="com.programmesport.HealthAutoReaderTest" time="0.006"/>
+  <testcase name="failedRevokedCategoryCheckpointCleanupRemainsRetryableWithoutLosingItsPage" classname="com.programmesport.HealthAutoReaderTest" time="0.007"/>
+  <testcase name="providerOwnedTimeoutDuringPermissionRecheckUsesTheSameRetryAsInitialAccess" classname="com.programmesport.HealthAutoReaderTest" time="0.019"/>
+  <testcase name="foregroundFallbackStagesOnceAndKeepsAnExistingReviewUntouched" classname="com.programmesport.HealthAutoReaderTest" time="0.007"/>
+  <testcase name="cancellationDuringRevokedCategoryCheckpointSavePropagatesWithoutMutatingThePage" classname="com.programmesport.HealthAutoReaderTest" time="0.006"/>
+  <testcase name="providerDisappearingDuringPermissionRecoveryRemainsRetryable" classname="com.programmesport.HealthAutoReaderTest" time="0.006"/>
+  <testcase name="cancellationDuringPermissionRecheckStillPropagatesAndReleasesTheGate" classname="com.programmesport.HealthAutoReaderTest" time="0.002"/>
+  <testcase name="busyManualImportCannotBeOverlappedByAutomaticRead" classname="com.programmesport.HealthAutoReaderTest" time="0.0"/>
+  <testcase name="returningToPendingReviewDoesNotInventANewProviderAttempt" classname="com.programmesport.HealthAutoReaderTest" time="0.006"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

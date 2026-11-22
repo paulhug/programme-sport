@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.PainFollowupIntegrationTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-03T23:16:39.806Z" hostname="9539f5c5dc39" time="2.595">
+  <properties/>
+  <testcase name="painRevisionAndReviewSurviveBackupWithoutLosingPausedSession[34]" classname="com.programmesport.adaptive.PainFollowupIntegrationTest" time="0.904"/>
+  <testcase name="painRevisionAndReviewSurviveBackupWithoutLosingPausedSession[35]" classname="com.programmesport.adaptive.PainFollowupIntegrationTest" time="0.842"/>
+  <testcase name="painRevisionAndReviewSurviveBackupWithoutLosingPausedSession" classname="com.programmesport.adaptive.PainFollowupIntegrationTest" time="0.842"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

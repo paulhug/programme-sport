@@ -28,14 +28,14 @@ data class ExerciseSheetScene(
     /** Geste à apprendre accompagné : dit en tête de fiche, quel que soit le niveau. */
     val coachedFr: String? = null,
 ) {
-    val doseNoteFr = "Séries, répétitions, charges, allures et repos : ceux de votre séance, jamais ceux d’une fiche."
+    val doseNoteFr = "Séries, répétitions, charges, allures et repos : ceux de ta séance, jamais ceux d’une fiche."
 }
 
 object ExerciseSheets {
     private const val FULL_PROVENANCE =
         "Guide complet 2027 : consignes ancrées sur une posture dessinée et contrôlée ; synthèse non relue par un professionnel."
     private const val CATALOGUE_PROVENANCE = "Fiche du catalogue : repères généraux, en attente d’une fiche essentielle."
-    const val COACHED_FR = "Geste technique : apprenez-le d’abord avec une personne qualifiée, à vide ou très léger, avant de le charger ou de le chronométrer."
+    const val COACHED_FR = "Geste technique : apprends-le d’abord avec une personne qualifiée, à vide ou très léger, avant de le charger ou de le chronométrer."
 
     /** Le catalogue demande un apprentissage accompagné pour ce geste. */
     fun catalogueAsksCoaching(e: Exercise) = "accompagné" in e.technique.progression || "accompagné" in e.technique.easier

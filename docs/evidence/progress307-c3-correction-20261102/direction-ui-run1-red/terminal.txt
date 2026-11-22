@@ -1,0 +1,137 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.6.0/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Configure project :app-ui
+Unable to initialize metrics, ensure /home/agent/.android is writable, details: /home/agent/.android/analytics.settings (Read-only file system)
+
+> Task :anatomy-v2:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :domain-model:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :domain-model:compileKotlin UP-TO-DATE
+> Task :domain-model:compileJava NO-SOURCE
+> Task :domain-model:processResources NO-SOURCE
+> Task :domain-model:classes UP-TO-DATE
+> Task :domain-model:jar UP-TO-DATE
+> Task :anatomy-v2:compileKotlin UP-TO-DATE
+> Task :anatomy-v2:compileJava NO-SOURCE
+> Task :anatomy-v2:processResources UP-TO-DATE
+> Task :anatomy-v2:classes UP-TO-DATE
+> Task :anatomy-v2:jar UP-TO-DATE
+> Task :editorial-2027:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :editorial-2027:compileKotlin UP-TO-DATE
+> Task :editorial-2027:compileJava NO-SOURCE
+> Task :editorial-2027:processResources UP-TO-DATE
+> Task :editorial-2027:classes UP-TO-DATE
+> Task :editorial-2027:jar UP-TO-DATE
+> Task :engine-core:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :engine-core:compileKotlin UP-TO-DATE
+> Task :engine-core:compileJava NO-SOURCE
+> Task :engine-core:processResources UP-TO-DATE
+> Task :engine-core:classes UP-TO-DATE
+> Task :engine-core:jar UP-TO-DATE
+> Task :experience-2027:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :map-v2:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :map-v2:compileKotlin UP-TO-DATE
+> Task :map-v2:compileJava NO-SOURCE
+> Task :map-v2:processResources NO-SOURCE
+> Task :map-v2:classes UP-TO-DATE
+> Task :map-v2:jar UP-TO-DATE
+> Task :route-safety-v2:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :route-safety-v2:compileKotlin UP-TO-DATE
+> Task :route-safety-v2:compileJava NO-SOURCE
+> Task :route-safety-v2:processResources NO-SOURCE
+> Task :route-safety-v2:classes UP-TO-DATE
+> Task :route-safety-v2:jar UP-TO-DATE
+
+> Task :experience-2027:compileKotlin
+w: file:///workspace/progress307-c3-correction/experience-2027/src/main/kotlin/com/programmesport/experience/chapters/Chapters.kt:388:64 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Double'.
+w: file:///workspace/progress307-c3-correction/experience-2027/src/main/kotlin/com/programmesport/experience/copilot/AskComposer.kt:520:71 'when' is exhaustive so 'else' is redundant here.
+w: file:///workspace/progress307-c3-correction/experience-2027/src/main/kotlin/com/programmesport/experience/health/HealthSync.kt:529:73 Unnecessary non-null assertion (!!) on a non-null receiver of type 'LocalDate'.
+w: file:///workspace/progress307-c3-correction/experience-2027/src/main/kotlin/com/programmesport/experience/health/HealthSync.kt:530:34 Unnecessary non-null assertion (!!) on a non-null receiver of type 'BackfillWindow'.
+w: file:///workspace/progress307-c3-correction/experience-2027/src/main/kotlin/com/programmesport/experience/outdoor/OutdoorGuidanceSession.kt:495:104 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Long'.
+w: file:///workspace/progress307-c3-correction/experience-2027/src/main/kotlin/com/programmesport/experience/outdoor/OutdoorGuidanceSession.kt:529:82 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Long'.
+w: file:///workspace/progress307-c3-correction/experience-2027/src/main/kotlin/com/programmesport/experience/outdoor/OutdoorGuidanceSession.kt:558:77 Unnecessary non-null assertion (!!) on a non-null receiver of type 'ManeuverInput2027'.
+w: file:///workspace/progress307-c3-correction/experience-2027/src/main/kotlin/com/programmesport/experience/outdoor/OutdoorGuidanceSession.kt:562:26 Unnecessary non-null assertion (!!) on a non-null receiver of type 'ManeuverInput2027'.
+w: file:///workspace/progress307-c3-correction/experience-2027/src/main/kotlin/com/programmesport/experience/timeline/LifeTimeline.kt:460:13 'when' is exhaustive so 'else' is redundant here.
+w: file:///workspace/progress307-c3-correction/experience-2027/src/main/kotlin/com/programmesport/experience/training/SessionSwitch.kt:430:98 Unnecessary safe call on a non-null receiver of type 'SwitchSport'.
+
+> Task :experience-2027:compileJava NO-SOURCE
+> Task :experience-2027:processResources UP-TO-DATE
+> Task :experience-2027:classes UP-TO-DATE
+> Task :experience-2027:jar
+> Task :content:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :content:compileKotlin UP-TO-DATE
+> Task :content:compileJava NO-SOURCE
+> Task :content:processResources UP-TO-DATE
+> Task :content:classes UP-TO-DATE
+> Task :content:jar UP-TO-DATE
+> Task :exercise-visual-2027:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :exercise-visual-2027:compileKotlin UP-TO-DATE
+> Task :exercise-visual-2027:compileJava NO-SOURCE
+> Task :exercise-visual-2027:processResources UP-TO-DATE
+> Task :exercise-visual-2027:classes UP-TO-DATE
+> Task :exercise-visual-2027:jar UP-TO-DATE
+
+> Task :experience-2027:compileTestKotlin
+w: file:///workspace/progress307-c3-correction/experience-2027/src/test/kotlin/com/programmesport/experience/assistant/AssistantResumeTest.kt:39:35 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///workspace/progress307-c3-correction/experience-2027/src/test/kotlin/com/programmesport/experience/chapters/ReferenceChapters.kt:234:64 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Double'.
+w: file:///workspace/progress307-c3-correction/experience-2027/src/test/kotlin/com/programmesport/experience/engines/TrajectoryExplainerTest.kt:49:44 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///workspace/progress307-c3-correction/experience-2027/src/test/kotlin/com/programmesport/experience/engines/TrajectoryExplainerTest.kt:49:89 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///workspace/progress307-c3-correction/experience-2027/src/test/kotlin/com/programmesport/experience/health/HealthEngineTest.kt:95:49 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SeriesStats'.
+w: file:///workspace/progress307-c3-correction/experience-2027/src/test/kotlin/com/programmesport/experience/health/HealthEngineTest.kt:203:39 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Regularity'.
+w: file:///workspace/progress307-c3-correction/experience-2027/src/test/kotlin/com/programmesport/experience/health/HealthHistoryTest.kt:50:46 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///workspace/progress307-c3-correction/experience-2027/src/test/kotlin/com/programmesport/experience/health/HealthHistoryTest.kt:70:56 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///workspace/progress307-c3-correction/experience-2027/src/test/kotlin/com/programmesport/experience/health/HealthHistoryTest.kt:71:94 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///workspace/progress307-c3-correction/experience-2027/src/test/kotlin/com/programmesport/experience/health/HealthHistoryTest.kt:71:134 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///workspace/progress307-c3-correction/experience-2027/src/test/kotlin/com/programmesport/experience/health/HealthHistoryTest.kt:97:54 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///workspace/progress307-c3-correction/experience-2027/src/test/kotlin/com/programmesport/experience/health/HealthHistoryTest.kt:100:63 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Crumb'.
+w: file:///workspace/progress307-c3-correction/experience-2027/src/test/kotlin/com/programmesport/experience/health/HealthHistoryTest.kt:105:71 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Crumb'.
+w: file:///workspace/progress307-c3-correction/experience-2027/src/test/kotlin/com/programmesport/experience/health/HealthHistoryTest.kt:105:96 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Crumb'.
+w: file:///workspace/progress307-c3-correction/experience-2027/src/test/kotlin/com/programmesport/experience/health/HealthUniverseTest.kt:26:100 Unnecessary safe call on a non-null receiver of type 'SeriesKey'.
+w: file:///workspace/progress307-c3-correction/experience-2027/src/test/kotlin/com/programmesport/experience/health/HealthUniverseTest.kt:27:109 Unnecessary safe call on a non-null receiver of type 'SeriesKey'.
+w: file:///workspace/progress307-c3-correction/experience-2027/src/test/kotlin/com/programmesport/experience/health/HealthUniverseTest.kt:30:76 Cast is redundant.
+w: file:///workspace/progress307-c3-correction/experience-2027/src/test/kotlin/com/programmesport/experience/health/HealthUniverseTest.kt:35:95 Unnecessary safe call on a non-null receiver of type 'SeriesKey'.
+w: file:///workspace/progress307-c3-correction/experience-2027/src/test/kotlin/com/programmesport/experience/health/HealthUniverseTest.kt:36:89 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SeriesKey'.
+w: file:///workspace/progress307-c3-correction/experience-2027/src/test/kotlin/com/programmesport/experience/health/HealthUniverseTest.kt:223:42 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SeriesStats'.
+w: file:///workspace/progress307-c3-correction/experience-2027/src/test/kotlin/com/programmesport/experience/outdoor/OutdoorReliefTest.kt:39:32 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Steep'.
+w: file:///workspace/progress307-c3-correction/experience-2027/src/test/kotlin/com/programmesport/experience/outdoor/OutdoorReliefTest.kt:39:56 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Steep'.
+w: file:///workspace/progress307-c3-correction/experience-2027/src/test/kotlin/com/programmesport/experience/outdoor/OutdoorReliefTest.kt:63:52 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///workspace/progress307-c3-correction/experience-2027/src/test/kotlin/com/programmesport/experience/outdoor/OutdoorRouteTest.kt:80:50 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///workspace/progress307-c3-correction/experience-2027/src/test/kotlin/com/programmesport/experience/timeline/FutureArmCorrespondanceTest.kt:96:62 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Long'.
+w: file:///workspace/progress307-c3-correction/experience-2027/src/test/kotlin/com/programmesport/experience/timeline/SimulationFutureAdapterTest.kt:86:62 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Long'.
+w: file:///workspace/progress307-c3-correction/experience-2027/src/test/kotlin/com/programmesport/experience/today/TodayComposerTest.kt:70:81 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Epigraph'.
+w: file:///workspace/progress307-c3-correction/experience-2027/src/test/kotlin/com/programmesport/experience/today/TodayPrototype.kt:36:16 Redundant creation of Json format. Creating instances for each use can be slow.
+w: file:///workspace/progress307-c3-correction/experience-2027/src/test/kotlin/com/programmesport/experience/training/SessionSwitchJourneyTest.kt:133:72 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SwitchOnSiteScene'.
+w: file:///workspace/progress307-c3-correction/experience-2027/src/test/kotlin/com/programmesport/experience/training/SessionSwitchJourneyTest.kt:152:69 Unnecessary non-null assertion (!!) on a non-null receiver of type 'RefusalScene2027'.
+w: file:///workspace/progress307-c3-correction/experience-2027/src/test/kotlin/com/programmesport/experience/training/SessionSwitchJourneyTest.kt:162:64 Unnecessary non-null assertion (!!) on a non-null receiver of type 'RefusalScene2027'.
+w: file:///workspace/progress307-c3-correction/experience-2027/src/test/kotlin/com/programmesport/experience/training/SportWeek2027Test.kt:131:53 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+
+> Task :experience-2027:compileTestJava NO-SOURCE
+> Task :experience-2027:processTestResources UP-TO-DATE
+> Task :experience-2027:testClasses UP-TO-DATE
+
+> Task :experience-2027:test FAILED
+
+AmbitionCapacityFactsReceptionCounterTest > canonicalScoringDistinguishesSplitDistanceGapFromHoldSecondsAndRunningTime FAILED
+    java.lang.IllegalArgumentException at AmbitionCapacityFactsReceptionCounterTest.kt:111
+
+1 test completed, 1 failed
+
+[Incubating] Problems report is available at: file:///workspace/progress307-c3-correction/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':experience-2027:test'.
+> There were failing tests. See the report at: file:///workspace/progress307-c3-correction/experience-2027/build/reports/tests/test/index.html
+
+* Try:
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.6.0/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD FAILED in 41s
+27 actionable tasks: 4 executed, 23 up-to-date
