@@ -924,3 +924,320 @@ Lecture : pour chaque séance, la plupart des morceaux de distance Health Connec
 - Build `a9c18b1cb`.
 - Une sortie de test d'environ 1 min (« trop courte ») ajoutée au journal.
 - Un fichier vide `Programme-Sport-2026-11-22.psbackup` dans Téléchargements.
+
+---
+
+# Vérification finale : 22/11/2026, 5 h
+
+Build `d7a60fbee` (ANR Santé, sauvegarde journalisée, refus de séance qui ferme l'aperçu, raisons d'écartement du pont). Aucun code modifié. Mot de passe de test : `Recette-S21-test`. Journal complet : [`logcat-verification-finale.txt`](logcat-verification-finale.txt).
+
+## Synthèse
+
+| # | Test | Résultat |
+|---|---|---|
+| 1 | Corps : Santé, Progrès, Santé, 3 fois, pendant une synchronisation | **OK** : 9 changements d'onglet, contenu présent à chaque fois (23 lignes pour Santé, 35 pour Progrès), **aucun écran blanc**, aucune fenêtre « ne répond pas », aucune ligne `AndroidRuntime` ni `ActivityManager` (E) |
+| 2 | Sauvegarde | **PROBLÈME (BLOQUANT)** : sélecteur ouvert après **6 min 56 s** ; fichier choisi (`Programme-Sport-2026-11-22 (1).psbackup`, nom proposé en double car l'ancien fichier vide n'a pas été supprimé) ; **0 octet**. Aucune authentification demandée. Le journal s'arrête sur `target proof=false authAttempted=false authenticating=false`. |
+| 3 | Séance du jour après la sortie | **PROBLÈME** : « Commencer cette séance » ferme l'aperçu et ramène à Entraîner, **sans aucun message visible** ; la même séance « Prise de repères » est reproposée à l'identique. Au deuxième essai, même résultat. Refus `preview stale` (`heads={outdoor_activity_link=2, raw_activity=2}`). ([03](device-captures/verification-finale/03-seance-essai1.jpg)) |
+| 4 | Santé, synchroniser | Pas d'aperçu à valider accessible. En-tête : « 37 à valider · Synchronisé · 21 nov. 17 h 05 ». Le bouton central affiche « 2 imports attendent ta vérification », mais il ouvre la fiche de la sortie de test d'1 min, pas les 37 éléments. |
+
+## Lignes Backup
+```
+11-22 05:13:56.755 I/Backup  ( 6339): prepare export scope=BOTH activity=true
+11-22 05:13:56.757 I/Backup  ( 6339): prepare: journal
+11-22 05:14:00.025 I/Backup  ( 6339): prepare: health archive
+11-22 05:16:21.992 I/Backup  ( 6339): prepare: bundle written, fingerprint
+11-22 05:16:22.128 I/Backup  ( 6339): prepare: verification
+11-22 05:20:41.881 I/Backup  ( 6339): prepare: ready
+11-22 05:20:41.904 I/Backup  ( 6339): prepared step=EXPORT_READY
+11-22 05:20:41.904 I/Backup  ( 6339): export picker requested step=EXPORT_READY sameOperation=true
+11-22 05:20:41.926 I/Backup  ( 6339): picker launched
+11-22 05:20:43.361 I/Backup  (17097): [GmsBackupAccountManager] Backup account not found in gmscore.
+11-22 05:21:09.615 I/Backup  ( 6339): picker returned uri=true step=EXPORT_CHOOSING sameOperation=true
+11-22 05:21:09.672 I/Backup  ( 6339): target proof=false authAttempted=false authenticating=false
+```
+Lecture :
+- Préparation : 6 min 45 s (archive Santé 2 min 22 s, vérification 4 min 20 s).
+- Le sélecteur rend bien une URI (`picker returned uri=true`).
+- Puis `target proof=false authAttempted=false` : aucune preuve ni authentification n'est obtenue, et rien n'est écrit.
+- Le fichier vide n'est pas supprimé : `Programme-Sport-2026-11-22.psbackup` (0 octet, 01:25) et `Programme-Sport-2026-11-22 (1).psbackup` (0 octet, 05:21) sont dans Téléchargements.
+
+## Lignes SessionStart
+```
+11-22 05:26:55.063 W/SessionStart( 6339): preview stale: plan=true heads={outdoor_activity_link=2, raw_activity=2} day=2026-11-22/2026-11-22 zone=Europe/Paris/Europe/Paris catalogue=true epoch=0/0
+11-22 05:27:23.545 W/SessionStart( 6339): preview stale: plan=true heads={outdoor_activity_link=2, raw_activity=2} day=2026-11-22/2026-11-22 zone=Europe/Paris/Europe/Paris catalogue=true epoch=0/0
+```
+
+## Lignes HealthBridge (lignes répétées dédoublonnées)
+```
+11-22 05:27:53.137 I/HealthBridge( 6339): distance parts=8 kept=1 rejected={autre application=7}
+11-22 05:27:53.254 I/HealthBridge( 6339): distance parts=8 kept=1 rejected={autre application=7}
+11-22 05:27:53.383 I/HealthBridge( 6339): distance parts=8 kept=1 rejected={autre application=7}
+11-22 05:27:53.438 I/HealthBridge( 6339): distance parts=15 kept=1 rejected={autre application=14}
+11-22 05:27:53.503 I/HealthBridge( 6339): distance parts=23 kept=1 rejected={autre application=22}
+11-22 05:27:58.965 I/HealthBridge( 6339): distance parts=7 kept=0 rejected={autre application=7}
+11-22 05:27:59.018 I/HealthBridge( 6339): distance parts=10 kept=1 rejected={autre application=9}
+11-22 05:27:59.075 I/HealthBridge( 6339): distance parts=7 kept=0 rejected={autre application=7}
+11-22 05:27:59.157 I/HealthBridge( 6339): distance parts=11 kept=1 rejected={autre application=10}
+11-22 05:27:59.204 I/HealthBridge( 6339): distance parts=8 kept=1 rejected={autre application=7}
+11-22 05:27:59.252 I/HealthBridge( 6339): distance parts=8 kept=1 rejected={autre application=7}
+11-22 05:27:59.301 I/HealthBridge( 6339): distance parts=8 kept=1 rejected={autre application=7}
+11-22 05:27:59.349 I/HealthBridge( 6339): distance parts=7 kept=0 rejected={autre application=7}
+11-22 05:27:59.397 I/HealthBridge( 6339): distance parts=11 kept=1 rejected={autre application=10}
+11-22 05:27:59.441 I/HealthBridge( 6339): distance parts=7 kept=1 rejected={autre application=6}
+11-22 05:27:59.445 I/HealthBridge( 6339): distance parts=1 kept=1 rejected={}
+11-22 05:27:59.448 I/HealthBridge( 6339): distance parts=1 kept=1 rejected={}
+11-22 05:27:59.453 I/HealthBridge( 6339): archive sessions=17 candidates=2 known=2 alreadyOffered=0 withoutDistance=11 additions=0 unmapped=0 invalid=0 waitingInPreview=15 pendingRecords=37 selected=6
+11-22 05:27:59.453 I/HealthBridge( 6339): offered=0
+11-22 05:27:59.563 I/HealthBridge( 6339): distance parts=8 kept=1 rejected={autre application=7}
+11-22 05:27:59.608 I/HealthBridge( 6339): distance parts=8 kept=1 rejected={autre application=7}
+11-22 05:27:59.653 I/HealthBridge( 6339): distance parts=8 kept=1 rejected={autre application=7}
+11-22 05:27:59.702 I/HealthBridge( 6339): distance parts=15 kept=1 rejected={autre application=14}
+11-22 05:27:59.753 I/HealthBridge( 6339): distance parts=23 kept=1 rejected={autre application=22}
+11-22 05:27:59.798 I/HealthBridge( 6339): distance parts=7 kept=0 rejected={autre application=7}
+11-22 05:27:59.849 I/HealthBridge( 6339): distance parts=10 kept=1 rejected={autre application=9}
+11-22 05:27:59.897 I/HealthBridge( 6339): distance parts=7 kept=0 rejected={autre application=7}
+11-22 05:27:59.977 I/HealthBridge( 6339): distance parts=11 kept=1 rejected={autre application=10}
+11-22 05:28:00.040 I/HealthBridge( 6339): distance parts=8 kept=1 rejected={autre application=7}
+11-22 05:28:00.088 I/HealthBridge( 6339): distance parts=8 kept=1 rejected={autre application=7}
+11-22 05:28:00.132 I/HealthBridge( 6339): distance parts=8 kept=1 rejected={autre application=7}
+11-22 05:28:00.173 I/HealthBridge( 6339): distance parts=7 kept=0 rejected={autre application=7}
+11-22 05:28:00.216 I/HealthBridge( 6339): distance parts=11 kept=1 rejected={autre application=10}
+11-22 05:28:00.257 I/HealthBridge( 6339): distance parts=7 kept=1 rejected={autre application=6}
+11-22 05:28:00.263 I/HealthBridge( 6339): distance parts=1 kept=1 rejected={}
+11-22 05:28:00.267 I/HealthBridge( 6339): distance parts=1 kept=1 rejected={}
+11-22 05:28:00.276 I/HealthBridge( 6339): archive sessions=17 candidates=2 known=2 alreadyOffered=0 withoutDistance=11 additions=0 unmapped=0 invalid=0 waitingInPreview=15 pendingRecords=37 selected=6
+11-22 05:28:00.277 I/HealthBridge( 6339): offered=0
+```
+Lecture : `waitingInPreview=15 pendingRecords=37 selected=6`. 15 séances et 37 mesures attendent dans un aperçu qui n'est présenté nulle part à l'écran. Les distances restent écartées comme venant d'une « autre application » (11 séances sans distance), et rien n'est proposé (`offered=0`).
+
+## AndroidRuntime et ActivityManager (E)
+```
+11-22 05:12:26.799 D/AndroidRuntime( 6316): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-22 05:12:26.807 I/AndroidRuntime( 6316): Using default boot image
+11-22 05:12:26.807 I/AndroidRuntime( 6316): Leaving lock profiling enabled
+11-22 05:12:26.810 D/AndroidRuntime( 6316): addProductProperty not brand or 7
+11-22 05:12:26.967 D/AndroidRuntime( 6316): Calling main entry com.android.commands.monkey.Monkey
+11-22 05:12:27.057 I/AndroidRuntime( 6316): VM exiting with result code 0.
+11-22 05:12:35.721 D/AndroidRuntime( 6501): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-22 05:12:35.726 I/AndroidRuntime( 6501): Using default boot image
+11-22 05:12:35.726 I/AndroidRuntime( 6501): Leaving lock profiling enabled
+11-22 05:12:35.726 D/AndroidRuntime( 6501): addProductProperty not brand or 7
+11-22 05:12:35.851 D/AndroidRuntime( 6501): Calling main entry com.android.commands.uiautomator.Launcher
+11-22 05:12:37.030 D/AndroidRuntime( 6501): Shutting down VM
+11-22 05:12:43.711 D/AndroidRuntime( 6636): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-22 05:12:43.716 I/AndroidRuntime( 6636): Using default boot image
+11-22 05:12:43.716 I/AndroidRuntime( 6636): Leaving lock profiling enabled
+11-22 05:12:43.716 D/AndroidRuntime( 6636): addProductProperty not brand or 7
+11-22 05:12:43.824 D/AndroidRuntime( 6636): Calling main entry com.android.commands.uiautomator.Launcher
+11-22 05:12:44.972 D/AndroidRuntime( 6636): Shutting down VM
+11-22 05:12:47.315 D/AndroidRuntime( 6681): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-22 05:12:47.319 I/AndroidRuntime( 6681): Using default boot image
+11-22 05:12:47.319 I/AndroidRuntime( 6681): Leaving lock profiling enabled
+11-22 05:12:47.320 D/AndroidRuntime( 6681): addProductProperty not brand or 7
+11-22 05:12:47.448 D/AndroidRuntime( 6681): Calling main entry com.android.commands.uiautomator.Launcher
+11-22 05:12:48.586 D/AndroidRuntime( 6681): Shutting down VM
+11-22 05:12:50.909 D/AndroidRuntime( 6734): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-22 05:12:50.914 I/AndroidRuntime( 6734): Using default boot image
+11-22 05:12:50.914 I/AndroidRuntime( 6734): Leaving lock profiling enabled
+11-22 05:12:50.915 D/AndroidRuntime( 6734): addProductProperty not brand or 7
+11-22 05:12:51.036 D/AndroidRuntime( 6734): Calling main entry com.android.commands.uiautomator.Launcher
+11-22 05:12:52.143 D/AndroidRuntime( 6734): Shutting down VM
+11-22 05:12:54.485 D/AndroidRuntime( 6782): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-22 05:12:54.490 I/AndroidRuntime( 6782): Using default boot image
+11-22 05:12:54.490 I/AndroidRuntime( 6782): Leaving lock profiling enabled
+11-22 05:12:54.490 D/AndroidRuntime( 6782): addProductProperty not brand or 7
+11-22 05:12:54.607 D/AndroidRuntime( 6782): Calling main entry com.android.commands.uiautomator.Launcher
+11-22 05:12:55.736 D/AndroidRuntime( 6782): Shutting down VM
+11-22 05:12:58.089 D/AndroidRuntime( 6828): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-22 05:12:58.094 I/AndroidRuntime( 6828): Using default boot image
+11-22 05:12:58.094 I/AndroidRuntime( 6828): Leaving lock profiling enabled
+11-22 05:12:58.094 D/AndroidRuntime( 6828): addProductProperty not brand or 7
+11-22 05:12:58.216 D/AndroidRuntime( 6828): Calling main entry com.android.commands.uiautomator.Launcher
+11-22 05:12:59.365 D/AndroidRuntime( 6828): Shutting down VM
+11-22 05:13:01.687 D/AndroidRuntime( 6867): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-22 05:13:01.694 I/AndroidRuntime( 6867): Using default boot image
+11-22 05:13:01.694 I/AndroidRuntime( 6867): Leaving lock profiling enabled
+11-22 05:13:01.695 D/AndroidRuntime( 6867): addProductProperty not brand or 7
+11-22 05:13:01.815 D/AndroidRuntime( 6867): Calling main entry com.android.commands.uiautomator.Launcher
+11-22 05:13:02.934 D/AndroidRuntime( 6867): Shutting down VM
+11-22 05:13:05.273 D/AndroidRuntime( 6927): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-22 05:13:05.277 I/AndroidRuntime( 6927): Using default boot image
+11-22 05:13:05.277 I/AndroidRuntime( 6927): Leaving lock profiling enabled
+11-22 05:13:05.278 D/AndroidRuntime( 6927): addProductProperty not brand or 7
+11-22 05:13:05.395 D/AndroidRuntime( 6927): Calling main entry com.android.commands.uiautomator.Launcher
+11-22 05:13:06.497 D/AndroidRuntime( 6927): Shutting down VM
+11-22 05:13:08.832 D/AndroidRuntime( 6974): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-22 05:13:08.836 I/AndroidRuntime( 6974): Using default boot image
+11-22 05:13:08.836 I/AndroidRuntime( 6974): Leaving lock profiling enabled
+11-22 05:13:08.837 D/AndroidRuntime( 6974): addProductProperty not brand or 7
+11-22 05:13:08.954 D/AndroidRuntime( 6974): Calling main entry com.android.commands.uiautomator.Launcher
+11-22 05:13:10.062 D/AndroidRuntime( 6974): Shutting down VM
+11-22 05:13:12.391 D/AndroidRuntime( 7048): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-22 05:13:12.396 I/AndroidRuntime( 7048): Using default boot image
+11-22 05:13:12.396 I/AndroidRuntime( 7048): Leaving lock profiling enabled
+11-22 05:13:12.397 D/AndroidRuntime( 7048): addProductProperty not brand or 7
+11-22 05:13:12.518 D/AndroidRuntime( 7048): Calling main entry com.android.commands.uiautomator.Launcher
+11-22 05:13:13.634 D/AndroidRuntime( 7048): Shutting down VM
+11-22 05:13:31.620 D/AndroidRuntime( 7135): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-22 05:13:31.625 I/AndroidRuntime( 7135): Using default boot image
+11-22 05:13:31.625 I/AndroidRuntime( 7135): Leaving lock profiling enabled
+11-22 05:13:31.626 D/AndroidRuntime( 7135): addProductProperty not brand or 7
+11-22 05:13:31.737 D/AndroidRuntime( 7135): Calling main entry com.android.commands.uiautomator.Launcher
+11-22 05:13:32.820 D/AndroidRuntime( 7135): Shutting down VM
+11-22 05:13:37.032 D/AndroidRuntime( 7171): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-22 05:13:37.037 I/AndroidRuntime( 7171): Using default boot image
+11-22 05:13:37.037 I/AndroidRuntime( 7171): Leaving lock profiling enabled
+11-22 05:13:37.038 D/AndroidRuntime( 7171): addProductProperty not brand or 7
+11-22 05:13:37.158 D/AndroidRuntime( 7171): Calling main entry com.android.commands.uiautomator.Launcher
+11-22 05:13:38.248 D/AndroidRuntime( 7171): Shutting down VM
+11-22 05:13:42.459 D/AndroidRuntime( 7211): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-22 05:13:42.464 I/AndroidRuntime( 7211): Using default boot image
+11-22 05:13:42.464 I/AndroidRuntime( 7211): Leaving lock profiling enabled
+11-22 05:13:42.465 D/AndroidRuntime( 7211): addProductProperty not brand or 7
+11-22 05:13:42.585 D/AndroidRuntime( 7211): Calling main entry com.android.commands.uiautomator.Launcher
+11-22 05:13:43.636 D/AndroidRuntime( 7211): Shutting down VM
+11-22 05:13:47.404 D/AndroidRuntime( 7374): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-22 05:13:47.409 I/AndroidRuntime( 7374): Using default boot image
+11-22 05:13:47.409 I/AndroidRuntime( 7374): Leaving lock profiling enabled
+11-22 05:13:47.410 D/AndroidRuntime( 7374): addProductProperty not brand or 7
+11-22 05:13:47.522 D/AndroidRuntime( 7374): Calling main entry com.android.commands.uiautomator.Launcher
+11-22 05:13:48.573 D/AndroidRuntime( 7374): Shutting down VM
+11-22 05:13:52.293 D/AndroidRuntime( 7442): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-22 05:13:52.299 I/AndroidRuntime( 7442): Using default boot image
+11-22 05:13:52.299 I/AndroidRuntime( 7442): Leaving lock profiling enabled
+11-22 05:13:52.300 D/AndroidRuntime( 7442): addProductProperty not brand or 7
+11-22 05:13:52.417 D/AndroidRuntime( 7442): Calling main entry com.android.commands.uiautomator.Launcher
+11-22 05:13:53.466 D/AndroidRuntime( 7442): Shutting down VM
+11-22 05:13:54.553 D/AndroidRuntime( 7463): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-22 05:13:54.558 I/AndroidRuntime( 7463): Using default boot image
+11-22 05:13:54.558 I/AndroidRuntime( 7463): Leaving lock profiling enabled
+11-22 05:13:54.559 D/AndroidRuntime( 7463): addProductProperty not brand or 7
+11-22 05:13:54.672 D/AndroidRuntime( 7463): Calling main entry com.android.commands.uiautomator.Launcher
+11-22 05:13:55.723 D/AndroidRuntime( 7463): Shutting down VM
+11-22 05:20:53.279 D/AndroidRuntime( 8400): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-22 05:20:53.286 I/AndroidRuntime( 8400): Using default boot image
+11-22 05:20:53.286 I/AndroidRuntime( 8400): Leaving lock profiling enabled
+11-22 05:20:53.288 D/AndroidRuntime( 8400): addProductProperty not brand or 7
+11-22 05:20:53.471 D/AndroidRuntime( 8400): Calling main entry com.android.commands.uiautomator.Launcher
+11-22 05:20:54.621 D/AndroidRuntime( 8400): Shutting down VM
+11-22 05:21:07.152 D/AndroidRuntime( 8426): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-22 05:21:07.156 I/AndroidRuntime( 8426): Using default boot image
+11-22 05:21:07.156 I/AndroidRuntime( 8426): Leaving lock profiling enabled
+11-22 05:21:07.157 D/AndroidRuntime( 8426): addProductProperty not brand or 7
+11-22 05:21:07.260 D/AndroidRuntime( 8426): Calling main entry com.android.commands.uiautomator.Launcher
+11-22 05:21:08.366 D/AndroidRuntime( 8426): Shutting down VM
+11-22 05:21:13.615 D/AndroidRuntime( 8538): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-22 05:21:13.619 I/AndroidRuntime( 8538): Using default boot image
+11-22 05:21:13.619 I/AndroidRuntime( 8538): Leaving lock profiling enabled
+11-22 05:21:13.620 D/AndroidRuntime( 8538): addProductProperty not brand or 7
+11-22 05:21:13.744 D/AndroidRuntime( 8538): Calling main entry com.android.commands.uiautomator.Launcher
+11-22 05:21:14.855 D/AndroidRuntime( 8538): Shutting down VM
+11-22 05:26:16.984 D/AndroidRuntime( 8783): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-22 05:26:16.989 I/AndroidRuntime( 8783): Using default boot image
+11-22 05:26:16.989 I/AndroidRuntime( 8783): Leaving lock profiling enabled
+11-22 05:26:16.989 D/AndroidRuntime( 8783): addProductProperty not brand or 7
+11-22 05:26:17.104 D/AndroidRuntime( 8783): Calling main entry com.android.commands.uiautomator.Launcher
+11-22 05:26:18.205 D/AndroidRuntime( 8783): Shutting down VM
+11-22 05:26:37.526 D/AndroidRuntime( 8917): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-22 05:26:37.530 I/AndroidRuntime( 8917): Using default boot image
+11-22 05:26:37.530 I/AndroidRuntime( 8917): Leaving lock profiling enabled
+11-22 05:26:37.530 D/AndroidRuntime( 8917): addProductProperty not brand or 7
+11-22 05:26:37.630 D/AndroidRuntime( 8917): Calling main entry com.android.commands.uiautomator.Launcher
+11-22 05:26:38.738 D/AndroidRuntime( 8917): Shutting down VM
+11-22 05:26:41.519 D/AndroidRuntime( 9007): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-22 05:26:41.525 I/AndroidRuntime( 9007): Using default boot image
+11-22 05:26:41.525 I/AndroidRuntime( 9007): Leaving lock profiling enabled
+11-22 05:26:41.525 D/AndroidRuntime( 9007): addProductProperty not brand or 7
+11-22 05:26:41.648 D/AndroidRuntime( 9007): Calling main entry com.android.commands.uiautomator.Launcher
+11-22 05:26:42.746 D/AndroidRuntime( 9007): Shutting down VM
+11-22 05:26:45.441 D/AndroidRuntime( 9054): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-22 05:26:45.446 I/AndroidRuntime( 9054): Using default boot image
+11-22 05:26:45.446 I/AndroidRuntime( 9054): Leaving lock profiling enabled
+11-22 05:26:45.447 D/AndroidRuntime( 9054): addProductProperty not brand or 7
+11-22 05:26:45.565 D/AndroidRuntime( 9054): Calling main entry com.android.commands.uiautomator.Launcher
+11-22 05:26:46.710 D/AndroidRuntime( 9054): Shutting down VM
+11-22 05:26:52.679 D/AndroidRuntime( 9163): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-22 05:26:52.683 I/AndroidRuntime( 9163): Using default boot image
+11-22 05:26:52.683 I/AndroidRuntime( 9163): Leaving lock profiling enabled
+11-22 05:26:52.683 D/AndroidRuntime( 9163): addProductProperty not brand or 7
+11-22 05:26:52.783 D/AndroidRuntime( 9163): Calling main entry com.android.commands.uiautomator.Launcher
+11-22 05:26:53.880 D/AndroidRuntime( 9163): Shutting down VM
+11-22 05:26:59.188 D/AndroidRuntime( 9215): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-22 05:26:59.193 I/AndroidRuntime( 9215): Using default boot image
+11-22 05:26:59.193 I/AndroidRuntime( 9215): Leaving lock profiling enabled
+11-22 05:26:59.194 D/AndroidRuntime( 9215): addProductProperty not brand or 7
+11-22 05:26:59.309 D/AndroidRuntime( 9215): Calling main entry com.android.commands.uiautomator.Launcher
+11-22 05:27:00.427 D/AndroidRuntime( 9215): Shutting down VM
+11-22 05:27:01.985 D/AndroidRuntime( 9259): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-22 05:27:01.989 I/AndroidRuntime( 9259): Using default boot image
+11-22 05:27:01.989 I/AndroidRuntime( 9259): Leaving lock profiling enabled
+11-22 05:27:01.990 D/AndroidRuntime( 9259): addProductProperty not brand or 7
+11-22 05:27:02.100 D/AndroidRuntime( 9259): Calling main entry com.android.commands.uiautomator.Launcher
+11-22 05:27:03.203 D/AndroidRuntime( 9259): Shutting down VM
+11-22 05:27:06.007 D/AndroidRuntime( 9321): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-22 05:27:06.011 I/AndroidRuntime( 9321): Using default boot image
+11-22 05:27:06.011 I/AndroidRuntime( 9321): Leaving lock profiling enabled
+11-22 05:27:06.011 D/AndroidRuntime( 9321): addProductProperty not brand or 7
+11-22 05:27:06.111 D/AndroidRuntime( 9321): Calling main entry com.android.commands.uiautomator.Launcher
+11-22 05:27:07.208 D/AndroidRuntime( 9321): Shutting down VM
+11-22 05:27:09.969 D/AndroidRuntime( 9374): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-22 05:27:09.974 I/AndroidRuntime( 9374): Using default boot image
+11-22 05:27:09.974 I/AndroidRuntime( 9374): Leaving lock profiling enabled
+11-22 05:27:09.975 D/AndroidRuntime( 9374): addProductProperty not brand or 7
+11-22 05:27:10.091 D/AndroidRuntime( 9374): Calling main entry com.android.commands.uiautomator.Launcher
+11-22 05:27:11.206 D/AndroidRuntime( 9374): Shutting down VM
+11-22 05:27:13.904 D/AndroidRuntime( 9422): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-22 05:27:13.909 I/AndroidRuntime( 9422): Using default boot image
+11-22 05:27:13.909 I/AndroidRuntime( 9422): Leaving lock profiling enabled
+11-22 05:27:13.910 D/AndroidRuntime( 9422): addProductProperty not brand or 7
+11-22 05:27:14.031 D/AndroidRuntime( 9422): Calling main entry com.android.commands.uiautomator.Launcher
+11-22 05:27:15.140 D/AndroidRuntime( 9422): Shutting down VM
+11-22 05:27:21.147 D/AndroidRuntime( 9529): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-22 05:27:21.152 I/AndroidRuntime( 9529): Using default boot image
+11-22 05:27:21.152 I/AndroidRuntime( 9529): Leaving lock profiling enabled
+11-22 05:27:21.152 D/AndroidRuntime( 9529): addProductProperty not brand or 7
+11-22 05:27:21.264 D/AndroidRuntime( 9529): Calling main entry com.android.commands.uiautomator.Launcher
+11-22 05:27:22.354 D/AndroidRuntime( 9529): Shutting down VM
+11-22 05:27:27.679 D/AndroidRuntime( 9582): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-22 05:27:27.684 I/AndroidRuntime( 9582): Using default boot image
+11-22 05:27:27.684 I/AndroidRuntime( 9582): Leaving lock profiling enabled
+11-22 05:27:27.685 D/AndroidRuntime( 9582): addProductProperty not brand or 7
+11-22 05:27:27.807 D/AndroidRuntime( 9582): Calling main entry com.android.commands.uiautomator.Launcher
+11-22 05:27:28.949 D/AndroidRuntime( 9582): Shutting down VM
+11-22 05:27:46.801 D/AndroidRuntime( 9648): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-22 05:27:46.806 I/AndroidRuntime( 9648): Using default boot image
+11-22 05:27:46.806 I/AndroidRuntime( 9648): Leaving lock profiling enabled
+11-22 05:27:46.806 D/AndroidRuntime( 9648): addProductProperty not brand or 7
+11-22 05:27:46.922 D/AndroidRuntime( 9648): Calling main entry com.android.commands.uiautomator.Launcher
+11-22 05:27:47.996 D/AndroidRuntime( 9648): Shutting down VM
+11-22 05:28:34.477 D/AndroidRuntime( 9765): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-22 05:28:34.483 I/AndroidRuntime( 9765): Using default boot image
+11-22 05:28:34.483 I/AndroidRuntime( 9765): Leaving lock profiling enabled
+11-22 05:28:34.483 D/AndroidRuntime( 9765): addProductProperty not brand or 7
+11-22 05:28:34.600 D/AndroidRuntime( 9765): Calling main entry com.android.commands.uiautomator.Launcher
+11-22 05:28:35.690 D/AndroidRuntime( 9765): Shutting down VM
+11-22 05:28:49.162 D/AndroidRuntime( 9821): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-22 05:28:49.168 I/AndroidRuntime( 9821): Using default boot image
+11-22 05:28:49.168 I/AndroidRuntime( 9821): Leaving lock profiling enabled
+11-22 05:28:49.168 D/AndroidRuntime( 9821): addProductProperty not brand or 7
+11-22 05:28:49.287 D/AndroidRuntime( 9821): Calling main entry com.android.commands.uiautomator.Launcher
+11-22 05:28:50.355 D/AndroidRuntime( 9821): Shutting down VM
+11-22 05:28:53.057 D/AndroidRuntime( 9869): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-22 05:28:53.062 I/AndroidRuntime( 9869): Using default boot image
+11-22 05:28:53.062 I/AndroidRuntime( 9869): Leaving lock profiling enabled
+11-22 05:28:53.063 D/AndroidRuntime( 9869): addProductProperty not brand or 7
+11-22 05:28:53.178 D/AndroidRuntime( 9869): Calling main entry com.android.commands.uiautomator.Launcher
+11-22 05:28:54.249 D/AndroidRuntime( 9869): Shutting down VM
+11-22 05:28:56.893 D/AndroidRuntime( 9930): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-22 05:28:56.899 I/AndroidRuntime( 9930): Using default boot image
+11-22 05:28:56.899 I/AndroidRuntime( 9930): Leaving lock profiling enabled
+11-22 05:28:56.899 D/AndroidRuntime( 9930): addProductProperty not brand or 7
+11-22 05:28:57.023 D/AndroidRuntime( 9930): Calling main entry com.android.commands.uiautomator.Launcher
+11-22 05:28:58.114 D/AndroidRuntime( 9930): Shutting down VM
+```
+
+## État laissé
+- Build `d7a60fbee`.
+- 2 fichiers de sauvegarde vides dans Téléchargements.
+- Sortie de test d'1 min (01:33) au journal.
+- Marche du 21/11 au journal.
