@@ -1,0 +1,18 @@
+{
+  "kind": "chemin-c5-archetypes-candidate",
+  "status": "CANDIDATE_FOR_CLAUDE_REVIEW",
+  "dateEuropeParis": "2026-10-28",
+  "branch": "grokbot/chemin-c5-archetypes-20261028",
+  "base": "codex/integration-experience-190-20261027",
+  "baseSha": "364ecc1a6abf1bed370e5bc1215be68045f9cd6e",
+  "archetypeCount": 19,
+  "exampleCount": 8,
+  "habitIsNotArchetype": true,
+  "closedCombinations": false,
+  "numbersRequireProvenance": true,
+  "referencesPr227MethodsEvents": true,
+  "doesNotDuplicatePr227": true,
+  "runtimeEnabled": false,
+  "evaluatesC2": false,
+  "validateOk": true
+}

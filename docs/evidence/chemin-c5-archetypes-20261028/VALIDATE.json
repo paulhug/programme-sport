@@ -1,0 +1,10 @@
+{
+  "ok": true,
+  "registryPath": "/workspace/chemin-c5-archetypes/docs/chemin/c5/archetypes/registry.json",
+  "archetypeCount": 19,
+  "exampleCount": 8,
+  "status": "CANDIDATE_FOR_CLAUDE_REVIEW",
+  "errors": [],
+  "evaluatesC2": false,
+  "runtimeEnabled": false
+}
