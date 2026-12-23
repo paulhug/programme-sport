@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["repository", "issue", "scenario", "source_sha"],
+  "properties": {
+    "repository": {"const": "paulhug/programme-sport"},
+    "issue": {"const": 347, "type": "integer"},
+    "scenario": {"const": "adb-readonly-preflight-v1"},
+    "source_sha": {"type": "string", "pattern": "^[0-9a-f]{40}$"}
+  }
+}

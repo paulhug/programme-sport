@@ -1,0 +1,28 @@
+<testsuite name="D20-local-worker-contract-offline" tests="23" failures="0" errors="0" time="0.035">
+  <properties>
+    <property name="provenance" value="Derived from preserved real unittest verbose output; offline mocks, no Windows or device execution." />
+  </properties>
+  <testcase name="test_archive_never_extracts_paths_symlinks_or_unbounded_json" classname="test_worker.WorkerTests" />
+  <testcase name="test_artifact_cannot_claim_another_run" classname="test_worker.WorkerTests" />
+  <testcase name="test_cli_auth_uses_only_reviewed_config_on_github_com" classname="test_worker.WorkerTests" />
+  <testcase name="test_device_exclusion_is_independent_of_sha_and_fail_closed_after_crash" classname="test_worker.WorkerTests" />
+  <testcase name="test_isolated_cli_help_never_needs_cwd_imports_or_api" classname="test_worker.WorkerTests" />
+  <testcase name="test_no_false_green_for_missing_tools_or_timeout" classname="test_worker.WorkerTests" />
+  <testcase name="test_one_explicit_request_has_no_candidate_code_and_is_claimed_once" classname="test_worker.WorkerTests" />
+  <testcase name="test_policy_changed_or_marker_removed_blocks_before_observation" classname="test_worker.WorkerTests" />
+  <testcase name="test_private_or_public_raw_exception_text_cannot_escape" classname="test_worker.WorkerTests" />
+  <testcase name="test_revocation_during_observation_cannot_publish_a_late_success" classname="test_worker.WorkerTests" />
+  <testcase name="test_untrusted_controller_is_refused_before_artifact_download_or_precheck" classname="test_worker.WorkerTests" />
+  <testcase name="test_approval_hash_pin_detects_policy_mutation" classname="test_contract.ContractTests" />
+  <testcase name="test_arbitrary_branch_or_control_sha_cannot_impersonate_artifact" classname="test_contract.ContractTests" />
+  <testcase name="test_d10_c10_are_not_ready" classname="test_contract.ContractTests" />
+  <testcase name="test_disabled_by_default" classname="test_contract.ContractTests" />
+  <testcase name="test_edited_revoked_or_wrong_issue_approval" classname="test_contract.ContractTests" />
+  <testcase name="test_exact_approved_request" classname="test_contract.ContractTests" />
+  <testcase name="test_exact_isolated_profile" classname="test_contract.ContractTests" />
+  <testcase name="test_missing_approval_is_not_ancestry_authority" classname="test_contract.ContractTests" />
+  <testcase name="test_pr_event_and_bot_are_rejected" classname="test_contract.ContractTests" />
+  <testcase name="test_result_never_exports_raw_text" classname="test_contract.ContractTests" />
+  <testcase name="test_sha_ref_shell_and_scenario_are_data_not_commands" classname="test_contract.ContractTests" />
+  <testcase name="test_unsafe_profile_marker_or_global_package_blocks" classname="test_contract.ContractTests" />
+</testsuite>

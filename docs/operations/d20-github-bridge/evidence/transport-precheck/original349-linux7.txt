@@ -1,0 +1,36 @@
+test_durable_claim_and_disabled_gate_before_observation (test_local_preflight.LocalPreflightTest.test_durable_claim_and_disabled_gate_before_observation) ... FAIL
+test_failed_observation_cannot_be_replayed (test_local_preflight.LocalPreflightTest.test_failed_observation_cannot_be_replayed) ... ERROR
+test_json_duplicate_and_size_rejected (test_local_preflight.LocalPreflightTest.test_json_duplicate_and_size_rejected) ... ok
+test_key_canonical_and_new_scenario_not_implicitly_admitted (test_local_preflight.LocalPreflightTest.test_key_canonical_and_new_scenario_not_implicitly_admitted) ... ok
+test_out_of_scope_requests_never_reach_subprocess (test_local_preflight.LocalPreflightTest.test_out_of_scope_requests_never_reach_subprocess) ... ok
+test_receipt_never_contains_serial_or_raw_devices_output (test_local_preflight.LocalPreflightTest.test_receipt_never_contains_serial_or_raw_devices_output) ... ok
+test_unauthorized_or_multiple_physical_devices_refused (test_local_preflight.LocalPreflightTest.test_unauthorized_or_multiple_physical_devices_refused) ... ok
+
+======================================================================
+ERROR: test_failed_observation_cannot_be_replayed (test_local_preflight.LocalPreflightTest.test_failed_observation_cannot_be_replayed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/chemin-c4-c/tools/native-durability/test_local_preflight.py", line 82, in test_failed_observation_cannot_be_replayed
+    self.assertEqual(2, preflight.main())
+                        ^^^^^^^^^^^^^^^^
+  File "/workspace/chemin-c4-c/tools/native-durability/local_preflight.py", line 110, in main
+    raise Refused("windows_local_invocation_required")
+local_preflight.Refused: windows_local_invocation_required
+
+======================================================================
+FAIL: test_durable_claim_and_disabled_gate_before_observation (test_local_preflight.LocalPreflightTest.test_durable_claim_and_disabled_gate_before_observation)
+----------------------------------------------------------------------
+local_preflight.Refused: windows_local_invocation_required
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/workspace/chemin-c4-c/tools/native-durability/test_local_preflight.py", line 62, in test_durable_claim_and_disabled_gate_before_observation
+    with self.assertRaisesRegex(preflight.Refused, "disabled"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: "disabled" does not match "windows_local_invocation_required"
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.002s
+
+FAILED (failures=1, errors=1)

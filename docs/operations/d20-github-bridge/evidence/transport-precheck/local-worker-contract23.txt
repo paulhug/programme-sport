@@ -1,0 +1,28 @@
+test_archive_never_extracts_paths_symlinks_or_unbounded_json (test_worker.WorkerTests.test_archive_never_extracts_paths_symlinks_or_unbounded_json) ... ok
+test_artifact_cannot_claim_another_run (test_worker.WorkerTests.test_artifact_cannot_claim_another_run) ... ok
+test_cli_auth_uses_only_reviewed_config_on_github_com (test_worker.WorkerTests.test_cli_auth_uses_only_reviewed_config_on_github_com) ... ok
+test_device_exclusion_is_independent_of_sha_and_fail_closed_after_crash (test_worker.WorkerTests.test_device_exclusion_is_independent_of_sha_and_fail_closed_after_crash) ... ok
+test_isolated_cli_help_never_needs_cwd_imports_or_api (test_worker.WorkerTests.test_isolated_cli_help_never_needs_cwd_imports_or_api) ... ok
+test_no_false_green_for_missing_tools_or_timeout (test_worker.WorkerTests.test_no_false_green_for_missing_tools_or_timeout) ... ok
+test_one_explicit_request_has_no_candidate_code_and_is_claimed_once (test_worker.WorkerTests.test_one_explicit_request_has_no_candidate_code_and_is_claimed_once) ... ok
+test_policy_changed_or_marker_removed_blocks_before_observation (test_worker.WorkerTests.test_policy_changed_or_marker_removed_blocks_before_observation) ... ok
+test_private_or_public_raw_exception_text_cannot_escape (test_worker.WorkerTests.test_private_or_public_raw_exception_text_cannot_escape) ... ok
+test_revocation_during_observation_cannot_publish_a_late_success (test_worker.WorkerTests.test_revocation_during_observation_cannot_publish_a_late_success) ... ok
+test_untrusted_controller_is_refused_before_artifact_download_or_precheck (test_worker.WorkerTests.test_untrusted_controller_is_refused_before_artifact_download_or_precheck) ... ok
+test_approval_hash_pin_detects_policy_mutation (test_contract.ContractTests.test_approval_hash_pin_detects_policy_mutation) ... ok
+test_arbitrary_branch_or_control_sha_cannot_impersonate_artifact (test_contract.ContractTests.test_arbitrary_branch_or_control_sha_cannot_impersonate_artifact) ... ok
+test_d10_c10_are_not_ready (test_contract.ContractTests.test_d10_c10_are_not_ready) ... ok
+test_disabled_by_default (test_contract.ContractTests.test_disabled_by_default) ... ok
+test_edited_revoked_or_wrong_issue_approval (test_contract.ContractTests.test_edited_revoked_or_wrong_issue_approval) ... ok
+test_exact_approved_request (test_contract.ContractTests.test_exact_approved_request) ... ok
+test_exact_isolated_profile (test_contract.ContractTests.test_exact_isolated_profile) ... ok
+test_missing_approval_is_not_ancestry_authority (test_contract.ContractTests.test_missing_approval_is_not_ancestry_authority) ... ok
+test_pr_event_and_bot_are_rejected (test_contract.ContractTests.test_pr_event_and_bot_are_rejected) ... ok
+test_result_never_exports_raw_text (test_contract.ContractTests.test_result_never_exports_raw_text) ... ok
+test_sha_ref_shell_and_scenario_are_data_not_commands (test_contract.ContractTests.test_sha_ref_shell_and_scenario_are_data_not_commands) ... ok
+test_unsafe_profile_marker_or_global_package_blocks (test_contract.ContractTests.test_unsafe_profile_marker_or_global_package_blocks) ... ok
+
+----------------------------------------------------------------------
+Ran 23 tests in 0.035s
+
+OK

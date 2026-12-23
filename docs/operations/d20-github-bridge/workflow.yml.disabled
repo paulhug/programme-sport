@@ -1,0 +1,29 @@
+# INERT REVIEW TEMPLATE, outside .github/workflows; do not rename/enable yet.
+# This is NOT an isolation boundary. See README security gates before provisioning.
+name: D20 isolated preflight — NOT ACTIVATED
+on:
+  workflow_dispatch:
+    inputs:
+      scenario:
+        required: true
+        type: choice
+        options: [adb-readonly-preflight-v1]
+      source_sha:
+        required: true
+        type: string
+        description: Full SHA, independently admitted by local trusted policy
+permissions:
+  contents: read
+jobs:
+  preflight:
+    if: ${{ false }} # Deliberate second barrier; no operational transport provided.
+    runs-on: [self-hosted, Windows, d20-isolation-review-required]
+    timeout-minutes: 5
+    steps:
+      - name: Refuse until isolation, provenance and owner approval are verified
+        shell: pwsh
+        run: throw 'D20 transport not activated; see issue 347 security gates'
+# No checkout of candidate code, no free command, no APK or result publication.
+# Future controller must authenticate the workflow/revision independently of inputs,
+# verify exact SHA/scenario, claim idempotence and use an admin-owned controller.
+# Never copy a PR/issue command or test class into run:. Labels are not access control.

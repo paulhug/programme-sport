@@ -1,0 +1,77 @@
+# INACTIVE TEMPLATE. No Windows runner, device access, dispatch, or native job.
+name: D20 receive reported PRECHECK
+on:
+  issue_comment:
+    types: [created]
+permissions:
+  contents: read
+concurrency:
+  group: d20-receipt-${{ github.event.comment.id }}
+  cancel-in-progress: false
+jobs:
+  receive:
+    if: ${{ false && github.event.issue.number == 347 && !github.event.issue.pull_request && github.actor == 'paulhug' && github.event.sender.id == 330796707 && startsWith(github.event.comment.body, '/d20 result ') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: read
+      actions: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.workflow_sha }}
+          persist-credentials: false
+      - name: Independently validate request provenance and owner receipt
+        id: receive
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          D20_APPROVED_POLICY_JSON: ${{ vars.D20_APPROVED_POLICY_JSON }}
+          GITHUB_WORKFLOW_SHA: ${{ github.workflow_sha }}
+        run: python3 -I tools/windows-d20/hosted.py receive --out d20-receipt
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: d20-receipt
+          path: d20-receipt/
+          if-no-files-found: error
+          retention-days: 3
+    outputs:
+      pr: ${{ steps.receive.outputs.pr }}
+      key: ${{ steps.receive.outputs.key }}
+  publish:
+    concurrency:
+      group: d20-publish-${{ needs.receive.outputs.key }}
+      cancel-in-progress: false
+    needs: receive
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      issues: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: d20-receipt
+          path: d20-receipt
+      - uses: actions/github-script@60a0d83039c74a4aee543508d2ffcb1c3799cdea
+        env:
+          D20_PR: ${{ needs.receive.outputs.pr }}
+          D20_KEY: ${{ needs.receive.outputs.key }}
+        with:
+          script: |
+            const fs = require('fs');
+            const raw = fs.readFileSync('d20-receipt/receipt.json');
+            if (raw.length > 8192) throw new Error('RECEIPT_BOUND');
+            const receipt = JSON.parse(raw);
+            const number = Number(process.env.D20_PR);
+            const key = process.env.D20_KEY;
+            if (!Number.isSafeInteger(number) || number <= 0 || !/^pr[1-9][0-9]*-[0-9a-f]{40}-precheck$/.test(key) || receipt.key !== key || receipt.result.pr !== number) throw new Error('TARGET');
+            const {data: pr} = await github.rest.pulls.get({...context.repo, pull_number: number});
+            if (pr.base.repo.full_name !== 'paulhug/programme-sport') throw new Error('REPOSITORY');
+            const marker = `<!-- d20-receipt:${key} -->`;
+            const comments = await github.paginate(github.rest.issues.listComments, {...context.repo, issue_number: number, per_page: 100});
+            if (comments.some(c => c.user.login === 'github-actions[bot]' && c.body.includes(marker))) return;
+            const status = receipt.result.status;
+            if (!['passed','failed','blocked','timeout'].includes(status)) throw new Error('STATUS');
+            const body = `${marker}\nD20 PRECHECK rapporté par le propriétaire : ${status}. Aucun code source exécuté, aucun APK installé, aucun test applicatif qualifié. Résultat borné et JUnit : ${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+            await github.rest.issues.createComment({...context.repo, issue_number: number, body});
